@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "checks": [
+    "320-480-L5: hidden hints; lock, swap, release, actual moving groups, undo/reload and feedback-off states agree",
+    "320-480-L6: hidden hints; lock, swap, release, actual moving groups, undo/reload and feedback-off states agree",
+    "320-568-L5: hidden hints; lock, swap, release, actual moving groups, undo/reload and feedback-off states agree",
+    "320-568-L6: hidden hints; lock, swap, release, actual moving groups, undo/reload and feedback-off states agree",
+    "390-844-L5: hidden hints; lock, swap, release, actual moving groups, undo/reload and feedback-off states agree",
+    "390-844-L6: hidden hints; lock, swap, release, actual moving groups, undo/reload and feedback-off states agree"
+  ],
+  "errors": []
+}

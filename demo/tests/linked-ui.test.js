@@ -41,9 +41,9 @@ test('turn controls anchor to outer cabin corners, with locks inward and names o
    const turn=buttons.find(b=>b.id===(i?'turn-cabin-1':'turn-cabin')),hold=buttons.find(b=>b.id==='hold-'+i),group=cabinControlGeometry(level,geometry.board,v.scale,i);
    assert.equal(turn.label,'旋转'+side);assert.equal(turn.visualLabel,'');assert.equal(!!turn.disabled,i===held);
    assert.equal(hold.label,(i===held?'解锁':'锁定')+side);assert.equal(hold.visualLabel,'');assert(!hold.disabled);
-   assert.equal(turn.y,group.turnY);assert.equal(hold.y,group.holdY);assert(Math.abs(Math.abs(hold.x-turn.x)*v.scale-50)<.01);
+   assert.equal(turn.y,group.turnY);assert.equal(hold.y,group.holdY);assert(Math.abs((i?turn.x-hold.x-hold.w:hold.x-turn.x-turn.w)*v.scale-6)<.01);
    assert.equal(turn.x+turn.w/2,group.cornerX);assert.equal(hold.x,group.holdX);assert.equal(Math.sign(hold.x-turn.x),i?-1:1);
-   assert.equal(labels[i][0],side);assert.equal(labels[i][1],group.cx);assert.equal(labels[i][2],geometry.board.y+1/v.scale);
+   assert.equal(labels[i][0],side);assert.equal(labels[i][1],hold.x+17/v.scale);assert.equal(labels[i][2],geometry.board.y-8/v.scale);
   }
  }
 });
@@ -72,17 +72,22 @@ test('restored toolbar has undo, partner rotation and a usable hint; heavy rotat
 });
 
 
-test('cabin controls draw compact 28/30px discs inside 44px invisible touch targets',()=>{
+test('turn discs and named lock plates touch their frames with hit areas entirely above the grid',()=>{
  const level=LINKED_LEVELS[5],a=newAttempt(level);holdCabin(level,a,0);
  const v={scale:320/390,logicalHeight:480/(320/390)},geometry=linkedLayout(level,a,v),buttons=[],rects=[];
  linkedUI.controls({...api(buttons),rect:(...r)=>rects.push(r)},{level,a,geometry,mode:'play'},v);
- assert(buttons.every(b=>b.kind==='hit-only'&&b.w*v.scale===44));
+ assert(buttons.every(b=>b.kind==='hit-only'&&b.h*v.scale===44));
  const discs=rects.filter(r=>r[3]*v.scale>=27.99&&r[3]*v.scale<=30.01);
- assert.equal(discs.length,4);assert(discs.every(r=>r[2]*v.scale<=30.01));
+ assert.equal(discs.length,2);assert(discs.every(r=>r[2]*v.scale<=30.01));
  for(const button of buttons.filter(b=>b.id.startsWith('turn-'))){
   const disc=discs.find(r=>Math.abs(r[0]+r[2]/2-button.x-button.w/2)<1e-9);
   assert(disc);assert(Math.abs(disc[1]+disc[3]-geometry.board.y)<1e-9,'turn disc directly touches the frame');
   assert(disc[0]>=button.x&&disc[0]+disc[2]<=button.x+button.w);
   assert(disc[1]>=button.y&&disc[1]+disc[3]<=button.y+button.h+1e-9,'every visible part of the button is clickable');
+ }
+ for(const button of buttons.filter(b=>b.id.startsWith('hold-'))){
+  const plate=rects.find(r=>Math.abs(r[0]-button.x)<1e-9&&Math.abs(r[3]*v.scale-26)<.01);
+  assert(plate);assert.equal(plate[2],button.w);assert(Math.abs(plate[1]+plate[3]-geometry.board.y)<1e-9);
+  assert(plate[1]>=button.y);assert(Math.abs(button.y+button.h-geometry.board.y)<1e-9);
  }
 });
