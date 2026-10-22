@@ -13,33 +13,35 @@ export function clutchStates(ui){
    latch:changed?(held?1-t:t):held?0:1,changing:changed&&t<1};
  });
 }
-function lock(c,x,y,s,color){
- c.save();c.translate(x,y);c.scale(1/s,1/s);c.strokeStyle=color;c.fillStyle='#173c47';c.lineWidth=2;c.lineCap='round';
+function lock(c,x,y,s,color,open=false){
+ c.save();c.translate(x,y);c.scale(1/s,1/s);c.strokeStyle=color;c.fillStyle=open?'#173c47':'#ffe4a0';c.lineWidth=2;c.lineCap='round';
  c.beginPath();c.roundRect(-6,0,12,9,2);c.fill();c.stroke();
- c.beginPath();c.moveTo(-4,-1);c.lineTo(-4,-4);c.bezierCurveTo(-4,-10,4,-10,4,-4);c.lineTo(4,-1);c.stroke();
+ c.beginPath();c.moveTo(-4,-1);c.lineTo(-4,-4);c.bezierCurveTo(-4,-10,4,-10,4,-4);if(!open)c.lineTo(4,-1);c.stroke();
  c.beginPath();c.moveTo(0,3);c.lineTo(0,5);c.stroke();c.restore();
 }
 function rotation(c,x,y,s,turns,color){
  c.save();c.translate(x,y);c.scale(1/s,1/s);c.strokeStyle=color;c.fillStyle=color;c.lineWidth=1.7;c.lineCap='round';
- // Idle double arrows mean rotatable, not a promise of a particular coupled direction.
+ // A tap turns this cabin clockwise; moving feedback follows the actual gear direction.
  for(const dir of turns?[turns===3?-1:1]:[1,-1]){
   c.save();if(dir<0)c.scale(1,-1);c.beginPath();c.arc(0,0,6,Math.PI*.9,Math.PI*1.95);c.stroke();
   c.beginPath();c.moveTo(7,0);c.lineTo(2,-2);c.lineTo(6,-5);c.closePath();c.fill();c.restore();
  }c.restore();
 }
-export function cabinBadge(c,{rect,text},ui,b,index){
- if(!ui.level.clutch)return false;
- const state=clutchStates(ui)[index],cb=cabinsFor(ui.level)[index],s=44/ui.geometry.ui.buttonH;
- const cx=b.x+(cb.x+cb.size/2)*b.u,y=b.y-26/s,w=64/s,h=22/s,color=index?'#a4eaff':'#ffe4a0';
- rect(cx-w/2,y,w,h,state.held?'#102e3a':index?'#24516a':'#715325',7/s,color);
- const ix=cx-19/s,iy=y+11/s;
- // Icons show the new mechanical state immediately; only the clamps transition.
- if(state.held)lock(c,ix,iy,s,color);
- else if(state.blocked){
-  c.save();c.strokeStyle='#ffb88c';c.lineWidth=2/s;c.beginPath();c.arc(ix,iy,7/s,0,Math.PI*2);c.moveTo(ix-5/s,iy+5/s);c.lineTo(ix+5/s,iy-5/s);c.stroke();c.restore();
- }else rotation(c,ix,iy,s,state.turns,color);
- text(index?'右舱':'左舱',cx-6/s,y+15/s,12/s,'#f4f6e8',750,'left',34/s);
- return true;
+// The label and its real controls are now one group above the cabin.
+export function cabinControlGeometry(level,b,s,index){
+ const cb=cabinsFor(level)[index],cx=b.x+(cb.x+cb.size/2)*b.u,h=44/s,w=(level.clutch?94:44)/s;
+ return {x:cx-w/2,y:b.y-56/s,w,h,cx};
+}
+export function cabinBadge(){return true;}
+export function controlIcon(c,ui,index,kind,x,y,s){
+ const state=clutchStates(ui)[index],held=ui.a.heldCabin===index,color=index?'#a4eaff':'#ffe4a0';
+ if(kind==='hold')lock(c,x,y-3/s,s,held?'#173c47':color,!held);
+ else if(state?.blocked){
+  c.save();c.strokeStyle='#794120';c.lineWidth=2/s;c.beginPath();c.arc(x,y,9/s,0,Math.PI*2);c.moveTo(x-6/s,y+6/s);c.lineTo(x+6/s,y-6/s);c.stroke();c.restore();
+ }else{
+  const turns=ui.cabinMotion?.groups.find(g=>g.index===index)?.turns??1;
+  c.save();c.translate(x,y);c.scale(1.5,1.5);rotation(c,0,0,s,turns,held?'#5c7d86':'#173c47');c.restore();
+ }
 }
 export function clutchBrackets(c,ui,b){
  if(ui.mode!=='play'||!ui.level.clutch)return;

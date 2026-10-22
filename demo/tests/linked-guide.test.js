@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {LINKED_LEVELS,LINKED_CATALOG} from '../linked-level.js';
-import {linkedGuide} from '../linked-guide.js';
-import {newAttempt,move,turnCabin,holdCabin,undo,validPlacement} from '../core.js';
+import {linkedGuide,learnCabin} from '../linked-guide.js';
+import {newAttempt,move,turnCabin,holdCabin,undo,validPlacement,cabinTurnStatus} from '../core.js';
 import {freshSave,decodeSave} from '../storage.js';
 
 test('heavy guidance points at a legal loading space, then the real turn control, then retires',()=>{
@@ -35,4 +35,21 @@ test('holding either side points to the other turn button; toggling alone never 
   undo(a,l);assert.equal(linkedGuide(l,a).stage,'solo');
  }
  assert.equal(linkedGuide(LINKED_LEVELS[5],newAttempt(LINKED_LEVELS[5])),null);
+});
+
+
+test('only successful mechanism use retires teaching, and validated progress survives reload',()=>{
+ const save=freshSave(LINKED_CATALOG);
+ for(const index of [1,4]){
+  const level=LINKED_LEVELS[index],a=newAttempt(level);save.current=a;
+  if(index===1){const guide=linkedGuide(level,a);move(level,a,guide.piece,guide.pose);}else holdCabin(level,a,0);
+  const target=index===1?0:1,status=cabinTurnStatus(level,a,target);assert(status.allowed);
+  turnCabin(level,a,target);learnCabin(level,a,save,status);undo(a,level);
+  assert.equal(linkedGuide(level,a,save).stage,'done');
+  const restored=decodeSave(JSON.stringify(save),LINKED_CATALOG).save;
+  assert.equal(linkedGuide(level,newAttempt(level),restored).stage,'done');
+ }
+ assert.deepEqual(save.learned,{turn:true,heavy:true,hold:true});
+ const malformed=decodeSave(JSON.stringify({...save,learned:{turn:'yes',heavy:1,hold:false,unknown:true}}),LINKED_CATALOG).save;
+ assert.deepEqual(malformed.learned,{});
 });

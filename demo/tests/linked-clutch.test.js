@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {LINKED_LEVELS} from '../linked-level.js';
 import {newAttempt,holdCabin,turnCabin,undo,move,cabinTurnStatus} from '../core.js';
-import {clutchStates,cabinBadge,clutchBrackets} from '../linked-clutch.js';
+import {clutchStates,controlIcon,cabinControlGeometry,clutchBrackets} from '../linked-clutch.js';
 import {linkedLayout} from '../linked-ui.js';
 
 test('hold, swap, release and undo advertise exactly the cabins allowed by the mechanics',()=>{
@@ -36,26 +36,25 @@ test('cross-border obstruction never advertises a successful turn',()=>{
  holdCabin(level,a,0);assert.equal(clutchStates(ui)[0].held,true);assert.equal(clutchStates(ui)[1].blocked,true);
 });
 
-test('swap and release immediately show the current lock/rotation icons throughout the clamp animation',()=>{
+test('swap and release immediately gray only the fixed rotation icon throughout the clamp animation',()=>{
  const level=LINKED_LEVELS[5],a=newAttempt(level);holdCabin(level,a,0);
  const geometry=linkedLayout(level,a,{scale:320/390,logicalHeight:480/(320/390)});
  for(const held of [1,null]){
   holdCabin(level,a,1);
   for(const time of [0,130,260])for(const i of [0,1]){
-   const calls=[],c=new Proxy({},{get:(_,key)=>(...args)=>calls.push([key,...args]),set:()=>true});
+   const calls=[],c=new Proxy({},{get:(_,key)=>(...args)=>calls.push([key,...args]),set:(_,key,value)=>{calls.push([key,value]);return true;}});
    const ui={level,a,geometry,time,save:{},resonance:{at:0,impact:{type:'hold'}}};
-   cabinBadge(c,{rect(){},text(){}},ui,geometry.board,i);
-   assert.equal(calls.filter(x=>x[0]==='roundRect').length,i===held?1:0,'only the currently fixed side has a closed lock');
-   assert.equal(calls.filter(x=>x[0]==='arc').length,i===held?0:2,'released sides immediately advertise rotation');
+   controlIcon(c,ui,i,'turn',0,0,1);
+   assert(calls.some(x=>x[0]==='strokeStyle'&&x[1]===(i===held?'#5c7d86':'#173c47')));
   }
  }
 });
 
-test('small-cabin lock badges remain above cells, and fixed brackets persist with effects off',()=>{
+test('small-cabin controls remain above cells, and fixed brackets persist with effects off',()=>{
  const level=LINKED_LEVELS[5],a=newAttempt(level);holdCabin(level,a,1);
- const v={scale:320/390,logicalHeight:480/(320/390)},geometry=linkedLayout(level,a,v),ui={level,a,geometry,mode:'play',time:1000,save:{feedback:false}},rects=[];
- const calls=[],c=new Proxy({},{get:(_,key)=>(...args)=>calls.push([key,...args]),set:()=>true});
- assert(cabinBadge(c,{rect:(...args)=>rects.push(args),text(){}},ui,geometry.board,1));
- assert(rects[0][1]+rects[0][3]<geometry.board.y);clutchBrackets(c,ui,geometry.board);
+ const v={scale:320/390,logicalHeight:480/(320/390)},geometry=linkedLayout(level,a,v),ui={level,a,geometry,mode:'play',time:1000,save:{feedback:false}};
+ const calls=[],c=new Proxy({},{get:(_,key)=>(...args)=>calls.push([key,...args]),set:(_,key,value)=>{calls.push([key,value]);return true;}});
+ const group=cabinControlGeometry(level,geometry.board,v.scale,1);
+ assert(group.y+group.h<geometry.board.y);clutchBrackets(c,ui,geometry.board);
  assert(calls.filter(x=>x[0]==='lineTo').length>=8);
 });

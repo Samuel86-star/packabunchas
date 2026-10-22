@@ -1,5 +1,5 @@
 // Each lesson adds a decision: shared rotation, transport, twin cabins, gears, holding, then relay.
-import {linkedGuide} from './linked-guide.js';
+import {linkedGuide,learnCabin,linkedHelp} from './linked-guide.js';
 import {linkedUI} from './linked-ui.js';
 import {linkedFeel} from './linked-feel.js';
 export const LINKED_LEVELS=[
@@ -149,7 +149,7 @@ const chapter={id:1,name:'联动船舱',start:1,end:6,availableEnd:6,postcardAva
 export const LINKED_CATALOG={
  ui:linkedUI,
  feel:linkedFeel,
- guide:linkedGuide,
+ guide:linkedGuide,learn:learnCabin,help:linkedHelp,
  levels:LINKED_LEVELS,chapters:[chapter],friends:[],sample:true,linked:true,
  saveKey:'packabunchas.linked-six.v1',
  chapterFor:id=>id>=1&&id<=6?chapter:undefined,chapterLevels:()=>LINKED_LEVELS,

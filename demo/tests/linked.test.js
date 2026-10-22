@@ -158,3 +158,18 @@ test('final relay cannot be bypassed by leaving gears coupled and freely moving 
  a.cabinTurns=[0,7];assert(decodeSave(JSON.stringify(save),catalog).recovered);
  a.cabinTurns=[0,0];a.heldCabin=2;assert(decodeSave(JSON.stringify(save),catalog).recovered);
 });
+
+
+test('first rotation teaching stays dismissed after undo, restart and reload, while hints remain available',()=>{
+ const {game,storage}=session();
+ try{
+  assert.equal(game.getState().guide.stage,'intro');game.action('turn-cabin');game.advanceTime(600);game.action('undo');
+  assert.equal(game.getState().guide,null);game.action('restart');assert.equal(game.getState().guide,null);
+  const reload=session(storage);assert.equal(reload.game.getState().guide,null);reload.game.destroy();
+  for(let id=1;id<=6;id++){
+   game.action('level:'+id);const before=game.getState();game.action('hint');const after=game.getState();
+   assert(after.notice.length>0);assert.deepEqual(after.pieces,before.pieces);assert.equal(after.undoCount,before.undoCount);assert.equal(after.hintUsed,false);
+   game.advanceTime(6100);assert.equal(game.getState().notice,null);
+  }
+ }finally{game.destroy();}
+});
