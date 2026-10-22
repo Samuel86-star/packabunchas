@@ -751,7 +751,7 @@ export function makeRenderer(canvas,options={}){
         text(level.title,195,headingY,27,'#fff1d3',800,'center');
         text(`联动 ${level.id} / 6 · ${level.tag}`,195,headingY+28,14,'#c8ece3',600,'center');
         rect(28,115,334,69,gradient(115,69,'#665c32','#293f42'),16,'#e4bc65');
-        text(`已登船 ${Object.keys(a.placements).length} / ${level.pieces.length} · ${level.gears?(a.heldCabin===null?'双舱反向联动':'单舱已固定'):'金框内一起转'}`,195,141,17,'#fff1c9',750,'center');
+        text(`已登船 ${Object.keys(a.placements).length} / ${level.pieces.length} · ${level.gears?(a.heldCabin===null?'双舱反向联动':'单舱已固定'):cabinsFor(level).length>1?'左右分别转':'金框内一起转'}`,195,141,17,'#fff1c9',750,'center');
         text(ui.guide?(level.id===2?'拖进金框 → 转舱调头 → 自由摆放':'固定一边 → 只转另一边 → 松开或换边'):level.lesson,195,165,12,'#e2dfbd',550,'center',308);
       }else if(ui.sample){
         text(level.title,195,headingY,27,'#fff1d3',800,'center',305);
@@ -922,7 +922,7 @@ export function makeRenderer(canvas,options={}){
         const cabins=cabinsFor(level);
         for(const [i,cb]of cabins.entries()){
           const two=cabins.length>1,status=ui.cabinStatuses[i],held=a.heldCabin===i;
-          add({id:i===0?'turn-cabin':'turn-cabin-1',label:held?'已固定':ui.cabinMotion?'转动中…':status.blocked.length?'先移开跨舱伙伴':two?(a.heldCabin!==null?(i===0?'只转左舱 ↻':'只转右舱 ↻'):(i===0?'转左舱 ↻':'转右舱 ↻')):ui.guide?.stage==='turn'?'② 带重型伙伴转身':'转动中舱 · 顺时针 90°',icon:'rotate',x:two?28+i*174:55,y:level.clutch?465:485,w:two?160:280,h:44,kind:ui.guide?.stage==='hold'?'setting-link':'main',disabled:!!ui.cabinMotion||held,action:'turn-cabin:'+i});
+          add({id:i===0?'turn-cabin':'turn-cabin-1',label:held?'已固定':ui.cabinMotion?(ui.cabinMotion.groups.some(g=>g.index===i)?'转动中…':'保持不动'):status.blocked.length?'先移开跨舱伙伴':two?(a.heldCabin!==null?(i===0?'只转左舱 ↻':'只转右舱 ↻'):(i===0?'转左舱 ↻':'转右舱 ↻')):ui.guide?.stage==='turn'?'② 带重型伙伴转身':'转动中舱 · 顺时针 90°',icon:'rotate',x:two?28+i*174:55,y:level.clutch?465:485,w:two?160:280,h:44,kind:ui.guide?.stage==='hold'?'setting-link':'main',disabled:!!ui.cabinMotion||held,action:'turn-cabin:'+i});
           if(level.clutch)add({id:'hold-'+i,label:held?'松开固定':(ui.guide?.stage==='hold'?'① ':'')+(i===0?'固定左舱':'固定右舱'),x:28+i*174,y:511,w:160,h:40,kind:ui.guide?.stage==='hold'?'main':'setting-link',disabled:!!ui.cabinMotion,action:'hold:'+i});
         }
       }

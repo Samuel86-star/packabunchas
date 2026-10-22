@@ -18,7 +18,7 @@ music.setHidden(document.hidden);
 function sound(kind,detail={}){
   try{
     audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')void audio.resume();
-    if(detail.finale&&playLinkedSound(audio,kind,detail))return;
+    if(detail.linkedLevel&&playLinkedSound(audio,kind,detail))return;
     if(kind==='cabin'){
       const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type='triangle';
       o.frequency.setValueAtTime(125,t);o.frequency.exponentialRampToValueAtTime(420,t+.4);o.frequency.setValueAtTime(660,t+.44);

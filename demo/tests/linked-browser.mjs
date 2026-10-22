@@ -47,17 +47,18 @@ try{
   if(!touch){
    const audio=await f.page.evaluate(async()=>{
     const {playLinkedSound}=await import('./linked-sound.js'),result=[];
-    for(const kind of ['cabin','cabin-seat','full']){
+    for(const linkedLevel of [1,2,3,4,5,6])for(const kind of ['cabin','cabin-seat','full',...(linkedLevel>=5?['cabin-hold']:[])]){
      const context=new OfflineAudioContext(1,48000*2,48000);
-     playLinkedSound(context,kind,{heavy:'D',groups:[{index:0},{index:1}]});
+     playLinkedSound(context,kind,{linkedLevel,heavy:[2,6].includes(linkedLevel)?'D':null,groups:linkedLevel>=4?[{index:0},{index:1}]:[{index:0}],held:0});
      const buffer=await context.startRendering(),samples=buffer.getChannelData(0);
      let peak=0,energy=0;for(const value of samples){peak=Math.max(peak,Math.abs(value));energy+=value*value;}
-     result.push({kind,peak,rms:Math.sqrt(energy/samples.length)});
+     result.push({linkedLevel,kind,peak,rms:Math.sqrt(energy/samples.length)});
     }return result;
    });
    assert(audio.every(a=>a.peak>.01&&a.peak<1&&a.rms>0));
+   const departures=audio.filter(a=>a.kind==='full');assert(departures.every((a,i)=>i===0||a.rms>departures[i-1].rms),'departure layers increase across all six levels');
    await fs.writeFile(`${out}/audio.json`,JSON.stringify(audio,null,2));
-   checks.push('Offline audio renders drive, heavy latch and full departure without silence or clipping');
+   checks.push('All six audio stages render without silence or clipping; departure RMS increases, with finale strongest');
   }
   for(const l of LINKED_LEVELS){
    let state=await f.read();assert.equal(state.level.id,l.id);assert.equal(state.mode,'play');
@@ -67,10 +68,12 @@ try{
    for(const [i,step]of witness.steps.entries()){
     if(step.kind==='turn'){
      await f.click(step.index?'turn-cabin-1':'turn-cabin');assert((await f.read()).cabinMotion);
+     if(l.id===3)assert.equal((await f.read()).buttons.find(b=>b.id===(step.index?'turn-cabin':'turn-cabin-1')).label,'保持不动');
      if(i===witness.steps.findIndex(s=>s.kind==='turn')){await f.page.evaluate(()=>advanceTime(210));await f.page.screenshot({path:`${out}/${tag}-turn-${l.id}.png`});}
-     if(l.id===6&&(await f.read()).cabinMotion?.impact?.heavy){await f.page.evaluate(()=>advanceTime(180));await f.page.screenshot({path:`${out}/${tag}-heavy-turn-6.png`});}
+     if((await f.read()).cabinMotion?.impact?.heavy){if(i!==witness.steps.findIndex(s=>s.kind==='turn'))await f.page.evaluate(()=>advanceTime(180));await f.page.screenshot({path:`${out}/${tag}-heavy-turn-${l.id}.png`});}
+     if(l.id===5&&(await f.read()).heldCabin!==null){await f.page.evaluate(()=>advanceTime(100));await f.page.screenshot({path:`${out}/${tag}-solo-5.png`});}
      await f.page.evaluate(()=>advanceTime(600));
-     if(l.id===6&&(await f.read()).resonance?.impact?.heavy)await f.page.screenshot({path:`${out}/${tag}-heavy-seat-6.png`});
+     if((await f.read()).resonance?.impact?.heavy)await f.page.screenshot({path:`${out}/${tag}-heavy-seat-${l.id}.png`});
     }else if(step.kind==='hold'){
      await f.click('hold-'+step.index);assert.equal((await f.read()).heldCabin,step.index);
      await f.page.screenshot({path:`${out}/${tag}-hold-${l.id}.png`});
