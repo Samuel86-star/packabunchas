@@ -1,15 +1,13 @@
 import {orient,occupied,cabinsFor} from './core.js';
-import {linkedFeel} from './linked-feel.js';
-import {cabinBadge,clutchBrackets} from './linked-clutch.js';
+import {cabinBadge,clutchBrackets,cabinControlGeometry,controlIcon} from './linked-clutch.js';
 
 // Logical coordinates throughout. Fixed physical control sizes share the same
 // viewport transform as the canvas, pointer input and accessible DOM buttons.
 export function linkedLayout(level,a,v){
- const s=v.scale,h=v.logicalHeight,compact=h*s<620,rhythm=compact?.55:Math.min(1,h/844),buttonH=44/s,gap=8/s;
+ const s=v.scale,h=v.logicalHeight,compact=h*s<620,rhythm=compact?.55:Math.min(1,h/844),buttonH=44/s;
  const toolsY=h-12/s-buttonH,trayH=Math.min(148,Math.max(100/s,h*.18));
  const tray={x:18,y:toolsY-12/s-trayH,w:354,h:trayH};
- const controlsY=tray.y-12/s-buttonH-(level.clutch&&!compact?buttonH+gap:0);
- const top=118/s+64*rhythm,bottom=controlsY-42*rhythm-10/s;
+ const top=154/s,bottom=tray.y-42*rhythm-12/s;
  const u=Math.min(264/level.width,(bottom-top)/level.height);
  const board={x:(390-level.width*u)/2,y:(top+bottom-level.height*u)/2,u,w:level.width*u,h:level.height*u,rhythm};
  const waiting=level.pieces.filter(p=>!p.locked),slot=330/waiting.length;
@@ -19,55 +17,49 @@ export function linkedLayout(level,a,v){
   const pose=a.placements[p.id],trayPose={x,y,u:unit,w:cw*unit,h:ch*unit};
   return {...p,r,oriented:cells,tray:trayPose,view:pose?{x:board.x+pose.x*u,y:board.y+pose.y*u,u,w:cw*u,h:ch*u}:trayPose,placed:!!pose};
  });
- return {board,pieces,boardAreaTop:board.y-16/s,boardAreaBottom:board.y+board.h+20/s,trayBounds:tray,ui:{compact,controlsY,toolsY,buttonH,gap,noteY:103/s,celebrationY:Math.max(board.y+board.h+90/s,h*.65)}};
+ return {board,pieces,boardAreaTop:board.y-16/s,boardAreaBottom:board.y+board.h+20/s,trayBounds:tray,ui:{compact,controlsY:board.y-56/s,toolsY,buttonH,noteY:60/s,celebrationY:Math.max(board.y+board.h+90/s,h*.65)}};
 }
 export function linkedMessage(ui){
- if(ui.notice?.error)return ui.notice.text;
- if(ui.preview)return ui.preview.valid?'松手，让伙伴坐好':'这里放不下，换个空位';
+ if(ui.notice?.error||ui.notice?.help)return ui.notice.text;
+ if(ui.drag||ui.cabinMotion)return '';
  if(ui.guide?.stage!=='done'&&ui.guide?.text)return ui.guide.text;
- const feedback=linkedFeel.cue(ui);if(feedback)return feedback;
- if(ui.landing)return ui.landing.boarded?'坐好了！继续安排下一位':'位置调整好了';
- if(ui.notice)return ui.notice.text;
- const selected=ui.level.pieces.find(p=>p.id===ui.selected);
- if(selected)return selected.heavy?'重型伙伴要借船舱调头':'拖动伙伴，或点下方旋转';
- return '拖动伙伴，填满船舱';
+ return '';
 }
 function header({text},ui,v){
- const s=v.scale,a=ui.a,l=ui.level;
- text(`${l.id}/6  ${l.title}`,195,58/s,18/s,'#fff1d3',800,'center',350);
- const state=l.gears?(a.heldCabin===null?'双舱联动':`${a.heldCabin?'右':'左'}舱锁定`):cabinsFor(l).length>1?'左右独立':'整舱换位';
- text(`登船 ${Object.keys(a.placements).length}/${l.pieces.length}  ·  ${state}`,195,79/s,12/s,'#d2e8df',600,'center');
+ text(`第 ${ui.level.id} 关`,195,31/v.scale,18/v.scale,'#fff1d3',800,'center');
 }
 function note({rect,text},ui,v){
+ const message=linkedMessage(ui);if(!message)return;
  const y=ui.geometry.ui.noteY,s=v.scale;
- rect(14,y-17/s,362,28/s,'#082f3deb',10);
- text(linkedMessage(ui),195,y,13/s,ui.notice?.error?'#ffcfaa':'#f3f6e8',650,'center',342);
+ rect(14,y-16/s,362,24/s,'#082f3deb',10);
+ text(message,195,y,12/s,ui.notice?.error?'#ffcfaa':'#f3f6e8',650,'center',342);
 }
-function controls({add,rect,text},ui,v){
- const {level,a,geometry:g}=ui,{controlsY:y,buttonH:h,gap,compact}=g.ui,cabins=cabinsFor(level),two=cabins.length>1,inline=compact&&level.clutch;
+function controls({add,rect,text,context},ui,v){
+ const s=v.scale,{level,a,geometry:g}=ui,cabins=cabinsFor(level);
  for(const [i]of cabins.entries()){
-  const held=a.heldCabin===i,moving=ui.cabinMotion?.groups.some(group=>group.index===i),groupW=(354-12/v.scale)/2;
-  const x=inline?18+i*(groupW+12/v.scale):two?28+i*174:55,w=inline?groupW-54/v.scale:two?160:280;
-  const side=i?'右舱':'左舱',color=i?'#a4eaff':'#ffe4a0';
-  if(inline)rect(x-3/v.scale,y-3/v.scale,groupW+6/v.scale,h+6/v.scale,'#082c3c',15,color);
-  const secondary=ui.guide?.stage==='load'||ui.guide?.stage==='hold';
-  add({id:i?'turn-cabin-1':'turn-cabin',label:held?'已锁定':ui.cabinMotion?(moving?'转动中…':'保持不动'):two?(i?'转右舱 ↻':'转左舱 ↻'):'转船舱 ↻',x,y,w,h,kind:secondary?'setting-link':'main',disabled:!!ui.cabinMotion||held,action:'turn-cabin:'+i});
-  rect(x+18,y+h-3/v.scale,w-36,2/v.scale,i?'#a4eaff':'#ffe4a0',1);
+  const {x,y,w,h,cx}=cabinControlGeometry(level,g.board,s,i),side=cabins.length===1?'船舱':i?'右舱':'左舱',color=i?'#a4eaff':'#ffe4a0';
+  const held=a.heldCabin===i,frozen=ui.mode!=='play'||!!ui.cabinMotion;
+  rect(x-4/s,y-23/s,w+8/s,h+27/s,'#103444',12/s,color);
+  text(side,cx,y-7/s,12/s,color,750,'center');
+  add({id:i?'turn-cabin-1':'turn-cabin',label:'旋转'+side,visualLabel:'',x,y,w:h,h,kind:held?'setting-link':'main',disabled:frozen||held,action:'turn-cabin:'+i});
+  controlIcon(context,ui,i,'turn',x+h/2,y+h/2,s);
   if(level.clutch){
-   const hx=inline?x+w+6/v.scale:x,hy=inline?y:y+h+gap,hw=inline?48/v.scale:w,primary=ui.guide?.stage==='hold';
-   add({id:'hold-'+i,label:(held?'解锁':'锁定')+side,...(inline?{visualLabel:''}:{}),x:hx,y:hy,w:hw,h,kind:primary?'main':'setting-link',disabled:!!ui.cabinMotion,action:'hold:'+i});
-   if(inline){
-    const ink=primary?'#183f47':ui.cabinMotion?'#b2c4c9':color;
-    text(side,hx+hw/2,hy+17/v.scale,12/v.scale,ink,750,'center',hw-8/v.scale);
-    text(held?'解锁':'锁定',hx+hw/2,hy+34/v.scale,13/v.scale,ink,750,'center',hw-8/v.scale);
-   }
+   const hx=x+h+6/s;
+   add({id:'hold-'+i,label:(held?'解锁':'锁定')+side,visualLabel:'',x:hx,y,w:h,h,kind:held?'main':'setting-link',disabled:frozen,action:'hold:'+i});
+   controlIcon(context,ui,i,'hold',hx+h/2,y+h/2,s);
   }
+ }
+ if(level.gears){
+  const centers=cabins.map((_,i)=>cabinControlGeometry(level,g.board,s,i).cx),y=g.board.y-6/s;
+  // The bridge connects both turn controls only while the gear train is engaged.
+  if(a.heldCabin===null){rect(centers[0],y,(centers[1]-centers[0]),2/s,'#ffe4a0',1/s);rect(195-4/s,y-3/s,8/s,8/s,'#ffe4a0',4/s);}
  }
 }
 function tray({rect,text,creature,buttons},ui,v){
  const b=ui.geometry.trayBounds,s=v.scale;
  rect(b.x,b.y,b.w,b.h,'#123f4d',18,'#94c9b9');
  text('待命区',b.x+14,b.y+19/s,12/s,'#d4eade',650);
+ text(`${Object.keys(ui.a.placements).length}/${ui.level.pieces.length} 已登船`,b.x+b.w-12,b.y+19/s,11/s,'#d4eade',600,'right');
  for(const p of ui.geometry.pieces.filter(p=>!p.locked)){
   if(!p.placed&&ui.drag?.id!==p.id&&ui.returning?.id!==p.id)creature(p,p.tray.x,p.tray.y,p.tray.u,p.r,{selected:ui.selected===p.id,emphasized:ui.selected===p.id||ui.guide?.piece===p.id});
   if(p.heavy&&!p.placed)text('重',p.tray.x+p.tray.w,p.tray.y,11/s,'#ffe09a',800,'right');
@@ -77,24 +69,10 @@ function tray({rect,text,creature,buttons},ui,v){
 }
 function tools({add},ui){
  const {toolsY:y,buttonH:h}=ui.geometry.ui,frozen=ui.mode==='launch'||!!ui.cabinMotion,heavy=ui.level.pieces.find(p=>p.id===ui.selected)?.heavy;
- add({id:'undo',label:'撤销',icon:'undo',x:28,y,w:150,h,kind:'setting-link',disabled:frozen||!ui.a.history.length,action:'undo'});
- add({id:'rotate',label:'旋转伙伴 ↻',x:190,y,w:172,h,kind:'main',disabled:frozen||!ui.selected||!!heavy,action:'rotate'});
+ for(const [i,id]of ['undo','rotate','hint'].entries())add({id,label:['撤销','旋转','提示'][i],icon:['undo','rotate','bulb'][i],x:18+i*122,y,w:110,h,kind:i===1?'tool-main':'tool',disabled:frozen||(i===0?!ui.a.history.length:i===1?!ui.selected||!!heavy:false),action:id});
 }
 function board(c,ui,b){
  clutchBrackets(c,ui,b);
- // Teach the mapping in the empty strip below the hull; never cover puzzle cells.
- if(ui.mode==='play'&&ui.level.id===5&&ui.geometry.ui.compact&&!ui.drag&&!ui.cabinMotion&&['hold','solo'].includes(ui.guide?.stage)){
-  const g=ui.geometry.ui,s=44/g.buttonH,inline=g.compact,groupW=(354-12/s)/2;
-  c.save();c.lineWidth=1.5/s;
-  for(const [i,cb]of cabinsFor(ui.level).entries()){
-   if(ui.guide.stage==='solo'&&ui.a.heldCabin===i)continue;
-   const x=inline?18+i*(groupW+12/s):28+i*174,w=inline?groupW-54/s:160;
-   const to=ui.guide.stage==='hold'&&inline?x+w+30/s:x+w/2,sy=b.y+b.h+42*b.rhythm+2/s,ey=g.controlsY-5/s;
-   c.strokeStyle=i?'#a4eaff':'#ffe4a0';c.fillStyle=c.strokeStyle;
-   c.beginPath();c.moveTo(b.x+(cb.x+cb.size/2)*b.u,sy);c.lineTo(to,ey-3/s);c.stroke();
-   c.beginPath();c.moveTo(to,ey);c.lineTo(to-3/s,ey-4/s);c.lineTo(to+3/s,ey-4/s);c.closePath();c.fill();
-  }c.restore();
- }
  if(!ui.notice?.error||!ui.notice.blocked?.length||ui.drag)return;
  c.save();c.strokeStyle='#ffb88c';c.lineWidth=4;
  for(const id of ui.notice.blocked){
@@ -105,4 +83,4 @@ function board(c,ui,b){
   }c.stroke();
  }c.restore();
 }
-export const linkedUI={minHeight:560,layout:linkedLayout,header,note,controls,tray,tools,board,cabinBadge};
+export const linkedUI={minHeight:560,layout:linkedLayout,header,note,controls,tray,tools,board,cabinBadge,controlsOnCabin:true};

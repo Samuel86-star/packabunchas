@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checks": [
+    "390-844-mouse: 44px cabin-mounted controls, three-button toolbar, DOM/canvas alignment, resize, quiet header and on-demand hint; level 2 load/turn and level 5 either-side hold/solo turn using in-place cues, no rules opened; once-only teaching stays dismissed after undo/restart/reload",
+    "375-667-touch: 44px cabin-mounted controls, three-button toolbar, DOM/canvas alignment, resize, quiet header and on-demand hint; level 2 load/turn and level 5 either-side hold/solo turn using in-place cues, no rules opened; once-only teaching stays dismissed after undo/restart/reload",
+    "320-568-touch: 44px cabin-mounted controls, three-button toolbar, DOM/canvas alignment, resize, quiet header and on-demand hint; level 2 load/turn and level 5 either-side hold/solo turn using in-place cues, no rules opened; once-only teaching stays dismissed after undo/restart/reload",
+    "320-480-touch: 44px cabin-mounted controls, three-button toolbar, DOM/canvas alignment, resize, quiet header and on-demand hint; level 2 load/turn and level 5 either-side hold/solo turn using in-place cues, no rules opened; once-only teaching stays dismissed after undo/restart/reload"
+  ],
+  "errors": []
+}

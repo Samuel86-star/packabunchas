@@ -68,7 +68,7 @@ try{
    for(const [i,step]of witness.steps.entries()){
     if(step.kind==='turn'){
      await f.click(step.index?'turn-cabin-1':'turn-cabin');assert((await f.read()).cabinMotion);
-     if(l.id===3)assert.equal((await f.read()).buttons.find(b=>b.id===(step.index?'turn-cabin':'turn-cabin-1')).label,'保持不动');
+     if(l.id===3)assert.deepEqual((await f.read()).cabinMotion.groups.map(g=>g.index),[step.index??0]);
      if(i===witness.steps.findIndex(s=>s.kind==='turn')){await f.page.evaluate(()=>advanceTime(210));await f.page.screenshot({path:`${out}/${tag}-turn-${l.id}.png`});}
      if((await f.read()).cabinMotion?.impact?.heavy){if(i!==witness.steps.findIndex(s=>s.kind==='turn'))await f.page.evaluate(()=>advanceTime(180));await f.page.screenshot({path:`${out}/${tag}-heavy-turn-${l.id}.png`});}
      if(l.id===5&&(await f.read()).heldCabin!==null){await f.page.evaluate(()=>advanceTime(100));await f.page.screenshot({path:`${out}/${tag}-solo-5.png`});}
@@ -103,7 +103,7 @@ try{
   await f.click('sample-route');await f.click('level-4');await f.click('turn-cabin');await f.page.evaluate(()=>advanceTime(600));
   await f.place('C',witnesses[3].solution.C);const before=(await f.read()).pieces.map(p=>p.placed);
   await f.click('turn-cabin-1');assert.deepEqual((await f.read()).pieces.map(p=>p.placed),before);assert((await f.read()).notice.includes('跨在舱边'));
-  assert.equal((await f.read()).buttons.find(b=>b.id==='turn-cabin-1').label,'转右舱 ↻');
+  assert.equal((await f.read()).buttons.find(b=>b.id==='turn-cabin-1').label,'旋转右舱');
   await f.page.screenshot({path:`${out}/${tag}-blocked.png`});
   assert.equal(await f.page.evaluate(key=>localStorage.getItem(key),SAVE_KEY),'release-save-sentinel');
   checks.push(`${tag}: all six real-input completions, shared rotation/transport/gears/holding, rule screens, automatic progression, save/reload, undo/restart, heavy rotation rejection, atomic border blocking`);

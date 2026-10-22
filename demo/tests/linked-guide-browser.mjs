@@ -44,6 +44,13 @@ async function fixture(width,height,touch=false){
 try{
  for(const [width,height,touch] of [[390,844,false],[375,667,true],[320,568,true],[320,480,true]]){
   const f=await fixture(width,height,touch),tag=`${width}-${height}-${touch?'touch':'mouse'}`;
+  assert.equal((await f.read()).guide.stage,'intro');
+  for(const [id,label]of [['undo','撤销'],['rotate','旋转'],['hint','提示']])assert.equal(await f.page.locator('#control-'+id).getAttribute('aria-label'),label);
+  await f.page.screenshot({path:`${out}/${tag}-1-intro.png`});
+  await f.click('turn-cabin');await f.page.evaluate(()=>advanceTime(600));await f.click('undo');assert.equal((await f.read()).guide,null);
+  await f.page.reload();await f.page.waitForFunction(()=>window.render_game_to_text);assert.equal((await f.read()).guide,null);
+  await f.page.screenshot({path:`${out}/${tag}-1-quiet.png`});
+  await f.click('hint');assert((await f.read()).notice);await f.page.screenshot({path:`${out}/${tag}-1-hint.png`});await f.page.evaluate(()=>advanceTime(6100));assert.equal((await f.read()).notice,null);
   await f.click('sample-route');await f.click('level-2');
   let state=await f.read();assert.equal(state.modal,null);assert.equal(state.guide.stage,'load');
   await f.page.screenshot({path:`${out}/${tag}-2-load.png`});
@@ -60,19 +67,19 @@ try{
   await f.page.screenshot({path:`${out}/${tag}-2-turn.png`});
   await f.click((await f.read()).guide.button);await f.page.evaluate(()=>advanceTime(600));
   assert.equal((await f.read()).guide.stage,'done');await f.page.screenshot({path:`${out}/${tag}-2-done.png`});
-  await f.click('undo');assert.equal((await f.read()).guide.stage,'turn');
-  await f.click('menu');await f.click('modal-restart-confirm');await f.click('modal-restart');assert.equal((await f.read()).guide.stage,'load');
+  await f.click('undo');assert.equal((await f.read()).guide.stage,'done');
+  await f.click('menu');await f.click('modal-restart-confirm');await f.click('modal-restart');assert.equal((await f.read()).guide.stage,'done');
   await f.click('sample-route');await f.click('level-5');assert.equal((await f.read()).guide.stage,'hold');
   await inspectControls();assert.equal(await f.page.locator('#control-restart').count(),0);
   for(const [i,side]of ['左舱','右舱'].entries())assert.equal(await f.page.locator('#control-hold-'+i).getAttribute('aria-label'),'锁定'+side);
   await f.page.screenshot({path:`${out}/${tag}-5-hold.png`});
   for(const held of [0,1]){
-   await f.click('hold-'+held);state=await f.read();assert.equal(state.guide.stage,'solo');
+   await f.click('hold-'+held);state=await f.read();assert.equal(state.guide.stage,held===0?'solo':'done');
    assert.equal(await f.page.locator('#control-hold-'+held).getAttribute('aria-label'),'解锁'+(held?'右舱':'左舱'));
    assert.equal(await f.page.locator('#control-hold-'+(1-held)).getAttribute('aria-label'),'锁定'+(held?'左舱':'右舱'));
    const before=state.pieces.filter(p=>p.locked).map(p=>p.placed);
    await f.page.screenshot({path:`${out}/${tag}-5-solo-${held}.png`});
-   await f.click(state.guide.button);await f.page.evaluate(()=>advanceTime(600));
+   await f.click(held===0?'turn-cabin-1':'turn-cabin');await f.page.evaluate(()=>advanceTime(600));
    state=await f.read();assert.equal(state.guide.stage,'done');assert.deepEqual(state.pieces.filter(p=>p.locked)[held].placed,before[held]);
    assert.equal(state.modal,null);await f.page.screenshot({path:`${out}/${tag}-5-done-${held}.png`});
    await f.click('hold-'+held);await f.page.evaluate(()=>advanceTime(1200));
@@ -80,12 +87,12 @@ try{
    await f.page.screenshot({path:`${out}/${tag}-5-unlocked-${held}.png`});
    await f.click('undo');
    await f.page.reload();await f.page.waitForFunction(()=>window.render_game_to_text&&JSON.parse(render_game_to_text()).buttons.length>0);assert.equal((await f.read()).guide.stage,'done');
-   await f.click('undo');assert.equal((await f.read()).guide.stage,'solo');
-   await f.click('hold-'+held);assert.equal((await f.read()).guide.stage,'hold');
+   await f.click('undo');assert.equal((await f.read()).guide.stage,'done');
+   await f.click('hold-'+held);assert.equal((await f.read()).guide.stage,'done');
   }
   await f.page.setViewportSize({width:390,height:844});await f.page.waitForTimeout(60);
   await f.page.setViewportSize({width,height});await f.page.waitForTimeout(60);await inspectControls();
-  checks.push(`${tag}: 44px controls, DOM/canvas alignment, resize, retired completion messages after unlock; level 2 load/turn and level 5 either-side hold/solo turn using in-place cues, no rules opened; undo/restart/reload adapt correctly`);
+  checks.push(`${tag}: 44px cabin-mounted controls, three-button toolbar, DOM/canvas alignment, resize, quiet header and on-demand hint; level 2 load/turn and level 5 either-side hold/solo turn using in-place cues, no rules opened; once-only teaching stays dismissed after undo/restart/reload`);
   await f.context.close();
  }
  assert.deepEqual(errors,[]);await fs.writeFile(`${out}/report.json`,JSON.stringify({passed:true,checks,errors},null,2));console.log(JSON.stringify({passed:true,checks,errors}));

@@ -864,7 +864,7 @@ export function makeRenderer(canvas,options={}){
           const label=held?(i===0?'左舱不动':'右舱不动'):cabins.length===1?'联动中舱 ↻':(i===0?'左舱':'右舱')+(group?(group.turns===3?' ↺':' ↻'):'');
           if(!catalog.ui?.cabinBadge?.(c,{rect,text},ui,b,i)){rect(x+size/2-35,y-25,70,20,i===0?'#715325':'#24516a',8,color);text(label,x+size/2,y-11,11,'#fff1c8',750,'center');}
         }
-        if(level.gears){
+        if(level.gears&&!catalog.ui?.controlsOnCabin){
           const x=b.x+(cabins[0].x+cabins[0].size+cabins[1].x)*b.u/2,y=b.y-15,linked=a.heldCabin===null;
           c.save();c.strokeStyle=linked?'#ffe3a5':'#7b9e9d';c.lineWidth=2;
           for(const [side,dx]of [[1,-7],[-1,7]]){c.save();c.translate(x+dx,y);if(linked&&ui.cabinMotion)c.rotate(side*ui.cabinMotion.elapsed/200);c.beginPath();c.arc(0,0,5,0,Math.PI*2);c.stroke();for(let n=0;n<8;n++){c.rotate(Math.PI/4);c.beginPath();c.moveTo(5,0);c.lineTo(8,0);c.stroke();}c.restore();}
@@ -913,7 +913,7 @@ export function makeRenderer(canvas,options={}){
       const msg=ui.resonance&&ui.wishMet?level.wish.thanks:ui.mode==='launch'?'大家都到齐了，出发！':ui.preview?(ui.preview.valid?'已吸附，松手确认':'这里放不下，松手会回原位'):ui.landing?`${ui.landing.boarded?'登船成功':'位置已调整'} · ${Object.keys(a.placements).length} / ${level.pieces.length}`:ui.notice?.text||
         (hintRemove?`先把 ${a.hint.id} 伙伴拖回待命区，再重新安排`:hintPlace?(hintValid?'把高亮伙伴拖到虚线附近，自动对齐':'局面变了，原提示暂不适用，可以撤销一步'):ui.challenge?.kind==='moves'?'登船、调整、移回和撤销摆放，各用 1 步':ui.challenge?.kind==='time'?'倒计时挑战 · 设置与提示中暂停':level.instruction);
       const cue=(!ui.preview&&!ui.notice?.error&&catalog.feel?.cue(ui))||(ui.guide&&!ui.preview&&!ui.notice?.error&&!ui.cabinMotion?ui.guide.text:msg);
-      if(catalog.ui){flow=false;catalog.ui.note({rect,text},ui,viewport);catalog.ui.controls({add,rect,text},ui,viewport);catalog.ui.tray({rect,text,creature,buttons},ui,viewport);flow=true;}else{
+      if(catalog.ui){flow=false;catalog.ui.note({rect,text},ui,viewport);catalog.ui.controls({add,rect,text,context:c},ui,viewport);catalog.ui.tray({rect,text,creature,buttons},ui,viewport);flow=true;}else{
       if(cue)readableNote(cue,529,{width:366,size:cue.length>24?12:14,error:ui.notice?.error||ui.preview?.valid===false});
       rect(18,560,354,158,'#071f2c',24);
       rect(18,554,354,158,gradient(554,158,'#f7ebca','#ad8c5d'),24,'#fff0bf');

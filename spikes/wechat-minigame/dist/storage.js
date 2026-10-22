@@ -29,6 +29,7 @@ function decodeSave(raw,catalog=CAMPAIGN){
   save.sound=data.sound!==false;save.reducedMotion=data.reducedMotion===true;
   if(catalog.sample){save.feedback=data.feedback!==false;for(const l of LEVELS)if(l.wish&&save.cleared[l.id]&&data.wishBadges?.[l.id]===true)save.wishBadges[l.id]=true;}
   for(const f of FRIENDS)if(save.cleared[f.level]&&data.unreadFriends?.[f.level]===true)save.unreadFriends[f.level]=true;
+  if(catalog.linked)save.learned=Object.fromEntries(['turn','heavy','hold'].filter(k=>data.learned?.[k]===true).map(k=>[k,true]));
   let recovered=false;
   if(data.current){
     const level=LEVELS.find(l=>l.id===data.current.levelId);
