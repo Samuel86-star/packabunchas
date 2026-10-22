@@ -42,15 +42,25 @@ function note({rect,text},ui,v){
  rect(14,y-17/s,362,28/s,'#082f3deb',10);
  text(linkedMessage(ui),195,y,13/s,ui.notice?.error?'#ffcfaa':'#f3f6e8',650,'center',342);
 }
-function controls({add,rect},ui,v){
+function controls({add,rect,text},ui,v){
  const {level,a,geometry:g}=ui,{controlsY:y,buttonH:h,gap,compact}=g.ui,cabins=cabinsFor(level),two=cabins.length>1,inline=compact&&level.clutch;
  for(const [i]of cabins.entries()){
   const held=a.heldCabin===i,moving=ui.cabinMotion?.groups.some(group=>group.index===i),groupW=(354-12/v.scale)/2;
   const x=inline?18+i*(groupW+12/v.scale):two?28+i*174:55,w=inline?groupW-54/v.scale:two?160:280;
+  const side=i?'右舱':'左舱',color=i?'#a4eaff':'#ffe4a0';
+  if(inline)rect(x-3/v.scale,y-3/v.scale,groupW+6/v.scale,h+6/v.scale,'#082c3c',15,color);
   const secondary=ui.guide?.stage==='load'||ui.guide?.stage==='hold';
   add({id:i?'turn-cabin-1':'turn-cabin',label:held?'已锁定':ui.cabinMotion?(moving?'转动中…':'保持不动'):two?(i?'转右舱 ↻':'转左舱 ↻'):'转船舱 ↻',x,y,w,h,kind:secondary?'setting-link':'main',disabled:!!ui.cabinMotion||held,action:'turn-cabin:'+i});
   rect(x+18,y+h-3/v.scale,w-36,2/v.scale,i?'#a4eaff':'#ffe4a0',1);
-  if(level.clutch)add({id:'hold-'+i,label:inline?(held?'解锁':'锁定'):held?'解锁此舱':i?'锁定右舱':'锁定左舱',x:inline?x+w+6/v.scale:x,y:inline?y:y+h+gap,w:inline?48/v.scale:w,h,kind:ui.guide?.stage==='hold'?'main':'setting-link',disabled:!!ui.cabinMotion,action:'hold:'+i});
+  if(level.clutch){
+   const hx=inline?x+w+6/v.scale:x,hy=inline?y:y+h+gap,hw=inline?48/v.scale:w,primary=ui.guide?.stage==='hold';
+   add({id:'hold-'+i,label:(held?'解锁':'锁定')+side,...(inline?{visualLabel:''}:{}),x:hx,y:hy,w:hw,h,kind:primary?'main':'setting-link',disabled:!!ui.cabinMotion,action:'hold:'+i});
+   if(inline){
+    const ink=primary?'#183f47':ui.cabinMotion?'#b2c4c9':color;
+    text(side,hx+hw/2,hy+17/v.scale,12/v.scale,ink,750,'center',hw-8/v.scale);
+    text(held?'解锁':'锁定',hx+hw/2,hy+34/v.scale,13/v.scale,ink,750,'center',hw-8/v.scale);
+   }
+  }
  }
 }
 function tray({rect,text,creature,buttons},ui,v){
@@ -70,6 +80,19 @@ function tools({add},ui){
  add({id:'rotate',label:'旋转伙伴 ↻',x:190,y,w:172,h,kind:'main',disabled:frozen||!ui.selected||!!heavy,action:'rotate'});
 }
 function board(c,ui,b){
+ // Teach the mapping in the empty strip below the hull; never cover puzzle cells.
+ if(ui.mode==='play'&&ui.level.id===5&&ui.geometry.ui.compact&&!ui.drag&&!ui.cabinMotion&&['hold','solo'].includes(ui.guide?.stage)){
+  const g=ui.geometry.ui,s=44/g.buttonH,inline=g.compact,groupW=(354-12/s)/2;
+  c.save();c.lineWidth=1.5/s;
+  for(const [i,cb]of cabinsFor(ui.level).entries()){
+   if(ui.guide.stage==='solo'&&ui.a.heldCabin===i)continue;
+   const x=inline?18+i*(groupW+12/s):28+i*174,w=inline?groupW-54/s:160;
+   const to=ui.guide.stage==='hold'&&inline?x+w+30/s:x+w/2,sy=b.y+b.h+42*b.rhythm+2/s,ey=g.controlsY-5/s;
+   c.strokeStyle=i?'#a4eaff':'#ffe4a0';c.fillStyle=c.strokeStyle;
+   c.beginPath();c.moveTo(b.x+(cb.x+cb.size/2)*b.u,sy);c.lineTo(to,ey-3/s);c.stroke();
+   c.beginPath();c.moveTo(to,ey);c.lineTo(to-3/s,ey-4/s);c.lineTo(to+3/s,ey-4/s);c.closePath();c.fill();
+  }c.restore();
+ }
  if(!ui.notice?.error||!ui.notice.blocked?.length||ui.drag)return;
  c.save();c.strokeStyle='#ffb88c';c.lineWidth=4;
  for(const id of ui.notice.blocked){

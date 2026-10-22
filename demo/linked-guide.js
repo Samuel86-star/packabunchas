@@ -21,7 +21,7 @@ export function linkedGuide(level,a){
       return Number.isInteger(held)&&s.heldCabin===held&&s.cabinTurns[held]===prev.cabinTurns[held]&&s.cabinTurns[1-held]!==prev.cabinTurns[1-held];
     });
     if(learned)return {stage:'done'};
-    if(a.heldCabin===null)return {stage:'hold',buttons:['hold-0','hold-1'],text:'想保留哪一边？点下方锁定'};
+    if(a.heldCabin===null)return {stage:'hold',buttons:['hold-0','hold-1'],text:'点一侧「锁定」，让那一舱保持不动'};
     const other=1-a.heldCabin;
     if(cabinTurnStatus(level,a,other).blocked.length)return {stage:'blocked',text:'先移开跨舱伙伴，固定的那边会保持不动'};
     return {stage:'solo',button:other?'turn-cabin-1':'turn-cabin',text:`${a.heldCabin===0?'左':'右'}舱不动了，点「转${other===0?'左':'右'}舱」`};
