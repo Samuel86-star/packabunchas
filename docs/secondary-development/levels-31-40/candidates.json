@@ -1,0 +1,3089 @@
+{
+  "status": "design-only; not registered in any playable catalog",
+  "date": "2026-10-23",
+  "sourceCommit": "35e41e1",
+  "scope": "10 candidate layouts and legal reference routes; no human difficulty or enjoyment validation",
+  "candidates": [
+    {
+      "id": 31,
+      "source": 1,
+      "title": "船舱也会转身",
+      "role": "首次发现",
+      "focus": "先改变空缺，再摆伙伴",
+      "moment": "一次转动，两个常驻伙伴同时换位，新的凹口显露",
+      "cue": "只强调左上角真实旋转按钮",
+      "risk": "把常驻伙伴当作可拖对象",
+      "seconds": [
+        20,
+        45
+      ],
+      "prep": [],
+      "level": {
+        "id": 31,
+        "version": 1,
+        "chapterId": 4,
+        "title": "船舱也会转身",
+        "tag": "整舱换位",
+        "instruction": "先改变空缺，再摆伙伴",
+        "width": 5,
+        "height": 3,
+        "board": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            2
+          ]
+        ],
+        "cabin": {
+          "x": 1,
+          "y": 0,
+          "size": 3
+        },
+        "initialPlacements": {
+          "A": {
+            "x": 1,
+            "y": 0,
+            "r": 0
+          },
+          "B": {
+            "x": 2,
+            "y": 2,
+            "r": 0
+          }
+        },
+        "pieces": [
+          {
+            "id": "A",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "color": [
+              "#a1e9db",
+              "#36ac9a"
+            ],
+            "initialRotation": 0,
+            "locked": true
+          },
+          {
+            "id": "B",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "color": [
+              "#ffe3a3",
+              "#e7a54e"
+            ],
+            "initialRotation": 0,
+            "locked": true
+          },
+          {
+            "id": "C",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ]
+            ],
+            "color": [
+              "#cdbbff",
+              "#9173ce"
+            ],
+            "initialRotation": 1
+          },
+          {
+            "id": "D",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "color": [
+              "#ffb6a8",
+              "#e97c6e"
+            ],
+            "initialRotation": 2
+          },
+          {
+            "id": "E",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                0
+              ]
+            ],
+            "color": [
+              "#a8daff",
+              "#5c9bdb"
+            ],
+            "initialRotation": 1
+          }
+        ],
+        "lesson": "先改变空缺，再摆伙伴"
+      },
+      "referenceSteps": [
+        {
+          "type": "turn",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "pose": {
+            "x": 0,
+            "y": 0,
+            "r": 0
+          }
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "pose": {
+            "x": 3,
+            "y": 0,
+            "r": 3
+          }
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "pose": {
+            "x": 2,
+            "y": 2,
+            "r": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "source": 1,
+      "title": "顺路带上你",
+      "role": "短局巩固",
+      "focus": "普通伙伴也会随舱移动，不必一位位挪",
+      "moment": "已在舱内的三位一起转好，剩下两位连续落位",
+      "cue": "只在实际转动时描边本次携带的伙伴",
+      "risk": "以为只有常驻或重型伙伴能随舱转",
+      "seconds": [
+        15,
+        35
+      ],
+      "prep": [
+        {
+          "type": "place",
+          "id": "D",
+          "pose": {
+            "x": 2,
+            "y": 0,
+            "r": 2
+          }
+        }
+      ],
+      "level": {
+        "id": 32,
+        "version": 1,
+        "chapterId": 4,
+        "title": "顺路带上你",
+        "tag": "整舱换位",
+        "instruction": "普通伙伴也会随舱移动，不必一位位挪",
+        "width": 5,
+        "height": 3,
+        "board": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            2
+          ]
+        ],
+        "cabin": {
+          "x": 1,
+          "y": 0,
+          "size": 3
+        },
+        "initialPlacements": {
+          "A": {
+            "x": 1,
+            "y": 0,
+            "r": 0
+          },
+          "B": {
+            "x": 2,
+            "y": 2,
+            "r": 0
+          },
+          "D": {
+            "x": 2,
+            "y": 0,
+            "r": 2
+          }
+        },
+        "pieces": [
+          {
+            "id": "A",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "color": [
+              "#a1e9db",
+              "#36ac9a"
+            ],
+            "initialRotation": 0,
+            "locked": true
+          },
+          {
+            "id": "B",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "color": [
+              "#ffe3a3",
+              "#e7a54e"
+            ],
+            "initialRotation": 0,
+            "locked": true
+          },
+          {
+            "id": "C",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ]
+            ],
+            "color": [
+              "#cdbbff",
+              "#9173ce"
+            ],
+            "initialRotation": 1
+          },
+          {
+            "id": "D",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "color": [
+              "#ffb6a8",
+              "#e97c6e"
+            ],
+            "initialRotation": 2
+          },
+          {
+            "id": "E",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                0
+              ]
+            ],
+            "color": [
+              "#a8daff",
+              "#5c9bdb"
+            ],
+            "initialRotation": 1
+          }
+        ],
+        "lesson": "普通伙伴也会随舱移动，不必一位位挪"
+      },
+      "referenceSteps": [
+        {
+          "type": "turn",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "pose": {
+            "x": 0,
+            "y": 0,
+            "r": 0
+          }
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "pose": {
+            "x": 4,
+            "y": 0,
+            "r": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "source": 2,
+      "title": "搭个顺风转盘",
+      "role": "重型首教",
+      "focus": "重型先装入，再借舱调头",
+      "moment": "自己按不动的朝向，随整舱咔哒转过去",
+      "cue": "重型D → 合法装载位 → 角上旋转；首次成功后退场",
+      "risk": "不断按底部旋转，却不知道要先装载",
+      "seconds": [
+        35,
+        70
+      ],
+      "prep": [],
+      "level": {
+        "id": 33,
+        "version": 1,
+        "chapterId": 4,
+        "title": "搭个顺风转盘",
+        "tag": "重型伙伴",
+        "instruction": "重型先装入，再借舱调头",
+        "width": 5,
+        "height": 3,
+        "board": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            2
+          ]
+        ],
+        "cabin": {
+          "x": 1,
+          "y": 0,
+          "size": 3
+        },
+        "initialPlacements": {
+          "A": {
+            "x": 1,
+            "y": 0,
+            "r": 0
+          },
+          "B": {
+            "x": 2,
+            "y": 2,
+            "r": 0
+          }
+        },
+        "pieces": [
+          {
+            "id": "A",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "color": [
+              "#a1e9db",
+              "#36ac9a"
+            ],
+            "initialRotation": 0,
+            "locked": true
+          },
+          {
+            "id": "B",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "color": [
+              "#ffe3a3",
+              "#e7a54e"
+            ],
+            "initialRotation": 0,
+            "locked": true
+          },
+          {
+            "id": "C",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ]
+            ],
+            "color": [
+              "#cdbbff",
+              "#9173ce"
+            ],
+            "initialRotation": 1
+          },
+          {
+            "id": "D",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "color": [
+              "#ffb6a8",
+              "#e97c6e"
+            ],
+            "initialRotation": 2,
+            "heavy": true
+          },
+          {
+            "id": "E",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                0
+              ]
+            ],
+            "color": [
+              "#a8daff",
+              "#5c9bdb"
+            ],
+            "initialRotation": 1
+          }
+        ],
+        "lesson": "重型先装入，再借舱调头"
+      },
+      "referenceSteps": [
+        {
+          "type": "place",
+          "id": "D",
+          "pose": {
+            "x": 2,
+            "y": 0,
+            "r": 2
+          }
+        },
+        {
+          "type": "turn",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "pose": {
+            "x": 0,
+            "y": 0,
+            "r": 0
+          }
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "pose": {
+            "x": 4,
+            "y": 0,
+            "r": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "source": 2,
+      "title": "先给大个子让个位",
+      "role": "顺序与恢复",
+      "focus": "先移开占着装载口的C，再装重型D",
+      "moment": "一次让位打开整条装载—调头—补位链",
+      "cue": "无效转动只描边跨界者；主动提示指向C与待命区",
+      "risk": "误以为重来才可恢复，或反复空转",
+      "seconds": [
+        40,
+        80
+      ],
+      "prep": [
+        {
+          "type": "place",
+          "id": "C",
+          "pose": {
+            "x": 2,
+            "y": 0,
+            "r": 1
+          }
+        }
+      ],
+      "level": {
+        "id": 34,
+        "version": 1,
+        "chapterId": 4,
+        "title": "先给大个子让个位",
+        "tag": "重型伙伴",
+        "instruction": "先移开占着装载口的C，再装重型D",
+        "width": 5,
+        "height": 3,
+        "board": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            2
+          ]
+        ],
+        "cabin": {
+          "x": 1,
+          "y": 0,
+          "size": 3
+        },
+        "initialPlacements": {
+          "A": {
+            "x": 1,
+            "y": 0,
+            "r": 0
+          },
+          "B": {
+            "x": 2,
+            "y": 2,
+            "r": 0
+          },
+          "C": {
+            "x": 2,
+            "y": 0,
+            "r": 1
+          }
+        },
+        "pieces": [
+          {
+            "id": "A",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "color": [
+              "#a1e9db",
+              "#36ac9a"
+            ],
+            "initialRotation": 0,
+            "locked": true
+          },
+          {
+            "id": "B",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "color": [
+              "#ffe3a3",
+              "#e7a54e"
+            ],
+            "initialRotation": 0,
+            "locked": true
+          },
+          {
+            "id": "C",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ]
+            ],
+            "color": [
+              "#cdbbff",
+              "#9173ce"
+            ],
+            "initialRotation": 1
+          },
+          {
+            "id": "D",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "color": [
+              "#ffb6a8",
+              "#e97c6e"
+            ],
+            "initialRotation": 2,
+            "heavy": true
+          },
+          {
+            "id": "E",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                0
+              ]
+            ],
+            "color": [
+              "#a8daff",
+              "#5c9bdb"
+            ],
+            "initialRotation": 1
+          }
+        ],
+        "lesson": "先移开占着装载口的C，再装重型D"
+      },
+      "referenceSteps": [
+        {
+          "type": "remove",
+          "id": "C"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "pose": {
+            "x": 2,
+            "y": 0,
+            "r": 2
+          }
+        },
+        {
+          "type": "turn",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "pose": {
+            "x": 0,
+            "y": 0,
+            "r": 0
+          }
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "pose": {
+            "x": 4,
+            "y": 0,
+            "r": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "source": 3,
+      "title": "两边各就各位",
+      "role": "独立双舱",
+      "focus": "左右分别调整，不能只盯着一边",
+      "moment": "两边空缺先后对好，再连续放入四位",
+      "cue": "金/蓝框与各自角上按钮；只有实际移动的一侧有转动反馈",
+      "risk": "把两侧按钮当成同一操作的重复入口",
+      "seconds": [
+        45,
+        90
+      ],
+      "prep": [],
+      "level": {
+        "id": 35,
+        "version": 1,
+        "chapterId": 4,
+        "width": 6,
+        "height": 3,
+        "board": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            2
+          ]
+        ],
+        "cabin": {
+          "x": 0,
+          "y": 0,
+          "size": 3
+        },
+        "cabins": [
+          {
+            "x": 0,
+            "y": 0,
+            "size": 3
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "size": 3
+          }
+        ],
+        "pieces": [
+          {
+            "id": "A",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "color": [
+              "#a1e9db",
+              "#36ac9a"
+            ],
+            "initialRotation": 3,
+            "locked": true,
+            "cabinIndex": 0
+          },
+          {
+            "id": "B",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "color": [
+              "#ffe3a3",
+              "#e7a54e"
+            ],
+            "initialRotation": 0,
+            "locked": true,
+            "cabinIndex": 1
+          },
+          {
+            "id": "C",
+            "cells": [
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                2,
+                1
+              ]
+            ],
+            "color": [
+              "#cdbbff",
+              "#9173ce"
+            ],
+            "initialRotation": 3
+          },
+          {
+            "id": "D",
+            "cells": [
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "color": [
+              "#ffb6a8",
+              "#e97c6e"
+            ],
+            "initialRotation": 3
+          },
+          {
+            "id": "E",
+            "cells": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                2
+              ]
+            ],
+            "color": [
+              "#a8daff",
+              "#5c9bdb"
+            ],
+            "initialRotation": 3
+          },
+          {
+            "id": "F",
+            "cells": [
+              [
+                2,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "color": [
+              "#edb8df",
+              "#b975ab"
+            ],
+            "initialRotation": 3
+          }
+        ],
+        "initialPlacements": {
+          "A": {
+            "x": 1,
+            "y": 0,
+            "r": 3
+          },
+          "B": {
+            "x": 3,
+            "y": 1,
+            "r": 0
+          }
+        },
+        "title": "两边各就各位",
+        "tag": "独立双舱",
+        "lesson": "左右分别调整，不能只盯着一边",
+        "instruction": "左右分别调整，不能只盯着一边"
+      },
+      "referenceSteps": [
+        {
+          "type": "turn",
+          "index": 0
+        },
+        {
+          "type": "turn",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "pose": {
+            "x": 2,
+            "y": 1,
+            "r": 0
+          }
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "pose": {
+            "x": 1,
+            "y": 0,
+            "r": 1
+          }
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "pose": {
+            "x": 0,
+            "y": 0,
+            "r": 0
+          }
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "pose": {
+            "x": 5,
+            "y": 0,
+            "r": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "source": 4,
+      "title": "一转，两边到位",
+      "role": "反向联动",
+      "focus": "预测一次操作对两边的共同影响",
+      "moment": "一指带动两个方向，一次旋转替代上关的分别调整",
+      "cue": "第一次操作展示真实双向运动，随后恢复安静",
+      "risk": "把右舱反转当成操作错误",
+      "seconds": [
+        25,
+        55
+      ],
+      "prep": [],
+      "level": {
+        "id": 36,
+        "version": 1,
+        "chapterId": 4,
+        "width": 6,
+        "height": 3,
+        "board": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            2
+          ]
+        ],
+        "cabin": {
+          "x": 0,
+          "y": 0,
+          "size": 3
+        },
+        "cabins": [
+          {
+            "x": 0,
+            "y": 0,
+            "size": 3
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "size": 3
+          }
+        ],
+        "pieces": [
+          {
+            "id": "A",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "color": [
+              "#a1e9db",
+              "#36ac9a"
+            ],
+            "initialRotation": 3,
+            "locked": true,
+            "cabinIndex": 0
+          },
+          {
+            "id": "B",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "color": [
+              "#ffe3a3",
+              "#e7a54e"
+            ],
+            "initialRotation": 2,
+            "locked": true,
+            "cabinIndex": 1
+          },
+          {
+            "id": "C",
+            "cells": [
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                2,
+                1
+              ]
+            ],
+            "color": [
+              "#cdbbff",
+              "#9173ce"
+            ],
+            "initialRotation": 3
+          },
+          {
+            "id": "D",
+            "cells": [
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "color": [
+              "#ffb6a8",
+              "#e97c6e"
+            ],
+            "initialRotation": 3
+          },
+          {
+            "id": "E",
+            "cells": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                2
+              ]
+            ],
+            "color": [
+              "#a8daff",
+              "#5c9bdb"
+            ],
+            "initialRotation": 3
+          },
+          {
+            "id": "F",
+            "cells": [
+              [
+                2,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "color": [
+              "#edb8df",
+              "#b975ab"
+            ],
+            "initialRotation": 3
+          }
+        ],
+        "initialPlacements": {
+          "A": {
+            "x": 1,
+            "y": 0,
+            "r": 3
+          },
+          "B": {
+            "x": 4,
+            "y": 1,
+            "r": 2
+          }
+        },
+        "title": "一转，两边到位",
+        "tag": "反向齿轮",
+        "lesson": "预测一次操作对两边的共同影响",
+        "instruction": "预测一次操作对两边的共同影响",
+        "gears": true
+      },
+      "referenceSteps": [
+        {
+          "type": "turn",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "pose": {
+            "x": 2,
+            "y": 1,
+            "r": 0
+          }
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "pose": {
+            "x": 1,
+            "y": 0,
+            "r": 1
+          }
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "pose": {
+            "x": 0,
+            "y": 0,
+            "r": 0
+          }
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "pose": {
+            "x": 5,
+            "y": 0,
+            "r": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "source": 5,
+      "title": "这一边先别动",
+      "role": "固定首教",
+      "focus": "保留已经对好的一侧，只调整另一侧",
+      "moment": "点亮一块舱名锁牌；一边稳住，另一边单独归位",
+      "cue": "只指出可操作的舱名锁牌，成功固定后提示自由侧旋转",
+      "risk": "以为固定会锁住整船，或锁定就是通关条件",
+      "seconds": [
+        50,
+        100
+      ],
+      "prep": [],
+      "level": {
+        "id": 37,
+        "version": 1,
+        "chapterId": 4,
+        "width": 6,
+        "height": 3,
+        "board": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            2
+          ]
+        ],
+        "cabin": {
+          "x": 0,
+          "y": 0,
+          "size": 3
+        },
+        "cabins": [
+          {
+            "x": 0,
+            "y": 0,
+            "size": 3
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "size": 3
+          }
+        ],
+        "pieces": [
+          {
+            "id": "A",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "color": [
+              "#a1e9db",
+              "#36ac9a"
+            ],
+            "initialRotation": 3,
+            "locked": true,
+            "cabinIndex": 0
+          },
+          {
+            "id": "B",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "color": [
+              "#ffe3a3",
+              "#e7a54e"
+            ],
+            "initialRotation": 0,
+            "locked": true,
+            "cabinIndex": 1
+          },
+          {
+            "id": "C",
+            "cells": [
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                2,
+                1
+              ]
+            ],
+            "color": [
+              "#cdbbff",
+              "#9173ce"
+            ],
+            "initialRotation": 3
+          },
+          {
+            "id": "D",
+            "cells": [
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "color": [
+              "#ffb6a8",
+              "#e97c6e"
+            ],
+            "initialRotation": 3
+          },
+          {
+            "id": "E",
+            "cells": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                2
+              ]
+            ],
+            "color": [
+              "#a8daff",
+              "#5c9bdb"
+            ],
+            "initialRotation": 3
+          },
+          {
+            "id": "F",
+            "cells": [
+              [
+                2,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "color": [
+              "#edb8df",
+              "#b975ab"
+            ],
+            "initialRotation": 3
+          }
+        ],
+        "initialPlacements": {
+          "A": {
+            "x": 1,
+            "y": 0,
+            "r": 3
+          },
+          "B": {
+            "x": 3,
+            "y": 1,
+            "r": 0
+          }
+        },
+        "title": "这一边先别动",
+        "tag": "固定舱室",
+        "lesson": "保留已经对好的一侧，只调整另一侧",
+        "instruction": "保留已经对好的一侧，只调整另一侧",
+        "gears": true,
+        "clutch": true
+      },
+      "referenceSteps": [
+        {
+          "type": "turn",
+          "index": 0
+        },
+        {
+          "type": "hold",
+          "index": 0
+        },
+        {
+          "type": "turn",
+          "index": 1
+        },
+        {
+          "type": "turn",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "pose": {
+            "x": 2,
+            "y": 1,
+            "r": 0
+          }
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "pose": {
+            "x": 1,
+            "y": 0,
+            "r": 1
+          }
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "pose": {
+            "x": 0,
+            "y": 0,
+            "r": 0
+          }
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "pose": {
+            "x": 5,
+            "y": 0,
+            "r": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "source": 5,
+      "title": "最后再搭这座桥",
+      "role": "跨舱顺序",
+      "focus": "搭桥伙伴先让开接缝，双舱调整完再登船",
+      "moment": "移开阻挡 → 传动恢复 → 稳住一边 → 最后连上",
+      "cue": "失败描边D；主动提示为回收D，不把固定当作万能解法",
+      "risk": "把跨边阻挡误认为按钮失灵",
+      "seconds": [
+        55,
+        110
+      ],
+      "prep": [
+        {
+          "type": "place",
+          "id": "D",
+          "pose": {
+            "x": 1,
+            "y": 2,
+            "r": 1
+          }
+        }
+      ],
+      "level": {
+        "id": 38,
+        "version": 1,
+        "chapterId": 4,
+        "width": 6,
+        "height": 3,
+        "board": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            2
+          ]
+        ],
+        "cabin": {
+          "x": 0,
+          "y": 0,
+          "size": 3
+        },
+        "cabins": [
+          {
+            "x": 0,
+            "y": 0,
+            "size": 3
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "size": 3
+          }
+        ],
+        "pieces": [
+          {
+            "id": "A",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "color": [
+              "#a1e9db",
+              "#36ac9a"
+            ],
+            "initialRotation": 3,
+            "locked": true,
+            "cabinIndex": 0
+          },
+          {
+            "id": "B",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "color": [
+              "#ffe3a3",
+              "#e7a54e"
+            ],
+            "initialRotation": 0,
+            "locked": true,
+            "cabinIndex": 1
+          },
+          {
+            "id": "C",
+            "cells": [
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                2,
+                1
+              ]
+            ],
+            "color": [
+              "#cdbbff",
+              "#9173ce"
+            ],
+            "initialRotation": 3
+          },
+          {
+            "id": "D",
+            "cells": [
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "color": [
+              "#ffb6a8",
+              "#e97c6e"
+            ],
+            "initialRotation": 1
+          },
+          {
+            "id": "E",
+            "cells": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                2
+              ]
+            ],
+            "color": [
+              "#a8daff",
+              "#5c9bdb"
+            ],
+            "initialRotation": 3
+          },
+          {
+            "id": "F",
+            "cells": [
+              [
+                2,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "color": [
+              "#edb8df",
+              "#b975ab"
+            ],
+            "initialRotation": 3
+          }
+        ],
+        "initialPlacements": {
+          "A": {
+            "x": 1,
+            "y": 0,
+            "r": 3
+          },
+          "B": {
+            "x": 3,
+            "y": 1,
+            "r": 0
+          },
+          "D": {
+            "x": 1,
+            "y": 2,
+            "r": 1
+          }
+        },
+        "title": "最后再搭这座桥",
+        "tag": "固定舱室",
+        "lesson": "搭桥伙伴先让开接缝，双舱调整完再登船",
+        "instruction": "搭桥伙伴先让开接缝，双舱调整完再登船",
+        "gears": true,
+        "clutch": true
+      },
+      "referenceSteps": [
+        {
+          "type": "remove",
+          "id": "D"
+        },
+        {
+          "type": "turn",
+          "index": 0
+        },
+        {
+          "type": "hold",
+          "index": 0
+        },
+        {
+          "type": "turn",
+          "index": 1
+        },
+        {
+          "type": "turn",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "pose": {
+            "x": 2,
+            "y": 1,
+            "r": 0
+          }
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "pose": {
+            "x": 1,
+            "y": 0,
+            "r": 1
+          }
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "pose": {
+            "x": 0,
+            "y": 0,
+            "r": 0
+          }
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "pose": {
+            "x": 5,
+            "y": 0,
+            "r": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "source": 6,
+      "title": "把伙伴接到尾舱",
+      "role": "分段接力",
+      "focus": "重型已调头；先保护左侧，再开出右侧接收位",
+      "moment": "从大舱到小尾舱的明确一次移交",
+      "cue": "首次移交可用主动提示看①源伙伴与②落点；不自动完成",
+      "risk": "重新转动重型，破坏已经准备好的朝向",
+      "seconds": [
+        45,
+        95
+      ],
+      "prep": [
+        {
+          "type": "turn",
+          "index": 0
+        },
+        {
+          "type": "turn",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "pose": {
+            "x": 1,
+            "y": 1,
+            "r": 0
+          }
+        },
+        {
+          "type": "turn",
+          "index": 1
+        }
+      ],
+      "level": {
+        "id": 39,
+        "version": 1,
+        "chapterId": 4,
+        "title": "把伙伴接到尾舱",
+        "tag": "重型 × 双舱 × 固定",
+        "instruction": "重型已调头；先保护左侧，再开出右侧接收位",
+        "width": 7,
+        "height": 3,
+        "board": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            6,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            6,
+            2
+          ]
+        ],
+        "cabin": {
+          "x": 1,
+          "y": 0,
+          "size": 3
+        },
+        "initialPlacements": {
+          "A": {
+            "x": 2,
+            "y": 0,
+            "r": 1
+          },
+          "B": {
+            "x": 1,
+            "y": 1,
+            "r": 1
+          },
+          "F": {
+            "x": 5,
+            "y": 0,
+            "r": 3
+          },
+          "D": {
+            "x": 2,
+            "y": 1,
+            "r": 3
+          }
+        },
+        "pieces": [
+          {
+            "id": "A",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "color": [
+              "#a1e9db",
+              "#36ac9a"
+            ],
+            "initialRotation": 1,
+            "locked": true
+          },
+          {
+            "id": "B",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "color": [
+              "#ffe3a3",
+              "#e7a54e"
+            ],
+            "initialRotation": 1,
+            "locked": true
+          },
+          {
+            "id": "C",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ]
+            ],
+            "color": [
+              "#cdbbff",
+              "#9173ce"
+            ],
+            "initialRotation": 1
+          },
+          {
+            "id": "D",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "color": [
+              "#ffb6a8",
+              "#e97c6e"
+            ],
+            "initialRotation": 3,
+            "heavy": true
+          },
+          {
+            "id": "E",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                0
+              ]
+            ],
+            "color": [
+              "#a8daff",
+              "#5c9bdb"
+            ],
+            "initialRotation": 1
+          },
+          {
+            "id": "F",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "color": [
+              "#edb8df",
+              "#b975ab"
+            ],
+            "initialRotation": 3,
+            "locked": true,
+            "cabinIndex": 1
+          },
+          {
+            "id": "G",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "color": [
+              "#c2eaa4",
+              "#7baa57"
+            ],
+            "initialRotation": 1
+          }
+        ],
+        "lesson": "重型已调头；先保护左侧，再开出右侧接收位",
+        "cabins": [
+          {
+            "x": 1,
+            "y": 0,
+            "size": 3
+          },
+          {
+            "x": 5,
+            "y": 0,
+            "size": 2
+          }
+        ],
+        "gears": true,
+        "clutch": true
+      },
+      "referenceSteps": [
+        {
+          "type": "hold",
+          "index": 0
+        },
+        {
+          "type": "turn",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "pose": {
+            "x": 5,
+            "y": 1,
+            "r": 3
+          }
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "pose": {
+            "x": 0,
+            "y": 0,
+            "r": 0
+          }
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "pose": {
+            "x": 2,
+            "y": 2,
+            "r": 0
+          }
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "pose": {
+            "x": 3,
+            "y": 0,
+            "r": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "source": 6,
+      "title": "满载，出发！",
+      "role": "综合收尾",
+      "focus": "自己完成开位、装载、调头、固定、移交和补齐",
+      "moment": "重型归位后连续补满；最后全船闭合、点火、升空",
+      "cue": "不叠加教程；主动提示仍给当前局面的真实下一步",
+      "risk": "最后阶段反复点提示而没有理解接力顺序",
+      "seconds": [
+        75,
+        150
+      ],
+      "prep": [],
+      "level": {
+        "id": 40,
+        "version": 1,
+        "chapterId": 4,
+        "title": "满载，出发！",
+        "tag": "重型 × 双舱 × 固定",
+        "instruction": "自己完成开位、装载、调头、固定、移交和补齐",
+        "width": 7,
+        "height": 3,
+        "board": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            6,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            6,
+            2
+          ]
+        ],
+        "cabin": {
+          "x": 1,
+          "y": 0,
+          "size": 3
+        },
+        "initialPlacements": {
+          "A": {
+            "x": 1,
+            "y": 0,
+            "r": 0
+          },
+          "B": {
+            "x": 2,
+            "y": 2,
+            "r": 0
+          },
+          "F": {
+            "x": 5,
+            "y": 0,
+            "r": 0
+          }
+        },
+        "pieces": [
+          {
+            "id": "A",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "color": [
+              "#a1e9db",
+              "#36ac9a"
+            ],
+            "initialRotation": 0,
+            "locked": true
+          },
+          {
+            "id": "B",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "color": [
+              "#ffe3a3",
+              "#e7a54e"
+            ],
+            "initialRotation": 0,
+            "locked": true
+          },
+          {
+            "id": "C",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ]
+            ],
+            "color": [
+              "#cdbbff",
+              "#9173ce"
+            ],
+            "initialRotation": 1
+          },
+          {
+            "id": "D",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "color": [
+              "#ffb6a8",
+              "#e97c6e"
+            ],
+            "initialRotation": 0,
+            "heavy": true
+          },
+          {
+            "id": "E",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                0
+              ]
+            ],
+            "color": [
+              "#a8daff",
+              "#5c9bdb"
+            ],
+            "initialRotation": 1
+          },
+          {
+            "id": "F",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "color": [
+              "#edb8df",
+              "#b975ab"
+            ],
+            "initialRotation": 0,
+            "locked": true,
+            "cabinIndex": 1
+          },
+          {
+            "id": "G",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "color": [
+              "#c2eaa4",
+              "#7baa57"
+            ],
+            "initialRotation": 1
+          }
+        ],
+        "lesson": "自己完成开位、装载、调头、固定、移交和补齐",
+        "cabins": [
+          {
+            "x": 1,
+            "y": 0,
+            "size": 3
+          },
+          {
+            "x": 5,
+            "y": 0,
+            "size": 2
+          }
+        ],
+        "gears": true,
+        "clutch": true
+      },
+      "referenceSteps": [
+        {
+          "type": "turn",
+          "index": 0
+        },
+        {
+          "type": "turn",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "pose": {
+            "x": 1,
+            "y": 1,
+            "r": 0
+          }
+        },
+        {
+          "type": "turn",
+          "index": 1
+        },
+        {
+          "type": "hold",
+          "index": 0
+        },
+        {
+          "type": "turn",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "pose": {
+            "x": 5,
+            "y": 1,
+            "r": 3
+          }
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "pose": {
+            "x": 0,
+            "y": 0,
+            "r": 0
+          }
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "pose": {
+            "x": 2,
+            "y": 2,
+            "r": 0
+          }
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "pose": {
+            "x": 3,
+            "y": 0,
+            "r": 2
+          }
+        }
+      ]
+    }
+  ]
+}
