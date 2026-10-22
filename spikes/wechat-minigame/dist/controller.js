@@ -123,6 +123,7 @@ function continueGame(){
   enter(target);
 }
 function afterChange(kind='drop',id=selected,detail={}){
+  if(catalog.hint)a.hint=null;
   preview=null;keyboardPose=null;notice=null;if(resonance?.kind==='cabin')resonance=null;if(id)pops[id]=time;
   const wish=wishSatisfied(level,a.placements),full=complete(level,a.placements),enhanced=catalog.sample&&save.feedback!==false;
   const newWish=wish&&!lastWish&&kind!=='undo';lastWish=wish;
@@ -214,7 +215,12 @@ function action(command){
     case 'undo':if(mode==='play'&&!modal&&undo(a,level)){afterChange('undo');if(!modal)say('已撤回一步，可以重新安排');}break;
     case 'hint':
       if(mode!=='play'||modal)break;
-      if(level.cabin){say(catalog.help?.(level,a)??level.instruction);notice.help=true;notice.until=time+6000;break;}
+      if(catalog.hint){
+        const hint=catalog.hint(level,a);
+        if(hint.status!=='ready'){say('暂未找到下一步，请稍后再试',true);break;}
+        a.hint=hint;a.assisted=true;save.hintUsed[hintKey(level)]=true;selected=hint.id??null;store();sound('hint');say(hint.text);break;
+      }
+      if(level.cabin){say(level.instruction);break;}
       if(save.hintUsed[hintKey(level)]){modal='hint-used';break;}
       offeredHint=findHint(level,a.placements);
       if(offeredHint.status==='ready')modal='hint';else say('暂时没找到合适的提示，可以撤销或稍后再试',true);
@@ -328,10 +334,10 @@ function updateDrag(p){
   drag={id:pointer.pieceId,r:pointer.r,x:p.x-pointer.grabX*b.u,y:p.y-pointer.grabY*b.u-lift};
   const anchor={x:(drag.x-b.x)/b.u,y:(drag.y-b.y)/b.u,r:drag.r};
   preview=p.y<geometry.boardAreaBottom&&p.y>geometry.boardAreaTop?{id:drag.id,...snapPlacement(level,a.placements,drag.id,anchor)}:null;
-  // A revealed solution is an explicit assisted target. Only that unplaced
-  // partner aligns to it, and only while the pointer is near its visible bounds.
+  // A revealed solution is an assisted target. Only the indicated partner
+  // aligns near its bounds; linked hints also support moving crew already aboard.
   const h=a.hint;
-  if(preview&&h?.type==='place'&&h.id===drag.id&&!a.placements[h.id]&&validPlacement(level,a.placements,h.id,h.pose)){
+  if(preview&&h?.type==='place'&&h.id===drag.id&&(!a.placements[h.id]||catalog.hint)&&validPlacement(level,a.placements,h.id,h.pose)){
     const hp=level.pieces.find(piece=>piece.id===h.id),cells=orient(hp.cells,h.pose.r);
     const w=Math.max(...cells.map(c=>c[0]))+1,hgt=Math.max(...cells.map(c=>c[1]))+1;
     const x=(p.x-b.x)/b.u-h.pose.x,y=(p.y-b.y)/b.u-h.pose.y;

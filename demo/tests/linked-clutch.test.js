@@ -45,7 +45,7 @@ test('swap and release immediately gray only the fixed rotation icon throughout 
    const calls=[],c=new Proxy({},{get:(_,key)=>(...args)=>calls.push([key,...args]),set:(_,key,value)=>{calls.push([key,value]);return true;}});
    const ui={level,a,geometry,time,save:{},resonance:{at:0,impact:{type:'hold'}}};
    controlIcon(c,ui,i,'turn',0,0,1);
-   assert(calls.some(x=>x[0]==='strokeStyle'&&x[1]===(i===held?'#5c7d86':'#173c47')));
+   assert(calls.some(x=>x[0]==='strokeStyle'&&x[1]===(i===held?'#5c7d86':i?'#a4eaff':'#ffe4a0')));
   }
  }
 });
