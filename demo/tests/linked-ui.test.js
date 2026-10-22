@@ -16,7 +16,7 @@ test('six layouts attach 44px controls above the matching cabin without crowding
   for(const b of buttons){
    assert(b.h*v.scale>=43.99);assert(b.w*v.scale>=43.99);assert(b.x>=0&&b.x+b.w<=390);
    assert((b.y+b.h)*v.scale<=height);
-   if(b.id.startsWith('turn-')||b.id.startsWith('hold-'))assert((g.board.y-b.y-b.h)*v.scale>=9.99);
+   if(b.id.startsWith('turn-')||b.id.startsWith('hold-'))assert(b.y+b.h<=g.board.y+1e-9,'controls never enter the draggable grid');
    else assert(b.y>g.trayBounds.y+g.trayBounds.h);
   }
   for(const b of buttons)for(const other of buttons)if(b!==other){
@@ -41,7 +41,7 @@ test('turn controls anchor to outer cabin corners, with locks inward and names o
    const turn=buttons.find(b=>b.id===(i?'turn-cabin-1':'turn-cabin')),hold=buttons.find(b=>b.id==='hold-'+i),group=cabinControlGeometry(level,geometry.board,v.scale,i);
    assert.equal(turn.label,'旋转'+side);assert.equal(turn.visualLabel,'');assert.equal(!!turn.disabled,i===held);
    assert.equal(hold.label,(i===held?'解锁':'锁定')+side);assert.equal(hold.visualLabel,'');assert(!hold.disabled);
-   assert.equal(turn.y,hold.y);assert(Math.abs(Math.abs(hold.x-turn.x)*v.scale-50)<.01);
+   assert.equal(turn.y,group.turnY);assert.equal(hold.y,group.holdY);assert(Math.abs(Math.abs(hold.x-turn.x)*v.scale-50)<.01);
    assert.equal(turn.x+turn.w/2,group.cornerX);assert.equal(hold.x,group.holdX);assert.equal(Math.sign(hold.x-turn.x),i?-1:1);
    assert.equal(labels[i][0],side);assert.equal(labels[i][1],group.cx);assert.equal(labels[i][2],geometry.board.y+1/v.scale);
   }
@@ -79,4 +79,10 @@ test('cabin controls draw compact 28/30px discs inside 44px invisible touch targ
  assert(buttons.every(b=>b.kind==='hit-only'&&b.w*v.scale===44));
  const discs=rects.filter(r=>r[3]*v.scale>=27.99&&r[3]*v.scale<=30.01);
  assert.equal(discs.length,4);assert(discs.every(r=>r[2]*v.scale<=30.01));
+ for(const button of buttons.filter(b=>b.id.startsWith('turn-'))){
+  const disc=discs.find(r=>Math.abs(r[0]+r[2]/2-button.x-button.w/2)<1e-9);
+  assert(disc);assert(Math.abs(disc[1]+disc[3]-geometry.board.y)<1e-9,'turn disc directly touches the frame');
+  assert(disc[0]>=button.x&&disc[0]+disc[2]<=button.x+button.w);
+  assert(disc[1]>=button.y&&disc[1]+disc[3]<=button.y+button.h+1e-9,'every visible part of the button is clickable');
+ }
 });
