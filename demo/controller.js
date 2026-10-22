@@ -33,7 +33,7 @@ if(!save.current&&!LEVELS.every(l=>save.cleared[l.id]))save.current=a;
 if(!save.pendingResult&&complete(level,a.placements)){settle(save,level,a);store();}
 if(save.pendingResult)finishDeparture();
 
-function sound(kind,detail){if(save.sound)platform.sound?.(kind,detail);}
+function sound(kind,detail){if(save.sound)platform.sound?.(kind,{...detail,finale:catalog.feel?.enabled(level,save)??false});}
 function store(){
   if(loaded.blocked){saveWarning='本次进度暂未保存，原存档未覆盖';return false;}
   const ok=persist(storage,save,catalog);saveWarning=ok?'':'保存暂不可用，请勿关闭页面';return ok;
@@ -120,13 +120,13 @@ function continueGame(){
   }
   enter(target);
 }
-function afterChange(kind='drop',id=selected){
+function afterChange(kind='drop',id=selected,detail={}){
   preview=null;keyboardPose=null;notice=null;if(resonance?.kind==='cabin')resonance=null;if(id)pops[id]=time;
   const wish=wishSatisfied(level,a.placements),full=complete(level,a.placements),enhanced=catalog.sample&&save.feedback!==false;
   const newWish=wish&&!lastWish&&kind!=='undo';lastWish=wish;
   if(enhanced&&newWish)resonance={kind:'wish',at:time};
   landing=kind==='drop'&&a.placements[id]?{id,pose:{...a.placements[id]},at:time,boarded:!a.history.at(-1)?.placements[id]}:null;
-  if(!full||!enhanced)sound(enhanced&&newWish?'wish':enhanced&&landing?.boarded?'board':kind==='undo'?'rotate':kind,{count:Object.keys(a.placements).length});
+  if(!full||!enhanced)sound(enhanced&&newWish?'wish':enhanced&&landing?.boarded?'board':kind==='undo'?'rotate':kind,{count:Object.keys(a.placements).length,...detail});
   if(landing)platform.announce?.(`${landing.boarded?'登船成功':'位置已调整'}，已登船 ${Object.keys(a.placements).length} / ${level.pieces.length}`);
   if(complete(level,a.placements)){
     settle(save,level,a);store();cancelDrag();selected=null;mode='launch';launchTime=0;sound(enhanced?'full':'win',{wish});platform.announce?.(wish?'心愿达成，满载出发！':'所有伙伴已登船，救援完成！');
@@ -197,10 +197,11 @@ function action(command){
       cancelDrag();
       const before=structuredClone(a.placements),busy=new Set(level.pieces.flatMap(p=>before[p.id]?occupied(p,before[p.id]).map(key):[]));
       if(!turnCabin(level,a,cabinIndex))break;
-      selected=null;afterChange('cabin',null);
+      const impact=catalog.feel?.turn(level,status);
+      selected=null;afterChange('cabin',null,impact);
       const occupiedNow=new Set(level.pieces.flatMap(p=>a.placements[p.id]?occupied(p,a.placements[p.id]).map(key):[]));
-      resonance={kind:'cabin',at:time,cells:level.board.filter(c=>busy.has(key(c))&&!occupiedNow.has(key(c)))};
-      if(!save.reducedMotion&&!systemReduced)cabinMotion={before,carried:status.carried,groups:status.groups,elapsed:0,duration:560};
+      resonance={kind:'cabin',at:time,impact,cells:level.board.filter(c=>busy.has(key(c))&&!occupiedNow.has(key(c)))};
+      if(!save.reducedMotion&&!systemReduced)cabinMotion={before,carried:status.carried,groups:status.groups,impact,elapsed:0,duration:560};
       say(`${status.carried.length} 位伙伴一起换位了，看看新的空缺`);break;
     }
     case 'rotate':
@@ -265,7 +266,7 @@ function queueFrame(){
   if(!hidden&&!frameId){previous=now();frameId=requestFrame(frame);}
 }
 function stopFrames(){cancelFrame(frameId);clearTimer(wakeId);frameId=0;wakeId=0;}
-function animating(){return (!modal&&(!!cabinMotion||!!friendTransition||levelArrival!==null||!!completionReward||!!chapterTransition))||(mode==='home'&&!modal&&!!homeArrival)||(mode==='result'&&!modal&&resultReveal!==null)||(mode==='launch'&&!modal)||!!returning||!!landing||!!resonance||
+function animating(){return (!modal&&(!!cabinMotion||!!friendTransition||levelArrival!==null||!!completionReward||!!chapterTransition))||(mode==='home'&&!modal&&!!homeArrival)||(mode==='result'&&!modal&&resultReveal!==null)||(mode==='launch'&&!modal)||!!returning||!!landing||(!!resonance&&!(modal&&resonance.impact))||
   (!(save.reducedMotion||systemReduced)&&Object.values(pops).some(at=>time-at<340));}
 function rest(){
   // Wake once per displayed second; charge actual time, not capped frame deltas.
@@ -395,7 +396,7 @@ function pointerUp({id,point:p}){
 function mouseUp(p){if(pointer&&!pointer.touch)pointerUp({id:pointer.id,point:p});}
 function pointerCancel(id){if(id===undefined||pointer?.id===id){cancelDrag();draw();}}
 function lostCapture(id){if(pointer?.touch&&pointer.id===id){cancelDrag();draw();}}
-function suspend(){syncChallenge();cabinMotion=null;friendTransition=null;if(mode==='launch'||mode==='reward')finishDeparture();if(mode==='travel')arriveChapter();chapterTransition=null;levelArrival=null;completionReward=null;if(mode==='result')resultReveal=null;if(mode==='home'){homeArrival=null;homeArrivalSeen=true;}cancelDrag();store();draw();}
+function suspend(){syncChallenge();cabinMotion=null;if(resonance?.impact)resonance=null;friendTransition=null;if(mode==='launch'||mode==='reward')finishDeparture();if(mode==='travel')arriveChapter();chapterTransition=null;levelArrival=null;completionReward=null;if(mode==='result')resultReveal=null;if(mode==='home'){homeArrival=null;homeArrivalSeen=true;}cancelDrag();store();draw();}
 function setHidden(value){syncChallenge();hidden=value;challengeClock=now();if(hidden){stopFrames();suspend();}else draw();}
 function resize(){friendTransition=null;cancelDrag();renderer.resize();draw();}
 function keyDown(e){
@@ -418,7 +419,8 @@ function keyDown(e){
   }
 }
 function update(ms){
-  if(cabinMotion&&!modal){cabinMotion.elapsed+=ms;if(cabinMotion.elapsed>=cabinMotion.duration)cabinMotion=null;}
+  if(modal&&resonance?.impact)resonance.at+=ms;
+  if(cabinMotion&&!modal){cabinMotion.elapsed+=ms;if(cabinMotion.elapsed>=cabinMotion.duration){if(cabinMotion.impact&&catalog.feel?.enabled(level,save)){sound('cabin-seat',cabinMotion.impact);if(resonance)resonance.at=time+ms;}cabinMotion=null;}}
   if(friendTransition&&!modal){friendTransition.elapsed+=ms;if(friendTransition.elapsed>=friendTransition.duration)friendTransition=null;}
   time+=ms;if(notice&&time>=notice.until)notice=null;if(returning&&time-returning.start>=210)returning=null;
   if(resultReveal!==null&&!modal){resultReveal+=ms;if(resultReveal>=320)resultReveal=null;}

@@ -4,6 +4,7 @@ import {loadGameArt} from './art-assets.js';
 import {createMusic} from './music.js';
 import {SAMPLE_CATALOG} from './sample-levels.js';
 import {LINKED_CATALOG} from './linked-level.js';
+import {playLinkedSound} from './linked-sound.js';
 const sample=new URLSearchParams(location.search).get('sample');
 const catalog=sample==='linked'?LINKED_CATALOG:sample==='v2'?SAMPLE_CATALOG:undefined;
 if(catalog)document.title=catalog.linked?'星际拼客 · 联动船舱':'星际拼客 · 六关心愿试航';
@@ -17,6 +18,7 @@ music.setHidden(document.hidden);
 function sound(kind,detail={}){
   try{
     audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')void audio.resume();
+    if(detail.finale&&playLinkedSound(audio,kind,detail))return;
     if(kind==='cabin'){
       const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type='triangle';
       o.frequency.setValueAtTime(125,t);o.frequency.exponentialRampToValueAtTime(420,t+.4);o.frequency.setValueAtTime(660,t+.44);
