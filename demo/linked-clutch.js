@@ -26,10 +26,11 @@ function rotation(c,x,y,s,turns,color){
  if(turns===3)c.scale(-1,1);
  c.beginPath();c.rect(-7,-1,7,7);c.moveTo(-2,-8);c.arc(-2,1,9,-Math.PI/2,0);c.moveTo(3,-3);c.lineTo(7,1);c.lineTo(10,-3);c.stroke();c.restore();
 }
-// The label and its real controls are now one group above the cabin.
+// Turn controls attach to the outside top corners; clutch controls face inward.
 export function cabinControlGeometry(level,b,s,index){
- const cb=cabinsFor(level)[index],cx=b.x+(cb.x+cb.size/2)*b.u,h=44/s,w=(level.clutch?94:44)/s;
- return {x:cx-w/2,y:b.y-56/s,w,h,cx};
+ const cb=cabinsFor(level)[index],cx=b.x+(cb.x+cb.size/2)*b.u,h=44/s,cornerX=b.x+(cb.x+(index?cb.size:0))*b.u;
+ const turnX=cornerX-h/2,holdX=level.clutch?turnX+(index?-1:1)*50/s:null;
+ return {x:Math.min(turnX,holdX??turnX),y:b.y-54/s,w:(level.clutch?94:44)/s,h,cx,turnX,holdX,cornerX};
 }
 export function cabinBadge(){return true;}
 export function controlIcon(c,ui,index,kind,x,y,s){

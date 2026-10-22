@@ -19,7 +19,7 @@ export function linkedLayout(level,a,v){
   const pose=a.placements[p.id],trayPose={x,y,u:unit,w:cw*unit,h:ch*unit};
   return {...p,r,oriented:cells,tray:trayPose,view:pose?{x:board.x+pose.x*u,y:board.y+pose.y*u,u,w:cw*u,h:ch*u}:trayPose,placed:!!pose};
  });
- return {board,pieces,boardAreaTop:board.y-16/s,boardAreaBottom:board.y+board.h+20/s,trayBounds:tray,ui:{compact,controlsY:board.y-56/s,toolsY,buttonH,noteY:78/s,celebrationY:Math.max(board.y+board.h+90/s,h*.65)}};
+ return {board,pieces,boardAreaTop:board.y-16/s,boardAreaBottom:board.y+board.h+20/s,trayBounds:tray,ui:{compact,controlsY:board.y-54/s,toolsY,buttonH,noteY:78/s,celebrationY:Math.max(board.y+board.h+90/s,h*.65)}};
 }
 export function linkedMessage(ui){
  if(ui.notice?.error)return ui.notice.text;
@@ -46,10 +46,16 @@ function note({rect,text},ui,v){
 }
 function controls({add,rect,text,context},ui,v){
  const s=v.scale,{level,a,geometry:g}=ui,cabins=cabinsFor(level);
+ if(level.gears&&a.heldCabin===null){
+  const centers=cabins.map((_,i)=>cabinControlGeometry(level,g.board,s,i).cx),y=g.board.y-6/s;
+  rect(centers[0],y,centers[1]-centers[0],2/s,'#ffe4a0',1/s);rect((centers[0]+centers[1])/2-4/s,y-3/s,8/s,8/s,'#ffe4a0',4/s);
+ }
  for(const [i]of cabins.entries()){
-  const {x,y,w,h,cx}=cabinControlGeometry(level,g.board,s,i),side=cabins.length===1?'船舱':i?'右舱':'左舱',color=i?'#a4eaff':'#ffe4a0';
+  const {turnX:x,holdX,y,h,cx,cornerX}=cabinControlGeometry(level,g.board,s,i),side=cabins.length===1?'船舱':i?'右舱':'左舱',color=i?'#a4eaff':'#ffe4a0';
   const held=a.heldCabin===i,frozen=ui.mode!=='play'||!!ui.cabinMotion;
-  text(side,cx,y+3/s,11/s,color,650,'center');
+  rect(cornerX-1/s,g.board.y-18/s,2/s,18/s,color,1/s);
+  rect(cx-19/s,g.board.y-10/s,38/s,14/s,'#173f49',5/s,color);
+  text(side,cx,g.board.y+1/s,11/s,color,650,'center');
   add({id:i?'turn-cabin-1':'turn-cabin',label:'旋转'+side,visualLabel:'',x,y,w:h,h,kind:'hit-only',disabled:frozen||held,action:'turn-cabin:'+i});
   const focus=id=>ui.a.hint?.button===id||!ui.a.hint&&(ui.guide?.button===id||ui.guide?.buttons?.includes(id));
   const ring=(xx,id,active)=>{
@@ -65,16 +71,11 @@ function controls({add,rect,text,context},ui,v){
   ring(x,i?'turn-cabin-1':'turn-cabin',false);
   controlIcon(context,ui,i,'turn',x+h/2,y+h/2,s);
   if(level.clutch){
-   const hx=x+h+6/s;
+   const hx=holdX;
    add({id:'hold-'+i,label:(held?'解锁':'锁定')+side,visualLabel:'',x:hx,y,w:h,h,kind:'hit-only',disabled:frozen,action:'hold:'+i});
    ring(hx,'hold-'+i,held);
    controlIcon(context,ui,i,'hold',hx+h/2,y+h/2,s);
   }
- }
- if(level.gears){
-  const centers=cabins.map((_,i)=>cabinControlGeometry(level,g.board,s,i).cx),y=g.board.y-6/s;
-  // The bridge connects both turn controls only while the gear train is engaged.
-  if(a.heldCabin===null){rect(centers[0],y,(centers[1]-centers[0]),2/s,'#ffe4a0',1/s);rect(195-4/s,y-3/s,8/s,8/s,'#ffe4a0',4/s);}
  }
 }
 function tray({rect,text,creature,buttons,context:c},ui,v){

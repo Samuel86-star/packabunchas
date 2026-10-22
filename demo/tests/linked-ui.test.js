@@ -16,7 +16,7 @@ test('six layouts attach 44px controls above the matching cabin without crowding
   for(const b of buttons){
    assert(b.h*v.scale>=43.99);assert(b.w*v.scale>=43.99);assert(b.x>=0&&b.x+b.w<=390);
    assert((b.y+b.h)*v.scale<=height);
-   if(b.id.startsWith('turn-')||b.id.startsWith('hold-'))assert((g.board.y-b.y-b.h)*v.scale>=11.99);
+   if(b.id.startsWith('turn-')||b.id.startsWith('hold-'))assert((g.board.y-b.y-b.h)*v.scale>=9.99);
    else assert(b.y>g.trayBounds.y+g.trayBounds.h);
   }
   for(const b of buttons)for(const other of buttons)if(b!==other){
@@ -32,17 +32,18 @@ test('six layouts attach 44px controls above the matching cabin without crowding
  }
 });
 
-test('rotation and lock icons share a cabin-centered group with separate, accessible targets',()=>{
+test('turn controls anchor to outer cabin corners, with locks inward and names on the frame',()=>{
  for(const level of LINKED_LEVELS.slice(4))for(const held of [null,0,1]){
   const a=newAttempt(level);if(held!==null)holdCabin(level,a,held);
   const v={scale:320/390,logicalHeight:480/(320/390)},geometry=linkedLayout(level,a,v),buttons=[],labels=[];
-  linkedUI.controls({...api(buttons),text:s=>labels.push(s)},{level,a,geometry,mode:'play'},v);
+  linkedUI.controls({...api(buttons),text:(...args)=>labels.push(args)},{level,a,geometry,mode:'play'},v);
   for(const [i,side]of ['左舱','右舱'].entries()){
    const turn=buttons.find(b=>b.id===(i?'turn-cabin-1':'turn-cabin')),hold=buttons.find(b=>b.id==='hold-'+i),group=cabinControlGeometry(level,geometry.board,v.scale,i);
    assert.equal(turn.label,'旋转'+side);assert.equal(turn.visualLabel,'');assert.equal(!!turn.disabled,i===held);
    assert.equal(hold.label,(i===held?'解锁':'锁定')+side);assert.equal(hold.visualLabel,'');assert(!hold.disabled);
-   assert.equal(turn.y,hold.y);assert(Math.abs((hold.x-turn.x-turn.w)*v.scale-6)<.01);
-   assert.equal((turn.x+hold.x+hold.w)/2,group.cx);assert.equal(labels[i],side);
+   assert.equal(turn.y,hold.y);assert(Math.abs(Math.abs(hold.x-turn.x)*v.scale-50)<.01);
+   assert.equal(turn.x+turn.w/2,group.cornerX);assert.equal(hold.x,group.holdX);assert.equal(Math.sign(hold.x-turn.x),i?-1:1);
+   assert.equal(labels[i][0],side);assert.equal(labels[i][1],group.cx);assert.equal(labels[i][2],geometry.board.y+1/v.scale);
   }
  }
 });
@@ -76,5 +77,6 @@ test('cabin controls draw compact 28/30px discs inside 44px invisible touch targ
  const v={scale:320/390,logicalHeight:480/(320/390)},geometry=linkedLayout(level,a,v),buttons=[],rects=[];
  linkedUI.controls({...api(buttons),rect:(...r)=>rects.push(r)},{level,a,geometry,mode:'play'},v);
  assert(buttons.every(b=>b.kind==='hit-only'&&b.w*v.scale===44));
- assert.equal(rects.length,4);assert(rects.every(r=>r[2]*v.scale<=30.01&&r[3]*v.scale<=30.01));
+ const discs=rects.filter(r=>r[3]*v.scale>=27.99&&r[3]*v.scale<=30.01);
+ assert.equal(discs.length,4);assert(discs.every(r=>r[2]*v.scale<=30.01));
 });
