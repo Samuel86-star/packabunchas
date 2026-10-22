@@ -871,10 +871,10 @@ function makeRenderer(canvas,options={}){
           for(const [side,dx]of [[1,-7],[-1,7]]){c.save();c.translate(x+dx,y);if(linked&&ui.cabinMotion)c.rotate(side*ui.cabinMotion.elapsed/200);c.beginPath();c.arc(0,0,5,0,Math.PI*2);c.stroke();for(let n=0;n<8;n++){c.rotate(Math.PI/4);c.beginPath();c.moveTo(5,0);c.lineTo(8,0);c.stroke();}c.restore();}
           if(!linked){c.beginPath();c.moveTo(x-9,y+9);c.lineTo(x+9,y-9);c.stroke();}c.restore();
         }
-        if(!ui.cabinMotion)for(const p of g.pieces.filter(p=>p.locked||p.heavy)){
+        if(!ui.cabinMotion)for(const p of g.pieces.filter(p=>p.heavy)){
           if(!p.placed)continue;
           const [cx,cy]=p.oriented[0],px=p.view.x+(cx+.25)*b.u,py=p.view.y+(cy+.23)*b.u;
-          circle(px,py,8,'#5d4829');if(p.heavy)text('重',px,py+4,10,'#ffe5a0',750,'center');else iconShape('rotate',px,py,12,'#ffe5a0');
+          circle(px,py,8,'#5d4829');text('重',px,py+4,10,'#ffe5a0',750,'center');
         }
       }
       if(ui.sample&&level.wish?.kind==='window'){

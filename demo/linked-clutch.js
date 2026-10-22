@@ -20,12 +20,11 @@ function lock(c,x,y,s,color,open=false){
  c.beginPath();c.moveTo(0,3);c.lineTo(0,5);c.stroke();c.restore();
 }
 function rotation(c,x,y,s,turns,color){
- c.save();c.translate(x,y);c.scale(1/s,1/s);c.strokeStyle=color;c.fillStyle=color;c.lineWidth=1.7;c.lineCap='round';
- // A tap turns this cabin clockwise; moving feedback follows the actual gear direction.
- for(const dir of turns?[turns===3?-1:1]:[1,-1]){
-  c.save();if(dir<0)c.scale(1,-1);c.beginPath();c.arc(0,0,6,Math.PI*.9,Math.PI*1.95);c.stroke();
-  c.beginPath();c.moveTo(7,0);c.lineTo(2,-2);c.lineTo(6,-5);c.closePath();c.fill();c.restore();
- }c.restore();
+ c.save();c.translate(x,y);c.scale(.9/s,.9/s);c.strokeStyle=color;c.lineWidth=2.4;c.lineCap='round';c.lineJoin='round';
+ // Use the original square-and-turn symbol on the actual control only.
+ // Mirror the arrow while the gear train carries this cabin counterclockwise.
+ if(turns===3)c.scale(-1,1);
+ c.beginPath();c.rect(-7,-1,7,7);c.moveTo(-2,-8);c.arc(-2,1,9,-Math.PI/2,0);c.moveTo(3,-3);c.lineTo(7,1);c.lineTo(10,-3);c.stroke();c.restore();
 }
 // The label and its real controls are now one group above the cabin.
 export function cabinControlGeometry(level,b,s,index){
@@ -40,7 +39,7 @@ export function controlIcon(c,ui,index,kind,x,y,s){
   c.save();c.strokeStyle='#ffc79b';c.lineWidth=2/s;c.beginPath();c.arc(x,y,9/s,0,Math.PI*2);c.moveTo(x-6/s,y+6/s);c.lineTo(x+6/s,y-6/s);c.stroke();c.restore();
  }else{
   const turns=ui.cabinMotion?.groups.find(g=>g.index===index)?.turns??1;
-  c.save();c.translate(x,y);c.scale(1.15,1.15);rotation(c,0,0,s,turns,held?'#5c7d86':color);c.restore();
+  rotation(c,x,y,s,turns,held?'#5c7d86':color);
  }
 }
 export function clutchBrackets(c,ui,b){
