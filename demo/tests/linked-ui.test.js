@@ -6,8 +6,8 @@ import {linkedGuide} from '../linked-guide.js';
 import {newAttempt,move,turnCabin,holdCabin} from '../core.js';
 
 test('six linked layouts keep controls 44 physical px, separated from the board and waiting crew',()=>{
- for(const [width,height]of [[390,844],[375,667],[320,568]])for(const level of LINKED_LEVELS){
-  const v={scale:Math.min(width/390,height/660,1.4)};v.logicalHeight=Math.min(1000,height/v.scale);
+ for(const [width,height]of [[390,844],[375,667],[320,568],[375,548],[320,480]])for(const level of LINKED_LEVELS){
+  const v={scale:Math.min(width/390,height/linkedUI.minHeight,1.4)};v.logicalHeight=Math.min(1000,height/v.scale);
   const a=newAttempt(level),g=linkedLayout(level,a,v),ui={level,a,geometry:g,mode:'play',guide:linkedGuide(level,a)},buttons=[];
   const api={add:b=>buttons.push(b),rect(){}};linkedUI.controls(api,ui,v);linkedUI.tools(api,ui,v);
   for(const b of buttons){assert(b.h*v.scale>=43.99);assert(b.y>=g.board.y+g.board.h);assert((b.y+b.h)*v.scale<=height);}
@@ -16,9 +16,23 @@ test('six linked layouts keep controls 44 physical px, separated from the board 
    assert(dx>=0||dy>=0,`${width}: ${b.id} overlaps ${other.id}`);
    if(dx<0)assert(dy*v.scale>=7.99);
   }
-  assert(g.board.u>0);assert(g.trayBounds.y>g.ui.controlsY+g.ui.buttonH);
+  assert(g.board.u*v.scale>=26,'the playable grid must not collapse to preserve buttons');
+  assert((g.ui.controlsY-g.board.y-g.board.h-42*g.board.rhythm)*v.scale>=9.99,'ship decoration clears buttons');
+  assert((g.board.y-64*g.board.rhythm)*v.scale>=118-.01,'ship clears the hint');
+  assert(g.trayBounds.y>g.ui.controlsY+g.ui.buttonH);
+  assert(g.trayBounds.h*v.scale>=99.99,'keep waiting crew space');
   for(const p of g.pieces.filter(p=>!p.locked)){assert(p.tray.y>=g.trayBounds.y);assert(p.tray.y+p.tray.h<=g.trayBounds.y+g.trayBounds.h);}
   assert(!buttons.some(b=>b.id==='restart'));
+ }
+});
+
+test('short screens pair each turn with its own lock without shrinking touch targets',()=>{
+ const level=LINKED_LEVELS[5],a=newAttempt(level),v={scale:320/390,logicalHeight:480/(320/390)},geometry=linkedLayout(level,a,v),buttons=[];
+ linkedUI.controls({add:b=>buttons.push(b),rect(){}},{level,a,geometry},v);
+ for(const i of [0,1]){
+  const turn=buttons.find(b=>b.id===(i?'turn-cabin-1':'turn-cabin')),hold=buttons.find(b=>b.id==='hold-'+i);
+  assert.equal(turn.y,hold.y);assert(hold.w*v.scale>=48);assert(Math.abs((hold.x-turn.x-turn.w)*v.scale-6)<.01);
+  assert((geometry.trayBounds.y-hold.y-hold.h)*v.scale>=11.99);
  }
 });
 
