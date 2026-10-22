@@ -76,7 +76,7 @@ try{
   await f.click('restart');await f.click('modal-restart');assert.deepEqual((await f.read()).cabin.turns,[0,0]);
   await f.click('sample-route');await f.click('level-2');
   const heavy=(await f.read()).pieces.find(p=>p.heavy),[cx,cy]=heavy.cells[0];
-  await f.tap({x:heavy.view.x+(cx+.5)*heavy.view.u,y:heavy.view.y+(cy+.5)*heavy.view.u});await f.click('rotate');
+  await f.tap({x:heavy.view.x+(cx+.5)*heavy.view.u,y:heavy.view.y+(cy+.5)*heavy.view.u});assert(await f.page.locator('#control-rotate').isDisabled());await f.page.keyboard.press('r');
   assert.equal((await f.read()).pieces.find(p=>p.heavy).rotation,heavy.rotation);assert((await f.read()).notice.includes('不能原地转'));
   await f.click('sample-route');await f.click('level-4');await f.click('turn-cabin');await f.page.evaluate(()=>advanceTime(600));
   await f.place('C',witnesses[3].solution.C);const before=(await f.read()).pieces.map(p=>p.placed);
