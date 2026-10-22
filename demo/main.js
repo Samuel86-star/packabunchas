@@ -2,18 +2,22 @@ import {createGame} from './controller.js';
 import {makeRenderer,W,H} from './render.js';
 import {loadGameArt} from './art-assets.js';
 import {createMusic} from './music.js';
+import {SAMPLE_CATALOG} from './sample-levels.js';
+const catalog=new URLSearchParams(location.search).get('sample')==='v2'?SAMPLE_CATALOG:undefined;
+if(catalog)document.title='星际拼客 · 六关心愿试航';
 
 const canvas=document.querySelector('canvas'),controls=document.querySelector('#controls'),announcer=document.querySelector('#announce');
-const renderer=makeRenderer(canvas,{onBrandNeeded:loadBrand});let controlSignature='',brandIcon=null;
+const renderer=makeRenderer(canvas,{onBrandNeeded:loadBrand,catalog});let controlSignature='',brandIcon=null;
 let storage;try{storage=window.localStorage;}catch{storage={getItem(){throw Error('Storage unavailable');},setItem(){throw Error('Storage unavailable');}};}
 let audio,artLoader;
 const music=createMusic({createAudio:()=>new Audio(),src:new URL('../assets/audio/star-voyage.mp3',import.meta.url).href,onError:()=>console.warn('背景音乐暂不可用，游戏可继续')});
 music.setHidden(document.hidden);
-function sound(kind){
+function sound(kind,detail={}){
   try{
     audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')void audio.resume();
-    const notes={pick:[510],rotate:[610,720],drop:[720,980],reject:[260],win:[523,659,784,1046],hint:[550,740]}[kind]??[500];
-    notes.forEach((freq,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.08;o.type='sine';o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(kind==='reject'?.025:.045,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.16);o.onended=()=>{o.disconnect();g.disconnect();};});
+    const tone=[523,659,784,988][Math.max(0,Math.min(3,(detail.count??1)-1))];
+    const notes={board:[tone,tone*1.5],wish:[659,831,988,1318],full:detail.wish?[523,659,784,988,1318]:[523,659,784,1046,1568],pick:[510],rotate:[610,720],drop:[720,980],reject:[260],win:[523,659,784,1046],hint:[550,740]}[kind]??[500];
+    notes.forEach((freq,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*(kind==='board'?.035:['wish','full'].includes(kind)?.065:.08);o.type=['board','wish','full'].includes(kind)?'triangle':'sine';o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(kind==='reject'?.025:['board','wish','full'].includes(kind)?.06:.045,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.16);o.onended=()=>{o.disconnect();g.disconnect();};});
   }catch{/* Audio unavailable must never block a move. */}
 }
 function syncControls(specs,action){
@@ -29,7 +33,7 @@ function syncControls(specs,action){
   if(focused)controls.querySelector(`[data-control="${focused}"]`)?.focus({preventScroll:true});
 }
 
-const game=createGame({renderer,storage,platform:{
+const game=createGame({renderer,storage,catalog,platform:{
   reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,sound,setSoundEnabled:music.setEnabled,syncControls,retryArt:()=>artLoader?.retry(),
   announce:text=>announcer.textContent=text,focus:()=>canvas.focus({preventScroll:true}),
   capture:id=>canvas.setPointerCapture(id),release:id=>{if(canvas.hasPointerCapture?.(id))canvas.releasePointerCapture(id);},
