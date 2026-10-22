@@ -28,6 +28,14 @@ try{
   for(const {id,b}of boxes){assert(b.height>=43.9,`${id}: touch height`);assert(b.top>=0&&b.bottom<=height+.1);}
   await page.screenshot({path:`${out}/${tag}-layout.png`});
   await turn(0);await turn(0);const initial=await read(),pose={x:1,y:1,r:0};
+  // Start just inside the top grid beside both corner controls, not just at a
+  // cell center. The upward-expanded button area must leave these grabs alone.
+  for(const [edge,pose,x]of [['left',{x:0,y:0,r:1},.88],['right',{x:4,y:0,r:0},6.88]]){
+   await place('E',pose);const before=await read(),b=before.level.geometry;
+   await touch('touchStart',{x:b.x+x*b.u,y:b.y+.12*b.u});assert.equal((await read()).selected,'E',`${edge} corner starts a partner grab`);
+   const tray=before.pieces.find(p=>p.id==='E').tray;await dragTo({x:tray.x+tray.w/2,y:tray.y+tray.h/2});await end();
+   s=await read();assert.equal(s.pieces.find(p=>p.id==='E').placed,null);assert.deepEqual(s.cabin.turns,initial.cabin.turns);assert.equal(s.heldCabin,null);
+  }
   // Different occupied cells and near-edge grabs; do not compensate the finger lift.
   for(const [cell,f]of [[0,.2],[1,.5],[2,.85]]){
    const grab=await begin('D',cell,f);await dragTo(await buttonPoint('turn-cabin'));await dragTo(await buttonPoint('hold-1'));await dragTo(await aim(pose,grab));
@@ -49,7 +57,7 @@ try{
   await page.screenshot({path:`${out}/${tag}-tail-preview.png`});await end();assert.deepEqual((await read()).pieces.find(p=>p.id==='D').placed,tail);
   for(const id of ['C','E','G'])await place(id,witness.solution[id],-1);
   assert.equal((await read()).mode,'launch');await page.screenshot({path:`${out}/${tag}-full.png`});
-  checks.push({width,height,cellPx:s.level.geometry.u*s.viewport.scale,passed:['44px controls','edge grabs without lift compensation','cross controls and return to tray','release over button','cancel and resize','tail placement with jitter','full level 6 touch completion']});await context.close();
+  checks.push({width,height,cellPx:s.level.geometry.u*s.viewport.scale,passed:['44px controls','top-left and top-right grid grabs beside corner buttons','edge grabs without lift compensation','cross controls and return to tray','release over button','cancel and resize','tail placement with jitter','full level 6 touch completion']});await context.close();
  }
  assert.deepEqual(errors,[]);const report={passed:true,checks,errors};await fs.writeFile(`${out}/report.json`,JSON.stringify(report,null,2));console.log(JSON.stringify(report));
 }finally{await browser.close();}
