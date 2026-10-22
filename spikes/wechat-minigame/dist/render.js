@@ -1,6 +1,6 @@
 // Generated from demo/render.js by build.mjs. Do not edit.
 const {orient,validPlacement,complete}=require('./core.js');
-const {FRIENDS,LEVELS,CHAPTERS,chapterFor,chapterLevels,chapterComplete,postcardProgress,journeyComplete}=require('./levels.js');
+const {CAMPAIGN}=require('./levels.js');
 const {unlocked,continuationLevel}=require('./storage.js');
 const {compilePath,replayPath,roundedRectPath}=require('./canvas-path.js');
 const W=390,H=844;
@@ -44,6 +44,8 @@ function layout(level,attempt,height=H){
   });return {board,pieces,boardAreaTop:170*sy,boardAreaBottom:550*sy,trayBounds:{x:18,y:554*sy,w:354,h:158*sy}};
 }
 function makeRenderer(canvas,options={}){
+  const catalog=options.catalog??CAMPAIGN;
+  const {levels:LEVELS,chapters:CHAPTERS,friends:FRIENDS,chapterFor,chapterLevels,chapterComplete,postcardProgress,journeyComplete}=catalog;
   const c=canvas.getContext('2d');
   if(!c)throw new Error('A 2D canvas context is required');
   const viewportSource=options.viewport??(()=>({width:W,height:H,pixelRatio:globalThis.devicePixelRatio||1}));
@@ -421,6 +423,17 @@ function makeRenderer(canvas,options={}){
   function button(spec){
     const {x,y,w,h=50,label,icon,kind='main',disabled}=spec;
     c.save();if(spec.pressed&&!disabled){c.translate(0,2);c.globalAlpha=.88;}
+    if(kind==='sample-stop'){
+      rect(x,y+4,w,h,'#061f2b',16);rect(x,y,w,h,gradient(y,h,'#205d63','#103e4b'),16,spec.done?'#b9d6ac':'#63918d');
+      circle(x+33,y+h/2,20,gradient(y,h,'#ffe6a4','#d2a455'));
+      text(spec.number,x+33,y+h/2+6,18,'#17454d',800,'center');
+      text(label,x+66,y+27,18,'#fff1cf',750,'left',w-110);
+      text(spec.tag,x+66,y+49,12,'#c0ded4',550,'left',w-110);
+      if(spec.badge){iconShape('spark',x+w-27,y+25,23,'#ffe19b');text('心愿',x+w-27,y+48,10,'#ffe19b',650,'center');}
+      else if(spec.done)iconShape('check',x+w-27,y+h/2,22,'#a8e6c8');
+      else path(`M${x+w-30} ${y+h/2-5}l6 6l-6 6`,null,'#adcfc4',2);
+      c.restore();return;
+    }
     if(kind==='reward-album'){
       c.globalAlpha*=spec.alpha??1;
       if(spec.sway){c.translate(x+w/2,y+h/2);c.rotate(spec.sway);c.translate(-x-w/2,-y-h/2);}
@@ -661,7 +674,7 @@ function makeRenderer(canvas,options={}){
       if(sub)text(sub,195,y+32,14,'#d4eee5',600,'center',334);
     }
     function chapterHeader(ch,{title,progress}){
-      const nav=settingsCapsule(),frontier=unlocked(ui.save);
+      const nav=settingsCapsule(),frontier=unlocked(ui.save,catalog);
       text(title,195,nav?26:36,15,'#c7e7e0',650,'center');
       path('M127 93Q195 116 263 93',null,'#d7b975',1.5);
       c.save();c.shadowColor='#062b39';c.shadowBlur=5;c.shadowOffsetY=3;
@@ -679,7 +692,20 @@ function makeRenderer(canvas,options={}){
       const h=Math.max(54,44/(viewport.scale*viewport.logicalHeight/H));
       add({id,label,x:56,y:793-h/2,w:278,h,kind:'postcard-link',backdrop:true,action});
     }
-    if(ui.mode==='travel'){
+    if(ui.sample&&['home','chapter'].includes(ui.mode)){
+      settingsCapsule();
+      text('六 关 心 愿 试 航',195,76,17,'#d8e8d4',650,'center');
+      text('拼得漂亮，满载出发',195,119,29,'#fff0c5',850,'center');
+      text('慢慢想好，再一口气拼起来',195,151,14,'#c7e4da',550,'center');
+      const count=LEVELS.filter(l=>ui.save.cleared[l.id]).length,badges=Object.keys(ui.save.wishBadges??{}).length;
+      rect(85,175,220,32,'#092e3ddf',16,'#9fbc9977');
+      text(`已送达 ${count} / 6 船   ·   心愿 ${badges} / 3`,195,197,13,'#ffe2a6',650,'center');
+      for(const [i,l]of LEVELS.entries())add({id:'level-'+l.id,label:l.title,number:String(l.id).padStart(2,'0'),tag:l.tag+(l.wish?' · 拼满即可过关':''),done:!!ui.save.cleared[l.id],badge:!!ui.save.wishBadges?.[l.id],x:24,y:228+i*79,w:342,h:65,kind:'sample-stop',action:'level:'+l.id});
+      rect(24,723,342,53,'#092e3de8',15,'#679b8f');
+      add({id:'sample-feedback',label:'层次反馈',x:27,y:726,w:336,h:47,kind:'setting-toggle',on:ui.save.feedback!==false,action:'feedback'});
+      text('可随时选关重玩 · 开关反馈，听听区别',195,802,12,'#c6ddd1',550,'center');
+      if(ui.saveWarning)readableNote(ui.saveWarning,832,{error:true});
+    }else if(ui.mode==='travel'){
       starTravel(ui);settingsCapsule();
       add({id:'skip-travel',label:'跳过动画',x:130,y:760,w:130,h:40,kind:'postcard-link',backdrop:true,action:'skip-travel'});
     }else if(ui.mode==='reward'){
@@ -701,7 +727,7 @@ function makeRenderer(canvas,options={}){
         c.save();c.globalAlpha=Math.sin(Math.PI*p)**2*.65;
         path('M74 442Q195 477 316 442',null,'#a6fff0',2.5);c.restore();
       }else if(!['loading','pending'].includes(artStatus.ship))displayShip(195,190,386,266,{travelers:false});
-      const target=continuationLevel(ui.save),chapter=chapterFor(target??unlocked(ui.save)),count=chapterLevels(chapter).filter(l=>ui.save.cleared[l.id]).length;
+      const target=continuationLevel(ui.save,catalog),chapter=chapterFor(target??unlocked(ui.save,catalog)),count=chapterLevels(chapter).filter(l=>ui.save.cleared[l.id]).length;
       plaque(111,446,168,56);text(chapter.name,195,470,17,'#fff1d3',800,'center');
       const stops=chapterLevels(chapter).length;
       for(let i=0;i<stops;i++)circle(195-(stops-1)*5+i*10,487,2.5,i<count?'#ffdb79':'#57868a');
@@ -713,7 +739,24 @@ function makeRenderer(canvas,options={}){
     }else if(ui.mode==='play'||ui.mode==='launch'){
       const {level,a,geometry:g}=ui;
       const nav=settingsCapsule(),headingY=nav?44:68;
+      if(ui.sample)add({id:'sample-route',label:'选关',x:314,y:8,w:64,h:36,kind:'postcard-link',backdrop:true,action:'chapter'});
       if(ui.mode==='play'){
+      if(ui.sample){
+        text(level.title,195,headingY,27,'#fff1d3',800,'center',305);
+        text(`试航 ${String(level.id).padStart(2,'0')} / 06 · ${level.tag}`,195,headingY+28,13,'#c8ece3',600,'center');
+        const aboard=Object.keys(a.placements).length,wish=level.wish,met=ui.wishMet;
+        rect(28,115,334,69,gradient(115,69,met?'#377867':'#174c58','#0c3543'),16,met?'#ffe09a':'#86afa0');
+        if(wish){
+          const ids=wish.kind==='window'?[wish.piece]:wish.pieces;
+          ids.forEach((id,i)=>{const p=level.pieces.find(p=>p.id===id);circle(48+i*18,135,8,p.color[0]);});
+          text(wish.label,75,139,15,'#fff1c9',700,'left',232);
+          text(met?'心愿达成 · 保持到起飞':wish.kind==='window'?'让这位伙伴盖住金色窗格':'让两颗心共边相邻',43,164,12,met?'#ffe19b':'#c6e1d4',550,'left',253);
+          text(`${aboard}/${level.pieces.length}`,337,162,14,'#ffe2a6',750,'right');
+        }else{
+          text(`已登船  ${aboard} / ${level.pieces.length}`,195,142,18,'#fff1d3',800,'center');
+          for(let i=0;i<level.pieces.length;i++)rect(195-(level.pieces.length*22-8)/2+i*22,157,14,5,i<aboard?'#ffdc88':'#527c80',2);
+        }
+      }else{
       text(`第 ${String(level.id).padStart(2,'0')} 关`,195,headingY,30,'#fff1d3',800,'center');
       text(chapterFor(level.id).name,195,headingY+29,14,'#c8ece3',650,'center');
       for(const side of [-1,1]){const x=195+side*61;path(`M${x-side*12} ${headingY+24}h${side*29}`,null,'#bdcba577',1);circle(x-side*17,headingY+24,2,'#f8d78c');}
@@ -733,6 +776,11 @@ function makeRenderer(canvas,options={}){
       if(ui.landing?.boarded){c.save();c.globalAlpha=Math.max(0,1-(ui.time-ui.landing.at)/1100);text('+1',311,145-(ui.reduced?0:Math.min(10,(ui.time-ui.landing.at)/45)),20,'#ffdf8d',850,'right');c.restore();}
       }
       }
+      }
+      }
+      if(ui.sample&&ui.mode==='launch'){
+        text(ui.wishMet?'心愿满载，出发！':'满载出发！',195,headingY+12,30,'#fff0c5',850,'center');
+        text(ui.wishMet?level.wish.thanks:'大家都坐好了，下一站见！',195,headingY+44,15,'#d4eddd',600,'center');
       }
       flow=false;c.save();
       if(ui.mode==='play'&&ui.levelArrival!=null)c.globalAlpha=.12+.88*(1-(1-ui.levelArrival)**3);
@@ -770,10 +818,28 @@ function makeRenderer(canvas,options={}){
       c.save();c.setLineDash([Math.max(3,b.u*.08),Math.max(3,b.u*.07)]);
       for(const [x,y] of level.board)rect(b.x+x*b.u+3,b.y+y*b.u+3,b.u-6,b.u-6,gradient(b.y+y*b.u,b.u,'#c5e9df1a','#b2dcd008'),6,'#b9ded369');
       c.restore();
+      if(ui.sample&&level.wish?.kind==='window'){
+        const [cx,cy]=level.wish.cell,x=b.x+cx*b.u,y=b.y+cy*b.u;
+        rect(x+4,y+4,b.u-8,b.u-8,ui.wishMet?'#f7d27844':'#f7d27828',8,'#ffdc83');
+      }
       if(!art.hull)for(const xx of [l+7,r-7]){rect(xx-2,b.y+b.h*.4,4,24,'#ffc859',3);circle(xx,b.y+b.h*.4-13,2.3,'#b59562');}
       for(const p of g.pieces)if(p.placed&&ui.drag?.id!==p.id&&ui.returning?.id!==p.id){
         const elapsed=ui.time-(ui.pops[p.id]??-9999),pop=!ui.reduced&&elapsed<340?Math.sin(elapsed/340*Math.PI*2)*(ui.landing?.id===p.id?.12:.065)*(1-elapsed/340):0;
-        creature(p,p.view.x,p.view.y,b.u,p.r,{selected:ui.selected===p.id,pop,happy:ui.mode==='launch'});
+        creature(p,p.view.x,p.view.y,b.u,p.r,{selected:ui.selected===p.id,pop,happy:ui.mode==='launch'||ui.sample&&ui.wishMet&&!!ui.resonance});
+      }
+      if(ui.sample&&level.wish?.kind==='window'){
+        const [cx,cy]=level.wish.cell,x=b.x+(cx+1)*b.u-15,y=b.y+cy*b.u+5;
+        rect(x,y,12,16,'#103b48',3,'#ffdc83');path(`M${x+6} ${y+2}v12M${x+2} ${y+8}h8`,null,'#ffdc83',1.5);
+      }
+      if(ui.sample&&level.wish?.kind==='neighbors')for(const id of level.wish.pieces){
+        const p=g.pieces.find(p=>p.id===id);if(!p.placed||ui.drag?.id===id)continue;
+        const [cx,cy]=p.oriented[0],x=p.view.x+(cx+.23)*b.u,y=p.view.y+(cy+.23)*b.u;
+        circle(x,y,10,'#153f4c');text('♥',x,y+4,13,'#ffe3a7',700,'center');
+      }
+      if(ui.sample&&ui.save.feedback!==false&&launching){
+        const pulse=ui.reduced?.55:Math.max(0,1-clock/560);
+        c.save();c.globalAlpha=pulse;c.strokeStyle=ui.wishMet?'#ffe5a0':'#b8fff0';c.lineWidth=4;c.shadowColor=c.strokeStyle;c.shadowBlur=ui.reduced?0:18;
+        for(const p of g.pieces){c.save();c.translate(p.view.x,p.view.y);strokeCommands(cellContourCommands(p.oriented,b.u));c.restore();}c.restore();
       }
       if(ui.landing){
         const p=g.pieces.find(p=>p.id===ui.landing.id),elapsed=ui.time-ui.landing.at;
@@ -794,7 +860,7 @@ function makeRenderer(canvas,options={}){
       if(launching&&closed>0)cargoHatch(b,closed);
       if(!art.hull)rect(164,bot-18,62,7,'#efb276',4);c.restore();flow=true;
       if(ui.mode==='play'){
-      const msg=ui.mode==='launch'?'大家都到齐了，出发！':ui.preview?(ui.preview.valid?'已吸附，松手确认':'这里放不下，松手会回原位'):ui.landing?`${ui.landing.boarded?'登船成功':'位置已调整'} · ${Object.keys(a.placements).length} / ${level.pieces.length}`:ui.notice?.text||
+      const msg=ui.resonance&&ui.wishMet?level.wish.thanks:ui.mode==='launch'?'大家都到齐了，出发！':ui.preview?(ui.preview.valid?'已吸附，松手确认':'这里放不下，松手会回原位'):ui.landing?`${ui.landing.boarded?'登船成功':'位置已调整'} · ${Object.keys(a.placements).length} / ${level.pieces.length}`:ui.notice?.text||
         (hintRemove?`先把 ${a.hint.id} 伙伴拖回待命区，再重新安排`:hintPlace?(hintValid?'把高亮伙伴拖到虚线附近，自动对齐':'局面变了，原提示暂不适用，可以撤销一步'):ui.challenge?.kind==='moves'?'登船、调整、移回和撤销摆放，各用 1 步':ui.challenge?.kind==='time'?'倒计时挑战 · 设置与提示中暂停':level.instruction);
       if(msg)readableNote(msg,529,{width:366,size:msg.length>24?12:14,error:ui.notice?.error||ui.preview?.valid===false});
       rect(18,560,354,158,'#071f2c',24);
@@ -809,6 +875,9 @@ function makeRenderer(canvas,options={}){
       for(const p of g.pieces){
         flow=false;
         if(!p.placed&&ui.drag?.id!==p.id&&ui.returning?.id!==p.id)creature(p,p.tray.x,p.tray.y,p.tray.u,p.r,{selected:ui.selected===p.id,emphasized:ui.selected===p.id});
+        if(ui.sample&&level.wish&&!p.placed&&(level.wish.piece===p.id||level.wish.pieces?.includes(p.id))){
+          circle(p.tray.x+p.tray.w-3,p.tray.y-7,11,'#173f4c');text(level.wish.kind==='window'?'✦':'♥',p.tray.x+p.tray.w-3,p.tray.y-3,14,'#ffe09a',750,'center');
+        }
         if(p.placed){creature(p,p.tray.x,p.tray.y,p.tray.u,p.r,{alpha:.13});text('已登船',p.tray.x+p.tray.w/2,700*viewport.logicalHeight/H,11,'#e5f5e8',600,'center');}
         if(ui.mode==='play')buttons.push({id:'piece-'+p.id,label:`选择伙伴 ${p.id}`,x:p.view.x,y:p.view.y,w:p.view.w,h:p.view.h,action:'select:'+p.id,piece:true});
       }
@@ -838,7 +907,7 @@ function makeRenderer(canvas,options={}){
       }else{add({id:'skip',label:'跳过动画',x:130,y:760,w:130,h:40,kind:'postcard-link',backdrop:true,action:'result'});if(ui.saveWarning)readableNote(ui.saveWarning,832,{error:true});}
     }else if(ui.mode==='chapter'){
       const ch=CHAPTERS.find(c=>c.id===ui.chapterId),ls=chapterLevels(ch),count=ls.filter(l=>ui.save.cleared[l.id]).length;
-      const current=continuationLevel(ui.save),frontier=unlocked(ui.save);
+      const current=continuationLevel(ui.save,catalog),frontier=unlocked(ui.save,catalog);
       const finished=journeyComplete(ui.save)&&ch.id===chapterFor(LEVELS.length).id;
       const entry=ui.chapterTransition?.kind==='journey-complete'?Math.min(1,ui.chapterTransition.elapsed/ui.chapterTransition.duration):1;
       c.save();c.globalAlpha=1-(1-entry)**3;
@@ -1033,7 +1102,7 @@ function makeRenderer(canvas,options={}){
         flow=false;
         const playing=ui.mode==='play',route=['play','launch','reward','result'].includes(ui.mode),home=ui.mode!=='home',failed=Object.values(artStatus).includes('failed');
         const row=Math.max(57,42/viewport.scale),gap=12,closeSize=Math.max(40,36/viewport.scale);
-        const hh=88+row*2+16+(playing?row+gap:0)+(home?row+gap:0)+(failed?row+gap:0)+24;
+        const hh=88+row*(ui.sample?3:2)+16+(playing?row+gap:0)+(home?row+gap:0)+(failed?row+gap:0)+24;
         const y=(viewport.logicalHeight-hh)/2;
         equipment(25,y,340,hh);
         circle(195,y+3,20,gradient(y-17,40,'#fff0bd','#bd8f47'));
@@ -1041,11 +1110,12 @@ function makeRenderer(canvas,options={}){
         text('航行设置',195,y+51,25,'#fff1d1',800,'center');
         add({id:'modal-dismiss',label:'关闭设置',x:311,y:y+20,w:closeSize,h:closeSize,kind:'dismiss',action:'close'});
         let at=y+76;
-        rect(43,at,304,row*2,'#0b3543',16,'#6ca497');
+        rect(43,at,304,row*(ui.sample?3:2),'#0b3543',16,'#6ca497');
         add({id:'modal-sound',label:'声音',x:44,y:at,w:302,h:row,kind:'setting-toggle',on:ui.save.sound,action:'sound'});
         path(`M59 ${at+row}H331`,null,'#6b9c9366',1);
         add({id:'modal-motion',label:'轻动效',x:44,y:at+row,w:302,h:row,kind:'setting-toggle',on:ui.reduced,action:'motion'});
-        at+=row*2+16;
+        if(ui.sample)add({id:'modal-feedback',label:'层次反馈',x:44,y:at+row*2,w:302,h:row,kind:'setting-toggle',on:ui.save.feedback!==false,action:'feedback'});
+        at+=row*(ui.sample?3:2)+16;
         if(playing){
           add({id:'modal-rules',label:'玩法说明',x:43,y:at,w:146,h:row,kind:'setting-link',action:'rules'});
           add({id:'modal-restart-confirm',label:'重新开始',x:201,y:at,w:146,h:row,kind:'setting-link',action:'restart-confirm'});at+=row+gap;
@@ -1112,7 +1182,7 @@ function makeRenderer(canvas,options={}){
         if(actionable){
           add({id:used?'modal-show-hint':'modal-use-hint',label:used?'回看提示':'显示提示',icon:'bulb',fontSize:21,x:47,y:y+270,w:296,h:buttonHeight,action:used?'show-hint':'use-hint'});
           if(used)add({id:'modal-rules',label:'玩法说明',x:105,y:y+280+buttonHeight,w:180,h:linkHeight,kind:'setting-nav',action:'rules'});
-          else text('使用后，本次记为辅助通关',195,y+294+buttonHeight,13,'#c4d9cc',500,'center',290);
+          else text(ui.sample&&ui.level.wish?'提示兼顾心愿 · 不影响纪念章':'使用后，本次记为辅助通关',195,y+294+buttonHeight,13,'#c4d9cc',500,'center',290);
         }else add({id:'modal-rules',label:'玩法说明',x:105,y:y+262,w:180,h:linkHeight,kind:'setting-nav',action:'rules'});
         outsidePanel(25,y-15,340,hh+20);flow=true;
       }else{
@@ -1121,6 +1191,7 @@ function makeRenderer(canvas,options={}){
         'restart-confirm':{title:'重新安排这一船？',lines:['清空本关摆放，保留救援进度。','已经使用的免费提示不会刷新。'],buttons:[['继续现在的摆放','close'],['确认重新开始','restart']]},
         resume:{title:'继续上次的救援？',lines:[`第 ${String(ui.level.id).padStart(2,'0')} 关 · 已登船 ${Object.keys(ui.a.placements).length} / ${ui.level.pieces.length}`,'已保存摆放，回来就能接着想。'],buttons:[['继续这一船','close'],['重新开始本关','restart-confirm']]},
       };
+      if(ui.sample&&ui.modal==='rules')specs.rules={title:ui.level.wish?'帮伙伴实现一个心愿':'慢慢拼，满载出发',lines:['拖动伙伴，点「旋转」调整朝向。','填满船舱即可过关，撤销与重开免费。',...(ui.level.wish?[ui.level.wish.kind==='window'?'带星标伙伴任一格盖住金色窗格。':'带心标的两位伙伴共边相邻。','心愿保持到起飞，收下本关纪念章。','不做心愿也能出发，提示会兼顾心愿。']:['落位音色随登船人数逐步升高。','最后一块落下，全员一起出发。']),'设置中可开关层次反馈，比较手感。'],buttons:[['明白了，继续出发','close']]};
       const s=specs[ui.modal],buttonHeight=options.touchOnly?Math.max(44,36/(viewport.scale*viewport.logicalHeight/H)):44,step=buttonHeight+13;
       const rows=s.buttons.length;
       const hh=108+s.lines.length*25+rows*step,y=Math.max(100,(H-hh)/2);

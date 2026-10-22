@@ -1,32 +1,36 @@
-import {LEVELS,FRIENDS,chapterFor,chapterComplete} from './levels.js';
-import {newAttempt,validLayout,complete,challengeStatus} from './core.js';
+import {CAMPAIGN} from './levels.js';
+import {newAttempt,validLayout,complete,challengeStatus,wishSatisfied} from './core.js';
 export const SAVE_KEY='packabunchas.rescue.stage-a.v1';
-export const freshSave=()=>({schema:1,cleared:{},independent:{},hintUsed:{},unreadFriends:{},current:null,pendingResult:null,sound:true,reducedMotion:false});
+export const freshSave=(catalog=CAMPAIGN)=>({schema:1,cleared:{},independent:{},hintUsed:{},unreadFriends:{},current:null,pendingResult:null,sound:true,reducedMotion:false,...(catalog.sample?{wishBadges:{},feedback:true}:{})});
 export const hintKey=level=>`${level.id}:${level.version}`;
-export function unlocked(save){let n=1;while(n<LEVELS.length&&save.cleared[n])n++;return n;}
+export function unlocked(save,catalog=CAMPAIGN){const LEVELS=catalog.levels;if(catalog.sample)return LEVELS.length;let n=1;while(n<LEVELS.length&&save.cleared[n])n++;return n;}
 // Home's label and action must name the same playable destination, not a saved result scene.
-export function continuationLevel(save){
+export function continuationLevel(save,catalog=CAMPAIGN){
+  const LEVELS=catalog.levels;
   if(save.current&&!complete(LEVELS[save.current.levelId-1],save.current.placements))return save.current.levelId;
   if(LEVELS.every(level=>save.cleared[level.id]))return null;
+  if(catalog.sample)return LEVELS.find(level=>!save.cleared[level.id]).id;
   const next=(save.pendingResult?.levelId??0)+1;
   return save.pendingResult&&next<=unlocked(save)?next:unlocked(save);
 }
 function validSnapshot(level,s){
   return s&&validLayout(level,s.placements)&&s.rotations&&level.pieces.every(p=>Number.isInteger(s.rotations[p.id])&&s.rotations[p.id]>=0&&s.rotations[p.id]<4&&(!s.placements[p.id]||s.placements[p.id].r===s.rotations[p.id]));
 }
-export function decodeSave(raw){
+export function decodeSave(raw,catalog=CAMPAIGN){
+  const {levels:LEVELS,friends:FRIENDS,chapterFor,chapterComplete}=catalog;
   const data=JSON.parse(raw);if(!data||data.schema!==1)throw new Error('存档版本不兼容');
-  const save=freshSave();
+  const save=freshSave(catalog);
   for(const field of ['cleared','independent'])for(const l of LEVELS)if(data[field]?.[l.id]===true)save[field][l.id]=true;
   // Prevent a malformed save from creating independent records for unfinished levels.
   for(const id of Object.keys(save.independent))if(!save.cleared[id])delete save.independent[id];
   for(const l of LEVELS)if(data.hintUsed?.[hintKey(l)]===true)save.hintUsed[hintKey(l)]=true;
   save.sound=data.sound!==false;save.reducedMotion=data.reducedMotion===true;
+  if(catalog.sample){save.feedback=data.feedback!==false;for(const l of LEVELS)if(l.wish&&save.cleared[l.id]&&data.wishBadges?.[l.id]===true)save.wishBadges[l.id]=true;}
   for(const f of FRIENDS)if(save.cleared[f.level]&&data.unreadFriends?.[f.level]===true)save.unreadFriends[f.level]=true;
   let recovered=false;
   if(data.current){
     const level=LEVELS.find(l=>l.id===data.current.levelId);
-    if(level&&level.id<=unlocked(save)&&data.current.version===level.version&&validSnapshot(level,data.current)){
+    if(level&&level.id<=unlocked(save,catalog)&&data.current.version===level.version&&validSnapshot(level,data.current)){
       const a=newAttempt(level);a.placements=structuredClone(data.current.placements);a.rotations={...data.current.rotations};
       a.assisted=data.current.assisted===true;a.moves=Number.isInteger(data.current.moves)&&data.current.moves>=0?data.current.moves:0;
       // Pre-challenge saves retain their puzzle and get a fresh allowance. The
@@ -47,18 +51,19 @@ export function decodeSave(raw){
   }
   if(data.pendingResult&&save.cleared[data.pendingResult.levelId]){
     save.pendingResult={levelId:data.pendingResult.levelId,independent:data.pendingResult.independent===true,first:data.pendingResult.first===true};
+    if(catalog.sample)save.pendingResult.wish=data.pendingResult.wish===true;
     const id=save.pendingResult.levelId,c=chapterFor(id),stage=data.pendingResult.stage;
     if(['postcard','travel','route'].includes(stage)&&id===c.end&&chapterComplete(save,c)&&(stage==='postcard'||id<LEVELS.length))save.pendingResult.stage=stage;
     if(stage==='arrival'&&FRIENDS.some(f=>f.level===id))save.pendingResult.stage=stage;
   }
   return {save,recovered};
 }
-export function loadSave(storage){
-  try{const raw=storage.getItem(SAVE_KEY);if(!raw)return {save:freshSave(),warning:''};const {save,recovered}=decodeSave(raw);return {save,warning:recovered?'已保留救援进度；这一关的旧摆放需要重新开始。':''};}
-  catch{return {save:freshSave(),warning:'暂时无法读取本机存档。本次仍可游玩，原存档未覆盖。',blocked:true};}
+export function loadSave(storage,catalog=CAMPAIGN){
+  try{const raw=storage.getItem(catalog.saveKey??SAVE_KEY);if(!raw)return {save:freshSave(catalog),warning:''};const {save,recovered}=decodeSave(raw,catalog);return {save,warning:recovered?'已保留救援进度；这一关的旧摆放需要重新开始。':''};}
+  catch{return {save:freshSave(catalog),warning:'暂时无法读取本机存档。本次仍可游玩，原存档未覆盖。',blocked:true};}
 }
-export function persist(storage,save){
-  try{storage.setItem(SAVE_KEY,JSON.stringify(save));return true;}catch{return false;}
+export function persist(storage,save,catalog=CAMPAIGN){
+  try{storage.setItem(catalog.saveKey??SAVE_KEY,JSON.stringify(save));return true;}catch{return false;}
 }
 export function settle(save,level,attempt){
   if(!complete(level,attempt.placements)||challengeStatus(level,attempt)?.failed)return null;
@@ -68,5 +73,6 @@ export function settle(save,level,attempt){
   if(!attempt.assisted)save.independent[level.id]=true;
   save.current=attempt;
   const result={levelId:level.id,independent:!attempt.assisted,first};
+  if(level.wish){result.wish=wishSatisfied(level,attempt.placements);if(result.wish){save.wishBadges??={};save.wishBadges[level.id]=true;}}
   save.pendingResult=result;return result;
 }

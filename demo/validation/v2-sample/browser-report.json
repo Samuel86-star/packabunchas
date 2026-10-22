@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "checks": [
+    "390-mouse: all six real-input completions, wishes, rules, automatic transitions, final reload and release-save isolation",
+    "320-touch: all six real-input completions, wishes, rules, automatic transitions, final reload and release-save isolation",
+    "optional wish can be missed without blocking; hint, undo, settings, reload and restart preserve contracts"
+  ],
+  "errors": []
+}

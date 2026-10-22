@@ -34,6 +34,14 @@ function validLayout(level,placements){
   return Object.keys(placements).every(id=>validPlacement(level,placements,id,placements[id]));
 }
 function complete(level,placements){return level.pieces.every(piece=>placements[piece.id])&&validLayout(level,placements);}
+// A wish is a soft objective. It never changes placement legality or completion.
+function wishSatisfied(level,placements){
+  const wish=level.wish;if(!wish)return false;
+  const cells=id=>{const p=level.pieces.find(p=>p.id===id),pose=placements[id];return p&&pose?occupied(p,pose):[];};
+  if(wish.kind==='window')return cells(wish.piece).some(([x,y])=>x===wish.cell[0]&&y===wish.cell[1]);
+  if(wish.kind==='neighbors')return cells(wish.pieces[0]).some(([x,y])=>cells(wish.pieces[1]).some(([xx,yy])=>Math.abs(x-xx)+Math.abs(y-yy)===1));
+  return false;
+}
 function newAttempt(level){
   return {levelId:level.id,version:level.version,placements:{},rotations:Object.fromEntries(level.pieces.map(p=>[p.id,p.initialRotation])),history:[],assisted:false,hint:null,moves:0,...(level.challenge?{challenge:{...level.challenge,used:0,elapsedMs:0,started:false}}:{})};
 }
@@ -74,7 +82,7 @@ function undo(a,level){
 
 // Enumerate actual placements, then branch at the most constrained empty cell.
 // A budget exhaustion is distinct from unsolvable; callers must not consume a hint on it.
-function solve(level,fixed={},budget=150000){
+function solve(level,fixed={},budget=150000,{wish=false}={}){
   if(!validLayout(level,fixed))return {status:'invalid',nodes:0};
   const board=new Set(level.board.map(key));let nodes=0,exhausted=false;
   const candidates={};
@@ -92,7 +100,7 @@ function solve(level,fixed={},budget=150000){
   const remaining=level.pieces.filter(p=>!fixed[p.id]).map(p=>p.id);
   function visit(ids,used,result){
     if(++nodes>budget){exhausted=true;return null;}
-    if(!ids.length)return used.size===board.size?result:null;
+    if(!ids.length)return used.size===board.size&&(!wish||wishSatisfied(level,result))?result:null;
     let choices=null;
     for(const cell of board){
       if(used.has(cell))continue;
@@ -112,8 +120,8 @@ function solve(level,fixed={},budget=150000){
   const solution=visit(remaining,busy,cloneData(fixed));
   return {status:solution?'solved':exhausted?'timeout':'unsolvable',solution,nodes};
 }
-function findHint(level,placements){
-  const result=solve(level,placements);
+function findHint(level,placements,{wish=!!level.wish,budget=150000}={}){
+  const result=solve(level,placements,budget,{wish});
   if(result.status==='timeout'||result.status==='invalid')return {status:result.status};
   if(result.status==='solved'){
     const id=level.pieces.find(p=>!placements[p.id])?.id;
@@ -124,11 +132,11 @@ function findHint(level,placements){
   for(let count=1;count<=ids.length;count++)for(let mask=1;mask<(1<<ids.length);mask++){
     const remove=ids.filter((_,i)=>mask&(1<<i));if(remove.length!==count)continue;
     const kept=Object.fromEntries(Object.entries(placements).filter(([id])=>!remove.includes(id)));
-    const candidate=solve(level,kept);
+    const candidate=solve(level,kept,budget,{wish});
     if(candidate.status==='timeout')return {status:'timeout'};
     if(candidate.status==='solved')return {status:'ready',type:'remove',id:remove[0]};
   }
   return {status:'unavailable'};
 }
 
-module.exports={key,orient,occupied,validPlacement,snapPlacement,validLayout,complete,newAttempt,challengeStatus,snapshot,move,rotate,undo,solve,findHint};
+module.exports={key,orient,occupied,validPlacement,snapPlacement,validLayout,complete,wishSatisfied,newAttempt,challengeStatus,snapshot,move,rotate,undo,solve,findHint};

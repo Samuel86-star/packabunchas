@@ -88,5 +88,6 @@ const FRIENDS = [
   {level:25,id:'D',chapterId:3,name:'珊瑚灯灯',quote:'“绕过转角，星光也在等你。”',description:'举起小小的星光，陪大家绕过转角。',cells:[[1,0],[0,1],[1,1],[2,1]],color:PALETTE[3]},
 
 ];
+const CAMPAIGN={levels:LEVELS,chapters:CHAPTERS,friends:FRIENDS,chapterFor,chapterLevels,chapterComplete,postcardProgress,journeyComplete};
 
-module.exports={PALETTE,CHAPTERS,chapterFor,LEVELS,chapterLevels,chapterComplete,journeyComplete,postcardProgress,FRIENDS};
+module.exports={PALETTE,CHAPTERS,chapterFor,LEVELS,chapterLevels,chapterComplete,journeyComplete,postcardProgress,FRIENDS,CAMPAIGN};
