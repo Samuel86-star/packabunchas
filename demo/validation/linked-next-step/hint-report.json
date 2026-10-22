@@ -1,0 +1,143 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "width": 390,
+      "height": 844,
+      "id": 1,
+      "steps": 4,
+      "kinds": [
+        "turn",
+        "place"
+      ],
+      "deviated": false
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": 2,
+      "steps": 4,
+      "kinds": [
+        "place",
+        "turn"
+      ],
+      "deviated": false
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": 3,
+      "steps": 6,
+      "kinds": [
+        "turn",
+        "place"
+      ],
+      "deviated": false
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": 4,
+      "steps": 5,
+      "kinds": [
+        "turn",
+        "place"
+      ],
+      "deviated": false
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": 5,
+      "steps": 8,
+      "kinds": [
+        "turn",
+        "hold",
+        "place"
+      ],
+      "deviated": false
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "id": 6,
+      "steps": 10,
+      "kinds": [
+        "turn",
+        "place",
+        "hold"
+      ],
+      "deviated": false
+    },
+    {
+      "width": 320,
+      "height": 480,
+      "id": 1,
+      "steps": 4,
+      "kinds": [
+        "turn",
+        "place"
+      ],
+      "deviated": false
+    },
+    {
+      "width": 320,
+      "height": 480,
+      "id": 2,
+      "steps": 4,
+      "kinds": [
+        "place",
+        "turn"
+      ],
+      "deviated": false
+    },
+    {
+      "width": 320,
+      "height": 480,
+      "id": 3,
+      "steps": 6,
+      "kinds": [
+        "turn",
+        "place"
+      ],
+      "deviated": false
+    },
+    {
+      "width": 320,
+      "height": 480,
+      "id": 4,
+      "steps": 5,
+      "kinds": [
+        "turn",
+        "place"
+      ],
+      "deviated": false
+    },
+    {
+      "width": 320,
+      "height": 480,
+      "id": 5,
+      "steps": 6,
+      "kinds": [
+        "hold",
+        "turn",
+        "place"
+      ],
+      "deviated": true
+    },
+    {
+      "width": 320,
+      "height": 480,
+      "id": 6,
+      "steps": 9,
+      "kinds": [
+        "place",
+        "remove",
+        "turn",
+        "hold"
+      ],
+      "deviated": true
+    }
+  ],
+  "errors": []
+}

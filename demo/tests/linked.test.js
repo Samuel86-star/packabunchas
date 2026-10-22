@@ -79,7 +79,7 @@ test('controller commits one turn, blocks duplicate input, pauses animation and 
     game.action('turn-cabin');game.setHidden(true);assert.equal(game.getState().cabinMotion,null);game.setHidden(false);
     const reload=session(storage);assert.equal(reload.game.getState().cabin.turns[0],2);reload.game.action('undo');assert.equal(reload.game.getState().cabin.turns[0],1);reload.game.destroy();
     game.action('restart');assert.equal(game.getState().cabin.turns[0],0);assert.equal(game.getState().undoCount,0);
-    game.action('hint');assert.equal(game.getState().hint,null);assert(!game.getState().hintUsed);
+    game.action('hint');assert.equal(game.getState().hint.type,'turn');assert(game.getState().hintUsed);
   }finally{game.destroy();}
 });
 
@@ -168,7 +168,7 @@ test('first rotation teaching stays dismissed after undo, restart and reload, wh
   const reload=session(storage);assert.equal(reload.game.getState().guide,null);reload.game.destroy();
   for(let id=1;id<=6;id++){
    game.action('level:'+id);const before=game.getState();game.action('hint');const after=game.getState();
-   assert(after.notice.length>0);assert.deepEqual(after.pieces,before.pieces);assert.equal(after.undoCount,before.undoCount);assert.equal(after.hintUsed,false);
+   assert(after.notice.length>0);assert.deepEqual(after.pieces,before.pieces);assert.equal(after.undoCount,before.undoCount);assert.equal(after.hintUsed,true);assert.equal(after.hint.status,'ready');
    game.advanceTime(6100);assert.equal(game.getState().notice,null);
   }
  }finally{game.destroy();}

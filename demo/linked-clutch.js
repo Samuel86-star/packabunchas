@@ -37,10 +37,10 @@ export function controlIcon(c,ui,index,kind,x,y,s){
  const state=clutchStates(ui)[index],held=ui.a.heldCabin===index,color=index?'#a4eaff':'#ffe4a0';
  if(kind==='hold')lock(c,x,y-3/s,s,held?'#173c47':color,!held);
  else if(state?.blocked){
-  c.save();c.strokeStyle='#794120';c.lineWidth=2/s;c.beginPath();c.arc(x,y,9/s,0,Math.PI*2);c.moveTo(x-6/s,y+6/s);c.lineTo(x+6/s,y-6/s);c.stroke();c.restore();
+  c.save();c.strokeStyle='#ffc79b';c.lineWidth=2/s;c.beginPath();c.arc(x,y,9/s,0,Math.PI*2);c.moveTo(x-6/s,y+6/s);c.lineTo(x+6/s,y-6/s);c.stroke();c.restore();
  }else{
   const turns=ui.cabinMotion?.groups.find(g=>g.index===index)?.turns??1;
-  c.save();c.translate(x,y);c.scale(1.5,1.5);rotation(c,0,0,s,turns,held?'#5c7d86':'#173c47');c.restore();
+  c.save();c.translate(x,y);c.scale(1.15,1.15);rotation(c,0,0,s,turns,held?'#5c7d86':color);c.restore();
  }
 }
 export function clutchBrackets(c,ui,b){

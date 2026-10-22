@@ -24,7 +24,7 @@ test('six layouts attach 44px controls above the matching cabin without crowding
    assert(dx>=0||dy>=0,`${width}: ${b.id} overlaps ${other.id}`);
   }
   assert(g.board.u*v.scale>=30,'preserve usable cells even on the shortest screen');
-  assert((g.trayBounds.y-g.board.y-g.board.h-42*g.board.rhythm)*v.scale>=11.99);
+  assert(Math.abs((g.trayBounds.y-g.board.y-g.board.h-42*g.board.rhythm)*v.scale-16)<.01,'ship and tray keep a tight 16px gap');
   assert((g.ui.controlsY-23/v.scale)*v.scale>=72,'controls clear transient help and navigation');
   assert(g.trayBounds.h*v.scale>=99.99);
   for(const p of g.pieces.filter(p=>!p.locked)){assert(p.tray.y>=g.trayBounds.y);assert(p.tray.y+p.tray.h<=g.trayBounds.y+g.trayBounds.h);}
@@ -50,17 +50,17 @@ test('rotation and lock icons share a cabin-centered group with separate, access
 test('quiet header has only the level; ordinary success and selection never restart an instruction strip',()=>{
  const level=LINKED_LEVELS[4],a=newAttempt(level);holdCabin(level,a,0);turnCabin(level,a,1);
  const ui={level,a,guide:linkedGuide(level,a),save:{}},labels=[];
- linkedUI.header({text:s=>labels.push(s)},ui,{scale:1});assert.deepEqual(labels,['第 5 关']);
+ linkedUI.header({text:s=>labels.push(s)},ui,{scale:1});assert.deepEqual(labels,['第 05 关']);
  assert.equal(linkedMessage(ui),'');assert.equal(linkedMessage({...ui,selected:'C',notice:{text:'已撤回一步'}}),'');
  assert.equal(linkedMessage({...ui,notice:{text:'先移开跨舱伙伴',error:true}}),'先移开跨舱伙伴');
- assert.equal(linkedMessage({...ui,notice:{text:'点舱旁旋转',help:true}}),'点舱旁旋转');
+ assert.equal(linkedMessage({...ui,a:{...a,hint:{status:'ready',text:'点舱旁旋转'}}}),'点舱旁旋转');
 });
 
 test('first lesson uses a short cue, disappears during dragging, and yields to errors or requested help',()=>{
  const level=LINKED_LEVELS[1],a=newAttempt(level),guide=linkedGuide(level,a),ui={level,a,guide};
  assert.equal(linkedMessage(ui),guide.text);assert.equal(linkedMessage({...ui,drag:{id:'D'},preview:{valid:true}}),'');
  assert.equal(linkedMessage({...ui,notice:{error:true,text:'移开描边伙伴'}}),'移开描边伙伴');
- assert.equal(linkedMessage({...ui,notice:{help:true,text:'当前帮助'}}),'当前帮助');
+ assert.equal(linkedMessage({...ui,a:{...a,hint:{status:'ready',text:'当前帮助'}}}),'当前帮助');
 });
 
 test('restored toolbar has undo, partner rotation and a usable hint; heavy rotation stays disabled',()=>{
@@ -68,4 +68,13 @@ test('restored toolbar has undo, partner rotation and a usable hint; heavy rotat
  const ui={level,a,geometry:linkedLayout(level,a,v),mode:'play',selected:level.pieces.find(p=>p.heavy).id};
  linkedUI.tools(api(buttons),ui);assert.deepEqual(buttons.map(b=>b.action),['undo','rotate','hint']);
  assert(buttons[0].disabled);assert(buttons[1].disabled);assert(!buttons[2].disabled);
+});
+
+
+test('cabin controls draw compact 28/30px discs inside 44px invisible touch targets',()=>{
+ const level=LINKED_LEVELS[5],a=newAttempt(level);holdCabin(level,a,0);
+ const v={scale:320/390,logicalHeight:480/(320/390)},geometry=linkedLayout(level,a,v),buttons=[],rects=[];
+ linkedUI.controls({...api(buttons),rect:(...r)=>rects.push(r)},{level,a,geometry,mode:'play'},v);
+ assert(buttons.every(b=>b.kind==='hit-only'&&b.w*v.scale===44));
+ assert.equal(rects.length,4);assert(rects.every(r=>r[2]*v.scale<=30.01&&r[3]*v.scale<=30.01));
 });

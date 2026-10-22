@@ -48,6 +48,7 @@ export function decodeSave(raw,catalog=CAMPAIGN){
       const h=data.current.hint;
       if(h&&level.pieces.some(p=>p.id===h.id)&&['place','remove'].includes(h.type)&&
           (h.type==='remove'||validLayout(level,{[h.id]:h.pose}))){a.hint={status:'ready',type:h.type,id:h.id,...(h.pose?{pose:{...h.pose}}:{})};a.assisted=true;save.hintUsed[hintKey(level)]=true;}
+      if(catalog.restoreHint)a.hint=catalog.restoreHint(level,a,h);
       save.current=a;
     }else recovered=true;
   }

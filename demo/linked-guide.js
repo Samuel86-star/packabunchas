@@ -35,17 +35,3 @@ export function learnCabin(level,a,save,status){
  if(level.pieces.some(p=>p.heavy&&status.carried.includes(p.id)))save.learned.heavy=true;
  if(level.clutch&&a.heldCabin!==null)save.learned.hold=true;
 }
-export function linkedHelp(level,a){
- const statuses=(level.cabins??[level.cabin]).map((_,i)=>cabinTurnStatus(level,a,i));
- if(statuses.some(s=>s.blocked.length))return '先把跨过舱边的伙伴移开，再转舱';
- const guide=linkedGuide(level,a);if(guide?.text)return guide.text;
- if(level.clutch&&a.heldCabin!==null)return '闭锁一侧不动，点另一侧 ↻ 调整空缺';
- return [
-  '点舱旁 ↻ 换出空缺，再把伙伴拼进去',
-  '重型要装进舱里随舱转向，再移到空位',
-  '两舱各自旋转，先安排一边再处理另一边',
-  '点任一 ↻，两舱会一起反向转动',
-  '点一侧小锁固定它，再转另一舱',
-  '先用左舱给重型调头，再固定一侧调整右舱',
- ][level.id-1];
-}

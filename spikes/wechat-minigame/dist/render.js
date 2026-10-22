@@ -422,7 +422,7 @@ function makeRenderer(canvas,options={}){
   }
   function button(spec){
     const {x,y,w,h=50,label,icon,kind='main',disabled}=spec;
-    c.save();if(spec.pressed&&!disabled){c.translate(0,2);c.globalAlpha=.88;}
+    c.save();if(kind==='hit-only'){c.restore();return;}if(spec.pressed&&!disabled){c.translate(0,2);c.globalAlpha=.88;}
     if(kind==='sample-stop'){
       rect(x,y+4,w,h,'#061f2b',16);rect(x,y,w,h,gradient(y,h,'#205d63','#103e4b'),16,spec.done?'#b9d6ac':'#63918d');
       circle(x+33,y+h/2,20,gradient(y,h,'#ffe6a4','#d2a455'));
@@ -642,7 +642,7 @@ function makeRenderer(canvas,options={}){
     c.save();const transform=viewport.pixelRatio*viewport.scale;c.setTransform(transform,0,0,transform,viewport.pixelRatio*viewport.offsetX,viewport.pixelRatio*viewport.offsetY);flow=true;
     const buttons=[];const add=b=>{
       const oldFlow=flow,h=b.h??50,hh=flow?Math.max(Y(h),options.touchOnly?36/viewport.scale:0):h;
-      const mapped={...b,y:Y(b.y+h/2)-hh/2,h:hh};buttons.push(mapped);flow=false;button({...mapped,label:b.visualLabel??b.label,pressed:ui.pressedControl===b.id});if(!ui.cabinMotion&&(ui.guide?.button===b.id||ui.guide?.buttons?.includes(b.id))){c.save();c.lineWidth=3;rect(mapped.x-2,mapped.y-2,mapped.w+4,mapped.h+4,'#ffe69318',14,'#fff2a6');c.restore();}flow=oldFlow;return mapped;
+      const mapped={...b,y:Y(b.y+h/2)-hh/2,h:hh};buttons.push(mapped);flow=false;button({...mapped,label:b.visualLabel??b.label,pressed:ui.pressedControl===b.id});if(!catalog.ui?.controlsOnCabin&&!ui.cabinMotion&&(ui.guide?.button===b.id||ui.guide?.buttons?.includes(b.id))){c.save();c.lineWidth=3;rect(mapped.x-2,mapped.y-2,mapped.w+4,mapped.h+4,'#ffe69318',14,'#fff2a6');c.restore();}flow=oldFlow;return mapped;
     };
     function outsidePanel(x,y,w,h){
       // Four disjoint hit areas surround the panel. They consume the tap on
@@ -914,7 +914,7 @@ function makeRenderer(canvas,options={}){
       const msg=ui.resonance&&ui.wishMet?level.wish.thanks:ui.mode==='launch'?'大家都到齐了，出发！':ui.preview?(ui.preview.valid?'已吸附，松手确认':'这里放不下，松手会回原位'):ui.landing?`${ui.landing.boarded?'登船成功':'位置已调整'} · ${Object.keys(a.placements).length} / ${level.pieces.length}`:ui.notice?.text||
         (hintRemove?`先把 ${a.hint.id} 伙伴拖回待命区，再重新安排`:hintPlace?(hintValid?'把高亮伙伴拖到虚线附近，自动对齐':'局面变了，原提示暂不适用，可以撤销一步'):ui.challenge?.kind==='moves'?'登船、调整、移回和撤销摆放，各用 1 步':ui.challenge?.kind==='time'?'倒计时挑战 · 设置与提示中暂停':level.instruction);
       const cue=(!ui.preview&&!ui.notice?.error&&catalog.feel?.cue(ui))||(ui.guide&&!ui.preview&&!ui.notice?.error&&!ui.cabinMotion?ui.guide.text:msg);
-      if(catalog.ui){flow=false;catalog.ui.note({rect,text},ui,viewport);catalog.ui.controls({add,rect,text,context:c},ui,viewport);catalog.ui.tray({rect,text,creature,buttons},ui,viewport);flow=true;}else{
+      if(catalog.ui){flow=false;catalog.ui.note({rect,text},ui,viewport);catalog.ui.controls({add,rect,text,context:c},ui,viewport);catalog.ui.tray({rect,text,creature,buttons,context:c},ui,viewport);flow=true;}else{
       if(cue)readableNote(cue,529,{width:366,size:cue.length>24?12:14,error:ui.notice?.error||ui.preview?.valid===false});
       rect(18,560,354,158,'#071f2c',24);
       rect(18,554,354,158,gradient(554,158,'#f7ebca','#ad8c5d'),24,'#fff0bf');
