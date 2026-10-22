@@ -1,0 +1,56 @@
+import {cabinsFor,cabinTurnStatus} from './core.js';
+
+// Persistent mechanical state is UI, independent of optional celebration effects.
+export function clutchStates(ui){
+ if(!ui.level.clutch)return [];
+ const impact=ui.resonance?.impact,previous=ui.a.history.at(-1)?.heldCabin;
+ const t=ui.reduced||ui.save?.feedback===false?1:Math.max(0,Math.min(1,(ui.time-(ui.resonance?.at??0))/260));
+ return cabinsFor(ui.level).map((_,i)=>{
+  const held=ui.a.heldCabin===i,group=ui.cabinMotion?.groups.find(g=>g.index===i);
+  const changed=impact?.type==='hold'&&(previous===i)!==held;
+  return {held,turns:group?.turns??0,coupled:ui.a.heldCabin===null,
+   blocked:!held&&!group&&!(ui.cabinStatuses?.[i]??cabinTurnStatus(ui.level,ui.a,i)).allowed,
+   latch:changed?(held?1-t:t):held?0:1,changing:changed&&t<1};
+ });
+}
+function lock(c,x,y,s,color){
+ c.save();c.translate(x,y);c.scale(1/s,1/s);c.strokeStyle=color;c.fillStyle='#173c47';c.lineWidth=2;c.lineCap='round';
+ c.beginPath();c.roundRect(-6,0,12,9,2);c.fill();c.stroke();
+ c.beginPath();c.moveTo(-4,-1);c.lineTo(-4,-4);c.bezierCurveTo(-4,-10,4,-10,4,-4);c.lineTo(4,-1);c.stroke();
+ c.beginPath();c.moveTo(0,3);c.lineTo(0,5);c.stroke();c.restore();
+}
+function rotation(c,x,y,s,turns,color){
+ c.save();c.translate(x,y);c.scale(1/s,1/s);c.strokeStyle=color;c.fillStyle=color;c.lineWidth=1.7;c.lineCap='round';
+ // Idle double arrows mean rotatable, not a promise of a particular coupled direction.
+ for(const dir of turns?[turns===3?-1:1]:[1,-1]){
+  c.save();if(dir<0)c.scale(1,-1);c.beginPath();c.arc(0,0,6,Math.PI*.9,Math.PI*1.95);c.stroke();
+  c.beginPath();c.moveTo(7,0);c.lineTo(2,-2);c.lineTo(6,-5);c.closePath();c.fill();c.restore();
+ }c.restore();
+}
+export function cabinBadge(c,{rect,text},ui,b,index){
+ if(!ui.level.clutch)return false;
+ const state=clutchStates(ui)[index],cb=cabinsFor(ui.level)[index],s=44/ui.geometry.ui.buttonH;
+ const cx=b.x+(cb.x+cb.size/2)*b.u,y=b.y-26/s,w=64/s,h=22/s,color=index?'#a4eaff':'#ffe4a0';
+ rect(cx-w/2,y,w,h,state.held?'#102e3a':index?'#24516a':'#715325',7/s,color);
+ const ix=cx-19/s,iy=y+11/s;
+ // Icons show the new mechanical state immediately; only the clamps transition.
+ if(state.held)lock(c,ix,iy,s,color);
+ else if(state.blocked){
+  c.save();c.strokeStyle='#ffb88c';c.lineWidth=2/s;c.beginPath();c.arc(ix,iy,7/s,0,Math.PI*2);c.moveTo(ix-5/s,iy+5/s);c.lineTo(ix+5/s,iy-5/s);c.stroke();c.restore();
+ }else rotation(c,ix,iy,s,state.turns,color);
+ text(index?'右舱':'左舱',cx-6/s,y+15/s,12/s,'#f4f6e8',750,'left',34/s);
+ return true;
+}
+export function clutchBrackets(c,ui,b){
+ if(ui.mode!=='play'||!ui.level.clutch)return;
+ const s=44/ui.geometry.ui.buttonH;
+ for(const [i,state]of clutchStates(ui).entries()){
+  if(!state.held&&!state.changing)continue;
+  const cb=cabinsFor(ui.level)[i],size=cb.size*b.u,x=b.x+cb.x*b.u,y=b.y+cb.y*b.u,spread=state.latch*5/s,len=10/s;
+  c.save();c.strokeStyle=i?'#a4eaff':'#ffe4a0';c.lineWidth=4/s;c.globalAlpha*=1-state.latch;
+  for(const [dx,dy,sx,sy]of [[0,0,1,1],[size,0,-1,1],[0,size,1,-1],[size,size,-1,-1]]){
+   const xx=x+dx-sx*spread,yy=y+dy-sy*spread;
+   c.beginPath();c.moveTo(xx+sx*len,yy);c.lineTo(xx,yy);c.lineTo(xx,yy+sy*len);c.stroke();
+  }c.restore();
+ }
+}

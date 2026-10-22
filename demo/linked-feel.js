@@ -56,19 +56,6 @@ function paint(c,ui,b){
  if(!active(ui))return;
  const m=ui.cabinMotion,impact=ui.resonance?.impact,cabins=cabinsFor(ui.level),stage=FEEDBACK_STAGES[ui.level.id-1];
  c.save();
- // Brackets physically anchor the held cabin. The transient latch pulse never
- // moves that cabin or suggests that the independent lesson has a clutch.
- if(ui.mode==='play'&&ui.level.clutch&&ui.a.heldCabin!==null){
-  const cb=cabins[ui.a.heldCabin],x=b.x+cb.x*b.u,y=b.y+cb.y*b.u,size=cb.size*b.u;
-  const pulse=impact?.type==='hold'&&!ui.reduced?1-clamp((ui.time-ui.resonance.at)/500):0;
-  c.strokeStyle=ui.a.heldCabin?blue:gold;c.lineWidth=3+2*pulse;
-  for(const [dx,dy,sx,sy]of [[0,0,1,1],[size,0,-1,1],[size,size,-1,-1],[0,size,1,-1]]){
-   c.beginPath();c.moveTo(x+dx+sx*14,y+dy);c.lineTo(x+dx,y+dy);c.lineTo(x+dx,y+dy+sy*14);c.stroke();
-  }
-  const lx=x+size/2,ly=y+size+12;
-  c.fillStyle='#163f45';c.fillRect(lx-9,ly-4,18,13);c.strokeRect(lx-7,ly-2,14,10);
-  c.beginPath();c.arc(lx,ly-2,5,Math.PI,Math.PI*2);c.stroke();
- }
  if(m&&!ui.reduced){
   const t=clamp(m.elapsed/m.duration),rotation=ease(ui,t);
   for(const group of m.groups){

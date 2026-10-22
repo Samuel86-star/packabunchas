@@ -51,7 +51,7 @@ test('compact locks name their cabin visually and accessibly in both lock states
 
 test('level 5 mapping points to each lock, then only the free cabin turn; retires after learning',()=>{
  const level=LINKED_LEVELS[4],a=newAttempt(level),v={scale:320/390,logicalHeight:480/(320/390)},geometry=linkedLayout(level,a,v);
- const drawn=[];const c=new Proxy({},{get:(_,key)=>(...args)=>{if(key==='moveTo')drawn.push(args);},set:()=>true});
+ const drawn=[];let lineWidth;const c=new Proxy({},{get:(_,key)=>(...args)=>{if(key==='moveTo'&&lineWidth===1.5/v.scale)drawn.push(args);},set:(_,key,value)=>{if(key==='lineWidth')lineWidth=value;return true;}});
  const ui={mode:'play',level,a,geometry,guide:linkedGuide(level,a)};
  linkedUI.board(c,ui,geometry.board);assert.equal(drawn.length,4,'one connector and arrow per cabin');
  for(const held of [0,1]){
@@ -60,7 +60,7 @@ test('level 5 mapping points to each lock, then only the free cabin turn; retire
   const cb=level.cabins[1-held];assert.equal(drawn[0][0],geometry.board.x+(cb.x+cb.size/2)*geometry.board.u);
   assert(drawn[0][1]>geometry.board.y+geometry.board.h,'connector starts below playable cells');
  }
- for(const extra of [{guide:{stage:'done'}},{drag:{id:'C'}},{cabinMotion:{}}]){
+ for(const extra of [{guide:{stage:'done'}},{drag:{id:'C'}},{cabinMotion:{groups:[]}}]){
   drawn.length=0;linkedUI.board(c,{...ui,...extra},geometry.board);assert.equal(drawn.length,0);
  }
 });

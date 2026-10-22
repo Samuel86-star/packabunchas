@@ -1,5 +1,6 @@
 import {orient,occupied,cabinsFor} from './core.js';
 import {linkedFeel} from './linked-feel.js';
+import {cabinBadge,clutchBrackets} from './linked-clutch.js';
 
 // Logical coordinates throughout. Fixed physical control sizes share the same
 // viewport transform as the canvas, pointer input and accessible DOM buttons.
@@ -80,6 +81,7 @@ function tools({add},ui){
  add({id:'rotate',label:'旋转伙伴 ↻',x:190,y,w:172,h,kind:'main',disabled:frozen||!ui.selected||!!heavy,action:'rotate'});
 }
 function board(c,ui,b){
+ clutchBrackets(c,ui,b);
  // Teach the mapping in the empty strip below the hull; never cover puzzle cells.
  if(ui.mode==='play'&&ui.level.id===5&&ui.geometry.ui.compact&&!ui.drag&&!ui.cabinMotion&&['hold','solo'].includes(ui.guide?.stage)){
   const g=ui.geometry.ui,s=44/g.buttonH,inline=g.compact,groupW=(354-12/s)/2;
@@ -103,4 +105,4 @@ function board(c,ui,b){
   }c.stroke();
  }c.restore();
 }
-export const linkedUI={minHeight:560,layout:linkedLayout,header,note,controls,tray,tools,board};
+export const linkedUI={minHeight:560,layout:linkedLayout,header,note,controls,tray,tools,board,cabinBadge};

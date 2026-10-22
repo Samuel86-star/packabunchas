@@ -863,7 +863,7 @@ function makeRenderer(canvas,options={}){
           for(const [dx,dy] of [[0,0],[size,0],[size,size],[0,size]]){circle(x+dx,y+dy,4,'#856127');circle(x+dx,y+dy,2,color);}
           c.restore();
           const label=held?(i===0?'左舱不动':'右舱不动'):cabins.length===1?'联动中舱 ↻':(i===0?'左舱':'右舱')+(group?(group.turns===3?' ↺':' ↻'):'');
-          rect(x+size/2-35,y-25,70,20,i===0?'#715325':'#24516a',8,color);text(label,x+size/2,y-11,11,'#fff1c8',750,'center');
+          if(!catalog.ui?.cabinBadge?.(c,{rect,text},ui,b,i)){rect(x+size/2-35,y-25,70,20,i===0?'#715325':'#24516a',8,color);text(label,x+size/2,y-11,11,'#fff1c8',750,'center');}
         }
         if(level.gears){
           const x=b.x+(cabins[0].x+cabins[0].size+cabins[1].x)*b.u/2,y=b.y-15,linked=a.heldCabin===null;
