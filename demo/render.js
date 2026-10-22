@@ -641,7 +641,7 @@ export function makeRenderer(canvas,options={}){
     c.save();const transform=viewport.pixelRatio*viewport.scale;c.setTransform(transform,0,0,transform,viewport.pixelRatio*viewport.offsetX,viewport.pixelRatio*viewport.offsetY);flow=true;
     const buttons=[];const add=b=>{
       const oldFlow=flow,h=b.h??50,hh=flow?Math.max(Y(h),options.touchOnly?36/viewport.scale:0):h;
-      const mapped={...b,y:Y(b.y+h/2)-hh/2,h:hh};buttons.push(mapped);flow=false;button({...mapped,pressed:ui.pressedControl===b.id});flow=oldFlow;return mapped;
+      const mapped={...b,y:Y(b.y+h/2)-hh/2,h:hh};buttons.push(mapped);flow=false;button({...mapped,pressed:ui.pressedControl===b.id});if(!ui.cabinMotion&&(ui.guide?.button===b.id||ui.guide?.buttons?.includes(b.id))){c.save();c.lineWidth=3;rect(mapped.x-2,mapped.y-2,mapped.w+4,mapped.h+4,'#ffe69318',14,'#fff2a6');c.restore();}flow=oldFlow;return mapped;
     };
     function outsidePanel(x,y,w,h){
       // Four disjoint hit areas surround the panel. They consume the tap on
@@ -752,7 +752,7 @@ export function makeRenderer(canvas,options={}){
         text(`联动 ${level.id} / 6 · ${level.tag}`,195,headingY+28,14,'#c8ece3',600,'center');
         rect(28,115,334,69,gradient(115,69,'#665c32','#293f42'),16,'#e4bc65');
         text(`已登船 ${Object.keys(a.placements).length} / ${level.pieces.length} · ${level.gears?(a.heldCabin===null?'双舱反向联动':'单舱已固定'):'金框内一起转'}`,195,141,17,'#fff1c9',750,'center');
-        text(level.lesson,195,165,12,'#e2dfbd',550,'center',308);
+        text(ui.guide?(level.id===2?'拖进金框 → 转舱调头 → 自由摆放':'固定一边 → 只转另一边 → 松开或换边'):level.lesson,195,165,12,'#e2dfbd',550,'center',308);
       }else if(ui.sample){
         text(level.title,195,headingY,27,'#fff1d3',800,'center',305);
         text(`试航 ${String(level.id).padStart(2,'0')} / 06 · ${level.tag}`,195,headingY+28,13,'#c8ece3',600,'center');
@@ -841,6 +841,11 @@ export function makeRenderer(canvas,options={}){
           for(const [cx,cy] of ui.resonance.cells)rect(b.x+cx*b.u+4,b.y+cy*b.u+4,b.u-8,b.u-8,'#b5ffe655',6,'#c2ffe5');c.restore();
         }
       }
+      if(ui.guide?.stage==='load'&&!ui.cabinMotion){
+        const guide=ui.guide,p=level.pieces.find(p=>p.id===guide.piece),pose=guide.pose;
+        c.save();c.translate(b.x+pose.x*b.u,b.y+pose.y*b.u);c.fillStyle='#ffdda52b';fillCommands(cellContourCommands(orient(p.cells,pose.r),b.u));c.setLineDash([7,5]);c.lineWidth=3;c.strokeStyle='#fff1ac';strokeCommands(cellContourCommands(orient(p.cells,pose.r),b.u));c.restore();
+        text('拖到这里',b.x+(pose.x+1)*b.u,b.y+(pose.y+.5)*b.u,12,'#fff2bb',800,'center');
+      }
       if(!art.hull)for(const xx of [l+7,r-7]){rect(xx-2,b.y+b.h*.4,4,24,'#ffc859',3);circle(xx,b.y+b.h*.4-13,2.3,'#b59562');}
       for(const p of g.pieces)if(p.placed&&ui.drag?.id!==p.id&&ui.returning?.id!==p.id&&!ui.cabinMotion?.carried.includes(p.id)){
         const elapsed=ui.time-(ui.pops[p.id]??-9999),pop=!ui.reduced&&elapsed<340?Math.sin(elapsed/340*Math.PI*2)*(ui.landing?.id===p.id?.12:.065)*(1-elapsed/340):0;
@@ -860,7 +865,7 @@ export function makeRenderer(canvas,options={}){
           c.strokeStyle=color;c.lineWidth=held?6:3;trace([['M',x+1,y+1],['L',x+size-1,y+1],['L',x+size-1,y+size-1],['L',x+1,y+size-1],['Z']]);c.stroke();
           for(const [dx,dy] of [[0,0],[size,0],[size,size],[0,size]]){circle(x+dx,y+dy,4,'#856127');circle(x+dx,y+dy,2,color);}
           c.restore();
-          const label=held?'已固定':cabins.length===1?'联动中舱 ↻':(i===0?'左舱':'右舱')+(group?(group.turns===3?' ↺':' ↻'):'');
+          const label=held?(i===0?'左舱不动':'右舱不动'):cabins.length===1?'联动中舱 ↻':(i===0?'左舱':'右舱')+(group?(group.turns===3?' ↺':' ↻'):'');
           rect(x+size/2-35,y-25,70,20,i===0?'#715325':'#24516a',8,color);text(label,x+size/2,y-11,11,'#fff1c8',750,'center');
         }
         if(level.gears){
@@ -910,13 +915,14 @@ export function makeRenderer(canvas,options={}){
       if(ui.mode==='play'){
       const msg=ui.resonance&&ui.wishMet?level.wish.thanks:ui.mode==='launch'?'大家都到齐了，出发！':ui.preview?(ui.preview.valid?'已吸附，松手确认':'这里放不下，松手会回原位'):ui.landing?`${ui.landing.boarded?'登船成功':'位置已调整'} · ${Object.keys(a.placements).length} / ${level.pieces.length}`:ui.notice?.text||
         (hintRemove?`先把 ${a.hint.id} 伙伴拖回待命区，再重新安排`:hintPlace?(hintValid?'把高亮伙伴拖到虚线附近，自动对齐':'局面变了，原提示暂不适用，可以撤销一步'):ui.challenge?.kind==='moves'?'登船、调整、移回和撤销摆放，各用 1 步':ui.challenge?.kind==='time'?'倒计时挑战 · 设置与提示中暂停':level.instruction);
-      if(msg)readableNote(msg,ui.linked?212:529,{width:366,size:msg.length>24?12:14,error:ui.notice?.error||ui.preview?.valid===false});
+      const cue=ui.guide&&!ui.preview&&!ui.notice?.error&&!ui.cabinMotion?ui.guide.text:msg;
+      if(cue)readableNote(cue,ui.linked?212:529,{width:366,size:cue.length>24?12:14,error:ui.notice?.error||ui.preview?.valid===false});
       if(ui.linked){
         const cabins=cabinsFor(level);
         for(const [i,cb]of cabins.entries()){
           const two=cabins.length>1,status=ui.cabinStatuses[i],held=a.heldCabin===i;
-          add({id:i===0?'turn-cabin':'turn-cabin-1',label:held?'已固定':ui.cabinMotion?'转动中…':status.blocked.length?'先移开跨舱伙伴':two?(i===0?'转左舱 ↻':'转右舱 ↻'):'转动中舱 · 顺时针 90°',icon:'rotate',x:two?28+i*174:55,y:level.clutch?465:485,w:two?160:280,h:44,kind:'main',disabled:!!ui.cabinMotion||held,action:'turn-cabin:'+i});
-          if(level.clutch)add({id:'hold-'+i,label:held?'松开固定':i===0?'固定左舱':'固定右舱',x:28+i*174,y:511,w:160,h:40,kind:'setting-link',disabled:!!ui.cabinMotion,action:'hold:'+i});
+          add({id:i===0?'turn-cabin':'turn-cabin-1',label:held?'已固定':ui.cabinMotion?'转动中…':status.blocked.length?'先移开跨舱伙伴':two?(a.heldCabin!==null?(i===0?'只转左舱 ↻':'只转右舱 ↻'):(i===0?'转左舱 ↻':'转右舱 ↻')):ui.guide?.stage==='turn'?'② 带重型伙伴转身':'转动中舱 · 顺时针 90°',icon:'rotate',x:two?28+i*174:55,y:level.clutch?465:485,w:two?160:280,h:44,kind:ui.guide?.stage==='hold'?'setting-link':'main',disabled:!!ui.cabinMotion||held,action:'turn-cabin:'+i});
+          if(level.clutch)add({id:'hold-'+i,label:held?'松开固定':(ui.guide?.stage==='hold'?'① ':'')+(i===0?'固定左舱':'固定右舱'),x:28+i*174,y:511,w:160,h:40,kind:ui.guide?.stage==='hold'?'main':'setting-link',disabled:!!ui.cabinMotion,action:'hold:'+i});
         }
       }
       rect(18,560,354,158,'#071f2c',24);
@@ -930,7 +936,8 @@ export function makeRenderer(canvas,options={}){
       else for(let i=0;i<3;i++)rect(320+i*10,569,5,4,'#d3efc9',2);
       for(const p of g.pieces.filter(p=>!p.locked)){
         flow=false;
-        if(!p.placed&&ui.drag?.id!==p.id&&ui.returning?.id!==p.id)creature(p,p.tray.x,p.tray.y,p.tray.u,p.r,{selected:ui.selected===p.id,emphasized:ui.selected===p.id});
+        if(!p.placed&&ui.drag?.id!==p.id&&ui.returning?.id!==p.id)creature(p,p.tray.x,p.tray.y,p.tray.u,p.r,{selected:ui.selected===p.id,emphasized:ui.selected===p.id||ui.guide?.piece===p.id});
+        if(ui.guide?.piece===p.id&&!p.placed&&!ui.drag){rect(p.tray.x+p.tray.w/2-42,p.tray.y-25,84,20,'#715325',8,'#ffe693');text('① 拖我上船 ↑',p.tray.x+p.tray.w/2,p.tray.y-11,11,'#fff1b9',750,'center');}
         if(p.heavy&&!p.placed){circle(p.tray.x+p.tray.w-3,p.tray.y-5,10,'#715325');text('重',p.tray.x+p.tray.w-3,p.tray.y-1,11,'#fff0c5',750,'center');}
         if(ui.sample&&level.wish&&!p.placed&&(level.wish.piece===p.id||level.wish.pieces?.includes(p.id))){
           circle(p.tray.x+p.tray.w-3,p.tray.y-7,11,'#173f4c');text(level.wish.kind==='window'?'✦':'♥',p.tray.x+p.tray.w-3,p.tray.y-3,14,'#ffe09a',750,'center');
@@ -946,7 +953,7 @@ export function makeRenderer(canvas,options={}){
       flow=false;
       if(ui.completionReward?.kind!=='fragment-transfer'){
       add({id:'undo',label:'撤销',icon:'undo',x:18,y:controlY,w:108,h:controlHeight,kind:'tool',disabled:frozen||!a.history.length,action:'undo'});
-      add({id:'rotate',label:ui.linked&&level.pieces.find(p=>p.id===ui.selected)?.heavy?'搭舱转':ui.linked?'转伙伴':'旋转',icon:'rotate',x:141,y:controlY,w:108,h:controlHeight,kind:'tool-main',disabled:frozen||!ui.selected,action:'rotate'});
+      add({id:'rotate',label:ui.linked&&level.pieces.find(p=>p.id===ui.selected)?.heavy?'不能单转':ui.linked?'转伙伴':'旋转',icon:'rotate',x:141,y:controlY,w:108,h:controlHeight,kind:'tool-main',disabled:frozen||!ui.selected||!!level.pieces.find(p=>p.id===ui.selected)?.heavy,action:'rotate'});
       add({id:ui.linked?'restart':'hint',label:ui.linked?'重来':'提示',icon:ui.linked?'rotate':'bulb',x:264,y:controlY,w:108,h:controlHeight,kind:'tool',disabled:frozen,action:ui.linked?'restart-confirm':'hint'});
       }
       flow=true;if(ui.saveWarning)readableNote(ui.saveWarning,832,{error:true});

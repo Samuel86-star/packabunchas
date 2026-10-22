@@ -1,0 +1,75 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {LINKED_LEVEL,LINKED_LEVELS,LINKED_CATALOG} from '../linked-level.js';
+import {solve} from '../core.js';
+import {SAVE_KEY} from '../storage.js';
+
+const base=process.env.LINKED_URL??'http://127.0.0.1:8766/demo/?sample=linked';
+const out=process.env.LINKED_OUT??'/tmp/packabunchas-linked-guide';
+await fs.mkdir(out,{recursive:true});
+const witnesses=JSON.parse(await fs.readFile(new URL('./linked-solutions.json',import.meta.url),'utf8'));
+const browser=await chromium.launch({headless:true}),checks=[],errors=[];
+async function fixture(width,height,touch=false){
+  const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,isMobile:touch,hasTouch:touch});
+  const page=await context.newPage(),cdp=touch?await context.newCDPSession(page):null;
+  page.on('pageerror',e=>errors.push(String(e)));
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+  await page.addInitScript(key=>localStorage.setItem(key,'release-save-sentinel'),SAVE_KEY);
+  await page.goto(base);await page.waitForFunction(()=>window.render_game_to_text&&JSON.parse(render_game_to_text()).buttons.length>0);
+  await page.waitForFunction(()=>Object.values(JSON.parse(render_game_to_text()).art).every(s=>s==='ready'));
+  const read=()=>page.evaluate(()=>JSON.parse(render_game_to_text()));
+  const click=async id=>{const el=page.locator('#control-'+id);if(touch)await el.tap();else await el.click();await page.waitForTimeout(30);};
+  const screen=async p=>{const b=await page.locator('canvas').boundingBox();return {x:b.x+p.x/390*b.width,y:b.y+p.y/844*b.height};};
+  async function tap(p){const v=await screen(p);if(touch)await page.touchscreen.tap(v.x,v.y);else await page.mouse.click(v.x,v.y);await page.waitForTimeout(25);}
+  async function drag(from,to){
+    const a=await screen(from),b=await screen(to);
+    if(touch){
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...a,id:1}]});
+      for(let i=1;i<=8;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:a.x+(b.x-a.x)*i/8,y:a.y+(b.y-a.y)*i/8,id:1}]});
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    }else{await page.mouse.move(a.x,a.y);await page.mouse.down();await page.mouse.move(b.x,b.y,{steps:8});await page.mouse.up();}
+    await page.waitForTimeout(30);
+  }
+  async function place(id,pose){
+    let state=await read(),p=state.pieces.find(p=>p.id===id),[cx,cy]=p.cells[0];
+    await tap({x:p.view.x+(cx+.5)*p.view.u,y:p.view.y+(cy+.5)*p.view.u});
+    for(let i=0;i<4&&(await read()).pieces.find(p=>p.id===id).rotation!==pose.r;i++)await click('rotate');
+    state=await read();p=state.pieces.find(p=>p.id===id);[cx,cy]=p.cells[0];const b=state.level.geometry;
+    await drag({x:p.view.x+(cx+.5)*p.view.u,y:p.view.y+(cy+.5)*p.view.u},{x:b.x+(pose.x+cx+.5)*b.u,y:b.y+(pose.y+cy+.5)*b.u+(touch?Math.min(24,b.u*.25):0)});
+    assert.deepEqual((await read()).pieces.find(p=>p.id===id).placed,pose,`placed ${id}`);
+  }
+  return {page,context,read,click,place,drag,tap};
+}
+try{
+ for(const [width,height,touch] of [[390,844,false],[320,568,true]]){
+  const f=await fixture(width,height,touch),tag=`${width}-${touch?'touch':'mouse'}`;
+  await f.click('sample-route');await f.click('level-2');
+  let state=await f.read();assert.equal(state.modal,null);assert.equal(state.guide.stage,'load');
+  await f.page.screenshot({path:`${out}/${tag}-2-load.png`});
+  // Use only the target exposed by the on-board cue, never open the rules.
+  await f.place(state.guide.piece,state.guide.pose);assert.equal((await f.read()).guide.stage,'turn');
+  assert(await f.page.locator('#control-rotate').isDisabled());
+  await f.page.screenshot({path:`${out}/${tag}-2-turn.png`});
+  await f.click((await f.read()).guide.button);await f.page.evaluate(()=>advanceTime(600));
+  assert.equal((await f.read()).guide.stage,'done');await f.page.screenshot({path:`${out}/${tag}-2-done.png`});
+  await f.click('undo');assert.equal((await f.read()).guide.stage,'turn');
+  await f.click('restart');await f.click('modal-restart');assert.equal((await f.read()).guide.stage,'load');
+  await f.click('sample-route');await f.click('level-5');assert.equal((await f.read()).guide.stage,'hold');
+  await f.page.screenshot({path:`${out}/${tag}-5-hold.png`});
+  for(const held of [0,1]){
+   await f.click('hold-'+held);state=await f.read();assert.equal(state.guide.stage,'solo');
+   const before=state.pieces.filter(p=>p.locked).map(p=>p.placed);
+   await f.page.screenshot({path:`${out}/${tag}-5-solo-${held}.png`});
+   await f.click(state.guide.button);await f.page.evaluate(()=>advanceTime(600));
+   state=await f.read();assert.equal(state.guide.stage,'done');assert.deepEqual(state.pieces.filter(p=>p.locked)[held].placed,before[held]);
+   assert.equal(state.modal,null);await f.page.screenshot({path:`${out}/${tag}-5-done-${held}.png`});
+   await f.page.reload();await f.page.waitForFunction(()=>window.render_game_to_text&&JSON.parse(render_game_to_text()).buttons.length>0);assert.equal((await f.read()).guide.stage,'done');
+   await f.click('undo');assert.equal((await f.read()).guide.stage,'solo');
+   await f.click('hold-'+held);assert.equal((await f.read()).guide.stage,'hold');
+  }
+  checks.push(`${tag}: level 2 load/turn and level 5 either-side hold/solo turn using in-place cues, no rules opened; undo/restart/reload adapt correctly`);
+  await f.context.close();
+ }
+ assert.deepEqual(errors,[]);await fs.writeFile(`${out}/report.json`,JSON.stringify({passed:true,checks,errors},null,2));console.log(JSON.stringify({passed:true,checks,errors}));
+}finally{await browser.close();}
