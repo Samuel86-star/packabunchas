@@ -1,0 +1,9 @@
+{
+  "name": "packabunchas-wechat-30-review",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs && node --test tests/*.test.mjs",
+    "check": "node build.mjs && node --check game.js && node --check runtime.js && node --check dist/controller.js && node --check dist/render.js"
+  }
+}

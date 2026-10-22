@@ -1,0 +1,230 @@
+[
+  {
+    "schema": 1,
+    "cleared": {
+      "1": true,
+      "2": true,
+      "3": true,
+      "4": true,
+      "5": true,
+      "6": true,
+      "7": true,
+      "8": true
+    },
+    "independent": {
+      "1": true,
+      "2": true,
+      "3": true,
+      "4": true,
+      "5": true,
+      "6": true,
+      "7": true,
+      "8": true
+    },
+    "hintUsed": {
+      "9:1": true,
+      "1:1": true
+    },
+    "current": {
+      "levelId": 9,
+      "version": 1,
+      "placements": {
+        "A": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        }
+      },
+      "rotations": {
+        "A": 0,
+        "B": 2,
+        "C": 3,
+        "D": 1
+      },
+      "history": [
+        {
+          "placements": {},
+          "rotations": {
+            "A": 1,
+            "B": 2,
+            "C": 3,
+            "D": 1
+          }
+        }
+      ],
+      "assisted": true,
+      "hint": {
+        "status": "ready",
+        "type": "place",
+        "id": "B",
+        "pose": {
+          "x": 2,
+          "y": 0,
+          "r": 0
+        }
+      },
+      "moves": 1
+    },
+    "pendingResult": null,
+    "sound": false,
+    "reducedMotion": true
+  },
+  {
+    "schema": 1,
+    "cleared": {
+      "1": true,
+      "2": true,
+      "3": true,
+      "4": true,
+      "5": true,
+      "6": true,
+      "7": true,
+      "8": true,
+      "9": true,
+      "10": true,
+      "11": true,
+      "12": true
+    },
+    "independent": {
+      "1": true,
+      "2": true,
+      "3": true,
+      "4": true,
+      "5": true,
+      "6": true,
+      "7": true,
+      "8": true,
+      "9": true,
+      "10": true,
+      "11": true,
+      "12": true
+    },
+    "hintUsed": {
+      "12:1": true,
+      "1:1": true
+    },
+    "current": {
+      "levelId": 12,
+      "version": 1,
+      "placements": {
+        "A": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        },
+        "B": {
+          "x": 2,
+          "y": 0,
+          "r": 0
+        },
+        "C": {
+          "x": 2,
+          "y": 1,
+          "r": 0
+        },
+        "D": {
+          "x": 0,
+          "y": 2,
+          "r": 0
+        }
+      },
+      "rotations": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 0
+      },
+      "history": [
+        {
+          "placements": {},
+          "rotations": {
+            "A": 3,
+            "B": 1,
+            "C": 2,
+            "D": 1
+          }
+        },
+        {
+          "placements": {
+            "A": {
+              "x": 0,
+              "y": 0,
+              "r": 0
+            }
+          },
+          "rotations": {
+            "A": 0,
+            "B": 1,
+            "C": 2,
+            "D": 1
+          }
+        },
+        {
+          "placements": {
+            "A": {
+              "x": 0,
+              "y": 0,
+              "r": 0
+            },
+            "B": {
+              "x": 2,
+              "y": 0,
+              "r": 0
+            }
+          },
+          "rotations": {
+            "A": 0,
+            "B": 0,
+            "C": 2,
+            "D": 1
+          }
+        },
+        {
+          "placements": {
+            "A": {
+              "x": 0,
+              "y": 0,
+              "r": 0
+            },
+            "B": {
+              "x": 2,
+              "y": 0,
+              "r": 0
+            },
+            "C": {
+              "x": 2,
+              "y": 1,
+              "r": 0
+            }
+          },
+          "rotations": {
+            "A": 0,
+            "B": 0,
+            "C": 0,
+            "D": 1
+          }
+        }
+      ],
+      "assisted": true,
+      "hint": {
+        "status": "ready",
+        "type": "place",
+        "id": "B",
+        "pose": {
+          "x": 2,
+          "y": 0,
+          "r": 0
+        }
+      },
+      "moves": 4
+    },
+    "pendingResult": {
+      "levelId": 12,
+      "first": true,
+      "independent": false,
+      "stage": "postcard"
+    },
+    "sound": false,
+    "reducedMotion": true
+  }
+]

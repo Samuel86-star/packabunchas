@@ -1,0 +1,60 @@
+{
+  "appid": "wx617b1136b95de47d",
+  "compileType": "game",
+  "libVersion": "3.17.4",
+  "projectname": "星际拼客",
+  "description": "星际拼客：轻松可爱的星际拼图小游戏，拖动、旋转伙伴，巧妙安排船舱空间。",
+  "setting": {
+    "es6": true,
+    "enhance": true,
+    "postcss": false,
+    "minified": false,
+    "urlCheck": true,
+    "compileWorklet": false,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "useCompilerPlugins": false,
+    "condition": false,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "condition": {},
+  "simulatorPluginLibVersion": {},
+  "packOptions": {
+    "ignore": [
+      {
+        "type": "folder",
+        "value": "tests"
+      },
+      {
+        "type": "file",
+        "value": "build.mjs"
+      },
+      {
+        "type": "file",
+        "value": "README.md"
+      },
+      {
+        "type": "file",
+        "value": "package.json"
+      }
+    ],
+    "include": [
+      {
+        "type": "file",
+        "value": "LICENSE.txt"
+      }
+    ]
+  },
+  "isGameTourist": false,
+  "editorSetting": {}
+}

@@ -1,50 +1,30 @@
-# PACKABUNCHAS
-You are Spacey, from the PACKABUNCHAS, a group of space rangers specialized in packing and rescuing creatures around the galaxy!
-Solve tons of colorful tiling puzzles, in five different game modes. 
-Any mode is fine as long as you rescue everyone, and there is no hurry, so relax and take your time!
-PACKABUNCHAS!
+# 星际拼客
 
+当前维护版本：30关，薄荷星／回声星／星环星三个章节，含倒计时与限步挑战、六位伙伴和三张章节明信片。用户于2026-10-22确认已提交微信小游戏审核，尚未记录审核通过或发布。
 
-### HOW TO PLAY
-Click or Tap, Drag and drop, Double Click to rotate
+## 项目入口
 
-### COMPATIBILITY
-Tested browsers:  
-- Desktop: Chrome, Firefox, Safari
-- Mobile: Firefox, Chrome, Opera 
+- [微信小游戏工程](spikes/wechat-minigame/README.md)：继续使用原工程路径导入开发者工具。
+- [共享游戏源码与网页试玩](demo/README.md)：规则、关卡、UI、交互和存档。
+- [当前文档索引](docs/secondary-development/index.html)：玩法、美术、故障诊断和提审材料。
+- [最新提审材料](docs/secondary-development/submission-materials-20261022/index.html)。
+- [当前版本指纹与恢复说明](releases/current-30/README.md)。
+- [本轮整理记录](docs/secondary-development/cleanup-20261022.md)。
 
-Please use Chrome on both Desktop and Mobile for the best performance.
+## 开发与检查
 
-### BUILD
-The build process is what really makes it possible to pack everything under 13kb.
+```sh
+python3 -m http.server 8765
+# 浏览器访问 http://127.0.0.1:8765/demo/
+node --test demo/tests/*.test.js
+node spikes/wechat-minigame/build.mjs
+node --test spikes/wechat-minigame/tests/*.test.mjs
+```
 
-1) Use [google closure compiler](https://developers.google.com/closure/compiler) on game.js
-2) Use [terser](https://github.com/terser/terser) on the generated code.
-3) Use [roadroller](https://lifthrasiir.github.io/roadroller/) on the generated code
-4) Put the roadrolled code into the index file inside <script></script> (removing <script src = "game.js"></script>)
-5) Zip index.html at maximum compression (with any zipper)
-6) use [ECT](https://github.com/fhanau/Efficient-Compression-Tool/releases/tag/v0.8.3) on the zip
+先修改 demo/ 中的共享源码，再构建微信工程；不要直接编辑 dist/。素材源图与制作记录保留在 assets/，不得以生成产物替代源图。测试脚本和旧存档兼容夹具仍保留，测试输出位于 demo/validation/。
 
-### AUDIO
-Background music and sounds effects are made with [ZzFXM](https://github.com/keithclark/ZzFXM) and [ZzFX](https://github.com/KilledByAPixel/ZzFX).
-I highly suggest you to check these projecs out :)
+## 来源与许可
 
-### THANKS
-Many thanks to all the people around me who supported me with feedbacks, tips, ideas, and testing sessions on their devices.
-I couln't have done it without you! (´｡• ω •｡`) ♡
+本项目基于 Mattia Fortunati 于2021年为 js13kGames 制作的 PACKABUNCHAS 二次开发，采用 MIT 许可。完整原作者版权及许可声明保留于 [LICENSE](LICENSE)，构建时同步到微信包内 LICENSE.txt。
 
-
-### CREDITS
-
-PACKABUNCHAS
-developed by Mattia Fortunati
-for [js13kGames](https://js13kgames.com/) 2021
-
-feel free to contact me at:  
-https://github.com/MattiaFortunati  
-http://www.mattiafortunati.com  
-mattia@mattiafortunati.com
-
-### LICENSE
-Released under the MIT license.     
-See LICENSE file for more information.
+旧样板、旧候选及历史资料备份已按用户要求删除；仅保留当前30关工作文件及其快照，恢复位置见当前版本基线。Git历史保留，未进行清理或重写。

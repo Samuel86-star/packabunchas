@@ -1,0 +1,17 @@
+{
+  "name": "packabunchas-stage-a",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8765 --directory ..",
+    "test": "node --test tests/*.test.js",
+    "test:browser": "node tests/browser-check.mjs",
+    "test:drag": "node tests/drag-feedback.mjs",
+    "test:hint": "node tests/hint-feel.mjs",
+    "test:release": "node tests/release-commit.mjs",
+    "test:human-input": "node tests/human-input.mjs",
+    "test:touch-interruptions": "node tests/touch-interruptions.mjs",
+    "test:performance": "node tests/performance.mjs",
+    "test:journey": "node tests/journey.mjs"
+  }
+}

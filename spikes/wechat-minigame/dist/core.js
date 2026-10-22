@@ -1,0 +1,134 @@
+// Generated from demo/core.js by build.mjs. Do not edit.
+const cloneData=value=>JSON.parse(JSON.stringify(value));
+const key=([x,y])=>`${x},${y}`;
+function orient(cells,r=0){
+  let a=cells.map(p=>[...p]);
+  for(let i=0;i<((r%4)+4)%4;i++)a=a.map(([x,y])=>[-y,x]);
+  const minX=Math.min(...a.map(p=>p[0])),minY=Math.min(...a.map(p=>p[1]));
+  return a.map(([x,y])=>[x-minX,y-minY]);
+}
+function occupied(piece,pose){return orient(piece.cells,pose.r).map(([x,y])=>[x+pose.x,y+pose.y]);}
+function validPlacement(level,placements,id,pose){
+  if(!pose||![pose.x,pose.y,pose.r].every(Number.isInteger)||pose.r<0||pose.r>3)return false;
+  const piece=level.pieces.find(p=>p.id===id);if(!piece||'form'in pose)return false;
+  const board=new Set(level.board.map(key)),busy=new Set();
+  for(const p of level.pieces){if(p.id!==id&&placements[p.id])occupied(p,placements[p.id]).forEach(c=>busy.add(key(c)));}
+  return occupied(piece,pose).every(c=>board.has(key(c))&&!busy.has(key(c)));
+}
+// Snap near a grid boundary to a legal neighbour, never across a whole cell.
+// This is input tolerance only: it does not rotate pieces or search for a solution.
+function snapPlacement(level,placements,id,anchor){
+  const rounded={x:Math.round(anchor.x),y:Math.round(anchor.y),r:anchor.r};
+  if(validPlacement(level,placements,id,rounded))return {pose:rounded,valid:true};
+  let nearest=null,distance=Infinity;
+  for(let y=rounded.y-1;y<=rounded.y+1;y++)for(let x=rounded.x-1;x<=rounded.x+1;x++){
+    const dx=Math.abs(x-anchor.x),dy=Math.abs(y-anchor.y),pose={x,y,r:anchor.r};
+    if(dx>.65||dy>.65||!validPlacement(level,placements,id,pose))continue;
+    const d=dx*dx+dy*dy;if(d<distance){nearest=pose;distance=d;}
+  }
+  return {pose:nearest??rounded,valid:!!nearest};
+}
+function validLayout(level,placements){
+  if(!placements||typeof placements!=='object'||Array.isArray(placements))return false;
+  if(Object.keys(placements).some(id=>!level.pieces.some(piece=>piece.id===id)))return false;
+  return Object.keys(placements).every(id=>validPlacement(level,placements,id,placements[id]));
+}
+function complete(level,placements){return level.pieces.every(piece=>placements[piece.id])&&validLayout(level,placements);}
+function newAttempt(level){
+  return {levelId:level.id,version:level.version,placements:{},rotations:Object.fromEntries(level.pieces.map(p=>[p.id,p.initialRotation])),history:[],assisted:false,hint:null,moves:0,...(level.challenge?{challenge:{...level.challenge,used:0,elapsedMs:0,started:false}}:{})};
+}
+function challengeStatus(level,a){
+  const rule=level.challenge,state=a.challenge;if(!rule||!state)return null;
+  const remaining=Math.max(0,rule.kind==='time'?rule.limit*1000-state.elapsedMs:rule.limit-state.used);
+  return {...rule,remaining,started:state.started,failed:remaining===0&&(rule.kind==='time'||!complete(level,a.placements))};
+}
+function boardSignature(level,placements){
+  return level.pieces.map(p=>p.id+':'+(placements[p.id]?occupied(p,placements[p.id]).map(key).sort().join(';'):'')).join('|');
+}
+function countBoardChange(level,a,before){
+  if(a.challenge?.kind==='moves'&&boardSignature(level,before)!==boardSignature(level,a.placements))a.challenge.used++;
+}
+function snapshot(attempt){return {placements:cloneData(attempt.placements),rotations:{...attempt.rotations}};}
+function move(level,a,id,pose){
+  if(challengeStatus(level,a)?.failed)return false;
+  if(!level.pieces.some(p=>p.id===id))return false;
+  if(pose!==null&&!validPlacement(level,a.placements,id,pose))return false;
+  if(pose===null&&!a.placements[id])return false;
+  if(pose&&JSON.stringify(a.placements[id])===JSON.stringify(pose))return false;
+  a.history.push(snapshot(a));if(a.history.length>100)a.history.shift();
+  if(pose){a.placements[id]={...pose};a.rotations[id]=pose.r;}else delete a.placements[id];
+  countBoardChange(level,a,a.history[a.history.length-1].placements);a.moves++;return true;
+}
+function rotate(level,a,id){
+  if(challengeStatus(level,a)?.failed)return false;
+  if(!level.pieces.some(p=>p.id===id))return false;
+  const r=(a.rotations[id]+1)%4;
+  if(a.placements[id])return move(level,a,id,{...a.placements[id],r});
+  a.history.push(snapshot(a));if(a.history.length>100)a.history.shift();a.rotations[id]=r;a.moves++;return true;
+}
+function undo(a,level){
+  if(level&&challengeStatus(level,a)?.failed)return false;
+  const prev=a.history.pop();if(!prev)return false;const before=a.placements;
+  a.placements=prev.placements;a.rotations=prev.rotations;if(level)countBoardChange(level,a,before);a.moves++;return true;
+}
+
+// Enumerate actual placements, then branch at the most constrained empty cell.
+// A budget exhaustion is distinct from unsolvable; callers must not consume a hint on it.
+function solve(level,fixed={},budget=150000){
+  if(!validLayout(level,fixed))return {status:'invalid',nodes:0};
+  const board=new Set(level.board.map(key));let nodes=0,exhausted=false;
+  const candidates={};
+  for(const p of level.pieces){
+    const seen=new Set();candidates[p.id]=[];
+    for(let r=0;r<4;r++){
+      const cells=orient(p.cells,r),sig=cells.map(key).sort().join(';');if(seen.has(sig))continue;seen.add(sig);
+      for(let y=0;y<level.height;y++)for(let x=0;x<level.width;x++){
+        const cellsAt=cells.map(([cx,cy])=>key([cx+x,cy+y]));
+        if(cellsAt.every(c=>board.has(c)))candidates[p.id].push({id:p.id,pose:{x,y,r},cells:cellsAt});
+      }
+    }
+  }
+  const busy=new Set();for(const p of level.pieces)if(fixed[p.id])occupied(p,fixed[p.id]).forEach(c=>busy.add(key(c)));
+  const remaining=level.pieces.filter(p=>!fixed[p.id]).map(p=>p.id);
+  function visit(ids,used,result){
+    if(++nodes>budget){exhausted=true;return null;}
+    if(!ids.length)return used.size===board.size?result:null;
+    let choices=null;
+    for(const cell of board){
+      if(used.has(cell))continue;
+      const possible=[];
+      for(const id of ids)for(const c of candidates[id])if(c.cells.includes(cell)&&c.cells.every(k=>!used.has(k)))possible.push(c);
+      if(!possible.length)return null;
+      if(!choices||possible.length<choices.length)choices=possible;
+      if(choices.length===1)break;
+    }
+    for(const c of choices??[]){
+      const next=new Set(used);c.cells.forEach(k=>next.add(k));
+      const found=visit(ids.filter(id=>id!==c.id),next,{...result,[c.id]:c.pose});
+      if(found)return found;if(exhausted)return null;
+    }
+    return null;
+  }
+  const solution=visit(remaining,busy,cloneData(fixed));
+  return {status:solution?'solved':exhausted?'timeout':'unsolvable',solution,nodes};
+}
+function findHint(level,placements){
+  const result=solve(level,placements);
+  if(result.status==='timeout'||result.status==='invalid')return {status:result.status};
+  if(result.status==='solved'){
+    const id=level.pieces.find(p=>!placements[p.id])?.id;
+    return id?{status:'ready',type:'place',id,pose:result.solution[id]}:{status:'complete'};
+  }
+  const ids=Object.keys(placements);
+  // Find the smallest subset whose removal permits completion. Show one removal at a time.
+  for(let count=1;count<=ids.length;count++)for(let mask=1;mask<(1<<ids.length);mask++){
+    const remove=ids.filter((_,i)=>mask&(1<<i));if(remove.length!==count)continue;
+    const kept=Object.fromEntries(Object.entries(placements).filter(([id])=>!remove.includes(id)));
+    const candidate=solve(level,kept);
+    if(candidate.status==='timeout')return {status:'timeout'};
+    if(candidate.status==='solved')return {status:'ready',type:'remove',id:remove[0]};
+  }
+  return {status:'unavailable'};
+}
+
+module.exports={key,orient,occupied,validPlacement,snapPlacement,validLayout,complete,newAttempt,challengeStatus,snapshot,move,rotate,undo,solve,findHint};

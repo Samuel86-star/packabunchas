@@ -1,0 +1,154 @@
+{
+  "date": "2026-10-22",
+  "source": "Current built WeChat adapter rendered in isolated browser harness; not physical-device screenshots",
+  "descriptionCharacters": {
+    "scenes": 183,
+    "gameplay": 272
+  },
+  "images": [
+    {
+      "file": "scenes/01-home.png",
+      "title": "主界面：飞船、开始入口与功能按钮",
+      "format": "PNG",
+      "width": 780,
+      "height": 1688,
+      "bytes": 1643243,
+      "sha256": "e737d9c45e7cdd4b84a31b3fd21f7b35ce540dce6b85c66e9ec0e924f00f8ac5"
+    },
+    {
+      "file": "scenes/02-cabin.png",
+      "title": "星环星第25关：船舱与待命区",
+      "format": "PNG",
+      "width": 780,
+      "height": 1688,
+      "bytes": 1219179,
+      "sha256": "6af6143532a9b726539a7649014f707e3b252116a56849c6e0371906f75222bc",
+      "level": 25
+    },
+    {
+      "file": "scenes/03-route.png",
+      "title": "航线：章节关卡与挑战标记",
+      "format": "PNG",
+      "width": 780,
+      "height": 1688,
+      "bytes": 1430672,
+      "sha256": "4c912c243f9fd5156673751761d35a6e782e7186b0942e4996363a8a978381c2"
+    },
+    {
+      "file": "scenes/04-postcard.png",
+      "title": "明信片：章节收藏与纸质相册风格",
+      "format": "PNG",
+      "width": 780,
+      "height": 1688,
+      "bytes": 1850368,
+      "sha256": "b1f0c203072b803b5b3181f617b16ebfa69538c1fe47ca7c5793ebd46c55c4cb"
+    },
+    {
+      "file": "gameplay/01-puzzle.png",
+      "title": "第09关：普通拼图，展示已摆放及选中的伙伴",
+      "format": "PNG",
+      "width": 780,
+      "height": 1688,
+      "bytes": 1224910,
+      "sha256": "002c39da3af61e4876614677454639a08fee3011bf0ce7a7d1326356d4ddf2a5"
+    },
+    {
+      "file": "gameplay/02-countdown.png",
+      "title": "第07关：倒计时挑战，展示剩余时间",
+      "format": "PNG",
+      "width": 780,
+      "height": 1688,
+      "bytes": 1128897,
+      "sha256": "a4de0920d9f865305a59b325161e216d949335b65004cc213b6161015ecb2950"
+    },
+    {
+      "file": "gameplay/03-moves.png",
+      "title": "第11关：限步挑战，展示剩余步数和计步说明",
+      "format": "PNG",
+      "width": 780,
+      "height": 1688,
+      "bytes": 1138056,
+      "sha256": "68535d95221546896facfc8d091738b30ad7c374e54e82ffe66c538f86926a31"
+    },
+    {
+      "file": "systems/01-settings.png",
+      "format": "PNG",
+      "width": 780,
+      "height": 1688,
+      "bytes": 774074,
+      "sha256": "42d4a7ec21c022744a26360253c4f2ddf78b29f2f007315331e741cb85a3a55b"
+    },
+    {
+      "file": "systems/02-hint.png",
+      "format": "PNG",
+      "width": 780,
+      "height": 1688,
+      "bytes": 805158,
+      "sha256": "69817aebcb74754c34a503ef58a89530d64f96a537132d50d7c5e0b20cbf01db"
+    },
+    {
+      "file": "systems/03-album.png",
+      "format": "PNG",
+      "width": 780,
+      "height": 1688,
+      "bytes": 1017959,
+      "sha256": "56dbc63a01b5e4db3d38b472410504fec7bd8348005fb5bce49251ef4ffabcf1"
+    },
+    {
+      "file": "systems/04-friends.png",
+      "format": "PNG",
+      "width": 780,
+      "height": 1688,
+      "bytes": 1111165,
+      "sha256": "484bb9b7da5b233697816a3b6d90784d4e8200db6c450fc5b6248c791a60ae5e"
+    },
+    {
+      "file": "systems/05-route.png",
+      "format": "PNG",
+      "width": 780,
+      "height": 1688,
+      "bytes": 1414707,
+      "sha256": "09e5e8afa663e727cecd4cfbd6b4997c6ced5862be2dd4d8b5e8e0afc237d7ae",
+      "title": "星环星航线：第25至30关",
+      "chapterId": 3
+    },
+    {
+      "file": "systems/06-countdown.png",
+      "format": "PNG",
+      "width": 780,
+      "height": 1688,
+      "bytes": 1169784,
+      "sha256": "0c898e28d4670d38d4a499057e2420f695eff4206276c1cb6d2aff67b8f1f472",
+      "title": "回声星第17关：倒计时挑战",
+      "level": 17
+    }
+  ],
+  "systems": [
+    {
+      "name": "设置系统",
+      "choice": "设置系统",
+      "descriptionCharacters": 138,
+      "images": [
+        "systems/01-settings.png"
+      ]
+    },
+    {
+      "name": "关卡与挑战系统",
+      "choice": "自定义系统，名称填写“关卡与挑战系统”",
+      "descriptionCharacters": 155,
+      "images": [
+        "systems/05-route.png",
+        "systems/06-countdown.png"
+      ]
+    },
+    {
+      "name": "旅途收集系统",
+      "choice": "自定义系统，名称填写“旅途收集系统”",
+      "descriptionCharacters": 166,
+      "images": [
+        "systems/03-album.png",
+        "systems/04-friends.png"
+      ]
+    }
+  ]
+}

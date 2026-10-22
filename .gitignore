@@ -1,0 +1,6 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+
+# WeChat DevTools preferences are specific to this computer.
+/spikes/wechat-minigame/project.private.config.json
