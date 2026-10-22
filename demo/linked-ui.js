@@ -19,7 +19,7 @@ export function linkedLayout(level,a,v){
   const pose=a.placements[p.id],trayPose={x,y,u:unit,w:cw*unit,h:ch*unit};
   return {...p,r,oriented:cells,tray:trayPose,view:pose?{x:board.x+pose.x*u,y:board.y+pose.y*u,u,w:cw*u,h:ch*u}:trayPose,placed:!!pose};
  });
- return {board,pieces,boardAreaTop:board.y-16/s,boardAreaBottom:board.y+board.h+20/s,trayBounds:tray,ui:{compact,controlsY:board.y-(level.clutch?54:44)/s,toolsY,buttonH,noteY:78/s,celebrationY:Math.max(board.y+board.h+90/s,h*.65)}};
+ return {board,pieces,boardAreaTop:board.y-16/s,boardAreaBottom:board.y+board.h+20/s,trayBounds:tray,ui:{compact,controlsY:board.y-44/s,toolsY,buttonH,noteY:78/s,celebrationY:Math.max(board.y+board.h+90/s,h*.65)}};
 }
 export function linkedMessage(ui){
  if(ui.notice?.error)return ui.notice.text;
@@ -51,10 +51,9 @@ function controls({add,rect,text,context},ui,v){
   rect(centers[0],y,centers[1]-centers[0],2/s,'#ffe4a0',1/s);rect((centers[0]+centers[1])/2-4/s,y-3/s,8/s,8/s,'#ffe4a0',4/s);
  }
  for(const [i]of cabins.entries()){
-  const {turnX:x,turnY:y,turnCenterY,holdX,holdY,h,cx}=cabinControlGeometry(level,g.board,s,i),side=cabins.length===1?'船舱':i?'右舱':'左舱',color=i?'#a4eaff':'#ffe4a0';
+  const {turnX:x,turnY:y,turnCenterY,holdX,holdY,holdW,h,cx}=cabinControlGeometry(level,g.board,s,i),side=cabins.length===1?'船舱':i?'右舱':'左舱',color=i?'#a4eaff':'#ffe4a0';
   const held=a.heldCabin===i,frozen=ui.mode!=='play'||!!ui.cabinMotion;
-  rect(cx-16/s,g.board.y-10/s,32/s,14/s,'#173f49',5/s,color);
-  text(side,cx,g.board.y+1/s,11/s,color,650,'center');
+  if(!level.clutch){rect(cx-16/s,g.board.y-10/s,32/s,14/s,'#173f49',5/s,color);text(side,cx,g.board.y+1/s,11/s,color,650,'center');}
   add({id:i?'turn-cabin-1':'turn-cabin',label:'旋转'+side,visualLabel:'',x,y,w:h,h,kind:'hit-only',disabled:frozen||held,action:'turn-cabin:'+i});
   const focus=id=>ui.a.hint?.button===id||!ui.a.hint&&(ui.guide?.button===id||ui.guide?.buttons?.includes(id));
   const ring=(xx,cy,id,active)=>{
@@ -70,10 +69,16 @@ function controls({add,rect,text,context},ui,v){
   ring(x,turnCenterY,i?'turn-cabin-1':'turn-cabin',false);
   controlIcon(context,ui,i,'turn',x+h/2,turnCenterY,s);
   if(level.clutch){
-   const hx=holdX;
-   add({id:'hold-'+i,label:(held?'解锁':'锁定')+side,visualLabel:'',x:hx,y:holdY,w:h,h,kind:'hit-only',disabled:frozen,action:'hold:'+i});
-   ring(hx,holdY+h/2,'hold-'+i,held);
-   controlIcon(context,ui,i,'hold',hx+h/2,holdY+h/2,s);
+   const hx=holdX,top=g.board.y-26/s;
+   add({id:'hold-'+i,label:(held?'解锁':'锁定')+side,visualLabel:'',x:hx,y:holdY,w:holdW,h,kind:'hit-only',disabled:frozen,action:'hold:'+i});
+   // The cabin name is the lock control: a plate seated on its own frame.
+   if(focus('hold-'+i)){
+    rect(hx-2/s,top-2/s,56/s,30/s,'#fff0b544',8/s,'#fff0b5');
+    context.save();context.fillStyle='#fff0b5';context.beginPath();context.moveTo(hx-6/s,top+9/s);context.lineTo(hx-6/s,top+17/s);context.lineTo(hx,top+13/s);context.closePath();context.fill();context.restore();
+   }
+   rect(hx,top,holdW,26/s,held?'#d7bd7d':'#173f49',6/s,held?'#fff0bd':color);
+   text(side,hx+17/s,g.board.y-8/s,11/s,held?'#173c47':color,650,'center');
+   controlIcon(context,ui,i,'hold',hx+39/s,g.board.y-10/s,s);
   }
  }
 }

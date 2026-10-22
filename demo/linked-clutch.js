@@ -29,9 +29,9 @@ function rotation(c,x,y,s,turns,color){
 // The 28px turn disc touches the frame; its 44px hit area expands upward only.
 export function cabinControlGeometry(level,b,s,index){
  const cb=cabinsFor(level)[index],cx=b.x+(cb.x+cb.size/2)*b.u,h=44/s,cornerX=b.x+(cb.x+(index?cb.size:0))*b.u;
- const turnX=cornerX-h/2,holdX=level.clutch?turnX+(index?-1:1)*50/s:null;
- const turnY=b.y-h,holdY=b.y-54/s;
- return {x:Math.min(turnX,holdX??turnX),y:level.clutch?holdY:turnY,w:(level.clutch?94:44)/s,h,cx,turnX,turnY,turnCenterY:b.y-14/s,holdX,holdY,cornerX};
+ const turnX=cornerX-h/2,holdW=52/s,holdX=level.clutch?turnX+(index?-58:50)/s:null;
+ const turnY=b.y-h,holdY=turnY;
+ return {x:Math.min(turnX,holdX??turnX),y:turnY,w:(level.clutch?102:44)/s,h,cx,turnX,turnY,turnCenterY:b.y-14/s,holdX,holdY,holdW,cornerX};
 }
 export function cabinBadge(){return true;}
 export function controlIcon(c,ui,index,kind,x,y,s){

@@ -34,7 +34,7 @@ test('an explicit hint marks exactly one cabin icon and suppresses competing tut
   const a=newAttempt(level);a.hint={status:'ready',button};const v={scale:320/390,logicalHeight:585},geometry=linkedLayout(level,a,v),rects=[],buttons=[],arrows=[];
   const context=new Proxy({},{get:(_,key)=>(...args)=>{if(key==='lineTo')arrows.push(args);},set:()=>true});
   linkedUI.controls({add:b=>buttons.push(b),rect:(...r)=>rects.push(r),text(){},context},{level,a,geometry,mode:'play',guide:{buttons:['turn-cabin','hold-1']}},v);
-  const rings=rects.filter(r=>Math.abs(r[2]*v.scale-34)<.01),target=buttons.find(b=>b.id===button);
-  assert.equal(rings.length,1);assert(Math.abs(rings[0][0]-target.x-5/v.scale)<.01);assert.equal(target.w*v.scale,44);
+  const rings=rects.filter(r=>r[4]==='#fff0b544'),target=buttons.find(b=>b.id===button),hold=button.startsWith('hold-');
+  assert.equal(rings.length,1);assert(Math.abs(rings[0][0]-target.x-(hold?-2:5)/v.scale)<.01);assert.equal(target.w*v.scale,hold?52:44);
  }
 });

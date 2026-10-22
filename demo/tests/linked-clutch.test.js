@@ -55,6 +55,6 @@ test('small-cabin controls remain above cells, and fixed brackets persist with e
  const v={scale:320/390,logicalHeight:480/(320/390)},geometry=linkedLayout(level,a,v),ui={level,a,geometry,mode:'play',time:1000,save:{feedback:false}};
  const calls=[],c=new Proxy({},{get:(_,key)=>(...args)=>calls.push([key,...args]),set:(_,key,value)=>{calls.push([key,value]);return true;}});
  const group=cabinControlGeometry(level,geometry.board,v.scale,1);
- assert(group.y+group.h<geometry.board.y);clutchBrackets(c,ui,geometry.board);
+ assert(group.y+group.h<=geometry.board.y+1e-9);clutchBrackets(c,ui,geometry.board);
  assert(calls.filter(x=>x[0]==='lineTo').length>=8);
 });
