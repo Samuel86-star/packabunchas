@@ -1,5 +1,6 @@
 import {orient,occupied,cabinsFor} from './core.js';
 import {cabinBadge,clutchBrackets,cabinControlGeometry,controlIcon} from './linked-clutch.js';
+import {hintDragState,paintLinkedHint} from './linked-hint-ui.js';
 
 // Logical coordinates throughout. Fixed physical control sizes share the same
 // viewport transform as the canvas, pointer input and accessible DOM buttons.
@@ -22,7 +23,14 @@ export function linkedLayout(level,a,v){
 }
 export function linkedMessage(ui){
  if(ui.notice?.error)return ui.notice.text;
- if(ui.a.hint?.status==='ready')return ui.a.hint.text;
+ if(ui.a.hint?.status==='ready'){
+  const h=ui.a.hint,state=hintDragState(ui);
+  if(state==='other')return '这一步要拖动①伙伴';
+  if(state==='ready')return '✓ 已对齐，松手放下';
+  if(h.type==='place')return ui.drag?'拖向②虚线处，对齐后松手':'拖动①伙伴 → ②虚线处';
+  if(h.type==='remove')return '拖动①伙伴 → ②待命区';
+  return h.text;
+ }
  if(ui.drag||ui.cabinMotion)return '';
  if(ui.guide?.stage!=='done'&&ui.guide?.text)return ui.guide.text;
  return '';
@@ -46,7 +54,12 @@ function controls({add,rect,text,context},ui,v){
   const focus=id=>ui.a.hint?.button===id||!ui.a.hint&&(ui.guide?.button===id||ui.guide?.buttons?.includes(id));
   const ring=(xx,id,active)=>{
    const size=active?30:28;
-   if(focus(id))rect(xx+(44-38)/2/s,y+3/s,38/s,38/s,'#fff0b533',19/s,'#fff0b5');
+   if(focus(id)){
+    context.save();context.lineWidth=2/s;
+    rect(xx+5/s,y+5/s,34/s,34/s,'#fff0b544',17/s,'#fff0b5');
+    // One stationary pointer identifies the exact icon, even with effects off.
+    context.fillStyle='#fff0b5';context.beginPath();context.moveTo(xx+18/s,y-1/s);context.lineTo(xx+26/s,y-1/s);context.lineTo(xx+22/s,y+5/s);context.closePath();context.fill();context.restore();
+   }
    rect(xx+(44-size)/2/s,y+(44-size)/2/s,size/s,size/s,active?'#d7bd7d':'#173f49',size/2/s,active?'#fff0bd':color);
   };
   ring(x,i?'turn-cabin-1':'turn-cabin',false);
@@ -86,16 +99,6 @@ function tools({add},ui){
 }
 function board(c,ui,b){
  clutchBrackets(c,ui,b);
- const hint=ui.a.hint,p=ui.level.pieces.find(p=>p.id===hint?.id);
- if(p&&hint.type==='place'&&!ui.drag){
-  c.save();c.strokeStyle='#fff0a8';c.lineWidth=2;
-  if(ui.a.placements[p.id])for(const [x,y]of occupied(p,ui.a.placements[p.id]))c.strokeRect(b.x+x*b.u+2,b.y+y*b.u+2,b.u-4,b.u-4);
-  c.setLineDash([5,4]);c.fillStyle='#ffe5a033';
-  for(const [x,y]of occupied(p,hint.pose)){c.fillRect(b.x+x*b.u+2,b.y+y*b.u+2,b.u-4,b.u-4);c.strokeRect(b.x+x*b.u+2,b.y+y*b.u+2,b.u-4,b.u-4);}c.restore();
- }
- if(p&&hint.type==='remove'){
-  const t=ui.geometry.trayBounds;c.save();c.strokeStyle='#fff0a8';c.lineWidth=2;c.setLineDash([5,4]);c.strokeRect(t.x+4,t.y+4,t.w-8,t.h-8);c.restore();
- }
  if(!ui.notice?.error||!ui.notice.blocked?.length||ui.drag)return;
  c.save();c.strokeStyle='#ffb88c';c.lineWidth=4;
  for(const id of ui.notice.blocked){
@@ -106,4 +109,4 @@ function board(c,ui,b){
   }c.stroke();
  }c.restore();
 }
-export const linkedUI={minHeight:560,layout:linkedLayout,header,note,controls,tray,tools,board,cabinBadge,controlsOnCabin:true};
+export const linkedUI={minHeight:560,layout:linkedLayout,header,note,controls,tray,tools,board,hints:paintLinkedHint,cabinBadge,controlsOnCabin:true};

@@ -837,7 +837,7 @@ export function makeRenderer(canvas,options={}){
           for(const [cx,cy] of ui.resonance.cells)rect(b.x+cx*b.u+4,b.y+cy*b.u+4,b.u-8,b.u-8,'#b5ffe655',6,'#c2ffe5');c.restore();
         }
       }
-      if(ui.guide?.stage==='load'&&!ui.cabinMotion){
+      if(ui.guide?.stage==='load'&&!ui.cabinMotion&&!a.hint){
         const guide=ui.guide,p=level.pieces.find(p=>p.id===guide.piece),pose=guide.pose;
         c.save();c.translate(b.x+pose.x*b.u,b.y+pose.y*b.u);c.fillStyle='#ffdda52b';fillCommands(cellContourCommands(orient(p.cells,pose.r),b.u));c.setLineDash([7,5]);c.lineWidth=3;c.strokeStyle='#fff1ac';strokeCommands(cellContourCommands(orient(p.cells,pose.r),b.u));c.restore();
         text('拖到这里',b.x+(pose.x+1)*b.u,b.y+(pose.y+.5)*b.u,12,'#fff2bb',800,'center');
@@ -901,11 +901,11 @@ export function makeRenderer(canvas,options={}){
           c.restore();
         }
       }
-      const hintPlace=a.hint?.type==='place'&&!a.placements[a.hint.id],hintRemove=a.hint?.type==='remove'&&a.placements[a.hint.id];
+      const hintPlace=!catalog.ui?.hints&&a.hint?.type==='place'&&!a.placements[a.hint.id],hintRemove=!catalog.ui?.hints&&a.hint?.type==='remove'&&a.placements[a.hint.id];
       const hintValid=hintPlace&&validPlacement(level,a.placements,a.hint.id,a.hint.pose);
       const preview=ui.preview??(!ui.drag&&hintValid?{id:a.hint.id,pose:a.hint.pose,valid:true,hint:true}:null);
       if(preview){const p=level.pieces.find(p=>p.id===preview.id);if(p){creature(p,b.x+preview.pose.x*b.u,b.y+preview.pose.y*b.u,b.u,preview.pose.r,{alpha:.3,selected:preview.valid});const cells=orient(p.cells,preview.pose.r);c.save();c.translate(b.x+preview.pose.x*b.u,b.y+preview.pose.y*b.u);c.lineWidth=2.7;c.setLineDash([6,4]);c.strokeStyle=preview.valid?TEAL:'#c46562';strokeCommands(cellContourCommands(cells,b.u));c.restore();}}
-      if(a.hint?.type==='remove'&&a.placements[a.hint.id]){const p=g.pieces.find(p=>p.id===a.hint.id);c.save();c.translate(p.view.x,p.view.y);c.lineWidth=4;c.strokeStyle='#db7a60';c.setLineDash([6,4]);strokeCommands(cellContourCommands(p.oriented,b.u));c.restore();}
+      if(hintRemove){const p=g.pieces.find(p=>p.id===a.hint.id);c.save();c.translate(p.view.x,p.view.y);c.lineWidth=4;c.strokeStyle='#db7a60';c.setLineDash([6,4]);strokeCommands(cellContourCommands(p.oriented,b.u));c.restore();}
       catalog.feel?.paint(c,ui,b);catalog.ui?.board(c,ui,b);
       if(launching&&closed>0)cargoHatch(b,closed);
       if(!art.hull)rect(164,bot-18,62,7,'#efb276',4);c.restore();catalog.feel?.overlay(c,ui,b);flow=true;
@@ -957,6 +957,7 @@ export function makeRenderer(canvas,options={}){
         const f=ui.returning,p=g.pieces.find(p=>p.id===f.id),t=1-Math.pow(1-Math.min(1,(ui.time-f.start)/210),3),v=p.view;
         c.save();c.translate(f.x+(v.x-f.x)*t,f.y+(v.y-f.y)*t);const s=1+(v.u/b.u-1)*t;c.scale(s,s);creature(p,0,0,b.u,p.r,{selected:true});c.restore();
       }
+      catalog.ui?.hints?.({rect,text,context:c},ui,viewport);
       flow=true;
       }else{add({id:'skip',label:'跳过动画',x:130,y:760,w:130,h:40,kind:'postcard-link',backdrop:true,action:'result'});if(ui.saveWarning)readableNote(ui.saveWarning,832,{error:true});}
     }else if(ui.mode==='chapter'){
