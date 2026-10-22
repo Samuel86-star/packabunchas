@@ -1,0 +1,31 @@
+exit=0
+--prepared:/Applications/wechatwebdevtools.app/Contents/MacOS/wechatide
+--prepared:/Applications/wechatwebdevtools.app/Contents/MacOS/cli.js
+--prepared:/Applications/wechatwebdevtools.app/Contents/MacOS/cli
+--validated:/Applications/wechatwebdevtools.app/Contents/MacOS/wechatide
+--validated:/Applications/wechatwebdevtools.app/Contents/MacOS/cli.js
+--prepared:/Applications/wechatwebdevtools.app/Contents/MacOS/wechatidecli
+--validated:/Applications/wechatwebdevtools.app/Contents/MacOS/cli
+--validated:/Applications/wechatwebdevtools.app/Contents/MacOS/wechatidecli
+--prepared:/Applications/wechatwebdevtools.app/Contents/MacOS/wechatwebdevtools
+--validated:/Applications/wechatwebdevtools.app/Contents/MacOS/wechatwebdevtools
+--prepared:/Applications/wechatwebdevtools.app/Contents/Frameworks/Mantle.framework/Versions/Current/.
+--prepared:/Applications/wechatwebdevtools.app/Contents/Frameworks/wechatwebdevtools Helper.app
+--validated:/Applications/wechatwebdevtools.app/Contents/Frameworks/Mantle.framework/Versions/Current/.
+--validated:/Applications/wechatwebdevtools.app/Contents/Frameworks/wechatwebdevtools Helper.app
+--prepared:/Applications/wechatwebdevtools.app/Contents/Frameworks/Squirrel.framework/Versions/Current/.
+--prepared:/Applications/wechatwebdevtools.app/Contents/Frameworks/ReactiveObjC.framework/Versions/Current/.
+--validated:/Applications/wechatwebdevtools.app/Contents/Frameworks/Squirrel.framework/Versions/Current/.
+--validated:/Applications/wechatwebdevtools.app/Contents/Frameworks/ReactiveObjC.framework/Versions/Current/.
+--prepared:/Applications/wechatwebdevtools.app/Contents/Frameworks/wechatwebdevtools Helper (GPU).app
+--prepared:/Applications/wechatwebdevtools.app/Contents/Frameworks/wechatwebdevtools Helper (Plugin).app
+--prepared:/Applications/wechatwebdevtools.app/Contents/Frameworks/wechatwebdevtools Helper (Renderer).app
+--validated:/Applications/wechatwebdevtools.app/Contents/Frameworks/wechatwebdevtools Helper (GPU).app
+--validated:/Applications/wechatwebdevtools.app/Contents/Frameworks/wechatwebdevtools Helper (Plugin).app
+--validated:/Applications/wechatwebdevtools.app/Contents/Frameworks/wechatwebdevtools Helper (Renderer).app
+--prepared:/Applications/wechatwebdevtools.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/.
+--prepared:/Applications/wechatwebdevtools.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/Helpers/chrome_crashpad_handler
+--validated:/Applications/wechatwebdevtools.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/Helpers/chrome_crashpad_handler
+--validated:/Applications/wechatwebdevtools.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/.
+/Applications/wechatwebdevtools.app: valid on disk
+/Applications/wechatwebdevtools.app: satisfies its Designated Requirement

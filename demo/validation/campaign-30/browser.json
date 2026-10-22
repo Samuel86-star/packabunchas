@@ -1,0 +1,581 @@
+{
+  "results": [
+    {
+      "host": "web",
+      "width": 320,
+      "height": 568,
+      "level": 19,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "web",
+      "width": 320,
+      "height": 568,
+      "level": 20,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "web",
+      "width": 320,
+      "height": 568,
+      "level": 21,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "web",
+      "width": 320,
+      "height": 568,
+      "level": 22,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "web",
+      "width": 320,
+      "height": 568,
+      "level": 23,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "web",
+      "width": 320,
+      "height": 568,
+      "level": 24,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "web",
+      "width": 320,
+      "height": 568,
+      "level": 25,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "web",
+      "width": 320,
+      "height": 568,
+      "level": 26,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "web",
+      "width": 320,
+      "height": 568,
+      "level": 27,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "web",
+      "width": 320,
+      "height": 568,
+      "level": 28,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "web",
+      "width": 320,
+      "height": 568,
+      "level": 29,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "web",
+      "width": 320,
+      "height": 568,
+      "level": 30,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "web",
+      "width": 428,
+      "height": 926,
+      "level": 19,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "web",
+      "width": 428,
+      "height": 926,
+      "level": 20,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "web",
+      "width": 428,
+      "height": 926,
+      "level": 21,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "web",
+      "width": 428,
+      "height": 926,
+      "level": 22,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "web",
+      "width": 428,
+      "height": 926,
+      "level": 23,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "web",
+      "width": 428,
+      "height": 926,
+      "level": 24,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "web",
+      "width": 428,
+      "height": 926,
+      "level": 25,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "web",
+      "width": 428,
+      "height": 926,
+      "level": 26,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "web",
+      "width": 428,
+      "height": 926,
+      "level": 27,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "web",
+      "width": 428,
+      "height": 926,
+      "level": 28,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "web",
+      "width": 428,
+      "height": 926,
+      "level": 29,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "web",
+      "width": 428,
+      "height": 926,
+      "level": 30,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "wechat-browser-adapter",
+      "width": 320,
+      "height": 568,
+      "level": 19,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "wechat-browser-adapter",
+      "width": 320,
+      "height": 568,
+      "level": 20,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "wechat-browser-adapter",
+      "width": 320,
+      "height": 568,
+      "level": 21,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "wechat-browser-adapter",
+      "width": 320,
+      "height": 568,
+      "level": 22,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "wechat-browser-adapter",
+      "width": 320,
+      "height": 568,
+      "level": 23,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "wechat-browser-adapter",
+      "width": 320,
+      "height": 568,
+      "level": 24,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "wechat-browser-adapter",
+      "width": 320,
+      "height": 568,
+      "level": 25,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "wechat-browser-adapter",
+      "width": 320,
+      "height": 568,
+      "level": 26,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "wechat-browser-adapter",
+      "width": 320,
+      "height": 568,
+      "level": 27,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "wechat-browser-adapter",
+      "width": 320,
+      "height": 568,
+      "level": 28,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "wechat-browser-adapter",
+      "width": 320,
+      "height": 568,
+      "level": 29,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "wechat-browser-adapter",
+      "width": 320,
+      "height": 568,
+      "level": 30,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "wechat-browser-adapter",
+      "width": 428,
+      "height": 926,
+      "level": 19,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "wechat-browser-adapter",
+      "width": 428,
+      "height": 926,
+      "level": 20,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "wechat-browser-adapter",
+      "width": 428,
+      "height": 926,
+      "level": 21,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "wechat-browser-adapter",
+      "width": 428,
+      "height": 926,
+      "level": 22,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "wechat-browser-adapter",
+      "width": 428,
+      "height": 926,
+      "level": 23,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "wechat-browser-adapter",
+      "width": 428,
+      "height": 926,
+      "level": 24,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "wechat-browser-adapter",
+      "width": 428,
+      "height": 926,
+      "level": 25,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "wechat-browser-adapter",
+      "width": 428,
+      "height": 926,
+      "level": 26,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "wechat-browser-adapter",
+      "width": 428,
+      "height": 926,
+      "level": 27,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "wechat-browser-adapter",
+      "width": 428,
+      "height": 926,
+      "level": 28,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "wechat-browser-adapter",
+      "width": 428,
+      "height": 926,
+      "level": 29,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    },
+    {
+      "host": "wechat-browser-adapter",
+      "width": 428,
+      "height": 926,
+      "level": 30,
+      "phases": {
+        "closure": true,
+        "ignition": true,
+        "ascent": true
+      },
+      "passed": true
+    }
+  ],
+  "errors": []
+}

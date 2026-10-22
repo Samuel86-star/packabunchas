@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "checks": [
+    "legacy twelve-level save unlocks chapter two and its postcard",
+    "postcard and reunion memories preserve current puzzle, undo and help; unavailable content stays locked",
+    "album locked/owned cards and selectable companion stories preserve ongoing rescue and stay idle",
+    "postcard legacy save resolves its automatic destination and survives reload",
+    "arrival legacy save resolves its automatic destination and survives reload",
+    "result 2 → settings → home names the playable destination; continuation and collections survive reload",
+    "result 12 → settings → home names the playable destination; continuation and collections survive reload",
+    "result 16 → settings → home names the playable destination; continuation and collections survive reload",
+    "result 18 → settings → home names the playable destination; continuation and collections survive reload",
+    "result 24 → settings → home names the playable destination; continuation and collections survive reload",
+    "result 30 → settings → home names the playable destination; continuation and collections survive reload"
+  ],
+  "errors": []
+}

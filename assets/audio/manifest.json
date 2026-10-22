@@ -1,0 +1,17 @@
+{
+  "title": "星间漫游",
+  "file": "star-voyage.mp3",
+  "version": 2,
+  "bpm": 100,
+  "bars": 16,
+  "durationSeconds": 38.4,
+  "sampleRate": 32000,
+  "channels": 1,
+  "bitrate": 48000,
+  "bytes": 230949,
+  "sha256": "463cf4a91ff664f4a2a2f1e1b79eb74eb8460eafa584f0bfe8887fb39d3af09a",
+  "source": "compose.py — original note sequence and additive synthesis, no third-party samples",
+  "pcmPeakDbFS": -10.12,
+  "pcmRmsDbFS": -22.5,
+  "pcmLoopBoundaryDelta": 0.0008811
+}

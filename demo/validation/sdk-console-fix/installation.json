@@ -1,0 +1,13 @@
+{
+  "status": "applied",
+  "backup": "/Users/maerun/Library/Application Support/CodexBackups/wechat-devtools-sdk-console-20261022-2609231",
+  "filesAfter": {
+    "Contents/Resources/app.asar": "d5976485dc852e7f98672e7dab51fa3979f8a8c4db1a4b5e5860ae6355784ca7",
+    "Contents/MacOS/Electron": "b5d3f762efb90f6f03aaa4e7a03fd1a8c7764bfa11bc1384e8777436c9e04d73",
+    "Contents/_CodeSignature/CodeResources": "338c530da9d504926ed216cc9a315fbef425810b660327092fe54c7be0f0d316",
+    "Contents/Info.plist": "e6d1786452cc63e2ff62c574a187d8fc35c6e11ba4550c538fc18828802f6cae"
+  },
+  "signatureVerification": "PASS",
+  "entitlementsUnchanged": true,
+  "userApproval": "explicit 2026-10-22: 允许备份并应用本机补丁"
+}

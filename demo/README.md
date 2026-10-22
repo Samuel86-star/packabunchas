@@ -1,0 +1,30 @@
+# 星际拼客 · 当前30关共享代码
+
+本目录是网页端与微信小游戏共用代码的来源。使用原生 JavaScript 与 Canvas 2D，微信平台适配工程位于 [spikes/wechat-minigame](../spikes/wechat-minigame/README.md)。
+
+在项目根目录运行 `python3 -m http.server 8765`，打开 http://127.0.0.1:8765/demo/ 。请通过HTTP访问，不直接以file://加载ES模块。
+
+## 当前内容
+
+- 薄荷星1–12、回声星13–24、星环星25–30；接受所有合法拼法。
+- 第7、17、26关倒计时；第11、22、29关限步；其余为普通拼图关。
+- 拖动、旋转、撤销、每关一次免费提示、本机自动存档。
+- 普通过关合舱起飞后自动推进；章节末收集明信片并衔接下一星球；30关完成后可回看和重玩。
+- 六位伙伴、三张明信片、碎片收集、背景音乐、声音开关与轻动效。
+- 未接入商城、VIP、体力、排行榜、账号、云存档或广告。
+
+## 代码与验证
+
+`levels.js`：关卡与收藏；`core.js`：规则与提示求解；`storage.js`：存档；`controller.js`：交互和流程；`render.js`／`canvas-path.js`：绘制；`main.js`：浏览器适配。
+
+```sh
+node --test demo/tests/*.test.js
+node spikes/wechat-minigame/build.mjs
+node --test spikes/wechat-minigame/tests/*.test.mjs
+```
+
+浏览器测试位于 tests/*.mjs，需要 Playwright、Chromium 和本地HTTP服务。保留全部回归脚本和旧档测试夹具；历史输出不作为运行依赖。
+
+[30关与章节设计](../docs/secondary-development/campaign-30.md) · [挑战规则](../docs/secondary-development/challenges.md) · [当前基线](../releases/current-30/README.md) · [音乐来源](../assets/audio/README.md)
+
+存档仅保存在当前浏览器／设备中；清理站点数据可能使进度丢失。本次目录清理不修改设备存档。原作版权与MIT声明见 [LICENSE](../LICENSE)。

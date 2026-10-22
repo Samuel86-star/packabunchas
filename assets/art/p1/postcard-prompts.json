@@ -1,0 +1,27 @@
+{
+  "tool": "built-in image_gen",
+  "reference": "User-approved postcard design, supplied 2026-10-20",
+  "assets": [
+    {
+      "id": "postcard-desk",
+      "prompt": "Use case: precise-object-edit. Create a production GAME BACKGROUND extracted/redesigned from the supplied approved postcard screen. Portrait 1:2 image. Keep its cinematic warm sunlit spacecraft cabin at the TOP 18%, shallow focus cream walls and teal upholstery. A large dark petrol teal leather album with visible fine grain, stitches, thick rounded cover and small antique gold corners fills the lower 85% almost edge to edge, seen almost straight on with slight handcrafted perspective. This is an EMPTY background plate: REMOVE the entire postcard, photo, characters, heading, all text, buttons, UI, capsule. The center of the leather must remain clean unobstructed for later overlay. Bottom edges may show out-of-focus brass star charm and notebook corner, subdued. Match the supplied rich rendered tactile materials, warmth and teal/gold palette, NOT flat vector shapes. No text, no UI, no watermark.",
+      "source": "exec-cb1e0a03-3aad-4d1a-a817-8590ef602a03.png"
+    },
+    {
+      "id": "postcard-mint",
+      "prompt": "Use case: precise-object-edit. Using the supplied approved game screen as visual reference, extract and remake ONLY the beautiful physical postcard as a straight-on isolated transparent production sprite, portrait 2:3 ratio, tightly framed. No surrounding album, no screen UI, no heading, no buttons. Keep thick tactile warm ivory cotton paper, irregular softly worn edges, embossed antique brass triangular corner protectors, lovely real shadows, a small teal ringed-planet postage stamp and round star postmark at upper right. No written words or numbers anywhere. Layout MUST be: paper margin top 7%, large landscape/square photograph between x5%-95% and y10%-73%, lower 25% is clean blank paper reserved for dynamic captions. Photo depicts the SAME cream/teal/gold open ramp spacecraft in an inviting mint-colored alien city, big blue-green planet in sky, golden afternoon glow. Exactly THREE friendly glossy rounded puzzle-block alien characters are LARGE in foreground as the main subjects, fully visible, not tiny: left a mint-green L shape with exactly THREE dark eyes arranged triangle (one eye above two), little smile and blush; middle a coral horizontal four-unit bar with exactly TWO eyes and happy smile; right a lavender mirrored L shape with TWO eyes and smile, delicate glowing GOLD constellation lines and star glints running along its body. Continuous smooth bodies without tile grid seams, no arms/legs, no accessories changing their silhouettes. Teal and brass landing terrace beneath them, ship behind them, coherent cinematic light. Match original high-quality tactile 3D illustrated game art, not a flat vector or UI mock. Postcard should occupy almost all image and not be rotated; rotation happens in runtime. Critical: NO text anywhere, bottom quarter blank cream paper, actual transparent exterior.",
+      "editPrompt": "Use case: background-extraction. Remove ONLY the beige background OUTSIDE the physical postcard in this image and make that exterior genuinely transparent alpha. Preserve the postcard photograph, all exactly THREE characters (mint with three eyes, coral two eyes, purple two eyes with gold star lines), ship, planet stamp, paper texture, blank caption area and brass corners pixel-faithfully. Do not redraw or change the card artwork, proportions, text area, materials or colors. Keep the full physical card and subtle tight edge shadow, remove the surrounding background. No new objects or text.",
+      "source": "exec-f50652ea-6a45-4b79-b1b4-9b2e31d3ccc2.png"
+    },
+    {
+      "id": "postcard-title",
+      "prompt": "Use case: precise-object-edit. Extract/recreate ONLY the Chinese heading from the attached approved game screen: exact text 「旅途明信片」, all five Chinese characters correct. Isolated on genuinely transparent background, wide horizontal tightly cropped wordmark about 3.5:1. Playful hand-sculpted ivory cream 3D lettering with rounded inflated bevels, rich amber golden sides and soft warm shadow, premium tactile friendly game logo. Thin antique-gold swoosh orbits the title and ends at a small glowing five-point gold star above right. Same creative uneven but balanced baseline as supplied reference. No background, no UI, no subtitle, no other words, no card. Do not include quotation marks. Large clean readable type.",
+      "source": "exec-10435643-8d03-4248-bd5c-5a733c0a0d75.png"
+    },
+    {
+      "id": "postcard-caption",
+      "prompt": "Use case: precise-object-edit. Extract/recreate ONLY the handwritten caption typography of the supplied approved postcard. Transparent background. Wide horizontal composition 3:1, tightly cropped, no paper, no photo, no UI. Exact Chinese text in THREE centered lines: first line 「薄荷星」 in large expressive dark petrol-teal brush handwriting; second line 「从一个刚刚好的位置，」; third line 「到一群刚刚好的朋友。」. Second and third lines are smaller elegant readable handwritten Chinese ink, NOT typeset sans serif, consistent with the reference. Between heading and quote a graceful thin warm-gold curved underline with small gold star at right. Leave comfortable space between three lines. All 26 Chinese characters and punctuation exact, no extra text, no quotation marks, no background, no shadows outside the lettering.",
+      "source": "exec-2e06ab82-e713-48b2-8a63-5e92ba653a54.png"
+    }
+  ]
+}

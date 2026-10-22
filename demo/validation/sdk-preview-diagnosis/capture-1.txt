@@ -1,0 +1,330 @@
+Window: "星际拼客", App: Wechat Devtools.
+0 standard window 星际拼客, Secondary Actions: Raise
+	1 HTML content file:///Applications/wechatwebdevtools.app/Contents/Resources/app.asar/html/electron-project.html?projectpath=%2FUsers%2Fmaerun%2FProjects%2Fmaerun-games%2Fpackabunchas%2Fspikes%2Fwechat-minigame&projectname=%E6%98%9F%E9%99%85%E6%8B%BC%E5%AE%A2&projectid=%2FUsers%2Fmaerun%2FProjects%2Fmaerun-games%2Fpackabunchas%2Fspikes%2Fwechat-minigame&theme=dark&skeletonPath=%2FUsers%2Fmaerun%2FLibrary%2FApplication%20Support%2F%E5%BE%AE%E4%BF%A1%E5%BC%80%E5%8F%91%E8%80%85%E5%B7%A5%E5%85%B7%2Fd1e8765721a6c23d43b14c95b1843e6b%2FWeappCache%2FskeletonCache%2F6b404a128c5e05e9bc905be0144ddc6f%2Fpageskeleton.html&appid=wx617b1136b95de47d&frame=0&devid=s0&runtimeid=0&devtype=miniprogram&proxyPort=50342&userDataPath=%2FUsers%2Fmaerun%2FLibrary%2FApplication%2520Support%2F%25E5%25BE%25AE%25E4%25BF%25A1%25E5%25BC%2580%25E5%258F%2591%25E8%2580%2585%25E5%25B7%25A5%25E5%2585%25B7%2Fd1e8765721a6c23d43b14c95b1843e6b&appVersion=2.02.2608070&appVersionType=0
+		2 container
+			3 text 微信开发者工具 Stable 2.02.2608070
+			4 container
+				5 text Mini Game Mode
+			6 text 预览
+			7 text 真机调试
+			8 text 上传
+			9 Unlabelled image To get missing image descriptions, open the context menu.
+			10 container
+				11 container
+					12 container
+						13 text 普通编译
+					14 container
+						15 container
+							16 link
+							17 link
+						18 container
+							19 text Paused in Debugger
+					20 container
+						21 text iPhone 12/13 Pro Max 67% 16
+				22 container
+					23 container
+						24 container
+							25 text package.json — wechat-minigame
+							26 toolbar
+								27 button Toggle Primary Side Bar (⌘K ⌘B)
+									28 text 
+								29 button 切换面板 (⌘J)
+									30 text 
+								31 button Toggle Secondary Side Bar (⌥⌘B)
+									32 text 
+						33 container
+							34 container
+								35 tab group 活动视图切换器
+									36 tab (selected) Description: 资源管理器 (⌘K ⇧⌘E), Value: 1
+										37 container 资源管理器 (⌘K ⇧⌘E)
+											38 text 
+									39 tab (settable, integer) Search (⇧⌘F), Value: 0
+										40 container Search (⇧⌘F)
+											41 text 
+									42 tab (settable, integer) 源代码管理 (⌃⇧G), Value: 0
+										43 container 源代码管理 (⌃⇧G)
+											44 text 
+									45 tab (settable, integer) 扩展 (⇧⌘X), Value: 0
+										46 container 扩展 (⇧⌘X)
+											47 text 
+									48 pop-up button 其他视图
+										49 text 
+								50 container
+									51 heading 资源管理器, Help: 资源管理器 (⌘K ⇧⌘E), Value: 2
+										52 text 资源管理器
+									53 content list 资源管理器操作
+										54 pop-up button Views and More Actions...
+									55 container
+										56 container
+											57 button 文件资源管理器部分
+												58 text 
+												59 heading Description: 文件资源管理器部分, Help: wechat-minigame, Value: 3
+													60 text WECHAT-MINIGAME
+											61 outline 树
+												62 container
+													63 row assets
+														64 container
+															65 text 
+															66 text assets
+													67 row dist
+														68 container
+															69 text 
+															70 text dist
+													71 row tests
+														72 container
+															73 text 
+															74 text tests
+													75 row build.mjs
+														76 container
+															77 text build.mjs
+													78 row game.js
+														79 container
+															80 text game.js
+													81 row game.json
+														82 container
+															83 text game.json
+													84 row LICENSE.txt
+														85 container
+															86 text LICENSE.txt
+													87 row (selected) package.json
+														88 container
+															89 text package.json
+													90 row project.config.json
+														91 container
+															92 text project.config.json
+													93 row project.private.config.json
+														94 container
+															95 text project.private.config.json
+													96 row README.md
+														97 container
+															98 text README.md
+													99 row runtime.js
+														100 container
+															101 text runtime.js
+										102 button 大纲 Section
+											103 text 
+											104 heading 大纲, Value: 3
+												105 text 大纲
+										106 button 时间线 Section
+											107 text 
+											108 heading 时间线, Value: 3
+												109 text 时间线
+							110 container
+								111 container
+									112 tab group 活动视图切换器
+										113 tab (settable, integer) 构建 - Logs: 15 构建 - Logs: 15, Value: 0
+											114 container 构建 - Logs: 15
+												115 text 构建
+											116 container 构建 - Logs: 15
+												117 text 15
+										118 tab (selected) Description: 调试器 - Errors: 2, Warnings: 1, Value: 1
+											119 text 调试器
+											120 text 2, 1
+										121 tab (settable, integer) Description: 问题 (⌘K ⇧⌘M) - 总计 0 个问题, Value: 0
+											122 text 问题
+										123 tab (settable, integer) Description: 输出, Value: 0
+											124 text 输出
+										125 tab (settable, integer) Description: 调试控制台 (⇧⌘Y), Value: 0
+											126 text 调试控制台
+										127 tab (settable, integer) Description: 终端, Value: 0
+											128 text 终端
+									129 toolbar 调试器操作
+									130 toolbar
+										131 button 恢复面板大小
+											132 text 
+										133 button 关闭面板
+											134 text 
+									135 container
+										136 container
+											137 HTML content devtools://devtools/bundled/devtools_app.html?remoteBase=https://chrome-devtools-frontend.appspot.com/serve_file/@61dafe6541432a46304ba3c84a0a6135b7cddd69/&can_dock=&toolbarColor=rgba(223,223,223,1)&textColor=rgba(0,0,0,1)&experiments=true
+												138 container
+													139 container
+														140 toggle button Description: Select an element in the page to inspect it, Value: 0
+														141 tab group Panels
+															142 tab (selected) Description: Console, Value: 1
+															143 tab (settable, integer) Description: Sources, Value: 0
+															144 tab (settable, integer) Description: Network, Value: 0
+														145 pop-up button More tabs
+														146 container
+															147 container 2 errors, 1 warning
+														148 button Settings
+														149 pop-up button Customize and control DevTools
+														150 container Undock into separate window
+														151 container Console panel
+															152 container console
+																153 container
+																	154 button Show console sidebar
+																	155 button Clear console
+																	156 button JavaScript context: Electron Isolated Context
+																	157 button Create live expression
+																	158 pop-up button Log level: Default levels
+																		159 text Default levels
+																	160 toggle button Description: Console settings, Value: 1
+																	161 container
+																		162 container Console settings
+																			163 container
+																				164 Tick box Description: Hide network, Value: 0
+																				165 text Hide network
+																				166 Tick box Description: Preserve log, Value: 0
+																				167 text Preserve log
+																				168 Tick box Description: Selected context only, Value: 0
+																				169 text Selected context only
+																				170 Tick box Description: Group similar, Value: 1
+																				171 text Group similar
+																				172 Tick box Description: Disable system log, Value: 0
+																				173 text Disable system log
+																			174 container
+																				175 Tick box Description: Log XMLHttpRequests, Value: 0
+																				176 text Log XMLHttpRequests
+																				177 Tick box Description: Eager evaluation, Value: 1
+																				178 text Eager evaluation
+																				179 Tick box Description: Autocomplete from history, Value: 1
+																				180 text Autocomplete from history
+																				181 Tick box Description: Evaluate triggers user activation, Value: 1
+																				182 text Evaluate triggers user activation
+																		183 container
+																			184 container
+																				185 link WAGame.js:1
+																					186 text WAGame.js:1
+																				187 text Wechat Lib:3.17.4, 2026.10.20 15:48:31
+																			188 text Thu Oct 22 2026 10:12:14 GMT+0800 (China Standard Time) 接口提示
+																			189 row Warning WAGame.js:1 小程序基础库从 3.7.0 起正式支持 HarmonyOS 平台，开发者可通过 wx.getDeviceInfo() 判断平台进行兼容处理，让小程序在 HarmonyOS 也获得最佳体验，查看指引[https://developers.weixin.qq.com/community/develop/doc/00008e0…]
+																				190 container
+																					191 container Warning
+																					192 link WAGame.js:1
+																						193 text WAGame.js:1
+																					194 text 小程序基础库从 3.7.0 起正式支持 HarmonyOS 平台，开发者可通过 wx.getDeviceInfo() 判断平台进行兼容处理，让小程序在 HarmonyOS 也获得最佳体验，查看指引[
+																					195 link https://developers.weixin.qq.com/community/develop/doc/00008e0…
+																						196 text https://developers.weixin.qq.com/community/develop/doc/
+																						197 text 00008e0
+																						198 text …
+																					199 text ]
+																			200 row Error WAGame.js:1 SyntaxError: SystemError (appServiceSDKScriptError) missing ) after argument list (env: macOS,mg,2.02.2608070; lib: 3.17.4)
+																				201 container
+																					202 container Error
+																					203 link WAGame.js:1
+																						204 text WAGame.js:1
+																					205 text SyntaxError: SystemError (appServiceSDKScriptError)
+missing ) after argument list
+																					206 text (env: macOS,mg,2.02.2608070; lib: 3.17.4)
+																			207 row Error WAGame.js:1 SyntaxError: SystemError (appServiceSDKScriptError) missing ) after argument list (env: macOS,mg,2.02.2608070; lib: 3.17.4)
+																				208 container
+																					209 container Error
+																					210 link WAGame.js:1
+																						211 text WAGame.js:1
+																					212 text SyntaxError: SystemError (appServiceSDKScriptError)
+missing ) after argument list
+																					213 text (env: macOS,mg,2.02.2608070; lib: 3.17.4)
+																			214 container
+																				215 text r [ 0 ]. match ( /[\s\S]{1,300}/g ). forEach (( part , i ) => console . log ( 'SDK_SCRIPT1' , i , JSON . stringify ( part )))
+																			216 container
+																				217 link VM1066:1
+																					218 text VM1066:1
+																				219 text SDK_SCRIPT1 0 "\n    (function() {\n      console.group(`Thu Oct 22 2026 10:15:24 GMT+0800 (China Standard Time)`)\n      if(`undefined` === 'warning') {\n        console.warn(`Starting with version 3.7.0, the WeChat Mini Program basic library officially supports the HarmonyOS platform. Developers can use `wx.getDevic"
+																			220 container
+																				221 link VM1066:1
+																					222 text VM1066:1
+																				223 text SDK_SCRIPT1 1 "eInfo()` to determine the platform and handle compatibility issues, ensuring the best experience for Mini Programs on HarmonyOS. See details here: [
+																				224 link https://developers.weixin.qq.com/community/develop/doc/00008e0…]`)\n
+																					225 text https://developers.weixin.qq.com/community/develop/doc/
+																					226 text 00008e0
+																					227 text …
+																					228 text ]`)\n
+																				229 text       } else if(`undefined` === 'error') {\n        console.erro"
+																			230 container
+																				231 link VM1066:1
+																					232 text VM1066:1
+																				233 text SDK_SCRIPT1 2 "r(`Starting with version 3.7.0, the WeChat Mini Program basic library officially supports the HarmonyOS platform. Developers can use `wx.getDeviceInfo()` to determine the platform and handle compatibility issues, ensuring the best experience for Mini Programs on HarmonyOS. See details here: [https:/"
+																			234 container
+																				235 link VM1066:1
+																					236 text VM1066:1
+																				237 text SDK_SCRIPT1 3 "/developers.weixin.qq.com/community/develop/doc/00008e041106f0259bb33530164409]`)\n      } else {\n        console.log(`Starting with version 3.7.0, the WeChat Mini Program basic library officially supports the HarmonyOS platform. Developers can use `wx.getDeviceInfo()` to determine the platform and h"
+																			238 container
+																				239 link VM1066:1
+																					240 text VM1066:1
+																				241 text SDK_SCRIPT1 4 "andle compatibility issues, ensuring the best experience for Mini Programs on HarmonyOS. See details here: [
+																				242 link https://developers.weixin.qq.com/community/develop/doc/00008e0…]`)\n
+																					243 text https://developers.weixin.qq.com/community/develop/doc/
+																					244 text 00008e0
+																					245 text …
+																					246 text ]`)\n
+																				247 text       }\n      console.groupEnd()\n    })()\n    \n//# sourceURL=
+																				248 link ide:///console/5\n
+																					249 text ide:///console/5\n
+																				250 text "
+																			251 text undefined
+																			252 container
+																				253 text btoa ( unescape ( encodeURIComponent ( r [ 0 ]))). match ( /.{1,300}/g ). forEach (( part , i ) => console . log ( 'SDK_B64_1' , i , part ))
+																			254 container
+																				255 link VM1071:1
+																					256 text VM1071:1
+																				257 text SDK_B64_1 0 CiAgICAoZnVuY3Rpb24oKSB7CiAgICAgIGNvbnNvbGUuZ3JvdXAoYFRodSBPY3QgMjIgMjAyNiAxMDoxNToyNCBHTVQrMDgwMCAoQ2hpbmEgU3RhbmRhcmQgVGltZSlgKQogICAgICBpZihgdW5kZWZpbmVkYCA9PT0gJ3dhcm5pbmcnKSB7CiAgICAgICAgY29uc29sZS53YXJuKGBTdGFydGluZyB3aXRoIHZlcnNpb24gMy43LjAsIHRoZSBXZUNoYXQgTWluaSBQcm9ncmFtIGJhc2ljIGxpYnJhcnkg
+																			258 container
+																				259 link VM1071:1
+																					260 text VM1071:1
+																				261 text SDK_B64_1 1 b2ZmaWNpYWxseSBzdXBwb3J0cyB0aGUgSGFybW9ueU9TIHBsYXRmb3JtLiBEZXZlbG9wZXJzIGNhbiB1c2UgYHd4LmdldERldmljZUluZm8oKWAgdG8gZGV0ZXJtaW5lIHRoZSBwbGF0Zm9ybSBhbmQgaGFuZGxlIGNvbXBhdGliaWxpdHkgaXNzdWVzLCBlbnN1cmluZyB0aGUgYmVzdCBleHBlcmllbmNlIGZvciBNaW5pIFByb2dyYW1zIG9uIEhhcm1vbnlPUy4gU2VlIGRldGFpbHMgaGVyZTogW2h0
+																			262 container
+																				263 link VM1071:1
+																					264 text VM1071:1
+																				265 text SDK_B64_1 2 dHBzOi8vZGV2ZWxvcGVycy53ZWl4aW4ucXEuY29tL2NvbW11bml0eS9kZXZlbG9wL2RvYy8wMDAwOGUwNDExMDZmMDI1OWJiMzM1MzAxNjQ0MDldYCkKICAgICAgfSBlbHNlIGlmKGB1bmRlZmluZWRgID09PSAnZXJyb3InKSB7CiAgICAgICAgY29uc29sZS5lcnJvcihgU3RhcnRpbmcgd2l0aCB2ZXJzaW9uIDMuNy4wLCB0aGUgV2VDaGF0IE1pbmkgUHJvZ3JhbSBiYXNpYyBsaWJyYXJ5IG9mZmlj
+																			266 container
+																				267 link VM1071:1
+																					268 text VM1071:1
+																				269 text SDK_B64_1 3 aWFsbHkgc3VwcG9ydHMgdGhlIEhhcm1vbnlPUyBwbGF0Zm9ybS4gRGV2ZWxvcGVycyBjYW4gdXNlIGB3eC5nZXREZXZpY2VJbmZvKClgIHRvIGRldGVybWluZSB0aGUgcGxhdGZvcm0gYW5kIGhhbmRsZSBjb21wYXRpYmlsaXR5IGlzc3VlcywgZW5zdXJpbmcgdGhlIGJlc3QgZXhwZXJpZW5jZSBmb3IgTWluaSBQcm9ncmFtcyBvbiBIYXJtb255T1MuIFNlZSBkZXRhaWxzIGhlcmU6IFtodHRwczov
+																			270 container
+																				271 link VM1071:1
+																					272 text VM1071:1
+																				273 text SDK_B64_1 4 L2RldmVsb3BlcnMud2VpeGluLnFxLmNvbS9jb21tdW5pdHkvZGV2ZWxvcC9kb2MvMDAwMDhlMDQxMTA2ZjAyNTliYjMzNTMwMTY0NDA5XWApCiAgICAgIH0gZWxzZSB7CiAgICAgICAgY29uc29sZS5sb2coYFN0YXJ0aW5nIHdpdGggdmVyc2lvbiAzLjcuMCwgdGhlIFdlQ2hhdCBNaW5pIFByb2dyYW0gYmFzaWMgbGlicmFyeSBvZmZpY2lhbGx5IHN1cHBvcnRzIHRoZSBIYXJtb255T1MgcGxhdGZv
+																			274 container
+																				275 link VM1071:1
+																					276 text VM1071:1
+																				277 text SDK_B64_1 5 cm0uIERldmVsb3BlcnMgY2FuIHVzZSBgd3guZ2V0RGV2aWNlSW5mbygpYCB0byBkZXRlcm1pbmUgdGhlIHBsYXRmb3JtIGFuZCBoYW5kbGUgY29tcGF0aWJpbGl0eSBpc3N1ZXMsIGVuc3VyaW5nIHRoZSBiZXN0IGV4cGVyaWVuY2UgZm9yIE1pbmkgUHJvZ3JhbXMgb24gSGFybW9ueU9TLiBTZWUgZGV0YWlscyBoZXJlOiBbaHR0cHM6Ly9kZXZlbG9wZXJzLndlaXhpbi5xcS5jb20vY29tbXVuaXR5
+																			278 container
+																				279 link VM1071:1
+																					280 text VM1071:1
+																				281 text SDK_B64_1 6 L2RldmVsb3AvZG9jLzAwMDA4ZTA0MTEwNmYwMjU5YmIzMzUzMDE2NDQwOV1gKQogICAgICB9CiAgICAgIGNvbnNvbGUuZ3JvdXBFbmQoKQogICAgfSkoKQogICAgCi8vIyBzb3VyY2VVUkw9aWRlOi8vL2NvbnNvbGUvNQo=
+																			282 text undefined
+																		283 container
+																			284 container
+																				285 text entry area (settable) Console prompt
+													286 container prototype, suggestion
+						287 container
+							288 container 没有问题
+								289 button 没有问题
+									290 text 
+									291 text  0 
+									292 text 
+									293 text  0
+							294 container 进度和简要通知
+							295 container JSON
+								296 button JSON
+							297 container Editor Language Status: Schema Validated, multiple JSON schemas configured
+								298 button Editor Language Status: Schema Validated, multiple JSON schemas configured
+							299 container LF
+								300 button LF
+							301 container UTF-8
+								302 button UTF-8
+							303 container 空格: 2
+								304 button 空格: 2
+							305 container 行 1，列 1
+								306 button 行 1，列 1
+							307 container 已为屏幕阅读器优化
+								308 button 已为屏幕阅读器优化
+							309 container undefined
+	310 close button
+	311 full screen button Help: this button also has an action to zoom the window, Secondary Actions: zoom the window
+	312 minimise button
+313 menu bar
+	314 Wechat Devtools
+	315 项目
+	316 文件
+	317 编辑
+	318 工具
+	319 跳转
+	320 选择
+	321 界面
+	322 设置
+	323 插件
+	324 帮助
+
+The focused UI element is 285 text entry area (settable) Console prompt

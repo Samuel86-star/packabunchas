@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "counts": {
+    "mouse": 330,
+    "touch": 330,
+    "hints": 60,
+    "chains": 5
+  },
+  "failures": [],
+  "errors": []
+}

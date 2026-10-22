@@ -1,0 +1,31 @@
+{
+  "result": "PASS",
+  "incoming": "http://127.0.0.1:63013/game/s0/_sessionId/simulator-app-session-s0/__WORKER__/worker.js?libName=WAAccelerateWorker.js",
+  "parsed": {
+    "subPath": "__WORKER__/worker.js",
+    "slashSubPath": "/__WORKER__/worker.js",
+    "fullPath": "127.0.0.1:63013/game/s0/_sessionId/simulator-app-session-s0/__WORKER__/worker.js",
+    "slashFullPath": "/127.0.0.1:63013/game/s0/_sessionId/simulator-app-session-s0/__WORKER__/worker.js",
+    "query": {
+      "libName": "WAAccelerateWorker.js"
+    }
+  },
+  "rewritten": "http://127.0.0.1:63013/game/__WORKER__/worker.js",
+  "withoutQuery": "worker path empty",
+  "withQuery": "SDK worker branch, no project workers required",
+  "scope": "Actual installed parser, serveGameAppservice method and builder; dependencies stubbed. Not a phone test.",
+  "evidence": [
+    {
+      "path": "/Applications/wechatwebdevtools.app/Contents/Resources/app.asar!/js/7141d70a632001bdddb65e5d63d2ac25.js",
+      "sha256": "7f57897ad2fbb982b8e06932aab76f8b80774b255c813eeeaf9f97b02d77388c"
+    },
+    {
+      "path": "/Applications/wechatwebdevtools.app/Contents/Resources/app.asar!/js/8200c33fc6adfcc87f94ac822aa8ec4a.js",
+      "sha256": "098765612a87c942f5da5c42cabfc82f6900e9a308f11610c7632800656a1e9d"
+    },
+    {
+      "path": "/Applications/wechatwebdevtools.app/Contents/Resources/app.asar!/js/8fd55709f2317870f49b21a86699363d.js",
+      "sha256": "bb78ccba4de141d543452ae927ac363eb26f90aa40baaaad2e1f7e5ead434be4"
+    }
+  ]
+}

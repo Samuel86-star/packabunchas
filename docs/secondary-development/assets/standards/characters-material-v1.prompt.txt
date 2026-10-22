@@ -1,0 +1,13 @@
+Tool: built-in image_gen
+Status: Art-direction reference only, not a runtime asset or exact dimension drawing.
+
+Use case: stylized-concept. A professional character art direction sheet for the cozy Chinese puzzle game 星际拼客, wide landscape 3:2, neutral warm off-white studio background, beautiful soft toy render. Reference postcard is for mood, palette and material ONLY, do not recreate its scene or paper border.
+Exactly FOUR characters, one of each, laid out in a clean spacious two by two grid. Small simple labels under them exactly: top left “薄荷弯弯”, top right “珊瑚条条”, bottom left “星云卷卷”, bottom right “回声桥桥”. Top small heading “伙伴造型标准”. No other text, callouts, charts, numbers, decorations or props.
+Every character uses exactly the SAME square unit size, same front orthographic camera with only a subtle side thickness visible, continuous smooth outer silhouette, semi-matte molded toy material, rounded outer corners radius roughly 0.12 unit, extrusion depth0.22 unit. ONE tiny black smiling face per character, consistent eyes and pink cheeks, soft broad upper-left light and subtle contact shadow. NO internal square seams, grooves, divisions, scratches, wear, accessories, feet, arms or limbs.
+Precise shapes MUST match:
+top left mint green L of four equal square cells: row0 X.; row1 X.; row2 XX. Three units vertically LEFT and one extra bottom RIGHT. Bounding box2x3.
+top right coral pink long horizontal solid rectangular bar FOUR units wide and ONE unit tall. Not shorter, not bent.
+bottom left lavender mirrored L of four equal square cells: row0 .X; row1 .X; row2 XX. Three units vertically RIGHT, one extra bottom LEFT. Bounding box2x3.
+bottom right golden yellow Z tetromino four cells: top row XX.; bottom row .XX. Bounding box3x2. NO diagonal sloping segments; all edges axis-aligned steps.
+Faces wholly inside a filled cell, never outside silhouette, and do not disturb geometry. Characters must read as friendly connected puzzle pieces, soft satin surface not glass candy, no shiny metallic reflection. Equal unit size matters more than equal bounding box size. Preserve the warm affectionate charm of reference but make repeatable clean production character identities.
+

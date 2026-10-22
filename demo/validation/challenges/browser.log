@@ -1,0 +1,4 @@
+(node:92974) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("/tmp/packabunchas-playwright-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS: 24 host/size/level flows; failure, reload, retry, complete departure and next level; no page errors.

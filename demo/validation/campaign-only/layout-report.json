@@ -1,0 +1,325 @@
+{
+  "passed": true,
+  "profiles": [
+    {
+      "id": "320x568",
+      "width": 320,
+      "height": 568,
+      "insetTop": 64,
+      "insetBottom": 0,
+      "safeTop": null,
+      "capsuleBottom": null
+    },
+    {
+      "id": "375x667",
+      "width": 375,
+      "height": 667,
+      "insetTop": 64,
+      "insetBottom": 0,
+      "safeTop": null,
+      "capsuleBottom": null
+    },
+    {
+      "id": "390x844",
+      "width": 390,
+      "height": 844,
+      "insetTop": 89,
+      "insetBottom": 34,
+      "safeTop": null,
+      "capsuleBottom": null
+    },
+    {
+      "id": "iphone13promax",
+      "width": 428,
+      "height": 926,
+      "insetTop": 91,
+      "insetBottom": 34,
+      "safeTop": 47,
+      "capsuleBottom": null
+    },
+    {
+      "id": "430x932",
+      "width": 430,
+      "height": 932,
+      "insetTop": 95,
+      "insetBottom": 34,
+      "safeTop": null,
+      "capsuleBottom": null
+    },
+    {
+      "id": "360x800",
+      "width": 360,
+      "height": 800,
+      "insetTop": 64,
+      "insetBottom": 20,
+      "safeTop": null,
+      "capsuleBottom": null
+    },
+    {
+      "id": "768x1024",
+      "width": 768,
+      "height": 1024,
+      "insetTop": 64,
+      "insetBottom": 20,
+      "safeTop": null,
+      "capsuleBottom": null
+    }
+  ],
+  "states": [
+    "home",
+    "play1",
+    "play9",
+    "modal-menu",
+    "modal-hint",
+    "play19",
+    "play30"
+  ],
+  "images": [
+    {
+      "profile": "320x568",
+      "state": "home",
+      "file": "320x568-home.png"
+    },
+    {
+      "profile": "320x568",
+      "state": "play1",
+      "file": "320x568-play1.png"
+    },
+    {
+      "profile": "320x568",
+      "state": "play9",
+      "file": "320x568-play9.png"
+    },
+    {
+      "profile": "320x568",
+      "state": "modal-menu",
+      "file": "320x568-modal-menu.png"
+    },
+    {
+      "profile": "320x568",
+      "state": "modal-hint",
+      "file": "320x568-modal-hint.png"
+    },
+    {
+      "profile": "320x568",
+      "state": "play19",
+      "file": "320x568-play19.png"
+    },
+    {
+      "profile": "320x568",
+      "state": "play30",
+      "file": "320x568-play30.png"
+    },
+    {
+      "profile": "375x667",
+      "state": "home",
+      "file": "375x667-home.png"
+    },
+    {
+      "profile": "375x667",
+      "state": "play1",
+      "file": "375x667-play1.png"
+    },
+    {
+      "profile": "375x667",
+      "state": "play9",
+      "file": "375x667-play9.png"
+    },
+    {
+      "profile": "375x667",
+      "state": "modal-menu",
+      "file": "375x667-modal-menu.png"
+    },
+    {
+      "profile": "375x667",
+      "state": "modal-hint",
+      "file": "375x667-modal-hint.png"
+    },
+    {
+      "profile": "375x667",
+      "state": "play19",
+      "file": "375x667-play19.png"
+    },
+    {
+      "profile": "375x667",
+      "state": "play30",
+      "file": "375x667-play30.png"
+    },
+    {
+      "profile": "390x844",
+      "state": "home",
+      "file": "390x844-home.png"
+    },
+    {
+      "profile": "390x844",
+      "state": "play1",
+      "file": "390x844-play1.png"
+    },
+    {
+      "profile": "390x844",
+      "state": "play9",
+      "file": "390x844-play9.png"
+    },
+    {
+      "profile": "390x844",
+      "state": "modal-menu",
+      "file": "390x844-modal-menu.png"
+    },
+    {
+      "profile": "390x844",
+      "state": "modal-hint",
+      "file": "390x844-modal-hint.png"
+    },
+    {
+      "profile": "390x844",
+      "state": "play19",
+      "file": "390x844-play19.png"
+    },
+    {
+      "profile": "390x844",
+      "state": "play30",
+      "file": "390x844-play30.png"
+    },
+    {
+      "profile": "iphone13promax",
+      "state": "home",
+      "file": "iphone13promax-home.png"
+    },
+    {
+      "profile": "iphone13promax",
+      "state": "play1",
+      "file": "iphone13promax-play1.png"
+    },
+    {
+      "profile": "iphone13promax",
+      "state": "play9",
+      "file": "iphone13promax-play9.png"
+    },
+    {
+      "profile": "iphone13promax",
+      "state": "modal-menu",
+      "file": "iphone13promax-modal-menu.png"
+    },
+    {
+      "profile": "iphone13promax",
+      "state": "modal-hint",
+      "file": "iphone13promax-modal-hint.png"
+    },
+    {
+      "profile": "iphone13promax",
+      "state": "play19",
+      "file": "iphone13promax-play19.png"
+    },
+    {
+      "profile": "iphone13promax",
+      "state": "play30",
+      "file": "iphone13promax-play30.png"
+    },
+    {
+      "profile": "430x932",
+      "state": "home",
+      "file": "430x932-home.png"
+    },
+    {
+      "profile": "430x932",
+      "state": "play1",
+      "file": "430x932-play1.png"
+    },
+    {
+      "profile": "430x932",
+      "state": "play9",
+      "file": "430x932-play9.png"
+    },
+    {
+      "profile": "430x932",
+      "state": "modal-menu",
+      "file": "430x932-modal-menu.png"
+    },
+    {
+      "profile": "430x932",
+      "state": "modal-hint",
+      "file": "430x932-modal-hint.png"
+    },
+    {
+      "profile": "430x932",
+      "state": "play19",
+      "file": "430x932-play19.png"
+    },
+    {
+      "profile": "430x932",
+      "state": "play30",
+      "file": "430x932-play30.png"
+    },
+    {
+      "profile": "360x800",
+      "state": "home",
+      "file": "360x800-home.png"
+    },
+    {
+      "profile": "360x800",
+      "state": "play1",
+      "file": "360x800-play1.png"
+    },
+    {
+      "profile": "360x800",
+      "state": "play9",
+      "file": "360x800-play9.png"
+    },
+    {
+      "profile": "360x800",
+      "state": "modal-menu",
+      "file": "360x800-modal-menu.png"
+    },
+    {
+      "profile": "360x800",
+      "state": "modal-hint",
+      "file": "360x800-modal-hint.png"
+    },
+    {
+      "profile": "360x800",
+      "state": "play19",
+      "file": "360x800-play19.png"
+    },
+    {
+      "profile": "360x800",
+      "state": "play30",
+      "file": "360x800-play30.png"
+    },
+    {
+      "profile": "768x1024",
+      "state": "home",
+      "file": "768x1024-home.png"
+    },
+    {
+      "profile": "768x1024",
+      "state": "play1",
+      "file": "768x1024-play1.png"
+    },
+    {
+      "profile": "768x1024",
+      "state": "play9",
+      "file": "768x1024-play9.png"
+    },
+    {
+      "profile": "768x1024",
+      "state": "modal-menu",
+      "file": "768x1024-modal-menu.png"
+    },
+    {
+      "profile": "768x1024",
+      "state": "modal-hint",
+      "file": "768x1024-modal-hint.png"
+    },
+    {
+      "profile": "768x1024",
+      "state": "play19",
+      "file": "768x1024-play19.png"
+    },
+    {
+      "profile": "768x1024",
+      "state": "play30",
+      "file": "768x1024-play30.png"
+    }
+  ],
+  "failures": []
+}

@@ -1,0 +1,17 @@
+{
+  "rootRedirect": "demo/",
+  "web": "home",
+  "wechat": {
+    "mode": "play",
+    "level": 17,
+    "challenge": {
+      "kind": "time",
+      "limit": 150,
+      "remaining": 149205,
+      "started": true,
+      "failed": false
+    },
+    "placed": 1
+  },
+  "errors": []
+}

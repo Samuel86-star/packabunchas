@@ -1,0 +1,65 @@
+{
+  "tool": "built-in image_gen",
+  "reference": "docs/secondary-development/assets/concepts/xingji-pinke-home-original-smaller-title.png",
+  "assets": [
+    {
+      "name": "logo",
+      "prompt": "Use case: background-extraction. Production game asset, transparent PNG. Input is the approved home screen. Extract ONLY the exact Chinese logo 星际拼客 at the top, including its turquoise orbital swoosh, small inset turquoise planet and golden shooting star. Preserve the exact four characters, their original creative staggered composition, ivory inflated toy material, gold bevels and relative size. Remove every other element including sky, gear, spaceship, buttons and characters. Tight landscape canvas around the full logo with a small transparent margin. Do not redesign the lettering. Genuine transparent background.",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "/Users/maerun/Projects/maerun-games/packabunchas/docs/secondary-development/assets/concepts/xingji-pinke-home-original-smaller-title.png"
+      ],
+      "generated_file": "exec-52d20a2c-5823-4b99-8d42-97ae439e4f94.png"
+    },
+    {
+      "name": "space",
+      "prompt": "Use case: precise-object-edit. Production layered game environment derived from the approved home screen reference. Make ONLY a clean portrait deep teal outer-space background, 768x1536 target. Preserve the painterly rich teal nebula, distant small planets and soft light, warm cozy toy-space mood. Remove ALL text, logos, UI, capsule, buttons, characters, main spaceship and floating station/foreground props. Upper 75% remains dark teal negative space for game objects and readable UI, with a soft distant mint planet curved horizon and clouds confined to bottom 20%. No bright objects in central area. No text or symbols, no frames. This is a background layer not a complete UI.",
+      "transparent_background": false,
+      "referenced_image_paths": [
+        "/Users/maerun/Projects/maerun-games/packabunchas/docs/secondary-development/assets/concepts/xingji-pinke-home-original-smaller-title.png"
+      ],
+      "generated_file": "exec-7dadff35-56dc-4f9f-97a2-c45016ba9f0e.png"
+    },
+    {
+      "name": "ship",
+      "prompt": "Use case: precise-object-edit. Production transparent cutout game asset. Reuse the approved home spaceship design from the reference. One cream ivory round toy rescue spaceship, teal structural bands, gold small lights, exactly TWO main cylindrical side engines on short wings, ONE vertical rear tail fin with small star badge, upward open glass canopy and single central teal boarding ramp. Front three-quarter view very close to frontal, both engines visible. EMPTY warmly lit interior, NO characters, NO letters, NO numbers, NO background, NO UI, NO floating island, NO pedestal. Preserve rounded soft semi-matte material and high-quality modeled volume. Entire spaceship and ramp fully inside image with small transparent margin. No additional lower thrusters. Transparent background, landscape square-ish cutout. Will be shared between home and result pages, so no exhaust trail.",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "/Users/maerun/Projects/maerun-games/packabunchas/docs/secondary-development/assets/concepts/xingji-pinke-home-original-smaller-title.png"
+      ],
+      "generated_file": "exec-d6761eca-bb2b-4307-9a75-6fbb2a5dd838.png"
+    },
+    {
+      "name": "hull",
+      "source": "assets/art/source/p1/hull.png",
+      "reference": "docs/secondary-development/assets/concepts/xingji-pinke-play-direction.png",
+      "prompt": "Front orthographic transparent rescue cockpit FRAME. Ivory rounded toy shell, teal edging, brass fasteners, tiny warm gold lights, one crown with star badge, exactly TWO side engines and one bottom ramp. No characters, blocks, text, numbers, UI or space background. Central rectangular transparent aperture approximately x=23–77%, y=23–77%. Straight middle rails; detailed corners for eight-slice rendering. Square canvas.",
+      "correction": "Keep ONLY the TWO mid-height outer-wing nozzles. Remove top corner round pods and bottom corner thrusters; replace with smooth ivory/teal hull. Preserve the transparent rectangular aperture, material, center crown and ramp, frontal camera, proportions. Remove dark counter plaque and replace with plain ivory rail. No added text or details.",
+      "generated_file": "exec-69f647af-221a-41bc-9e5e-426d66438316.png"
+    },
+    {
+      "name": "route",
+      "prompt": "Use case: stylized-concept. Production sprite for a friendly Chinese space puzzle game. The attached spaceship is STYLE REFERENCE ONLY, not the subject to reproduce. Match its high-quality polished teal enamel, ivory ceramic shell, rounded gold metal bevels, soft warm highlights and tiny cyan emissive accents. One single isolated chunky 3D game-menu prop, front view with very slight top-down perspective, recognizable at 72 pixels, centered occupying 82% of a 1024x1024 square, transparent background. No scenery, no shadow backdrop, no text, no letters, no watermarks, no additional props. Subject: a pocket circular space navigation instrument. Ivory-and-gold thick rim, deep teal round glass face, two small stylized planets joined by a luminous curved flight route and a bright gold destination star. A substantial playful toy-like device, clean silhouette, few large details.",
+      "transparent_background": true,
+      "reference": "assets/art/p1/ship.png",
+      "tool": "built-in image_gen",
+      "packaging": "Retained generated source; sips downsample to 256px, pngquant quality 70–100"
+    },
+    {
+      "name": "crew",
+      "prompt": "Use case: stylized-concept. Production sprite for a friendly Chinese space puzzle game. The attached spaceship is STYLE REFERENCE ONLY, not the subject to reproduce. Match its high-quality polished teal enamel, ivory ceramic shell, rounded gold metal bevels, soft warm highlights and tiny cyan emissive accents. One single isolated chunky 3D game-menu prop, front view with very slight top-down perspective, recognizable at 72 pixels, centered occupying 82% of a 1024x1024 square, transparent background. No scenery, no shadow backdrop, no text, no letters, no watermarks, no additional props. Subject: a rounded ivory-and-gold crew insignia badge, with two friendly sculpted puzzle-shaped aliens peeking together from its teal inset. Mint green L-shaped alien with exactly three small dark eyes, coral pink short bar-shaped alien with exactly two small dark eyes. Smooth continuous bodies, no internal grid seams, tiny happy mouths. These are the game's puzzle crew, not human astronauts. Clean compact grouped silhouette.",
+      "transparent_background": true,
+      "reference": "assets/art/p1/ship.png",
+      "tool": "built-in image_gen",
+      "packaging": "Retained generated source; sips downsample to 256px, pngquant quality 70–100"
+    },
+    {
+      "name": "album",
+      "prompt": "Use case: stylized-concept. Production sprite for a friendly Chinese space puzzle game. The attached spaceship is STYLE REFERENCE ONLY, not the subject to reproduce. Match its high-quality polished teal enamel, ivory ceramic shell, rounded gold metal bevels, soft warm highlights and tiny cyan emissive accents. One single isolated chunky 3D game-menu prop, front view with very slight top-down perspective, recognizable at 72 pixels, centered occupying 82% of a 1024x1024 square, transparent background. No scenery, no shadow backdrop, no text, no letters, no watermarks, no additional props. Subject: a chunky teal enamel travel photo album, closed and slightly tilted. Ivory corner guards, warm gold hinge, creamy pages visibly layered along lower edge, front cover featuring an inset gold ringed planet emblem and one tiny cyan star. Simple readable crafted object with rounded edges and dimensional thickness.",
+      "transparent_background": true,
+      "reference": "assets/art/p1/ship.png",
+      "tool": "built-in image_gen",
+      "packaging": "Retained generated source; sips downsample to 256px, pngquant quality 70–100"
+    }
+  ]
+}

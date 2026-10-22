@@ -1,0 +1,265 @@
+Window: "星际拼客", App: Wechat Devtools.
+0 standard window 星际拼客, Secondary Actions: Raise
+	1 HTML content file:///Applications/wechatwebdevtools.app/Contents/Resources/app.asar/html/electron-project.html?projectpath=%2FUsers%2Fmaerun%2FProjects%2Fmaerun-games%2Fpackabunchas%2Fspikes%2Fwechat-minigame&projectname=%E6%98%9F%E9%99%85%E6%8B%BC%E5%AE%A2&projectid=%2FUsers%2Fmaerun%2FProjects%2Fmaerun-games%2Fpackabunchas%2Fspikes%2Fwechat-minigame&theme=dark&skeletonPath=%2FUsers%2Fmaerun%2FLibrary%2FApplication%20Support%2F%E5%BE%AE%E4%BF%A1%E5%BC%80%E5%8F%91%E8%80%85%E5%B7%A5%E5%85%B7%2Fd1e8765721a6c23d43b14c95b1843e6b%2FWeappCache%2FskeletonCache%2F6b404a128c5e05e9bc905be0144ddc6f%2Fpageskeleton.html&appid=wx617b1136b95de47d&frame=0&devid=s0&runtimeid=0&devtype=miniprogram&proxyPort=50342&userDataPath=%2FUsers%2Fmaerun%2FLibrary%2FApplication%2520Support%2F%25E5%25BE%25AE%25E4%25BF%25A1%25E5%25BC%2580%25E5%258F%2591%25E8%2580%2585%25E5%25B7%25A5%25E5%2585%25B7%2Fd1e8765721a6c23d43b14c95b1843e6b&appVersion=2.02.2608070&appVersionType=0
+		2 container
+			3 text 微信开发者工具 Stable 2.02.2608070
+			4 container
+				5 text Mini Game Mode
+			6 text 预览
+			7 text 真机调试
+			8 text 上传
+			9 Unlabelled image To get missing image descriptions, open the context menu.
+			10 container
+				11 container
+					12 container
+						13 text 普通编译
+					14 container
+						15 HTML content 小游戏运行时, URL: 127.0.0.1:63013/game/s0/_sessionId/simulator-app-session-s0/gamePage.html
+							16 container
+								17 image
+								18 HTML content 127.0.0.1:63013/game/gameContext?contextName=game&id=2
+						19 container
+							20 link
+							21 link
+					22 container
+						23 text iPhone 12/13 Pro Max 67% 16
+				24 container
+					25 container
+						26 container
+							27 text package.json — wechat-minigame
+							28 toolbar
+								29 button Toggle Primary Side Bar (⌘K ⌘B)
+									30 text 
+								31 button 切换面板 (⌘J)
+									32 text 
+								33 button Toggle Secondary Side Bar (⌥⌘B)
+									34 text 
+						35 container
+							36 container
+								37 tab group 活动视图切换器
+									38 tab (selected) Description: 资源管理器 (⌘K ⇧⌘E), Value: 1
+										39 container 资源管理器 (⌘K ⇧⌘E)
+											40 text 
+									41 tab (settable, integer) Search (⇧⌘F), Value: 0
+										42 container Search (⇧⌘F)
+											43 text 
+									44 tab (settable, integer) 源代码管理 (⌃⇧G), Value: 0
+										45 container 源代码管理 (⌃⇧G)
+											46 text 
+									47 tab (settable, integer) 扩展 (⇧⌘X), Value: 0
+										48 container 扩展 (⇧⌘X)
+											49 text 
+									50 pop-up button 其他视图
+										51 text 
+								52 container
+									53 heading 资源管理器, Help: 资源管理器 (⌘K ⇧⌘E), Value: 2
+										54 text 资源管理器
+									55 content list 资源管理器操作
+										56 pop-up button Views and More Actions...
+									57 container
+										58 container
+											59 button 文件资源管理器部分
+												60 text 
+												61 heading Description: 文件资源管理器部分, Help: wechat-minigame, Value: 3
+													62 text WECHAT-MINIGAME
+											63 outline 树
+												64 container
+													65 row assets
+														66 container
+															67 text 
+															68 text assets
+													69 row dist
+														70 container
+															71 text 
+															72 text dist
+													73 row tests
+														74 container
+															75 text 
+															76 text tests
+													77 row build.mjs
+														78 container
+															79 text build.mjs
+													80 row game.js
+														81 container
+															82 text game.js
+													83 row game.json
+														84 container
+															85 text game.json
+													86 row LICENSE.txt
+														87 container
+															88 text LICENSE.txt
+													89 row (selected) package.json
+														90 container
+															91 text package.json
+													92 row project.config.json
+														93 container
+															94 text project.config.json
+													95 row project.private.config.json
+														96 container
+															97 text project.private.config.json
+													98 row README.md
+														99 container
+															100 text README.md
+													101 row runtime.js
+														102 container
+															103 text runtime.js
+										104 button 大纲 Section
+											105 text 
+											106 heading 大纲, Value: 3
+												107 text 大纲
+										108 button 时间线 Section
+											109 text 
+											110 heading 时间线, Value: 3
+												111 text 时间线
+							112 container
+								113 container
+									114 tab group 活动视图切换器
+										115 tab (settable, integer) Description: 构建 - Logs: 100, Value: 0
+											116 container 构建 - Logs: 100
+												117 text 构建
+											118 container 构建 - Logs: 100
+												119 text 100
+										120 tab (selected) Description: 调试器 - Errors: 1, Warnings: 1, Value: 1
+											121 text 调试器
+											122 text 1, 1
+										123 tab (settable, integer) Description: 问题 (⌘K ⇧⌘M) - 总计 0 个问题, Value: 0
+											124 text 问题
+										125 tab (settable, integer) Description: 输出, Value: 0
+											126 text 输出
+										127 tab (settable, integer) Description: 调试控制台 (⇧⌘Y), Value: 0
+											128 text 调试控制台
+										129 tab (settable, integer) Description: 终端, Value: 0
+											130 text 终端
+									131 toolbar 调试器操作
+									132 toolbar
+										133 button 恢复面板大小
+											134 text 
+										135 button 关闭面板
+											136 text 
+									137 container
+										138 container
+											139 HTML content devtools://devtools/bundled/devtools_app.html?remoteBase=https://chrome-devtools-frontend.appspot.com/serve_file/@61dafe6541432a46304ba3c84a0a6135b7cddd69/&can_dock=&toolbarColor=rgba(223,223,223,1)&textColor=rgba(0,0,0,1)&experiments=true
+												140 container
+													141 container
+														142 toggle button Description: Select an element in the page to inspect it, Value: 0
+														143 tab group Panels
+															144 tab (selected) Description: Console, Value: 1
+															145 tab (settable, integer) Description: Sources, Value: 0
+															146 tab (settable, integer) Description: Network, Value: 0
+														147 pop-up button More tabs
+														148 container
+															149 container 1 error, 1 warning
+														150 button Settings
+														151 pop-up button Customize and control DevTools
+														152 container Undock into separate window
+														153 container Console panel
+															154 container console
+																155 container
+																	156 button Show console sidebar
+																	157 button Clear console
+																	158 button JavaScript context: top
+																	159 button Create live expression
+																	160 pop-up button Log level: Default levels
+																		161 text Default levels
+																	162 toggle button Description: Console settings, Value: 1
+																	163 container
+																		164 container Console settings
+																			165 container
+																				166 Tick box Description: Hide network, Value: 0
+																				167 text Hide network
+																				168 Tick box Description: Preserve log, Value: 0
+																				169 text Preserve log
+																				170 Tick box Description: Selected context only, Value: 0
+																				171 text Selected context only
+																				172 Tick box Description: Group similar, Value: 1
+																				173 text Group similar
+																				174 Tick box Description: Disable system log, Value: 0
+																				175 text Disable system log
+																			176 container
+																				177 Tick box Description: Log XMLHttpRequests, Value: 0
+																				178 text Log XMLHttpRequests
+																				179 Tick box Description: Eager evaluation, Value: 1
+																				180 text Eager evaluation
+																				181 Tick box Description: Autocomplete from history, Value: 1
+																				182 text Autocomplete from history
+																				183 Tick box Description: Evaluate triggers user activation, Value: 1
+																				184 text Evaluate triggers user activation
+																		185 container
+																			186 container
+																				187 link WAGame.js:1
+																					188 text WAGame.js:1
+																				189 text Wechat Lib:3.17.4, 2026.10.20 15:48:31
+																			190 text Thu Oct 22 2026 13:41:56 GMT+0800 (China Standard Time) 接口提示
+																			191 row Warning WAGame.js:1 小程序基础库从 3.7.0 起正式支持 HarmonyOS 平台，开发者可通过 wx.getDeviceInfo() 判断平台进行兼容处理，让小程序在 HarmonyOS 也获得最佳体验，查看指引[https://developers.weixin.qq.com/community/develop/doc/00008e0…]
+																				192 container
+																					193 container Warning
+																					194 link WAGame.js:1
+																						195 text WAGame.js:1
+																					196 text 小程序基础库从 3.7.0 起正式支持 HarmonyOS 平台，开发者可通过 wx.getDeviceInfo() 判断平台进行兼容处理，让小程序在 HarmonyOS 也获得最佳体验，查看指引[
+																					197 link https://developers.weixin.qq.com/community/develop/doc/00008e0…
+																						198 text https://developers.weixin.qq.com/community/develop/doc/
+																						199 text 00008e0
+																						200 text …
+																					201 text ]
+																			202 container
+																				203 container Error
+																				204 text [] worker path empty
+Error: worker path empty
+    at 
+																				205 link /Applications/wechatwebdevtools.app/Contents/Resources/app.asar/js/8fd5570….js:2
+																					206 text /Applications/wechatwebdevtools.app/Contents/Resources/app.asar/js/
+																					207 text 8fd5570
+																					208 text …
+																					209 text .js:2
+																				210 text :1202
+    at async y (
+																				211 link /Applications/wechatwebdevtools.app/Contents/Resources/app.asar/js/bbc40b0….js:2
+																					212 text /Applications/wechatwebdevtools.app/Contents/Resources/app.asar/js/
+																					213 text bbc40b0
+																					214 text …
+																					215 text .js:2
+																				216 text :3650) (env: macOS,mg,2.02.2608070; lib: 3.17.4)
+																		217 container
+																			218 container
+																				219 text entry area (settable) Console prompt
+													220 container prototype, suggestion
+						221 container
+							222 container 没有问题
+								223 button 没有问题
+									224 text 
+									225 text  0 
+									226 text 
+									227 text  0
+							228 container 进度和简要通知
+							229 container JSON
+								230 button JSON
+							231 container Editor Language Status: Schema Validated, multiple JSON schemas configured
+								232 button Editor Language Status: Schema Validated, multiple JSON schemas configured
+							233 container LF
+								234 button LF
+							235 container UTF-8
+								236 button UTF-8
+							237 container 空格: 2
+								238 button 空格: 2
+							239 container 行 1，列 1
+								240 button 行 1，列 1
+							241 container 已为屏幕阅读器优化
+								242 button 已为屏幕阅读器优化
+							243 container undefined
+	244 close button
+	245 full screen button Help: this button also has an action to zoom the window, Secondary Actions: zoom the window
+	246 minimise button
+247 menu bar
+	248 Wechat Devtools
+	249 项目
+	250 文件
+	251 编辑
+	252 工具
+	253 跳转
+	254 选择
+	255 界面
+	256 设置
+	257 插件
+	258 帮助
+
+The focused UI element is 15 HTML content 小游戏运行时, URL: 127.0.0.1:63013/game/s0/_sessionId/simulator-app-session-s0/gamePage.html

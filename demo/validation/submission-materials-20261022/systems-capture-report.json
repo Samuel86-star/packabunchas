@@ -1,0 +1,30 @@
+{
+  "source": "Current built WeChat adapter in isolated browser harness; not physical-device captures",
+  "shots": [
+    {
+      "file": "systems/01-settings.png",
+      "mode": "play",
+      "level": 9,
+      "challenge": null
+    },
+    {
+      "file": "systems/02-hint.png",
+      "mode": "play",
+      "level": 9,
+      "challenge": null
+    },
+    {
+      "file": "systems/03-album.png",
+      "mode": "album",
+      "level": 13,
+      "challenge": null
+    },
+    {
+      "file": "systems/04-friends.png",
+      "mode": "friends",
+      "level": 13,
+      "challenge": null
+    }
+  ],
+  "errors": []
+}

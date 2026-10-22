@@ -1,0 +1,149 @@
+{
+  "results": [
+    {
+      "host": "web",
+      "width": 320,
+      "id": 7,
+      "failureReloadRetryWin": true
+    },
+    {
+      "host": "web",
+      "width": 320,
+      "id": 11,
+      "failureReloadRetryWin": true
+    },
+    {
+      "host": "web",
+      "width": 320,
+      "id": 17,
+      "failureReloadRetryWin": true
+    },
+    {
+      "host": "web",
+      "width": 320,
+      "id": 22,
+      "failureReloadRetryWin": true
+    },
+    {
+      "host": "web",
+      "width": 320,
+      "id": 26,
+      "failureReloadRetryWin": true
+    },
+    {
+      "host": "web",
+      "width": 320,
+      "id": 29,
+      "failureReloadRetryWin": true
+    },
+    {
+      "host": "web",
+      "width": 390,
+      "id": 7,
+      "failureReloadRetryWin": true
+    },
+    {
+      "host": "web",
+      "width": 390,
+      "id": 11,
+      "failureReloadRetryWin": true
+    },
+    {
+      "host": "web",
+      "width": 390,
+      "id": 17,
+      "failureReloadRetryWin": true
+    },
+    {
+      "host": "web",
+      "width": 390,
+      "id": 22,
+      "failureReloadRetryWin": true
+    },
+    {
+      "host": "web",
+      "width": 390,
+      "id": 26,
+      "failureReloadRetryWin": true
+    },
+    {
+      "host": "web",
+      "width": 390,
+      "id": 29,
+      "failureReloadRetryWin": true
+    },
+    {
+      "host": "wechat",
+      "width": 320,
+      "id": 7,
+      "failureReloadRetryWin": true
+    },
+    {
+      "host": "wechat",
+      "width": 320,
+      "id": 11,
+      "failureReloadRetryWin": true
+    },
+    {
+      "host": "wechat",
+      "width": 320,
+      "id": 17,
+      "failureReloadRetryWin": true
+    },
+    {
+      "host": "wechat",
+      "width": 320,
+      "id": 22,
+      "failureReloadRetryWin": true
+    },
+    {
+      "host": "wechat",
+      "width": 320,
+      "id": 26,
+      "failureReloadRetryWin": true
+    },
+    {
+      "host": "wechat",
+      "width": 320,
+      "id": 29,
+      "failureReloadRetryWin": true
+    },
+    {
+      "host": "wechat",
+      "width": 390,
+      "id": 7,
+      "failureReloadRetryWin": true
+    },
+    {
+      "host": "wechat",
+      "width": 390,
+      "id": 11,
+      "failureReloadRetryWin": true
+    },
+    {
+      "host": "wechat",
+      "width": 390,
+      "id": 17,
+      "failureReloadRetryWin": true
+    },
+    {
+      "host": "wechat",
+      "width": 390,
+      "id": 22,
+      "failureReloadRetryWin": true
+    },
+    {
+      "host": "wechat",
+      "width": 390,
+      "id": 26,
+      "failureReloadRetryWin": true
+    },
+    {
+      "host": "wechat",
+      "width": 390,
+      "id": 29,
+      "failureReloadRetryWin": true
+    }
+  ],
+  "errors": []
+}

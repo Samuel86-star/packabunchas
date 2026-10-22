@@ -1,0 +1,18 @@
+[
+  {
+    "host": "web",
+    "duration": 38.4,
+    "loop": true,
+    "volume": 0.28,
+    "readyState": 4,
+    "errors": []
+  },
+  {
+    "host": "native browser harness",
+    "duration": 38.4,
+    "loop": true,
+    "volume": 0.28,
+    "readyState": 4,
+    "errors": []
+  }
+]

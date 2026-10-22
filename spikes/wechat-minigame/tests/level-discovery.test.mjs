@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createFixture,click,touchPoint,dragPiece,saveForLevel,requireFromTest,root,SAVE_KEY} from './runtime-harness.mjs';
+import path from 'node:path';
+const oldSaves=JSON.parse(readFileSync(new URL('../../../demo/tests/fixtures/levels-v1-saves.json',import.meta.url),'utf8'));
+const {LEVELS}=requireFromTest(path.join(root,'dist/levels.js'));
+
+test('fixed cargo in hull gaps cannot be selected or filled and does not create an idle animation',()=>{
+  const level=LEVELS[8],seed=new Map([[SAVE_KEY,JSON.stringify(saveForLevel(level))]]),{h,game}=createFixture({seed});
+  click(h,game,'home-continue');const before=game.getState(),b=before.level.geometry;
+  const box={x:b.x+4.5*b.u,y:b.y+.5*b.u};
+  touchPoint(h,game,'TouchStart',box);touchPoint(h,game,'TouchEnd',box);h.flushFrame();
+  assert.equal(game.getState().selected,null);assert.equal(game.getState().drag,null);
+  const p=game.getState().pieces.find(p=>p.id==='A'),[cx,cy]=p.cells[0],point={x:p.view.x+(cx+.5)*p.view.u,y:p.view.y+(cy+.5)*p.view.u};
+  touchPoint(h,game,'TouchStart',point);touchPoint(h,game,'TouchEnd',point);h.flushFrame();
+  while(game.getState().pieces.find(p=>p.id==='A').rotation!==0)click(h,game,'rotate');
+  const undoCount=game.getState().undoCount;
+  const preview=dragPiece(h,game,'A',{x:3,y:0,r:0});assert.equal(preview.valid,false);
+  assert(game.getState().pieces.every(p=>p.placed===null));assert.equal(game.getState().undoCount,undoCount);
+  assert.deepEqual(game.getState().progress,before.progress);assert.deepEqual(game.getState().buttons.map(b=>b.id),before.buttons.map(b=>b.id));
+  game.advanceTime(1200);assert.equal(h.frames.size,0);game.destroy();
+});
+
+test('old level 9 resumes the new puzzle with retained progress and fresh hint',()=>{
+  const old=oldSaves[0],seed=new Map([[SAVE_KEY,JSON.stringify(old)]]),{h,game}=createFixture({seed});
+  assert(game.getState().saveWarning);click(h,game,'home-continue');
+  const s=game.getState();assert.equal(s.mode,'play');assert.equal(s.level.id,9);
+  assert(s.pieces.every(p=>p.placed===null));assert.equal(s.undoCount,0);assert.equal(s.hintUsed,false);
+  assert.deepEqual(s.progress.cleared,[1,2,3,4,5,6,7,8]);
+  const saved=JSON.parse(seed.get(SAVE_KEY));assert.equal(saved.current.version,2);
+  click(h,game,'hint');click(h,game,'modal-use-hint');assert(game.getState().hintUsed);
+  game.destroy();
+});
+
+test('old chapter postcard remains collected and continues to level 13',()=>{
+  const old=oldSaves[1],seed=new Map([[SAVE_KEY,JSON.stringify(old)]]),{h,game}=createFixture({seed});
+  assert.equal(game.getState().mode,'postcard');assert(game.getState().journey.chapters[0].complete);
+  assert(game.getState().journey.friends.some(f=>f.level===12));
+  click(h,game,'journey-next');assert.equal(game.getState().mode,'play');assert.equal(game.getState().level.id,13);
+  assert.equal(game.getState().progress.cleared.length,12);game.destroy();
+});

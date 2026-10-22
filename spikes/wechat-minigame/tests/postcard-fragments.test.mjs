@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import {createFixture,click,dragPiece,saveForLevel,root,requireFromTest,SAVE_KEY} from './runtime-harness.mjs';
+const {LEVELS}=requireFromTest(path.join(root,'dist/levels.js'));
+function fixture(id,{replay=false,reduced=false}={}){
+  const l=LEVELS[id-1],last=l.pieces.at(-1),placements=JSON.parse(JSON.stringify(l.solution));delete placements[last.id];
+  const save=saveForLevel(l,{placements});save.current.rotations[last.id]=0;save.current.assisted=true;save.reducedMotion=reduced;
+  if(replay)save.cleared[id]=true;
+  const seed=new Map([[SAVE_KEY,JSON.stringify(save)]]),f=createFixture({seed});click(f.h,f.game,'home-continue');return {...f,seed,l,last};
+}
+const progress=game=>game.getState().journey.chapters[0].fragments;
+
+test('fragment rewards are saved before departure and every milestone advances normally',()=>{
+  for(const id of [3,6,9,12]){
+    const {h,game,l,last,seed}=fixture(id);dragPiece(h,game,last.id,l.solution[last.id]);
+    assert.equal(game.getState().mode,'launch');assert.equal(progress(game).count,id/3);
+    assert(JSON.parse(seed.get(SAVE_KEY)).cleared[id]);
+    game.advanceTime(1340);assert(game.getState().completionReward.fragment);
+    assert.equal(game.getState().completionReward.count,id/3);
+    assert(!game.getState().buttons.some(b=>b.id==='next'));
+    if(id===12){assert.equal(game.getState().mode,'reward');assert.equal(game.getState().completionReward.friendLevel,null);game.advanceTime(2300);click(h,game,'journey-next');game.advanceTime(1320);assert.equal(game.getState().mode,'chapter');click(h,game,'level-13');}
+    if(id!==12){assert.equal(game.getState().mode,'reward');game.advanceTime(240);}
+    assert.equal(game.getState().mode,'play');assert.equal(game.getState().level.id,id+1);
+    game.advanceTime(2600);assert.equal(h.frames.size,0);
+    click(h,game,'menu');click(h,game,'modal-home');click(h,game,'home-album');
+    click(h,game,'album-card-1');assert.equal(game.getState().mode,'postcard');
+    assert(!game.getState().buttons.some(b=>b.id==='journey-next'),'browsing cannot advance the rescue');
+    click(h,game,'scene-back');click(h,game,'album-return');click(h,game,'home-continue');
+    assert.equal(game.getState().mode,'play');assert.equal(game.getState().level.id,id+1);game.destroy();
+  }
+});
+
+test('reload and background during departure keep fragments, while replay cannot grant them again',()=>{
+  const f=fixture(6);dragPiece(f.h,f.game,f.last.id,f.l.solution[f.last.id]);f.h.trigger('Hide');f.game.destroy();
+  const restored=createFixture({seed:f.seed});assert.equal(restored.game.getState().mode,'home');click(restored.h,restored.game,'home-continue');assert.equal(restored.game.getState().level.id,7);
+  assert.equal(progress(restored.game).count,2);assert.equal(restored.game.getState().completionReward,null);assert.equal(restored.h.frames.size,0);restored.game.destroy();
+  const replay=fixture(6,{replay:true,reduced:true});dragPiece(replay.h,replay.game,replay.last.id,replay.l.solution[replay.last.id]);replay.game.advanceTime(600);
+  assert.equal(progress(replay.game).count,2);assert.equal(replay.game.getState().level.id,7);assert.equal(replay.game.getState().completionReward,null);assert.equal(replay.h.frames.size,0);replay.game.destroy();
+});
+
+test('partial postcard browsing from album or route preserves an unfinished level and its history',()=>{
+  const f=fixture(7),before=f.seed.get(SAVE_KEY);click(f.h,f.game,'menu');click(f.h,f.game,'modal-home');
+  click(f.h,f.game,'home-album');click(f.h,f.game,'album-card-1');
+  assert.equal(f.game.getState().mode,'postcard');assert.equal(progress(f.game).count,2);
+  assert.deepEqual(f.game.getState().buttons.map(b=>b.id),['menu','scene-back']);
+  click(f.h,f.game,'scene-back');click(f.h,f.game,'album-return');click(f.h,f.game,'home-route');click(f.h,f.game,'postcard');
+  assert.equal(f.game.getState().mode,'postcard');click(f.h,f.game,'scene-back');assert.equal(f.game.getState().mode,'chapter');
+  assert.equal(f.seed.get(SAVE_KEY),before);f.game.destroy();
+});

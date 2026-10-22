@@ -1,0 +1,70 @@
+[
+  {
+    "path": "demo/levels.js",
+    "sha256": "42f23dfd0c6d0d664f605a1e29b2c9c5cde6dd201a7e3abf4608770e60d9f6e9"
+  },
+  {
+    "path": "demo/core.js",
+    "sha256": "5116f8be484e7700cc97084062b4d2836a9092b3d847bb33b3ccb0b983068d64"
+  },
+  {
+    "path": "demo/storage.js",
+    "sha256": "e190969c4ab429659542cc454250522a0f13c9f9df00f101020997efe9d12c7c"
+  },
+  {
+    "path": "demo/controller.js",
+    "sha256": "11726da203c297d75268781aa3e48d98f8da3967d7d7ccd0383544f03c525d9d"
+  },
+  {
+    "path": "demo/render.js",
+    "sha256": "8e3c96b58dfb6057af4933a1eaf70e1d6eb54dd829c18820170da43511847573"
+  },
+  {
+    "path": "demo/main.js",
+    "sha256": "9676a844c1b5e4e4e71c2c42df8ba3037214c4e1e62db19f6fd5c0b0501de960"
+  },
+  {
+    "path": "spikes/wechat-minigame/runtime.js",
+    "sha256": "83c66cf78596ef5f165c7b626af85d908947e6b6deeb6e842957a9d882ced6c7"
+  },
+  {
+    "path": "spikes/wechat-minigame/game.json",
+    "sha256": "82526622d158db584fe0783eb469d01eaaa33a85360c28d83bf2b01cb031b8ec"
+  },
+  {
+    "path": "spikes/wechat-minigame/project.config.json",
+    "sha256": "47240cc63a78b9f43840a1a1504c3596bc4d7025e38fb03ab4feed02f557d6f0"
+  },
+  {
+    "path": "spikes/wechat-minigame/dist/core.js",
+    "sha256": "d5c88227d21b4a5815374aedb3c38347d13b791d4a45ebed4313b4d4f2e00cd6"
+  },
+  {
+    "path": "spikes/wechat-minigame/dist/render.js",
+    "sha256": "63f9e7f6b0a75879ef726efb1fae47bd1f0e4c8812eb080209e273a3b88fb329"
+  },
+  {
+    "path": "spikes/wechat-minigame/dist/controller.js",
+    "sha256": "5de1ae55050f4789fe0bb72aa74d5d3734732c0f71a79560e99e4bf9ec832ed3"
+  },
+  {
+    "path": "spikes/wechat-minigame/dist/levels.js",
+    "sha256": "c24e1fe424bc0fc9b8b79bcdb4742dcc04cef595c862ce1d6301fb6e5b3c2ef6"
+  },
+  {
+    "path": "spikes/wechat-minigame/dist/music.js",
+    "sha256": "1d61bb793d77ebaf6760d8ac9adf8285bacb27bb897d34a48848195f02057c14"
+  },
+  {
+    "path": "spikes/wechat-minigame/dist/canvas-path.js",
+    "sha256": "2040a46d6ce136d0454cca68179bbcacc6301b2a55a6697ccdb11b4121050d44"
+  },
+  {
+    "path": "spikes/wechat-minigame/dist/art-assets.js",
+    "sha256": "5e250f37b1f91919f88fbe1848b7ed010951eb50417d35a541d95139be784f94"
+  },
+  {
+    "path": "spikes/wechat-minigame/dist/storage.js",
+    "sha256": "324d4cb32148d7092c326a78a1dfe383aea034cab5424cd9ba88ffc60ba375cf"
+  }
+]

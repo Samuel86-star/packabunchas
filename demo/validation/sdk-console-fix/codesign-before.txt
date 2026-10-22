@@ -1,0 +1,11 @@
+exit=0
+Executable=/Applications/wechatwebdevtools.app/Contents/MacOS/Electron
+Identifier=com.github.Electron
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20500 size=479 flags=0x10000(runtime) hashes=4+7 location=embedded
+Signature size=9110
+Info.plist=not bound
+TeamIdentifier=FN2V63AD2J
+Runtime Version=15.2.0
+Sealed Resources version=2 rules=13 files=3799
+Internal requirements count=1 size=180

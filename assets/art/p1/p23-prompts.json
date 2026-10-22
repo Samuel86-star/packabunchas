@@ -1,0 +1,18 @@
+{
+  "generator": "built-in image_gen",
+  "date": "2026-10-20",
+  "assets": [
+    {
+      "id": "island",
+      "prompt": "Create one production game sprite for 星际拼客, a polished friendly cozy sci-fi puzzle game. Isolated small floating rocky island with mint green rounded foliage, cream ceramic and warm gold trim, central EMPTY teal oval landing plate, side view with slight top-down perspective. Chunky sculpted rounded 3D toy quality, warm soft lighting, teal slate rock underside. Island alone centered filling square frame, transparent background, no letters, numbers, symbols, UI, characters, spaceship, stars or extra objects. The landing plate must be empty to receive a programmatically drawn level button. Designed to read at 90 pixels wide. A single island only.",
+      "source": "../source/p1/island.png",
+      "runtimeSize": 256
+    },
+    {
+      "id": "cabin",
+      "prompt": "Production game background illustration for 星际拼客, cozy friendly sci-fi puzzle game, ONE square image. Interior of a small curved spaceship lounge, pearl cream ceramic walls with thick warm gold trim and teal cushions, big central curved panoramic window showing dark teal stars and distant mint planet. Warm little floor lights. The foreground center and lower half are an EMPTY dark teal deck so runtime cartoon characters and seats can be drawn there, no characters, no chairs, no text, no lettering, no UI, no HUD, no button, no spaceship exterior. Restrained detail concentrated at outer walls, clear quiet center. Soft rounded sculpted toy-like 3D game art, premium cozy family-friendly mood. Full bleed opaque square illustration.",
+      "source": "../source/p1/cabin.png",
+      "runtimeSize": 480
+    }
+  ]
+}

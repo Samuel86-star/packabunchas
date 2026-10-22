@@ -1,0 +1,184 @@
+{
+  "version": 6,
+  "encoding": "pngquant 3.x, quality 70–100 except full-colour postcard-mint; sips maximum edges: logo 1000, ship 1152, props/island 256, cabin 480, runtime icon 512, postcard desk 768, card 960, lettering 640; other dimensions unchanged; original sources retained; Echo and Ring postcards 491×736, pngquant quality 50–100, generated masters retained",
+  "assets": [
+    {
+      "id": "space",
+      "file": "space.png",
+      "source": "../source/p1/space.png",
+      "width": 887,
+      "height": 1774,
+      "bytes": 813137,
+      "sourceBytes": 1923740,
+      "decodedRGBABytes": 6294152,
+      "sha256": "55e9be845f74a54cc299254a6d788cc7c8fbcabb5aa080c0877708c7888daf1c"
+    },
+    {
+      "id": "logo",
+      "file": "logo.png",
+      "source": "../source/p1/logo.png",
+      "width": 1000,
+      "height": 384,
+      "bytes": 94690,
+      "sourceBytes": 1172133,
+      "decodedRGBABytes": 1536000,
+      "sha256": "b48fd4f4ee8d19f49b056dbe91d7bbcdd265c906df7db731496d04a514315003"
+    },
+    {
+      "id": "ship",
+      "file": "ship.png",
+      "source": "../source/p1/ship.png",
+      "width": 1152,
+      "height": 768,
+      "bytes": 248220,
+      "sourceBytes": 2032578,
+      "decodedRGBABytes": 3538944,
+      "sha256": "906f382eeac918bc254580ca7d3ea68a449e1632f5f699f15a4076337c630ab9"
+    },
+    {
+      "id": "hull",
+      "file": "hull.png",
+      "source": "../source/p1/hull.png",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 280551,
+      "sourceBytes": 1014763,
+      "decodedRGBABytes": 6290064,
+      "sha256": "614913f339b8b4b62bfba7ecbb215f2ea153f84c4d9fd01cae0a61b5766ac916"
+    },
+    {
+      "id": "icon",
+      "file": "icon.png",
+      "source": "../source/p1/icon.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 90326,
+      "sourceBytes": 1762904,
+      "decodedRGBABytes": 1048576,
+      "sha256": "796ec998951655c8306ef2cb3c0e54edebe34822db57225ee00600d83866f8c7"
+    },
+    {
+      "id": "route",
+      "file": "route.png",
+      "source": "../source/p1/route.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 30716,
+      "sourceBytes": 1736490,
+      "decodedRGBABytes": 262144,
+      "sha256": "0840bf579029e52ce5aa273b3f15c49d10b1333cdae8bf3fc218870c76902c28"
+    },
+    {
+      "id": "crew",
+      "file": "crew.png",
+      "source": "../source/p1/crew.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 26400,
+      "sourceBytes": 1744422,
+      "decodedRGBABytes": 262144,
+      "sha256": "e751d26e16ab542973519c48f70808ef3899e5dda55662005aefc501d3d8679a"
+    },
+    {
+      "id": "album",
+      "file": "album.png",
+      "source": "../source/p1/album.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 30344,
+      "sourceBytes": 1940102,
+      "decodedRGBABytes": 262144,
+      "sha256": "cb3de08f57c22f603a9c7456d6995c4a198595f713d4cfdd91664a5e4d96d2a1"
+    },
+    {
+      "id": "island",
+      "file": "island.png",
+      "source": "../source/p1/island.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 22596,
+      "sourceBytes": 1485921,
+      "decodedRGBABytes": 262144,
+      "sha256": "156a95a682b0cd786a940d6812dc94297e167c14f574ae44d8df553741e42029"
+    },
+    {
+      "id": "cabin",
+      "file": "cabin.png",
+      "source": "../source/p1/cabin.png",
+      "width": 480,
+      "height": 480,
+      "bytes": 91895,
+      "sourceBytes": 1952206,
+      "decodedRGBABytes": 921600,
+      "sha256": "218c88b930d0e7274b4b7c91a50df11cc76418bab0db12120248d329f5ad647d"
+    },
+    {
+      "id": "postcard-desk",
+      "file": "postcard-desk.png",
+      "source": "../source/p1/postcard-desk.png",
+      "width": 384,
+      "height": 768,
+      "bytes": 206632,
+      "sourceBytes": 3122893,
+      "decodedRGBABytes": 1179648,
+      "sha256": "18af6702e7972a7c659c11adc07d82e04b4434e133805b2e40fa5fd927a9c3e5"
+    },
+    {
+      "id": "postcard-mint",
+      "file": "postcard-mint.png",
+      "source": "../source/p1/postcard-mint.png",
+      "width": 640,
+      "height": 960,
+      "bytes": 1166492,
+      "sourceBytes": 2576471,
+      "decodedRGBABytes": 2457600,
+      "sha256": "e8f0ff26f7710f4c685a33c4dff3ed671d42bad78d49937184a87ab2109df5fe"
+    },
+    {
+      "id": "postcard-title",
+      "file": "postcard-title.png",
+      "source": "../source/p1/postcard-title.png",
+      "width": 640,
+      "height": 228,
+      "bytes": 50159,
+      "sourceBytes": 1458292,
+      "decodedRGBABytes": 583680,
+      "sha256": "37a03d5be4a27ab98e331990309cf7538538b2c7208d04525f70bea6aa6ea46c"
+    },
+    {
+      "id": "postcard-caption",
+      "file": "postcard-caption.png",
+      "source": "../source/p1/postcard-caption.png",
+      "width": 640,
+      "height": 213,
+      "bytes": 24985,
+      "sourceBytes": 605966,
+      "decodedRGBABytes": 545280,
+      "sha256": "c8112cae07f37897aaddf17a6b17fb90dc18e2f998cb703ce5fcffe0d051313f"
+    },
+    {
+      "id": "postcard-echo",
+      "file": "postcard-echo.png",
+      "source": "../source/p1/postcard-echo.png",
+      "width": 490,
+      "height": 736,
+      "bytes": 173274,
+      "sourceBytes": 2854021,
+      "decodedRGBABytes": 1442560,
+      "sha256": "c9fac2ed919edb20d8a37b9e80bd8b764f1d36ed42f9d2feb2f0dd0b8bdfb53f"
+    },
+    {
+      "id": "postcard-ring",
+      "file": "postcard-ring.png",
+      "source": "../source/p1/postcard-ring.png",
+      "width": 490,
+      "height": 736,
+      "bytes": 168833,
+      "sourceBytes": 2661688,
+      "decodedRGBABytes": 1442560,
+      "sha256": "18d4d47c8999f2e99876433ac0c71acead01bb129f24cb50c7692f731fd54959"
+    }
+  ],
+  "totalBytes": 3519250,
+  "estimatedDecodedRGBABytes": 28329240
+}
