@@ -20,7 +20,7 @@ async function fixture(width,height,touch=false){
   await page.waitForFunction(()=>Object.values(JSON.parse(render_game_to_text()).art).every(s=>s==='ready'));
   const read=()=>page.evaluate(()=>JSON.parse(render_game_to_text()));
   const click=async id=>{const el=page.locator('#control-'+id);if(touch)await el.tap();else await el.click();await page.waitForTimeout(30);};
-  const screen=async p=>{const b=await page.locator('canvas').boundingBox();return {x:b.x+p.x/390*b.width,y:b.y+p.y/844*b.height};};
+  const screen=async p=>{const b=await page.locator('canvas').boundingBox();const v=(await read()).viewport;return {x:b.x+v.offsetX+p.x*v.scale,y:b.y+v.offsetY+p.y*v.scale};};
   async function tap(p){const v=await screen(p);if(touch)await page.touchscreen.tap(v.x,v.y);else await page.mouse.click(v.x,v.y);await page.waitForTimeout(25);}
   async function drag(from,to){
     const a=await screen(from),b=await screen(to);
@@ -95,7 +95,7 @@ try{
   assert.equal((await f.read()).buttons.filter(b=>b.id.startsWith('level-')).length,6);
   await f.page.screenshot({path:`${out}/${tag}-finished.png`});
   await f.click('level-5');await f.click('hold-0');await f.click('undo');assert.equal((await f.read()).heldCabin,null);
-  await f.click('restart');await f.click('modal-restart');assert.deepEqual((await f.read()).cabin.turns,[0,0]);
+  await f.click('menu');await f.click('modal-restart-confirm');await f.click('modal-restart');assert.deepEqual((await f.read()).cabin.turns,[0,0]);
   await f.click('sample-route');await f.click('level-2');
   const heavy=(await f.read()).pieces.find(p=>p.heavy),[cx,cy]=heavy.cells[0];
   await f.tap({x:heavy.view.x+(cx+.5)*heavy.view.u,y:heavy.view.y+(cy+.5)*heavy.view.u});assert(await f.page.locator('#control-rotate').isDisabled());await f.page.keyboard.press('r');
@@ -103,6 +103,8 @@ try{
   await f.click('sample-route');await f.click('level-4');await f.click('turn-cabin');await f.page.evaluate(()=>advanceTime(600));
   await f.place('C',witnesses[3].solution.C);const before=(await f.read()).pieces.map(p=>p.placed);
   await f.click('turn-cabin-1');assert.deepEqual((await f.read()).pieces.map(p=>p.placed),before);assert((await f.read()).notice.includes('跨在舱边'));
+  assert.equal((await f.read()).buttons.find(b=>b.id==='turn-cabin-1').label,'转右舱 ↻');
+  await f.page.screenshot({path:`${out}/${tag}-blocked.png`});
   assert.equal(await f.page.evaluate(key=>localStorage.getItem(key),SAVE_KEY),'release-save-sentinel');
   checks.push(`${tag}: all six real-input completions, shared rotation/transport/gears/holding, rule screens, automatic progression, save/reload, undo/restart, heavy rotation rejection, atomic border blocking`);
   await f.context.close();

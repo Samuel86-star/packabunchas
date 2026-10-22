@@ -1,0 +1,48 @@
+{
+  "fullTests": {
+    "passed": 183,
+    "failed": 0,
+    "skipped": 0
+  },
+  "finalLabelChangeTests": {
+    "passed": 15,
+    "failed": 0
+  },
+  "runtimeBytes": 3930261,
+  "fullPlaythrough": {
+    "passed": true,
+    "checks": [
+      "All six audio stages render without silence or clipping; departure RMS increases, with finale strongest",
+      "390-mouse: all six real-input completions, shared rotation/transport/gears/holding, rule screens, automatic progression, save/reload, undo/restart, heavy rotation rejection, atomic border blocking",
+      "320-touch: all six real-input completions, shared rotation/transport/gears/holding, rule screens, automatic progression, save/reload, undo/restart, heavy rotation rejection, atomic border blocking"
+    ],
+    "errors": []
+  },
+  "uiAndGuidance": {
+    "passed": true,
+    "checks": [
+      "390-mouse: 44px controls, DOM/canvas alignment, resize, retired completion messages after unlock; level 2 load/turn and level 5 either-side hold/solo turn using in-place cues, no rules opened; undo/restart/reload adapt correctly",
+      "375-touch: 44px controls, DOM/canvas alignment, resize, retired completion messages after unlock; level 2 load/turn and level 5 either-side hold/solo turn using in-place cues, no rules opened; undo/restart/reload adapt correctly",
+      "320-touch: 44px controls, DOM/canvas alignment, resize, retired completion messages after unlock; level 2 load/turn and level 5 either-side hold/solo turn using in-place cues, no rules opened; undo/restart/reload adapt correctly"
+    ],
+    "errors": []
+  },
+  "blockedVisual": {
+    "passed": true,
+    "checks": [
+      "390-mouse: blocked cabin keeps short label and shows board outline",
+      "320-touch: blocked cabin keeps short label and shows board outline"
+    ],
+    "errors": []
+  },
+  "legacySample": {
+    "passed": true,
+    "checks": [
+      "390-mouse: all six real-input completions, wishes, rules, automatic transitions, final reload and release-save isolation",
+      "320-touch: all six real-input completions, wishes, rules, automatic transitions, final reload and release-save isolation",
+      "optional wish can be missed without blocking; hint, undo, settings, reload and restart preserve contracts"
+    ],
+    "errors": []
+  },
+  "limits": "Browser mouse and simulated touch only; player comprehension and real-device feel still require playtesting."
+}

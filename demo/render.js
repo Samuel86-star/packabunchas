@@ -663,7 +663,7 @@ export function makeRenderer(canvas,options={}){
         // the rest of the page remains below the navigation-row safe inset.
         const h=Math.min(44,2*(nav.center-nav.top),2*(viewport.insetTop-nav.center))/viewport.scale;
         flow=false;add({id:'menu',label:'设置',icon:'menu',x:12/viewport.scale,y:(nav.center-viewport.offsetY)/viewport.scale-h/2,w:56/viewport.scale,h,visualHeight:nav.height/viewport.scale,kind:'capsule',action:'menu'});flow=true;
-      }else add({id:'menu',label:'设置',icon:'menu',x:12,y:6,w:56,h:44,kind:'capsule',action:'menu'});
+      }else if(catalog.ui){flow=false;add({id:'menu',label:'设置',icon:'menu',x:12,y:4/viewport.scale,w:56/viewport.scale,h:44/viewport.scale,kind:'capsule',action:'menu'});flow=true;}else add({id:'menu',label:'设置',icon:'menu',x:12,y:6,w:56,h:44,kind:'capsule',action:'menu'});
       return nav;
     }
     function collectionHeader(title,sub){
@@ -745,14 +745,10 @@ export function makeRenderer(canvas,options={}){
     }else if(ui.mode==='play'||ui.mode==='launch'){
       const {level,a,geometry:g}=ui;
       const nav=settingsCapsule(),headingY=nav?44:68;
-      if(ui.sample)add({id:'sample-route',label:'选关',x:314,y:8,w:64,h:36,kind:'postcard-link',backdrop:true,action:'chapter'});
+      if(catalog.ui){flow=false;add({id:'sample-route',label:'选关',x:390-76/viewport.scale,y:4/viewport.scale,w:64/viewport.scale,h:44/viewport.scale,kind:'postcard-link',action:'chapter'});flow=true;}else if(ui.sample)add({id:'sample-route',label:'选关',x:314,y:8,w:64,h:36,kind:'postcard-link',backdrop:true,action:'chapter'});
       if(ui.mode==='play'){
       if(ui.linked){
-        text(level.title,195,headingY,27,'#fff1d3',800,'center');
-        text(`联动 ${level.id} / 6 · ${level.tag}`,195,headingY+28,14,'#c8ece3',600,'center');
-        rect(28,115,334,69,gradient(115,69,'#665c32','#293f42'),16,'#e4bc65');
-        text(`已登船 ${Object.keys(a.placements).length} / ${level.pieces.length} · ${level.gears?(a.heldCabin===null?'双舱反向联动':'单舱已固定'):cabinsFor(level).length>1?'左右分别转':'金框内一起转'}`,195,141,17,'#fff1c9',750,'center');
-        text(ui.guide?(level.id===2?'拖进金框 → 转舱调头 → 自由摆放':'固定一边 → 只转另一边 → 松开或换边'):level.lesson,195,165,12,'#e2dfbd',550,'center',308);
+        flow=false;catalog.ui.header({text},ui,viewport);flow=true;
       }else if(ui.sample){
         text(level.title,195,headingY,27,'#fff1d3',800,'center',305);
         text(`试航 ${String(level.id).padStart(2,'0')} / 06 · ${level.tag}`,195,headingY+28,13,'#c8ece3',600,'center');
@@ -910,22 +906,15 @@ export function makeRenderer(canvas,options={}){
       const preview=ui.preview??(!ui.drag&&hintValid?{id:a.hint.id,pose:a.hint.pose,valid:true,hint:true}:null);
       if(preview){const p=level.pieces.find(p=>p.id===preview.id);if(p){creature(p,b.x+preview.pose.x*b.u,b.y+preview.pose.y*b.u,b.u,preview.pose.r,{alpha:.3,selected:preview.valid});const cells=orient(p.cells,preview.pose.r);c.save();c.translate(b.x+preview.pose.x*b.u,b.y+preview.pose.y*b.u);c.lineWidth=2.7;c.setLineDash([6,4]);c.strokeStyle=preview.valid?TEAL:'#c46562';strokeCommands(cellContourCommands(cells,b.u));c.restore();}}
       if(a.hint?.type==='remove'&&a.placements[a.hint.id]){const p=g.pieces.find(p=>p.id===a.hint.id);c.save();c.translate(p.view.x,p.view.y);c.lineWidth=4;c.strokeStyle='#db7a60';c.setLineDash([6,4]);strokeCommands(cellContourCommands(p.oriented,b.u));c.restore();}
-      catalog.feel?.paint(c,ui,b);
+      catalog.feel?.paint(c,ui,b);catalog.ui?.board(c,ui,b);
       if(launching&&closed>0)cargoHatch(b,closed);
       if(!art.hull)rect(164,bot-18,62,7,'#efb276',4);c.restore();catalog.feel?.overlay(c,ui,b);flow=true;
       if(ui.mode==='play'){
       const msg=ui.resonance&&ui.wishMet?level.wish.thanks:ui.mode==='launch'?'大家都到齐了，出发！':ui.preview?(ui.preview.valid?'已吸附，松手确认':'这里放不下，松手会回原位'):ui.landing?`${ui.landing.boarded?'登船成功':'位置已调整'} · ${Object.keys(a.placements).length} / ${level.pieces.length}`:ui.notice?.text||
         (hintRemove?`先把 ${a.hint.id} 伙伴拖回待命区，再重新安排`:hintPlace?(hintValid?'把高亮伙伴拖到虚线附近，自动对齐':'局面变了，原提示暂不适用，可以撤销一步'):ui.challenge?.kind==='moves'?'登船、调整、移回和撤销摆放，各用 1 步':ui.challenge?.kind==='time'?'倒计时挑战 · 设置与提示中暂停':level.instruction);
       const cue=(!ui.preview&&!ui.notice?.error&&catalog.feel?.cue(ui))||(ui.guide&&!ui.preview&&!ui.notice?.error&&!ui.cabinMotion?ui.guide.text:msg);
-      if(cue)readableNote(cue,ui.linked?212:529,{width:366,size:cue.length>24?12:14,error:ui.notice?.error||ui.preview?.valid===false});
-      if(ui.linked){
-        const cabins=cabinsFor(level);
-        for(const [i,cb]of cabins.entries()){
-          const two=cabins.length>1,status=ui.cabinStatuses[i],held=a.heldCabin===i;
-          add({id:i===0?'turn-cabin':'turn-cabin-1',label:held?'已固定':ui.cabinMotion?(ui.cabinMotion.groups.some(g=>g.index===i)?'转动中…':'保持不动'):status.blocked.length?'先移开跨舱伙伴':two?(a.heldCabin!==null?(i===0?'只转左舱 ↻':'只转右舱 ↻'):(i===0?'转左舱 ↻':'转右舱 ↻')):ui.guide?.stage==='turn'?'② 带重型伙伴转身':'转动中舱 · 顺时针 90°',icon:'rotate',x:two?28+i*174:55,y:level.clutch?465:485,w:two?160:280,h:44,kind:ui.guide?.stage==='hold'?'setting-link':'main',disabled:!!ui.cabinMotion||held,action:'turn-cabin:'+i});
-          if(level.clutch)add({id:'hold-'+i,label:held?'松开固定':(ui.guide?.stage==='hold'?'① ':'')+(i===0?'固定左舱':'固定右舱'),x:28+i*174,y:511,w:160,h:40,kind:ui.guide?.stage==='hold'?'main':'setting-link',disabled:!!ui.cabinMotion,action:'hold:'+i});
-        }
-      }
+      if(catalog.ui){flow=false;catalog.ui.note({rect,text},ui,viewport);catalog.ui.controls({add,rect},ui,viewport);catalog.ui.tray({rect,text,creature,buttons},ui,viewport);flow=true;}else{
+      if(cue)readableNote(cue,529,{width:366,size:cue.length>24?12:14,error:ui.notice?.error||ui.preview?.valid===false});
       rect(18,560,354,158,'#071f2c',24);
       rect(18,554,354,158,gradient(554,158,'#f7ebca','#ad8c5d'),24,'#fff0bf');
       rect(23,559,344,148,gradient(559,148,'#418e8b','#164c5b'),20,'#b2d6be');
@@ -946,13 +935,13 @@ export function makeRenderer(canvas,options={}){
         if(p.placed){creature(p,p.tray.x,p.tray.y,p.tray.u,p.r,{alpha:.13});text('已登船',p.tray.x+p.tray.w/2,700*viewport.logicalHeight/H,11,'#e5f5e8',600,'center');}
         if(ui.mode==='play')buttons.push({id:'piece-'+p.id,label:`选择伙伴 ${p.id}`,x:p.view.x,y:p.view.y,w:p.view.w,h:p.view.h,action:'select:'+p.id,piece:true});
       }
-      flow=true;
+      flow=true;}
       const frozen=ui.mode==='launch'||!!ui.cabinMotion;
       // Bottom-anchor equal controls; preserve 36 physical px touch height on
       // short screens, with space below the tray and above the saved-state note.
       const controlHeight=Math.max(Y(52),options.touchOnly?36/viewport.scale:0),controlY=Y(800)-controlHeight;
       flow=false;
-      if(ui.completionReward?.kind!=='fragment-transfer'){
+      if(catalog.ui)catalog.ui.tools({add},ui,viewport);else if(ui.completionReward?.kind!=='fragment-transfer'){
       add({id:'undo',label:'撤销',icon:'undo',x:18,y:controlY,w:108,h:controlHeight,kind:'tool',disabled:frozen||!a.history.length,action:'undo'});
       add({id:'rotate',label:ui.linked&&level.pieces.find(p=>p.id===ui.selected)?.heavy?'不能单转':ui.linked?'转伙伴':'旋转',icon:'rotate',x:141,y:controlY,w:108,h:controlHeight,kind:'tool-main',disabled:frozen||!ui.selected||!!level.pieces.find(p=>p.id===ui.selected)?.heavy,action:'rotate'});
       add({id:ui.linked?'restart':'hint',label:ui.linked?'重来':'提示',icon:ui.linked?'rotate':'bulb',x:264,y:controlY,w:108,h:controlHeight,kind:'tool',disabled:frozen,action:ui.linked?'restart-confirm':'hint'});
@@ -1259,7 +1248,7 @@ export function makeRenderer(canvas,options={}){
       if(ui.sample&&ui.modal==='rules')specs.rules={title:ui.level.wish?'帮伙伴实现一个心愿':'慢慢拼，满载出发',lines:['拖动伙伴，点「旋转」调整朝向。','填满船舱即可过关，撤销与重开免费。',...(ui.level.wish?[ui.level.wish.kind==='window'?'带星标伙伴任一格盖住金色窗格。':'带心标的两位伙伴共边相邻。','心愿保持到起飞，收下本关纪念章。','不做心愿也能出发，提示会兼顾心愿。']:['落位音色随登船人数逐步升高。','最后一块落下，全员一起出发。']),'设置中可开关层次反馈，比较手感。'],buttons:[['明白了，继续出发','close']]};
       if(ui.linked){
         specs.rules={title:`第 ${ui.level.id} 关 · ${ui.level.tag}`,lines:[ui.level.lesson,'带旋转标记的伙伴只能随舱移动。',...(ui.level.pieces.some(p=>p.heavy)?['带「重」标记的伙伴可拖动，但要借舱转身。']:[]),...(ui.level.gears?['齿轮咬合时，两舱会同时反向旋转。']:[]),...(ui.level.clutch?['固定一舱，另一舱就能独立转；再点可松开。']:[]),'跨过舱边的伙伴会挡住转动，先移开。','撤销可退回上一步；填满整船自动下一关。'],buttons:[['开始安排','close']]};
-        specs['restart-confirm']={title:'重新安排这一船？',lines:['中舱回到初始方向。','三位待命伙伴回到出发前的位置。'],buttons:[['继续现在的摆放','close'],['确认重新开始','restart']]};
+        specs['restart-confirm']={title:'重新安排这一船？',lines:['所有船舱和伙伴回到本关初始位置。','保留已完成的关卡进度。'],buttons:[['继续现在的摆放','close'],['确认重新开始','restart']]};
       }
       const s=specs[ui.modal],buttonHeight=options.touchOnly?Math.max(44,36/(viewport.scale*viewport.logicalHeight/H)):44,step=buttonHeight+13;
       const rows=s.buttons.length;
@@ -1286,5 +1275,5 @@ export function makeRenderer(canvas,options={}){
   }
   function screenToGame({x,y}){return {x:(x-viewport.offsetX)/viewport.scale,y:(y-viewport.offsetY)/viewport.scale};}
   function getViewport(){return {...viewport};}
-  return {draw,resize,screenToGame,getViewport,setArtAsset:(id,image)=>{art[id]=image;},setArtStatus:state=>{artStatus={...state};},getArtStatus:()=>({...artStatus}),setBrandIcon:image=>{brandIcon=image;},getLayout:(level,a)=>layout(level,a,viewport.logicalHeight)};
+  return {draw,resize,screenToGame,getViewport,setArtAsset:(id,image)=>{art[id]=image;},setArtStatus:state=>{artStatus={...state};},getArtStatus:()=>({...artStatus}),setBrandIcon:image=>{brandIcon=image;},getLayout:(level,a)=>catalog.ui?.layout(level,a,viewport)??layout(level,a,viewport.logicalHeight)};
 }
