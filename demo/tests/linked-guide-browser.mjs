@@ -42,8 +42,8 @@ async function fixture(width,height,touch=false){
   return {page,context,read,click,place,drag,tap};
 }
 try{
- for(const [width,height,touch] of [[390,844,false],[375,667,true],[320,568,true]]){
-  const f=await fixture(width,height,touch),tag=`${width}-${touch?'touch':'mouse'}`;
+ for(const [width,height,touch] of [[390,844,false],[375,667,true],[320,568,true],[320,480,true]]){
+  const f=await fixture(width,height,touch),tag=`${width}-${height}-${touch?'touch':'mouse'}`;
   await f.click('sample-route');await f.click('level-2');
   let state=await f.read();assert.equal(state.modal,null);assert.equal(state.guide.stage,'load');
   await f.page.screenshot({path:`${out}/${tag}-2-load.png`});
@@ -64,9 +64,12 @@ try{
   await f.click('menu');await f.click('modal-restart-confirm');await f.click('modal-restart');assert.equal((await f.read()).guide.stage,'load');
   await f.click('sample-route');await f.click('level-5');assert.equal((await f.read()).guide.stage,'hold');
   await inspectControls();assert.equal(await f.page.locator('#control-restart').count(),0);
+  for(const [i,side]of ['左舱','右舱'].entries())assert.equal(await f.page.locator('#control-hold-'+i).getAttribute('aria-label'),'锁定'+side);
   await f.page.screenshot({path:`${out}/${tag}-5-hold.png`});
   for(const held of [0,1]){
    await f.click('hold-'+held);state=await f.read();assert.equal(state.guide.stage,'solo');
+   assert.equal(await f.page.locator('#control-hold-'+held).getAttribute('aria-label'),'解锁'+(held?'右舱':'左舱'));
+   assert.equal(await f.page.locator('#control-hold-'+(1-held)).getAttribute('aria-label'),'锁定'+(held?'左舱':'右舱'));
    const before=state.pieces.filter(p=>p.locked).map(p=>p.placed);
    await f.page.screenshot({path:`${out}/${tag}-5-solo-${held}.png`});
    await f.click(state.guide.button);await f.page.evaluate(()=>advanceTime(600));
