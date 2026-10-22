@@ -41,7 +41,42 @@ export function wishSatisfied(level,placements){
   return false;
 }
 export function newAttempt(level){
-  return {levelId:level.id,version:level.version,placements:{},rotations:Object.fromEntries(level.pieces.map(p=>[p.id,p.initialRotation])),history:[],assisted:false,hint:null,moves:0,...(level.challenge?{challenge:{...level.challenge,used:0,elapsedMs:0,started:false}}:{})};
+  return {levelId:level.id,version:level.version,placements:structuredClone(level.initialPlacements??{}),rotations:Object.fromEntries(level.pieces.map(p=>[p.id,p.initialRotation])),history:[],assisted:false,hint:null,moves:0,...(level.cabin?{cabinTurns:0}:{}),...(level.challenge?{challenge:{...level.challenge,used:0,elapsedMs:0,started:false}}:{})};
+}
+export function cabinPose(piece,pose,cabin,turns=1){
+  let next={...pose};
+  for(let i=0;i<turns;i++){
+    const cells=occupied(piece,next).map(([x,y])=>[cabin.x+cabin.size-1-(y-cabin.y),cabin.y+x-cabin.x]);
+    next={x:Math.min(...cells.map(c=>c[0])),y:Math.min(...cells.map(c=>c[1])),r:(next.r+1)%4};
+  }return next;
+}
+export function validCabinState(level,state){
+  if(!level.cabin)return true;
+  if(!Number.isInteger(state.cabinTurns)||state.cabinTurns<0||state.cabinTurns>3)return false;
+  return level.pieces.filter(p=>p.locked).every(p=>{
+    const expected=cabinPose(p,level.initialPlacements[p.id],level.cabin,state.cabinTurns),actual=state.placements?.[p.id];
+    return actual&&actual.x===expected.x&&actual.y===expected.y&&actual.r===expected.r;
+  });
+}
+export function cabinTurnStatus(level,a){
+  const cabin=level.cabin;if(!cabin||!validLayout(level,a.placements)||!validCabinState(level,a))return {allowed:false,carried:[],blocked:[]};
+  const inside=([x,y])=>x>=cabin.x&&x<cabin.x+cabin.size&&y>=cabin.y&&y<cabin.y+cabin.size;
+  const carried=[],blocked=[];
+  for(const p of level.pieces){
+    const pose=a.placements[p.id];if(!pose)continue;
+    const cells=occupied(p,pose),count=cells.filter(inside).length;
+    if(count===cells.length)carried.push(p.id);else if(count)blocked.push(p.id);
+  }
+  return {allowed:blocked.length===0,carried,blocked};
+}
+export function turnCabin(level,a){
+  const status=cabinTurnStatus(level,a);if(!status.allowed||challengeStatus(level,a)?.failed)return false;
+  const next=structuredClone(a.placements);
+  for(const id of status.carried)next[id]=cabinPose(level.pieces.find(p=>p.id===id),next[id],level.cabin);
+  if(!validLayout(level,next))return false;
+  a.history.push(snapshot(a));if(a.history.length>100)a.history.shift();
+  a.placements=next;for(const id of status.carried)a.rotations[id]=next[id].r;
+  a.cabinTurns=(a.cabinTurns+1)%4;a.hint=null;a.moves++;return true;
 }
 export function challengeStatus(level,a){
   const rule=level.challenge,state=a.challenge;if(!rule||!state)return null;
@@ -54,10 +89,10 @@ function boardSignature(level,placements){
 function countBoardChange(level,a,before){
   if(a.challenge?.kind==='moves'&&boardSignature(level,before)!==boardSignature(level,a.placements))a.challenge.used++;
 }
-export function snapshot(attempt){return {placements:structuredClone(attempt.placements),rotations:{...attempt.rotations}};}
+export function snapshot(attempt){return {placements:structuredClone(attempt.placements),rotations:{...attempt.rotations},...(attempt.cabinTurns===undefined?{}:{cabinTurns:attempt.cabinTurns})};}
 export function move(level,a,id,pose){
   if(challengeStatus(level,a)?.failed)return false;
-  if(!level.pieces.some(p=>p.id===id))return false;
+  if(!level.pieces.some(p=>p.id===id&&!p.locked))return false;
   if(pose!==null&&!validPlacement(level,a.placements,id,pose))return false;
   if(pose===null&&!a.placements[id])return false;
   if(pose&&JSON.stringify(a.placements[id])===JSON.stringify(pose))return false;
@@ -67,7 +102,7 @@ export function move(level,a,id,pose){
 }
 export function rotate(level,a,id){
   if(challengeStatus(level,a)?.failed)return false;
-  if(!level.pieces.some(p=>p.id===id))return false;
+  if(!level.pieces.some(p=>p.id===id&&!p.locked))return false;
   const r=(a.rotations[id]+1)%4;
   if(a.placements[id])return move(level,a,id,{...a.placements[id],r});
   a.history.push(snapshot(a));if(a.history.length>100)a.history.shift();a.rotations[id]=r;a.moves++;return true;
@@ -75,7 +110,7 @@ export function rotate(level,a,id){
 export function undo(a,level){
   if(level&&challengeStatus(level,a)?.failed)return false;
   const prev=a.history.pop();if(!prev)return false;const before=a.placements;
-  a.placements=prev.placements;a.rotations=prev.rotations;if(level)countBoardChange(level,a,before);a.moves++;return true;
+  a.placements=prev.placements;a.rotations=prev.rotations;if(prev.cabinTurns!==undefined)a.cabinTurns=prev.cabinTurns;if(level)countBoardChange(level,a,before);a.moves++;return true;
 }
 
 // Enumerate actual placements, then branch at the most constrained empty cell.

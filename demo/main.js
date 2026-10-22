@@ -3,8 +3,10 @@ import {makeRenderer,W,H} from './render.js';
 import {loadGameArt} from './art-assets.js';
 import {createMusic} from './music.js';
 import {SAMPLE_CATALOG} from './sample-levels.js';
-const catalog=new URLSearchParams(location.search).get('sample')==='v2'?SAMPLE_CATALOG:undefined;
-if(catalog)document.title='星际拼客 · 六关心愿试航';
+import {LINKED_CATALOG} from './linked-level.js';
+const sample=new URLSearchParams(location.search).get('sample');
+const catalog=sample==='linked'?LINKED_CATALOG:sample==='v2'?SAMPLE_CATALOG:undefined;
+if(catalog)document.title=catalog.linked?'星际拼客 · 联动船舱':'星际拼客 · 六关心愿试航';
 
 const canvas=document.querySelector('canvas'),controls=document.querySelector('#controls'),announcer=document.querySelector('#announce');
 const renderer=makeRenderer(canvas,{onBrandNeeded:loadBrand,catalog});let controlSignature='',brandIcon=null;
@@ -15,6 +17,12 @@ music.setHidden(document.hidden);
 function sound(kind,detail={}){
   try{
     audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')void audio.resume();
+    if(kind==='cabin'){
+      const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type='triangle';
+      o.frequency.setValueAtTime(125,t);o.frequency.exponentialRampToValueAtTime(420,t+.4);o.frequency.setValueAtTime(660,t+.44);
+      g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.085,t+.045);g.gain.setValueAtTime(.065,t+.44);g.gain.exponentialRampToValueAtTime(.001,t+.59);
+      o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.6);o.onended=()=>{o.disconnect();g.disconnect();};return;
+    }
     const tone=[523,659,784,988][Math.max(0,Math.min(3,(detail.count??1)-1))];
     const notes={board:[tone,tone*1.5],wish:[659,831,988,1318],full:detail.wish?[523,659,784,988,1318]:[523,659,784,1046,1568],pick:[510],rotate:[610,720],drop:[720,980],reject:[260],win:[523,659,784,1046],hint:[550,740]}[kind]??[500];
     notes.forEach((freq,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*(kind==='board'?.035:['wish','full'].includes(kind)?.065:.08);o.type=['board','wish','full'].includes(kind)?'triangle':'sine';o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(kind==='reject'?.025:['board','wish','full'].includes(kind)?.06:.045,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.16);o.onended=()=>{o.disconnect();g.disconnect();};});

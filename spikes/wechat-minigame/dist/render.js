@@ -35,10 +35,10 @@ function layout(level,attempt,height=H){
   const sy=height/H;
   const u=Math.min(78,264/level.width,216*sy/level.height);
   const board={x:(W-level.width*u)/2,y:354*sy-level.height*u/2,u,w:level.width*u,h:level.height*u};
-  const slotW=330/level.pieces.length;
+  const waiting=level.pieces.filter(p=>!p.locked),slotW=330/waiting.length;
   const pieces=level.pieces.map((p,i)=>{
     const r=attempt.rotations[p.id],cells=orient(p.cells,r),cw=Math.max(...cells.map(c=>c[0]))+1,ch=Math.max(...cells.map(c=>c[1]))+1;
-    const unit=Math.min(44,(slotW-13)/cw,99*sy/ch),x=30+i*slotW+(slotW-cw*unit)/2,y=641*sy-ch*unit/2;
+    const unit=Math.min(44,(slotW-13)/cw,99*sy/ch),x=30+Math.max(0,waiting.indexOf(p))*slotW+(slotW-cw*unit)/2,y=641*sy-ch*unit/2;
     const pose=attempt.placements[p.id];
     return {...p,oriented:cells,r,tray:{x,y,u:unit,w:cw*unit,h:ch*unit},view:pose?{x:board.x+pose.x*u,y:board.y+pose.y*u,u,w:cw*u,h:ch*u}:{x,y,u:unit,w:cw*unit,h:ch*unit},placed:!!pose};
   });return {board,pieces,boardAreaTop:170*sy,boardAreaBottom:550*sy,trayBounds:{x:18,y:554*sy,w:354,h:158*sy}};
@@ -692,7 +692,16 @@ function makeRenderer(canvas,options={}){
       const h=Math.max(54,44/(viewport.scale*viewport.logicalHeight/H));
       add({id,label,x:56,y:793-h/2,w:278,h,kind:'postcard-link',backdrop:true,action});
     }
-    if(ui.sample&&['home','chapter'].includes(ui.mode)){
+    if(ui.linked&&['home','chapter'].includes(ui.mode)){
+      settingsCapsule();
+      text('联 动 船 舱',195,120,20,'#d8e8d4',650,'center');
+      text(ui.save.cleared[1]?'一转，全船通了！':'一起转动，腾出新位置',195,180,28,'#fff0c5',850,'center');
+      displayShip(195,230,350,240,{travelers:false});
+      for(const [i,p] of LEVELS[0].pieces.entries())creature(p,46+i*61,464,17,0,{happy:true});
+      text(ui.save.cleared[1]?'五位伙伴全部登船':'转中舱 → 换空缺 → 拼满出发',195,536,18,'#fff0c5',700,'center');
+      add({id:'level-1',label:ui.save.cleared[1]?'再玩一船':'进入联动船舱',icon:'rotate',x:65,y:610,w:260,h:62,kind:'main',action:'level:1'});
+      text('一关玩法样板 · 可随时撤销、重开',195,730,14,'#c6ddd1',550,'center');
+    }else if(ui.sample&&['home','chapter'].includes(ui.mode)){
       settingsCapsule();
       text('六 关 心 愿 试 航',195,76,17,'#d8e8d4',650,'center');
       text('拼得漂亮，满载出发',195,119,29,'#fff0c5',850,'center');
@@ -739,9 +748,15 @@ function makeRenderer(canvas,options={}){
     }else if(ui.mode==='play'||ui.mode==='launch'){
       const {level,a,geometry:g}=ui;
       const nav=settingsCapsule(),headingY=nav?44:68;
-      if(ui.sample)add({id:'sample-route',label:'选关',x:314,y:8,w:64,h:36,kind:'postcard-link',backdrop:true,action:'chapter'});
+      if(ui.sample)add({id:'sample-route',label:ui.linked?'说明':'选关',x:314,y:8,w:64,h:36,kind:'postcard-link',backdrop:true,action:ui.linked?'rules':'chapter'});
       if(ui.mode==='play'){
-      if(ui.sample){
+      if(ui.linked){
+        text('联动船舱',195,headingY,30,'#fff1d3',800,'center');
+        text('转动一整舱，重新安排空缺',195,headingY+28,14,'#c8ece3',600,'center');
+        rect(28,115,334,69,gradient(115,69,'#665c32','#293f42'),16,'#e4bc65');
+        text(`已登船 ${Object.keys(a.placements).length} / 5 · 金框内一起转`,195,141,17,'#fff1c9',750,'center');
+        text('两位常驻伙伴随舱换位，接上待命的三位',195,165,12,'#e2dfbd',550,'center');
+      }else if(ui.sample){
         text(level.title,195,headingY,27,'#fff1d3',800,'center',305);
         text(`试航 ${String(level.id).padStart(2,'0')} / 06 · ${level.tag}`,195,headingY+28,13,'#c8ece3',600,'center');
         const aboard=Object.keys(a.placements).length,wish=level.wish,met=ui.wishMet;
@@ -822,10 +837,37 @@ function makeRenderer(canvas,options={}){
         const [cx,cy]=level.wish.cell,x=b.x+cx*b.u,y=b.y+cy*b.u;
         rect(x+4,y+4,b.u-8,b.u-8,ui.wishMet?'#f7d27844':'#f7d27828',8,'#ffdc83');
       }
+      if(ui.linked){
+        const cb=level.cabin,x=b.x+cb.x*b.u,y=b.y+cb.y*b.u,size=cb.size*b.u;
+        rect(x+1,y+1,size-2,size-2,'#edbd3930',8);
+        if(ui.resonance?.kind==='cabin'&&!ui.cabinMotion){
+          c.save();c.globalAlpha=Math.max(0,1-(ui.time-ui.resonance.at)/2100);
+          for(const [cx,cy] of ui.resonance.cells)rect(b.x+cx*b.u+4,b.y+cy*b.u+4,b.u-8,b.u-8,'#b5ffe655',6,'#c2ffe5');c.restore();
+        }
+      }
       if(!art.hull)for(const xx of [l+7,r-7]){rect(xx-2,b.y+b.h*.4,4,24,'#ffc859',3);circle(xx,b.y+b.h*.4-13,2.3,'#b59562');}
-      for(const p of g.pieces)if(p.placed&&ui.drag?.id!==p.id&&ui.returning?.id!==p.id){
+      for(const p of g.pieces)if(p.placed&&ui.drag?.id!==p.id&&ui.returning?.id!==p.id&&!ui.cabinMotion?.carried.includes(p.id)){
         const elapsed=ui.time-(ui.pops[p.id]??-9999),pop=!ui.reduced&&elapsed<340?Math.sin(elapsed/340*Math.PI*2)*(ui.landing?.id===p.id?.12:.065)*(1-elapsed/340):0;
         creature(p,p.view.x,p.view.y,b.u,p.r,{selected:ui.selected===p.id,pop,happy:ui.mode==='launch'||ui.sample&&ui.wishMet&&!!ui.resonance});
+      }
+      if(ui.linked){
+        const cb=level.cabin,x=b.x+cb.x*b.u,y=b.y+cb.y*b.u,size=cb.size*b.u,m=ui.cabinMotion;
+        c.save();
+        if(m){
+          const t=Math.min(1,m.elapsed/m.duration),ease=t*t*(3-2*t);
+          c.translate(x+size/2,y+size/2);c.rotate(ease*Math.PI/2);c.translate(-x-size/2,-y-size/2);
+          rect(x+1,y+1,size-2,size-2,'#274d4d',8);
+          for(const id of m.carried){const p=level.pieces.find(p=>p.id===id),pose=m.before[id];creature(p,b.x+pose.x*b.u,b.y+pose.y*b.u,b.u,pose.r,{happy:true});}
+        }
+        c.strokeStyle='#ffe09a';c.lineWidth=4;trace([['M',x+1,y+1],['L',x+size-1,y+1],['L',x+size-1,y+size-1],['L',x+1,y+size-1],['Z']]);c.stroke();
+        for(const [dx,dy] of [[0,0],[size,0],[size,size],[0,size]]){circle(x+dx,y+dy,5,'#856127');circle(x+dx,y+dy,2.5,'#fff0ae');}
+        c.restore();
+        rect(x+size/2-49,y-28,98,22,'#715325',10,'#f4ce7d');
+        text('联动中舱 ↻',x+size/2,y-12,12,'#fff1c8',750,'center');
+        if(!m)for(const p of g.pieces.filter(p=>p.locked)){
+          const [cx,cy]=p.oriented[0],px=p.view.x+(cx+.25)*b.u,py=p.view.y+(cy+.23)*b.u;
+          circle(px,py,9,'#5d4829');iconShape('rotate',px,py,13,'#ffe5a0');
+        }
       }
       if(ui.sample&&level.wish?.kind==='window'){
         const [cx,cy]=level.wish.cell,x=b.x+(cx+1)*b.u-15,y=b.y+cy*b.u+5;
@@ -862,7 +904,8 @@ function makeRenderer(canvas,options={}){
       if(ui.mode==='play'){
       const msg=ui.resonance&&ui.wishMet?level.wish.thanks:ui.mode==='launch'?'大家都到齐了，出发！':ui.preview?(ui.preview.valid?'已吸附，松手确认':'这里放不下，松手会回原位'):ui.landing?`${ui.landing.boarded?'登船成功':'位置已调整'} · ${Object.keys(a.placements).length} / ${level.pieces.length}`:ui.notice?.text||
         (hintRemove?`先把 ${a.hint.id} 伙伴拖回待命区，再重新安排`:hintPlace?(hintValid?'把高亮伙伴拖到虚线附近，自动对齐':'局面变了，原提示暂不适用，可以撤销一步'):ui.challenge?.kind==='moves'?'登船、调整、移回和撤销摆放，各用 1 步':ui.challenge?.kind==='time'?'倒计时挑战 · 设置与提示中暂停':level.instruction);
-      if(msg)readableNote(msg,529,{width:366,size:msg.length>24?12:14,error:ui.notice?.error||ui.preview?.valid===false});
+      if(msg)readableNote(msg,ui.linked?212:529,{width:366,size:msg.length>24?12:14,error:ui.notice?.error||ui.preview?.valid===false});
+      if(ui.linked)add({id:'turn-cabin',label:ui.cabinMotion?'中舱转动中…':ui.cabinStatus.blocked.length?'跨舱伙伴需先移开':'转动中舱 · 顺时针 90°',icon:'rotate',x:55,y:485,w:280,h:48,kind:'main',disabled:!!ui.cabinMotion,action:'turn-cabin'});
       rect(18,560,354,158,'#071f2c',24);
       rect(18,554,354,158,gradient(554,158,'#f7ebca','#ad8c5d'),24,'#fff0bf');
       rect(23,559,344,148,gradient(559,148,'#418e8b','#164c5b'),20,'#b2d6be');
@@ -872,7 +915,7 @@ function makeRenderer(canvas,options={}){
       text('待命区',42,578,12,'#fff0d0',750);
       if(a.assisted)text('已使用帮助',348,578,11,'#e1f2e6',500,'right');
       else for(let i=0;i<3;i++)rect(320+i*10,569,5,4,'#d3efc9',2);
-      for(const p of g.pieces){
+      for(const p of g.pieces.filter(p=>!p.locked)){
         flow=false;
         if(!p.placed&&ui.drag?.id!==p.id&&ui.returning?.id!==p.id)creature(p,p.tray.x,p.tray.y,p.tray.u,p.r,{selected:ui.selected===p.id,emphasized:ui.selected===p.id});
         if(ui.sample&&level.wish&&!p.placed&&(level.wish.piece===p.id||level.wish.pieces?.includes(p.id))){
@@ -882,15 +925,15 @@ function makeRenderer(canvas,options={}){
         if(ui.mode==='play')buttons.push({id:'piece-'+p.id,label:`选择伙伴 ${p.id}`,x:p.view.x,y:p.view.y,w:p.view.w,h:p.view.h,action:'select:'+p.id,piece:true});
       }
       flow=true;
-      const frozen=ui.mode==='launch';
+      const frozen=ui.mode==='launch'||!!ui.cabinMotion;
       // Bottom-anchor equal controls; preserve 36 physical px touch height on
       // short screens, with space below the tray and above the saved-state note.
       const controlHeight=Math.max(Y(52),options.touchOnly?36/viewport.scale:0),controlY=Y(800)-controlHeight;
       flow=false;
       if(ui.completionReward?.kind!=='fragment-transfer'){
       add({id:'undo',label:'撤销',icon:'undo',x:18,y:controlY,w:108,h:controlHeight,kind:'tool',disabled:frozen||!a.history.length,action:'undo'});
-      add({id:'rotate',label:'旋转',icon:'rotate',x:141,y:controlY,w:108,h:controlHeight,kind:'tool-main',disabled:frozen||!ui.selected,action:'rotate'});
-      add({id:'hint',label:'提示',icon:'bulb',x:264,y:controlY,w:108,h:controlHeight,kind:'tool',disabled:frozen,action:'hint'});
+      add({id:'rotate',label:ui.linked?'转伙伴':'旋转',icon:'rotate',x:141,y:controlY,w:108,h:controlHeight,kind:'tool-main',disabled:frozen||!ui.selected,action:'rotate'});
+      add({id:ui.linked?'restart':'hint',label:ui.linked?'重来':'提示',icon:ui.linked?'rotate':'bulb',x:264,y:controlY,w:108,h:controlHeight,kind:'tool',disabled:frozen,action:ui.linked?'restart-confirm':'hint'});
       }
       flow=true;if(ui.saveWarning)readableNote(ui.saveWarning,832,{error:true});
       flow=false;
@@ -1192,6 +1235,10 @@ function makeRenderer(canvas,options={}){
         resume:{title:'继续上次的救援？',lines:[`第 ${String(ui.level.id).padStart(2,'0')} 关 · 已登船 ${Object.keys(ui.a.placements).length} / ${ui.level.pieces.length}`,'已保存摆放，回来就能接着想。'],buttons:[['继续这一船','close'],['重新开始本关','restart-confirm']]},
       };
       if(ui.sample&&ui.modal==='rules')specs.rules={title:ui.level.wish?'帮伙伴实现一个心愿':'慢慢拼，满载出发',lines:['拖动伙伴，点「旋转」调整朝向。','填满船舱即可过关，撤销与重开免费。',...(ui.level.wish?[ui.level.wish.kind==='window'?'带星标伙伴任一格盖住金色窗格。':'带心标的两位伙伴共边相邻。','心愿保持到起飞，收下本关纪念章。','不做心愿也能出发，提示会兼顾心愿。']:['落位音色随登船人数逐步升高。','最后一块落下，全员一起出发。']),'设置中可开关层次反馈，比较手感。'],buttons:[['明白了，继续出发','close']]};
+      if(ui.linked){
+        specs.rules={title:'转中舱，空缺跟着变',lines:['金框里的伙伴随中舱顺时针转动。','带旋转标记的两位，只能随舱换位。','其余三位可以拖放，点「转伙伴」调方向。','有伙伴跨过金框时，先移回待命区再转。','撤销可退回上一步；填满整船即出发。'],buttons:[['开始安排','close']]};
+        specs['restart-confirm']={title:'重新安排这一船？',lines:['中舱回到初始方向。','三位待命伙伴回到出发前的位置。'],buttons:[['继续现在的摆放','close'],['确认重新开始','restart']]};
+      }
       const s=specs[ui.modal],buttonHeight=options.touchOnly?Math.max(44,36/(viewport.scale*viewport.logicalHeight/H)):44,step=buttonHeight+13;
       const rows=s.buttons.length;
       const hh=108+s.lines.length*25+rows*step,y=Math.max(100,(H-hh)/2);

@@ -1,5 +1,5 @@
 import {CAMPAIGN} from './levels.js';
-import {newAttempt,validLayout,complete,challengeStatus,wishSatisfied} from './core.js';
+import {newAttempt,validLayout,complete,challengeStatus,wishSatisfied,validCabinState} from './core.js';
 export const SAVE_KEY='packabunchas.rescue.stage-a.v1';
 export const freshSave=(catalog=CAMPAIGN)=>({schema:1,cleared:{},independent:{},hintUsed:{},unreadFriends:{},current:null,pendingResult:null,sound:true,reducedMotion:false,...(catalog.sample?{wishBadges:{},feedback:true}:{})});
 export const hintKey=level=>`${level.id}:${level.version}`;
@@ -14,7 +14,7 @@ export function continuationLevel(save,catalog=CAMPAIGN){
   return save.pendingResult&&next<=unlocked(save)?next:unlocked(save);
 }
 function validSnapshot(level,s){
-  return s&&validLayout(level,s.placements)&&s.rotations&&level.pieces.every(p=>Number.isInteger(s.rotations[p.id])&&s.rotations[p.id]>=0&&s.rotations[p.id]<4&&(!s.placements[p.id]||s.placements[p.id].r===s.rotations[p.id]));
+  return s&&validLayout(level,s.placements)&&validCabinState(level,s)&&s.rotations&&level.pieces.every(p=>Number.isInteger(s.rotations[p.id])&&s.rotations[p.id]>=0&&s.rotations[p.id]<4&&(!s.placements[p.id]||s.placements[p.id].r===s.rotations[p.id]));
 }
 export function decodeSave(raw,catalog=CAMPAIGN){
   const {levels:LEVELS,friends:FRIENDS,chapterFor,chapterComplete}=catalog;
@@ -32,6 +32,7 @@ export function decodeSave(raw,catalog=CAMPAIGN){
     const level=LEVELS.find(l=>l.id===data.current.levelId);
     if(level&&level.id<=unlocked(save,catalog)&&data.current.version===level.version&&validSnapshot(level,data.current)){
       const a=newAttempt(level);a.placements=structuredClone(data.current.placements);a.rotations={...data.current.rotations};
+      if(level.cabin)a.cabinTurns=data.current.cabinTurns;
       a.assisted=data.current.assisted===true;a.moves=Number.isInteger(data.current.moves)&&data.current.moves>=0?data.current.moves:0;
       // Pre-challenge saves retain their puzzle and get a fresh allowance. The
       // old cumulative moves counter included tray rotations: never reuse it.
@@ -41,7 +42,7 @@ export function decodeSave(raw,catalog=CAMPAIGN){
         a.challenge.elapsedMs=Number.isFinite(savedChallenge.elapsedMs)&&savedChallenge.elapsedMs>=0?Math.min(a.challenge.limit*1000,savedChallenge.elapsedMs):0;
         a.challenge.started=savedChallenge.started===true||a.challenge.elapsedMs>0;
       }
-      a.history=Array.isArray(data.current.history)?data.current.history.slice(-100).filter(s=>validSnapshot(level,s)).map(s=>({placements:s.placements,rotations:s.rotations})):[];
+      a.history=Array.isArray(data.current.history)?data.current.history.slice(-100).filter(s=>validSnapshot(level,s)).map(s=>({placements:s.placements,rotations:s.rotations,...(level.cabin?{cabinTurns:s.cabinTurns}:{})})):[];
       // Keep the already revealed hint visible after a reload; validate all serialized coordinates.
       const h=data.current.hint;
       if(h&&level.pieces.some(p=>p.id===h.id)&&['place','remove'].includes(h.type)&&
@@ -66,7 +67,7 @@ export function persist(storage,save,catalog=CAMPAIGN){
   try{storage.setItem(catalog.saveKey??SAVE_KEY,JSON.stringify(save));return true;}catch{return false;}
 }
 export function settle(save,level,attempt){
-  if(!complete(level,attempt.placements)||challengeStatus(level,attempt)?.failed)return null;
+  if(!complete(level,attempt.placements)||!validCabinState(level,attempt)||challengeStatus(level,attempt)?.failed)return null;
   const first=!save.cleared[level.id];save.cleared[level.id]=true;
   // The chapter postcard owns the celebration; its companion is introduced in the roster.
   if(first&&level.id===12){save.unreadFriends??={};save.unreadFriends[level.id]=true;}
