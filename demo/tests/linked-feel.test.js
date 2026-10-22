@@ -5,10 +5,10 @@ import {newAttempt,move,turnCabin} from '../core.js';
 import {freshSave} from '../storage.js';
 import {createGame} from '../controller.js';
 import {layout} from '../render.js';
-const level=LINKED_LEVELS[5];
-function session({feedback=true,reduced=false,sound=true,blocked=false}={}){
- const save=freshSave(catalog),a=newAttempt(level);turnCabin(level,a);turnCabin(level,a);
- assert(move(level,a,'D',{x:1,y:1,r:0}));
+import {CAMPAIGN} from '../levels.js';
+function session({feedback=true,reduced=false,sound=true,blocked=false,levelId=6,prepare=levelId===6}={}){
+ const level=LINKED_LEVELS[levelId-1],save=freshSave(catalog),a=newAttempt(level);
+ if(prepare){turnCabin(level,a);turnCabin(level,a);assert(move(level,a,'D',{x:1,y:1,r:0}));}
  if(blocked)assert(move(level,a,'E',{x:4,y:0,r:0}));
  Object.assign(save,{current:a,feedback,reducedMotion:reduced,sound});
  const sounds=[],data=new Map([[catalog.saveKey,JSON.stringify(save)]]);let ui,frames=0;
@@ -26,7 +26,7 @@ test('heavy relay has one drive and one synchronized latch, pauses and returns t
   assert.equal(sounds.filter(s=>s.kind==='cabin-seat').length,0);
   game.action('close');game.advanceTime(360);
   assert.equal(ui().cabinMotion,null);assert.match(catalog.feel.cue(ui()),/咔哒/);
-  assert.deepEqual(sounds.map(s=>s.kind),['cabin','cabin-seat']);assert(sounds.every(s=>s.detail.finale));
+  assert.deepEqual(sounds.map(s=>s.kind),['cabin','cabin-seat']);assert(sounds.every(s=>s.detail.linkedLevel===6));
   game.advanceTime(1200);assert.equal(ui().resonance,null);assert.equal(sounds.length,2);
   game.action('undo');game.advanceTime(0);assert.equal(ui().resonance,null);
   game.action('turn-cabin:1');game.advanceTime(560);assert.equal(sounds.filter(s=>s.kind==='cabin-seat').length,2);
@@ -42,19 +42,75 @@ test('blocked turns, muted audio, feedback off and reduced motion respect their 
    if(options.reduced){assert.equal(ui().cabinMotion,null);assert.match(catalog.feel.cue(ui()),/已调头/);}
    game.advanceTime(600);
    if(options.sound===false)assert.deepEqual(sounds,[]);
-   if(options.feedback===false){assert.equal(catalog.feel.cue(ui()),undefined);assert.equal(catalog.feel.ease(ui(),.5),undefined);assert.equal(sounds.some(s=>s.kind==='cabin-seat'),false);assert(sounds.every(s=>!s.detail.finale));}
+   if(options.feedback===false){assert.equal(catalog.feel.cue(ui()),undefined);assert.equal(catalog.feel.ease(ui(),.5),undefined);assert.equal(sounds.some(s=>s.kind==='cabin-seat'),false);assert(sounds.every(s=>!s.detail.linkedLevel));}
   }finally{game.destroy();}
  }
 });
-test('held side never gets dual-cabin feedback; effects never apply to earlier levels',()=>{
+test('held side never gets dual-cabin feedback; release campaign never enables sample effects',()=>{
  const {game,ui}=session();
  try{
   game.action('hold:0');game.action('turn-cabin:1');game.advanceTime(0);
   assert.equal(ui().cabinMotion.groups.length,1);assert.equal(ui().cabinMotion.impact.heavy,null);
   assert.match(catalog.feel.cue(ui()),/稳住一边/);
-  for(const l of LINKED_LEVELS.slice(0,5))assert.equal(catalog.feel.enabled(l,{feedback:true}),false);
+  for(const l of CAMPAIGN.levels)assert.equal(catalog.feel.enabled(l,{feedback:true}),false);
   assert.equal(Math.abs(catalog.feel.ease(ui(),0)),0);assert.equal(catalog.feel.ease(ui(),1),1);
  }finally{game.destroy();}
+});
+test('first five lessons emit feedback for the actual cabin mechanics, never fake coupling',()=>{
+ for(const levelId of [1,2,3,4,5]){
+  const {game,ui,sounds}=session({levelId});
+  try{
+   game.action('turn-cabin:0');game.advanceTime(100);
+   assert.equal(ui().cabinMotion.impact.heavy,null,'no heavy impact while heavy remains in tray');
+   assert.equal(ui().cabinMotion.groups.length,levelId>=4?2:1);
+   if(levelId===1)assert.match(catalog.feel.cue(ui()),/全舱/);
+   if(levelId===3)assert.match(catalog.feel.cue(ui()),/只转左舱.*右舱保持不动/);
+   if(levelId>=4)assert.match(catalog.feel.cue(ui()),/双舱/);
+   game.advanceTime(460);assert.deepEqual(sounds.map(s=>s.kind),['cabin','cabin-seat']);
+   assert(sounds.every(s=>s.detail.linkedLevel===levelId));
+   if(levelId===2)assert.equal(catalog.feel.cue(ui()),undefined,'unfinished loading instruction stays visible');
+  }finally{game.destroy();}
+ }
+});
+test('level 5 latch, release, side swap and undo track the real held cabin without extra moves',()=>{
+ const {game,ui,sounds}=session({levelId:5});
+ try{
+  const poses=game.getState().pieces.map(p=>p.placed);
+  for(const held of [0,1,null]){
+   game.action(`hold:${held===0?0:1}`);game.advanceTime(0);
+   assert.equal(ui().resonance.impact.held,held);assert.equal(ui().a.heldCabin,held);
+   assert.deepEqual(game.getState().pieces.map(p=>p.placed),poses);
+   assert.equal(ui().cabinMotion,null);
+  }
+  assert.equal(game.getState().undoCount,3);assert.equal(sounds.filter(s=>s.kind==='cabin-hold').length,3);
+  game.action('undo');game.advanceTime(0);assert.equal(ui().a.heldCabin,1);assert.equal(ui().resonance,null);
+  game.action('turn-cabin:0');game.advanceTime(100);assert.deepEqual(ui().cabinMotion.groups.map(g=>g.index),[0]);
+  assert.match(catalog.feel.cue(ui()),/稳住一边/);
+ }finally{game.destroy();}
+});
+test('earlier departure cards count actual crew; confetti and the large gold card stay exclusive to six',()=>{
+ for(const level of LINKED_LEVELS){
+  const calls=[],ctx=new Proxy({},{get:(_,name)=>(...args)=>calls.push([name,...args]),set:()=>true});
+  const a=newAttempt(level);a.placements=Object.fromEntries(level.pieces.map(p=>[p.id,{x:0,y:0,r:0}]));
+  const ui={level,a,save:{feedback:true},mode:'launch',launchTime:100,reduced:false};
+  catalog.feel.overlay(ctx,ui,{y:300,h:108});
+  assert(calls.some(([kind,text])=>kind==='fillText'&&text.startsWith(`${level.pieces.length} / ${level.pieces.length}`)));
+  assert.equal(calls.filter(c=>c[0]==='fillRect').length,level.id===6?24:0);
+  calls.length=0;ui.reduced=true;catalog.feel.overlay(ctx,ui,{y:300,h:108});assert.equal(calls.filter(c=>c[0]==='fillRect').length,0);
+ }
+});
+test('all earlier stages honor silent, reduced-motion and feedback-off settings',()=>{
+ for(const levelId of [1,2,3,4,5])for(const options of [{sound:false},{reduced:true},{feedback:false}]){
+  const {game,ui,sounds}=session({levelId,...options});
+  try{
+   if(levelId===5){game.action('hold:1');game.advanceTime(0);}
+   game.action('turn-cabin:0');game.advanceTime(0);
+   if(options.reduced)assert.equal(ui().cabinMotion,null);
+   game.advanceTime(600);
+   if(options.sound===false)assert.deepEqual(sounds,[]);
+   if(options.feedback===false){assert.equal(catalog.feel.cue(ui()),undefined);assert.equal(catalog.feel.ease(ui(),.5),undefined);assert(sounds.every(s=>!s.detail.linkedLevel));assert(!sounds.some(s=>['cabin-hold','cabin-seat'].includes(s.kind)));}
+  }finally{game.destroy();}
+ }
 });
 test('paused feedback does not keep repainting; leaving the app clears transient feedback',()=>{
  const {game,ui,frames,sounds}=session();

@@ -35,7 +35,7 @@ if(!save.current&&!LEVELS.every(l=>save.cleared[l.id]))save.current=a;
 if(!save.pendingResult&&complete(level,a.placements)){settle(save,level,a);store();}
 if(save.pendingResult)finishDeparture();
 
-function sound(kind,detail){if(save.sound)platform.sound?.(kind,{...detail,finale:catalog.feel?.enabled(level,save)??false});}
+function sound(kind,detail){if(save.sound)platform.sound?.(kind,{...detail,linkedLevel:catalog.feel?.enabled(level,save)?level.id:0});}
 function store(){
   if(loaded.blocked){saveWarning='本次进度暂未保存，原存档未覆盖';return false;}
   const ok=persist(storage,save,catalog);saveWarning=ok?'':'保存暂不可用，请勿关闭页面';return ok;
@@ -174,7 +174,7 @@ function action(command){
   }
   const cabinIndex=Number(command.split(':')[1]??0);
   if(command.startsWith('turn-cabin:'))command='turn-cabin';
-  if(command.startsWith('hold:')&&mode==='play'&&!modal){if(holdCabin(level,a,cabinIndex)){afterChange('rotate',null);say(a.heldCabin===null?'齿轮重新咬合，两舱反向联动':'已固定一舱，另一舱可以独立转动');draw();}return;}
+  if(command.startsWith('hold:')&&mode==='play'&&!modal){if(holdCabin(level,a,cabinIndex)){const impact=catalog.feel?.hold(level,a);afterChange(impact&&save.feedback!==false?'cabin-hold':'rotate',null,impact);if(impact)resonance={kind:'cabin',at:time,impact,cells:[]};say(a.heldCabin===null?'齿轮重新咬合，两舱反向联动':'已固定一舱，另一舱可以独立转动');draw();}return;}
   switch(command){
     case 'continue':continueGame();break;
     case 'home':cancelDrag();mode='home';modal=null;notice=null;break;
