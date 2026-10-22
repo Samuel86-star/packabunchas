@@ -4,13 +4,13 @@ import {linkedFeel} from './linked-feel.js';
 // Logical coordinates throughout. Fixed physical control sizes share the same
 // viewport transform as the canvas, pointer input and accessible DOM buttons.
 export function linkedLayout(level,a,v){
- const s=v.scale,h=v.logicalHeight,rhythm=Math.min(1,h/844),buttonH=44/s,gap=8/s;
+ const s=v.scale,h=v.logicalHeight,compact=h*s<620,rhythm=compact?.55:Math.min(1,h/844),buttonH=44/s,gap=8/s;
  const toolsY=h-12/s-buttonH,trayH=Math.min(148,Math.max(100/s,h*.18));
  const tray={x:18,y:toolsY-12/s-trayH,w:354,h:trayH};
- const controlsY=tray.y-12/s-buttonH-(level.clutch?buttonH+gap:0);
+ const controlsY=tray.y-12/s-buttonH-(level.clutch&&!compact?buttonH+gap:0);
  const top=118/s+64*rhythm,bottom=controlsY-42*rhythm-10/s;
  const u=Math.min(264/level.width,(bottom-top)/level.height);
- const board={x:(390-level.width*u)/2,y:(top+bottom-level.height*u)/2,u,w:level.width*u,h:level.height*u};
+ const board={x:(390-level.width*u)/2,y:(top+bottom-level.height*u)/2,u,w:level.width*u,h:level.height*u,rhythm};
  const waiting=level.pieces.filter(p=>!p.locked),slot=330/waiting.length;
  const pieces=level.pieces.map(p=>{
   const r=a.rotations[p.id],cells=orient(p.cells,r),cw=Math.max(...cells.map(c=>c[0]))+1,ch=Math.max(...cells.map(c=>c[1]))+1;
@@ -18,7 +18,7 @@ export function linkedLayout(level,a,v){
   const pose=a.placements[p.id],trayPose={x,y,u:unit,w:cw*unit,h:ch*unit};
   return {...p,r,oriented:cells,tray:trayPose,view:pose?{x:board.x+pose.x*u,y:board.y+pose.y*u,u,w:cw*u,h:ch*u}:trayPose,placed:!!pose};
  });
- return {board,pieces,boardAreaTop:board.y-16/s,boardAreaBottom:board.y+board.h+20/s,trayBounds:tray,ui:{controlsY,toolsY,buttonH,gap,noteY:103/s,celebrationY:Math.max(board.y+board.h+90/s,h*.65)}};
+ return {board,pieces,boardAreaTop:board.y-16/s,boardAreaBottom:board.y+board.h+20/s,trayBounds:tray,ui:{compact,controlsY,toolsY,buttonH,gap,noteY:103/s,celebrationY:Math.max(board.y+board.h+90/s,h*.65)}};
 }
 export function linkedMessage(ui){
  if(ui.notice?.error)return ui.notice.text;
@@ -43,13 +43,14 @@ function note({rect,text},ui,v){
  text(linkedMessage(ui),195,y,13/s,ui.notice?.error?'#ffcfaa':'#f3f6e8',650,'center',342);
 }
 function controls({add,rect},ui,v){
- const {level,a,geometry:g}=ui,{controlsY:y,buttonH:h,gap}=g.ui,cabins=cabinsFor(level),two=cabins.length>1;
+ const {level,a,geometry:g}=ui,{controlsY:y,buttonH:h,gap,compact}=g.ui,cabins=cabinsFor(level),two=cabins.length>1,inline=compact&&level.clutch;
  for(const [i]of cabins.entries()){
-  const held=a.heldCabin===i,moving=ui.cabinMotion?.groups.some(group=>group.index===i),x=two?28+i*174:55,w=two?160:280;
+  const held=a.heldCabin===i,moving=ui.cabinMotion?.groups.some(group=>group.index===i),groupW=(354-12/v.scale)/2;
+  const x=inline?18+i*(groupW+12/v.scale):two?28+i*174:55,w=inline?groupW-54/v.scale:two?160:280;
   const secondary=ui.guide?.stage==='load'||ui.guide?.stage==='hold';
   add({id:i?'turn-cabin-1':'turn-cabin',label:held?'已锁定':ui.cabinMotion?(moving?'转动中…':'保持不动'):two?(i?'转右舱 ↻':'转左舱 ↻'):'转船舱 ↻',x,y,w,h,kind:secondary?'setting-link':'main',disabled:!!ui.cabinMotion||held,action:'turn-cabin:'+i});
   rect(x+18,y+h-3/v.scale,w-36,2/v.scale,i?'#a4eaff':'#ffe4a0',1);
-  if(level.clutch)add({id:'hold-'+i,label:held?'解锁此舱':i?'锁定右舱':'锁定左舱',x,y:y+h+gap,w,h,kind:ui.guide?.stage==='hold'?'main':'setting-link',disabled:!!ui.cabinMotion,action:'hold:'+i});
+  if(level.clutch)add({id:'hold-'+i,label:inline?(held?'解锁':'锁定'):held?'解锁此舱':i?'锁定右舱':'锁定左舱',x:inline?x+w+6/v.scale:x,y:inline?y:y+h+gap,w:inline?48/v.scale:w,h,kind:ui.guide?.stage==='hold'?'main':'setting-link',disabled:!!ui.cabinMotion,action:'hold:'+i});
  }
 }
 function tray({rect,text,creature,buttons},ui,v){
@@ -79,4 +80,4 @@ function board(c,ui,b){
   }c.stroke();
  }c.restore();
 }
-export const linkedUI={layout:linkedLayout,header,note,controls,tray,tools,board};
+export const linkedUI={minHeight:560,layout:linkedLayout,header,note,controls,tray,tools,board};

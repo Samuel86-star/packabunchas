@@ -60,7 +60,7 @@ export function makeRenderer(canvas,options={}){
     const source=viewportSource()??{},width=Number(source.width)||W,height=Number(source.height)||H;
     const requestedPixelRatio=Number(source.pixelRatio),pixelRatio=Math.min(requestedPixelRatio>0?requestedPixelRatio:1,2);
     const insetTop=Math.max(0,Number(source.insetTop)||0),insetBottom=Math.max(0,Number(source.insetBottom)||0),insetLeft=Math.max(0,Number(source.insetLeft)||0),insetRight=Math.max(0,Number(source.insetRight)||0);
-    const availableWidth=Math.max(1,width-insetLeft-insetRight),availableHeight=Math.max(1,height-insetTop-insetBottom),scale=options.touchOnly?Math.min(availableWidth/W,availableHeight/660,1.4):Math.min(availableWidth/W,availableHeight/H);
+    const availableWidth=Math.max(1,width-insetLeft-insetRight),availableHeight=Math.max(1,height-insetTop-insetBottom),scale=options.touchOnly?Math.min(availableWidth/W,availableHeight/(catalog.ui?.minHeight??660),1.4):Math.min(availableWidth/W,availableHeight/H);
     const logicalHeight=options.touchOnly?Math.min(1000,availableHeight/scale):H;
     const offsetX=insetLeft+(availableWidth-W*scale)/2,offsetY=insetTop+(availableHeight-logicalHeight*scale)/2;
     viewport={width,height,pixelRatio,insetTop,insetBottom,insetLeft,insetRight,scale,offsetX,offsetY,logicalHeight,contentWidth:W*scale,contentHeight:logicalHeight*scale,...(source.navigation?{navigation:{...source.navigation}}:{})};
@@ -266,7 +266,7 @@ export function makeRenderer(canvas,options={}){
     // Measured aperture in the approved production sprite. Omit its centre:
     // the live cells and arbitrary hull gaps remain the only puzzle geometry.
     const sx=[0,iw*320/1254,iw*936/1254,iw],sy=[0,ih*326/1254,ih*930/1254,ih];
-    const rhythm=Math.min(1,viewport.logicalHeight/H);
+    const rhythm=b.rhythm??Math.min(1,viewport.logicalHeight/H);
     const dx=[b.x-52,b.x,b.x+b.w,b.x+b.w+52],dy=[b.y-64*rhythm,b.y,b.y+b.h,b.y+b.h+42*rhythm];
     for(let row=0;row<3;row++)for(let col=0;col<3;col++){
       if(row===1&&col===1)continue;
@@ -796,7 +796,7 @@ export function makeRenderer(canvas,options={}){
       const closure=launching?Math.max(0,Math.min(1,(clock-100)/460)):0;
       const closed=closure*closure*(3-2*closure),ignition=launching?Math.max(0,Math.min(1,(clock-560)/200)):0;
       const ascent=launching?Math.max(0,Math.min(1,(clock-760)/680)):0;
-      const b=g.board,l=b.x-22,t=b.y-46,r=b.x+b.w+22,bot=b.y+b.h+37;
+      const b=g.board,l=b.x-22,t=b.y-(b.rhythm===undefined?46:64*b.rhythm-18),r=b.x+b.w+22,bot=b.y+b.h+(b.rhythm===undefined?37:42*b.rhythm);
       if(launching&&!ui.reduced)c.translate(0,-ascent*ascent*(b.y+b.h+250+viewport.offsetY/viewport.scale));
       if(launching&&ignition>0&&!ui.reduced){
         for(const ex of [b.x-27,b.x+b.w+27]){
