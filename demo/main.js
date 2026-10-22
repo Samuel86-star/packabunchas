@@ -10,7 +10,8 @@ const catalog=sample==='linked'?LINKED_CATALOG:sample==='v2'?SAMPLE_CATALOG:unde
 if(catalog)document.title=catalog.linked?'星际拼客 · 联动船舱':'星际拼客 · 六关心愿试航';
 
 const canvas=document.querySelector('canvas'),controls=document.querySelector('#controls'),announcer=document.querySelector('#announce');
-const renderer=makeRenderer(canvas,{onBrandNeeded:loadBrand,catalog});let controlSignature='',brandIcon=null;
+if(catalog?.linked)document.body.classList.add('linked-sample');
+const renderer=makeRenderer(canvas,{onBrandNeeded:loadBrand,catalog,...(catalog?.linked?{touchOnly:true,viewport:()=>{const b=canvas.getBoundingClientRect();return {width:b.width,height:b.height,pixelRatio:devicePixelRatio};}}:{})});let controlSignature='',brandIcon=null;
 let storage;try{storage=window.localStorage;}catch{storage={getItem(){throw Error('Storage unavailable');},setItem(){throw Error('Storage unavailable');}};}
 let audio,artLoader;
 const music=createMusic({createAudio:()=>new Audio(),src:new URL('../assets/audio/star-voyage.mp3',import.meta.url).href,onError:()=>console.warn('背景音乐暂不可用，游戏可继续')});
@@ -31,11 +32,13 @@ function sound(kind,detail={}){
   }catch{/* Audio unavailable must never block a move. */}
 }
 function syncControls(specs,action){
-  const signature=JSON.stringify(specs);if(signature===controlSignature)return;controlSignature=signature;
+  const vp=catalog?.linked?renderer.getViewport():null;
+  const signature=JSON.stringify([specs,vp]);if(signature===controlSignature)return;controlSignature=signature;
   const focused=document.activeElement?.dataset?.control;
   controls.replaceChildren(...specs.map(s=>{
     const b=document.createElement('button');b.type='button';b.className='game-control'+(s.piece?' piece-control':'');b.dataset.control=s.id;b.dataset.action=s.action;b.id='control-'+s.id;b.setAttribute('aria-label',s.label);b.textContent=s.label;b.disabled=!!s.disabled;
-    Object.assign(b.style,{left:s.x/W*100+'%',top:s.y/H*100+'%',width:s.w/W*100+'%',height:(s.h??50)/H*100+'%'});
+    const box=vp?{x:(vp.offsetX+s.x*vp.scale)/vp.width,y:(vp.offsetY+s.y*vp.scale)/vp.height,w:s.w*vp.scale/vp.width,h:(s.h??50)*vp.scale/vp.height}:{x:s.x/W,y:s.y/H,w:s.w/W,h:(s.h??50)/H};
+    Object.assign(b.style,{left:box.x*100+'%',top:box.y*100+'%',width:box.w*100+'%',height:box.h*100+'%'});
     if(s.backdrop){b.classList.add('modal-backdrop');b.tabIndex=-1;b.setAttribute('aria-hidden','true');}
     if(s.kind==='setting-toggle'){b.setAttribute('role','switch');b.setAttribute('aria-checked',String(!!s.on));}
     b.addEventListener('click',()=>{music.activate();action(s.action);});return b;
@@ -57,7 +60,7 @@ function loadBrand(){
 }
 artLoader=loadGameArt({createImage:()=>new Image(),resolve:file=>new URL('../assets/art/p1/'+file,import.meta.url).href,
   onAsset:(id,image)=>renderer.setArtAsset(id,image),onState:state=>{renderer.setArtStatus(state);game.redraw();}});
-function point(e){const b=canvas.getBoundingClientRect();return {x:(e.clientX-b.left)/b.width*W,y:(e.clientY-b.top)/b.height*H};}
+function point(e){const b=canvas.getBoundingClientRect();if(catalog?.linked)return renderer.screenToGame({x:e.clientX-b.left,y:e.clientY-b.top});return {x:(e.clientX-b.left)/b.width*W,y:(e.clientY-b.top)/b.height*H};}
 canvas.addEventListener('pointerdown',e=>{music.activate();if(e.pointerType==='touch')e.preventDefault();game.pointerDown({id:e.pointerId,point:point(e),touch:e.pointerType==='touch',button:e.button});});
 window.addEventListener('pointermove',e=>{if(e.buttons)e.preventDefault();game.pointerMove({id:e.pointerId,point:point(e),buttons:e.buttons});});
 window.addEventListener('pointerup',e=>game.pointerUp({id:e.pointerId,point:point(e)}));
@@ -77,4 +80,4 @@ window.addEventListener('keydown',e=>{
   game.keyDown({key:e.key,metaKey:e.metaKey,ctrlKey:e.ctrlKey,altKey:e.altKey,onCanvas:e.target===canvas});
 });
 window.advanceTime=game.advanceTime;
-window.render_game_to_text=()=>JSON.stringify(game.getState());
+window.render_game_to_text=()=>JSON.stringify({...game.getState(),viewport:renderer.getViewport()});

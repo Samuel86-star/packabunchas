@@ -123,7 +123,7 @@ function overlay(c,ui,b){
  if(!active(ui)||ui.mode!=='launch')return;
  const sy=(b.y+b.h/2)/354,t=ui.launchTime;
  c.save();c.textAlign='center';c.textBaseline='middle';
- const y=535*sy;
+ const y=ui.geometry?.ui?.celebrationY??535*sy;
  if(ui.level.id===6&&!ui.reduced){
   const p=clamp(t/900);c.globalAlpha=1-p*.65;
   for(let i=0;i<24;i++){const side=i%2?1:-1,x=195+side*(45+(i%5)*19+p*45),yy=y-80+(i%7)*17+p*85;

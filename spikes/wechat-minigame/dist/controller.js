@@ -195,7 +195,7 @@ function action(command){
     case 'turn-cabin':{
       if(mode!=='play'||modal||!level.cabin)break;
       const status=cabinTurnStatus(level,a,cabinIndex);
-      if(!status.allowed){say('有伙伴跨在舱边，先移回待命区再转动',true);sound('reject');break;}
+      if(!status.allowed){say(status.blocked.length?'描边伙伴跨在舱边，移开后再转':'这侧已锁定，请先解锁',true);notice.blocked=status.blocked;sound('reject');break;}
       cancelDrag();
       const before=cloneData(a.placements),busy=new Set(level.pieces.flatMap(p=>before[p.id]?occupied(p,before[p.id]).map(key):[]));
       if(!turnCabin(level,a,cabinIndex))break;
