@@ -43,7 +43,7 @@ function wishSatisfied(level,placements){
   return false;
 }
 function newAttempt(level){
-  return {levelId:level.id,version:level.version,placements:cloneData(level.initialPlacements??{}),rotations:Object.fromEntries(level.pieces.map(p=>[p.id,p.initialRotation])),history:[],assisted:false,hint:null,moves:0,...(level.cabin?{cabinTurns:0}:{}),...(level.challenge?{challenge:{...level.challenge,used:0,elapsedMs:0,started:false}}:{})};
+  return {levelId:level.id,version:level.version,placements:cloneData(level.initialPlacements??{}),rotations:Object.fromEntries(level.pieces.map(p=>[p.id,p.initialRotation])),history:[],assisted:false,hint:null,moves:0,...(level.cabin?{cabinTurns:cabinsFor(level).map(()=>0),heldCabin:null}:{}),...(level.challenge?{challenge:{...level.challenge,used:0,elapsedMs:0,started:false}}:{})};
 }
 function cabinPose(piece,pose,cabin,turns=1){
   let next={...pose};
@@ -52,33 +52,46 @@ function cabinPose(piece,pose,cabin,turns=1){
     next={x:Math.min(...cells.map(c=>c[0])),y:Math.min(...cells.map(c=>c[1])),r:(next.r+1)%4};
   }return next;
 }
+function cabinsFor(level){return level.cabins??(level.cabin?[level.cabin]:[]);}
 function validCabinState(level,state){
-  if(!level.cabin)return true;
-  if(!Number.isInteger(state.cabinTurns)||state.cabinTurns<0||state.cabinTurns>3)return false;
+  const cabins=cabinsFor(level);if(!cabins.length)return true;
+  if(!Array.isArray(state.cabinTurns)||state.cabinTurns.length!==cabins.length||state.cabinTurns.some(r=>!Number.isInteger(r)||r<0||r>3))return false;
+  if(state.heldCabin!==null&&(!level.clutch||!Number.isInteger(state.heldCabin)||!cabins[state.heldCabin]))return false;
   return level.pieces.filter(p=>p.locked).every(p=>{
-    const expected=cabinPose(p,level.initialPlacements[p.id],level.cabin,state.cabinTurns),actual=state.placements?.[p.id];
+    const i=p.cabinIndex??0,expected=cabinPose(p,level.initialPlacements[p.id],cabins[i],state.cabinTurns[i]),actual=state.placements?.[p.id];
     return actual&&actual.x===expected.x&&actual.y===expected.y&&actual.r===expected.r;
   });
 }
-function cabinTurnStatus(level,a){
-  const cabin=level.cabin;if(!cabin||!validLayout(level,a.placements)||!validCabinState(level,a))return {allowed:false,carried:[],blocked:[]};
-  const inside=([x,y])=>x>=cabin.x&&x<cabin.x+cabin.size&&y>=cabin.y&&y<cabin.y+cabin.size;
-  const carried=[],blocked=[];
-  for(const p of level.pieces){
-    const pose=a.placements[p.id];if(!pose)continue;
-    const cells=occupied(p,pose),count=cells.filter(inside).length;
-    if(count===cells.length)carried.push(p.id);else if(count)blocked.push(p.id);
+function cabinTurnStatus(level,a,index=0){
+  const cabins=cabinsFor(level),empty={allowed:false,carried:[],blocked:[],groups:[]};
+  if(!cabins[index]||!validLayout(level,a.placements)||!validCabinState(level,a)||a.heldCabin===index)return empty;
+  const groups=[],blocked=[];
+  for(const [i,cabin] of cabins.entries()){
+    if(i!==index&&(!level.gears||a.heldCabin===i))continue;
+    const inside=([x,y])=>x>=cabin.x&&x<cabin.x+cabin.size&&y>=cabin.y&&y<cabin.y+cabin.size,carried=[];
+    for(const p of level.pieces){
+      const pose=a.placements[p.id];if(!pose)continue;
+      const cells=occupied(p,pose),count=cells.filter(inside).length;
+      if(count===cells.length)carried.push(p.id);else if(count)blocked.push(p.id);
+    }
+    groups.push({index:i,turns:i===index?1:3,carried});
   }
-  return {allowed:blocked.length===0,carried,blocked};
+  return {allowed:blocked.length===0,carried:groups.flatMap(g=>g.carried),blocked:[...new Set(blocked)],groups};
 }
-function turnCabin(level,a){
-  const status=cabinTurnStatus(level,a);if(!status.allowed||challengeStatus(level,a)?.failed)return false;
-  const next=cloneData(a.placements);
-  for(const id of status.carried)next[id]=cabinPose(level.pieces.find(p=>p.id===id),next[id],level.cabin);
+function turnCabin(level,a,index=0){
+  const status=cabinTurnStatus(level,a,index);if(!status.allowed||challengeStatus(level,a)?.failed)return false;
+  const next=cloneData(a.placements),cabins=cabinsFor(level);
+  for(const g of status.groups)for(const id of g.carried)next[id]=cabinPose(level.pieces.find(p=>p.id===id),next[id],cabins[g.index],g.turns);
   if(!validLayout(level,next))return false;
   a.history.push(snapshot(a));if(a.history.length>100)a.history.shift();
   a.placements=next;for(const id of status.carried)a.rotations[id]=next[id].r;
-  a.cabinTurns=(a.cabinTurns+1)%4;a.hint=null;a.moves++;return true;
+  for(const g of status.groups)a.cabinTurns[g.index]=(a.cabinTurns[g.index]+g.turns)%4;
+  a.hint=null;a.moves++;return true;
+}
+function holdCabin(level,a,index){
+  if(!level.clutch||!cabinsFor(level)[index])return false;
+  a.history.push(snapshot(a));if(a.history.length>100)a.history.shift();
+  a.heldCabin=a.heldCabin===index?null:index;a.moves++;return true;
 }
 function challengeStatus(level,a){
   const rule=level.challenge,state=a.challenge;if(!rule||!state)return null;
@@ -91,10 +104,11 @@ function boardSignature(level,placements){
 function countBoardChange(level,a,before){
   if(a.challenge?.kind==='moves'&&boardSignature(level,before)!==boardSignature(level,a.placements))a.challenge.used++;
 }
-function snapshot(attempt){return {placements:cloneData(attempt.placements),rotations:{...attempt.rotations},...(attempt.cabinTurns===undefined?{}:{cabinTurns:attempt.cabinTurns})};}
+function snapshot(attempt){return {placements:cloneData(attempt.placements),rotations:{...attempt.rotations},...(attempt.cabinTurns===undefined?{}:{cabinTurns:[...attempt.cabinTurns],heldCabin:attempt.heldCabin})};}
 function move(level,a,id,pose){
   if(challengeStatus(level,a)?.failed)return false;
   if(!level.pieces.some(p=>p.id===id&&!p.locked))return false;
+  if(pose&&level.pieces.find(p=>p.id===id)?.heavy&&pose.r!==a.rotations[id])return false;
   if(pose!==null&&!validPlacement(level,a.placements,id,pose))return false;
   if(pose===null&&!a.placements[id])return false;
   if(pose&&JSON.stringify(a.placements[id])===JSON.stringify(pose))return false;
@@ -104,7 +118,7 @@ function move(level,a,id,pose){
 }
 function rotate(level,a,id){
   if(challengeStatus(level,a)?.failed)return false;
-  if(!level.pieces.some(p=>p.id===id&&!p.locked))return false;
+  if(!level.pieces.some(p=>p.id===id&&!p.locked&&!p.heavy))return false;
   const r=(a.rotations[id]+1)%4;
   if(a.placements[id])return move(level,a,id,{...a.placements[id],r});
   a.history.push(snapshot(a));if(a.history.length>100)a.history.shift();a.rotations[id]=r;a.moves++;return true;
@@ -112,7 +126,7 @@ function rotate(level,a,id){
 function undo(a,level){
   if(level&&challengeStatus(level,a)?.failed)return false;
   const prev=a.history.pop();if(!prev)return false;const before=a.placements;
-  a.placements=prev.placements;a.rotations=prev.rotations;if(prev.cabinTurns!==undefined)a.cabinTurns=prev.cabinTurns;if(level)countBoardChange(level,a,before);a.moves++;return true;
+  a.placements=prev.placements;a.rotations=prev.rotations;if(prev.cabinTurns!==undefined){a.cabinTurns=prev.cabinTurns;a.heldCabin=prev.heldCabin;}if(level)countBoardChange(level,a,before);a.moves++;return true;
 }
 
 // Enumerate actual placements, then branch at the most constrained empty cell.
@@ -174,4 +188,4 @@ function findHint(level,placements,{wish=!!level.wish,budget=150000}={}){
   return {status:'unavailable'};
 }
 
-module.exports={key,orient,occupied,validPlacement,snapPlacement,validLayout,complete,wishSatisfied,newAttempt,cabinPose,validCabinState,cabinTurnStatus,turnCabin,challengeStatus,snapshot,move,rotate,undo,solve,findHint};
+module.exports={key,orient,occupied,validPlacement,snapPlacement,validLayout,complete,wishSatisfied,newAttempt,cabinPose,cabinsFor,validCabinState,cabinTurnStatus,turnCabin,holdCabin,challengeStatus,snapshot,move,rotate,undo,solve,findHint};

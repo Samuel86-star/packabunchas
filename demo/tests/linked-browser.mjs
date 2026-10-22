@@ -1,13 +1,14 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import {LINKED_LEVEL,LINKED_CATALOG} from '../linked-level.js';
+import {LINKED_LEVEL,LINKED_LEVELS,LINKED_CATALOG} from '../linked-level.js';
 import {solve} from '../core.js';
 import {SAVE_KEY} from '../storage.js';
 
 const base=process.env.LINKED_URL??'http://127.0.0.1:8766/demo/?sample=linked';
 const out=process.env.LINKED_OUT??'/tmp/packabunchas-linked-browser';
 await fs.mkdir(out,{recursive:true});
+const witnesses=JSON.parse(await fs.readFile(new URL('./linked-solutions.json',import.meta.url),'utf8'));
 const browser=await chromium.launch({headless:true}),checks=[],errors=[];
 async function fixture(width,height,touch=false){
   const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,isMobile:touch,hasTouch:touch});
@@ -41,43 +42,49 @@ async function fixture(width,height,touch=false){
   return {page,context,read,click,place,drag,tap};
 }
 try{
-  for(const [width,height,touch]of [[390,844,false],[320,568,true]]){
-    const f=await fixture(width,height,touch),tag=`${width}-${touch?'touch':'mouse'}`;
-    let state=await f.read();assert(state.linked);assert.equal(state.mode,'play');assert.equal(state.cabin.turns,0);
-    await f.page.screenshot({path:`${out}/${tag}-before.png`});
-    await f.click('sample-route');await f.page.screenshot({path:`${out}/${tag}-rules.png`});await f.click('modal-close');
-    // Capture the actual intermediate render, before the button becomes available again.
-    await f.click('turn-cabin');state=await f.read();assert.equal(state.cabin.turns,1);assert(state.cabinMotion);
-    await f.page.evaluate(()=>advanceTime(230));
-    await f.page.screenshot({path:`${out}/${tag}-turning.png`});
-    await f.page.evaluate(()=>advanceTime(600));
-    await f.page.screenshot({path:`${out}/${tag}-after.png`});
-    await f.click('undo');assert.equal((await f.read()).cabin.turns,0);
-    await f.click('turn-cabin');await f.page.evaluate(()=>advanceTime(600));
-    // C crosses the border. Trying to turn must retain all poses and show why.
-    await f.place('C',{x:0,y:0,r:0});state=await f.read();assert.deepEqual(state.cabin.blocked,['C']);
-    const before=state.pieces.map(p=>p.placed);
-    await f.click('turn-cabin');assert.deepEqual((await f.read()).pieces.map(p=>p.placed),before);
-    assert((await f.read()).notice.includes('跨在舱边'));
-    await f.page.screenshot({path:`${out}/${tag}-blocked.png`});
-    await f.click('undo');assert.equal((await f.read()).pieces.find(p=>p.id==='C').placed,null);
+ for(const [width,height,touch]of [[390,844,false],[320,568,true]]){
+  const f=await fixture(width,height,touch),tag=`${width}-${touch?'touch':'mouse'}`;
+  for(const l of LINKED_LEVELS){
+   let state=await f.read();assert.equal(state.level.id,l.id);assert.equal(state.mode,'play');
+   await f.page.screenshot({path:`${out}/${tag}-level-${l.id}.png`});
+   await f.click('menu');await f.click('modal-rules');await f.page.screenshot({path:`${out}/${tag}-rules-${l.id}.png`});await f.click('modal-close');
+   const witness=witnesses[l.id-1];
+   for(const [i,step]of witness.steps.entries()){
+    if(step.kind==='turn'){
+     await f.click(step.index?'turn-cabin-1':'turn-cabin');assert((await f.read()).cabinMotion);
+     if(i===witness.steps.findIndex(s=>s.kind==='turn')){await f.page.evaluate(()=>advanceTime(210));await f.page.screenshot({path:`${out}/${tag}-turn-${l.id}.png`});}
+     await f.page.evaluate(()=>advanceTime(600));
+    }else if(step.kind==='hold'){
+     await f.click('hold-'+step.index);assert.equal((await f.read()).heldCabin,step.index);
+     await f.page.screenshot({path:`${out}/${tag}-hold-${l.id}.png`});
+    }else await f.place(step.id,step.pose);
+   }
+   if(l.id===5){
+    const before=(await f.read()).pieces.map(p=>p.placed),held=(await f.read()).heldCabin;
     await f.page.reload();await f.page.waitForFunction(()=>window.render_game_to_text&&JSON.parse(render_game_to_text()).buttons.length>0);
-    assert.equal((await f.read()).cabin.turns,1);
-    state=await f.read();const fixed=Object.fromEntries(state.pieces.filter(p=>p.placed).map(p=>[p.id,p.placed]));
-    const solution=solve(LINKED_LEVEL,fixed).solution;
-    for(const p of LINKED_LEVEL.pieces.filter(p=>!p.locked))await f.place(p.id,solution[p.id]);
-    assert.equal((await f.read()).mode,'launch');
-    await f.page.screenshot({path:`${out}/${tag}-launch.png`});
-    await f.page.evaluate(()=>advanceTime(1800));assert.equal((await f.read()).mode,'chapter');
-    await f.page.screenshot({path:`${out}/${tag}-finished.png`});
-    assert.equal(await f.page.evaluate(key=>localStorage.getItem(key),SAVE_KEY),'release-save-sentinel');
-    await f.click('level-1');assert.equal((await f.read()).cabin.turns,0);
-    await f.click('turn-cabin');await f.page.evaluate(()=>advanceTime(600));
-    await f.click('restart');await f.click('modal-restart');assert.equal((await f.read()).cabin.turns,0);
-    assert.equal((await f.read()).pieces.filter(p=>p.placed).length,2);
-    checks.push(`${tag}: actual rotation animation, undo, border blocking, reload, drag/rotate all remaining crew, departure, replay, restart, release-save isolation`);
-    await f.context.close();
+    assert.deepEqual((await f.read()).pieces.map(p=>p.placed),before);assert.equal((await f.read()).heldCabin,held);
+   }
+   for(const p of l.pieces.filter(p=>!p.locked)){
+    if(JSON.stringify((await f.read()).pieces.find(q=>q.id===p.id).placed)!==JSON.stringify(witness.solution[p.id]))await f.place(p.id,witness.solution[p.id]);
+   }
+   assert.equal((await f.read()).mode,'launch');await f.page.screenshot({path:`${out}/${tag}-launch-${l.id}.png`});await f.page.evaluate(()=>advanceTime(1800));
   }
-  assert.deepEqual(errors,[]);
-  await fs.writeFile(`${out}/report.json`,JSON.stringify({passed:true,checks,errors},null,2));console.log(JSON.stringify({passed:true,checks,errors},null,2));
+  assert.equal((await f.read()).mode,'chapter');assert.equal((await f.read()).progress.cleared.length,6);
+  assert.equal((await f.read()).buttons.filter(b=>b.id.startsWith('level-')).length,6);
+  await f.page.screenshot({path:`${out}/${tag}-finished.png`});
+  await f.click('level-5');await f.click('hold-0');await f.click('undo');assert.equal((await f.read()).heldCabin,null);
+  await f.click('restart');await f.click('modal-restart');assert.deepEqual((await f.read()).cabin.turns,[0,0]);
+  await f.click('sample-route');await f.click('level-2');
+  const heavy=(await f.read()).pieces.find(p=>p.heavy),[cx,cy]=heavy.cells[0];
+  await f.tap({x:heavy.view.x+(cx+.5)*heavy.view.u,y:heavy.view.y+(cy+.5)*heavy.view.u});await f.click('rotate');
+  assert.equal((await f.read()).pieces.find(p=>p.heavy).rotation,heavy.rotation);assert((await f.read()).notice.includes('不能原地转'));
+  await f.click('sample-route');await f.click('level-4');await f.click('turn-cabin');await f.page.evaluate(()=>advanceTime(600));
+  await f.place('C',witnesses[3].solution.C);const before=(await f.read()).pieces.map(p=>p.placed);
+  await f.click('turn-cabin-1');assert.deepEqual((await f.read()).pieces.map(p=>p.placed),before);assert((await f.read()).notice.includes('跨在舱边'));
+  assert.equal(await f.page.evaluate(key=>localStorage.getItem(key),SAVE_KEY),'release-save-sentinel');
+  checks.push(`${tag}: all six real-input completions, shared rotation/transport/gears/holding, rule screens, automatic progression, save/reload, undo/restart, heavy rotation rejection, atomic border blocking`);
+  await f.context.close();
+ }
+ assert.deepEqual(errors,[]);
+ await fs.writeFile(`${out}/report.json`,JSON.stringify({passed:true,checks,errors},null,2));console.log(JSON.stringify({passed:true,checks,errors},null,2));
 }finally{await browser.close();}
