@@ -44,6 +44,21 @@ async function fixture(width,height,touch=false){
 try{
  for(const [width,height,touch]of [[390,844,false],[320,568,true]]){
   const f=await fixture(width,height,touch),tag=`${width}-${touch?'touch':'mouse'}`;
+  if(!touch){
+   const audio=await f.page.evaluate(async()=>{
+    const {playLinkedSound}=await import('./linked-sound.js'),result=[];
+    for(const kind of ['cabin','cabin-seat','full']){
+     const context=new OfflineAudioContext(1,48000*2,48000);
+     playLinkedSound(context,kind,{heavy:'D',groups:[{index:0},{index:1}]});
+     const buffer=await context.startRendering(),samples=buffer.getChannelData(0);
+     let peak=0,energy=0;for(const value of samples){peak=Math.max(peak,Math.abs(value));energy+=value*value;}
+     result.push({kind,peak,rms:Math.sqrt(energy/samples.length)});
+    }return result;
+   });
+   assert(audio.every(a=>a.peak>.01&&a.peak<1&&a.rms>0));
+   await fs.writeFile(`${out}/audio.json`,JSON.stringify(audio,null,2));
+   checks.push('Offline audio renders drive, heavy latch and full departure without silence or clipping');
+  }
   for(const l of LINKED_LEVELS){
    let state=await f.read();assert.equal(state.level.id,l.id);assert.equal(state.mode,'play');
    await f.page.screenshot({path:`${out}/${tag}-level-${l.id}.png`});
@@ -53,7 +68,9 @@ try{
     if(step.kind==='turn'){
      await f.click(step.index?'turn-cabin-1':'turn-cabin');assert((await f.read()).cabinMotion);
      if(i===witness.steps.findIndex(s=>s.kind==='turn')){await f.page.evaluate(()=>advanceTime(210));await f.page.screenshot({path:`${out}/${tag}-turn-${l.id}.png`});}
+     if(l.id===6&&(await f.read()).cabinMotion?.impact?.heavy){await f.page.evaluate(()=>advanceTime(180));await f.page.screenshot({path:`${out}/${tag}-heavy-turn-6.png`});}
      await f.page.evaluate(()=>advanceTime(600));
+     if(l.id===6&&(await f.read()).resonance?.impact?.heavy)await f.page.screenshot({path:`${out}/${tag}-heavy-seat-6.png`});
     }else if(step.kind==='hold'){
      await f.click('hold-'+step.index);assert.equal((await f.read()).heldCabin,step.index);
      await f.page.screenshot({path:`${out}/${tag}-hold-${l.id}.png`});
@@ -67,7 +84,9 @@ try{
    for(const p of l.pieces.filter(p=>!p.locked)){
     if(JSON.stringify((await f.read()).pieces.find(q=>q.id===p.id).placed)!==JSON.stringify(witness.solution[p.id]))await f.place(p.id,witness.solution[p.id]);
    }
-   assert.equal((await f.read()).mode,'launch');await f.page.screenshot({path:`${out}/${tag}-launch-${l.id}.png`});await f.page.evaluate(()=>advanceTime(1800));
+   assert.equal((await f.read()).mode,'launch');await f.page.screenshot({path:`${out}/${tag}-launch-${l.id}.png`});
+   if(l.id===6){await f.page.evaluate(()=>advanceTime(600));await f.page.screenshot({path:`${out}/${tag}-ignition-6.png`});}
+   await f.page.evaluate(()=>advanceTime(1800));
   }
   assert.equal((await f.read()).mode,'chapter');assert.equal((await f.read()).progress.cleared.length,6);
   assert.equal((await f.read()).buttons.filter(b=>b.id.startsWith('level-')).length,6);
