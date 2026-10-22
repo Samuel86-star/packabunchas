@@ -49,7 +49,7 @@ function controls({add,rect,text,context},ui,v){
  for(const [i]of cabins.entries()){
   const {x,y,w,h,cx}=cabinControlGeometry(level,g.board,s,i),side=cabins.length===1?'船舱':i?'右舱':'左舱',color=i?'#a4eaff':'#ffe4a0';
   const held=a.heldCabin===i,frozen=ui.mode!=='play'||!!ui.cabinMotion;
-  text(side,cx,y-5/s,11/s,color,650,'center');
+  text(side,cx,y+3/s,11/s,color,650,'center');
   add({id:i?'turn-cabin-1':'turn-cabin',label:'旋转'+side,visualLabel:'',x,y,w:h,h,kind:'hit-only',disabled:frozen||held,action:'turn-cabin:'+i});
   const focus=id=>ui.a.hint?.button===id||!ui.a.hint&&(ui.guide?.button===id||ui.guide?.buttons?.includes(id));
   const ring=(xx,id,active)=>{
@@ -58,7 +58,7 @@ function controls({add,rect,text,context},ui,v){
     context.save();context.lineWidth=2/s;
     rect(xx+5/s,y+5/s,34/s,34/s,'#fff0b544',17/s,'#fff0b5');
     // One stationary pointer identifies the exact icon, even with effects off.
-    context.fillStyle='#fff0b5';context.beginPath();context.moveTo(xx+18/s,y-1/s);context.lineTo(xx+26/s,y-1/s);context.lineTo(xx+22/s,y+5/s);context.closePath();context.fill();context.restore();
+    context.fillStyle='#fff0b5';context.beginPath();context.moveTo(xx,y+18/s);context.lineTo(xx,y+26/s);context.lineTo(xx+6/s,y+22/s);context.closePath();context.fill();context.restore();
    }
    rect(xx+(44-size)/2/s,y+(44-size)/2/s,size/s,size/s,active?'#d7bd7d':'#173f49',size/2/s,active?'#fff0bd':color);
   };
