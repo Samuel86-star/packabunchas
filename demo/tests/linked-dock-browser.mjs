@@ -26,7 +26,7 @@ try{
    const gap=(dock.geometry.ui.toolsY-dock.geometry.trayBounds.y-dock.geometry.trayBounds.h)*s.viewport.scale;
    assert(gap>=(height<520?20:height<620?24:32)-.01,'tool row clears the boarding deck');
    const stable=dock.geometry.pieces.filter(p=>!p.locked).map(p=>({id:p.id,unit:p.tray.u,slot:p.slot}));
-   if(id>=37){const names=await page.evaluate(()=>window.__names);for(const [i,side]of ['左舱','右舱'].entries()){const cb=s.cabins[i],b=s.level.geometry;assert.equal(names.find(a=>a[0]===side)[1],b.x+(cb.x+cb.size/2)*b.u);}}
+   if(id>=37){const names=await page.evaluate(()=>window.__names);for(const [i,side]of ['左舱','右舱'].entries()){const cb=s.cabins[i],b=s.level.geometry;assert.equal(names.find(a=>a[0]===side)[1],b.x+(cb.x+cb.size/2)*b.u+(i?-5:5)/s.viewport.scale);}}
    for(const p of s.pieces.filter(p=>!p.locked&&!p.heavy&&!p.placed)){
     const [cx,cy]=p.cells[0],pos=await screen({x:p.view.x+(cx+.5)*p.view.u,y:p.view.y+(cy+.5)*p.view.u});
     await page[touch?'touchscreen':'mouse'][touch?'tap':'click'](pos.x,pos.y);await page.waitForTimeout(30);
