@@ -91,7 +91,10 @@ test('turn controls anchor to outer cabin corners, with locks inward and names o
    assert.equal(hold.label,(i===held?'解锁':'锁定')+side);assert.equal(hold.visualLabel,'');assert(!hold.disabled);
    assert.equal(turn.y,group.turnY);assert.equal(hold.y,group.holdY);assert((i?turn.x-hold.x-hold.w:hold.x-turn.x-turn.w)*v.scale>=5.9);
    assert.equal(turn.x+turn.w/2,group.cornerX+(i?8:-8)/v.scale);assert.equal(hold.x,group.holdX);assert.equal(Math.sign(hold.x-turn.x),i?-1:1);
-   assert.equal(labels[i][0],side);assert.equal(labels[i][1],group.cx);assert.equal(labels[i][2],geometry.board.y-8/v.scale);
+   assert.equal(labels[i][0],side);assert.equal(labels[i][2],geometry.board.y-8/v.scale);
+   const nameX=labels[i][1],outerPadding=(i?hold.x+hold.w-nameX:nameX-hold.x)*v.scale-11;
+   assert(Math.abs(outerPadding-5)<1e-9,'cabin names have equal outer padding instead of touching the plate');
+   assert(Math.abs(nameX-(group.cx+(i?-27:27)/v.scale))*v.scale-11-7>=3.99,'name remains clear of the lock outline');
   }
  }
 });
