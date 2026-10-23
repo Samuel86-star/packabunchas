@@ -79,7 +79,7 @@ export function planLinked(level,a,{limit=6000}={}){
 }
 export function describeLinkedHint(level,a,step){
  const side=cabinsFor(level).length===1?'船舱':step.index?'右舱':'左舱';
- if(step.type==='turn')return {text:`下一步：点${side} ↻ 转一次`,button:step.index?'turn-cabin-1':'turn-cabin'};
+ if(step.type==='turn')return {text:`下一步：${side}转一次`,button:step.index?'turn-cabin-1':'turn-cabin'};
  if(step.type==='hold')return {text:`下一步：${a.heldCabin===step.index?'解锁': '固定'}${side}`,button:'hold-'+step.index};
  return {text:step.type==='remove'?'下一步：把描边伙伴移回待命区':'下一步：把描边伙伴拖到虚线位置'};
 }

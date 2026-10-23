@@ -917,7 +917,7 @@ export function makeRenderer(canvas,options={}){
       const msg=ui.resonance&&ui.wishMet?level.wish.thanks:ui.mode==='launch'?'大家都到齐了，出发！':ui.preview?(ui.preview.valid?'已吸附，松手确认':'这里放不下，松手会回原位'):ui.landing?`${ui.landing.boarded?'登船成功':'位置已调整'} · ${Object.keys(a.placements).length} / ${level.pieces.length}`:ui.notice?.text||
         (hintRemove?`先把 ${a.hint.id} 伙伴拖回待命区，再重新安排`:hintPlace?(hintValid?'把高亮伙伴拖到虚线附近，自动对齐':'局面变了，原提示暂不适用，可以撤销一步'):ui.challenge?.kind==='moves'?'登船、调整、移回和撤销摆放，各用 1 步':ui.challenge?.kind==='time'?'倒计时挑战 · 设置与提示中暂停':level.instruction);
       const cue=(!ui.preview&&!ui.notice?.error&&catalog.feel?.cue(ui))||(ui.guide&&!ui.preview&&!ui.notice?.error&&!ui.cabinMotion?ui.guide.text:msg);
-      if(catalog.ui){flow=false;catalog.ui.note({rect,text},ui,viewport);catalog.ui.controls({add,rect,text,context:c},ui,viewport);catalog.ui.tray({rect,text,creature,buttons,context:c},ui,viewport);flow=true;}else{
+      if(catalog.ui){flow=false;catalog.ui.note({rect,text,context:c},ui,viewport);catalog.ui.controls({add,rect,text,context:c},ui,viewport);catalog.ui.tray({rect,text,creature,buttons,context:c},ui,viewport);flow=true;}else{
       if(cue)readableNote(cue,529,{width:366,size:cue.length>24?12:14,error:ui.notice?.error||ui.preview?.valid===false});
       rect(18,560,354,158,'#071f2c',24);
       rect(18,554,354,158,gradient(554,158,'#f7ebca','#ad8c5d'),24,'#fff0bf');

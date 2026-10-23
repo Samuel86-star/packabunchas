@@ -9,23 +9,24 @@ import {hintDragState,paintLinkedHint} from './linked-hint-ui.js';
 // viewport transform as the canvas, pointer input and accessible DOM buttons.
 export function linkedLayout(level,a,v){
  const s=v.scale,h=v.logicalHeight,compact=h*s<620,buttonH=44/s,toolsGap=h*s<520?20:compact?24:32;
- const trayH=Math.max(128/s,Math.min(176,h*.20));
+ const trayH=Math.max(134/s,Math.min(176,h*.20)+6/s);
  const targetHeight=264*level.height/level.width;
- // Reserve toolbar/gaps, 86px for header/help and a 139px minimum
- // frame position for its controls. Art has 371px above + 332px below its hole.
- const footer=12+44+toolsGap+16;
- const hullScale=Math.max(.10,Math.min(.23,(h-(86+footer)/s-trayH-targetHeight)/703,(h-(139+footer)/s-trayH-targetHeight)/332));
- const rhythm=332*hullScale/42,top=Math.max(139/s,86/s+371*hullScale);
+ // Move the old header hint space into a real 32px ship/deck instruction lane.
+ // Reserve 62px for navigation and 115px for the first cabin corner.
+ // Art has 371px above and 332px below its opening.
+ const footer=12+44+toolsGap+32;
+ const hullScale=Math.max(.10,Math.min(.23,(h-(62+footer)/s-trayH-targetHeight)/703,(h-(115+footer)/s-trayH-targetHeight)/332));
+ const rhythm=332*hullScale/42,top=Math.max(115/s,62/s+371*hullScale);
  const bottom=h-footer/s-trayH-42*rhythm;
  const u=Math.min(264/level.width,(bottom-top)/level.height);
- const board={x:(390-level.width*u)/2,y:top+Math.max(0,bottom-top-level.height*u)*.25,u,w:level.width*u,h:level.height*u,rhythm,hullScale,hullCrownScale:Math.min(.23,(top-86/s)/371)};
- const tray={x:18,y:board.y+board.h+42*rhythm+16/s,w:354,h:trayH};
+ const board={x:(390-level.width*u)/2,y:top+Math.max(0,bottom-top-level.height*u)*.25,u,w:level.width*u,h:level.height*u,rhythm,hullScale,hullCrownScale:Math.min(.23,(top-62/s)/371)};
+ const tray={x:18,y:board.y+board.h+42*rhythm+32/s,w:354,h:trayH};
  const toolsY=tray.y+tray.h+toolsGap/s;
  const waiting=level.pieces.filter(p=>!p.locked);
  // Reserve each partner's full rotation envelope before looking at its pose.
  // One shared unit keeps both its own volume and its neighbours stable.
  const extents=waiting.map(p=>Math.max(...p.cells.flat())+1),total=extents.reduce((n,size)=>n+size,0);
- const availableW=tray.w-64/s,innerH=tray.h-72/s;
+ const availableW=tray.w-64/s,innerH=tray.h-78/s;
  // On narrow screens spend spare gaps before sacrificing 18px readable cells.
  const gap=Math.max(3,Math.min(10,Math.floor((availableW*s-total*18)/Math.max(1,waiting.length-1))))/s;
  const innerW=availableW-gap*(waiting.length-1);
@@ -40,7 +41,7 @@ export function linkedLayout(level,a,v){
   const pose=a.placements[p.id],trayPose={x,y,u:unit,w:cw*unit,h:ch*unit};
   return {...p,r,oriented:cells,tray:trayPose,slot:slotBox,view:pose?{x:board.x+pose.x*u,y:board.y+pose.y*u,u,w:cw*u,h:ch*u}:trayPose,placed:!!pose};
  });
- return {board,pieces,boardAreaTop:board.y-16/s,boardAreaBottom:board.y+board.h+20/s,trayBounds:tray,ui:{compact,controlsY:board.y-44/s,toolsY,buttonH,noteY:78/s,celebrationY:Math.max(board.y+board.h+90/s,h*.65)}};
+ return {board,pieces,boardAreaTop:board.y-16/s,boardAreaBottom:board.y+board.h+20/s,trayBounds:tray,ui:{compact,controlsY:board.y-44/s,toolsY,buttonH,noteY:tray.y-10/s,celebrationY:Math.max(board.y+board.h+90/s,h*.65)}};
 }
 export function linkedMessage(ui){
  if(ui.notice?.error)return ui.notice.text;
@@ -57,13 +58,23 @@ export function linkedMessage(ui){
  return '';
 }
 function header({text},ui,v){
+ if(ui.drag&&ui.a.hint?.status==='ready')return;
  text(`第 ${String(ui.level.id).padStart(2,'0')} 关`,195,48/v.scale,22/v.scale,'#fff1d3',800,'center');
 }
-function note({rect,text},ui,v){
+function note({rect,text,context},ui,v){
  const message=linkedMessage(ui);if(!message)return;
- const y=ui.geometry.ui.noteY,s=v.scale;
- rect(14,y-16/s,362,24/s,'#082f3deb',10);
- text(message,195,y,12/s,ui.notice?.error?'#ffcfaa':'#f3f6e8',650,'center',342);
+ const s=v.scale,dragging=ui.drag&&ui.a.hint?.status==='ready',y=dragging?49/s:ui.geometry.ui.noteY;
+ const w=dragging?230/s:354,x=(390-w)/2;
+ // During a hinted drag the status replaces the level title, safely away
+ // from a finger covering the bottom row. Resting instructions stay local.
+ rect(x,y-16/s,w,24/s,'#082f3deb',10);
+ const target=ui.a.hint?ui.a.hint.button:ui.guide?.button,turn=!ui.notice?.error&&target?.startsWith('turn-cabin');
+ if(turn&&context){
+  context.save();context.font=`bold ${12/s}px sans-serif`;
+  const width=Math.min(context.measureText(message)?.width??message.length*12/s,w-40/s);context.restore();
+  controlIcon(context,ui,target.endsWith('1')?1:0,'turn',195+10/s-width/2-16/s,y-5/s,s);
+ }
+ text(message,195+(turn?10/s:0),y,12/s,ui.notice?.error?'#ffcfaa':'#f3f6e8',650,'center',w-(turn?40:16)/s);
 }
 function controls({add,rect,text,context},ui,v){
  const s=v.scale,{level,a,geometry:g}=ui,cabins=cabinsFor(level);
@@ -74,6 +85,13 @@ function controls({add,rect,text,context},ui,v){
  for(const [i]of cabins.entries()){
   const {turnX:x,turnY:y,turnH,turnCenterY,holdX,holdY,holdW,h,cx,cornerX}=cabinControlGeometry(level,g.board,s,i),side=cabins.length===1?'船舱':i?'右舱':'左舱',color=i?'#a4eaff':'#ffe4a0';
   const held=a.heldCabin===i,frozen=ui.mode!=='play'||!!ui.cabinMotion;
+  const target=ui.a.hint?.button??(!ui.a.hint&&ui.guide?.button),teachingHold=!ui.a.hint&&ui.guide?.buttons?.includes('hold-'+i);
+  const turnTarget=target===(i?'turn-cabin-1':'turn-cabin'),holdTarget=target==='hold-'+i||teachingHold;
+  if(!ui.drag&&!frozen&&(turnTarget||holdTarget)){
+   const tx=turnTarget?cornerX:cx,ty=g.board.y-46/s;
+   rect(tx-23/s,ty,46/s,16/s,'#123e49',7/s,color);
+   text(turnTarget?'转这里':held?'解锁':'固定这边',tx,ty+12/s,11/s,color,750,'center');
+  }
   if(!level.clutch){rect(cx-16/s,g.board.y-10/s,32/s,14/s,'#173f49',5/s,color);text(side,cx,g.board.y+1/s,11/s,color,650,'center');}
   add({id:i?'turn-cabin-1':'turn-cabin',label:'旋转'+side,visualLabel:'',x,y,w:h,h:turnH,kind:'hit-only',disabled:frozen||held,action:'turn-cabin:'+i,dragThrough:true});
   const focus=id=>ui.a.hint?.button===id||!ui.a.hint&&(ui.guide?.button===id||ui.guide?.buttons?.includes(id));
