@@ -7,7 +7,7 @@ import {freshSave,SAVE_KEY} from '../storage.js';
 const out=process.env.ROTATION_OUT??'/tmp/nearby-rotation',base=process.env.GAME_BASE_URL??'http://127.0.0.1:8767';
 const browser=await chromium.launch({headless:true}),checks=[],errors=[];await fs.mkdir(out,{recursive:true});
 try{
- for(const native of [true,false])for(const [width,height]of native?[[320,480],[320,568],[375,667],[390,844]]:[[320,480],[390,844]])for(const id of [19,28,52,60]){
+ for(const native of [true,false])for(const [width,height]of native?[[320,480],[320,568],[375,667],[390,844],[428,926]]:[[320,480],[390,844]])for(const id of [19,28,52,60]){
   const level=catalog.levels[id-1],save=freshSave(catalog);save.current=newAttempt(level);save.sound=false;save.reducedMotion=false;for(let i=1;i<id;i++)save.cleared[i]=true;
   if(id===19){for(const key of ['A','B']){save.current.placements[key]=level.solution[key];save.current.rotations[key]=level.solution[key].r;}save.current.rotations.C=1;}
   const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:2}),page=await context.newPage(),cdp=await context.newCDPSession(page),tag=`${native?'native':'web'}-${width}x${height}-L${id}`;
@@ -20,14 +20,18 @@ try{
   const screen=p=>({x:box.x+vp.offsetX+p.x*vp.scale,y:box.y+vp.offsetY+p.y*vp.scale});
   const press=async id=>{const b=(await read()).buttons.find(b=>b.id===id);assert(b&&!b.disabled,tag+' '+id);const p=screen({x:b.x+b.w/2,y:b.y+b.h/2});await page.touchscreen.tap(p.x,p.y);await page.waitForTimeout(30);await page.evaluate(()=>advanceTime(0));};
   const touch=async(type,p)=>{await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:p?[{...screen(p),id:1}]:[]});await page.waitForTimeout(30);await page.evaluate(()=>advanceTime(0));};
-  await press('home-continue');const initial=await read();assert.equal(initial.level.id,id,tag+' loads requested level');let taps=0;
+  await press('home-continue');const initial=await read();assert.equal(initial.level.id,id,tag+' loads requested level');
+  const tool=initial.buttons.find(b=>b.id==='hint');
+  assert(Math.abs((vp.logicalHeight-tool.y-tool.h)*vp.scale-12)<.01,tag+' uses footer space and retains safe margin');
+  assert(screen({x:tool.x,y:tool.y+tool.h}).y<=height-(vp.insetBottom??0)-11.99,tag+' clears device gesture zone');
+  let taps=0;
   for(const p of initial.pieces.filter(p=>!p.placed&&!p.locked&&!p.heavy)){
    const [x,y]=p.cells[0],start={x:p.view.x+(x+.5)*p.view.u,y:p.view.y+(y+.5)*p.view.u};await touch('touchStart',start);await touch('touchEnd',start);
    const key=(await read()).buttons.find(b=>b.id==='rotate-nearby');assert(key,tag+' selected key');
    for(let n=1;n<=4;n++){
     await press('rotate-nearby');taps++;const state=await read(),q=state.pieces.find(q=>q.id===p.id);
     assert.equal(state.selected,p.id);assert.equal(q.rotation,(p.rotation+n)%4);assert.deepEqual(state.buttons.find(b=>b.id==='rotate-nearby'),key);assert.equal(q.view.u,p.view.u);
-    if(width===320&&height===480&&[19,28].includes(id))await page.screenshot({path:`${out}/${tag}-${p.id}-r${n}.png`});
+    if(width===320&&height===480&&[19,28].includes(id)||width===428&&n===4)await page.screenshot({path:`${out}/${tag}-${p.id}-r${n}.png`});
    }
    const q=(await read()).pieces.find(q=>q.id===p.id),[cx,cy]=[...q.cells].sort((a,b)=>b[1]-a[1])[0],end={x:q.view.x+(cx+.5)*q.view.u,y:q.view.y+(cy+.95)*q.view.u};
    await touch('touchStart',end);await touch('touchEnd',end);assert.equal((await read()).pieces.find(q=>q.id===p.id).rotation,q.rotation);
@@ -39,4 +43,4 @@ try{
   checks.push({native,width,height,id,taps});console.log('passed',tag,taps);await context.close();
  }
  assert.deepEqual(errors,[]);
-}finally{await fs.writeFile(`${out}/report.json`,JSON.stringify({passed:checks.length===24&&!errors.length,checks,errors},null,2));await browser.close();}
+}finally{await fs.writeFile(`${out}/report.json`,JSON.stringify({passed:checks.length===28&&!errors.length,checks,errors},null,2));await browser.close();}

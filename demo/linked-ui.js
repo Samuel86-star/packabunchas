@@ -25,7 +25,10 @@ export function linkedLayout(level,a,v){
  const u=Math.min(264/level.width,(bottom-top)/level.height);
  const board={x:(390-level.width*u)/2,y:top+Math.max(0,bottom-top-level.height*u)*.25,u,w:level.width*u,h:level.height*u,rhythm,hullScale,hullCrownScale:Math.min(.23,(top-headClearance/s)/371)};
  const tray={x:18,y:board.y+board.h+42*rhythm+lane/s,w:354,h:trayH};
- const toolsY=tray.y+tray.h+toolsGap/s;
+ // Keep the ship and display in place; give any unused footer to the deck.
+ // The viewport has already excluded the device's bottom gesture safe area.
+ const toolsY=Math.max(tray.y+tray.h+toolsGap/s,h-(12+44)/s);
+ tray.h=toolsY-tray.y-toolsGap/s;
  // Match the live tray to the material's inner surface (source y=338..650),
  // including the former toolbar gap now enclosed by the machine's sidewalls.
  const trayInterior={x:tray.x+24/s,y:tray.y+34/s,w:tray.w-48/s,h:toolsY-tray.y-44/s};

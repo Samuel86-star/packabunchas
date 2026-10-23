@@ -42,6 +42,16 @@ test('six layouts attach controls to their cabins without crowding adjacent cont
  }
 });
 
+test('all campaign trays use spare footer space while keeping controls above the safe bottom',()=>{
+ for(const [width,height,top,bottom]of [[320,480,62,0],[375,667,62,0],[390,844,82,21],[428,926,91,34]])for(const level of PRODUCTION_CAMPAIGN.levels){
+  const available=height-top-bottom,scale=Math.min(width/390,available/linkedUI.minHeight,1.4),v={scale,logicalHeight:Math.min(1000,available/scale)};
+  const g=linkedLayout(level,newAttempt(level),v),bottomGap=(v.logicalHeight-g.ui.toolsY-g.ui.buttonH)*scale;
+  assert(Math.abs(bottomGap-12)<.01,`L${level.id} ${width}x${height}: spare footer belongs to the tray, got ${bottomGap}px`);
+  assert((g.ui.toolsY+g.ui.buttonH)*scale+top<=height-bottom-11.99);
+  assert(g.trayBounds.h*scale>=127.99);
+ }
+});
+
 test('selected waiting crew keep one stationary rotation key in every orientation, with clear artwork and drag-through padding',()=>{
  for(const [width,height]of [[320,418],[320,480],[375,548],[390,844],[460,737]])for(const level of [...LINKED_LEVELS,...PRODUCTION_CAMPAIGN.levels]){
   const v={scale:Math.min(width/390,height/linkedUI.minHeight,1.4)};v.logicalHeight=Math.min(1000,height/v.scale);
