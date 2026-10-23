@@ -5,6 +5,7 @@ import {LINKED_LEVELS} from '../linked-level.js';
 import {linkedLayout,linkedMessage,linkedUI} from '../linked-ui.js';
 import {cabinControlGeometry} from '../linked-clutch.js';
 import {linkedGuide} from '../linked-guide.js';
+import {nearbyRotation} from '../linked-dock.js';
 import {newAttempt,turnCabin,holdCabin} from '../core.js';
 const context=()=>new Proxy({},{get:(_,key)=>key==='createLinearGradient'?()=>({addColorStop(){}}):(...args)=>{},set:()=>true});
 const api=buttons=>({add:b=>buttons.push(b),rect(){},text(){},context:context()});
@@ -29,11 +30,40 @@ test('six layouts attach controls to their cabins without crowding adjacent cont
   const toolGap=(g.ui.toolsY-g.trayBounds.y-g.trayBounds.h)*v.scale;
   assert(Math.abs(toolGap-(height<520?20:height<620?24:32))<.01,'toolbar is visibly separated from the deck');
   assert((v.logicalHeight-g.ui.toolsY-g.ui.buttonH)*v.scale>=11.99,'toolbar retains its bottom safe margin');
-  assert(Math.abs((g.trayBounds.y-g.board.y-g.board.h-42*g.board.rhythm)*v.scale-16)<.01,'ship and tray keep a tight 16px gap');
-  assert((g.ui.controlsY-23/v.scale)*v.scale>=72,'controls clear transient help and navigation');
+  assert(Math.abs((g.trayBounds.y-g.board.y-g.board.h-42*g.board.rhythm)*v.scale-32)<.01,'ship and tray reserve a full instruction lane');
+  assert(g.ui.controlsY*v.scale>=70.99,'cabin controls clear navigation');
+  assert((g.ui.noteY-16/v.scale-g.board.y-g.board.h-42*g.board.rhythm)*v.scale>=5.99);
+  assert((g.trayBounds.y-g.ui.noteY-8/v.scale)*v.scale>=1.99);
   assert(g.trayBounds.h*v.scale>=99.99);
   for(const p of g.pieces.filter(p=>!p.locked)){assert(p.tray.y>=g.trayBounds.y);assert(p.tray.y+p.tray.h<=g.trayBounds.y+g.trayBounds.h);}
   assert.deepEqual(buttons.slice(-3).map(b=>b.label),['撤销','旋转','提示']);
+ }
+});
+
+test('one nearby rotation target follows only selected waiting ordinary crew, never covering a body',()=>{
+ for(const [width,height]of [[320,480],[375,548],[390,844],[460,737]])for(const level of [...LINKED_LEVELS,...LINKED_CAMPAIGN.levels]){
+  const v={scale:Math.min(width/390,height/linkedUI.minHeight,1.4)};v.logicalHeight=Math.min(1000,height/v.scale);
+  const a=newAttempt(level),geometry=linkedLayout(level,a,v),ui={level,a,geometry,mode:'play'};
+  assert.equal(nearbyRotation(ui,v.scale),null);
+  for(const p of geometry.pieces){
+   const state={...ui,selected:p.id},b=nearbyRotation(state,v.scale);
+   if(p.locked||p.heavy||p.placed){assert.equal(b,null);continue;}
+   assert(b);assert.equal(b.action,'rotate');assert(Math.abs(b.w*v.scale-44)<1e-9);assert(Math.abs(b.h*v.scale-44)<1e-9);
+   assert.equal(b.cx,p.slot.x+p.slot.w/2);assert(b.y+b.h<geometry.ui.toolsY-4/v.scale);
+   for(const q of geometry.pieces.filter(q=>!q.locked&&!q.placed))assert(q.view.y+q.view.h<=b.y,'local control clears every draggable crew body');
+   for(const override of [{drag:{id:p.id}},{returning:{id:p.id}},{cabinMotion:{}},{mode:'launch'}])assert.equal(nearbyRotation({...state,...override},v.scale),null);
+  }
+ }
+});
+
+test('resting hints occupy the ship/deck lane; dragged hints replace the title outside the finger area',()=>{
+ const level=LINKED_LEVELS[4],a=newAttempt(level),v={scale:320/390,logicalHeight:585},geometry=linkedLayout(level,a,v);
+ a.hint={status:'ready',type:'place',id:'C',pose:{x:0,y:0,r:0}};
+ for(const drag of [null,{id:'C'}]){
+  const labels=[],boxes=[],ui={level,a,geometry,drag,guide:{button:'turn-cabin'}},api={context:context(),rect:(...x)=>boxes.push(x),text:(...x)=>labels.push(x)};
+  linkedUI.note(api,ui,v);assert.equal(labels[0][2],drag?49/v.scale:geometry.ui.noteY);
+  assert.equal(labels[0][1],195,'a placement hint suppresses the tutorial rotation symbol');
+  labels.length=0;linkedUI.header(api,ui,v);assert.equal(labels.length,drag?0:1);
  }
 });
 

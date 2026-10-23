@@ -8,7 +8,7 @@ export function linkedGuide(level,a,save){
     if(save?.learned?.heavy||save?.cleared?.[level.id]||states.some(s=>s.rotations[p.id]!==p.initialRotation))return {stage:'done'};
     const status=cabinTurnStatus(level,a);
     if(status.blocked.length)return {stage:'blocked',text:'先移开跨过金框的伙伴，再转舱'};
-    if(status.carried.includes(p.id))return {stage:'turn',button:'turn-cabin',text:'点舱旁 ↻，带重型伙伴调头'};
+    if(status.carried.includes(p.id))return {stage:'turn',button:'turn-cabin',text:'转动船舱，带重型伙伴调头'};
     for(let y=cb.y;y<cb.y+cb.size;y++)for(let x=cb.x;x<cb.x+cb.size;x++){
       const pose={x,y,r:a.rotations[p.id]};
       if(validPlacement(level,a.placements,p.id,pose)&&occupied(p,pose).every(([xx,yy])=>xx>=cb.x&&xx<cb.x+cb.size&&yy>=cb.y&&yy<cb.y+cb.size))return {stage:'load',piece:p.id,pose,text:'把重型伙伴拖到虚线处'};
@@ -24,9 +24,9 @@ export function linkedGuide(level,a,save){
     if(a.heldCabin===null)return {stage:'hold',buttons:['hold-0','hold-1'],text:'点舱旁小锁，固定这一边'};
     const other=1-a.heldCabin;
     if(cabinTurnStatus(level,a,other).blocked.length)return {stage:'blocked',text:'先移开跨舱伙伴，固定的那边会保持不动'};
-    return {stage:'solo',button:other?'turn-cabin-1':'turn-cabin',text:`${a.heldCabin===0?'左':'右'}舱不动了，点${other===0?'左':'右'}舱旁 ↻`};
+    return {stage:'solo',button:other?'turn-cabin-1':'turn-cabin',text:`${a.heldCabin===0?'左':'右'}舱固定，转动${other===0?'左':'右'}舱`};
   }
-  if(level.lessonKind!=='none'&&save&&!save.learned?.turn&&!Object.keys(save.cleared??{}).length&&states.every(s=>s.cabinTurns.every(t=>t===0)))return {stage:'intro',button:'turn-cabin',text:'点舱旁 ↻，整舱一起转'};
+  if(level.lessonKind!=='none'&&save&&!save.learned?.turn&&!Object.keys(save.cleared??{}).length&&states.every(s=>s.cabinTurns.every(t=>t===0)))return {stage:'intro',button:'turn-cabin',text:'点舱角按钮，整舱一起转'};
   return null;
 }
 

@@ -19,9 +19,9 @@ function lock(c,x,y,s,color,open=false){
  c.beginPath();c.moveTo(-4,-1);c.lineTo(-4,-4);c.bezierCurveTo(-4,-10,4,-10,4,-4);if(!open)c.lineTo(4,-1);c.stroke();
  c.beginPath();c.moveTo(0,3);c.lineTo(0,5);c.stroke();c.restore();
 }
-function rotation(c,x,y,s,turns,color){
+export function rotation(c,x,y,s,turns,color){
  c.save();c.translate(x,y);c.scale(.9/s,.9/s);c.strokeStyle=color;c.lineWidth=2.4;c.lineCap='round';c.lineJoin='round';
- // Use the original square-and-turn symbol on the actual control only.
+ // One square-and-turn symbol is shared by the control and its instruction.
  // Mirror the arrow while the gear train carries this cabin counterclockwise.
  if(turns===3)c.scale(-1,1);
  c.beginPath();c.rect(-7,-1,7,7);c.moveTo(-2,-8);c.arc(-2,1,9,-Math.PI/2,0);c.moveTo(3,-3);c.lineTo(7,1);c.lineTo(10,-3);c.stroke();c.restore();
