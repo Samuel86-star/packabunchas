@@ -4,6 +4,29 @@ import {deckMaterial,buttonMaterial} from './linked-materials.js';
 function gradient(c,y,h,top,bottom){
  const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,top);g.addColorStop(1,bottom);return g;
 }
+function deckLettering(c,b,s,count,total){
+ c.save();c.translate(b.x,b.y);c.scale(1/s,1/s);
+ const w=b.w*s,face='"Yuanti SC","Hiragino Maru Gothic ProN","Arial Rounded MT Bold","Microsoft YaHei",sans-serif';
+ const plate=(x,width)=>{
+  c.fillStyle='#073f4c';c.beginPath();c.roundRect(x,14,width,23,6);c.fill();
+  c.fillStyle=gradient(c,14,22,'#287a7d','#145461');c.strokeStyle='#9bbba2';c.lineWidth=.8;
+  c.beginPath();c.roundRect(x,13,width,22,6);c.fill();c.stroke();
+  c.strokeStyle='#dbdfbb55';c.beginPath();c.moveTo(x+8,15);c.lineTo(x+width-8,15);c.stroke();
+ };
+ // Embedded nameplate and capacity window live entirely in the reserved header.
+ c.strokeStyle='#a2d4bf66';c.lineWidth=1;c.beginPath();c.moveTo(109,24);c.lineTo(w-135,24);c.stroke();
+ plate(24,85);plate(w-135,111);
+ c.fillStyle='#ead9a9';c.beginPath();c.moveTo(33,20);c.lineTo(39,24);c.lineTo(33,28);c.closePath();c.fill();
+ c.font=`900 13px ${face}`;c.textAlign='left';c.textBaseline='alphabetic';c.lineJoin='round';
+ for(const [i,char]of [...'待命区'].entries()){
+  const x=47+i*16;c.lineWidth=2;c.strokeStyle='#0a3d48';c.strokeText(char,x,29);
+  c.fillStyle=gradient(c,18,12,'#fff9df','#e6d3a1');c.fillText(char,x,28.5);
+ }
+ c.font=`700 11px ${face}`;c.fillStyle='#c2dfd0';c.fillText('已登船',w-125,28.5);
+ c.fillStyle='#0a3f4c';c.beginPath();c.roundRect(w-84,17,50,15,4);c.fill();
+ c.font='800 13px "Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif';c.textAlign='center';c.fillStyle='#fff0c8';c.fillText(`${count} / ${total}`,w-59,29);
+ c.restore();
+}
 export function paintDock({rect,text,creature,buttons,context:c},ui,v){
  const b=ui.geometry.trayBounds,s=v.scale;
  c.save();c.lineWidth=1/s;
@@ -23,8 +46,7 @@ export function paintDock({rect,text,creature,buttons,context:c},ui,v){
   c.fillStyle='#9ccac1';c.beginPath();c.arc(x-.4/s,y-.5/s,.8/s,0,Math.PI*2);c.fill();
  }
  }
- text('待命区',b.x+28/s,b.y+28/s,11/s,'#fff1d3',750);
- text(`已登船 ${Object.keys(ui.a.placements).length} / ${ui.level.pieces.length}`,b.x+b.w-28/s,b.y+28/s,11/s,'#e7fff2',650,'right');
+ deckLettering(c,b,s,Object.keys(ui.a.placements).length,ui.level.pieces.length);
  c.save();c.beginPath();c.roundRect(b.x+10/s,b.y+28/s,b.w-20/s,b.h-39/s,10/s);c.clip();
  for(const p of ui.geometry.pieces.filter(p=>!p.locked)){
   const slot=p.slot;

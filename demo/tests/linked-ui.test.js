@@ -9,7 +9,7 @@ import {newAttempt,turnCabin,holdCabin} from '../core.js';
 const context=()=>new Proxy({},{get:(_,key)=>key==='createLinearGradient'?()=>({addColorStop(){}}):(...args)=>{},set:()=>true});
 const api=buttons=>({add:b=>buttons.push(b),rect(){},text(){},context:context()});
 
-test('six layouts attach 44px controls above the matching cabin without crowding the grid, tray or toolbar',()=>{
+test('six layouts attach controls to their cabins without crowding adjacent controls, tray or toolbar',()=>{
  for(const [width,height]of [[390,844],[375,667],[320,568],[375,548],[320,480]])for(const level of LINKED_LEVELS){
   const v={scale:Math.min(width/390,height/linkedUI.minHeight,1.4)};v.logicalHeight=Math.min(1000,height/v.scale);
   const a=newAttempt(level),g=linkedLayout(level,a,v),ui={level,a,geometry:g,mode:'play',guide:linkedGuide(level,a)},buttons=[];
@@ -17,7 +17,8 @@ test('six layouts attach 44px controls above the matching cabin without crowding
   for(const b of buttons){
    assert(b.h*v.scale>=43.99);assert(b.w*v.scale>=43.99);assert(b.x>=0&&b.x+b.w<=390);
    assert((b.y+b.h)*v.scale<=height);
-   if(b.id.startsWith('turn-')||b.id.startsWith('hold-'))assert(b.y+b.h<=g.board.y+1e-9,'controls never enter the draggable grid');
+   if(b.id.startsWith('turn-')){assert(b.dragThrough);assert(Math.abs((b.y+b.h-g.board.y)*v.scale-14)<1e-9,'only the lower half-disc enters the grid');}
+   else if(b.id.startsWith('hold-'))assert(b.y+b.h<=g.board.y+1e-9,'locks remain outside the draggable grid');
    else assert(b.y>g.trayBounds.y+g.trayBounds.h);
   }
   for(const b of buttons)for(const other of buttons)if(b!==other){
@@ -73,17 +74,17 @@ test('restored toolbar has undo, partner rotation and a usable hint; heavy rotat
 });
 
 
-test('turn discs and named lock plates touch their frames with hit areas entirely above the grid',()=>{
+test('turn disc centres coincide with cabin corners and the entire visible disc accepts input',()=>{
  const level=LINKED_LEVELS[5],a=newAttempt(level);holdCabin(level,a,0);
  const v={scale:320/390,logicalHeight:480/(320/390)},geometry=linkedLayout(level,a,v),buttons=[],rects=[];
  linkedUI.controls({...api(buttons),rect:(...r)=>rects.push(r)},{level,a,geometry,mode:'play'},v);
- assert(buttons.every(b=>b.kind==='hit-only'&&b.h*v.scale===44));
+ assert(buttons.every(b=>b.kind==='hit-only'&&Math.abs(b.h*v.scale-(b.dragThrough?58:44))<1e-9));
  const discs=rects.filter(r=>r[3]*v.scale>=27.99&&r[3]*v.scale<=30.01);
  assert.equal(discs.length,2);assert(discs.every(r=>r[2]*v.scale<=30.01));
  for(const button of buttons.filter(b=>b.id.startsWith('turn-'))){
   const group=cabinControlGeometry(level,geometry.board,v.scale,button.id==='turn-cabin-1'?1:0);
   const disc=discs.find(r=>Math.abs(r[0]+r[2]/2-group.cornerX)<1e-9);
-  assert(disc);assert(Math.abs(disc[1]+disc[3]-geometry.board.y)<1e-9,'turn disc directly touches the frame');
+  assert(disc);assert(Math.abs(disc[1]+disc[3]/2-geometry.board.y)<1e-9,'disc centre is exactly the top corner');
   assert(disc[0]>=button.x-1e-9&&disc[0]+disc[2]<=button.x+button.w+1e-9);
   assert(disc[1]>=button.y&&disc[1]+disc[3]<=button.y+button.h+1e-9,'every visible part of the button is clickable');
  }

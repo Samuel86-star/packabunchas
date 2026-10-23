@@ -14,7 +14,7 @@ const canvas=document.querySelector('canvas'),controls=document.querySelector('#
 if(catalog?.linked)document.body.classList.add('linked-sample');
 const renderer=makeRenderer(canvas,{onBrandNeeded:loadBrand,catalog,...(catalog?.linked?{touchOnly:true,viewport:()=>{const b=canvas.getBoundingClientRect();return {width:b.width,height:b.height,pixelRatio:devicePixelRatio};}}:{})});let controlSignature='',brandIcon=null;
 let storage;try{storage=window.localStorage;}catch{storage={getItem(){throw Error('Storage unavailable');},setItem(){throw Error('Storage unavailable');}};}
-let audio,artLoader;
+let audio,artLoader,controlDrag=null;
 const music=createMusic({createAudio:()=>new Audio(),src:new URL('../assets/audio/star-voyage.mp3',import.meta.url).href,onError:()=>console.warn('背景音乐暂不可用，游戏可继续')});
 music.setHidden(document.hidden);
 function sound(kind,detail={}){
@@ -40,9 +40,24 @@ function syncControls(specs,action){
     const b=document.createElement('button');b.type='button';b.className='game-control'+(s.piece?' piece-control':'');b.dataset.control=s.id;b.dataset.action=s.action;b.id='control-'+s.id;b.setAttribute('aria-label',s.label);b.textContent=s.label;b.disabled=!!s.disabled;
     const box=vp?{x:(vp.offsetX+s.x*vp.scale)/vp.width,y:(vp.offsetY+s.y*vp.scale)/vp.height,w:s.w*vp.scale/vp.width,h:(s.h??50)*vp.scale/vp.height}:{x:s.x/W,y:s.y/H,w:s.w/W,h:(s.h??50)/H};
     Object.assign(b.style,{left:box.x*100+'%',top:box.y*100+'%',width:box.w*100+'%',height:box.h*100+'%'});
+    if(s.dragThrough){
+      if(s.disabled)b.style.pointerEvents='none';
+      else b.addEventListener('pointerdown',e=>{
+        if(e.button!==0)return;
+        e.preventDefault();e.stopPropagation();music.activate();
+        if(!e.isPrimary){controlDrag=null;game.pointerCancel();return;}
+        const p=point(e),state=game.getState();
+        const overCrew=state.pieces.some(q=>!q.locked&&q.placed&&q.cells.some(([x,y])=>p.x>=q.view.x+x*q.view.u&&p.x<=q.view.x+(x+1)*q.view.u&&p.y>=q.view.y+y*q.view.u&&p.y<=q.view.y+(y+1)*q.view.u));
+        controlDrag={id:e.pointerId,start:p,moved:false,action:s.action};
+        if(overCrew)game.pointerDown({id:e.pointerId,point:p,touch:e.pointerType==='touch',button:0});
+        // Capture on canvas so drag, resize and cancellation cannot produce a
+        // second native button click. Keyboard activation still uses click.
+        canvas.setPointerCapture(e.pointerId);
+      });
+    }
     if(s.backdrop){b.classList.add('modal-backdrop');b.tabIndex=-1;b.setAttribute('aria-hidden','true');}
     if(s.kind==='setting-toggle'){b.setAttribute('role','switch');b.setAttribute('aria-checked',String(!!s.on));}
-    b.addEventListener('click',()=>{music.activate();action(s.action);});return b;
+    b.addEventListener('click',e=>{if(s.dragThrough&&e.detail!==0)return;music.activate();action(s.action);});return b;
   }));
   if(focused)controls.querySelector(`[data-control="${focused}"]`)?.focus({preventScroll:true});
 }
@@ -63,19 +78,20 @@ artLoader=loadGameArt({createImage:()=>new Image(),resolve:file=>new URL('../ass
   onAsset:(id,image)=>renderer.setArtAsset(id,image),onState:state=>{renderer.setArtStatus(state);game.redraw();}});
 catalog?.ui?.load?.(()=>game.redraw());
 function point(e){const b=canvas.getBoundingClientRect();if(catalog?.linked)return renderer.screenToGame({x:e.clientX-b.left,y:e.clientY-b.top});return {x:(e.clientX-b.left)/b.width*W,y:(e.clientY-b.top)/b.height*H};}
-canvas.addEventListener('pointerdown',e=>{music.activate();if(e.pointerType==='touch')e.preventDefault();game.pointerDown({id:e.pointerId,point:point(e),touch:e.pointerType==='touch',button:e.button});});
-window.addEventListener('pointermove',e=>{if(e.buttons)e.preventDefault();game.pointerMove({id:e.pointerId,point:point(e),buttons:e.buttons});});
-window.addEventListener('pointerup',e=>game.pointerUp({id:e.pointerId,point:point(e)}));
+canvas.addEventListener('pointerdown',e=>{if(controlDrag&&controlDrag.id!==e.pointerId)controlDrag=null;music.activate();if(e.pointerType==='touch')e.preventDefault();game.pointerDown({id:e.pointerId,point:point(e),touch:e.pointerType==='touch',button:e.button});});
+window.addEventListener('pointermove',e=>{const p=point(e);if(controlDrag?.id===e.pointerId&&Math.hypot(p.x-controlDrag.start.x,p.y-controlDrag.start.y)>=5)controlDrag.moved=true;if(e.buttons)e.preventDefault();game.pointerMove({id:e.pointerId,point:p,buttons:e.buttons});});
+window.addEventListener('pointerup',e=>{const pending=controlDrag?.id===e.pointerId?controlDrag:null,p=point(e);controlDrag=null;game.pointerUp({id:e.pointerId,point:p});if(pending&&!pending.moved&&Math.hypot(p.x-pending.start.x,p.y-pending.start.y)<5)game.action(pending.action);});
 window.addEventListener('mouseup',e=>{if(e.button===0)game.mouseUp(point(e));});
-window.addEventListener('pointercancel',e=>game.pointerCancel(e.pointerId));
-canvas.addEventListener('lostpointercapture',e=>game.lostCapture(e.pointerId));
-window.addEventListener('blur',()=>{music.setInterrupted(true);game.setHidden(true);});
+window.addEventListener('pointercancel',e=>{controlDrag=null;game.pointerCancel(e.pointerId);});
+canvas.addEventListener('lostpointercapture',e=>{if(controlDrag?.id===e.pointerId)controlDrag=null;game.lostCapture(e.pointerId);});
+window.addEventListener('blur',()=>{controlDrag=null;music.setInterrupted(true);game.setHidden(true);});
 window.addEventListener('focus',()=>{music.setInterrupted(false);game.setHidden(document.hidden);});
-window.addEventListener('pagehide',()=>{music.setHidden(true);game.setHidden(true);});
+window.addEventListener('pagehide',()=>{controlDrag=null;music.setHidden(true);game.setHidden(true);});
 window.addEventListener('pageshow',()=>{music.setHidden(document.hidden);game.setHidden(document.hidden);});
-document.addEventListener('visibilitychange',()=>{music.setHidden(document.hidden);game.setHidden(document.hidden);});
-window.addEventListener('resize',()=>game.resize());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)controlDrag=null;music.setHidden(document.hidden);game.setHidden(document.hidden);});
+window.addEventListener('resize',()=>{controlDrag=null;game.resize();});
 window.addEventListener('keydown',e=>{
+  if(e.key==='Escape')controlDrag=null;
   if(!e.metaKey&&!e.ctrlKey&&!e.altKey)music.activate();
   if(e.key.toLowerCase()==='f'&&!e.metaKey&&!e.ctrlKey){e.preventDefault();if(document.fullscreenElement)document.exitFullscreen?.();else document.querySelector('#game').requestFullscreen?.().catch(()=>{});return;}
   if(e.key.startsWith('Arrow')||['r','z'].includes(e.key.toLowerCase())||(e.key==='Enter'&&e.target===canvas))e.preventDefault();

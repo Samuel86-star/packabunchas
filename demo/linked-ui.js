@@ -71,10 +71,10 @@ function controls({add,rect,text,context},ui,v){
   rect(centers[0],y,centers[1]-centers[0],2/s,'#ffe4a0',1/s);rect((centers[0]+centers[1])/2-4/s,y-3/s,8/s,8/s,'#ffe4a0',4/s);
  }
  for(const [i]of cabins.entries()){
-  const {turnX:x,turnY:y,turnCenterY,holdX,holdY,holdW,h,cx,cornerX}=cabinControlGeometry(level,g.board,s,i),side=cabins.length===1?'船舱':i?'右舱':'左舱',color=i?'#a4eaff':'#ffe4a0';
+  const {turnX:x,turnY:y,turnH,turnCenterY,holdX,holdY,holdW,h,cx,cornerX}=cabinControlGeometry(level,g.board,s,i),side=cabins.length===1?'船舱':i?'右舱':'左舱',color=i?'#a4eaff':'#ffe4a0';
   const held=a.heldCabin===i,frozen=ui.mode!=='play'||!!ui.cabinMotion;
   if(!level.clutch){rect(cx-16/s,g.board.y-10/s,32/s,14/s,'#173f49',5/s,color);text(side,cx,g.board.y+1/s,11/s,color,650,'center');}
-  add({id:i?'turn-cabin-1':'turn-cabin',label:'旋转'+side,visualLabel:'',x,y,w:h,h,kind:'hit-only',disabled:frozen||held,action:'turn-cabin:'+i});
+  add({id:i?'turn-cabin-1':'turn-cabin',label:'旋转'+side,visualLabel:'',x,y,w:h,h:turnH,kind:'hit-only',disabled:frozen||held,action:'turn-cabin:'+i,dragThrough:true});
   const focus=id=>ui.a.hint?.button===id||!ui.a.hint&&(ui.guide?.button===id||ui.guide?.buttons?.includes(id));
   const ring=(xx,cy,id,active)=>{
    const size=active?30:28;
