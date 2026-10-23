@@ -127,8 +127,9 @@ function afterChange(kind='drop',id=selected,detail={}){
   const newWish=wish&&!lastWish&&kind!=='undo';lastWish=wish;
   if(enhanced&&newWish)resonance={kind:'wish',at:time};
   landing=kind==='drop'&&a.placements[id]?{id,pose:{...a.placements[id]},at:time,boarded:!a.history.at(-1)?.placements[id]}:null;
-  if(!full||!enhanced)sound(enhanced&&newWish?'wish':enhanced&&landing?.boarded?'board':kind==='undo'?'rotate':kind,{count:Object.keys(a.placements).length,...detail});
-  if(landing)platform.announce?.(`${landing.boarded?'登船成功':'位置已调整'}，已登船 ${Object.keys(a.placements).length} / ${level.pieces.length}`);
+  if(landing&&enhanced&&!full){const milestone=catalog.feel?.land?.(level,a,id);if(milestone)landing.milestone=milestone;}
+  if(!full||!enhanced)sound(landing?.milestone?'crew-seat':enhanced&&newWish?'wish':enhanced&&landing?.boarded?'board':kind==='undo'?'rotate':kind,{count:Object.keys(a.placements).length,...detail,...(landing?.milestone?{milestone:landing.milestone}:{})});
+  if(landing)platform.announce?.(landing.milestone?.text??`${landing.boarded?'登船成功':'位置已调整'}，已登船 ${Object.keys(a.placements).length} / ${level.pieces.length}`);
   if(complete(level,a.placements)){
     settle(save,level,a);store();cancelDrag();selected=null;mode='launch';launchTime=0;sound(enhanced?'full':'win',{wish});platform.announce?.(wish?'心愿达成，满载出发！':'所有伙伴已登船，救援完成！');
   }else{save.current=a;checkChallenge();store();}
@@ -403,7 +404,7 @@ function pointerUp({id,point:p}){
 function mouseUp(p){if(pointer&&!pointer.touch)pointerUp({id:pointer.id,point:p});}
 function pointerCancel(id){if(id===undefined||pointer?.id===id){cancelDrag();draw();}}
 function lostCapture(id){if(pointer?.touch&&pointer.id===id){cancelDrag();draw();}}
-function suspend(){syncChallenge();cabinMotion=null;if(resonance?.impact)resonance=null;friendTransition=null;if(mode==='launch'||mode==='reward')finishDeparture();if(mode==='travel')arriveChapter();chapterTransition=null;levelArrival=null;completionReward=null;if(mode==='result')resultReveal=null;if(mode==='home'){homeArrival=null;homeArrivalSeen=true;}cancelDrag();store();draw();}
+function suspend(){syncChallenge();cabinMotion=null;landing=null;if(resonance?.impact)resonance=null;friendTransition=null;if(mode==='launch'||mode==='reward')finishDeparture();if(mode==='travel')arriveChapter();chapterTransition=null;levelArrival=null;completionReward=null;if(mode==='result')resultReveal=null;if(mode==='home'){homeArrival=null;homeArrivalSeen=true;}cancelDrag();store();draw();}
 function setHidden(value){syncChallenge();hidden=value;challengeClock=now();if(hidden){stopFrames();suspend();}else draw();}
 function resize(){friendTransition=null;cancelDrag();renderer.resize();draw();}
 function keyDown(e){

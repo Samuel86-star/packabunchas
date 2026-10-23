@@ -1,0 +1,39 @@
+[
+  {
+    "kind": "crew-seat",
+    "milestone": {
+      "kind": "boarding",
+      "count": 1
+    },
+    "peak": 0.06988556683063507,
+    "rms": 0.007171878254003673,
+    "last": 0.179125
+  },
+  {
+    "kind": "crew-seat",
+    "milestone": {
+      "kind": "boarding",
+      "count": 2
+    },
+    "peak": 0.07088673114776611,
+    "rms": 0.00717227681512499,
+    "last": 0.17891666666666667
+  },
+  {
+    "kind": "crew-seat",
+    "milestone": {
+      "kind": "transfer",
+      "count": 2
+    },
+    "peak": 0.07088673114776611,
+    "rms": 0.00717227681512499,
+    "last": 0.17891666666666667
+  },
+  {
+    "kind": "full",
+    "milestone": null,
+    "peak": 0.13907623291015625,
+    "rms": 0.020639228466894557,
+    "last": 0.937875
+  }
+]

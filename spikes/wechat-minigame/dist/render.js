@@ -895,7 +895,7 @@ function makeRenderer(canvas,options={}){
         c.save();c.globalAlpha=pulse;c.strokeStyle=ui.wishMet?'#ffe5a0':'#b8fff0';c.lineWidth=4;c.shadowColor=c.strokeStyle;c.shadowBlur=ui.reduced?0:18;
         for(const p of g.pieces){c.save();c.translate(p.view.x,p.view.y);strokeCommands(cellContourCommands(p.oriented,b.u));c.restore();}c.restore();
       }
-      if(ui.landing){
+      if(ui.landing&&!ui.landing.milestone&&!a.hint&&!ui.drag&&!ui.cabinMotion){
         const p=g.pieces.find(p=>p.id===ui.landing.id),elapsed=ui.time-ui.landing.at;
         if(p?.placed&&elapsed<650){
           const t=elapsed/650;c.save();c.globalAlpha=1-t;c.translate(p.view.x,p.view.y);

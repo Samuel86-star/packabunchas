@@ -1,0 +1,102 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "native": false,
+      "width": 320,
+      "height": 480,
+      "id": 48,
+      "n": 3,
+      "text": "✓ 已换到右舱"
+    },
+    {
+      "native": false,
+      "width": 320,
+      "height": 480,
+      "id": 50,
+      "n": 2,
+      "text": "✓ 第1位重型已登船"
+    },
+    {
+      "native": false,
+      "width": 320,
+      "height": 480,
+      "id": 50,
+      "n": 4,
+      "text": "✓ 两位重型已登船"
+    },
+    {
+      "native": false,
+      "width": 390,
+      "height": 844,
+      "id": 48,
+      "n": 3,
+      "text": "✓ 已换到右舱"
+    },
+    {
+      "native": false,
+      "width": 390,
+      "height": 844,
+      "id": 50,
+      "n": 2,
+      "text": "✓ 第1位重型已登船"
+    },
+    {
+      "native": false,
+      "width": 390,
+      "height": 844,
+      "id": 50,
+      "n": 4,
+      "text": "✓ 两位重型已登船"
+    },
+    {
+      "native": true,
+      "width": 320,
+      "height": 480,
+      "id": 48,
+      "n": 3,
+      "text": "✓ 已换到右舱"
+    },
+    {
+      "native": true,
+      "width": 320,
+      "height": 480,
+      "id": 50,
+      "n": 2,
+      "text": "✓ 第1位重型已登船"
+    },
+    {
+      "native": true,
+      "width": 320,
+      "height": 480,
+      "id": 50,
+      "n": 4,
+      "text": "✓ 两位重型已登船"
+    },
+    {
+      "native": true,
+      "width": 390,
+      "height": 844,
+      "id": 48,
+      "n": 3,
+      "text": "✓ 已换到右舱"
+    },
+    {
+      "native": true,
+      "width": 390,
+      "height": 844,
+      "id": 50,
+      "n": 2,
+      "text": "✓ 第1位重型已登船"
+    },
+    {
+      "native": true,
+      "width": 390,
+      "height": 844,
+      "id": 50,
+      "n": 4,
+      "text": "✓ 两位重型已登船"
+    }
+  ],
+  "errors": []
+}
