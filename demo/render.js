@@ -362,6 +362,7 @@ export function makeRenderer(canvas,options={}){
     const oldFlow=flow,k=flow?Math.min(1,viewport.logicalHeight/H):1;c.save();c.translate(x,Y(y));c.scale(k,k);flow=false;c.globalAlpha=alpha;
     if(pop){c.translate(cw*u/2,ch*u/2);c.scale(1+pop,1-pop);c.translate(-cw*u/2,-ch*u/2);}
     const shape=cellContourCommands(cells,u);
+    if(catalog.ui?.creature){catalog.ui.creature(c,piece,cells,shape,u,{selected,emphasized,happy});flow=oldFlow;c.restore();return;}
     c.shadowColor=selected?'#168d8e3a':'#345e772b';c.shadowBlur=selected?15:7;c.shadowOffsetY=selected?6:4;
     c.fillStyle=gradient(0,ch*u,piece.color[0],piece.color[1]);fillCommands(shape);c.shadowColor='transparent';c.lineWidth=selected?3:1.5;c.strokeStyle=selected?'#117e80':'#5c8791';strokeCommands(shape);
     // Continuous rim lighting, never a seam/highlight on each occupied cell.
