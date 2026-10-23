@@ -26,6 +26,9 @@ test('six layouts attach controls to their cabins without crowding adjacent cont
    assert(dx>=0||dy>=0,`${width}: ${b.id} overlaps ${other.id}`);
   }
   assert(g.board.u*v.scale>=30,'preserve usable cells even on the shortest screen');
+  const toolGap=(g.ui.toolsY-g.trayBounds.y-g.trayBounds.h)*v.scale;
+  assert(Math.abs(toolGap-(height<520?20:height<620?24:32))<.01,'toolbar is visibly separated from the deck');
+  assert((v.logicalHeight-g.ui.toolsY-g.ui.buttonH)*v.scale>=11.99,'toolbar retains its bottom safe margin');
   assert(Math.abs((g.trayBounds.y-g.board.y-g.board.h-42*g.board.rhythm)*v.scale-16)<.01,'ship and tray keep a tight 16px gap');
   assert((g.ui.controlsY-23/v.scale)*v.scale>=72,'controls clear transient help and navigation');
   assert(g.trayBounds.h*v.scale>=99.99);
