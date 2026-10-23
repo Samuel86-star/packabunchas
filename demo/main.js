@@ -4,10 +4,11 @@ import {loadGameArt} from './art-assets.js';
 import {createMusic} from './music.js';
 import {SAMPLE_CATALOG} from './sample-levels.js';
 import {LINKED_CATALOG} from './linked-level.js';
+import {LINKED_CAMPAIGN} from './linked-campaign.js';
 import {playLinkedSound} from './linked-sound.js';
 const sample=new URLSearchParams(location.search).get('sample');
-const catalog=sample==='linked'?LINKED_CATALOG:sample==='v2'?SAMPLE_CATALOG:undefined;
-if(catalog)document.title=catalog.linked?'星际拼客 · 联动船舱':'星际拼客 · 六关心愿试航';
+const catalog=sample==='linked40'?LINKED_CAMPAIGN:sample==='linked'?LINKED_CATALOG:sample==='v2'?SAMPLE_CATALOG:undefined;
+if(catalog)document.title=sample==='linked40'?'星际拼客 · 转盘港 31—40':catalog.linked?'星际拼客 · 联动船舱':'星际拼客 · 六关心愿试航';
 
 const canvas=document.querySelector('canvas'),controls=document.querySelector('#controls'),announcer=document.querySelector('#announce');
 if(catalog?.linked)document.body.classList.add('linked-sample');

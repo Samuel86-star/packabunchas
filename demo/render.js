@@ -691,7 +691,9 @@ export function makeRenderer(canvas,options={}){
       const h=Math.max(54,44/(viewport.scale*viewport.logicalHeight/H));
       add({id,label,x:56,y:793-h/2,w:278,h,kind:'postcard-link',backdrop:true,action});
     }
-    if(ui.linked&&['home','chapter'].includes(ui.mode)){
+    if(catalog.ui?.route&&['home','chapter'].includes(ui.mode)){
+      settingsCapsule();flow=false;catalog.ui.route({add,rect,text},ui,viewport);flow=true;
+    }else if(ui.linked&&['home','chapter'].includes(ui.mode)){
       settingsCapsule();
       text('联 动 船 舱 · 六 关 试 航',195,88,23,'#fff0c5',800,'center');
       text('换位 → 调头 → 双舱 → 齿轮 → 固定 → 接力',195,125,12,'#c7e4da',600,'center');
@@ -1248,7 +1250,7 @@ export function makeRenderer(canvas,options={}){
       };
       if(ui.sample&&ui.modal==='rules')specs.rules={title:ui.level.wish?'帮伙伴实现一个心愿':'慢慢拼，满载出发',lines:['拖动伙伴，点「旋转」调整朝向。','填满船舱即可过关，撤销与重开免费。',...(ui.level.wish?[ui.level.wish.kind==='window'?'带星标伙伴任一格盖住金色窗格。':'带心标的两位伙伴共边相邻。','心愿保持到起飞，收下本关纪念章。','不做心愿也能出发，提示会兼顾心愿。']:['落位音色随登船人数逐步升高。','最后一块落下，全员一起出发。']),'设置中可开关层次反馈，比较手感。'],buttons:[['明白了，继续出发','close']]};
       if(ui.linked){
-        specs.rules={title:`第 ${ui.level.id} 关 · ${ui.level.tag}`,lines:[ui.level.lesson,'带旋转标记的伙伴只能随舱移动。',...(ui.level.pieces.some(p=>p.heavy)?['带「重」标记的伙伴可拖动，但要借舱转身。']:[]),...(ui.level.gears?['齿轮咬合时，两舱会同时反向旋转。']:[]),...(ui.level.clutch?['固定一舱，另一舱就能独立转；再点可松开。']:[]),'跨过舱边的伙伴会挡住转动，先移开。','撤销可退回上一步；填满整船自动下一关。'],buttons:[['开始安排','close']]};
+        specs.rules={title:`第 ${ui.level.id} 关 · ${ui.level.tag}`,lines:[ui.level.lesson,'常驻伙伴不能拖动，会随船舱一起转动。',...(ui.level.pieces.some(p=>p.heavy)?['带「重」标记的伙伴可拖动，但要借舱转身。']:[]),...(ui.level.gears?['齿轮咬合时，两舱会同时反向旋转。']:[]),...(ui.level.clutch?['固定一舱，另一舱就能独立转；再点可松开。']:[]),'跨过舱边的伙伴会挡住转动，先移开。','撤销可退回上一步；填满整船自动下一关。'],buttons:[['开始安排','close']]};
         specs['restart-confirm']={title:'重新安排这一船？',lines:['所有船舱和伙伴回到本关初始位置。','保留已完成的关卡进度。'],buttons:[['继续现在的摆放','close'],['确认重新开始','restart']]};
       }
       const s=specs[ui.modal],buttonHeight=options.touchOnly?Math.max(44,36/(viewport.scale*viewport.logicalHeight/H)):44,step=buttonHeight+13;

@@ -3,11 +3,11 @@ import {newAttempt,validLayout,complete,challengeStatus,wishSatisfied,validCabin
 export const SAVE_KEY='packabunchas.rescue.stage-a.v1';
 export const freshSave=(catalog=CAMPAIGN)=>({schema:1,cleared:{},independent:{},hintUsed:{},unreadFriends:{},current:null,pendingResult:null,sound:true,reducedMotion:false,...(catalog.sample?{wishBadges:{},feedback:true}:{})});
 export const hintKey=level=>`${level.id}:${level.version}`;
-export function unlocked(save,catalog=CAMPAIGN){const LEVELS=catalog.levels;if(catalog.sample)return LEVELS.length;let n=1;while(n<LEVELS.length&&save.cleared[n])n++;return n;}
+export function unlocked(save,catalog=CAMPAIGN){const LEVELS=catalog.levels;if(catalog.sample)return LEVELS[LEVELS.length-1].id;let n=1;while(n<LEVELS.length&&save.cleared[n])n++;return n;}
 // Home's label and action must name the same playable destination, not a saved result scene.
 export function continuationLevel(save,catalog=CAMPAIGN){
   const LEVELS=catalog.levels;
-  if(save.current&&!complete(LEVELS[save.current.levelId-1],save.current.placements))return save.current.levelId;
+  if(save.current&&!complete(LEVELS.find(l=>l.id===save.current.levelId),save.current.placements))return save.current.levelId;
   if(LEVELS.every(level=>save.cleared[level.id]))return null;
   if(catalog.sample)return LEVELS.find(level=>!save.cleared[level.id]).id;
   const next=(save.pendingResult?.levelId??0)+1;
@@ -56,7 +56,7 @@ export function decodeSave(raw,catalog=CAMPAIGN){
     save.pendingResult={levelId:data.pendingResult.levelId,independent:data.pendingResult.independent===true,first:data.pendingResult.first===true};
     if(catalog.sample)save.pendingResult.wish=data.pendingResult.wish===true;
     const id=save.pendingResult.levelId,c=chapterFor(id),stage=data.pendingResult.stage;
-    if(['postcard','travel','route'].includes(stage)&&id===c.end&&chapterComplete(save,c)&&(stage==='postcard'||id<LEVELS.length))save.pendingResult.stage=stage;
+    if(['postcard','travel','route'].includes(stage)&&id===c.end&&chapterComplete(save,c)&&(stage==='postcard'||id<LEVELS[LEVELS.length-1].id))save.pendingResult.stage=stage;
     if(stage==='arrival'&&FRIENDS.some(f=>f.level===id))save.pendingResult.stage=stage;
   }
   return {save,recovered};

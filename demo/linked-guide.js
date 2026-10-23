@@ -3,9 +3,9 @@ import {occupied,validPlacement,cabinTurnStatus} from './core.js';
 // Teaching never gates input. Completed lessons stay dismissed across undo/replay.
 export function linkedGuide(level,a,save){
   const states=[...a.history,a];
-  if(level.id===2){
+  if((level.lessonKind??(level.id===2?'heavy':null))==='heavy'){
     const p=level.pieces.find(p=>p.heavy),cb=level.cabin;
-    if(save?.learned?.heavy||save?.cleared?.[2]||states.some(s=>s.rotations[p.id]!==p.initialRotation))return {stage:'done'};
+    if(save?.learned?.heavy||save?.cleared?.[level.id]||states.some(s=>s.rotations[p.id]!==p.initialRotation))return {stage:'done'};
     const status=cabinTurnStatus(level,a);
     if(status.blocked.length)return {stage:'blocked',text:'先移开跨过金框的伙伴，再转舱'};
     if(status.carried.includes(p.id))return {stage:'turn',button:'turn-cabin',text:'点舱旁 ↻，带重型伙伴调头'};
@@ -15,18 +15,18 @@ export function linkedGuide(level,a,save){
     }
     return {stage:'space',text:'中舱还装不下它，先转舱或移开其他伙伴'};
   }
-  if(level.id===5){
+  if((level.lessonKind??(level.id===5?'hold':null))==='hold'){
     const learned=states.some((s,i)=>{
       const prev=states[i-1],held=prev?.heldCabin;
       return Number.isInteger(held)&&s.heldCabin===held&&s.cabinTurns[held]===prev.cabinTurns[held]&&s.cabinTurns[1-held]!==prev.cabinTurns[1-held];
     });
-    if(save?.learned?.hold||save?.cleared?.[5]||learned)return {stage:'done'};
+    if(save?.learned?.hold||save?.cleared?.[level.id]||learned)return {stage:'done'};
     if(a.heldCabin===null)return {stage:'hold',buttons:['hold-0','hold-1'],text:'点舱旁小锁，固定这一边'};
     const other=1-a.heldCabin;
     if(cabinTurnStatus(level,a,other).blocked.length)return {stage:'blocked',text:'先移开跨舱伙伴，固定的那边会保持不动'};
     return {stage:'solo',button:other?'turn-cabin-1':'turn-cabin',text:`${a.heldCabin===0?'左':'右'}舱不动了，点${other===0?'左':'右'}舱旁 ↻`};
   }
-  if(save&&!save.learned?.turn&&!Object.keys(save.cleared??{}).length&&states.every(s=>s.cabinTurns.every(t=>t===0)))return {stage:'intro',button:'turn-cabin',text:'点舱旁 ↻，整舱一起转'};
+  if(level.lessonKind!=='none'&&save&&!save.learned?.turn&&!Object.keys(save.cleared??{}).length&&states.every(s=>s.cabinTurns.every(t=>t===0)))return {stage:'intro',button:'turn-cabin',text:'点舱旁 ↻，整舱一起转'};
   return null;
 }
 
