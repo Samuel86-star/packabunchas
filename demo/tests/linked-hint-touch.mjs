@@ -20,7 +20,7 @@ try{
   const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true}),page=await context.newPage(),cdp=await context.newCDPSession(page),tag=`${width}-${height}-L${id}-${kind}`;
   page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   await page.addInitScript(({key,save})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(save));},{key:catalog.saveKey,save});
-  await page.goto('http://127.0.0.1:8766/demo/?sample=linked');await page.waitForFunction(()=>window.render_game_to_text);
+  await page.goto(`${process.env.GAME_BASE_URL??'http://127.0.0.1:8766'}/demo/?sample=linked`);await page.waitForFunction(()=>window.render_game_to_text);
   await page.waitForFunction(()=>Object.values(JSON.parse(render_game_to_text()).art).every(s=>s==='ready'));
   await page.evaluate(async()=>{
    const {linkedUI}=await import('./linked-ui.js');
@@ -45,7 +45,7 @@ try{
    await start(wrong);await touch('touchMove',{x:wrong.view.x+wrong.view.w/2+12,y:wrong.view.y+wrong.view.h/2-12});
    assert.equal((await painted()).note[0],'这一步要拖动①伙伴');await touch('touchCancel');assert.deepEqual((await read()).hint,h);
    await start(p);await touch('touchMove',{x:b.x+b.w/2,y:b.y+b.h+30});
-   assert(!(await painted()).note[0].includes('已对齐'));assert((await painted()).hints.includes(h.type==='place'?'② 放这里':'② 放回这里'));
+   assert(!(await painted()).note[0].includes('已对齐'));assert((await painted()).hints.includes('②'),'destination stays marked even when the compact layout omits the long label');
    await page.screenshot({path:`${out}/${tag}-aim.png`});
    const to=h.type==='place'?{x:b.x+(h.pose.x+.5)*b.u,y:b.y+(h.pose.y+.5)*b.u}:{x:p.tray.x+p.tray.w/2,y:p.tray.y+p.tray.h/2};
    await touch('touchMove',to);
@@ -54,7 +54,7 @@ try{
    await page.evaluate(({x,y})=>{const el=document.createElement('div');el.id='test-finger';el.style.cssText=`position:fixed;pointer-events:none;z-index:9999;left:${x-28}px;top:${y-22}px;width:56px;height:76px;border-radius:28px;background:#404b50e8;border:1px solid #c7d3d4;color:white;font:10px sans-serif;text-align:center;padding-top:30px;box-sizing:border-box`;el.textContent='模拟手指';document.body.append(el);},finger);
    // While dragging, the status temporarily replaces the title, rather than
    // staying in the lower instruction lane underneath the player's finger.
-   const noteY=await page.evaluate(()=>window.painted_note[0][2]),note=await screen({x:195,y:noteY});
+   const noteY=await page.evaluate(()=>window.painted_hints.at(-1)[2]),note=await screen({x:195,y:noteY});
    assert(finger.y-22>note.y+8,'release status clears the simulated finger');
    assert(Math.abs(noteY*(await read()).viewport.scale-49)<.01);
    await page.screenshot({path:`${out}/${tag}-finger.png`});await page.locator('#test-finger').evaluate(el=>el.remove());

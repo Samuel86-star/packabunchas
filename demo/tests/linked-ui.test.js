@@ -73,9 +73,12 @@ test('resting hints live inside the machine; dragged hints mirror above the fing
  a.hint={status:'ready',type:'place',id:'C',pose:{x:0,y:0,r:0}};
  for(const drag of [null,{id:'C'}]){
   const labels=[],boxes=[],ui={level,a,geometry,drag,guide:{button:'turn-cabin'}},api={context:context(),rect:(...x)=>boxes.push(x),text:(...x)=>labels.push(x)};
-  linkedUI.note(api,ui,v);assert.equal(labels[0][2],drag?49/v.scale:geometry.ui.noteY);
+  linkedUI.note(api,ui,v);assert.equal(labels[0][2],geometry.ui.noteY);
   assert.equal(labels[0][1],195,'a placement hint suppresses the tutorial rotation symbol');
-  if(drag)assert.equal(labels[1][2],geometry.ui.noteY,'machine display remains in place during the drag');
+  assert.equal(labels.length,1,'machine display remains in place during the drag');
+  labels.length=0;linkedUI.hints(api,ui,v);
+  if(drag){assert.equal(labels.at(-1)[2],49/v.scale,'primary cue paints in the final overlay pass');assert.equal(boxes.at(-1)[4],'#082f3d','opaque backdrop prevents crew textures showing through');}
+  else assert(!labels.some(label=>label[2]===49/v.scale));
   labels.length=0;linkedUI.header(api,ui,v);assert.equal(labels.length,drag?0:1);
  }
 });

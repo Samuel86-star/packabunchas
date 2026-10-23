@@ -51,7 +51,7 @@ try{
    await page.evaluate(({x,y})=>{const el=document.createElement('div');el.id='test-finger';el.style.cssText=`position:fixed;pointer-events:none;z-index:9999;left:${x-28}px;top:${y-22}px;width:56px;height:76px;border-radius:28px;background:#404b50e8;border:1px solid #c7d3d4;color:white;font:10px sans-serif;text-align:center;padding-top:30px;box-sizing:border-box`;el.textContent='模拟手指';document.body.append(el);},finger);
    // While dragging, the status temporarily replaces the title, rather than
    // staying in the lower instruction lane underneath the player's finger.
-   const noteY=await page.evaluate(()=>window.painted_note[0][2]),note=await screen({x:195,y:noteY});
+   const noteY=await page.evaluate(()=>window.painted_hints.at(-1)[2]),note=await screen({x:195,y:noteY});
    assert(finger.y-22>note.y+8,'release status clears the simulated finger');
    assert(Math.abs(noteY*(await read()).viewport.scale-49)<.01);
    await page.screenshot({path:`${out}/${tag}-finger.png`});await page.locator('#test-finger').evaluate(el=>el.remove());
