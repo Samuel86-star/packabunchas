@@ -73,10 +73,10 @@ function paintDock({rect,text,creature,buttons,context:c},ui,v){
 }
 function paintTools({add,rect,text,context:c},ui,v){
  const s=v?.scale??44/ui.geometry.ui.buttonH,{toolsY:y,buttonH:h}=ui.geometry.ui;
- const frozen=ui.mode==='launch'||!!ui.cabinMotion,heavy=ui.level.pieces.find(p=>p.id===ui.selected)?.heavy;
+ const frozen=ui.mode==='launch',heavy=ui.level.pieces.find(p=>p.id===ui.selected)?.heavy;
  // The machine background already joins this ledge to the waiting tray.
  for(const [i,id]of ['undo','rotate','hint'].entries()){
-  const x=36+i*108,w=102,label=['撤销','旋转','提示'][i],disabled=frozen||(i===0?!ui.a.history.length:i===1?!ui.selected||!!heavy:false);
+  const x=36+i*108,w=102,label=['撤销','旋转','提示'][i],disabled=frozen||(i===0?!ui.a.history.length:i===1?!!ui.cabinMotion||!ui.selected||!!heavy:false);
   add({id,label,x,y,w,h,kind:'hit-only',disabled,action:id});
   c.save();c.lineWidth=1/s;
   const pressed=ui.pressedControl===id&&!disabled,yy=y+(pressed?3:1)/s,faceH=h-2/s;

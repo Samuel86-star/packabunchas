@@ -121,6 +121,7 @@ function continueGame(){
   enter(target);
 }
 function afterChange(kind='drop',id=selected,detail={}){
+  if(kind==='undo'&&catalog.hint&&level.cabin){selected=null;id=null;for(const key of Object.keys(pops))delete pops[key];}
   if(catalog.hint&&level.cabin)a.hint=null;
   preview=null;keyboardPose=null;notice=null;if(resonance?.kind==='cabin')resonance=null;if(id)pops[id]=time;
   const wish=wishSatisfied(level,a.placements),full=complete(level,a.placements),enhanced=(catalog.sample||catalog.feel?.enabled(level,save))&&save.feedback!==false;
@@ -138,7 +139,11 @@ function afterChange(kind='drop',id=selected,detail={}){
 function setSelected(id){if(level.pieces.find(p=>p.id===id)?.locked)return;beginChallenge();selected=id;keyboardPose=null;preview=null;sound('pick');platform.focus?.();draw();}
 function action(command){
   syncChallenge();
-  if(cabinMotion&&!['menu','close','sound','motion','rules','home','chapter','retry-art'].includes(command))return;
+  // A turn is already committed. Help may show its final layout immediately;
+  // undo may restore the previous one, without queuing a late latch or input.
+  const interruptTurn=cabinMotion&&mode==='play'&&!modal&&catalog.hint&&['hint','undo'].includes(command);
+  if(cabinMotion&&!interruptTurn&&!['menu','close','sound','motion','rules','home','chapter','retry-art'].includes(command))return;
+  if(interruptTurn){cabinMotion=null;resonance=null;}
   if(['home','chapter'].includes(command))cabinMotion=null;
   if(a.challenge?.kind==='time')store();
   if(mode==='play'&&challengeStatus(level,a)?.failed&&!['restart','home','chapter','menu','close','sound','motion','rules','restart-confirm','retry-art'].includes(command))return;
@@ -217,6 +222,7 @@ function action(command){
       if(catalog.hint&&level.cabin){
         const hint=catalog.hint(level,a);
         if(hint.status!=='ready'){say('暂未找到下一步，请稍后再试',true);break;}
+        landing=null;resonance=null;for(const key of Object.keys(pops))delete pops[key];
         a.hint=hint;a.assisted=true;save.hintUsed[hintKey(level)]=true;selected=hint.id??null;store();sound('hint');say(hint.text);break;
       }
       if(level.cabin){say(level.instruction);break;}
