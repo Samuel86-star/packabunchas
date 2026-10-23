@@ -106,15 +106,15 @@ test('a completed level-30 result migrates the old ledger and continues at level
   assert.deepEqual(game.getState().progress.cleared,Array.from({length:30},(_,i)=>i+1));game.destroy();
 });
 
-test('after all 40 production levels home leads to the route, while an unfinished replay still resumes',()=>{
+test('after all 50 production levels home leads to the route, while an unfinished replay still resumes',()=>{
   for(const replay of [false,true]){
-    const saved=saveForLevel(LEVELS[17]);for(let i=1;i<=40;i++)saved.cleared[i]=true;
+    const saved=saveForLevel(LEVELS[17]);for(let i=1;i<=50;i++)saved.cleared[i]=true;
     saved.current=replay?saveForLevel(LEVELS[0],{placements:{A:LEVELS[0].solution.A}}).current:null;
     const {h,game}=createFixture({seed:new Map([[SAVE_KEY,JSON.stringify(saved)]])});
     assert.equal(game.getState().mode,'home');click(h,game,'home-continue');
     assert.equal(game.getState().mode,replay?'play':'chapter');
     if(replay)assert.deepEqual(game.getState().pieces[0].placed,LEVELS[0].solution.A);
-    if(!replay){assert.equal(game.getState().journey.chapterId,4);click(h,game,'level-40');assert.equal(game.getState().mode,'play');assert.equal(game.getState().level.id,40);}
+    if(!replay){assert.equal(game.getState().journey.chapterId,5);click(h,game,'level-50');assert.equal(game.getState().mode,'play');assert.equal(game.getState().level.id,50);}
     game.destroy();
   }
 });

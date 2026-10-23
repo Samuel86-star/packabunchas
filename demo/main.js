@@ -6,10 +6,11 @@ import {createMusic} from './music.js';
 import {SAMPLE_CATALOG} from './sample-levels.js';
 import {LINKED_CATALOG} from './linked-level.js';
 import {LINKED_CAMPAIGN} from './linked-campaign.js';
+import {RELAY_CAMPAIGN} from './relay-campaign.js';
 import {playLinkedSound} from './linked-sound.js';
 const sample=new URLSearchParams(location.search).get('sample');
-const catalog=sample==='linked40'?LINKED_CAMPAIGN:sample==='linked'?LINKED_CATALOG:sample==='v2'?SAMPLE_CATALOG:PRODUCTION_CAMPAIGN;
-if(sample&&catalog)document.title=sample==='linked40'?'星际拼客 · 转盘港 31—40':catalog.linked?'星际拼客 · 联动船舱':'星际拼客 · 六关心愿试航';
+const catalog=sample==='relay50'?RELAY_CAMPAIGN:sample==='linked40'?LINKED_CAMPAIGN:sample==='linked'?LINKED_CATALOG:sample==='v2'?SAMPLE_CATALOG:PRODUCTION_CAMPAIGN;
+if(sample&&catalog)document.title=sample==='relay50'?'星际拼客 · 接力船坞 41—50':sample==='linked40'?'星际拼客 · 转盘港 31—40':catalog.linked?'星际拼客 · 联动船舱':'星际拼客 · 六关心愿试航';
 
 const canvas=document.querySelector('canvas'),controls=document.querySelector('#controls'),announcer=document.querySelector('#announce');
 if(catalog?.ui)document.body.classList.add('linked-sample');

@@ -1,10 +1,13 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import {LINKED_CAMPAIGN as catalog} from '../linked-campaign.js';
+import {LINKED_CAMPAIGN} from '../linked-campaign.js';
+import {RELAY_CAMPAIGN} from '../relay-campaign.js';
 import {LINKED_CATALOG} from '../linked-level.js';
 import {SAVE_KEY} from '../storage.js';
-const candidates=JSON.parse(await fs.readFile(new URL('../../docs/secondary-development/levels-31-40/candidates.json',import.meta.url))).candidates;
+const relay=process.env.LINKED_CHAPTER==='5',catalog=relay?RELAY_CAMPAIGN:LINKED_CAMPAIGN,first=catalog.levels[0].id,last=catalog.levels.at(-1).id;
+const base=process.env.GAME_BASE_URL??'http://127.0.0.1:8766';
+const candidates=JSON.parse(await fs.readFile(new URL(`../../docs/secondary-development/levels-${first}-${last}/candidates.json`,import.meta.url))).candidates;
 const out=process.env.LINKED_OUT??'/tmp/linked-campaign',browser=await chromium.launch({headless:true}),errors=[],checks=[];
 await fs.mkdir(out,{recursive:true});
 try{
@@ -12,7 +15,7 @@ try{
   const context=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch}),page=await context.newPage(),cdp=touch?await context.newCDPSession(page):null,tag=`${width}-${height}`;
   page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   await page.addInitScript(keys=>{for(const key of keys)if(!localStorage.getItem(key))localStorage.setItem(key,'untouched');},[SAVE_KEY,LINKED_CATALOG.saveKey]);
-  await page.goto('http://127.0.0.1:8766/demo/?sample=linked40');await page.waitForFunction(()=>window.render_game_to_text);
+  await page.goto(`${base}/demo/?sample=${relay?'relay50':'linked40'}`);await page.waitForFunction(()=>window.render_game_to_text);
   await page.waitForFunction(()=>Object.values(JSON.parse(render_game_to_text()).art).every(s=>s==='ready'));
   const read=()=>page.evaluate(()=>JSON.parse(render_game_to_text()));
   const click=async id=>{await page.locator('#control-'+id)[touch?'tap':'click']();await page.waitForTimeout(35);};
@@ -35,14 +38,14 @@ try{
    if(touch)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});else await page.mouse.up();await page.waitForTimeout(35);
    assert.deepEqual((await read()).pieces.find(p=>p.id===step.id).placed,step.type==='remove'?null:step.pose);
   }
-  assert.equal((await read()).level.id,31);
+  assert.equal((await read()).level.id,first);
   for(const candidate of candidates){
    const id=candidate.id;assert.equal((await read()).level.id,id,'automatic sequential entry');
    await page.evaluate(()=>advanceTime(700));
-   if([31,33,34,37,38,39,40].includes(id))await page.screenshot({path:`${out}/${tag}-L${id}-initial.png`});
+   if(relay||[31,33,34,37,38,39,40].includes(id))await page.screenshot({path:`${out}/${tag}-L${id}-initial.png`});
    const boxes=await page.locator('.game-control:not(.piece-control)').evaluateAll(ns=>ns.map(n=>({id:n.id,b:n.getBoundingClientRect().toJSON()})));
    for(const {id,b}of boxes){assert(b.height>=43.9,id+' touch height');assert(b.top>=-.1&&b.bottom<=height+.1,id+' fits viewport');}
-   if(!useHints&&[34,38].includes(id)){
+   if(!useHints&&[34,38,46,50].includes(id)){
     const before=await read();await click('turn-cabin');const after=await read();assert.deepEqual(after.pieces,before.pieces);assert.match(after.notice,/跨在舱边/);await page.screenshot({path:`${out}/${tag}-L${id}-blocked.png`});
    }
    let n=0;
@@ -65,7 +68,7 @@ try{
   await page.screenshot({path:`${out}/${tag}-route.png`});
   const cards=await page.locator('[id^="control-level-"]').evaluateAll(ns=>ns.map(n=>n.getBoundingClientRect().toJSON()));assert.equal(cards.length,10);
   for(const b of cards){assert(b.height>=44);assert(b.top>=0&&b.bottom<=height);}
-  await click('level-40');assert.equal((await read()).level.id,40);await click('sample-route');await click('level-31');assert.equal((await read()).level.id,31);
+  await click('level-'+last);assert.equal((await read()).level.id,last);await click('sample-route');await click('level-'+first);assert.equal((await read()).level.id,first);
   for(const k of [SAVE_KEY,LINKED_CATALOG.saveKey])assert.equal(await page.evaluate(k=>localStorage.getItem(k),k),'untouched');
   const saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),catalog.saveKey);assert.equal(Object.keys(saved.cleared).length,10);
   await context.close();

@@ -1,0 +1,907 @@
+{
+  "scope": "Legal reference routes, not shortest paths or human difficulty ratings",
+  "candidates": [
+    {
+      "id": 41,
+      "title": "先到的先坐稳",
+      "referenceSteps": [
+        {
+          "type": "hold",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "pose": {
+            "x": 3,
+            "y": 1,
+            "r": 2
+          }
+        },
+        {
+          "type": "turn",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "pose": {
+            "x": 0,
+            "y": 0,
+            "r": 3
+          }
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "pose": {
+            "x": 1,
+            "y": 0,
+            "r": 1
+          }
+        }
+      ],
+      "evidence": {
+        "hintMilliseconds": 20,
+        "nodes": 90,
+        "initialBlocked": [],
+        "heavyTurns": [
+          {
+            "index": 1,
+            "held": 0,
+            "groups": [
+              {
+                "index": 1,
+                "turns": 1,
+                "carried": [
+                  "B",
+                  "D",
+                  "F"
+                ],
+                "heavy": [
+                  "D"
+                ]
+              }
+            ]
+          }
+        ],
+        "transfers": [],
+        "withoutHolding": "unavailable"
+      }
+    },
+    {
+      "id": 42,
+      "title": "两位一起转",
+      "referenceSteps": [
+        {
+          "type": "turn",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "pose": {
+            "x": 1,
+            "y": 0,
+            "r": 0
+          }
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "pose": {
+            "x": 5,
+            "y": 0,
+            "r": 0
+          }
+        }
+      ],
+      "evidence": {
+        "hintMilliseconds": 1,
+        "nodes": 2,
+        "initialBlocked": [],
+        "heavyTurns": [
+          {
+            "index": 0,
+            "held": null,
+            "groups": [
+              {
+                "index": 0,
+                "turns": 1,
+                "carried": [
+                  "A",
+                  "F"
+                ],
+                "heavy": [
+                  "F"
+                ]
+              },
+              {
+                "index": 1,
+                "turns": 3,
+                "carried": [
+                  "B",
+                  "D"
+                ],
+                "heavy": [
+                  "D"
+                ]
+              }
+            ]
+          }
+        ],
+        "transfers": []
+      }
+    },
+    {
+      "id": 43,
+      "title": "左右分头上船",
+      "referenceSteps": [
+        {
+          "type": "turn",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "pose": {
+            "x": 3,
+            "y": 0,
+            "r": 1
+          }
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "pose": {
+            "x": 2,
+            "y": 0,
+            "r": 3
+          }
+        },
+        {
+          "type": "turn",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "pose": {
+            "x": 2,
+            "y": 0,
+            "r": 2
+          }
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "pose": {
+            "x": 1,
+            "y": 2,
+            "r": 1
+          }
+        }
+      ],
+      "evidence": {
+        "hintMilliseconds": 45,
+        "nodes": 182,
+        "initialBlocked": [],
+        "heavyTurns": [
+          {
+            "index": 1,
+            "held": null,
+            "groups": [
+              {
+                "index": 0,
+                "turns": 3,
+                "carried": [
+                  "A"
+                ],
+                "heavy": []
+              },
+              {
+                "index": 1,
+                "turns": 1,
+                "carried": [
+                  "B"
+                ],
+                "heavy": []
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "held": null,
+            "groups": [
+              {
+                "index": 0,
+                "turns": 3,
+                "carried": [
+                  "A",
+                  "F"
+                ],
+                "heavy": [
+                  "F"
+                ]
+              },
+              {
+                "index": 1,
+                "turns": 1,
+                "carried": [
+                  "B",
+                  "D"
+                ],
+                "heavy": [
+                  "D"
+                ]
+              }
+            ]
+          }
+        ],
+        "transfers": []
+      }
+    },
+    {
+      "id": 44,
+      "title": "一起搭右舱",
+      "referenceSteps": [
+        {
+          "type": "turn",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "pose": {
+            "x": 4,
+            "y": 1,
+            "r": 1
+          }
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "pose": {
+            "x": 3,
+            "y": 0,
+            "r": 3
+          }
+        },
+        {
+          "type": "turn",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "pose": {
+            "x": 0,
+            "y": 0,
+            "r": 3
+          }
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "pose": {
+            "x": 1,
+            "y": 2,
+            "r": 1
+          }
+        }
+      ],
+      "evidence": {
+        "hintMilliseconds": 53,
+        "nodes": 217,
+        "initialBlocked": [],
+        "heavyTurns": [
+          {
+            "index": 1,
+            "held": null,
+            "groups": [
+              {
+                "index": 0,
+                "turns": 3,
+                "carried": [
+                  "A"
+                ],
+                "heavy": []
+              },
+              {
+                "index": 1,
+                "turns": 1,
+                "carried": [
+                  "B"
+                ],
+                "heavy": []
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "held": null,
+            "groups": [
+              {
+                "index": 0,
+                "turns": 3,
+                "carried": [
+                  "A"
+                ],
+                "heavy": []
+              },
+              {
+                "index": 1,
+                "turns": 1,
+                "carried": [
+                  "B",
+                  "D",
+                  "F"
+                ],
+                "heavy": [
+                  "D",
+                  "F"
+                ]
+              }
+            ]
+          }
+        ],
+        "transfers": []
+      }
+    },
+    {
+      "id": 45,
+      "title": "一转齐步走",
+      "referenceSteps": [
+        {
+          "type": "turn",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "pose": {
+            "x": 1,
+            "y": 2,
+            "r": 1
+          }
+        }
+      ],
+      "evidence": {
+        "hintMilliseconds": 1,
+        "nodes": 3,
+        "initialBlocked": [],
+        "heavyTurns": [
+          {
+            "index": 1,
+            "held": null,
+            "groups": [
+              {
+                "index": 0,
+                "turns": 3,
+                "carried": [
+                  "A",
+                  "G"
+                ],
+                "heavy": []
+              },
+              {
+                "index": 1,
+                "turns": 1,
+                "carried": [
+                  "B",
+                  "D",
+                  "F"
+                ],
+                "heavy": [
+                  "D",
+                  "F"
+                ]
+              }
+            ]
+          }
+        ],
+        "transfers": []
+      }
+    },
+    {
+      "id": 46,
+      "title": "先给转盘让路",
+      "referenceSteps": [
+        {
+          "type": "remove",
+          "id": "E"
+        },
+        {
+          "type": "turn",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "pose": {
+            "x": 3,
+            "y": 0,
+            "r": 1
+          }
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "pose": {
+            "x": 2,
+            "y": 0,
+            "r": 3
+          }
+        },
+        {
+          "type": "turn",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "pose": {
+            "x": 2,
+            "y": 0,
+            "r": 2
+          }
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "pose": {
+            "x": 1,
+            "y": 2,
+            "r": 1
+          }
+        }
+      ],
+      "evidence": {
+        "hintMilliseconds": 43,
+        "nodes": 182,
+        "initialBlocked": [
+          "E"
+        ],
+        "heavyTurns": [
+          {
+            "index": 1,
+            "held": null,
+            "groups": [
+              {
+                "index": 0,
+                "turns": 3,
+                "carried": [
+                  "A"
+                ],
+                "heavy": []
+              },
+              {
+                "index": 1,
+                "turns": 1,
+                "carried": [
+                  "B"
+                ],
+                "heavy": []
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "held": null,
+            "groups": [
+              {
+                "index": 0,
+                "turns": 3,
+                "carried": [
+                  "A",
+                  "F"
+                ],
+                "heavy": [
+                  "F"
+                ]
+              },
+              {
+                "index": 1,
+                "turns": 1,
+                "carried": [
+                  "B",
+                  "D"
+                ],
+                "heavy": [
+                  "D"
+                ]
+              }
+            ]
+          }
+        ],
+        "transfers": []
+      }
+    },
+    {
+      "id": 47,
+      "title": "留一边，转一边",
+      "referenceSteps": [
+        {
+          "type": "hold",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "pose": {
+            "x": 3,
+            "y": 1,
+            "r": 2
+          }
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "pose": {
+            "x": 5,
+            "y": 0,
+            "r": 3
+          }
+        },
+        {
+          "type": "turn",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "pose": {
+            "x": 0,
+            "y": 0,
+            "r": 3
+          }
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "pose": {
+            "x": 1,
+            "y": 0,
+            "r": 1
+          }
+        }
+      ],
+      "evidence": {
+        "hintMilliseconds": 103,
+        "nodes": 507,
+        "initialBlocked": [],
+        "heavyTurns": [
+          {
+            "index": 1,
+            "held": 0,
+            "groups": [
+              {
+                "index": 1,
+                "turns": 1,
+                "carried": [
+                  "B",
+                  "D",
+                  "F"
+                ],
+                "heavy": [
+                  "D",
+                  "F"
+                ]
+              }
+            ]
+          }
+        ],
+        "transfers": [],
+        "withoutHolding": "unavailable"
+      }
+    },
+    {
+      "id": 48,
+      "title": "搭完再换舱",
+      "referenceSteps": [
+        {
+          "type": "place",
+          "id": "D",
+          "pose": {
+            "x": 0,
+            "y": 0,
+            "r": 1
+          }
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "pose": {
+            "x": 2,
+            "y": 0,
+            "r": 1
+          }
+        },
+        {
+          "type": "turn",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "pose": {
+            "x": 4,
+            "y": 0,
+            "r": 2
+          }
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "pose": {
+            "x": 2,
+            "y": 1,
+            "r": 0
+          }
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "pose": {
+            "x": 1,
+            "y": 0,
+            "r": 1
+          }
+        }
+      ],
+      "evidence": {
+        "hintMilliseconds": 47,
+        "nodes": 207,
+        "initialBlocked": [],
+        "heavyTurns": [
+          {
+            "index": 0,
+            "held": null,
+            "groups": [
+              {
+                "index": 0,
+                "turns": 1,
+                "carried": [
+                  "A",
+                  "D",
+                  "F"
+                ],
+                "heavy": [
+                  "D",
+                  "F"
+                ]
+              },
+              {
+                "index": 1,
+                "turns": 3,
+                "carried": [
+                  "B"
+                ],
+                "heavy": []
+              }
+            ]
+          }
+        ],
+        "transfers": [
+          "D"
+        ]
+      }
+    },
+    {
+      "id": 49,
+      "title": "再接一位，继续转",
+      "referenceSteps": [
+        {
+          "type": "place",
+          "id": "D",
+          "pose": {
+            "x": 1,
+            "y": 0,
+            "r": 2
+          }
+        },
+        {
+          "type": "turn",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "pose": {
+            "x": 1,
+            "y": 1,
+            "r": 0
+          }
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "pose": {
+            "x": 2,
+            "y": 0,
+            "r": 0
+          }
+        }
+      ],
+      "evidence": {
+        "hintMilliseconds": 19,
+        "nodes": 63,
+        "initialBlocked": [],
+        "heavyTurns": [
+          {
+            "index": 1,
+            "held": null,
+            "groups": [
+              {
+                "index": 0,
+                "turns": 3,
+                "carried": [
+                  "B",
+                  "D"
+                ],
+                "heavy": [
+                  "D"
+                ]
+              },
+              {
+                "index": 1,
+                "turns": 1,
+                "carried": [
+                  "A",
+                  "F"
+                ],
+                "heavy": [
+                  "A"
+                ]
+              }
+            ]
+          }
+        ],
+        "transfers": []
+      }
+    },
+    {
+      "id": 50,
+      "title": "接力全员，出发！",
+      "referenceSteps": [
+        {
+          "type": "remove",
+          "id": "C"
+        },
+        {
+          "type": "turn",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "pose": {
+            "x": 3,
+            "y": 0,
+            "r": 2
+          }
+        },
+        {
+          "type": "turn",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "pose": {
+            "x": 1,
+            "y": 0,
+            "r": 2
+          }
+        },
+        {
+          "type": "turn",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "pose": {
+            "x": 1,
+            "y": 1,
+            "r": 0
+          }
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "pose": {
+            "x": 2,
+            "y": 0,
+            "r": 0
+          }
+        }
+      ],
+      "evidence": {
+        "hintMilliseconds": 172,
+        "nodes": 726,
+        "initialBlocked": [
+          "C"
+        ],
+        "heavyTurns": [
+          {
+            "index": 0,
+            "held": null,
+            "groups": [
+              {
+                "index": 0,
+                "turns": 1,
+                "carried": [
+                  "B"
+                ],
+                "heavy": []
+              },
+              {
+                "index": 1,
+                "turns": 3,
+                "carried": [
+                  "F"
+                ],
+                "heavy": []
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "held": null,
+            "groups": [
+              {
+                "index": 0,
+                "turns": 3,
+                "carried": [
+                  "B"
+                ],
+                "heavy": []
+              },
+              {
+                "index": 1,
+                "turns": 1,
+                "carried": [
+                  "A",
+                  "F"
+                ],
+                "heavy": [
+                  "A"
+                ]
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "held": null,
+            "groups": [
+              {
+                "index": 0,
+                "turns": 3,
+                "carried": [
+                  "B",
+                  "D"
+                ],
+                "heavy": [
+                  "D"
+                ]
+              },
+              {
+                "index": 1,
+                "turns": 1,
+                "carried": [
+                  "A",
+                  "F"
+                ],
+                "heavy": [
+                  "A"
+                ]
+              }
+            ]
+          }
+        ],
+        "transfers": []
+      }
+    }
+  ]
+}

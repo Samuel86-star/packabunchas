@@ -1,9 +1,8 @@
 // Generated from demo/linked-hint.js by build.mjs. Do not edit.
-const {snapshot,occupied,key,cabinsFor,validCabinState,validLayout,cabinTurnStatus,turnCabin,holdCabin,move,solve,complete}=require('./core.js');
+const {snapshot,occupied,key,cabinsFor,validCabinState,validLayout,cabinTurnStatus,turnCabin,holdCabin,move,solve,complete,orient}=require('./core.js');
 
-// These six levels have at most one heavy partner. Search the mechanical state.
-// Ordinary crew can
-// return to the tray; the resulting path is replayed on the FULL board below.
+// Search every heavy partner jointly: loading one must not strand another.
+// Ordinary crew may return to the tray; replay the path on the full board below.
 const goals=new WeakMap();
 const same=(a,b)=>a?.x===b?.x&&a?.y===b?.y&&a?.r===b?.r;
 const hintPosition=a=>JSON.stringify([a.cabinTurns,a.heldCabin,a.placements,a.rotations]);
@@ -17,14 +16,17 @@ function applyLinkedStep(level,a,step){
  return false;
 }
 function mechanismPath(level,a,limit){
- const heavy=level.pieces.find(p=>p.heavy),start=copy(a);
+ const heavy=level.pieces.filter(p=>p.heavy),start=copy(a);
  start.placements=Object.fromEntries(Object.entries(start.placements).filter(([id])=>level.pieces.some(p=>p.id===id&&(p.locked||p.heavy))));
- const signature=s=>JSON.stringify([s.cabinTurns,s.heldCabin,heavy&&s.rotations[heavy.id],heavy&&s.placements[heavy.id]]);
+ // Symmetric shapes have equivalent orientations; keep the actual pose in the
+ // queued state so the returned steps still obey the heavy-rotation contract.
+ const forms=Object.fromEntries(heavy.map(p=>{const keys=Array.from({length:4},(_,r)=>orient(p.cells,r).map(key).sort().join(';'));return [p.id,keys.map(k=>keys.indexOf(k))];}));
+ const signature=s=>JSON.stringify([s.cabinTurns,s.heldCabin,heavy.map(p=>[forms[p.id][s.rotations[p.id]],s.placements[p.id]&&[s.placements[p.id].x,s.placements[p.id].y]])]);
  const queue=[{a:start,parent:-1,step:null}],seen=new Set([signature(start)]),cache=goals.get(level)??new Map();goals.set(level,cache);
  for(let n=0;n<queue.length&&n<limit;n++){
   const state=queue[n].a;
-  if(!heavy||state.placements[heavy.id]){
-   const goalKey=JSON.stringify([state.cabinTurns,heavy&&state.placements[heavy.id]]);
+  if(heavy.every(p=>state.placements[p.id])){
+   const goalKey=JSON.stringify([state.cabinTurns,heavy.map(p=>state.placements[p.id])]);
    let result=cache.get(goalKey);
    if(!result){result=solve(level,state.placements);if(result.status!=='timeout')cache.set(goalKey,result);}
    if(result.status==='solved'){
@@ -38,9 +40,9 @@ function mechanismPath(level,a,limit){
   };
   for(let i=0;i<cabinsFor(level).length;i++)add({type:'turn',index:i});
   if(level.clutch)for(let i=0;i<cabinsFor(level).length;i++)add({type:'hold',index:i});
-  if(heavy){
-   for(let y=0;y<level.height;y++)for(let x=0;x<level.width;x++)add({type:'place',id:heavy.id,pose:{x,y,r:state.rotations[heavy.id]}});
-   if(state.placements[heavy.id])add({type:'remove',id:heavy.id});
+  for(const p of heavy){
+   for(let y=0;y<level.height;y++)for(let x=0;x<level.width;x++)add({type:'place',id:p.id,pose:{x,y,r:state.rotations[p.id]}});
+   if(state.placements[p.id])add({type:'remove',id:p.id});
   }
  }
  return {status:queue.length>limit?'timeout':'unavailable'};

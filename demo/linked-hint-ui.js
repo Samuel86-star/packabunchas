@@ -42,9 +42,11 @@ export function paintLinkedHint({rect,text,context:c},ui,v){
   // the target marker inside its cell instead of obscuring the hint display.
   if(!ui.geometry.ui||ui.geometry.ui.machineTop-b.y-b.h>=28/s)badge(ready?'✓ 松手':'② 放这里',center,b.y+b.h+7/s,mint,66);
  }else if(h.type==='remove'){
-  const t=ui.geometry.trayBounds;
+  const t=ui.geometry.trayInterior;
   c.save();c.setLineDash([6/s,4/s]);c.lineWidth=2.5/s;c.strokeStyle=mint;
-  c.beginPath();roundedRectPath(c,t.x+8/s,t.y+6/s,t.w-16/s,t.h-12/s,16/s);c.stroke();c.restore();
-  badge('② 放回这里',t.x+t.w/2,t.y+6/s,mint,78);
+  c.beginPath();roundedRectPath(c,t.x,t.y,t.w,t.h,10/s);c.stroke();c.restore();
+  // The machine display already says to return the partner. Keep only the
+  // destination number in the gap between nameplates, clear of crew and counts.
+  badge('②',t.x+t.w/2,ui.geometry.trayBounds.y+11/s,mint);
  }
 }
