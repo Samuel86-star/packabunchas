@@ -1,29 +1,41 @@
 <!doctype html>
 <html lang="zh-CN">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>紫色 L 伙伴 · 材质样板</title>
+<title>伙伴材质 · 全员对照</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#092c3b;color:#f6efdc;font:16px/1.6 system-ui,sans-serif}main{max-width:960px;margin:auto;padding:28px 20px 48px}h1{font-size:26px;margin:0 0 8px}p{color:#bcd3cf;margin:0 0 22px}a{color:#cde9de}nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0}button{min-height:44px;padding:0 18px;border:1px solid #aac3b5;border-radius:12px;background:#f2ebda;color:#174650;font:600 15px system-ui;cursor:pointer}button[aria-pressed=true]{background:#b8ddd2}label{display:flex;align-items:center;gap:8px;min-height:44px}input{width:18px;height:18px}section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}article{min-width:0;border:1px solid #547d82;border-radius:18px;overflow:hidden;background:#164954}h2{font-size:16px;padding:12px 18px;margin:0;border-bottom:1px solid #547d82}canvas{display:block;width:100%;height:320px}.small{height:150px}footer,summary{color:#aac9c7;margin-top:20px;font-size:14px}details img{width:100%;max-width:430px;display:block;margin-top:16px}#status{font-size:14px;min-height:24px;color:#b8ded3}@media(max-width:580px){section{grid-template-columns:1fr}main{padding:20px 16px}h1{font-size:23px}canvas{height:290px}}
+*{box-sizing:border-box}body{margin:0;background:#092c3b;color:#f6efdc;font:16px/1.6 system-ui,sans-serif}main{max-width:960px;margin:auto;padding:28px 20px 48px}h1{font-size:26px;margin:0 0 8px}p{color:#bcd3cf;margin:0 0 22px}a{color:#cde9de}nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0}select{min-height:44px;max-width:170px;border-radius:10px;background:#f2ebda;color:#174650;padding:0 10px;font:600 15px system-ui}#roster{margin-top:20px}#roster canvas{height:150px}button{min-height:44px;padding:0 18px;border:1px solid #aac3b5;border-radius:12px;background:#f2ebda;color:#174650;font:600 15px system-ui;cursor:pointer}button[aria-pressed=true]{background:#b8ddd2}label{display:flex;align-items:center;gap:8px;min-height:44px}input{width:18px;height:18px}section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}article{min-width:0;border:1px solid #547d82;border-radius:18px;overflow:hidden;background:#164954}h2{font-size:16px;padding:12px 18px;margin:0;border-bottom:1px solid #547d82}canvas{display:block;width:100%;height:320px}.small{height:150px}footer,summary{color:#aac9c7;margin-top:20px;font-size:14px}details img{width:100%;max-width:430px;display:block;margin-top:16px}#status{font-size:14px;min-height:24px;color:#b8ded3}@media(max-width:580px){section{grid-template-columns:1fr}main{padding:20px 16px}h1{font-size:23px}canvas{height:290px}}
 </style>
 <main>
- <h1>紫色 L 伙伴 · 材质样板</h1>
+ <h1>伙伴材质 · 全员对照</h1>
  <p>同一轮廓、同一尺寸，对比边缘弧度、柔光与接触阴影。下方小图按游戏中的像素尺寸显示。</p>
- <nav><button id="turn">旋转 90°</button><button id="large" aria-pressed="true">放大查看</button><button id="actual" aria-pressed="false">船舱尺寸</button><label><input id="selected" type="checkbox">选中描边</label></nav>
- <div id="status" role="status">正在加载四个朝向…</div>
+ <nav><label>伙伴 <select id="partner" aria-label="选择伙伴"></select></label><button id="turn">旋转 90°</button><button id="large" aria-pressed="true">放大查看</button><button id="actual" aria-pressed="false">船舱尺寸</button><label><input id="selected" type="checkbox">选中描边</label></nav>
+ <div id="status" role="status">正在加载伙伴材质…</div>
  <section>
   <article><h2>当前程序材质</h2><canvas id="before"></canvas><h2>待命区 18px / 船舱 31px 每格</h2><canvas id="before-small" class="small"></canvas></article>
-  <article><h2>独立贴图样板</h2><canvas id="after"></canvas><h2>相同尺寸的材质样板</h2><canvas id="after-small" class="small"></canvas></article>
+  <article><h2>统一玩具材质</h2><canvas id="after"></canvas><h2>相同尺寸的新材质</h2><canvas id="after-small" class="small"></canvas></article>
  </section>
- <nav><a href="./?sample=linked40&v=crew-material">进入31—40关试玩</a><button id="retry" hidden>重试素材加载</button></nav>
- <footer>本轮仅替换紫色 L 形伙伴。可以在试玩中旋转、拖动和撤销；其他伙伴保留现有材质。</footer>
+ <nav><a href="./?sample=linked40&v=crew-family">进入31—40关试玩</a><button id="retry" hidden>重试素材加载</button></nav>
+ <footer>七种配色与全部关卡形状已统一。下方每张卡片左侧为待命区最小尺寸（18px/格），右侧为小屏船舱尺寸（31px/格）。</footer>
+ <section id="roster" aria-label="全员小尺寸预览"></section>
  <details><summary>查看原始美术参考图</summary><img alt="第一版关卡界面美术参考" src="../docs/secondary-development/assets/concepts/xingji-pinke-play-direction.png"></details>
 </main>
 <script type="module">
 import {orient} from './core.js';
 import {cellContourCommands} from './render.js';
 import {paintLinkedCreature,paintProceduralCreature} from './linked-creature.js';
-import {loadCrewSample,crewSampleStatus,crewSampleReady} from './crew-l-sample.js';
-const piece={id:'C',cells:[[0,0],[1,0],[0,1],[0,2]],color:['#cdbbff','#9173ce']};
+import {loadCrewSample,crewSampleStatus} from './crew-l-sample.js';
+import {loadFamilyMaterials,familyMaterialStatus} from './crew-family-materials.js';
+import {LINKED_CAMPAIGN_LEVELS} from './linked-campaign-data.js';
+const key=cells=>cells.map(p=>p.join(',')).sort().join(';');
+const canonical=p=>p.color[0]+'|'+[0,1,2,3].map(r=>key(orient(p.cells,r))).sort()[0];
+const pieces=[...new Map(LINKED_CAMPAIGN_LEVELS.flatMap(l=>l.pieces).map(p=>[canonical(p),p])).values()];
+const names=['薄荷弯角','奶油短条','紫色长弯角','珊瑚弯角','蓝色长条','紫色折形','珊瑚长条','粉色长条','粉色短条','绿色T形'];
+const partner=document.querySelector('#partner'),roster=document.querySelector('#roster');
+pieces.forEach((p,i)=>{const option=document.createElement('option');option.value=i;option.textContent=names[i];partner.append(option);const card=document.createElement('article');card.innerHTML='<h2>'+names[i]+'</h2><canvas></canvas>';roster.append(card);});
+partner.value=pieces.findIndex(p=>p.id==='C'&&p.cells.some(([x,y])=>y===2));
+let piece=pieces[partner.value];
+const statuses=()=>[...crewSampleStatus(),...familyMaterialStatus()];
+function load(){loadCrewSample(draw);loadFamilyMaterials(draw);}
 let rotation=2,enlarged=true;
 const selected=document.querySelector('#selected'),status=document.querySelector('#status');
 function draw(){
@@ -38,14 +50,19 @@ function draw(){
   sizes.forEach((u,i)=>{c.save();c.translate(box.width*(sizes.length===1?.5:(i+.5)/2)-cols*u/2,(box.height-rows*u)/2);paint(c,piece,cells,cellContourCommands(cells,u),u,{selected:selected.checked,emphasized:false,happy:false});c.restore();});
   if(id==='after')displayed=Math.round(sizes[0]);
  }
- const states=crewSampleStatus(),failed=states.includes('failed');document.querySelector('#retry').hidden=!failed;
- status.textContent=failed?'部分贴图加载失败，暂用原材质；可重试。':crewSampleReady()?`朝向 ${rotation+1} / 4 · 上方每格 ${displayed}px · 下方按实际像素绘制`:'正在加载四个朝向…';
+ for(const [i,canvas] of [...roster.querySelectorAll('canvas')].entries()){
+  const p=pieces[i],cells=orient(p.cells,rotation),w=Math.max(...cells.map(p=>p[0]))+1,h=Math.max(...cells.map(p=>p[1]))+1,box=canvas.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),c=canvas.getContext('2d');
+  canvas.width=Math.round(box.width*dpr);canvas.height=Math.round(box.height*dpr);c.scale(dpr,dpr);c.fillStyle='#174c56';c.fillRect(0,0,box.width,box.height);
+  [18,31].forEach((u,j)=>{c.save();c.translate(box.width*(j+.5)/2-w*u/2,(box.height-h*u)/2);paintLinkedCreature(c,p,cells,cellContourCommands(cells,u),u,{selected:selected.checked});c.restore();});
+ }
+ const states=statuses(),failed=states.includes('failed');document.querySelector('#retry').hidden=!failed;
+ status.textContent=failed?'部分贴图加载失败，暂用原材质；可重试。':states.every(s=>s==='ready')?`朝向 ${rotation+1} / 4 · 上方每格 ${displayed}px · 下方按实际像素绘制`:'正在加载伙伴材质…';
  document.querySelector('#large').setAttribute('aria-pressed',String(enlarged));document.querySelector('#actual').setAttribute('aria-pressed',String(!enlarged));
 }
 document.querySelector('#turn').onclick=()=>{rotation=(rotation+1)%4;draw();};
 document.querySelector('#large').onclick=()=>{enlarged=true;draw();};document.querySelector('#actual').onclick=()=>{enlarged=false;draw();};
-selected.onchange=draw;document.querySelector('#retry').onclick=()=>loadCrewSample(draw);
-new ResizeObserver(draw).observe(document.querySelector('section'));loadCrewSample(draw);draw();
-window.render_material_sample_state=()=>({rotation,enlarged,selected:selected.checked,status:crewSampleStatus()});
+selected.onchange=draw;document.querySelector('#retry').onclick=load;partner.onchange=()=>{piece=pieces[partner.value];draw();};
+new ResizeObserver(draw).observe(document.querySelector('main'));load();draw();
+window.render_material_sample_state=()=>({rotation,enlarged,selected:selected.checked,partner:Number(partner.value),status:statuses()});
 </script>
 </html>
