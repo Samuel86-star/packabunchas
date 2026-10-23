@@ -81,14 +81,14 @@ export function paintTools({add,rect,text,context:c},ui,v){
   add({id,label,x,y,w,h,kind:'hit-only',disabled,action:id});
   c.save();c.lineWidth=1/s;
   const pressed=ui.pressedControl===id&&!disabled,yy=y+(pressed?2/s:0);
-  if(!buttonMaterial(c,'cream',x,yy,w,h,disabled)){
-  rect(x,y+4/s,w,h,'#49696a',h/2);
-  rect(x,yy,w,h,gradient(c,yy,h,'#fff9e9','#dfd8bd'),h/2,'#c5dfd3');
-  rect(x+3/s,yy+3/s,w-6/s,h-7/s,'#00000000',(h-7/s)/2,'#ffffffa0');
-  c.strokeStyle='#fffdf0';c.lineWidth=1.5/s;c.lineCap='round';
-  c.beginPath();c.moveTo(x+18/s,yy+6/s);c.lineTo(x+w-18/s,yy+6/s);c.stroke();
+  if(!buttonMaterial(c,x,yy,w,h)){
+  rect(x,y+2/s,w,h-2/s,'#173f48',12/s);
+  rect(x,yy,w,h-3/s,gradient(c,yy,h,'#fafbf5','#d9dcd5'),12/s,'#a4b1ab');
+  rect(x+2/s,yy+2/s,w-4/s,h-7/s,'#00000000',10/s,'#ffffffaa');
   }
-  const color=disabled?'#85877c':'#174650',cx=x+w*.25,cy=yy+h/2;
+  const color=disabled?'#899594':'#164852',cx=x+w*.25,cy=yy+h/2-1/s;
+  c.save();c.strokeStyle=disabled?'#bcc8c333':'#6a98932b';c.lineWidth=1/s;
+  c.beginPath();c.moveTo(x+w*.43,cy-9/s);c.lineTo(x+w*.43,cy+9/s);c.stroke();c.restore();
   if(id==='hint'){
    c.save();c.translate(cx,cy);c.fillStyle=disabled?color:'#41847e';c.strokeStyle=disabled?color:'#28575c';c.lineWidth=1/s;c.beginPath();
    for(let j=0;j<10;j++){const a=-Math.PI/2+j*Math.PI/5,r=(j%2?4.8:11)/s;const xx=Math.cos(a)*r,zz=Math.sin(a)*r;if(j)c.lineTo(xx,zz);else c.moveTo(xx,zz);}c.closePath();c.shadowColor='#81541e80';c.shadowOffsetY=1/s;c.fill();c.shadowOffsetY=0;c.stroke();c.restore();

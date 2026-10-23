@@ -8,18 +8,19 @@ import {hintDragState,paintLinkedHint} from './linked-hint-ui.js';
 // Logical coordinates throughout. Fixed physical control sizes share the same
 // viewport transform as the canvas, pointer input and accessible DOM buttons.
 export function linkedLayout(level,a,v){
- const s=v.scale,h=v.logicalHeight,compact=h*s<620,buttonH=44/s;
+ const s=v.scale,h=v.logicalHeight,compact=h*s<620,buttonH=44/s,toolsGap=h*s<520?20:compact?24:32;
  const trayH=Math.max(128/s,Math.min(176,h*.20));
  const targetHeight=264*level.height/level.width;
- // Reserve 84px for toolbar/gaps, 86px for header/help and a 139px minimum
+ // Reserve toolbar/gaps, 86px for header/help and a 139px minimum
  // frame position for its controls. Art has 371px above + 332px below its hole.
- const hullScale=Math.max(.13,Math.min(.23,(h-170/s-trayH-targetHeight)/703,(h-223/s-trayH-targetHeight)/332));
+ const footer=12+44+toolsGap+16;
+ const hullScale=Math.max(.10,Math.min(.23,(h-(86+footer)/s-trayH-targetHeight)/703,(h-(139+footer)/s-trayH-targetHeight)/332));
  const rhythm=332*hullScale/42,top=Math.max(139/s,86/s+371*hullScale);
- const bottom=h-(12+44+12+16)/s-trayH-42*rhythm;
+ const bottom=h-footer/s-trayH-42*rhythm;
  const u=Math.min(264/level.width,(bottom-top)/level.height);
  const board={x:(390-level.width*u)/2,y:top+Math.max(0,bottom-top-level.height*u)*.25,u,w:level.width*u,h:level.height*u,rhythm,hullScale,hullCrownScale:Math.min(.23,(top-86/s)/371)};
  const tray={x:18,y:board.y+board.h+42*rhythm+16/s,w:354,h:trayH};
- const toolsY=tray.y+tray.h+12/s;
+ const toolsY=tray.y+tray.h+toolsGap/s;
  const waiting=level.pieces.filter(p=>!p.locked);
  // Reserve each partner's full rotation envelope before looking at its pose.
  // One shared unit keeps both its own volume and its neighbours stable.

@@ -5,7 +5,7 @@ const materials={};
 export function loadLinkedMaterials(redraw,createImage=()=>new Image()){
  loadCrewSample(redraw,createImage);
  loadFamilyMaterials(redraw,createImage);
- for(const id of ['deck','cream','hull-wide']){
+ for(const id of ['deck','console-key','hull-wide']){
   if(materials[id])continue;
   const image=createImage();
   image.onload=()=>{materials[id]=image;redraw();};
@@ -13,7 +13,7 @@ export function loadLinkedMaterials(redraw,createImage=()=>new Image()){
   image.src=new URL(`./assets/linked-materials/${id}.png`,import.meta.url).href;
  }
 }
-export function materialsReady(){return crewSampleReady()&&familyMaterialsReady()&&['deck','cream','hull-wide'].every(id=>!!materials[id]);}
+export function materialsReady(){return crewSampleReady()&&familyMaterialsReady()&&['deck','console-key','hull-wide'].every(id=>!!materials[id]);}
 // Stretch only quiet centre strips, keeping the sculpted borders at a fixed size.
 export function sliceImage(c,image,sx,sy,dx,dy,omitCentre=false){
  for(let row=0;row<sy.length-1;row++)for(let col=0;col<sx.length-1;col++){
@@ -27,10 +27,11 @@ export function deckMaterial(c,b,s){
   [b.x,b.x+24/s,b.x+b.w-24/s,b.x+b.w],[b.y,b.y+17/s,b.y+b.h-17/s,b.y+b.h]);
  return true;
 }
-export function buttonMaterial(c,id,x,y,w,h,disabled){
- const image=materials[id];if(!image)return false;
+export function buttonMaterial(c,x,y,w,h){
+ const image=materials['console-key'];if(!image)return false;
  c.save();
- sliceImage(c,image,[155,460,1525,1830],[78,383,688],[x,x+h/2,x+w-h/2,x+w],[y,y+h/2,y+h]);
+ sliceImage(c,image,[40,300,1800,2060],[90,260,490,651],
+  [x,x+15*h/44,x+w-15*h/44,x+w],[y,y+13*h/44,y+h-13*h/44,y+h]);
  c.restore();return true;
 }
 

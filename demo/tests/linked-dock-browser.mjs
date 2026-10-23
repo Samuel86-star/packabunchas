@@ -23,6 +23,8 @@ try{
   for(const id of [32,37,40]){
    await level(id);
    let s=await read(),dock=await page.evaluate(()=>window.__dock);
+   const gap=(dock.geometry.ui.toolsY-dock.geometry.trayBounds.y-dock.geometry.trayBounds.h)*s.viewport.scale;
+   assert(gap>=(height<520?20:height<620?24:32)-.01,'tool row clears the boarding deck');
    const stable=dock.geometry.pieces.filter(p=>!p.locked).map(p=>({id:p.id,unit:p.tray.u,slot:p.slot}));
    if(id>=37){const names=await page.evaluate(()=>window.__names);for(const [i,side]of ['左舱','右舱'].entries()){const cb=s.cabins[i],b=s.level.geometry;assert.equal(names.find(a=>a[0]===side)[1],b.x+(cb.x+cb.size/2)*b.u);}}
    for(const p of s.pieces.filter(p=>!p.locked&&!p.heavy&&!p.placed)){
