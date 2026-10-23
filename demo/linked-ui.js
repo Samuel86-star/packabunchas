@@ -1,4 +1,5 @@
 import {paintDock,paintTools} from './linked-dock.js';
+import {paintLinkedHull,loadLinkedMaterials} from './linked-materials.js';
 import {orient,occupied,cabinsFor} from './core.js';
 import {cabinBadge,clutchBrackets,cabinControlGeometry,controlIcon} from './linked-clutch.js';
 import {hintDragState,paintLinkedHint} from './linked-hint-ui.js';
@@ -6,8 +7,8 @@ import {hintDragState,paintLinkedHint} from './linked-hint-ui.js';
 // Logical coordinates throughout. Fixed physical control sizes share the same
 // viewport transform as the canvas, pointer input and accessible DOM buttons.
 export function linkedLayout(level,a,v){
- const s=v.scale,h=v.logicalHeight,compact=h*s<620,rhythm=compact?.55:Math.min(1,h/844),buttonH=44/s;
- const trayH=Math.min(158,Math.max(112/s,h*.19)),top=164/s;
+ const s=v.scale,h=v.logicalHeight,compact=h*s<620,rhythm=(324*52/320)/42,buttonH=44/s;
+ const trayH=Math.min(158,Math.max(112/s,h*.19)),top=140/s;
  const bottom=h-(12+44+16+16)/s-trayH-42*rhythm;
  const u=Math.min(264/level.width,(bottom-top)/level.height);
  const board={x:(390-level.width*u)/2,y:Math.max(top,Math.min(bottom-level.height*u,h*.42-level.height*u/2)),u,w:level.width*u,h:level.height*u,rhythm};
@@ -96,4 +97,4 @@ function board(c,ui,b){
   }c.stroke();
  }c.restore();
 }
-export const linkedUI={minHeight:560,layout:linkedLayout,header,note,controls,tray:paintDock,tools:paintTools,board,hints:paintLinkedHint,cabinBadge,controlsOnCabin:true};
+export const linkedUI={minHeight:560,load:loadLinkedMaterials,hull:paintLinkedHull,layout:linkedLayout,header,note,controls,tray:paintDock,tools:paintTools,board,hints:paintLinkedHint,cabinBadge,controlsOnCabin:true};

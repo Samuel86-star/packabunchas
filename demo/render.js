@@ -262,6 +262,7 @@ export function makeRenderer(canvas,options={}){
   }
   function hullFrame(b){
     if(!art.hull)return false;
+    if(catalog.ui?.hull)return catalog.ui.hull(c,art.hull,b);
     const image=art.hull,iw=image.width||1254,ih=image.height||1254;
     // Measured aperture in the approved production sprite. Omit its centre:
     // the live cells and arbitrary hull gaps remain the only puzzle geometry.

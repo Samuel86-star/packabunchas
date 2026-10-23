@@ -61,6 +61,7 @@ function loadBrand(){
 }
 artLoader=loadGameArt({createImage:()=>new Image(),resolve:file=>new URL('../assets/art/p1/'+file,import.meta.url).href,
   onAsset:(id,image)=>renderer.setArtAsset(id,image),onState:state=>{renderer.setArtStatus(state);game.redraw();}});
+catalog?.ui?.load?.(()=>game.redraw());
 function point(e){const b=canvas.getBoundingClientRect();if(catalog?.linked)return renderer.screenToGame({x:e.clientX-b.left,y:e.clientY-b.top});return {x:(e.clientX-b.left)/b.width*W,y:(e.clientY-b.top)/b.height*H};}
 canvas.addEventListener('pointerdown',e=>{music.activate();if(e.pointerType==='touch')e.preventDefault();game.pointerDown({id:e.pointerId,point:point(e),touch:e.pointerType==='touch',button:e.button});});
 window.addEventListener('pointermove',e=>{if(e.buttons)e.preventDefault();game.pointerMove({id:e.pointerId,point:point(e),buttons:e.buttons});});

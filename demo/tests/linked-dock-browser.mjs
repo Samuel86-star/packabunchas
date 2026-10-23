@@ -9,6 +9,7 @@ try{
   page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   await page.goto('http://127.0.0.1:8766/demo/?sample=linked40');await page.waitForFunction(()=>window.render_game_to_text);
   await page.waitForFunction(()=>Object.values(JSON.parse(render_game_to_text()).art).every(s=>s==='ready'));
+  await page.waitForFunction(async()=>(await import('/demo/linked-materials.js')).materialsReady());
   await page.evaluate(async()=>{
    const {LINKED_CAMPAIGN}=await import('/demo/linked-campaign.js'),ui=LINKED_CAMPAIGN.ui,draw=ui.tray,controls=ui.controls;
    ui.tray=(api,state,v)=>{const labels=[];draw({...api,text:(...a)=>{labels.push(a);api.text(...a);}},state,v);window.__dock={labels,geometry:state.geometry};};
