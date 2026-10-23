@@ -38,7 +38,8 @@ export function paintDock({rect,text,creature,buttons,context:c},ui,v){
    text('已登船',0,4/s,11/s,'#e2ffe9',800,'center',width-8/s);c.restore();
   }else{
    if(ui.selected===p.id||ui.guide?.piece===p.id){
-    rect(slot.x-4/s,slot.y-4/s,slot.w+8/s,slot.h+8/s,'#bff8e914',7/s,'#c9e4b8');
+    const pad=slot.highlightPad;
+    rect(slot.x-pad,slot.y-pad,slot.w+2*pad,slot.h+2*pad,'#bff8e914',7/s,'#c9e4b8');
    }
    if(ui.drag?.id!==p.id&&ui.returning?.id!==p.id)creature(p,p.tray.x,p.tray.y,p.tray.u,p.r,{selected:ui.selected===p.id});
    if(p.heavy){

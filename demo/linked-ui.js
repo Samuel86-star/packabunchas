@@ -20,21 +20,21 @@ export function linkedLayout(level,a,v){
  const board={x:(390-level.width*u)/2,y:top+Math.max(0,bottom-top-level.height*u)*.25,u,w:level.width*u,h:level.height*u,rhythm,hullScale,hullCrownScale:Math.min(.23,(top-86/s)/371)};
  const tray={x:18,y:board.y+board.h+42*rhythm+16/s,w:354,h:trayH};
  const toolsY=tray.y+tray.h+12/s;
- const waiting=level.pieces.filter(p=>!p.locked),gap=10/s;
- const sizes=waiting.map(p=>{const cells=orient(p.cells,a.rotations[p.id]);return {w:Math.max(...cells.map(c=>c[0]))+1,h:Math.max(...cells.map(c=>c[1]))+1};});
- const innerW=tray.w-64/s-gap*(waiting.length-1),innerH=tray.h-72/s;
- // A tall bar must not shrink every shorter partner. Share the available width
- // above each readable minimum, then centre each figure in its own safe slot.
- const ideals=sizes.map(p=>Math.min(44,innerH/p.h)),minimum=ideals.map(u=>Math.min(u,18/s));
- const minWidth=sizes.reduce((n,p,i)=>n+p.w*minimum[i],0),idealWidth=sizes.reduce((n,p,i)=>n+p.w*ideals[i],0);
- const growth=idealWidth===minWidth?0:Math.max(0,Math.min(1,(innerW-minWidth)/(idealWidth-minWidth)));
- const units=ideals.map((u,i)=>minWidth>innerW?minimum[i]*innerW/minWidth:minimum[i]+(u-minimum[i])*growth);
- const extra=Math.max(0,(innerW-sizes.reduce((n,p,i)=>n+p.w*units[i],0))/waiting.length);
+ const waiting=level.pieces.filter(p=>!p.locked);
+ // Reserve each partner's full rotation envelope before looking at its pose.
+ // One shared unit keeps both its own volume and its neighbours stable.
+ const extents=waiting.map(p=>Math.max(...p.cells.flat())+1),total=extents.reduce((n,size)=>n+size,0);
+ const availableW=tray.w-64/s,innerH=tray.h-72/s;
+ // On narrow screens spend spare gaps before sacrificing 18px readable cells.
+ const gap=Math.max(3,Math.min(10,Math.floor((availableW*s-total*18)/Math.max(1,waiting.length-1))))/s;
+ const innerW=availableW-gap*(waiting.length-1);
+ const unit=Math.min(44,innerH/Math.max(...extents),innerW/total);
+ const extra=Math.max(0,(innerW-total*unit)/waiting.length);
  let cursor=tray.x+32/s;
- const slots=sizes.map((p,i)=>{const slot={x:cursor,y:tray.y+42/s,w:p.w*units[i]+extra,h:innerH};cursor+=slot.w+gap;return slot;});
+ const slots=extents.map(size=>{const slot={x:cursor,y:tray.y+42/s,w:size*unit+extra,h:innerH,highlightPad:Math.min(4/s,gap/2)};cursor+=slot.w+gap;return slot;});
  const pieces=level.pieces.map(p=>{
   const r=a.rotations[p.id],cells=orient(p.cells,r),cw=Math.max(...cells.map(c=>c[0]))+1,ch=Math.max(...cells.map(c=>c[1]))+1;
-  const index=Math.max(0,waiting.indexOf(p)),slotBox=slots[index],unit=units[index];
+  const index=Math.max(0,waiting.indexOf(p)),slotBox=slots[index];
   const x=slotBox.x+(slotBox.w-cw*unit)/2,y=slotBox.y+(slotBox.h-ch*unit)/2;
   const pose=a.placements[p.id],trayPose={x,y,u:unit,w:cw*unit,h:ch*unit};
   return {...p,r,oriented:cells,tray:trayPose,slot:slotBox,view:pose?{x:board.x+pose.x*u,y:board.y+pose.y*u,u,w:cw*u,h:ch*u}:trayPose,placed:!!pose};

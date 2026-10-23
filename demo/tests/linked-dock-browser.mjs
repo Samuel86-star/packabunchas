@@ -23,6 +23,7 @@ try{
   for(const id of [32,37,40]){
    await level(id);
    let s=await read(),dock=await page.evaluate(()=>window.__dock);
+   const stable=dock.geometry.pieces.filter(p=>!p.locked).map(p=>({id:p.id,unit:p.tray.u,slot:p.slot}));
    if(id>=37){const names=await page.evaluate(()=>window.__names);for(const [i,side]of ['左舱','右舱'].entries()){const cb=s.cabins[i],b=s.level.geometry;assert.equal(names.find(a=>a[0]===side)[1],b.x+(cb.x+cb.size/2)*b.u);}}
    for(const p of s.pieces.filter(p=>!p.locked&&!p.heavy&&!p.placed)){
     const [cx,cy]=p.cells[0],pos=await screen({x:p.view.x+(cx+.5)*p.view.u,y:p.view.y+(cy+.5)*p.view.u});
@@ -30,6 +31,8 @@ try{
     for(let r=0;r<4;r++){
      await click('rotate');dock=await page.evaluate(()=>window.__dock);
      const item=dock.geometry.pieces.find(x=>x.id===p.id),b=dock.geometry.trayBounds,scale=(await read()).viewport.scale;
+     for(const before of stable){const now=dock.geometry.pieces.find(x=>x.id===before.id);assert.equal(now.tray.u,before.unit);assert.equal(now.tray.u,stable[0].unit);assert.deepEqual(now.slot,before.slot);}
+     if(id===37&&p.id==='E'&&r<2&&width<=375)await page.screenshot({path:`${out}/${width}-${height}-same-E-${r}.png`});
      assert((item.tray.x-b.x)*scale>=31.9);assert((b.x+b.w-item.tray.x-item.tray.w)*scale>=31.9);
      assert((item.tray.y-b.y)*scale>=41.9);assert((b.y+b.h-item.tray.y-item.tray.h)*scale>=29.9);
     }

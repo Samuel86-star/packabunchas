@@ -120,3 +120,19 @@ test('boarding stamps belong to slots and disappear when a companion returns',()
   linkedUI.tray({...api([]),text:(...args)=>labels.push(args),buttons:[],creature(){}},ui,v);return labels.filter(x=>x[0]==='已登船');};
  assert.equal(render().length,1);delete a.placements.D;assert.equal(render().length,0);
 });
+
+test('tray rotation preserves one shared cell size and stationary slots for all partners',()=>{
+ for(const [width,height]of [[320,480],[375,548],[390,844],[1280,900]])for(const level of [...LINKED_LEVELS,...LINKED_CAMPAIGN.levels]){
+  const v={scale:Math.min(width/390,height/linkedUI.minHeight,1.4)};v.logicalHeight=Math.min(1000,height/v.scale);
+  const a=newAttempt(level),initial=linkedLayout(level,a,v).pieces.filter(p=>!p.locked);
+  for(const p of initial)assert.equal(p.tray.u,initial[0].tray.u,'same grid scale across the waiting crew');
+  for(const rotating of initial)for(let r=0;r<4;r++){
+   a.rotations[rotating.id]=r;
+   const current=linkedLayout(level,a,v).pieces.filter(p=>!p.locked);
+   for(const p of current){const before=initial.find(q=>q.id===p.id);
+    assert.equal(p.tray.u,before.tray.u,`L${level.id} ${p.id} must not grow when rotating ${rotating.id}`);
+    assert.deepEqual(p.slot,before.slot,'rotation must not shift neighbouring slots');
+   }
+  }
+ }
+});
