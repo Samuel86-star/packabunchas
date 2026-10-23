@@ -1,5 +1,5 @@
 import {roundedRectPath} from './canvas-path.js';
-// Browser sample feedback only. Every cue comes from a committed move;
+// Shared cabin feedback. Every cue comes from a committed move;
 // no timers, saved flags, input locks or changes to puzzle coordinates.
 import {occupied,cabinsFor} from './core.js';
 const gold='#ffe4a0',blue='#a4eaff',mint='#baffdd';
@@ -16,6 +16,20 @@ const stageId=level=>level.feedbackStage??level.id;
 const enabled=(level,save)=>!!level.cabin&&!!FEEDBACK_STAGES[stageId(level)-1]&&save.feedback!==false;
 const active=ui=>enabled(ui.level,ui.save);
 const clamp=n=>Math.max(0,Math.min(1,n));
+function land(level,a,id){
+ const heavy=level.pieces.filter(p=>p.heavy),piece=heavy.find(p=>p.id===id),pose=a.placements[id],before=a.history.at(-1)?.placements[id];
+ if(!level.cabin||heavy.length<2||!piece||!pose)return null;
+ const cabinOf=p=>p?cabinsFor(level).findIndex(cb=>occupied(piece,p).every(([x,y])=>x>=cb.x&&x<cb.x+cb.size&&y>=cb.y&&y<cb.y+cb.size)):-1;
+ const to=cabinOf(pose),from=cabinOf(before),count=heavy.filter(p=>a.placements[p.id]).length;
+ if(to<0)return null;
+ if(from>=0&&from!==to)return {kind:'transfer',side:to,count,text:`✓ 已换到${to?'右':'左'}舱`};
+ if(!before)return {kind:'boarding',side:to,count,text:count===1?'✓ 第1位重型已登船':'✓ 两位重型已登船'};
+ return null;
+}
+function landingCue(ui){
+ if(!ui.landing?.milestone||!active(ui)||ui.mode!=='play'||ui.modal||ui.drag||ui.cabinMotion||ui.notice?.error||ui.a.hint||ui.time-ui.landing.at>=900)return;
+ return ui.landing.milestone.text;
+}
 function ease(ui,t){
  if(!active(ui))return;
  if(ui.reduced)return 1;
@@ -58,6 +72,16 @@ function paint(c,ui,b){
  if(!active(ui)||ui.mode==='play'&&ui.a.hint?.status==='ready'&&!ui.cabinMotion)return;
  const m=ui.cabinMotion,impact=ui.resonance?.impact,cabins=cabinsFor(ui.level),stage=FEEDBACK_STAGES[stageId(ui.level)-1];
  c.save();
+ if(landingCue(ui)&&ui.time-ui.landing.at<650){
+  const t=(ui.time-ui.landing.at)/650,p=ui.geometry.pieces.find(p=>p.id===ui.landing.id);
+  // A brief local latch, clipped to the ship. No burst over the machine display.
+  c.save();c.beginPath();c.rect(b.x,b.y,b.w,b.h);c.clip();
+  heavyOutline(c,ui,b,ui.landing.pose,1-t,p.id);
+  const [cx,cy]=p.oriented[p.oriented.length-1],x=p.view.x+(cx+.7)*b.u,y=p.view.y+(cy+.24)*b.u,r=Math.min(10,b.u*.23);
+  c.globalAlpha=ui.reduced?1:Math.min(1,(1-t)*3);c.fillStyle='#123f4e';c.strokeStyle=mint;c.lineWidth=2;
+  c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.stroke();
+  c.beginPath();c.moveTo(x-r*.5,y);c.lineTo(x-r*.1,y+r*.35);c.lineTo(x+r*.55,y-r*.4);c.stroke();c.restore();
+ }
  if(m&&!ui.reduced){
   const t=clamp(m.elapsed/m.duration),rotation=ease(ui,t);
   for(const group of m.groups){
@@ -132,7 +156,7 @@ function overlay(c,ui,b){
  c.fillStyle='#dbfff0';c.font='bold 14px system-ui';c.fillText(t<560?'严丝合缝，漂亮！':t<760?'舱门锁定 · 引擎点火':'接力完成，出发！',195,y+22);
  c.restore();
 }
-export const linkedFeel={enabled,ease,paint,cue,overlay,
+export const linkedFeel={enabled,ease,paint,cue,overlay,land,landingCue,
  turn(level,status){if(!enabled(level,{}))return null;const heavies=level.pieces.filter(p=>p.heavy&&status.carried.includes(p.id)).map(p=>p.id);return {groups:status.groups,heavy:heavies[0]??null,heavies};},
  hold(level,a){if(!level.clutch||!enabled(level,{}))return null;return {type:'hold',held:a.heldCabin,groups:[],heavy:null};}
 };

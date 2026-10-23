@@ -2,14 +2,19 @@
 import {FEEDBACK_STAGES} from './linked-feel.js';
 export function playLinkedSound(audio,kind,detail){
  const stage=FEEDBACK_STAGES[detail.linkedLevel-1];
- if(!stage||!['cabin','cabin-seat','cabin-hold','full'].includes(kind))return false;
+ if(!stage||!['cabin','cabin-seat','cabin-hold','crew-seat','full'].includes(kind))return false;
  const note=(frequency,end,offset,duration,volume,type='triangle')=>{
   const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+offset;
   o.type=type;o.frequency.setValueAtTime(frequency,t);o.frequency.exponentialRampToValueAtTime(end,t+duration);
   g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(volume*stage.strength,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+duration);
   o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+duration+.02);o.onended=()=>{o.disconnect();g.disconnect();};
  };
- if(kind==='cabin'){
+ if(kind==='crew-seat'){
+  const high=detail.milestone?.kind==='transfer'||detail.milestone?.count===2;
+  note(95,55,0,.10,.065,'sine');
+  note(high?880:660,high?880:660,.015,.10,.045);
+  note(high?1175:880,high?1175:880,.06,.12,.035);
+ }else if(kind==='cabin'){
   note(detail.heavy?72:detail.groups?.[0]?.index===1?165:125,310,0,.43,.065);
   if(detail.groups?.length===2)note(400,165,.035,.4,.035);
  }else if(kind==='cabin-seat'){

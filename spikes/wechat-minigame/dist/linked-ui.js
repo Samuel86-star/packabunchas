@@ -5,6 +5,7 @@ const {paintLinkedCreature}=require('./linked-creature.js');
 const {orient,occupied,cabinsFor}=require('./core.js');
 const {cabinBadge,clutchBrackets,cabinControlGeometry,controlIcon}=require('./linked-clutch.js');
 const {hintDragState,paintLinkedHint}=require('./linked-hint-ui.js');
+const {linkedFeel}=require('./linked-feel.js');
 
 // Logical coordinates throughout. Fixed physical control sizes share the same
 // viewport transform as the canvas, pointer input and accessible DOM buttons.
@@ -66,7 +67,7 @@ function linkedMessage(ui){
  if(ui.challenge?.kind==='moves')return '待命区旋转不扣步';
  if(ui.challenge?.kind==='time')return '设置与提示中暂停倒计时';
  if(ui.guide?.stage!=='done'&&ui.guide?.text)return ui.guide.text;
- return '';
+ return linkedFeel.landingCue(ui)??'';
 }
 function header({text},ui,v){
  if(ui.drag&&ui.a.hint?.status==='ready')return;
