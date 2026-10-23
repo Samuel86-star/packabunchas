@@ -73,6 +73,25 @@ test('selected waiting crew keep one stationary rotation key in every orientatio
  }
 });
 
+test('selection frames follow a compact rotation envelope and local keys clear the deck edge on tall screens',()=>{
+ for(const level of PRODUCTION_CAMPAIGN.levels){
+  const v={scale:428/390,logicalHeight:(926-91-34)/(428/390)},a=newAttempt(level),g=linkedLayout(level,a,v);
+  const waiting=g.pieces.filter(p=>!p.locked),envelope=Math.max(...waiting.map(p=>Math.max(...p.cells.flat())+1))*waiting[0].tray.u;
+  for(const p of waiting){
+   assert(Math.abs(p.slot.h-envelope)<1e-9,'selection must not stretch to the tray height');
+   assert(Math.abs(p.slot.y+p.slot.h/2-p.tray.y-p.tray.h/2)<1e-9,'frame remains centred on the partner');
+   if(p.heavy||p.placed)continue;
+   const key=nearbyRotation({level,a,geometry:g,mode:'play',selected:p.id},v.scale);
+   const spare=(g.trayCrewBounds.h-p.slot.h)*v.scale;
+   if(spare>=64){
+    assert((g.ui.toolsY-key.y-key.h)*v.scale>=23.99,'roomy decks separate local input from the toolbar');
+    assert((g.trayInterior.y+g.trayInterior.h-key.cy)*v.scale-13>=19.99,'visible local plate keeps 20px clearance from the deck edge');
+   }
+   assert(key.cy<=g.ui.toolsY-17/v.scale,'compact decks never move the key closer to the toolbar');
+  }
+ }
+});
+
 test('nameplate lettering and capacity numerals share the visual centre of their own recessed frames',()=>{
  const level=LINKED_LEVELS[4],a=newAttempt(level),v={scale:1,logicalHeight:844},c=context(),ink=[];
  c.measureText=()=>c.font.includes('11px')?{actualBoundingBoxAscent:8,actualBoundingBoxDescent:2}:{actualBoundingBoxAscent:10,actualBoundingBoxDescent:1};

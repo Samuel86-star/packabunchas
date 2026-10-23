@@ -1,0 +1,2162 @@
+[
+  {
+    "width": 320,
+    "height": 480,
+    "level": 1,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 64.00000000000001,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 2,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 64.00000000000001,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 3,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 64.00000000000001,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 4,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 64.00000000000001,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 5,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 57.16846153846154,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 6,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 64.00000000000001,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 7,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 64.00000000000001,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 8,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 64.00000000000001,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 9,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 63.52051282051282,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 10,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 63.52051282051282,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 11,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 63.52051282051282,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 12,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 57.16846153846154,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 13,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 64.00000000000001,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 14,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 63.52051282051282,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 15,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 54.42587412587413,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 16,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 63.52051282051282,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 17,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 54.42587412587413,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 18,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 54.42587412587413,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 19,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 64.00000000000001,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 20,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 57.16846153846154,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 21,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 57.16846153846154,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 22,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 57.16846153846154,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 23,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 54.42587412587413,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 24,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 54.42587412587413,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 25,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 64.00000000000001,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 26,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 64.00000000000001,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 27,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 64.00000000000001,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 28,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 64.00000000000001,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 29,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 54.42587412587413,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 30,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 54.42587412587413,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 31,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 64.00000000000001,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 32,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 64.00000000000001,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 33,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 64.00000000000001,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 34,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 64.00000000000001,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 35,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 52.890384615384626,
+    "keyLift": 0.5548076923077024,
+    "toolbarGap": 1.5548076923076566
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 36,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 52.890384615384626,
+    "keyLift": 0.5548076923077024,
+    "toolbarGap": 1.5548076923076566
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 37,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 52.890384615384626,
+    "keyLift": 0.5548076923077024,
+    "toolbarGap": 1.5548076923076566
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 38,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 52.890384615384626,
+    "keyLift": 0.5548076923077024,
+    "toolbarGap": 1.5548076923076566
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 39,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 54.42587412587413,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 40,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 54.42587412587413,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 41,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 54.42587412587413,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 42,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 52.890384615384626,
+    "keyLift": 0.5548076923077024,
+    "toolbarGap": 1.5548076923076566
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 43,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 54.42587412587413,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 44,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 54.42587412587413,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 45,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 54.42587412587413,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 46,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 54.42587412587413,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 47,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 54.42587412587413,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 48,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 54.42587412587413,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 49,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 57.16846153846154,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 50,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 57.16846153846154,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 51,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 54.42587412587413,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 52,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 54.42587412587413,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 53,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 54.42587412587413,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 54,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 57.16846153846154,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 55,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 54.42587412587413,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 56,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 54.42587412587413,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 57,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 54.42587412587413,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 58,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 54.42587412587413,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 59,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 57.16846153846154,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "level": 60,
+    "frameBefore": 64.00000000000001,
+    "frameAfter": 54.42587412587413,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999543
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 1,
+    "frameBefore": 64.00000000000003,
+    "frameAfter": 64.00000000000003,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 2,
+    "frameBefore": 64.00000000000003,
+    "frameAfter": 64.00000000000003,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 3,
+    "frameBefore": 88.45432692307685,
+    "frameAfter": 84.61538461538461,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 4,
+    "frameBefore": 64.00000000000003,
+    "frameAfter": 64.00000000000003,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 5,
+    "frameBefore": 64.00000000000003,
+    "frameAfter": 64.00000000000003,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 6,
+    "frameBefore": 64.00000000000003,
+    "frameAfter": 64.00000000000003,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 7,
+    "frameBefore": 64.00000000000003,
+    "frameAfter": 64.00000000000003,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 8,
+    "frameBefore": 64.00000000000003,
+    "frameAfter": 64.00000000000003,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 9,
+    "frameBefore": 64.00000000000003,
+    "frameAfter": 64.00000000000003,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 10,
+    "frameBefore": 64.00000000000003,
+    "frameAfter": 64.00000000000003,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 11,
+    "frameBefore": 64.00000000000003,
+    "frameAfter": 64.00000000000003,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 12,
+    "frameBefore": 64.00000000000003,
+    "frameAfter": 64.00000000000003,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 13,
+    "frameBefore": 69.41586538461536,
+    "frameAfter": 69.41586538461536,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 14,
+    "frameBefore": 69.41586538461536,
+    "frameAfter": 69.41586538461536,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 15,
+    "frameBefore": 69.41586538461536,
+    "frameAfter": 67.1958041958042,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 16,
+    "frameBefore": 64.00000000000003,
+    "frameAfter": 64.00000000000003,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 17,
+    "frameBefore": 64.00000000000003,
+    "frameAfter": 64.00000000000003,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 18,
+    "frameBefore": 64.00000000000003,
+    "frameAfter": 64.00000000000003,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 19,
+    "frameBefore": 64.00000000000003,
+    "frameAfter": 64.00000000000003,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 20,
+    "frameBefore": 69.41586538461536,
+    "frameAfter": 69.41586538461536,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 21,
+    "frameBefore": 69.41586538461536,
+    "frameAfter": 69.41586538461536,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 22,
+    "frameBefore": 69.41586538461536,
+    "frameAfter": 69.41586538461536,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 23,
+    "frameBefore": 64.00000000000003,
+    "frameAfter": 64.00000000000003,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 24,
+    "frameBefore": 64.00000000000003,
+    "frameAfter": 64.00000000000003,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 25,
+    "frameBefore": 64.00000000000003,
+    "frameAfter": 64.00000000000003,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 26,
+    "frameBefore": 64.00000000000003,
+    "frameAfter": 64.00000000000003,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 27,
+    "frameBefore": 64.00000000000003,
+    "frameAfter": 64.00000000000003,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 28,
+    "frameBefore": 69.41586538461536,
+    "frameAfter": 69.41586538461536,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 29,
+    "frameBefore": 64.00000000000003,
+    "frameAfter": 64.00000000000003,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 30,
+    "frameBefore": 64.00000000000003,
+    "frameAfter": 64.00000000000003,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 31,
+    "frameBefore": 82.00000000000006,
+    "frameAfter": 82.00000000000006,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 32,
+    "frameBefore": 82.00000000000006,
+    "frameAfter": 82.00000000000006,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 33,
+    "frameBefore": 82.00000000000006,
+    "frameAfter": 82.00000000000006,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 34,
+    "frameBefore": 82.00000000000006,
+    "frameAfter": 82.00000000000006,
+    "keyLift": 0,
+    "toolbarGap": 0.9999999999999583
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 35,
+    "frameBefore": 92.9543269230769,
+    "frameAfter": 61.59615384615385,
+    "keyLift": 10.679086538461583,
+    "toolbarGap": 11.67908653846154
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 36,
+    "frameBefore": 92.9543269230769,
+    "frameAfter": 61.59615384615385,
+    "keyLift": 10.679086538461583,
+    "toolbarGap": 11.67908653846154
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 37,
+    "frameBefore": 92.9543269230769,
+    "frameAfter": 61.59615384615385,
+    "keyLift": 10.679086538461583,
+    "toolbarGap": 11.67908653846154
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 38,
+    "frameBefore": 92.9543269230769,
+    "frameAfter": 61.59615384615385,
+    "keyLift": 10.679086538461583,
+    "toolbarGap": 11.67908653846154
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 39,
+    "frameBefore": 106.55322802197799,
+    "frameAfter": 67.1958041958042,
+    "keyLift": 14.678711913086865,
+    "toolbarGap": 15.678711913086822
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 40,
+    "frameBefore": 106.55322802197799,
+    "frameAfter": 67.1958041958042,
+    "keyLift": 14.678711913086865,
+    "toolbarGap": 15.678711913086822
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 41,
+    "frameBefore": 92.9543269230769,
+    "frameAfter": 67.1958041958042,
+    "keyLift": 7.8792613636363305,
+    "toolbarGap": 8.879261363636289
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 42,
+    "frameBefore": 92.9543269230769,
+    "frameAfter": 61.59615384615385,
+    "keyLift": 10.679086538461583,
+    "toolbarGap": 11.67908653846154
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 43,
+    "frameBefore": 92.9543269230769,
+    "frameAfter": 67.1958041958042,
+    "keyLift": 7.8792613636363305,
+    "toolbarGap": 8.879261363636289
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 44,
+    "frameBefore": 92.9543269230769,
+    "frameAfter": 67.1958041958042,
+    "keyLift": 7.8792613636363305,
+    "toolbarGap": 8.879261363636289
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 45,
+    "frameBefore": 92.9543269230769,
+    "frameAfter": 67.1958041958042,
+    "keyLift": 7.8792613636363305,
+    "toolbarGap": 8.879261363636289
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 46,
+    "frameBefore": 92.9543269230769,
+    "frameAfter": 67.1958041958042,
+    "keyLift": 7.8792613636363305,
+    "toolbarGap": 8.879261363636289
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 47,
+    "frameBefore": 92.9543269230769,
+    "frameAfter": 67.1958041958042,
+    "keyLift": 7.8792613636363305,
+    "toolbarGap": 8.879261363636289
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 48,
+    "frameBefore": 92.9543269230769,
+    "frameAfter": 67.1958041958042,
+    "keyLift": 7.8792613636363305,
+    "toolbarGap": 8.879261363636289
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 49,
+    "frameBefore": 92.9543269230769,
+    "frameAfter": 73.91538461538462,
+    "keyLift": 4.519471153846137,
+    "toolbarGap": 5.519471153846095
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 50,
+    "frameBefore": 92.9543269230769,
+    "frameAfter": 73.91538461538462,
+    "keyLift": 4.519471153846137,
+    "toolbarGap": 5.519471153846095
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 51,
+    "frameBefore": 92.9543269230769,
+    "frameAfter": 67.1958041958042,
+    "keyLift": 7.8792613636363305,
+    "toolbarGap": 8.879261363636289
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 52,
+    "frameBefore": 92.9543269230769,
+    "frameAfter": 67.1958041958042,
+    "keyLift": 7.8792613636363305,
+    "toolbarGap": 8.879261363636289
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 53,
+    "frameBefore": 92.9543269230769,
+    "frameAfter": 67.1958041958042,
+    "keyLift": 7.8792613636363305,
+    "toolbarGap": 8.879261363636289
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 54,
+    "frameBefore": 92.9543269230769,
+    "frameAfter": 73.91538461538462,
+    "keyLift": 4.519471153846137,
+    "toolbarGap": 5.519471153846095
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 55,
+    "frameBefore": 92.9543269230769,
+    "frameAfter": 67.1958041958042,
+    "keyLift": 7.8792613636363305,
+    "toolbarGap": 8.879261363636289
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 56,
+    "frameBefore": 92.9543269230769,
+    "frameAfter": 67.1958041958042,
+    "keyLift": 7.8792613636363305,
+    "toolbarGap": 8.879261363636289
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 57,
+    "frameBefore": 92.9543269230769,
+    "frameAfter": 67.1958041958042,
+    "keyLift": 7.8792613636363305,
+    "toolbarGap": 8.879261363636289
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 58,
+    "frameBefore": 92.9543269230769,
+    "frameAfter": 67.1958041958042,
+    "keyLift": 7.8792613636363305,
+    "toolbarGap": 8.879261363636289
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 59,
+    "frameBefore": 92.9543269230769,
+    "frameAfter": 73.91538461538462,
+    "keyLift": 4.519471153846137,
+    "toolbarGap": 5.519471153846095
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "level": 60,
+    "frameBefore": 92.9543269230769,
+    "frameAfter": 67.1958041958042,
+    "keyLift": 7.8792613636363305,
+    "toolbarGap": 8.879261363636289
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 1,
+    "frameBefore": 110.20000000000005,
+    "frameAfter": 88,
+    "keyLift": 6.100000000000023,
+    "toolbarGap": 7.100000000000023
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 2,
+    "frameBefore": 110.20000000000005,
+    "frameAfter": 110.20000000000005,
+    "keyLift": 0,
+    "toolbarGap": 1
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 3,
+    "frameBefore": 193.53250000000003,
+    "frameAfter": 88,
+    "keyLift": 47.766250000000014,
+    "toolbarGap": 48.766250000000014
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 4,
+    "frameBefore": 144.03250000000003,
+    "frameAfter": 101.25,
+    "keyLift": 16.391250000000014,
+    "toolbarGap": 17.391250000000014
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 5,
+    "frameBefore": 144.03250000000003,
+    "frameAfter": 78,
+    "keyLift": 28.016250000000014,
+    "toolbarGap": 29.016250000000014
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 6,
+    "frameBefore": 110.20000000000005,
+    "frameAfter": 94.54545454545455,
+    "keyLift": 2.8272727272727707,
+    "toolbarGap": 3.8272727272727707
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 7,
+    "frameBefore": 144.03250000000003,
+    "frameAfter": 108,
+    "keyLift": 13.016250000000014,
+    "toolbarGap": 14.016250000000014
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 8,
+    "frameBefore": 110.20000000000005,
+    "frameAfter": 104,
+    "keyLift": 0,
+    "toolbarGap": 1
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 9,
+    "frameBefore": 134.13250000000005,
+    "frameAfter": 86.66666666666667,
+    "keyLift": 18.73291666666671,
+    "toolbarGap": 19.73291666666671
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 10,
+    "frameBefore": 134.13250000000005,
+    "frameAfter": 86.66666666666667,
+    "keyLift": 18.73291666666671,
+    "toolbarGap": 19.73291666666671
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 11,
+    "frameBefore": 144.03250000000003,
+    "frameAfter": 86.66666666666667,
+    "keyLift": 23.682916666666756,
+    "toolbarGap": 24.682916666666756
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 12,
+    "frameBefore": 110.20000000000005,
+    "frameAfter": 78,
+    "keyLift": 11.100000000000023,
+    "toolbarGap": 12.100000000000023
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 13,
+    "frameBefore": 173.73250000000002,
+    "frameAfter": 101.25,
+    "keyLift": 31.241250000000036,
+    "toolbarGap": 32.241250000000036
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 14,
+    "frameBefore": 173.73250000000002,
+    "frameAfter": 86.66666666666667,
+    "keyLift": 38.532916666666665,
+    "toolbarGap": 39.532916666666665
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 15,
+    "frameBefore": 173.73250000000002,
+    "frameAfter": 70.9090909090909,
+    "keyLift": 46.41170454545454,
+    "toolbarGap": 47.41170454545454
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 16,
+    "frameBefore": 110.20000000000005,
+    "frameAfter": 86.66666666666667,
+    "keyLift": 6.766666666666765,
+    "toolbarGap": 7.766666666666765
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 17,
+    "frameBefore": 110.20000000000005,
+    "frameAfter": 70.9090909090909,
+    "keyLift": 14.64545454545464,
+    "toolbarGap": 15.64545454545464
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 18,
+    "frameBefore": 134.13250000000005,
+    "frameAfter": 70.9090909090909,
+    "keyLift": 26.611704545454586,
+    "toolbarGap": 27.611704545454586
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 19,
+    "frameBefore": 144.03250000000003,
+    "frameAfter": 90,
+    "keyLift": 22.016250000000014,
+    "toolbarGap": 23.016250000000014
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 20,
+    "frameBefore": 173.73250000000002,
+    "frameAfter": 78,
+    "keyLift": 42.866250000000036,
+    "toolbarGap": 43.866250000000036
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 21,
+    "frameBefore": 173.73250000000002,
+    "frameAfter": 78,
+    "keyLift": 42.866250000000036,
+    "toolbarGap": 43.866250000000036
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 22,
+    "frameBefore": 173.73250000000002,
+    "frameAfter": 78,
+    "keyLift": 42.866250000000036,
+    "toolbarGap": 43.866250000000036
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 23,
+    "frameBefore": 134.13250000000005,
+    "frameAfter": 70.9090909090909,
+    "keyLift": 26.611704545454586,
+    "toolbarGap": 27.611704545454586
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 24,
+    "frameBefore": 134.13250000000005,
+    "frameAfter": 70.9090909090909,
+    "keyLift": 26.611704545454586,
+    "toolbarGap": 27.611704545454586
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 25,
+    "frameBefore": 134.13250000000005,
+    "frameAfter": 80,
+    "keyLift": 22.066250000000082,
+    "toolbarGap": 23.066250000000082
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 26,
+    "frameBefore": 134.13250000000005,
+    "frameAfter": 80,
+    "keyLift": 22.066250000000082,
+    "toolbarGap": 23.066250000000082
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 27,
+    "frameBefore": 134.13250000000005,
+    "frameAfter": 80,
+    "keyLift": 22.066250000000082,
+    "toolbarGap": 23.066250000000082
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 28,
+    "frameBefore": 173.73250000000002,
+    "frameAfter": 108,
+    "keyLift": 27.866250000000036,
+    "toolbarGap": 28.866250000000036
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 29,
+    "frameBefore": 134.13250000000005,
+    "frameAfter": 70.9090909090909,
+    "keyLift": 26.611704545454586,
+    "toolbarGap": 27.611704545454586
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 30,
+    "frameBefore": 134.13250000000005,
+    "frameAfter": 70.9090909090909,
+    "keyLift": 26.611704545454586,
+    "toolbarGap": 27.611704545454586
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 31,
+    "frameBefore": 173.73250000000002,
+    "frameAfter": 101.25,
+    "keyLift": 31.241250000000036,
+    "toolbarGap": 32.241250000000036
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 32,
+    "frameBefore": 173.73250000000002,
+    "frameAfter": 101.25,
+    "keyLift": 31.241250000000036,
+    "toolbarGap": 32.241250000000036
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 33,
+    "frameBefore": 173.73250000000002,
+    "frameAfter": 101.25,
+    "keyLift": 31.241250000000036,
+    "toolbarGap": 32.241250000000036
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 34,
+    "frameBefore": 173.73250000000002,
+    "frameAfter": 101.25,
+    "keyLift": 31.241250000000036,
+    "toolbarGap": 32.241250000000036
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 35,
+    "frameBefore": 193.53250000000003,
+    "frameAfter": 65,
+    "keyLift": 59.266250000000014,
+    "toolbarGap": 60.266250000000014
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 36,
+    "frameBefore": 193.53250000000003,
+    "frameAfter": 65,
+    "keyLift": 59.266250000000014,
+    "toolbarGap": 60.266250000000014
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 37,
+    "frameBefore": 193.53250000000003,
+    "frameAfter": 65,
+    "keyLift": 59.266250000000014,
+    "toolbarGap": 60.266250000000014
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 38,
+    "frameBefore": 193.53250000000003,
+    "frameAfter": 65,
+    "keyLift": 59.266250000000014,
+    "toolbarGap": 60.266250000000014
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 39,
+    "frameBefore": 207.67535714285714,
+    "frameAfter": 70.9090909090909,
+    "keyLift": 63.38313311688307,
+    "toolbarGap": 64.38313311688307
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 40,
+    "frameBefore": 207.67535714285714,
+    "frameAfter": 70.9090909090909,
+    "keyLift": 63.38313311688307,
+    "toolbarGap": 64.38313311688307
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 41,
+    "frameBefore": 193.53250000000003,
+    "frameAfter": 70.9090909090909,
+    "keyLift": 56.31170454545463,
+    "toolbarGap": 57.31170454545463
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 42,
+    "frameBefore": 193.53250000000003,
+    "frameAfter": 65,
+    "keyLift": 59.266250000000014,
+    "toolbarGap": 60.266250000000014
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 43,
+    "frameBefore": 193.53250000000003,
+    "frameAfter": 70.9090909090909,
+    "keyLift": 56.31170454545463,
+    "toolbarGap": 57.31170454545463
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 44,
+    "frameBefore": 193.53250000000003,
+    "frameAfter": 70.9090909090909,
+    "keyLift": 56.31170454545463,
+    "toolbarGap": 57.31170454545463
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 45,
+    "frameBefore": 193.53250000000003,
+    "frameAfter": 70.9090909090909,
+    "keyLift": 56.31170454545463,
+    "toolbarGap": 57.31170454545463
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 46,
+    "frameBefore": 193.53250000000003,
+    "frameAfter": 70.9090909090909,
+    "keyLift": 56.31170454545463,
+    "toolbarGap": 57.31170454545463
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 47,
+    "frameBefore": 193.53250000000003,
+    "frameAfter": 70.9090909090909,
+    "keyLift": 56.31170454545463,
+    "toolbarGap": 57.31170454545463
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 48,
+    "frameBefore": 193.53250000000003,
+    "frameAfter": 70.9090909090909,
+    "keyLift": 56.31170454545463,
+    "toolbarGap": 57.31170454545463
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 49,
+    "frameBefore": 193.53250000000003,
+    "frameAfter": 78,
+    "keyLift": 52.766250000000014,
+    "toolbarGap": 53.766250000000014
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 50,
+    "frameBefore": 193.53250000000003,
+    "frameAfter": 78,
+    "keyLift": 52.766250000000014,
+    "toolbarGap": 53.766250000000014
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 51,
+    "frameBefore": 193.53250000000003,
+    "frameAfter": 70.9090909090909,
+    "keyLift": 56.31170454545463,
+    "toolbarGap": 57.31170454545463
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 52,
+    "frameBefore": 193.53250000000003,
+    "frameAfter": 70.9090909090909,
+    "keyLift": 56.31170454545463,
+    "toolbarGap": 57.31170454545463
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 53,
+    "frameBefore": 193.53250000000003,
+    "frameAfter": 70.9090909090909,
+    "keyLift": 56.31170454545463,
+    "toolbarGap": 57.31170454545463
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 54,
+    "frameBefore": 193.53250000000003,
+    "frameAfter": 78,
+    "keyLift": 52.766250000000014,
+    "toolbarGap": 53.766250000000014
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 55,
+    "frameBefore": 193.53250000000003,
+    "frameAfter": 70.9090909090909,
+    "keyLift": 56.31170454545463,
+    "toolbarGap": 57.31170454545463
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 56,
+    "frameBefore": 193.53250000000003,
+    "frameAfter": 70.9090909090909,
+    "keyLift": 56.31170454545463,
+    "toolbarGap": 57.31170454545463
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 57,
+    "frameBefore": 193.53250000000003,
+    "frameAfter": 70.9090909090909,
+    "keyLift": 56.31170454545463,
+    "toolbarGap": 57.31170454545463
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 58,
+    "frameBefore": 193.53250000000003,
+    "frameAfter": 70.9090909090909,
+    "keyLift": 56.31170454545463,
+    "toolbarGap": 57.31170454545463
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 59,
+    "frameBefore": 193.53250000000003,
+    "frameAfter": 78,
+    "keyLift": 52.766250000000014,
+    "toolbarGap": 53.766250000000014
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "level": 60,
+    "frameBefore": 193.53250000000003,
+    "frameAfter": 70.9090909090909,
+    "keyLift": 56.31170454545463,
+    "toolbarGap": 57.31170454545463
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 1,
+    "frameBefore": 122.2,
+    "frameAfter": 96.57435897435899,
+    "keyLift": 7.812820512820628,
+    "toolbarGap": 8.81282051282069
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 2,
+    "frameBefore": 122.2,
+    "frameAfter": 122.20000000000002,
+    "keyLift": 0,
+    "toolbarGap": 1.000000000000062
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 3,
+    "frameBefore": 220.0705384615385,
+    "frameAfter": 96.57435897435899,
+    "keyLift": 56.74808974358971,
+    "toolbarGap": 57.748089743589766
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 4,
+    "frameBefore": 165.74746153846155,
+    "frameAfter": 114.18461538461541,
+    "keyLift": 20.781423076922994,
+    "toolbarGap": 21.78142307692306
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 5,
+    "frameBefore": 165.74746153846155,
+    "frameAfter": 88.34769230769231,
+    "keyLift": 33.699884615384654,
+    "toolbarGap": 34.69988461538472
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 6,
+    "frameBefore": 122.2,
+    "frameAfter": 107.08811188811191,
+    "keyLift": 2.555944055944089,
+    "toolbarGap": 3.5559440559441513
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 7,
+    "frameBefore": 165.74746153846155,
+    "frameAfter": 121.79692307692311,
+    "keyLift": 16.97526923076922,
+    "toolbarGap": 17.975269230769282
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 8,
+    "frameBefore": 122.2,
+    "frameAfter": 117.7969230769231,
+    "keyLift": 0,
+    "toolbarGap": 1.000000000000062
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 9,
+    "frameBefore": 154.8828461538462,
+    "frameAfter": 98.16410256410258,
+    "keyLift": 23.359371794871777,
+    "toolbarGap": 24.359371794871837
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 10,
+    "frameBefore": 154.8828461538462,
+    "frameAfter": 98.16410256410258,
+    "keyLift": 23.359371794871777,
+    "toolbarGap": 24.359371794871837
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 11,
+    "frameBefore": 165.74746153846155,
+    "frameAfter": 98.16410256410258,
+    "keyLift": 28.79167948717952,
+    "toolbarGap": 29.791679487179582
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 12,
+    "frameBefore": 122.2,
+    "frameAfter": 88.34769230769231,
+    "keyLift": 11.926153846153912,
+    "toolbarGap": 12.926153846153975
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 13,
+    "frameBefore": 198.3413076923077,
+    "frameAfter": 114.18461538461541,
+    "keyLift": 37.078346153846226,
+    "toolbarGap": 38.07834615384628
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 14,
+    "frameBefore": 198.3413076923077,
+    "frameAfter": 98.16410256410258,
+    "keyLift": 45.08860256410262,
+    "toolbarGap": 46.088602564102686
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 15,
+    "frameBefore": 198.3413076923077,
+    "frameAfter": 80.31608391608393,
+    "keyLift": 54.01261188811188,
+    "toolbarGap": 55.01261188811194
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 16,
+    "frameBefore": 122.2,
+    "frameAfter": 98.16410256410258,
+    "keyLift": 7.017948717948779,
+    "toolbarGap": 8.01794871794884
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 17,
+    "frameBefore": 122.2,
+    "frameAfter": 80.31608391608393,
+    "keyLift": 15.94195804195816,
+    "toolbarGap": 16.94195804195822
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 18,
+    "frameBefore": 154.8828461538462,
+    "frameAfter": 80.31608391608393,
+    "keyLift": 32.28338111888116,
+    "toolbarGap": 33.283381118881216
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 19,
+    "frameBefore": 165.74746153846155,
+    "frameAfter": 101.49743589743592,
+    "keyLift": 27.125012820512744,
+    "toolbarGap": 28.125012820512804
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 20,
+    "frameBefore": 198.3413076923077,
+    "frameAfter": 88.34769230769231,
+    "keyLift": 49.996807692307755,
+    "toolbarGap": 50.99680769230782
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 21,
+    "frameBefore": 198.3413076923077,
+    "frameAfter": 88.34769230769231,
+    "keyLift": 49.996807692307755,
+    "toolbarGap": 50.99680769230782
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 22,
+    "frameBefore": 198.3413076923077,
+    "frameAfter": 88.34769230769231,
+    "keyLift": 49.996807692307755,
+    "toolbarGap": 50.99680769230782
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 23,
+    "frameBefore": 154.8828461538462,
+    "frameAfter": 80.31608391608393,
+    "keyLift": 32.28338111888116,
+    "toolbarGap": 33.283381118881216
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 24,
+    "frameBefore": 154.8828461538462,
+    "frameAfter": 80.31608391608393,
+    "keyLift": 32.28338111888116,
+    "toolbarGap": 33.283381118881216
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 25,
+    "frameBefore": 154.8828461538462,
+    "frameAfter": 90.6130177514793,
+    "keyLift": 27.134914201183445,
+    "toolbarGap": 28.13491420118351
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 26,
+    "frameBefore": 154.8828461538462,
+    "frameAfter": 90.6130177514793,
+    "keyLift": 27.134914201183445,
+    "toolbarGap": 28.13491420118351
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 27,
+    "frameBefore": 154.8828461538462,
+    "frameAfter": 90.6130177514793,
+    "keyLift": 27.134914201183445,
+    "toolbarGap": 28.13491420118351
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 28,
+    "frameBefore": 198.3413076923077,
+    "frameAfter": 121.79692307692311,
+    "keyLift": 33.27219230769232,
+    "toolbarGap": 34.272192307692386
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 29,
+    "frameBefore": 154.8828461538462,
+    "frameAfter": 80.31608391608393,
+    "keyLift": 32.28338111888116,
+    "toolbarGap": 33.283381118881216
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 30,
+    "frameBefore": 154.8828461538462,
+    "frameAfter": 80.31608391608393,
+    "keyLift": 32.28338111888116,
+    "toolbarGap": 33.283381118881216
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 31,
+    "frameBefore": 198.3413076923077,
+    "frameAfter": 114.18461538461541,
+    "keyLift": 37.078346153846226,
+    "toolbarGap": 38.07834615384628
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 32,
+    "frameBefore": 198.3413076923077,
+    "frameAfter": 114.18461538461541,
+    "keyLift": 37.078346153846226,
+    "toolbarGap": 38.07834615384628
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 33,
+    "frameBefore": 198.3413076923077,
+    "frameAfter": 114.18461538461541,
+    "keyLift": 37.078346153846226,
+    "toolbarGap": 38.07834615384628
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 34,
+    "frameBefore": 198.3413076923077,
+    "frameAfter": 114.18461538461541,
+    "keyLift": 37.078346153846226,
+    "toolbarGap": 38.07834615384628
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 35,
+    "frameBefore": 220.0705384615385,
+    "frameAfter": 73.62307692307694,
+    "keyLift": 68.22373076923088,
+    "toolbarGap": 69.22373076923094
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 36,
+    "frameBefore": 220.0705384615385,
+    "frameAfter": 73.62307692307694,
+    "keyLift": 68.22373076923088,
+    "toolbarGap": 69.22373076923094
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 37,
+    "frameBefore": 220.0705384615385,
+    "frameAfter": 73.62307692307694,
+    "keyLift": 68.22373076923088,
+    "toolbarGap": 69.22373076923094
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 38,
+    "frameBefore": 220.0705384615385,
+    "frameAfter": 73.62307692307694,
+    "keyLift": 68.22373076923088,
+    "toolbarGap": 69.22373076923094
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 39,
+    "frameBefore": 235.59141758241756,
+    "frameAfter": 80.31608391608393,
+    "keyLift": 72.63766683316678,
+    "toolbarGap": 73.63766683316685
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 40,
+    "frameBefore": 235.59141758241756,
+    "frameAfter": 80.31608391608393,
+    "keyLift": 72.63766683316678,
+    "toolbarGap": 73.63766683316685
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 41,
+    "frameBefore": 220.0705384615385,
+    "frameAfter": 80.31608391608393,
+    "keyLift": 64.87722727272724,
+    "toolbarGap": 65.8772272727273
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 42,
+    "frameBefore": 220.0705384615385,
+    "frameAfter": 73.62307692307694,
+    "keyLift": 68.22373076923088,
+    "toolbarGap": 69.22373076923094
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 43,
+    "frameBefore": 220.0705384615385,
+    "frameAfter": 80.31608391608393,
+    "keyLift": 64.87722727272724,
+    "toolbarGap": 65.8772272727273
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 44,
+    "frameBefore": 220.0705384615385,
+    "frameAfter": 80.31608391608393,
+    "keyLift": 64.87722727272724,
+    "toolbarGap": 65.8772272727273
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 45,
+    "frameBefore": 220.0705384615385,
+    "frameAfter": 80.31608391608393,
+    "keyLift": 64.87722727272724,
+    "toolbarGap": 65.8772272727273
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 46,
+    "frameBefore": 220.0705384615385,
+    "frameAfter": 80.31608391608393,
+    "keyLift": 64.87722727272724,
+    "toolbarGap": 65.8772272727273
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 47,
+    "frameBefore": 220.0705384615385,
+    "frameAfter": 80.31608391608393,
+    "keyLift": 64.87722727272724,
+    "toolbarGap": 65.8772272727273
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 48,
+    "frameBefore": 220.0705384615385,
+    "frameAfter": 80.31608391608393,
+    "keyLift": 64.87722727272724,
+    "toolbarGap": 65.8772272727273
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 49,
+    "frameBefore": 220.0705384615385,
+    "frameAfter": 88.34769230769231,
+    "keyLift": 60.86142307692312,
+    "toolbarGap": 61.86142307692318
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 50,
+    "frameBefore": 220.0705384615385,
+    "frameAfter": 88.34769230769231,
+    "keyLift": 60.86142307692312,
+    "toolbarGap": 61.86142307692318
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 51,
+    "frameBefore": 220.0705384615385,
+    "frameAfter": 80.31608391608393,
+    "keyLift": 64.87722727272724,
+    "toolbarGap": 65.8772272727273
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 52,
+    "frameBefore": 220.0705384615385,
+    "frameAfter": 80.31608391608393,
+    "keyLift": 64.87722727272724,
+    "toolbarGap": 65.8772272727273
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 53,
+    "frameBefore": 220.0705384615385,
+    "frameAfter": 80.31608391608393,
+    "keyLift": 64.87722727272724,
+    "toolbarGap": 65.8772272727273
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 54,
+    "frameBefore": 220.0705384615385,
+    "frameAfter": 88.34769230769231,
+    "keyLift": 60.86142307692312,
+    "toolbarGap": 61.86142307692318
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 55,
+    "frameBefore": 220.0705384615385,
+    "frameAfter": 80.31608391608393,
+    "keyLift": 64.87722727272724,
+    "toolbarGap": 65.8772272727273
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 56,
+    "frameBefore": 220.0705384615385,
+    "frameAfter": 80.31608391608393,
+    "keyLift": 64.87722727272724,
+    "toolbarGap": 65.8772272727273
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 57,
+    "frameBefore": 220.0705384615385,
+    "frameAfter": 80.31608391608393,
+    "keyLift": 64.87722727272724,
+    "toolbarGap": 65.8772272727273
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 58,
+    "frameBefore": 220.0705384615385,
+    "frameAfter": 80.31608391608393,
+    "keyLift": 64.87722727272724,
+    "toolbarGap": 65.8772272727273
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 59,
+    "frameBefore": 220.0705384615385,
+    "frameAfter": 88.34769230769231,
+    "keyLift": 60.86142307692312,
+    "toolbarGap": 61.86142307692318
+  },
+  {
+    "width": 428,
+    "height": 926,
+    "level": 60,
+    "frameBefore": 220.0705384615385,
+    "frameAfter": 80.31608391608393,
+    "keyLift": 64.87722727272724,
+    "toolbarGap": 65.8772272727273
+  }
+]

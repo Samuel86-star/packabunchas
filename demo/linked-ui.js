@@ -46,8 +46,11 @@ export function linkedLayout(level,a,v){
  const innerW=availableW-gap*(waiting.length-1);
  const unit=Math.min(44,innerH/Math.max(...extents),innerW/total);
  const extra=Math.max(0,(innerW-total*unit)/waiting.length);
+ // A taller deck adds breathing room, not a taller selection frame.
+ // Use the full rotation envelope so neither frames nor keys jump on rotation.
+ const slotH=Math.max(...extents)*unit,slotY=trayCrewBounds.y+(innerH-slotH)/2;
  let cursor=tray.x+32/s;
- const slots=extents.map(size=>{const slot={x:cursor,y:trayCrewBounds.y,w:size*unit+extra,h:innerH,highlightPad:Math.min(4/s,gap/2)};cursor+=slot.w+gap;return slot;});
+ const slots=extents.map(size=>{const slot={x:cursor,y:slotY,w:size*unit+extra,h:slotH,highlightPad:Math.min(4/s,gap/2)};cursor+=slot.w+gap;return slot;});
  const pieces=level.pieces.map(p=>{
   const r=a.rotations[p.id],cells=orient(p.cells,r),cw=Math.max(...cells.map(c=>c[0]))+1,ch=Math.max(...cells.map(c=>c[1]))+1;
   const index=Math.max(0,waiting.indexOf(p)),slotBox=slots[index];
