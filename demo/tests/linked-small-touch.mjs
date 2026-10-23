@@ -23,13 +23,37 @@ try{
    for(let n=0;n<4&&(await read()).pieces.find(p=>p.id===id).rotation!==pose.r;n++)await click('rotate');
    const grab=await begin(id,cellIndex);await dragTo(await aim(pose,grab));assert((await read()).preview?.valid,`${tag}: ${id} natural finger aim`);await end();assert.deepEqual((await read()).pieces.find(p=>p.id===id).placed,pose);
   }
+  await click('sample-route');await click('level-5');
+  // Use legal in-cabin poses underneath the lower half of each visible disc.
+  // This tests the overlap itself, rather than the expanded invisible hit area.
+  for(const [i,x]of [[0,.06],[1,5.94]]){
+   await place('E',{x:i?5:0,y:0,r:0});
+   const before=await read(),b=before.level.geometry,corner={x:b.x+x*b.u,y:b.y+.06*b.u};
+   await touch('touchStart',corner);await end();await page.evaluate(()=>advanceTime(600));
+   assert.notDeepEqual((await read()).cabin.turns,before.cabin.turns,`corner ${i}: lower disc tap rotates`);
+   await click('undo');assert.deepEqual((await read()).cabin.turns,before.cabin.turns,'one tap creates exactly one turn');
+   for(const cancel of ['touchCancel','resize']){
+    await touch('touchStart',corner);
+    if(cancel==='resize'){await page.setViewportSize({width,height:height+20});await page.waitForTimeout(50);await end();await page.setViewportSize({width,height});await page.waitForTimeout(50);}else await touch('touchCancel');
+    assert.deepEqual((await read()).cabin.turns,before.cabin.turns,`corner ${i}: cancelled tap never rotates`);
+   }
+   await click('hold-'+i); // A disabled disc must also let the partner through.
+   await touch('touchStart',corner);assert.equal((await read()).selected,'E');
+   const tray=before.pieces.find(p=>p.id==='E').tray;
+   await dragTo({x:tray.x+tray.w/2,y:tray.y+tray.h/2});await end();
+   assert.equal((await read()).pieces.find(p=>p.id==='E').placed,null);
+   assert.deepEqual((await read()).cabin.turns,before.cabin.turns);await click('hold-'+i);
+   await place('E',{x:i?5:0,y:0,r:0});await touch('touchStart',corner);
+   await dragTo({x:tray.x+tray.w/2,y:tray.y+tray.h/2});await end();
+   assert.equal((await read()).pieces.find(p=>p.id==='E').placed,null);
+   assert.deepEqual((await read()).cabin.turns,before.cabin.turns,'drag on enabled disc does not rotate');
+  }
   await click('sample-route');await click('level-6');await page.waitForFunction(()=>Object.values(JSON.parse(render_game_to_text()).art).every(s=>s==='ready'));
   let s=await read();assert(s.level.geometry.u*s.viewport.scale>=26);const boxes=await page.locator('.game-control:not(.piece-control)').evaluateAll(ns=>ns.map(n=>({id:n.id,b:n.getBoundingClientRect().toJSON()})));
   for(const {id,b}of boxes){assert(b.height>=43.9,`${id}: touch height`);assert(b.top>=0&&b.bottom<=height+.1);}
   await page.screenshot({path:`${out}/${tag}-layout.png`});
   await turn(0);await turn(0);const initial=await read(),pose={x:1,y:1,r:0};
-  // Start just inside the top grid beside both corner controls, not just at a
-  // cell center. The upward-expanded button area must leave these grabs alone.
+  // Near-corner grabs also work when a partner spans a cabin border.
   for(const [edge,pose,x]of [['left',{x:0,y:0,r:1},.88],['right',{x:4,y:0,r:0},6.88]]){
    await place('E',pose);const before=await read(),b=before.level.geometry;
    await touch('touchStart',{x:b.x+x*b.u,y:b.y+.12*b.u});assert.equal((await read()).selected,'E',`${edge} corner starts a partner grab`);
@@ -57,7 +81,7 @@ try{
   await page.screenshot({path:`${out}/${tag}-tail-preview.png`});await end();assert.deepEqual((await read()).pieces.find(p=>p.id==='D').placed,tail);
   for(const id of ['C','E','G'])await place(id,witness.solution[id],-1);
   assert.equal((await read()).mode,'launch');await page.screenshot({path:`${out}/${tag}-full.png`});
-  checks.push({width,height,cellPx:s.level.geometry.u*s.viewport.scale,passed:['44px controls','top-left and top-right grid grabs beside corner buttons','edge grabs without lift compensation','cross controls and return to tray','release over button','cancel and resize','tail placement with jitter','full level 6 touch completion']});await context.close();
+  checks.push({width,height,cellPx:s.level.geometry.u*s.viewport.scale,passed:['minimum 44px controls','both lower corner discs: tap once, drag partner, cancel and resize','edge grabs without lift compensation','cross controls and return to tray','release over button','cancel and resize','tail placement with jitter','full level 6 touch completion']});await context.close();
  }
  assert.deepEqual(errors,[]);const report={passed:true,checks,errors};await fs.writeFile(`${out}/report.json`,JSON.stringify(report,null,2));console.log(JSON.stringify(report));
 }finally{await browser.close();}
