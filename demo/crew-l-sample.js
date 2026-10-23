@@ -1,4 +1,4 @@
-import {replayPath} from './canvas-path.js';
+import {paintCrewSurface} from './crew-surface.js';
 
 // One character, four independently lit poses. Raw generated PNGs stay intact.
 // Measured body rectangles exclude transparent padding and generated outer fog.
@@ -30,13 +30,5 @@ export function loadCrewSample(redraw,createImage=()=>new Image()){
 }
 export function paintCrewSample(c,piece,cells,shape,u,{selected,emphasized}){
  const r=sampleOrientation(piece,cells);if(r<0||entries[r].status!=='ready')return false;
- const {w:cols,h:rows,crop}=specs[r],w=cols*u,h=rows*u,inset=Math.max(1,u*.035);
- const trace=()=>{c.beginPath();replayPath(c,shape);};
- c.save();c.translate(inset,inset);c.scale((w-2*inset)/w,(h-2*inset)/h);
- c.save();c.shadowColor='#08213266';c.shadowBlur=u*.09;c.shadowOffsetY=u*.055;
- c.fillStyle='#a68bd7';trace();c.fill();c.restore();
- // Grid contour is authoritative: no baked halo or texture can occupy a hole.
- c.save();trace();c.clip();c.drawImage(entries[r].image,...crop,0,0,w,h);
- if(selected||emphasized){c.strokeStyle=emphasized?'#fff0b7':'#e6fff4';c.lineWidth=Math.max(2,u*.07);trace();c.stroke();}
- c.restore();c.restore();return true;
+ return paintCrewSurface(c,entries[r].image,specs[r].crop,piece,cells,shape,u,{selected,emphasized});
 }
