@@ -7,7 +7,7 @@ import {cabinControlGeometry} from '../linked-clutch.js';
 import {linkedGuide} from '../linked-guide.js';
 import {nearbyRotation} from '../linked-dock.js';
 import {newAttempt,turnCabin,holdCabin} from '../core.js';
-const context=()=>new Proxy({},{get:(_,key)=>key==='createLinearGradient'?()=>({addColorStop(){}}):(...args)=>{},set:()=>true});
+const context=()=>new Proxy({},{get:(target,key)=>key in target?target[key]:key==='createLinearGradient'?()=>({addColorStop(){}}):(...args)=>{},set:(target,key,value)=>{target[key]=value;return true;}});
 const api=buttons=>({add:b=>buttons.push(b),rect(){},text(){},context:context()});
 
 test('six layouts attach controls to their cabins without crowding adjacent controls, tray or toolbar',()=>{
@@ -42,6 +42,7 @@ test('six layouts attach controls to their cabins without crowding adjacent cont
 });
 
 test('one nearby rotation target follows only selected waiting ordinary crew, never covering a body',()=>{
+ let shown=0,usingToolbar=0;
  for(const [width,height]of [[320,480],[375,548],[390,844],[460,737]])for(const level of [...LINKED_LEVELS,...LINKED_CAMPAIGN.levels]){
   const v={scale:Math.min(width/390,height/linkedUI.minHeight,1.4)};v.logicalHeight=Math.min(1000,height/v.scale);
   const a=newAttempt(level),geometry=linkedLayout(level,a,v),ui={level,a,geometry,mode:'play'};
@@ -49,12 +50,22 @@ test('one nearby rotation target follows only selected waiting ordinary crew, ne
   for(const p of geometry.pieces){
    const state={...ui,selected:p.id},b=nearbyRotation(state,v.scale);
    if(p.locked||p.heavy||p.placed){assert.equal(b,null);continue;}
-   assert(b);assert.equal(b.action,'rotate');assert(Math.abs(b.w*v.scale-44)<1e-9);assert(Math.abs(b.h*v.scale-44)<1e-9);
+   if(!b){const buttons=[];linkedUI.tools(api(buttons),state,v);assert(!buttons.find(b=>b.id==='rotate').disabled,'bottom rotation remains available when the nearby target cannot fit');usingToolbar++;continue;}
+   shown++;assert.equal(b.action,'rotate');assert(Math.abs(b.w*v.scale-44)<1e-9);assert(Math.abs(b.h*v.scale-44)<1e-9);
    assert.equal(b.cx,p.slot.x+p.slot.w/2);assert(b.y+b.h<geometry.ui.toolsY-4/v.scale);
-   for(const q of geometry.pieces.filter(q=>!q.locked&&!q.placed))assert(q.view.y+q.view.h<=b.y,'local control clears every draggable crew body');
+   for(const q of geometry.pieces.filter(q=>!q.locked&&!q.placed))assert(b.x>=q.view.x+q.view.w+4/v.scale||b.x+b.w<=q.view.x-4/v.scale||b.y>=q.view.y+q.view.h+4/v.scale||b.y+b.h<=q.view.y-4/v.scale,'local control clears crew and selection outlines');
    for(const override of [{drag:{id:p.id}},{returning:{id:p.id}},{cabinMotion:{}},{mode:'launch'}])assert.equal(nearbyRotation({...state,...override},v.scale),null);
   }
  }
+ assert(shown>0&&usingToolbar>0,'both spacious and compact layouts exercise their rotation affordance');
+});
+
+test('nameplate lettering and capacity numerals share the visual centre of their own recessed frames',()=>{
+ const level=LINKED_LEVELS[4],a=newAttempt(level),v={scale:1,logicalHeight:844},c=context(),ink=[];
+ c.measureText=()=>c.font.includes('11px')?{actualBoundingBoxAscent:8,actualBoundingBoxDescent:2}:{actualBoundingBoxAscent:10,actualBoundingBoxDescent:1};
+ c.fillText=(label,x,y)=>{const m=c.measureText(label);ink.push({label,center:y+(m.actualBoundingBoxDescent-m.actualBoundingBoxAscent)/2});};
+ linkedUI.tray({...api([]),context:c,buttons:[],creature(){}},{level,a,geometry:linkedLayout(level,a,v),mode:'play'},v);
+ assert.equal(ink.length,5);for(const item of ink)assert.equal(item.center,20,item.label);
 });
 
 test('resting hints live inside the machine; dragged hints mirror above the finger without moving the layout',()=>{
@@ -140,11 +151,10 @@ test('every tray orientation stays inside its padded deck slot on mobile and des
    assert(p.tray.x>=p.slot.x-1e-9);assert(p.tray.x+p.tray.w<=p.slot.x+p.slot.w+1e-9);
    assert(p.tray.y>=p.slot.y-1e-9);assert(p.tray.y+p.tray.h<=p.slot.y+p.slot.h+1e-9);
    assert((p.tray.x-b.x)*v.scale>=31.9);assert((b.x+b.w-p.tray.x-p.tray.w)*v.scale>=31.9);
-   assert((p.tray.y-b.y)*v.scale>=41.9);assert((b.y+b.h-p.tray.y-p.tray.h)*v.scale>=29.9);
-   // The painted frame consumes 24px sideways and 17px at the bottom.
-   // Even the 4px selection ring must have visible air inside that frame.
+   const inner=g.trayInterior,above=p.tray.y-inner.y,below=inner.y+inner.h-p.tray.y-p.tray.h;
+   assert(Math.abs(above-below)*v.scale<.01,'every orientation is centred in the actual material opening');
+   assert(above*v.scale>=7.9&&below*v.scale>=7.9,'retain air around the selection outline');
    assert((p.tray.x-b.x)*v.scale-24-4>=3.9);
-   assert((b.y+b.h-p.tray.y-p.tray.h)*v.scale-17-4>=8.9);
    assert(p.tray.u*v.scale>=18,'long companions keep readable cells');
   }
  }
