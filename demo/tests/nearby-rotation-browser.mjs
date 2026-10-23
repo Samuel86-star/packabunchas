@@ -7,9 +7,10 @@ import {freshSave,SAVE_KEY} from '../storage.js';
 const out=process.env.ROTATION_OUT??'/tmp/nearby-rotation',base=process.env.GAME_BASE_URL??'http://127.0.0.1:8767';
 const browser=await chromium.launch({headless:true}),checks=[],errors=[];await fs.mkdir(out,{recursive:true});
 try{
- for(const native of [true,false])for(const [width,height]of native?[[320,480],[320,568],[375,667],[390,844],[428,926]]:[[320,480],[390,844]])for(const id of [19,28,52,60]){
+ for(const native of [true,false])for(const [width,height]of native?[[320,480],[320,568],[375,667],[390,844],[428,926]]:[[320,480],[390,844]])for(const id of [19,23,28,52,60]){
   const level=catalog.levels[id-1],save=freshSave(catalog);save.current=newAttempt(level);save.sound=false;save.reducedMotion=false;for(let i=1;i<id;i++)save.cleared[i]=true;
   if(id===19){for(const key of ['A','B']){save.current.placements[key]=level.solution[key];save.current.rotations[key]=level.solution[key].r;}save.current.rotations.C=1;}
+  if(id===23){save.current.placements.C=level.solution.C;save.current.rotations.C=level.solution.C.r;save.current.rotations.B=1;}
   const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:2}),page=await context.newPage(),cdp=await context.newCDPSession(page),tag=`${native?'native':'web'}-${width}x${height}-L${id}`;
   await page.addInitScript(({key,save})=>localStorage.setItem(key,JSON.stringify(save)),{key:native?'packabunchas.rescue.wechat.v1':catalog.saveKey??SAVE_KEY,save});
   page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
@@ -28,6 +29,7 @@ try{
   for(const p of initial.pieces.filter(p=>!p.placed&&!p.locked&&!p.heavy)){
    const [x,y]=p.cells[0],start={x:p.view.x+(x+.5)*p.view.u,y:p.view.y+(y+.5)*p.view.u};await touch('touchStart',start);await touch('touchEnd',start);
    const key=(await read()).buttons.find(b=>b.id==='rotate-nearby');assert(key,tag+' selected key');
+   if(width===428)assert((tool.y-key.y-key.h)*vp.scale>=24,tag+' local key clears the toolbar on a roomy deck');
    for(let n=1;n<=4;n++){
     await press('rotate-nearby');taps++;const state=await read(),q=state.pieces.find(q=>q.id===p.id);
     assert.equal(state.selected,p.id);assert.equal(q.rotation,(p.rotation+n)%4);assert.deepEqual(state.buttons.find(b=>b.id==='rotate-nearby'),key);assert.equal(q.view.u,p.view.u);
@@ -43,4 +45,4 @@ try{
   checks.push({native,width,height,id,taps});console.log('passed',tag,taps);await context.close();
  }
  assert.deepEqual(errors,[]);
-}finally{await fs.writeFile(`${out}/report.json`,JSON.stringify({passed:checks.length===28&&!errors.length,checks,errors},null,2));await browser.close();}
+}finally{await fs.writeFile(`${out}/report.json`,JSON.stringify({passed:checks.length===35&&!errors.length,checks,errors},null,2));await browser.close();}

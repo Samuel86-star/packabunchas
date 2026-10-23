@@ -26,8 +26,8 @@ function deckLettering(c,b,s,count,total){
 function nearbyRotation(ui,s){
  const p=ui.geometry.pieces.find(p=>p.id===ui.selected);
  if(ui.mode!=='play'||ui.drag||ui.returning||ui.cabinMotion||!p||p.locked||p.heavy||p.placed)return null;
- const cx=p.slot.x+p.slot.w/2,cy=ui.geometry.ui.toolsY-17/s;
- return {id:'rotate-nearby',label:`旋转伙伴 ${p.id}`,x:cx-22/s,y:ui.geometry.ui.toolsY-45/s,w:44/s,h:44/s,action:'rotate',kind:'hit-only',dragThrough:true,cx,cy};
+ const cx=p.slot.x+p.slot.w/2,cy=Math.min(p.slot.y+p.slot.h+22/s,ui.geometry.ui.toolsY-17/s);
+ return {id:'rotate-nearby',label:`旋转伙伴 ${p.id}`,x:cx-22/s,y:cy-28/s,w:44/s,h:44/s,action:'rotate',kind:'hit-only',dragThrough:true,cx,cy};
 }
 function paintDock({rect,text,creature,buttons,context:c},ui,v){
  const b=ui.geometry.trayBounds,inner=ui.geometry.trayInterior,s=v.scale;
