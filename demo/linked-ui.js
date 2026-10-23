@@ -29,18 +29,22 @@ export function linkedLayout(level,a,v){
  // Match the live tray to the material's inner surface (source y=338..650),
  // including the former toolbar gap now enclosed by the machine's sidewalls.
  const trayInterior={x:tray.x+24/s,y:tray.y+34/s,w:tray.w-48/s,h:toolsY-tray.y-44/s};
+ // Centre companions in a stable body area above the local rotation ledge.
+ // Its visible plate clears every orientation; touch padding may pass drags
+ // through to the body, so it need not shrink companions to fit a 44px gap.
+ const trayCrewBounds={...trayInterior,y:trayInterior.y+8/s,h:trayInterior.h-32/s};
  const waiting=level.pieces.filter(p=>!p.locked);
  // Reserve each partner's full rotation envelope before looking at its pose.
  // One shared unit keeps both its own volume and its neighbours stable.
  const extents=waiting.map(p=>Math.max(...p.cells.flat())+1),total=extents.reduce((n,size)=>n+size,0);
- const availableW=tray.w-64/s,innerH=classic||tight?trayInterior.h-16/s:tray.h-78/s;
+ const availableW=tray.w-64/s,innerH=trayCrewBounds.h;
  // On narrow screens spend spare gaps before sacrificing 18px readable cells.
  const gap=Math.max(3,Math.min(10,Math.floor((availableW*s-total*18)/Math.max(1,waiting.length-1))))/s;
  const innerW=availableW-gap*(waiting.length-1);
  const unit=Math.min(44,innerH/Math.max(...extents),innerW/total);
  const extra=Math.max(0,(innerW-total*unit)/waiting.length);
  let cursor=tray.x+32/s;
- const slots=extents.map(size=>{const slot={x:cursor,y:trayInterior.y+(trayInterior.h-innerH)/2,w:size*unit+extra,h:innerH,highlightPad:Math.min(4/s,gap/2)};cursor+=slot.w+gap;return slot;});
+ const slots=extents.map(size=>{const slot={x:cursor,y:trayCrewBounds.y,w:size*unit+extra,h:innerH,highlightPad:Math.min(4/s,gap/2)};cursor+=slot.w+gap;return slot;});
  const pieces=level.pieces.map(p=>{
   const r=a.rotations[p.id],cells=orient(p.cells,r),cw=Math.max(...cells.map(c=>c[0]))+1,ch=Math.max(...cells.map(c=>c[1]))+1;
   const index=Math.max(0,waiting.indexOf(p)),slotBox=slots[index];
@@ -48,7 +52,7 @@ export function linkedLayout(level,a,v){
   const pose=a.placements[p.id],trayPose={x,y,u:unit,w:cw*unit,h:ch*unit};
   return {...p,r,oriented:cells,tray:trayPose,slot:slotBox,view:pose?{x:board.x+pose.x*u,y:board.y+pose.y*u,u,w:cw*u,h:ch*u}:trayPose,placed:!!pose};
  });
- return {board,pieces,boardAreaTop:board.y-16/s,boardAreaBottom:board.y+board.h+20/s,trayBounds:tray,trayInterior,ui:{compact,controlsY:board.y-44/s,toolsY,buttonH,machineTop:tray.y-28/s,noteY:tray.y-6/s,celebrationY:Math.max(board.y+board.h+90/s,h*.65)}};
+ return {board,pieces,boardAreaTop:board.y-16/s,boardAreaBottom:board.y+board.h+20/s,trayBounds:tray,trayInterior,trayCrewBounds,ui:{compact,controlsY:board.y-44/s,toolsY,buttonH,machineTop:tray.y-28/s,noteY:tray.y-6/s,celebrationY:Math.max(board.y+board.h+90/s,h*.65)}};
 }
 export function linkedMessage(ui){
  if(ui.notice?.error)return ui.notice.text;

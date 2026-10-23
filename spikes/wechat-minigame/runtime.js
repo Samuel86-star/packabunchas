@@ -94,10 +94,13 @@ function createWechatGame({wx,canvas,requestFrame,cancelFrame,now=Date.now,setTi
     if(active)return;
     const t=touchFor(e);if(!t)return;music.activate();const p=point(t);
     // Buttons come from the last painted screen, exactly matching visible targets.
-    const button=game.getButtons().find(b=>!b.piece&&!(b.disabled&&b.dragThrough)&&inside(b,p));
+    let button=game.getButtons().find(b=>!b.piece&&!(b.disabled&&b.dragThrough)&&inside(b,p));
+    const overCrew=button?.dragThrough&&game.getState().pieces.some(q=>!q.locked&&q.cells.some(([x,y])=>p.x>=q.view.x+x*q.view.u&&p.x<=q.view.x+(x+1)*q.view.u&&p.y>=q.view.y+y*q.view.u&&p.y<=q.view.y+(y+1)*q.view.u));
+    if(button?.id==='rotate-nearby'&&overCrew)button=null;
     active={id:t.identifier,start:p,button,cancelled:false};
     if(button&&!button.disabled)game.pressControl(button.id);
-    if(!button||button.dragThrough)game.pointerDown({id:t.identifier,point:p,touch:true});
+    // Empty padding around a local key must not clear the selected partner.
+    if(!button||overCrew)game.pointerDown({id:t.identifier,point:p,touch:true});
   }
   function move(e){
     if(hidden)return;if(e.touches?.length>1){cancel();return;}

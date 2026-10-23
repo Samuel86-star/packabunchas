@@ -7,7 +7,7 @@ try{
  for(const [width,height]of [[320,480],[375,548],[390,844],[469,737]]){
   const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true}),page=await context.newPage(),cdp=await context.newCDPSession(page);
   page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
-  await page.goto('http://127.0.0.1:8766/demo/?sample=linked40');await page.waitForFunction(()=>window.render_game_to_text);
+  await page.goto((process.env.GAME_BASE_URL??'http://127.0.0.1:8767')+'/demo/?sample=linked40');await page.waitForFunction(()=>window.render_game_to_text);
   await page.waitForFunction(async()=>(await import('/demo/linked-materials.js')).materialsReady());
   const read=()=>page.evaluate(()=>JSON.parse(render_game_to_text()));
   const click=async id=>{await page.locator('#control-'+id).tap();await page.waitForTimeout(40);};
@@ -21,10 +21,10 @@ try{
     await select(p);assert(!(await page.locator('#control-rotate').isDisabled()));
     for(let n=1;n<=4;n++){
      const nearby=await page.locator('#control-rotate-nearby').count();
-     if(nearby){const state=await read(),b=state.buttons.find(b=>b.id==='rotate-nearby'),pad=4/state.viewport.scale;
-      for(const q of state.pieces.filter(q=>!q.locked&&!q.placed))assert(b.x>=q.view.x+q.view.w+pad||b.x+b.w<=q.view.x-pad||b.y>=q.view.y+q.view.h+pad||b.y+b.h<=q.view.y-pad,'visible nearby key cannot intercept a crew drag');
-     }
-     await click(nearby?'rotate-nearby':'rotate');const state=await read(),now=state.pieces.find(q=>q.id===p.id);
+     assert.equal(nearby,1,'selected ordinary crew always have a local rotation key');
+     const before=await read(),key=before.buttons.find(b=>b.id==='rotate-nearby'),scale=before.viewport.scale;
+     for(const q of before.pieces.filter(q=>!q.locked&&!q.placed))assert(key.y+15/scale>=q.view.y+q.view.h+3.99/scale,'visible key clears every crew body');
+     await click('rotate-nearby');const state=await read(),now=state.pieces.find(q=>q.id===p.id);
      assert.equal(now.rotation,(p.rotation+n)%4,'local tap rotates the selected partner exactly once');
      assert.equal(now.tray.u,p.tray.u);assert.equal(state.selected,p.id);
     }
