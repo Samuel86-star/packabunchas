@@ -1,6 +1,6 @@
 // Browser linked-cabin skin: teal boarding deck, warm enamel controls.
 // All decoration is drawn around the same layout used for pointer input.
-import {deckMaterial,buttonMaterial} from './linked-materials.js';
+import {buttonMaterial} from './linked-materials.js';
 import {rotation} from './linked-clutch.js';
 function gradient(c,y,h,top,bottom){
  const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,top);g.addColorStop(1,bottom);return g;
@@ -8,24 +8,14 @@ function gradient(c,y,h,top,bottom){
 function deckLettering(c,b,s,count,total){
  c.save();c.translate(b.x,b.y);c.scale(1/s,1/s);
  const w=b.w*s,face='"Yuanti SC","Hiragino Maru Gothic ProN","Arial Rounded MT Bold","Microsoft YaHei",sans-serif';
- const plate=(x,width)=>{
-  c.fillStyle='#073f4c';c.beginPath();c.roundRect(x,14,width,23,6);c.fill();
-  c.fillStyle=gradient(c,14,22,'#287a7d','#145461');c.strokeStyle='#9bbba2';c.lineWidth=.8;
-  c.beginPath();c.roundRect(x,13,width,22,6);c.fill();c.stroke();
-  c.strokeStyle='#dbdfbb55';c.beginPath();c.moveTo(x+8,15);c.lineTo(x+width-8,15);c.stroke();
- };
- // Embedded nameplate and capacity window live entirely in the reserved header.
- c.strokeStyle='#a2d4bf66';c.lineWidth=1;c.beginPath();c.moveTo(109,24);c.lineTo(w-135,24);c.stroke();
- plate(24,85);plate(w-135,111);
- c.fillStyle='#ead9a9';c.beginPath();c.moveTo(33,20);c.lineTo(39,24);c.lineTo(33,28);c.closePath();c.fill();
+ // Letter directly on the material's two recessed enamel nameplates.
  c.font=`900 13px ${face}`;c.textAlign='left';c.textBaseline='alphabetic';c.lineJoin='round';
  for(const [i,char]of [...'待命区'].entries()){
-  const x=47+i*16;c.lineWidth=2;c.strokeStyle='#0a3d48';c.strokeText(char,x,29);
-  c.fillStyle=gradient(c,18,12,'#fff9df','#e6d3a1');c.fillText(char,x,28.5);
+  const x=43+i*16;c.lineWidth=2;c.strokeStyle='#0a3d48';c.strokeText(char,x,27);
+  c.fillStyle=gradient(c,16,12,'#fff9df','#e6d3a1');c.fillText(char,x,26.5);
  }
- c.font=`700 11px ${face}`;c.fillStyle='#c2dfd0';c.fillText('已登船',w-125,28.5);
- c.fillStyle='#0a3f4c';c.beginPath();c.roundRect(w-84,17,50,15,4);c.fill();
- c.font='800 13px "Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif';c.textAlign='center';c.fillStyle='#fff0c8';c.fillText(`${count} / ${total}`,w-59,29);
+ c.font=`700 11px ${face}`;c.fillStyle='#d1e4d5';c.fillText('已登船',w-115,26.5);
+ c.font='800 13px "Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif';c.textAlign='center';c.fillStyle='#fff0c8';c.fillText(`${count} / ${total}`,w-57,27);
  c.restore();
 }
 export function nearbyRotation(ui,s){
@@ -37,22 +27,6 @@ export function nearbyRotation(ui,s){
 export function paintDock({rect,text,creature,buttons,context:c},ui,v){
  const b=ui.geometry.trayBounds,s=v.scale;
  c.save();c.lineWidth=1/s;
- if(!deckMaterial(c,b,s)){
- rect(b.x,b.y+5/s,b.w,b.h,'#082f3ce0',20/s);
- rect(b.x,b.y+3/s,b.w,b.h-3/s,gradient(c,b.y,b.h,'#fff0d1','#8b9c95'),18/s,'#b4d3c5');
- rect(b.x+3/s,b.y,b.w-6/s,b.h-5/s,gradient(c,b.y,b.h,'#429d9e','#125e6d'),17/s,'#8de0d6');
- rect(b.x+7/s,b.y+4/s,b.w-14/s,b.h-13/s,'#1e7d83',14/s,'#5cbab0');
- rect(b.x+11/s,b.y+29/s,b.w-22/s,b.h-41/s,gradient(c,b.y,b.h,'#246e78','#145160'),10/s,'#103f4d');
- // Small lamps and metal fasteners echo the concept deck, leaving the crew quiet.
- for(const x of [b.x+16/s,b.x+b.w-46/s]){
-  rect(x,b.y-1/s,30/s,5/s,'#775d37',2/s);
-  rect(x+2/s,b.y,26/s,2/s,'#ffe8a7',1/s);
- }
- for(const x of [b.x+7/s,b.x+b.w-7/s])for(const y of [b.y+20/s,b.y+b.h-19/s]){
-  c.fillStyle='#133d4a';c.beginPath();c.arc(x,y,2/s,0,Math.PI*2);c.fill();
-  c.fillStyle='#9ccac1';c.beginPath();c.arc(x-.4/s,y-.5/s,.8/s,0,Math.PI*2);c.fill();
- }
- }
  deckLettering(c,b,s,Object.keys(ui.a.placements).length,ui.level.pieces.length);
  c.save();c.beginPath();c.roundRect(b.x+10/s,b.y+28/s,b.w-20/s,b.h-39/s,10/s);c.clip();
  for(const p of ui.geometry.pieces.filter(p=>!p.locked)){
@@ -91,26 +65,18 @@ export function paintDock({rect,text,creature,buttons,context:c},ui,v){
 export function paintTools({add,rect,text,context:c},ui,v){
  const s=v?.scale??44/ui.geometry.ui.buttonH,{toolsY:y,buttonH:h}=ui.geometry.ui;
  const frozen=ui.mode==='launch'||!!ui.cabinMotion,heavy=ui.level.pieces.find(p=>p.id===ui.selected)?.heavy;
- // Reuse the boarding platform's actual frame material as one console base.
- // Keys retain separate touch targets inside the continuous cream/teal rim.
- const base={x:18,y:y-4/s,w:354,h:h+8/s};
- if(!deckMaterial(c,base,s*1.5)){
-  rect(base.x,base.y,base.w,base.h,'#ecdfbd',12/s,'#8eb7ac');
-  rect(base.x+3/s,base.y+3/s,base.w-6/s,base.h-6/s,'#15515b',10/s);
- }
+ // The machine background already joins this ledge to the waiting tray.
  for(const [i,id]of ['undo','rotate','hint'].entries()){
-  const x=28+i*116,w=102,label=['撤销','旋转','提示'][i],disabled=frozen||(i===0?!ui.a.history.length:i===1?!ui.selected||!!heavy:false);
+  const x=36+i*108,w=102,label=['撤销','旋转','提示'][i],disabled=frozen||(i===0?!ui.a.history.length:i===1?!ui.selected||!!heavy:false);
   add({id,label,x,y,w,h,kind:'hit-only',disabled,action:id});
   c.save();c.lineWidth=1/s;
-  const pressed=ui.pressedControl===id&&!disabled,yy=y+(pressed?6:4)/s,faceH=h-8/s;
+  const pressed=ui.pressedControl===id&&!disabled,yy=y+(pressed?3:1)/s,faceH=h-2/s;
   if(!buttonMaterial(c,x,yy,w,faceH)){
   rect(x,yy+2/s,w,faceH-2/s,'#173f48',10/s);
   rect(x,yy,w,faceH-3/s,gradient(c,yy,faceH,'#fafbf5','#d9dcd5'),10/s,'#a4b1ab');
   rect(x+2/s,yy+2/s,w-4/s,faceH-7/s,'#00000000',8/s,'#ffffffaa');
   }
   const color=disabled?'#899594':'#164852',cx=x+w*.25,cy=yy+faceH/2-1/s;
-  c.save();c.strokeStyle=disabled?'#bcc8c333':'#6a98932b';c.lineWidth=1/s;
-  c.beginPath();c.moveTo(x+w*.43,cy-9/s);c.lineTo(x+w*.43,cy+9/s);c.stroke();c.restore();
   if(id==='hint'){
    c.save();c.translate(cx,cy);c.fillStyle=disabled?color:'#41847e';c.strokeStyle=disabled?color:'#28575c';c.lineWidth=1/s;c.beginPath();
    for(let j=0;j<10;j++){const a=-Math.PI/2+j*Math.PI/5,r=(j%2?4.8:11)/s;const xx=Math.cos(a)*r,zz=Math.sin(a)*r;if(j)c.lineTo(xx,zz);else c.moveTo(xx,zz);}c.closePath();c.shadowColor='#81541e80';c.shadowOffsetY=1/s;c.fill();c.shadowOffsetY=0;c.stroke();c.restore();

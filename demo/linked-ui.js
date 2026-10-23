@@ -1,5 +1,5 @@
 import {paintDock,paintTools} from './linked-dock.js';
-import {paintLinkedHull,loadLinkedMaterials} from './linked-materials.js';
+import {paintLinkedHull,loadLinkedMaterials,machineMaterial} from './linked-materials.js';
 import {paintLinkedCreature} from './linked-creature.js';
 import {orient,occupied,cabinsFor} from './core.js';
 import {cabinBadge,clutchBrackets,cabinControlGeometry,controlIcon} from './linked-clutch.js';
@@ -11,7 +11,8 @@ export function linkedLayout(level,a,v){
  const s=v.scale,h=v.logicalHeight,compact=h*s<620,buttonH=44/s,toolsGap=h*s<520?20:compact?24:32;
  const trayH=Math.max(134/s,Math.min(176,h*.20)+6/s);
  const targetHeight=264*level.height/level.width;
- // Move the old header hint space into a real 32px ship/deck instruction lane.
+ // Reuse the instruction lane as the machine's slim glass header. Keeping the
+ // gameplay geometry intact preserves crew scale, drag clearance and ship size.
  // Reserve 62px for navigation and 115px for the first cabin corner.
  // Art has 371px above and 332px below its opening.
  const footer=12+44+toolsGap+32;
@@ -41,7 +42,7 @@ export function linkedLayout(level,a,v){
   const pose=a.placements[p.id],trayPose={x,y,u:unit,w:cw*unit,h:ch*unit};
   return {...p,r,oriented:cells,tray:trayPose,slot:slotBox,view:pose?{x:board.x+pose.x*u,y:board.y+pose.y*u,u,w:cw*u,h:ch*u}:trayPose,placed:!!pose};
  });
- return {board,pieces,boardAreaTop:board.y-16/s,boardAreaBottom:board.y+board.h+20/s,trayBounds:tray,ui:{compact,controlsY:board.y-44/s,toolsY,buttonH,noteY:tray.y-10/s,celebrationY:Math.max(board.y+board.h+90/s,h*.65)}};
+ return {board,pieces,boardAreaTop:board.y-16/s,boardAreaBottom:board.y+board.h+20/s,trayBounds:tray,ui:{compact,controlsY:board.y-44/s,toolsY,buttonH,machineTop:tray.y-28/s,noteY:tray.y-6/s,celebrationY:Math.max(board.y+board.h+90/s,h*.65)}};
 }
 export function linkedMessage(ui){
  if(ui.notice?.error)return ui.notice.text;
@@ -62,19 +63,27 @@ function header({text},ui,v){
  text(`第 ${String(ui.level.id).padStart(2,'0')} 关`,195,48/v.scale,22/v.scale,'#fff1d3',800,'center');
 }
 function note({rect,text,context},ui,v){
- const message=linkedMessage(ui);if(!message)return;
- const s=v.scale,dragging=ui.drag&&ui.a.hint?.status==='ready',y=dragging?49/s:ui.geometry.ui.noteY;
- const w=dragging?230/s:354,x=(390-w)/2;
- // During a hinted drag the status replaces the level title, safely away
- // from a finger covering the bottom row. Resting instructions stay local.
- rect(x,y-16/s,w,24/s,'#082f3deb',10);
+ const s=v.scale,g=ui.geometry,b=g.trayBounds,{machineTop,toolsY,buttonH,noteY}=g.ui;
+ if(!machineMaterial(context,g,s)){
+  rect(b.x,machineTop,b.w,toolsY+buttonH+7/s-machineTop,'#eddfbd',16/s,'#c6af7d');
+  rect(b.x+5/s,machineTop+4/s,b.w-10/s,toolsY+buttonH-machineTop,'#146e77',12/s,'#67c6bc');
+  rect(b.x+25/s,machineTop+6/s,b.w-50/s,24/s,'#083b48',8/s,'#ccb787');
+  rect(b.x+24/s,b.y+34/s,b.w-48/s,toolsY-b.y-44/s,'#116773',10/s,'#7ba69e');
+ }
+ const message=linkedMessage(ui).replace(/^下一步：/,''),dragging=ui.drag&&ui.a.hint?.status==='ready';
+ const resting=message||'登船准备',w=b.w-64/s;
+ // Keep the machine display present without making an inactive tutorial loud.
+ // During a hinted drag, mirror the crucial cue above the hand as before.
  const target=ui.a.hint?ui.a.hint.button:ui.guide?.button,turn=!ui.notice?.error&&target?.startsWith('turn-cabin');
  if(turn&&context){
-  context.save();context.font=`bold ${12/s}px sans-serif`;
-  const width=Math.min(context.measureText(message)?.width??message.length*12/s,w-40/s);context.restore();
-  controlIcon(context,ui,target.endsWith('1')?1:0,'turn',195+10/s-width/2-16/s,y-5/s,s);
+  context.save();context.font=`bold ${13/s}px sans-serif`;
+  const width=Math.min(context.measureText(resting)?.width??resting.length*13/s,w-28/s);context.restore();
+  controlIcon(context,ui,target.endsWith('1')?1:0,'turn',195+10/s-width/2-16/s,noteY-5/s,s);
  }
- text(message,195+(turn?10/s:0),y,12/s,ui.notice?.error?'#ffcfaa':'#f3f6e8',650,'center',w-(turn?40:16)/s);
+ // Paint the unobscured drag mirror first so accessibility/test consumers see
+ // the same primary cue as the player; it has no input target of its own.
+ if(dragging){rect(195-115/s,33/s,230/s,24/s,'#082f3deb',10/s);text(message,195,49/s,12/s,'#f3f6e8',650,'center',214/s);}
+ text(resting,195+(turn?10/s:0),noteY,13/s,ui.notice?.error?'#ffcfaa':message?'#fff1d3':'#acd0c9',650,'center',w-(turn?28:0)/s);
 }
 function controls({add,rect,text,context},ui,v){
  const s=v.scale,{level,a,geometry:g}=ui,cabins=cabinsFor(level);
