@@ -56,7 +56,7 @@ function linkedMessage(ui){
   const h=ui.a.hint,state=hintDragState(ui);
   if(state==='other')return '这一步要拖动①伙伴';
   if(state==='ready')return '✓ 已对齐，松手放下';
-  if(h.type==='place')return ui.drag?'拖向②虚线处，对齐后松手':'拖动①伙伴 → ②虚线处';
+  if(h.type==='place')return h.text??(ui.drag?'拖向②虚线处，对齐后松手':'拖动①伙伴 → ②虚线处');
   if(h.type==='remove')return '拖动①伙伴 → ②待命区';
   return h.text;
  }

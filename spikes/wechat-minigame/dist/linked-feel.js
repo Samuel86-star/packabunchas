@@ -56,7 +56,7 @@ function heavyOutline(c,ui,b,pose,alpha,id){
  }c.stroke();c.restore();
 }
 function paint(c,ui,b){
- if(!active(ui))return;
+ if(!active(ui)||ui.mode==='play'&&ui.a.hint?.status==='ready'&&!ui.cabinMotion)return;
  const m=ui.cabinMotion,impact=ui.resonance?.impact,cabins=cabinsFor(ui.level),stage=FEEDBACK_STAGES[stageId(ui.level)-1];
  c.save();
  if(m&&!ui.reduced){
@@ -99,7 +99,7 @@ function paint(c,ui,b){
  c.restore();
 }
 function cue(ui){
- if(!active(ui)||ui.drag||!ui.resonance?.impact)return;
+ if(!active(ui)||ui.drag||ui.a.hint?.status==='ready'||!ui.resonance?.impact)return;
  // The level 2/5 actionable instruction wins while its step is unfinished.
  if(ui.guide&&ui.guide.stage!=='done'&&!ui.cabinMotion)return;
  const {heavy,groups,type,held}=ui.resonance.impact;
