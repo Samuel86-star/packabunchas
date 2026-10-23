@@ -1,6 +1,8 @@
 // Prototype-only textures; never included in the submitted 30-level package.
+import {loadCrewSample,crewSampleReady} from './crew-l-sample.js';
 const materials={};
 export function loadLinkedMaterials(redraw,createImage=()=>new Image()){
+ loadCrewSample(redraw,createImage);
  for(const id of ['deck','cream','hull-wide']){
   if(materials[id])continue;
   const image=createImage();
@@ -9,7 +11,7 @@ export function loadLinkedMaterials(redraw,createImage=()=>new Image()){
   image.src=new URL(`./assets/linked-materials/${id}.png`,import.meta.url).href;
  }
 }
-export function materialsReady(){return ['deck','cream','hull-wide'].every(id=>!!materials[id]);}
+export function materialsReady(){return crewSampleReady()&&['deck','cream','hull-wide'].every(id=>!!materials[id]);}
 // Stretch only quiet centre strips, keeping the sculpted borders at a fixed size.
 export function sliceImage(c,image,sx,sy,dx,dy,omitCentre=false){
  for(let row=0;row<sy.length-1;row++)for(let col=0;col<sx.length-1;col++){
