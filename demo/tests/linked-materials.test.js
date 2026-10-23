@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {paintLinkedHull} from '../linked-materials.js';
+import {linkedLayout,linkedUI} from '../linked-ui.js';
+import {LINKED_CAMPAIGN} from '../linked-campaign.js';
+import {newAttempt} from '../core.js';
+
+test('ship emblems, engines and ramp retain their proportions on every campaign hull and screen',()=>{
+ for(const [width,height]of [[320,480],[375,548],[390,844],[430,932]])for(const level of LINKED_CAMPAIGN.levels){
+  const v={scale:Math.min(width/390,height/linkedUI.minHeight,1.4)};v.logicalHeight=Math.min(1000,height/v.scale);
+  const {board:b,trayBounds:tray}=linkedLayout(level,newAttempt(level),v),draws=[];
+  paintLinkedHull({drawImage:(_, ...a)=>draws.push(a)},{width:1254,height:1254},b);
+  for(const [x,y]of [[627,100],[135,570],[1115,570],[627,1100]]){
+   const d=draws.find(([sx,sy,sw,sh])=>x>=sx&&x<sx+sw&&y>=sy&&y<sy+sh);assert(d);
+   assert(Math.abs(d[6]/d[2]-d[7]/d[3])<1e-9,'decorated part must have uniform scale');
+  }
+  for(const [,,sw,sh,x,y,w,h]of draws){
+   assert(sw>0&&sh>0&&w>0&&h>0);assert(x>=0&&x+w<=390);
+   assert(y*v.scale>=86,'hull clears the help strip');
+   assert(y+h<=tray.y-16/v.scale+1e-9,'ramp leaves the promised tray gap');
+   assert(x+w<=b.x+1e-9||x>=b.x+b.w-1e-9||y+h<=b.y+1e-9||y>=b.y+b.h-1e-9,'art never covers draggable cells');
+  }
+ }
+});
