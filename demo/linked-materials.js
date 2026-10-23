@@ -5,7 +5,7 @@ const materials={};
 export function loadLinkedMaterials(redraw,createImage=()=>new Image()){
  loadCrewSample(redraw,createImage);
  loadFamilyMaterials(redraw,createImage);
- for(const id of ['deck','console-key','hull-wide']){
+ for(const id of ['boarding-console','hull-wide']){
   if(materials[id])continue;
   const image=createImage();
   image.onload=()=>{materials[id]=image;redraw();};
@@ -13,7 +13,7 @@ export function loadLinkedMaterials(redraw,createImage=()=>new Image()){
   image.src=new URL(`./assets/linked-materials/${id}.png`,import.meta.url).href;
  }
 }
-export function materialsReady(){return crewSampleReady()&&familyMaterialsReady()&&['deck','console-key','hull-wide'].every(id=>!!materials[id]);}
+export function materialsReady(){return crewSampleReady()&&familyMaterialsReady()&&['boarding-console','hull-wide'].every(id=>!!materials[id]);}
 // Stretch only quiet centre strips, keeping the sculpted borders at a fixed size.
 export function sliceImage(c,image,sx,sy,dx,dy,omitCentre=false){
  for(let row=0;row<sy.length-1;row++)for(let col=0;col<sx.length-1;col++){
@@ -21,17 +21,31 @@ export function sliceImage(c,image,sx,sy,dx,dy,omitCentre=false){
   c.drawImage(image,sx[col],sy[row],sx[col+1]-sx[col],sy[row+1]-sy[row],dx[col],dy[row],dx[col+1]-dx[col],dy[row+1]-dy[row]);
  }
 }
-export function deckMaterial(c,b,s){
- const image=materials.deck;if(!image)return false;
- sliceImage(c,image,[0,280,1780,2060],[20,150,600,750],
-  [b.x,b.x+24/s,b.x+b.w-24/s,b.x+b.w],[b.y,b.y+17/s,b.y+b.h-17/s,b.y+b.h]);
+// Separate stretch zones keep the glass, nameplates, tray and console joined.
+// The material contains no text or crew: live UI and input share the old geometry.
+export function machineMaterial(c,g,s){
+ const image=materials['boarding-console'];if(!image)return false;
+ const b=g.trayBounds,{toolsY:y,buttonH:h,machineTop:top}=g.ui,x=b.x,w=b.w;
+ sliceImage(c,image,[30,300,1230,1506],[30,85,215,245],
+  [x,x+25/s,x+w-25/s,x+w],[top,top+6/s,top+30/s,b.y+8/s]);
+ const sx=[30,200,490,1020,1340,1506],dx=[x,x+24/s,x+106/s,x+w-124/s,x+w-24/s,x+w];
+ sliceImage(c,image,sx,[245,338],dx,[b.y+8/s,b.y+34/s]);
+ sliceImage(c,image,[30,200,1340,1506],[338,410,610,650,690],
+  [x,x+24/s,x+w-24/s,x+w],[b.y+34/s,b.y+45/s,y-22/s,y-10/s,y-5/s]);
+ // Build the empty lower ledge from its sidewalls and quiet gaps between keys.
+ // Key faces are drawn independently below so a pressed key can travel.
+ c.drawImage(image,30,690,115,210,x,y-5/s,14/s,h+7/s);
+ c.drawImage(image,1395,690,111,210,x+w-14/s,y-5/s,14/s,h+7/s);
+ c.drawImage(image,548,710,20,170,x+14/s,y-5/s,w-28/s,h+7/s);
+ sliceImage(c,image,[30,200,400,1130,1340,1506],[900,990],
+  [x,x+24/s,x+64/s,x+w-64/s,x+w-24/s,x+w],[y+h+2/s,y+h+7/s]);
  return true;
 }
 export function buttonMaterial(c,x,y,w,h){
- const image=materials['console-key'];if(!image)return false;
+ const image=materials['boarding-console'];if(!image)return false;
  c.save();
- sliceImage(c,image,[40,300,1800,2060],[90,260,490,651],
-  [x,x+15*h/44,x+w-15*h/44,x+w],[y,y+13*h/44,y+h-13*h/44,y+h]);
+ sliceImage(c,image,[570,620,920,974],[696,744,826,884],
+  [x,x+12*h/44,x+w-12*h/44,x+w],[y,y+11*h/44,y+h-13*h/44,y+h]);
  c.restore();return true;
 }
 

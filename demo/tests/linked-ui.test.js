@@ -33,7 +33,8 @@ test('six layouts attach controls to their cabins without crowding adjacent cont
   assert(Math.abs((g.trayBounds.y-g.board.y-g.board.h-42*g.board.rhythm)*v.scale-32)<.01,'ship and tray reserve a full instruction lane');
   assert(g.ui.controlsY*v.scale>=70.99,'cabin controls clear navigation');
   assert((g.ui.noteY-16/v.scale-g.board.y-g.board.h-42*g.board.rhythm)*v.scale>=5.99);
-  assert((g.trayBounds.y-g.ui.noteY-8/v.scale)*v.scale>=1.99);
+  assert(Math.abs((g.trayBounds.y-g.ui.machineTop)*v.scale-28)<.01,'machine header reuses the instruction lane');
+  assert((g.ui.noteY+4/v.scale)<g.trayBounds.y+8/v.scale,'one-line display stays above the crew nameplates');
   assert(g.trayBounds.h*v.scale>=99.99);
   for(const p of g.pieces.filter(p=>!p.locked)){assert(p.tray.y>=g.trayBounds.y);assert(p.tray.y+p.tray.h<=g.trayBounds.y+g.trayBounds.h);}
   assert.deepEqual(buttons.slice(-3).map(b=>b.label),['撤销','旋转','提示']);
@@ -56,13 +57,14 @@ test('one nearby rotation target follows only selected waiting ordinary crew, ne
  }
 });
 
-test('resting hints occupy the ship/deck lane; dragged hints replace the title outside the finger area',()=>{
+test('resting hints live inside the machine; dragged hints mirror above the finger without moving the layout',()=>{
  const level=LINKED_LEVELS[4],a=newAttempt(level),v={scale:320/390,logicalHeight:585},geometry=linkedLayout(level,a,v);
  a.hint={status:'ready',type:'place',id:'C',pose:{x:0,y:0,r:0}};
  for(const drag of [null,{id:'C'}]){
   const labels=[],boxes=[],ui={level,a,geometry,drag,guide:{button:'turn-cabin'}},api={context:context(),rect:(...x)=>boxes.push(x),text:(...x)=>labels.push(x)};
   linkedUI.note(api,ui,v);assert.equal(labels[0][2],drag?49/v.scale:geometry.ui.noteY);
   assert.equal(labels[0][1],195,'a placement hint suppresses the tutorial rotation symbol');
+  if(drag)assert.equal(labels[1][2],geometry.ui.noteY,'machine display remains in place during the drag');
   labels.length=0;linkedUI.header(api,ui,v);assert.equal(labels.length,drag?0:1);
  }
 });

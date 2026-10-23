@@ -1,5 +1,7 @@
 # 联动试玩材质 · 2026-10-23
 
+当前版本已切换为用户批准的一体登船机台：`boarding-console.png`。完整生成提示词、来源及运行时切分说明见 [boarding-console.md](boarding-console.md)。下文保留历史材质记录；`deck.png`、`console-key.png`、`cream.png`、`gold.png` 已不在当前联动页加载。
+
 用户要求参照第一版关卡概念图提升待命区、撤销/旋转/提示按钮的质感。
 参考：`docs/secondary-development/assets/concepts/xingji-pinke-play-direction.png`。
 使用内置 image_gen 工具生成，未使用 CLI/API fallback。透明 PNG 原样保存，运行时裁切透明留白并分段绘制，没有覆盖原有正式素材。
