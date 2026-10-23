@@ -99,23 +99,22 @@ test('home names and enters the next puzzle instead of restoring a completed jou
   }
 });
 
-test('home continuation after the final result opens the route, never a thirty-first level',()=>{
+test('a completed level-30 result migrates the old ledger and continues at level 31',()=>{
   const {h,game}=resultFixture({id:30});click(h,game,'menu');click(h,game,'modal-home');
-  assert.equal(game.getState().buttons.find(b=>b.id==='home-continue').label,'回看救援旅途');
-  click(h,game,'home-continue');assert.equal(game.getState().mode,'chapter');
-  assert(!game.getState().buttons.some(b=>b.id==='level-19'));game.destroy();
+  assert.equal(game.getState().buttons.find(b=>b.id==='home-continue').label,'继续第 31 关');
+  click(h,game,'home-continue');assert.equal(game.getState().mode,'play');assert.equal(game.getState().level.id,31);
+  assert.deepEqual(game.getState().progress.cleared,Array.from({length:30},(_,i)=>i+1));game.destroy();
 });
 
-test('after all available levels home leads to the route, while an unfinished replay still resumes',()=>{
+test('after all 40 production levels home leads to the route, while an unfinished replay still resumes',()=>{
   for(const replay of [false,true]){
-    const saved=saveForLevel(LEVELS[17]);for(let i=1;i<=30;i++)saved.cleared[i]=true;
+    const saved=saveForLevel(LEVELS[17]);for(let i=1;i<=40;i++)saved.cleared[i]=true;
     saved.current=replay?saveForLevel(LEVELS[0],{placements:{A:LEVELS[0].solution.A}}).current:null;
     const {h,game}=createFixture({seed:new Map([[SAVE_KEY,JSON.stringify(saved)]])});
     assert.equal(game.getState().mode,'home');click(h,game,'home-continue');
     assert.equal(game.getState().mode,replay?'play':'chapter');
     if(replay)assert.deepEqual(game.getState().pieces[0].placed,LEVELS[0].solution.A);
-    assert(!game.getState().buttons.some(b=>b.id==='level-19'));
-    if(!replay){click(h,game,'level-25');assert.equal(game.getState().mode,'play');assert.equal(game.getState().level.id,25);}
+    if(!replay){assert.equal(game.getState().journey.chapterId,4);click(h,game,'level-40');assert.equal(game.getState().mode,'play');assert.equal(game.getState().level.id,40);}
     game.destroy();
   }
 });
@@ -128,9 +127,9 @@ test('failed layers keep controls available, retry only failed images and do not
   assert.equal(game.getState().art.space,'failed');
   click(h,game,'home-continue');dragPiece(h,game,'A',LEVELS[0].solution.A);
   const before=game.getState().pieces;
-  click(h,game,'menu');click(h,game,'modal-retry-art');
-  assert.equal(h.images.length,16);assert.equal(h.images[15].src,'assets/art/p1/space.png');
-  h.images[15].onload();h.flushFrame();
+  click(h,game,'menu');const count=h.images.length;click(h,game,'modal-retry-art');
+  assert.equal(h.images.length,count+1);assert.equal(h.images.at(-1).src,'assets/art/p1/space.png');
+  h.images.at(-1).onload();h.flushFrame();
   assert.equal(game.getState().art.space,'ready');assert.deepEqual(game.getState().pieces,before);
   assert(!game.getState().buttons.some(b=>b.id==='modal-retry-art'));
   click(h,game,'modal-dismiss');game.advanceTime(1500);assert.equal(h.frames.size,0);

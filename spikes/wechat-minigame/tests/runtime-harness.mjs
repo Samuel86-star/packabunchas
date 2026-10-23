@@ -11,10 +11,11 @@ function recordingContext(){
   const calls=[];
   const record=name=>(...args)=>calls.push([name,...args]);
   const context={calls};
-  for(const name of ['setTransform','clearRect','fillRect','drawImage','beginPath','moveTo','lineTo','quadraticCurveTo','bezierCurveTo','closePath','fill','stroke','arc','save','restore','translate','scale','rotate','rect','clip','setLineDash'])context[name]=record(name);
+  for(const name of ['setTransform','clearRect','fillRect','drawImage','beginPath','moveTo','lineTo','quadraticCurveTo','bezierCurveTo','closePath','fill','stroke','arc','save','restore','translate','scale','rotate','rect','clip','setLineDash','strokeText'])context[name]=record(name);
   context.fillText=(value,...args)=>calls.push(['fillText',String(value),...args]);
   context.measureText=value=>({width:String(value).length*8});
   context.createLinearGradient=(...args)=>{calls.push(['createLinearGradient',...args]);return {addColorStop:record('addColorStop')};};
+  context.createRadialGradient=context.createLinearGradient;
   return context;
 }
 
@@ -24,6 +25,7 @@ export function harness({seed=new Map(),windowInfo,menuButton,deviceInfo,storage
   let info=windowInfo??{windowWidth:390,windowHeight:844,pixelRatio:2,safeArea:{left:0,right:390,top:0,bottom:844,width:390,height:844}};
   let clock=0,nextFrame=1,nextTimer=1,audioStarts=0,audioDisconnects=0;
   const wx={
+    loadSubpackage({success}){success();},
     createImage(){const image={};images.push(image);return image;},
     getWindowInfo:()=>info,
     getDeviceInfo:()=>deviceInfo,
@@ -35,7 +37,7 @@ export function harness({seed=new Map(),windowInfo,menuButton,deviceInfo,storage
       const p={plays:0,pauses:0,destroyed:false,events:{},play(){this.plays++;this.events.play?.();},pause(){this.pauses++;},destroy(){this.destroyed=true;},onError(fn){this.events.error=fn;},offError(){delete this.events.error;},onPlay(fn){this.events.play=fn;},offPlay(){delete this.events.play;}};
       musicPlayers.push(p);return p;
     },
-    createWebAudioContext(){return {state:'running',currentTime:0,destination:{},suspend(){},close(){},resume(){},createOscillator(){return {frequency:{setValueAtTime(){}},connect(){},start(){audioStarts++;},stop(){this.onended?.();},disconnect(){audioDisconnects++;}};},createGain(){return {gain:{setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){},disconnect(){audioDisconnects++;}};}};},
+    createWebAudioContext(){return {state:'running',currentTime:0,destination:{},suspend(){},close(){},resume(){},createOscillator(){return {frequency:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){},start(){audioStarts++;},stop(){this.onended?.();},disconnect(){audioDisconnects++;}};},createGain(){return {gain:{setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){},disconnect(){audioDisconnects++;}};}};},
   };
   for(const name of ['TouchStart','TouchMove','TouchEnd','TouchCancel','Hide','Show','WindowResize','AudioInterruptionBegin','AudioInterruptionEnd']){
     wx['on'+name]=fn=>listeners.set(name,fn);

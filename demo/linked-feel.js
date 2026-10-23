@@ -1,3 +1,4 @@
+import {roundedRectPath} from './canvas-path.js';
 // Browser sample feedback only. Every cue comes from a committed move;
 // no timers, saved flags, input locks or changes to puzzle coordinates.
 import {occupied,cabinsFor} from './core.js';
@@ -119,15 +120,15 @@ function overlay(c,ui,b){
  }
  if(stageId(ui.level)!==6){
   c.globalAlpha=1;c.fillStyle='#123f4e';c.strokeStyle='#9acdc0';c.lineWidth=1.5;
-  c.beginPath();c.roundRect(85,y-31,220,62,14);c.fill();c.stroke();
-  c.fillStyle='#e2fff0';c.font='700 18px system-ui';c.fillText(`${Object.keys(ui.a.placements).length} / ${ui.level.pieces.length} · 全员登船`,195,y-9);
-  c.fillStyle='#bcded7';c.font='500 12px system-ui';c.fillText(FEEDBACK_STAGES[stageId(ui.level)-1].caption,195,y+15);
+  c.beginPath();roundedRectPath(c,85,y-31,220,62,14);c.fill();c.stroke();
+  c.fillStyle='#e2fff0';c.font='bold 18px system-ui';c.fillText(`${Object.keys(ui.a.placements).length} / ${ui.level.pieces.length} · 全员登船`,195,y-9);
+  c.fillStyle='#bcded7';c.font='normal 12px system-ui';c.fillText(FEEDBACK_STAGES[stageId(ui.level)-1].caption,195,y+15);
   c.restore();return;
  }
  c.globalAlpha=1;c.fillStyle='#123f4e';c.strokeStyle=gold;c.lineWidth=2;
- c.beginPath();c.roundRect(73,y-42,244,84,18);c.fill();c.stroke();
- c.fillStyle=gold;c.font='800 25px system-ui';c.fillText('7 / 7 · 全员到齐',195,y-10);
- c.fillStyle='#dbfff0';c.font='600 14px system-ui';c.fillText(t<560?'严丝合缝，漂亮！':t<760?'舱门锁定 · 引擎点火':'接力完成，出发！',195,y+22);
+ c.beginPath();roundedRectPath(c,73,y-42,244,84,18);c.fill();c.stroke();
+ c.fillStyle=gold;c.font='bold 25px system-ui';c.fillText('7 / 7 · 全员到齐',195,y-10);
+ c.fillStyle='#dbfff0';c.font='bold 14px system-ui';c.fillText(t<560?'严丝合缝，漂亮！':t<760?'舱门锁定 · 引擎点火':'接力完成，出发！',195,y+22);
  c.restore();
 }
 export const linkedFeel={enabled,ease,paint,cue,overlay,

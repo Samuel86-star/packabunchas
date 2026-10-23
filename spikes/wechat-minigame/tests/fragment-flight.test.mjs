@@ -16,7 +16,7 @@ test('sixth level shows its fragment after departure, then enters level seven wh
   assert.equal(game.getState().completionReward.count,2);assert.equal(JSON.parse(seed.get(SAVE_KEY)).cleared[6],true);
   assert.deepEqual(game.getState().buttons.map(b=>b.id),['menu','reward-album']);
   game.advanceTime(480);assert.equal(game.getState().mode,'play');assert.equal(game.getState().level.id,7);assert.equal(game.getState().levelArrival,0);
-  assert(game.getState().buttons.some(b=>b.id==='reward-album'));assert(!game.getState().buttons.some(b=>b.id==='hint'));
+  assert(game.getState().buttons.some(b=>b.id==='reward-album'));assert(game.getState().buttons.some(b=>b.id==='hint'),'next puzzle remains interactive during transfer');
   game.advanceTime(520);assert(game.getState().completionReward);game.advanceTime(180);
   assert.equal(game.getState().completionReward,null);assert(game.getState().buttons.some(b=>b.id==='hint'));assert.equal(h.frames.size,0);
   assert.equal(game.getState().journey.chapters[0].fragments.count,2);game.destroy();

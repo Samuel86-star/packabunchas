@@ -13,7 +13,7 @@ const setTimer=platform.setTimer??setTimeout,clearTimer=platform.clearTimer??cle
 let hidden=false;
 const loaded=loadSave(storage,catalog),save=loaded.save;
 platform.setSoundEnabled?.(save.sound);
-const initialLevel=LEVELS.find(l=>l.id===(save.current?.levelId??(catalog.sample?LEVELS[0].id:unlocked(save))));
+const initialLevel=LEVELS.find(l=>l.id===(save.current?.levelId??(catalog.sample?LEVELS[0].id:unlocked(save,catalog))));
 let hasStarted=!!save.current||Object.keys(save.cleared).length>0;
 let level=initialLevel,a=save.current??newAttempt(level),mode=catalog.linked?(journeyComplete(save)&&!save.current?'chapter':'play'):catalog.sample?'chapter':'home';
 let resonance=null,lastWish=wishSatisfied(level,a.placements);
@@ -102,7 +102,7 @@ function finishDeparture({animate=false,showReward=false,elapsed=0}={}){
   if(transfer&&elapsed<(chapterEnd?duration:FRAGMENT_REVEAL_MS)){mode='reward';completionReward=reward;draw();return;}
   if(chapterEnd){
     revealPostcard(ch,{animate:transfer,elapsed:Math.max(0,elapsed-duration)});return;
-  }else if(id<LEVELS[LEVELS.length-1].id)enter(catalog.sample?id+1:continuationLevel(save)??id+1,{animate,elapsed:transfer?elapsed-FRAGMENT_REVEAL_MS:elapsed});
+  }else if(id<LEVELS[LEVELS.length-1].id)enter(catalog.sample?id+1:continuationLevel(save,catalog)??id+1,{animate,elapsed:transfer?elapsed-FRAGMENT_REVEAL_MS:elapsed});
   else{
     chapterId=ch.id;mode='chapter';save.current=null;save.pendingResult=null;store();
     // Keep the full departure, then use the ordinary entry duration to reveal
@@ -121,9 +121,9 @@ function continueGame(){
   enter(target);
 }
 function afterChange(kind='drop',id=selected,detail={}){
-  if(catalog.hint)a.hint=null;
+  if(catalog.hint&&level.cabin)a.hint=null;
   preview=null;keyboardPose=null;notice=null;if(resonance?.kind==='cabin')resonance=null;if(id)pops[id]=time;
-  const wish=wishSatisfied(level,a.placements),full=complete(level,a.placements),enhanced=catalog.sample&&save.feedback!==false;
+  const wish=wishSatisfied(level,a.placements),full=complete(level,a.placements),enhanced=(catalog.sample||catalog.feel?.enabled(level,save))&&save.feedback!==false;
   const newWish=wish&&!lastWish&&kind!=='undo';lastWish=wish;
   if(enhanced&&newWish)resonance={kind:'wish',at:time};
   landing=kind==='drop'&&a.placements[id]?{id,pose:{...a.placements[id]},at:time,boarded:!a.history.at(-1)?.placements[id]}:null;
@@ -213,7 +213,7 @@ function action(command){
     case 'undo':if(mode==='play'&&!modal&&undo(a,level)){afterChange('undo');if(!modal)say('已撤回一步，可以重新安排');}break;
     case 'hint':
       if(mode!=='play'||modal)break;
-      if(catalog.hint){
+      if(catalog.hint&&level.cabin){
         const hint=catalog.hint(level,a);
         if(hint.status!=='ready'){say('暂未找到下一步，请稍后再试',true);break;}
         a.hint=hint;a.assisted=true;save.hintUsed[hintKey(level)]=true;selected=hint.id??null;store();sound('hint');say(hint.text);break;
@@ -335,7 +335,7 @@ function updateDrag(p){
   // A revealed solution is an assisted target. Only the indicated partner
   // aligns near its bounds; linked hints also support moving crew already aboard.
   const h=a.hint;
-  if(preview&&h?.type==='place'&&h.id===drag.id&&(!a.placements[h.id]||catalog.hint)&&validPlacement(level,a.placements,h.id,h.pose)){
+  if(preview&&h?.type==='place'&&h.id===drag.id&&(!a.placements[h.id]||(catalog.hint&&level.cabin))&&validPlacement(level,a.placements,h.id,h.pose)){
     const hp=level.pieces.find(piece=>piece.id===h.id),cells=orient(hp.cells,h.pose.r);
     const w=Math.max(...cells.map(c=>c[0]))+1,hgt=Math.max(...cells.map(c=>c[1]))+1;
     const x=(p.x-b.x)/b.u-h.pose.x,y=(p.y-b.y)/b.u-h.pose.y;
@@ -456,7 +456,7 @@ function update(ms){
 const advanceTime=ms=>{stopFrames();chargeChallenge(Math.max(0,Math.min(Number(ms)||0,60000)));challengeClock=now();update(Math.max(0,Math.min(Number(ms)||0,60000)));stopFrames();renderNow();dirty=false;if(animating())queueFrame();else rest();};
 const getState=()=>{
   const g=getLayout(level,a);
-  return {guide:catalog.guide?.(level,a,save)??null,linked:!!catalog.linked,cabins:cabinsFor(level),heldCabin:a.heldCabin??null,cabin:level.cabin?{...level.cabin,turns:a.cabinTurns,...cabinTurnStatus(level,a)}:null,cabinMotion,sample:!!catalog.sample,feedback:save.feedback!==false,wish:level.wish?{...level.wish,met:wishSatisfied(level,a.placements)}:null,wishBadges:save.wishBadges??{},resonance,challenge:challengeStatus(level,a),coordinateSystem:'Canvas 390 logical px wide with viewport-adapted height, origin top-left, x right, y down; grid origin board.x/y, one cell = board.u. Touch lift = min(24px, 0.25 cell); drag.display is the magnetic visual position.',mode,modal,launchTime,friendTransition:friendTransition?{...friendTransition}:null,resultReveal:resultReveal===null?null:resultReveal/320,homeArrival:homeArrival?{progress:homeArrival.elapsed/HOME_ARRIVAL_MS}:null,levelArrival:levelArrival===null?null:levelArrival/ENTRY_MS,completionReward:completionReward?{...completionReward}:null,chapterTransition:chapterTransition?{...chapterTransition}:null,postcardCelebration:celebratingPostcard(),art:renderer.getArtStatus?.()??{},journey:{chapterId,postcardId,arrivalLevel,selectedFriendLevel,chapters:CHAPTERS.map(c=>({id:c.id,name:c.name,complete:chapterComplete(save,c),availableEnd:c.availableEnd,fragments:postcardProgress(save,c.id)})),friends:FRIENDS.filter(f=>save.cleared[f.level]).map(f=>({name:f.name,level:f.level,chapterId:f.chapterId,unread:!!save.unreadFriends[f.level]}))},level:{chapterId:level.chapterId,id:level.id,title:level.title,board:level.board,geometry:g.board},pieces:g.pieces.map(p=>({id:p.id,locked:!!p.locked,heavy:!!p.heavy,cells:p.oriented,rotation:p.r,placed:a.placements[p.id]??null,view:p.view,tray:p.tray})),selected,drag,preview,landing,assisted:a.assisted,hint:a.hint,hintUsed:!!save.hintUsed[hintKey(level)],undoCount:a.history.length,progress:{cleared:Object.keys(save.cleared).map(Number),independent:Object.keys(save.independent).map(Number),unlocked:unlocked(save,catalog)},notice:notice?.text??null,saveWarning,buttons:buttons.filter(b=>!b.piece).map(({id,label,x,y,w,h=50,disabled})=>({id,label,x,y,w,h,disabled:!!disabled}))};
+  return {guide:catalog.guide?.(level,a,save)??null,linked:!!catalog.linked,cabins:cabinsFor(level),heldCabin:a.heldCabin??null,cabin:level.cabin?{...level.cabin,turns:a.cabinTurns,...cabinTurnStatus(level,a)}:null,cabinMotion,sample:!!catalog.sample,feedback:save.feedback!==false,wish:level.wish?{...level.wish,met:wishSatisfied(level,a.placements)}:null,wishBadges:save.wishBadges??{},resonance,challenge:challengeStatus(level,a),coordinateSystem:'Canvas 390 logical px wide with viewport-adapted height, origin top-left, x right, y down; grid origin board.x/y, one cell = board.u. Touch lift = min(24px, 0.25 cell); drag.display is the magnetic visual position.',mode,modal,launchTime,friendTransition:friendTransition?{...friendTransition}:null,resultReveal:resultReveal===null?null:resultReveal/320,homeArrival:homeArrival?{progress:homeArrival.elapsed/HOME_ARRIVAL_MS}:null,levelArrival:levelArrival===null?null:levelArrival/ENTRY_MS,completionReward:completionReward?{...completionReward}:null,chapterTransition:chapterTransition?{...chapterTransition}:null,postcardCelebration:celebratingPostcard(),art:renderer.getArtStatus?.()??{},journey:{chapterId,postcardId,arrivalLevel,selectedFriendLevel,chapters:CHAPTERS.map(c=>({id:c.id,name:c.name,complete:chapterComplete(save,c),availableEnd:c.availableEnd,fragments:postcardProgress(save,c.id)})),friends:FRIENDS.filter(f=>save.cleared[f.level]).map(f=>({name:f.name,level:f.level,chapterId:f.chapterId,unread:!!save.unreadFriends[f.level]}))},tray:{bounds:g.trayBounds,interior:g.trayInterior??null},level:{chapterId:level.chapterId,id:level.id,title:level.title,board:level.board,geometry:g.board},pieces:g.pieces.map(p=>({id:p.id,locked:!!p.locked,heavy:!!p.heavy,cells:p.oriented,rotation:p.r,placed:a.placements[p.id]??null,view:p.view,tray:p.tray})),selected,drag,preview,landing,assisted:a.assisted,hint:a.hint,hintUsed:!!save.hintUsed[hintKey(level)],undoCount:a.history.length,progress:{cleared:Object.keys(save.cleared).map(Number),independent:Object.keys(save.independent).map(Number),unlocked:unlocked(save,catalog)},notice:notice?.text??null,saveWarning,buttons:buttons.filter(b=>!b.piece).map(({id,label,x,y,w,h=50,disabled})=>({id,label,x,y,w,h,disabled:!!disabled}))};
 };
 draw();
 return {action,pointerDown,pointerMove,pointerUp,mouseUp,pointerCancel,lostCapture,suspend,setHidden,resize,redraw:draw,pressControl:id=>{if(id&&chapterTransition?.kind==='route')chapterTransition=null;pressedControl=id;draw();},keyDown,advanceTime,getState,getButtons:()=>buttons,destroy(){hidden=true;cancelDrag();stopFrames();}};

@@ -87,5 +87,5 @@ test('horizontal card swipes navigate once; taps, vertical motion, cancel and mu
   click(h,game,'menu');down();move(left);up(left);assert.equal(game.getState().journey.selectedFriendLevel,8);click(h,game,'modal-dismiss');
   down();move(left);h.trigger('Hide');h.trigger('Show');up(left);assert.equal(game.getState().journey.selectedFriendLevel,8);
   assert.deepEqual(game.getState().progress.cleared,[]);assert.deepEqual(game.getState().journey.friends,[]);
-  assert.deepEqual(JSON.parse(seed.get(SAVE_KEY)),{...JSON.parse(before),unreadFriends:{}});game.destroy();
+  assert.deepEqual(JSON.parse(seed.get(SAVE_KEY)),{...JSON.parse(before),unreadFriends:{},learned:{}});game.destroy();
 });

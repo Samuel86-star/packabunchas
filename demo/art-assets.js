@@ -17,9 +17,9 @@ export const ART_ASSETS=[
   {id:'postcard-caption',file:'postcard-caption.png'},
 ];
 
-export function loadGameArt({createImage,resolve,onAsset,onState}){
+export function loadGameArt({createImage,resolve,onAsset,onState,assets=ART_ASSETS}){
   let destroyed=false;
-  const entries=new Map(ART_ASSETS.map(spec=>[spec.id,{...spec,status:'pending',image:null}]));
+  const entries=new Map(assets.map(spec=>[spec.id,{...spec,status:'pending',image:null}]));
   function report(){onState?.(Object.fromEntries([...entries].map(([id,item])=>[id,item.status])));}
   function start(item){
     if(destroyed)return;

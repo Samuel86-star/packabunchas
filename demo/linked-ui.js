@@ -8,20 +8,22 @@ import {hintDragState,paintLinkedHint} from './linked-hint-ui.js';
 // Logical coordinates throughout. Fixed physical control sizes share the same
 // viewport transform as the canvas, pointer input and accessible DOM buttons.
 export function linkedLayout(level,a,v){
- const s=v.scale,h=v.logicalHeight,compact=h*s<620,buttonH=44/s,toolsGap=h*s<520?20:compact?24:32;
- const trayH=Math.max(134/s,Math.min(176,h*.20)+6/s);
- const targetHeight=264*level.height/level.width;
+ const s=v.scale,h=v.logicalHeight,compact=h*s<620,tight=h*s<500,classic=!level.cabin,buttonH=44/s,toolsGap=(classic&&compact)||tight?12:h*s<520?20:compact?24:32;
+ const trayH=Math.max((classic||tight?128:134)/s,Math.min(176,h*.20)+6/s);
+ const targetHeight=Math.min(264*level.height/level.width,classic?32*level.height/s:Infinity);
  // Reuse the instruction lane as the machine's slim glass header. Keeping the
  // gameplay geometry intact preserves crew scale, drag clearance and ship size.
  // Reserve 62px for navigation and 115px for the first cabin corner.
  // Art has 371px above and 332px below its opening.
- const footer=12+44+toolsGap+32;
- const hullScale=Math.max(.10,Math.min(.23,(h-(62+footer)/s-trayH-targetHeight)/703,(h-(115+footer)/s-trayH-targetHeight)/332));
- const rhythm=332*hullScale/42,top=Math.max(115/s,62/s+371*hullScale);
+ const lane=tight?28:32,headClearance=classic&&tight?50:62;
+ const footer=12+44+toolsGap+lane;
+ const topMinimum=classic?(tight?64:76):tight?90:115;
+ const hullScale=Math.max(classic?.035:tight?.045:.10,Math.min(.23,(h-(headClearance+footer)/s-trayH-targetHeight)/703,(h-(topMinimum+footer)/s-trayH-targetHeight)/332));
+ const rhythm=332*hullScale/42,top=Math.max(topMinimum/s,headClearance/s+371*hullScale);
  const bottom=h-footer/s-trayH-42*rhythm;
  const u=Math.min(264/level.width,(bottom-top)/level.height);
- const board={x:(390-level.width*u)/2,y:top+Math.max(0,bottom-top-level.height*u)*.25,u,w:level.width*u,h:level.height*u,rhythm,hullScale,hullCrownScale:Math.min(.23,(top-62/s)/371)};
- const tray={x:18,y:board.y+board.h+42*rhythm+32/s,w:354,h:trayH};
+ const board={x:(390-level.width*u)/2,y:top+Math.max(0,bottom-top-level.height*u)*.25,u,w:level.width*u,h:level.height*u,rhythm,hullScale,hullCrownScale:Math.min(.23,(top-headClearance/s)/371)};
+ const tray={x:18,y:board.y+board.h+42*rhythm+lane/s,w:354,h:trayH};
  const toolsY=tray.y+tray.h+toolsGap/s;
  // Match the live tray to the material's inner surface (source y=338..650),
  // including the former toolbar gap now enclosed by the machine's sidewalls.
@@ -30,7 +32,7 @@ export function linkedLayout(level,a,v){
  // Reserve each partner's full rotation envelope before looking at its pose.
  // One shared unit keeps both its own volume and its neighbours stable.
  const extents=waiting.map(p=>Math.max(...p.cells.flat())+1),total=extents.reduce((n,size)=>n+size,0);
- const availableW=tray.w-64/s,innerH=tray.h-78/s;
+ const availableW=tray.w-64/s,innerH=classic||tight?trayInterior.h-16/s:tray.h-78/s;
  // On narrow screens spend spare gaps before sacrificing 18px readable cells.
  const gap=Math.max(3,Math.min(10,Math.floor((availableW*s-total*18)/Math.max(1,waiting.length-1))))/s;
  const innerW=availableW-gap*(waiting.length-1);
@@ -57,13 +59,22 @@ export function linkedMessage(ui){
   if(h.type==='remove')return '拖动①伙伴 → ②待命区';
   return h.text;
  }
+ if(ui.level&&!ui.level.cabin&&ui.preview)return ui.preview.valid?'已对齐，松手放下':'这里放不下，松手回原位';
  if(ui.drag||ui.cabinMotion)return '';
+ if(ui.level&&!ui.level.cabin&&ui.notice?.text)return ui.notice.text;
+ if(ui.challenge?.kind==='moves')return '待命区旋转不扣步';
+ if(ui.challenge?.kind==='time')return '设置与提示中暂停倒计时';
  if(ui.guide?.stage!=='done'&&ui.guide?.text)return ui.guide.text;
  return '';
 }
 function header({text},ui,v){
  if(ui.drag&&ui.a.hint?.status==='ready')return;
- text(`第 ${String(ui.level.id).padStart(2,'0')} 关`,195,48/v.scale,22/v.scale,'#fff1d3',800,'center');
+ text(`第 ${String(ui.level.id).padStart(2,'0')} 关`,195,(v.logicalHeight*v.scale<500?28:ui.challenge?37:48)/v.scale,22/v.scale,'#fff1d3',800,'center');
+ if(ui.challenge){
+  const r=ui.challenge,timed=r.kind==='time',seconds=Math.ceil(r.remaining/1000);
+  const label=timed?`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}${r.started?'':' · 拖动开始'}`:`剩余 ${r.remaining} 步`;
+  text(label,195,(v.logicalHeight*v.scale<500?49:59)/v.scale,12/v.scale,r.remaining<=(timed?10000:2)?'#ffc4a4':'#e0edda',700,'center');
+ }
 }
 function note({rect,text,context},ui,v){
  const s=v.scale,g=ui.geometry,b=g.trayBounds,{machineTop,toolsY,buttonH,noteY}=g.ui;
@@ -146,4 +157,4 @@ function board(c,ui,b){
   }c.stroke();
  }c.restore();
 }
-export const linkedUI={minHeight:560,load:loadLinkedMaterials,hull:paintLinkedHull,creature:paintLinkedCreature,layout:linkedLayout,header,note,controls,tray:paintDock,tools:paintTools,board,hints:paintLinkedHint,cabinBadge,controlsOnCabin:true};
+export const linkedUI={minHeight:520,load:loadLinkedMaterials,hull:paintLinkedHull,creature:paintLinkedCreature,layout:linkedLayout,header,note,controls,tray:paintDock,tools:paintTools,board,hints:paintLinkedHint,cabinBadge,controlsOnCabin:true};

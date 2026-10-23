@@ -16,19 +16,21 @@ export function sampleOrientation(piece,cells){
  if(piece.color?.[0]!=='#cdbbff'||cells.length!==4)return -1;
  return keys.indexOf(key(cells));
 }
-export function loadCrewSample(redraw,createImage=()=>new Image()){
+export function loadCrewSample(redraw,createImage=()=>new Image(),resolve=file=>new URL(file,import.meta.url).href){
+ const owned=[];
  entries.forEach((entry,r)=>{
   if(entry.status==='ready'||entry.status==='loading')return;
   entry.status='loading';
   try{
-   const im=createImage();
+   const im=createImage();entry.image=im;owned.push([entry,im]);
    im.onload=()=>{entry.image=im;entry.status='ready';redraw();};
    im.onerror=()=>{entry.status='failed';console.warn(`L形伙伴朝向${r}加载失败，使用原绘制`);redraw();};
-   im.src=new URL(`./assets/crew-l-sample/turn-${r}.png`,import.meta.url).href;
+   im.src=resolve(`./assets/crew-l-sample/turn-${r}.png`);
   }catch{entry.status='failed';redraw();}
  });
+ return {destroy(){for(const [entry,image]of owned){image.onload=null;image.onerror=null;if(entry.image===image){entry.image=null;entry.status='idle';}}}};
 }
 export function paintCrewSample(c,piece,cells,shape,u,{selected,emphasized}){
  const r=sampleOrientation(piece,cells);if(r<0||entries[r].status!=='ready')return false;
- return paintCrewSurface(c,entries[r].image,specs[r].crop,piece,cells,shape,u,{selected,emphasized});
+ return paintCrewSurface(c,entries[r].image,specs[r].crop,piece,cells,shape,u,{selected,emphasized},null,[[1054,1493],[1493,1054],[1024,1536],[1493,1054]][r]);
 }

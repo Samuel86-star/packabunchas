@@ -1,9 +1,10 @@
+import {roundedRectPath} from './canvas-path.js';
 import {cabinsFor,cabinTurnStatus} from './core.js';
 
 // Persistent mechanical state is UI, independent of optional celebration effects.
 export function clutchStates(ui){
  if(!ui.level.clutch)return [];
- const impact=ui.resonance?.impact,previous=ui.a.history.at(-1)?.heldCabin;
+ const impact=ui.resonance?.impact,previous=ui.a.history[ui.a.history.length-1]?.heldCabin;
  const t=ui.reduced||ui.save?.feedback===false?1:Math.max(0,Math.min(1,(ui.time-(ui.resonance?.at??0))/260));
  return cabinsFor(ui.level).map((_,i)=>{
   const held=ui.a.heldCabin===i,group=ui.cabinMotion?.groups.find(g=>g.index===i);
@@ -15,7 +16,7 @@ export function clutchStates(ui){
 }
 function lock(c,x,y,s,color,open=false){
  c.save();c.translate(x,y);c.scale(1/s,1/s);c.strokeStyle=color;c.fillStyle=open?'#173c47':'#ffe4a0';c.lineWidth=2;c.lineCap='round';
- c.beginPath();c.roundRect(-6,0,12,9,2);c.fill();c.stroke();
+ c.beginPath();roundedRectPath(c,-6,0,12,9,2);c.fill();c.stroke();
  c.beginPath();c.moveTo(-4,-1);c.lineTo(-4,-4);c.bezierCurveTo(-4,-10,4,-10,4,-4);if(!open)c.lineTo(4,-1);c.stroke();
  c.beginPath();c.moveTo(0,3);c.lineTo(0,5);c.stroke();c.restore();
 }

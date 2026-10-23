@@ -751,7 +751,7 @@ export function makeRenderer(canvas,options={}){
       const nav=settingsCapsule(),headingY=nav?44:68;
       if(catalog.ui){flow=false;add({id:'sample-route',label:'选关',x:390-76/viewport.scale,y:4/viewport.scale,w:64/viewport.scale,h:44/viewport.scale,kind:'postcard-link',action:'chapter'});flow=true;}else if(ui.sample)add({id:'sample-route',label:'选关',x:314,y:8,w:64,h:36,kind:'postcard-link',backdrop:true,action:'chapter'});
       if(ui.mode==='play'){
-      if(ui.linked){
+      if(catalog.ui?.header){
         flow=false;catalog.ui.header({text},ui,viewport);flow=true;
       }else if(ui.sample){
         text(level.title,195,headingY,27,'#fff1d3',800,'center',305);

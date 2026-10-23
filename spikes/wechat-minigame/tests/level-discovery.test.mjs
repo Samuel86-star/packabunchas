@@ -15,10 +15,10 @@ test('fixed cargo in hull gaps cannot be selected or filled and does not create 
   const p=game.getState().pieces.find(p=>p.id==='A'),[cx,cy]=p.cells[0],point={x:p.view.x+(cx+.5)*p.view.u,y:p.view.y+(cy+.5)*p.view.u};
   touchPoint(h,game,'TouchStart',point);touchPoint(h,game,'TouchEnd',point);h.flushFrame();
   while(game.getState().pieces.find(p=>p.id==='A').rotation!==0)click(h,game,'rotate');
-  const undoCount=game.getState().undoCount;
+  const undoCount=game.getState().undoCount,buttons=game.getState().buttons.map(b=>b.id);
   const preview=dragPiece(h,game,'A',{x:3,y:0,r:0});assert.equal(preview.valid,false);
   assert(game.getState().pieces.every(p=>p.placed===null));assert.equal(game.getState().undoCount,undoCount);
-  assert.deepEqual(game.getState().progress,before.progress);assert.deepEqual(game.getState().buttons.map(b=>b.id),before.buttons.map(b=>b.id));
+  assert.deepEqual(game.getState().progress,before.progress);assert.deepEqual(game.getState().buttons.map(b=>b.id),buttons);
   game.advanceTime(1200);assert.equal(h.frames.size,0);game.destroy();
 });
 
