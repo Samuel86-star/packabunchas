@@ -18,23 +18,27 @@ try{
    await click('sample-route');await click('level-'+id);
    const initial=await read(),ordinary=initial.pieces.filter(p=>!p.locked&&!p.heavy&&!p.placed);
    for(const p of ordinary){
-    await select(p);assert.equal(await page.locator('#control-rotate-nearby').count(),1);
+    await select(p);assert(!(await page.locator('#control-rotate').isDisabled()));
     for(let n=1;n<=4;n++){
-     await click('rotate-nearby');const state=await read(),now=state.pieces.find(q=>q.id===p.id);
+     const nearby=await page.locator('#control-rotate-nearby').count();
+     if(nearby){const state=await read(),b=state.buttons.find(b=>b.id==='rotate-nearby'),pad=4/state.viewport.scale;
+      for(const q of state.pieces.filter(q=>!q.locked&&!q.placed))assert(b.x>=q.view.x+q.view.w+pad||b.x+b.w<=q.view.x-pad||b.y>=q.view.y+q.view.h+pad||b.y+b.h<=q.view.y-pad,'visible nearby key cannot intercept a crew drag');
+     }
+     await click(nearby?'rotate-nearby':'rotate');const state=await read(),now=state.pieces.find(q=>q.id===p.id);
      assert.equal(now.rotation,(p.rotation+n)%4,'local tap rotates the selected partner exactly once');
      assert.equal(now.tray.u,p.tray.u);assert.equal(state.selected,p.id);
     }
    }
    const heavy=initial.pieces.find(p=>p.heavy&&!p.placed);
    if(heavy){await select(heavy);assert.equal(await page.locator('#control-rotate-nearby').count(),0);assert(await page.locator('#control-rotate').isDisabled());}
-   const p=ordinary[0];await select(p);
+   const p=ordinary[0];await select(p);const nearbyBefore=await page.locator('#control-rotate-nearby').count();
    await page.screenshot({path:`${out}/${width}-${height}-L${id}-selected.png`});
    const start=await screen(crewPoint(p)),b=initial.level.geometry,target=await screen({x:b.x+b.w/2,y:b.y+b.h/2});
    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[start]});
    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[target]});await page.waitForTimeout(40);
    assert.equal(await page.locator('#control-rotate-nearby').count(),0,'drag never crosses a live local rotation target');
    await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});await page.waitForTimeout(40);
-   assert.equal((await read()).pieces.find(q=>q.id===p.id).placed,null);assert.equal(await page.locator('#control-rotate-nearby').count(),1);
+   assert.equal((await read()).pieces.find(q=>q.id===p.id).placed,null);assert.equal(await page.locator('#control-rotate-nearby').count(),nearbyBefore);
    const rotation=(await read()).pieces.find(q=>q.id===p.id).rotation;await click('rotate');
    assert.equal((await read()).pieces.find(q=>q.id===p.id).rotation,(rotation+1)%4,'bottom rotate remains available');
    await click('undo');assert.equal((await read()).pieces.find(q=>q.id===p.id).rotation,rotation);

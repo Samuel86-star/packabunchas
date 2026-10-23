@@ -9,26 +9,33 @@ function deckLettering(c,b,s,count,total){
  c.save();c.translate(b.x,b.y);c.scale(1/s,1/s);
  const w=b.w*s,face='"Yuanti SC","Hiragino Maru Gothic ProN","Arial Rounded MT Bold","Microsoft YaHei",sans-serif';
  // Letter directly on the material's two recessed enamel nameplates.
+ // Centre the visible glyphs, including numerals, rather than a shared baseline.
+ const baseline=(label,size)=>{const m=c.measureText(label);return 20+((m?.actualBoundingBoxAscent??size*.8)-(m?.actualBoundingBoxDescent??size*.2))/2;};
  c.font=`900 13px ${face}`;c.textAlign='left';c.textBaseline='alphabetic';c.lineJoin='round';
+ const nameY=baseline('待命区',13);
  for(const [i,char]of [...'待命区'].entries()){
-  const x=43+i*16;c.lineWidth=2;c.strokeStyle='#0a3d48';c.strokeText(char,x,27);
-  c.fillStyle=gradient(c,16,12,'#fff9df','#e6d3a1');c.fillText(char,x,26.5);
+  const x=43+i*16;c.lineWidth=2;c.strokeStyle='#0a3d48';c.strokeText(char,x,nameY);
+  c.fillStyle=gradient(c,14,12,'#fff9df','#e6d3a1');c.fillText(char,x,nameY);
  }
- c.font=`700 11px ${face}`;c.fillStyle='#d1e4d5';c.fillText('已登船',w-115,26.5);
- c.font='800 13px "Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif';c.textAlign='center';c.fillStyle='#fff0c8';c.fillText(`${count} / ${total}`,w-57,27);
+ c.font=`700 11px ${face}`;c.fillStyle='#d1e4d5';c.fillText('已登船',w-115,baseline('已登船',11));
+ c.font='800 13px "Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif';c.textAlign='center';c.fillStyle='#fff0c8';const capacity=`${count} / ${total}`;c.fillText(capacity,w-57,baseline(capacity,13));
  c.restore();
 }
 export function nearbyRotation(ui,s){
  const p=ui.geometry.pieces.find(p=>p.id===ui.selected);
  if(ui.mode!=='play'||ui.drag||ui.returning||ui.cabinMotion||!p||p.locked||p.heavy||p.placed)return null;
- const b=ui.geometry.trayBounds,cx=p.slot.x+p.slot.w/2,cy=b.y+b.h-12/s;
- return {id:'rotate-nearby',label:`旋转伙伴 ${p.id}`,x:cx-22/s,y:cy-22/s,w:44/s,h:44/s,action:'rotate',kind:'hit-only',cx,cy};
+ const cx=p.slot.x+p.slot.w/2,cy=ui.geometry.ui.toolsY-28/s;
+ const button={id:'rotate-nearby',label:`旋转伙伴 ${p.id}`,x:cx-22/s,y:cy-22/s,w:44/s,h:44/s,action:'rotate',kind:'hit-only',cx,cy};
+ // Centring the crew takes priority. Use the permanent bottom rotate key when
+ // this additional target would overlap a body or its selection outline.
+ if(ui.geometry.pieces.some(q=>!q.locked&&!q.placed&&button.x<q.view.x+q.view.w+4/s&&button.x+button.w>q.view.x-4/s&&button.y<q.view.y+q.view.h+4/s&&button.y+button.h>q.view.y-4/s))return null;
+ return button;
 }
 export function paintDock({rect,text,creature,buttons,context:c},ui,v){
- const b=ui.geometry.trayBounds,s=v.scale;
+ const b=ui.geometry.trayBounds,inner=ui.geometry.trayInterior,s=v.scale;
  c.save();c.lineWidth=1/s;
  deckLettering(c,b,s,Object.keys(ui.a.placements).length,ui.level.pieces.length);
- c.save();c.beginPath();c.roundRect(b.x+10/s,b.y+28/s,b.w-20/s,b.h-39/s,10/s);c.clip();
+ c.save();c.beginPath();c.roundRect(inner.x,inner.y,inner.w,inner.h,10/s);c.clip();
  for(const p of ui.geometry.pieces.filter(p=>!p.locked)){
   const slot=p.slot;
   if(p.placed){

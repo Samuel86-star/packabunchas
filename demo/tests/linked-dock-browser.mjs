@@ -36,7 +36,9 @@ try{
      for(const before of stable){const now=dock.geometry.pieces.find(x=>x.id===before.id);assert.equal(now.tray.u,before.unit);assert.equal(now.tray.u,stable[0].unit);assert.deepEqual(now.slot,before.slot);}
      if(id===37&&p.id==='E'&&r<2&&width<=375)await page.screenshot({path:`${out}/${width}-${height}-same-E-${r}.png`});
      assert((item.tray.x-b.x)*scale>=31.9);assert((b.x+b.w-item.tray.x-item.tray.w)*scale>=31.9);
-     assert((item.tray.y-b.y)*scale>=41.9);assert((b.y+b.h-item.tray.y-item.tray.h)*scale>=29.9);
+     const inner=dock.geometry.trayInterior,above=item.tray.y-inner.y,below=inner.y+inner.h-item.tray.y-item.tray.h;
+     assert(Math.abs(above-below)*scale<.01,'crew stays vertically centred in the full material opening after rotating');
+     assert(Math.min(above,below)*scale>=7.9,'crew and selection ring remain clear of both edges');
     }
    }
    await page.screenshot({path:`${out}/${width}-${height}-L${id}.png`});
