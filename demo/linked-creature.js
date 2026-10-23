@@ -1,8 +1,13 @@
 import {replayPath} from './canvas-path.js';
+import {paintCrewSample} from './crew-l-sample.js';
 
 const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
 // Sculpted continuous shapes: depth stays inside the same draggable footprint.
-export function paintLinkedCreature(c,piece,cells,shape,u,{selected,emphasized,happy}){
+export function paintLinkedCreature(c,piece,cells,shape,u,options){
+ if(paintCrewSample(c,piece,cells,shape,u,options)){paintCrewFace(c,cells,u,options.happy);return;}
+ paintProceduralCreature(c,piece,cells,shape,u,options);
+}
+export function paintProceduralCreature(c,piece,cells,shape,u,{selected,emphasized,happy}){
  const w=(Math.max(...cells.map(p=>p[0]))+1)*u,h=(Math.max(...cells.map(p=>p[1]))+1)*u;
  const depth=Math.min(5,u*.13),inset=Math.max(1,u*.035),light=piece.color[0],base=piece.color[1];
  const trace=()=>{c.beginPath();replayPath(c,shape);};
@@ -20,6 +25,10 @@ export function paintLinkedCreature(c,piece,cells,shape,u,{selected,emphasized,h
  sheen.addColorStop(0,'#ffffff30');sheen.addColorStop(.5,'#ffffff08');sheen.addColorStop(1,'#ffffff00');fill(sheen);c.restore();
  rim(mix(base,'#174b50',.18),Math.max(.7,u*.018));
  if(selected||emphasized)rim(emphasized?'#fff0b7':'#e6fff4',Math.max(1.4,u*.045));
+ paintCrewFace(c,cells,u,happy);c.restore();
+}
+function paintCrewFace(c,cells,u,happy){
+ c.save();
  const [fx,fy]=cells[0],cx=(fx+.5)*u,cy=(fy+.46)*u;
  const dot=(x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();};
  for(const side of [-1,1]){
