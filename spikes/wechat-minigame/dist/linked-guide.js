@@ -4,6 +4,12 @@ const {occupied,validPlacement,cabinTurnStatus}=require('./core.js');
 // Teaching never gates input. Completed lessons stay dismissed across undo/replay.
 function linkedGuide(level,a,save){
   const states=[...a.history,a];
+  if(level.lessonKind==='duet'){
+    if(save?.cleared?.[level.id]||states.some(s=>s.cabinTurns.some(t=>t!==0)))return {stage:'done'};
+    const status=cabinTurnStatus(level,a,0),heavy=level.pieces.filter(p=>p.heavy);
+    if(status.allowed&&heavy.every(p=>status.carried.includes(p.id)))return {stage:'turn',button:'turn-cabin',text:'点舱角，两位重型一起转'};
+    return null;
+  }
   if((level.lessonKind??(level.id===2?'heavy':null))==='heavy'){
     const p=level.pieces.find(p=>p.heavy),cb=level.cabin;
     if(save?.learned?.heavy||save?.cleared?.[level.id]||states.some(s=>s.rotations[p.id]!==p.initialRotation))return {stage:'done'};

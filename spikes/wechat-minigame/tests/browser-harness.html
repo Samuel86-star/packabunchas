@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>微信适配层 · 浏览器验证（非微信实机）</title><style>html,body{margin:0;overflow:hidden;background:#d6e9ed}canvas{display:block;width:100vw;height:100vh;touch-action:none}</style><canvas id="canvas"></canvas><script type="module">
 // Test-only host: exercise the built CJS WeChat adapter with an actual Canvas.
 const sources={},cache={},names=['core','levels','storage','canvas-path','art-assets','music','render','controller',
-  'production-campaign','linked-campaign-data','linked-ui','linked-guide','linked-hint','linked-feel','linked-sound',
+  'production-campaign','linked-campaign-data','relay-campaign-data','linked-ui','linked-guide','linked-hint','linked-feel','linked-sound',
   'linked-dock','linked-materials','linked-creature','linked-clutch','linked-hint-ui',
   'crew-l-sample','crew-family-materials','crew-family-data','crew-surface'];
 await Promise.all([...names.map(n=>'dist/'+n+'.js'),'runtime.js'].map(async name=>{sources[name]=await(await fetch('../'+name)).text();}));

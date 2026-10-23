@@ -835,7 +835,7 @@ function makeRenderer(canvas,options={}){
         const [cx,cy]=level.wish.cell,x=b.x+cx*b.u,y=b.y+cy*b.u;
         rect(x+4,y+4,b.u-8,b.u-8,ui.wishMet?'#f7d27844':'#f7d27828',8,'#ffdc83');
       }
-      if(ui.linked){
+      if(level.cabin){
         for(const [i,cb] of cabinsFor(level).entries())rect(b.x+cb.x*b.u+1,b.y+cb.y*b.u+1,cb.size*b.u-2,cb.size*b.u-2,i===1?'#84cfff22':'#edbd3930',8);
         if(ui.resonance?.kind==='cabin'&&!ui.cabinMotion){
           c.save();c.globalAlpha=Math.max(0,1-(ui.time-ui.resonance.at)/1100);
@@ -852,7 +852,7 @@ function makeRenderer(canvas,options={}){
         const elapsed=ui.time-(ui.pops[p.id]??-9999),pop=!ui.reduced&&elapsed<340?Math.sin(elapsed/340*Math.PI*2)*(ui.landing?.id===p.id?.12:.065)*(1-elapsed/340):0;
         creature(p,p.view.x,p.view.y,b.u,p.r,{selected:ui.selected===p.id,pop,happy:ui.mode==='launch'||ui.sample&&ui.wishMet&&!!ui.resonance});
       }
-      if(ui.linked){
+      if(level.cabin){
         const cabins=cabinsFor(level);
         for(const [i,cb]of cabins.entries()){
           const x=b.x+cb.x*b.u,y=b.y+cb.y*b.u,size=cb.size*b.u,m=ui.cabinMotion,group=m?.groups.find(g=>g.index===i),held=a.heldCabin===i,color=i===0?'#ffe09a':'#a2deff';
@@ -1252,7 +1252,7 @@ function makeRenderer(canvas,options={}){
         resume:{title:'继续上次的救援？',lines:[`第 ${String(ui.level.id).padStart(2,'0')} 关 · 已登船 ${Object.keys(ui.a.placements).length} / ${ui.level.pieces.length}`,'已保存摆放，回来就能接着想。'],buttons:[['继续这一船','close'],['重新开始本关','restart-confirm']]},
       };
       if(ui.sample&&ui.modal==='rules')specs.rules={title:ui.level.wish?'帮伙伴实现一个心愿':'慢慢拼，满载出发',lines:['拖动伙伴，点「旋转」调整朝向。','填满船舱即可过关，撤销与重开免费。',...(ui.level.wish?[ui.level.wish.kind==='window'?'带星标伙伴任一格盖住金色窗格。':'带心标的两位伙伴共边相邻。','心愿保持到起飞，收下本关纪念章。','不做心愿也能出发，提示会兼顾心愿。']:['落位音色随登船人数逐步升高。','最后一块落下，全员一起出发。']),'设置中可开关层次反馈，比较手感。'],buttons:[['明白了，继续出发','close']]};
-      if(ui.linked){
+      if(ui.level.cabin){
         specs.rules={title:`第 ${ui.level.id} 关 · ${ui.level.tag}`,lines:[ui.level.lesson,'常驻伙伴不能拖动，会随船舱一起转动。',...(ui.level.pieces.some(p=>p.heavy)?['带「重」标记的伙伴可拖动，但要借舱转身。']:[]),...(ui.level.gears?['齿轮咬合时，两舱会同时反向旋转。']:[]),...(ui.level.clutch?['固定一舱，另一舱就能独立转；再点可松开。']:[]),'跨过舱边的伙伴会挡住转动，先移开。','撤销可退回上一步；填满整船自动下一关。'],buttons:[['开始安排','close']]};
         specs['restart-confirm']={title:'重新安排这一船？',lines:['所有船舱和伙伴回到本关初始位置。','保留已完成的关卡进度。'],buttons:[['继续现在的摆放','close'],['确认重新开始','restart']]};
       }

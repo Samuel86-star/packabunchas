@@ -44,8 +44,8 @@ function sparks(c,x,y,t,color,count=10){
   c.beginPath();c.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r);c.lineTo(x+Math.cos(a)*(r+6),y+Math.sin(a)*(r+6));c.stroke();
  }c.restore();
 }
-function heavyOutline(c,ui,b,pose,alpha){
- const piece=ui.level.pieces.find(p=>p.heavy);
+function heavyOutline(c,ui,b,pose,alpha,id){
+ const piece=ui.level.pieces.find(p=>p.id===id);
  if(!piece||!pose)return;
  c.save();c.globalAlpha*=alpha;c.strokeStyle=gold;c.lineWidth=3;c.shadowColor=gold;c.shadowBlur=ui.reduced?0:10;
  const cells=occupied(piece,pose),keys=new Set(cells.map(([x,y])=>`${x},${y}`));
@@ -64,9 +64,9 @@ function paint(c,ui,b){
   for(const group of m.groups){
    const cb=cabins[group.index],size=cb.size*b.u,x=b.x+(cb.x+cb.size/2)*b.u,y=b.y+(cb.y+cb.size/2)*b.u,dir=group.turns===3?-1:1,color=group.index?blue:gold;
    for(const phase of (stageId(ui.level)<4?[0]:[0,Math.PI]))arrow(c,x,y,size*.56,phase+rotation*Math.PI/2*dir,dir,color);
-   if(m.impact?.heavy&&group.carried.includes(m.impact.heavy)){
+   for(const id of m.impact?.heavies??[]){if(!group.carried.includes(id))continue;
     c.save();c.translate(x,y);c.rotate(rotation*Math.PI/2*dir);c.translate(-x,-y);
-    heavyOutline(c,ui,b,m.before[m.impact.heavy],1);c.restore();
+    heavyOutline(c,ui,b,m.before[id],1,id);c.restore();
    }
   }
   if(m.groups.length===2){
@@ -77,9 +77,9 @@ function paint(c,ui,b){
   }
  }else if(impact&&ui.mode==='play'&&!ui.drag){
   const t=clamp((ui.time-ui.resonance.at)/700);
-  if(impact.heavy){
-   const pose=ui.a.placements[impact.heavy];heavyOutline(c,ui,b,pose,1-t);
-   if(pose&&!ui.reduced){const cells=occupied(ui.level.pieces.find(p=>p.id===impact.heavy),pose),x=b.x+cells.reduce((s,v)=>s+v[0]+.5,0)/cells.length*b.u,y=b.y+cells.reduce((s,v)=>s+v[1]+.5,0)/cells.length*b.u;
+  for(const id of impact.heavies??[]){
+   const pose=ui.a.placements[id];heavyOutline(c,ui,b,pose,1-t,id);
+   if(pose&&!ui.reduced){const cells=occupied(ui.level.pieces.find(p=>p.id===id),pose),x=b.x+cells.reduce((s,v)=>s+v[0]+.5,0)/cells.length*b.u,y=b.y+cells.reduce((s,v)=>s+v[1]+.5,0)/cells.length*b.u;
     ring(c,x,y,12+t*35*stage.strength,gold,(1-t)*.8);sparks(c,x,y,t,gold,stageId(ui.level)===6?10:6);
    }
   }
@@ -104,6 +104,7 @@ function cue(ui){
  if(ui.guide&&ui.guide.stage!=='done'&&!ui.cabinMotion)return;
  const {heavy,groups,type,held}=ui.resonance.impact;
  if(type==='hold')return held===null?'锁扣松开，两舱重新联动':`${held===0?'左':'右'}舱已锁定，另一边自由转`;
+ if(ui.resonance.impact.heavies?.length>1)return ui.cabinMotion?'两位一起调头！':'咔哒！两位重型一起就位';
  if(stageId(ui.level)===3){const side=groups[0].index;return ui.cabinMotion?`只转${side===0?'左':'右'}舱 · ${side===0?'右':'左'}舱保持不动`:`${side===0?'左':'右'}舱就位！两边可以分开安排`;}
  if(cabinsFor(ui.level).length===1&&!heavy)return ui.cabinMotion?'一转，全舱一起换位！':'咔哒！全舱就位，继续安排伙伴';
  if(ui.cabinMotion)return heavy?(groups.length===2?'重型调头！两舱反向接力':'重型调头！稳稳带过去'):groups.length===2?'双舱咬合 · 一起换位！':'稳住一边，另一舱就位';
@@ -128,12 +129,12 @@ function overlay(c,ui,b){
  }
  c.globalAlpha=1;c.fillStyle='#123f4e';c.strokeStyle=gold;c.lineWidth=2;
  c.beginPath();roundedRectPath(c,73,y-42,244,84,18);c.fill();c.stroke();
- c.fillStyle=gold;c.font='bold 25px system-ui';c.fillText('7 / 7 · 全员到齐',195,y-10);
+ c.fillStyle=gold;c.font='bold 25px system-ui';c.fillText(`${ui.level.pieces.length} / ${ui.level.pieces.length} · 全员到齐`,195,y-10);
  c.fillStyle='#dbfff0';c.font='bold 14px system-ui';c.fillText(t<560?'严丝合缝，漂亮！':t<760?'舱门锁定 · 引擎点火':'接力完成，出发！',195,y+22);
  c.restore();
 }
 const linkedFeel={enabled,ease,paint,cue,overlay,
- turn(level,status){if(!enabled(level,{}))return null;return {groups:status.groups,heavy:level.pieces.find(p=>p.heavy&&status.carried.includes(p.id))?.id??null};},
+ turn(level,status){if(!enabled(level,{}))return null;const heavies=level.pieces.filter(p=>p.heavy&&status.carried.includes(p.id)).map(p=>p.id);return {groups:status.groups,heavy:heavies[0]??null,heavies};},
  hold(level,a){if(!level.clutch||!enabled(level,{}))return null;return {type:'hold',held:a.heldCabin,groups:[],heavy:null};}
 };
 

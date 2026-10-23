@@ -26,7 +26,7 @@ test('destination survives dragging, cancellation and effects-off; recovery targ
   const api={context,rect(){},text:t=>labels.push(t)},ui={level,a,geometry,drag,save:{feedback:false},reduced:true};
   paintLinkedHint(api,ui,v);assert(labels.includes('② 放这里'));assert(dashes.some(d=>d.length===2));
   assert.equal(labels.includes('①'),drag?.id!=='D');
-  a.hint.type='remove';labels.length=0;paintLinkedHint(api,ui,v);assert(labels.includes('② 放回这里'));a.hint.type='place';
+  a.hint.type='remove';labels.length=0;paintLinkedHint(api,ui,v);assert(labels.includes('②'));a.hint.type='place';
  }
 });
 

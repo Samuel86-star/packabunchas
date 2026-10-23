@@ -6,7 +6,7 @@ import {createFixture,click,dragPiece,touchPoint,saveForLevel,SAVE_KEY,root,requ
 const {PRODUCTION_CAMPAIGN}=requireFromTest(path.join(root,'dist/production-campaign.js'));
 const {newAttempt,move,turnCabin,holdCabin,complete,validCabinState}=requireFromTest(path.join(root,'dist/core.js'));
 const level=PRODUCTION_CAMPAIGN.levels.at(-1);
-const steps=JSON.parse(readFileSync(new URL('../../../docs/secondary-development/levels-31-40/candidates.json',import.meta.url))).candidates.at(-1).referenceSteps;
+const steps=JSON.parse(readFileSync(new URL('../../../docs/secondary-development/levels-41-50/candidates.json',import.meta.url))).candidates.at(-1).referenceSteps;
 
 function applyStep(attempt,step){
  if(step.type==='place')return move(level,attempt,step.id,step.pose);
@@ -25,7 +25,7 @@ function finalAttempt(){
 }
 
 function departure({replay=false,reduced=false}={}){
- const attempt=finalAttempt(),save=saveForLevel(level);save.current=attempt;save.reducedMotion=reduced;save.learned={turn:true,heavy:true,hold:true};if(replay)save.cleared[40]=true;
+ const attempt=finalAttempt(),save=saveForLevel(level);save.current=attempt;save.reducedMotion=reduced;save.learned={turn:true,heavy:true,hold:true};if(replay)save.cleared[50]=true;
  const seed=new Map([[SAVE_KEY,JSON.stringify(save)]]),f=createFixture({seed});click(f.h,f.game,'home-continue');
  const target=steps.at(-1),piece=f.game.getState().pieces.find(p=>p.id===target.id),[cx,cy]=piece.cells[0],point={x:piece.view.x+(cx+.5)*piece.view.u,y:piece.view.y+(cy+.5)*piece.view.u};
  touchPoint(f.h,f.game,'TouchStart',point);touchPoint(f.h,f.game,'TouchEnd',point);f.h.flushFrame();
@@ -33,27 +33,27 @@ function departure({replay=false,reduced=false}={}){
  const preview=dragPiece(f.h,f.game,target.id,target.pose,{advanceMs:0});assert(preview?.valid);assert.equal(f.game.getState().mode,'launch');return {...f,seed};
 }
 function assertFinished(f,{allowCurrent=false}={}){
- const state=f.game.getState();assert.equal(state.mode,'chapter');assert.equal(state.journey.chapterId,4);assert.equal(state.progress.cleared.length,40);
- assert(state.journey.chapters.every(chapter=>chapter.complete));assert(!state.buttons.some(button=>button.id==='level-41'||button.id==='next'));
- for(let id=31;id<=40;id++)assert.match(state.buttons.find(button=>button.id===`level-${id}`).label,/已完成|继续/);
- const saved=JSON.parse(f.seed.get(SAVE_KEY));if(allowCurrent)assert.equal(saved.current?.levelId,40);else assert.equal(saved.current,null);assert.equal(saved.pendingResult,null);
- assert.equal(saved.cleared[40],true);
+ const state=f.game.getState();assert.equal(state.mode,'chapter');assert.equal(state.journey.chapterId,5);assert.equal(state.progress.cleared.length,50);
+ assert(state.journey.chapters.every(chapter=>chapter.complete));assert(!state.buttons.some(button=>button.id==='level-51'||button.id==='next'));
+ for(let id=41;id<=50;id++)assert.match(state.buttons.find(button=>button.id===`level-${id}`).label,/已完成|继续/);
+ const saved=JSON.parse(f.seed.get(SAVE_KEY));if(allowCurrent)assert.equal(saved.current?.levelId,50);else assert.equal(saved.current,null);assert.equal(saved.pendingResult,null);
+ assert.equal(saved.cleared[50],true);
 }
-test('level 40 first clear keeps takeoff and reaches the completed fourth-chapter route',()=>{
+test('level 50 first clear keeps takeoff and reaches the completed fifth-chapter route',()=>{
  const f=departure();f.game.advanceTime(1499);assert.equal(f.game.getState().mode,'launch');assert.equal(f.game.getState().completionReward,null);
  f.game.advanceTime(1);assertFinished(f);assert.equal(f.game.getState().chapterTransition.kind,'journey-complete');f.game.advanceTime(240);assert.equal(f.h.frames.size,0);
- click(f.h,f.game,'level-40');assert.equal(f.game.getState().mode,'play');assert.equal(f.game.getState().level.id,40);
- click(f.h,f.game,'sample-route');assertFinished(f,{allowCurrent:true});click(f.h,f.game,'menu');click(f.h,f.game,'modal-home');assert.equal(f.game.getState().buttons.find(b=>b.id==='home-continue').label,'继续第 40 关');
- click(f.h,f.game,'home-continue');assert.equal(f.game.getState().mode,'play');assert.equal(f.game.getState().level.id,40);f.game.destroy();
+ click(f.h,f.game,'level-50');assert.equal(f.game.getState().mode,'play');assert.equal(f.game.getState().level.id,50);
+ click(f.h,f.game,'sample-route');assertFinished(f,{allowCurrent:true});click(f.h,f.game,'menu');click(f.h,f.game,'modal-home');assert.equal(f.game.getState().buttons.find(b=>b.id==='home-continue').label,'继续第 50 关');
+ click(f.h,f.game,'home-continue');assert.equal(f.game.getState().mode,'play');assert.equal(f.game.getState().level.id,50);f.game.destroy();
 });
-test('level 40 replay returns straight to the completed route without rewards',()=>{
+test('level 50 replay returns straight to the completed route without rewards',()=>{
  const f=departure({replay:true});f.game.advanceTime(1499);assert.equal(f.game.getState().mode,'launch');f.game.advanceTime(1);assertFinished(f);
  assert.equal(f.game.getState().chapterTransition.kind,'journey-complete');assert.equal(f.game.getState().completionReward,null);f.game.advanceTime(240);assert.equal(f.h.frames.size,0);f.game.destroy();
 });
 test('hide and reload throughout the final departure preserves completion without replaying animation',()=>{
  for(const at of [0,560,1490,1500]){
   const f=departure();f.game.advanceTime(at);f.h.trigger('Hide');assert.equal(f.h.frames.size,0);f.game.destroy();
-  assert.equal(JSON.parse(f.seed.get(SAVE_KEY)).cleared[40],true);
+  assert.equal(JSON.parse(f.seed.get(SAVE_KEY)).cleared[50],true);
   const g={...createFixture({seed:f.seed}),seed:f.seed};assert.equal(g.game.getState().mode,'home');assert.equal(g.game.getState().chapterTransition,null);assert.equal(g.game.getState().completionReward,null);
   click(g.h,g.game,'home-continue');assertFinished(g);assert.equal(g.h.frames.size,0);g.game.destroy();
  }
@@ -62,8 +62,8 @@ test('reduced-motion final acknowledges completion without a nonexistent next ch
  const f=departure({reduced:true});f.game.advanceTime(200);assertFinished(f);assert.equal(f.game.getState().chapterTransition,null);assert.equal(f.h.frames.size,0);f.game.destroy();
 });
 
-test('completed level-40 checkpoint without an attempt can be acknowledged permanently',()=>{
- const save=saveForLevel(level);save.cleared[40]=true;save.current=null;save.pendingResult={levelId:40,first:true,independent:true};save.learned={turn:true,heavy:true,hold:true};
+test('completed level-50 checkpoint without an attempt can be acknowledged permanently',()=>{
+ const save=saveForLevel(level);save.cleared[50]=true;save.current=null;save.pendingResult={levelId:50,first:true,independent:true};save.learned={turn:true,heavy:true,hold:true};
  const seed=new Map([[SAVE_KEY,JSON.stringify(save)]]),f={...createFixture({seed}),seed};assert.equal(f.game.getState().mode,'chapter');assertFinished(f);f.game.destroy();
  const g=createFixture({seed});assert.equal(g.game.getState().mode,'home');g.game.destroy();
 });

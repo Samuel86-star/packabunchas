@@ -6,7 +6,7 @@ import path from 'node:path';
 import {requireFromTest,root} from './runtime-harness.mjs';
 
 const expected=['art-assets.js','canvas-path.js','controller.js','core.js','levels.js','music.js','render.js','storage.js',
-  'production-campaign.js','linked-campaign-data.js','linked-ui.js','linked-guide.js','linked-hint.js','linked-feel.js','linked-sound.js',
+  'production-campaign.js','linked-campaign-data.js','relay-campaign-data.js','linked-ui.js','linked-guide.js','linked-hint.js','linked-feel.js','linked-sound.js',
   'linked-dock.js','linked-materials.js','linked-creature.js','linked-clutch.js','linked-hint-ui.js',
   'crew-l-sample.js','crew-family-materials.js','crew-family-data.js','crew-surface.js'].sort();
 const before=Object.fromEntries(expected.map(name=>[name,readFileSync(path.join(root,'dist',name),'utf8')]));
@@ -27,7 +27,7 @@ test('one deterministic build emits the complete CJS runtime',()=>{
   for(const [name,source]of Object.entries(after)){assert(!/^\s*(?:import|export)\b/m.test(source),name);assert(!source.includes('import.meta'),name);assert(!source.includes('structuredClone('),name);assert(!source.includes('.at('),name);}
   const levels=requireFromTest(path.join(root,'dist/levels.js')),campaign=requireFromTest(path.join(root,'dist/production-campaign.js')),core=requireFromTest(path.join(root,'dist/core.js')),storage=requireFromTest(path.join(root,'dist/storage.js')),controller=requireFromTest(path.join(root,'dist/controller.js'));
   assert.equal(levels.LEVELS.length,30);assert.equal(levels.LEVELS[17].id,18);assert.equal(typeof core.move,'function');assert.equal(typeof storage.decodeSave,'function');assert.equal(typeof controller.createGame,'function');
-  assert.equal(campaign.PRODUCTION_CAMPAIGN.levels.length,40);assert.equal(campaign.PRODUCTION_CAMPAIGN.levels[39].id,40);
+  assert.equal(campaign.PRODUCTION_CAMPAIGN.levels.length,50);assert.equal(campaign.PRODUCTION_CAMPAIGN.levels[49].id,50);
 });
 
 test('built core and save decode run when native structuredClone is absent',()=>{
