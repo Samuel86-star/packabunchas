@@ -13,6 +13,16 @@
     <p id="announce" class="sr-only" aria-live="polite"></p>
     <noscript>请开启 JavaScript 后游玩。</noscript>
   </main>
-  <script type="module" src="main.js"></script>
+  <!-- Version the changed modules together: a page query alone does not
+       invalidate cached ES-module imports in an already-open preview. -->
+  <script type="importmap">
+    {"imports":{
+      "./main.js":"./main.js?v=30aa361",
+      "./linked-ui.js":"./linked-ui.js?v=30aa361",
+      "./linked-clutch.js":"./linked-clutch.js?v=30aa361",
+      "./linked-dock.js":"./linked-dock.js?v=30aa361"
+    }}
+  </script>
+  <script type="module" src="main.js?v=30aa361"></script>
 </body>
 </html>
