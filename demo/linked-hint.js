@@ -87,7 +87,10 @@ export function describeLinkedHint(level,a,step){
   const text=heavy.length>1&&riders.length?`点${side} · ${riders.length===1?'先带一位转':'两位一起转'}`:`${side}转一次`;
   return {text:`下一步：${text}`,button:step.index?'turn-cabin-1':'turn-cabin'};
  }
- if(step.type==='hold')return {text:`下一步：${a.heldCabin===step.index?'解锁': '固定'}${side}`,button:'hold-'+step.index};
+ if(step.type==='hold'){
+  const text=a.heldCabin===step.index?`解锁${side} · 恢复联动`:a.heldCabin!==null?`换${side}固定 · ${step.index?'左':'右'}舱可转`:`固定${side}`;
+  return {text:`下一步：${text}`,button:'hold-'+step.index};
+ }
  if(step.type==='place'&&heavy.length>1&&heavy.some(p=>p.id===step.id)){
   const piece=level.pieces.find(p=>p.id===step.id),cabins=cabinsFor(level);
   const cabinOf=pose=>pose?cabins.findIndex(cb=>occupied(piece,pose).every(([x,y])=>x>=cb.x&&x<cb.x+cb.size&&y>=cb.y&&y<cb.y+cb.size)):-1;

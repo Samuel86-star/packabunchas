@@ -3,6 +3,16 @@ import {occupied,validPlacement,cabinTurnStatus} from './core.js';
 // Teaching never gates input. Completed lessons stay dismissed across undo/replay.
 export function linkedGuide(level,a,save){
   const states=[...a.history,a];
+  // A single first-action cue for the chapter's pre-latched starting states.
+  // Any committed choice retires it; subsequent help follows the live solver.
+  if(['shift-solo','shift-switch','shift-release'].includes(level.lessonKind)){
+    if(a.moves>0||save?.cleared?.[level.id])return {stage:'done'};
+    const held=a.heldCabin;if(held===null)return null;
+    const other=1-held,name=i=>i?'右':'左';
+    if(level.lessonKind==='shift-solo')return cabinTurnStatus(level,a,other).allowed?{stage:'solo',button:other?'turn-cabin-1':'turn-cabin',text:`${name(held)}舱已固定，点${name(other)}舱转`}:null;
+    if(level.lessonKind==='shift-switch')return {stage:'hold',button:'hold-'+other,text:`点${name(other)}舱锁，换${name(held)}舱来转`};
+    return {stage:'hold',button:'hold-'+held,text:`点${name(held)}舱锁，恢复双舱联动`};
+  }
   if(level.lessonKind==='duet'){
     if(save?.cleared?.[level.id]||states.some(s=>s.cabinTurns.some(t=>t!==0)))return {stage:'done'};
     const status=cabinTurnStatus(level,a,0),heavy=level.pieces.filter(p=>p.heavy);
