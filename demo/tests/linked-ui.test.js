@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {LINKED_CAMPAIGN} from '../linked-campaign.js';
 import {LINKED_LEVELS} from '../linked-level.js';
+import {PRODUCTION_CAMPAIGN} from '../production-campaign.js';
 import {linkedLayout,linkedMessage,linkedUI} from '../linked-ui.js';
 import {cabinControlGeometry} from '../linked-clutch.js';
 import {linkedGuide} from '../linked-guide.js';
@@ -41,23 +42,25 @@ test('six layouts attach controls to their cabins without crowding adjacent cont
  }
 });
 
-test('one nearby rotation target follows only selected waiting ordinary crew, never covering a body',()=>{
- let shown=0,usingToolbar=0;
- for(const [width,height]of [[320,480],[375,548],[390,844],[460,737]])for(const level of [...LINKED_LEVELS,...LINKED_CAMPAIGN.levels]){
+test('selected waiting crew keep one stationary rotation key in every orientation, with clear artwork and drag-through padding',()=>{
+ for(const [width,height]of [[320,418],[320,480],[375,548],[390,844],[460,737]])for(const level of [...LINKED_LEVELS,...PRODUCTION_CAMPAIGN.levels]){
   const v={scale:Math.min(width/390,height/linkedUI.minHeight,1.4)};v.logicalHeight=Math.min(1000,height/v.scale);
-  const a=newAttempt(level),geometry=linkedLayout(level,a,v),ui={level,a,geometry,mode:'play'};
-  assert.equal(nearbyRotation(ui,v.scale),null);
-  for(const p of geometry.pieces){
-   const state={...ui,selected:p.id},b=nearbyRotation(state,v.scale);
-   if(p.locked||p.heavy||p.placed){assert.equal(b,null);continue;}
-   if(!b){const buttons=[];linkedUI.tools(api(buttons),state,v);assert(!buttons.find(b=>b.id==='rotate').disabled,'bottom rotation remains available when the nearby target cannot fit');usingToolbar++;continue;}
-   shown++;assert.equal(b.action,'rotate');assert(Math.abs(b.w*v.scale-44)<1e-9);assert(Math.abs(b.h*v.scale-44)<1e-9);
-   assert.equal(b.cx,p.slot.x+p.slot.w/2);assert(b.y+b.h<geometry.ui.toolsY-4/v.scale);
-   for(const q of geometry.pieces.filter(q=>!q.locked&&!q.placed))assert(b.x>=q.view.x+q.view.w+4/v.scale||b.x+b.w<=q.view.x-4/v.scale||b.y>=q.view.y+q.view.h+4/v.scale||b.y+b.h<=q.view.y-4/v.scale,'local control clears crew and selection outlines');
-   for(const override of [{drag:{id:p.id}},{returning:{id:p.id}},{cabinMotion:{}},{mode:'launch'}])assert.equal(nearbyRotation({...state,...override},v.scale),null);
+  const a=newAttempt(level),initial=linkedLayout(level,a,v);
+  for(const p of initial.pieces){
+   let anchor;
+   for(let r=0;r<4;r++){
+    a.rotations[p.id]=r;const geometry=linkedLayout(level,a,v),ui={level,a,geometry,mode:'play',selected:p.id},b=nearbyRotation(ui,v.scale);
+    if(p.locked||p.heavy||p.placed){assert.equal(b,null);continue;}
+    assert(b,`L${level.id} ${p.id} rotation ${r} must have a local key`);
+    assert(b.dragThrough);assert(Math.abs(b.w*v.scale-44)<1e-9);assert(Math.abs(b.h*v.scale-44)<1e-9);
+    assert(b.y+b.h<geometry.ui.toolsY);assert.equal(b.action,'rotate');
+    if(anchor)assert.deepEqual(b,anchor,'rotation must not relocate the key');else anchor=b;
+    // Visible plate clears all crew; transparent touch padding yields to crew.
+    for(const q of geometry.pieces.filter(q=>!q.locked&&!q.placed))assert(b.cy-13/v.scale>=q.view.y+q.view.h+3.99/v.scale);
+    for(const override of [{drag:{id:p.id}},{returning:{id:p.id}},{cabinMotion:{}},{mode:'launch'}])assert.equal(nearbyRotation({...ui,...override},v.scale),null);
+   }
   }
  }
- assert(shown>0&&usingToolbar>0,'both spacious and compact layouts exercise their rotation affordance');
 });
 
 test('nameplate lettering and capacity numerals share the visual centre of their own recessed frames',()=>{
@@ -157,9 +160,9 @@ test('every tray orientation stays inside its padded deck slot on mobile and des
    assert(p.tray.x>=p.slot.x-1e-9);assert(p.tray.x+p.tray.w<=p.slot.x+p.slot.w+1e-9);
    assert(p.tray.y>=p.slot.y-1e-9);assert(p.tray.y+p.tray.h<=p.slot.y+p.slot.h+1e-9);
    assert((p.tray.x-b.x)*v.scale>=31.9);assert((b.x+b.w-p.tray.x-p.tray.w)*v.scale>=31.9);
-   const inner=g.trayInterior,above=p.tray.y-inner.y,below=inner.y+inner.h-p.tray.y-p.tray.h;
-   assert(Math.abs(above-below)*v.scale<.01,'every orientation is centred in the actual material opening');
-   assert(above*v.scale>=7.9&&below*v.scale>=7.9,'retain air around the selection outline');
+   const inner=g.trayCrewBounds,above=p.tray.y-inner.y,below=inner.y+inner.h-p.tray.y-p.tray.h;
+   assert(Math.abs(above-below)*v.scale<.01,'every orientation is centred in the body area above the rotation ledge');
+   assert((p.tray.y-g.trayInterior.y)*v.scale>=7.9,'retain the deck top margin');
    assert((p.tray.x-b.x)*v.scale-24-4>=3.9);
    assert(p.tray.u*v.scale>=18,'long companions keep readable cells');
   }

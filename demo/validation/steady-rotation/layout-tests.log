@@ -1,0 +1,20 @@
+✔ six layouts attach controls to their cabins without crowding adjacent controls, tray or toolbar (6.130542ms)
+✔ selected waiting crew keep one stationary rotation key in every orientation, with clear artwork and drag-through padding (34.447208ms)
+✔ nameplate lettering and capacity numerals share the visual centre of their own recessed frames (0.401ms)
+✔ resting hints live inside the machine; dragged hints mirror above the finger without moving the layout (0.792709ms)
+✔ turn controls anchor to outer cabin corners, with locks inward and names on the frame (0.825459ms)
+✔ quiet header has only the level; ordinary success and selection never restart an instruction strip (0.351625ms)
+✔ first lesson uses a short cue, disappears during dragging, and yields to errors or requested help (0.080917ms)
+✔ restored toolbar has undo, partner rotation and a usable hint; heavy rotation stays disabled (0.088875ms)
+✔ turn disc centres coincide with cabin corners and the entire visible disc accepts input (0.297625ms)
+✔ every tray orientation stays inside its padded deck slot on mobile and desktop (3.282875ms)
+✔ boarding stamps belong to slots and disappear when a companion returns (0.169208ms)
+✔ tray rotation preserves one shared cell size and stationary slots for all partners (4.885333ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 126.491291

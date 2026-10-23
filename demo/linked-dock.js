@@ -25,12 +25,8 @@ function deckLettering(c,b,s,count,total){
 export function nearbyRotation(ui,s){
  const p=ui.geometry.pieces.find(p=>p.id===ui.selected);
  if(ui.mode!=='play'||ui.drag||ui.returning||ui.cabinMotion||!p||p.locked||p.heavy||p.placed)return null;
- const cx=p.slot.x+p.slot.w/2,cy=ui.geometry.ui.toolsY-28/s;
- const button={id:'rotate-nearby',label:`旋转伙伴 ${p.id}`,x:cx-22/s,y:cy-22/s,w:44/s,h:44/s,action:'rotate',kind:'hit-only',cx,cy};
- // Centring the crew takes priority. Use the permanent bottom rotate key when
- // this additional target would overlap a body or its selection outline.
- if(ui.geometry.pieces.some(q=>!q.locked&&!q.placed&&button.x<q.view.x+q.view.w+4/s&&button.x+button.w>q.view.x-4/s&&button.y<q.view.y+q.view.h+4/s&&button.y+button.h>q.view.y-4/s))return null;
- return button;
+ const cx=p.slot.x+p.slot.w/2,cy=ui.geometry.ui.toolsY-17/s;
+ return {id:'rotate-nearby',label:`旋转伙伴 ${p.id}`,x:cx-22/s,y:ui.geometry.ui.toolsY-45/s,w:44/s,h:44/s,action:'rotate',kind:'hit-only',dragThrough:true,cx,cy};
 }
 export function paintDock({rect,text,creature,buttons,context:c},ui,v){
  const b=ui.geometry.trayBounds,inner=ui.geometry.trayInterior,s=v.scale;
@@ -66,7 +62,6 @@ export function paintDock({rect,text,creature,buttons,context:c},ui,v){
   buttons.push(turn);
   rect(turn.cx-15/s,turn.cy-13/s,30/s,26/s,'#123e49',9/s,'#c6e6d2');
   rotation(c,turn.cx,turn.cy,s,1,'#fff0c5');
-  c.fillStyle='#c6e6d2';c.beginPath();c.moveTo(turn.cx-3/s,turn.cy-16/s);c.lineTo(turn.cx+3/s,turn.cy-16/s);c.lineTo(turn.cx,turn.cy-19/s);c.closePath();c.fill();
  }
  c.restore();
 }

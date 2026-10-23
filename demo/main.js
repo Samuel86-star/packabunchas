@@ -50,8 +50,8 @@ function syncControls(specs,action){
         e.preventDefault();e.stopPropagation();music.activate();
         if(!e.isPrimary){controlDrag=null;game.pointerCancel();return;}
         const p=point(e),state=game.getState();
-        const overCrew=state.pieces.some(q=>!q.locked&&q.placed&&q.cells.some(([x,y])=>p.x>=q.view.x+x*q.view.u&&p.x<=q.view.x+(x+1)*q.view.u&&p.y>=q.view.y+y*q.view.u&&p.y<=q.view.y+(y+1)*q.view.u));
-        controlDrag={id:e.pointerId,start:p,moved:false,action:s.action};
+        const overCrew=state.pieces.some(q=>!q.locked&&q.cells.some(([x,y])=>p.x>=q.view.x+x*q.view.u&&p.x<=q.view.x+(x+1)*q.view.u&&p.y>=q.view.y+y*q.view.u&&p.y<=q.view.y+(y+1)*q.view.u));
+        controlDrag=s.id==='rotate-nearby'&&overCrew?null:{id:e.pointerId,start:p,moved:false,action:s.action};
         if(overCrew)game.pointerDown({id:e.pointerId,point:p,touch:e.pointerType==='touch',button:0});
         // Capture on canvas so drag, resize and cancellation cannot produce a
         // second native button click. Keyboard activation still uses click.
