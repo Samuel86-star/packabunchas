@@ -15,9 +15,9 @@ const setTimer=platform.setTimer??setTimeout,clearTimer=platform.clearTimer??cle
 let hidden=false;
 const loaded=loadSave(storage,catalog),save=loaded.save;
 platform.setSoundEnabled?.(save.sound);
-const initialLevel=LEVELS[(save.current?.levelId??(catalog.sample?1:unlocked(save)))-1];
+const initialLevel=LEVELS.find(l=>l.id===(save.current?.levelId??(catalog.sample?LEVELS[0].id:unlocked(save))));
 let hasStarted=!!save.current||Object.keys(save.cleared).length>0;
-let level=initialLevel,a=save.current??newAttempt(level),mode=catalog.linked?'play':catalog.sample?'chapter':'home';
+let level=initialLevel,a=save.current??newAttempt(level),mode=catalog.linked?(journeyComplete(save)&&!save.current?'chapter':'play'):catalog.sample?'chapter':'home';
 let resonance=null,lastWish=wishSatisfied(level,a.placements);
 let cabinMotion=null;
 let modal=null,selected=null,drag=null,pointer=null,preview=null,keyboardPose=null,pressedControl=null;
@@ -35,7 +35,7 @@ if(!save.current&&!LEVELS.every(l=>save.cleared[l.id]))save.current=a;
 if(!save.pendingResult&&complete(level,a.placements)){settle(save,level,a);store();}
 if(save.pendingResult)finishDeparture();
 
-function sound(kind,detail){if(save.sound)platform.sound?.(kind,{...detail,linkedLevel:catalog.feel?.enabled(level,save)?level.id:0});}
+function sound(kind,detail){if(save.sound)platform.sound?.(kind,{...detail,linkedLevel:catalog.feel?.enabled(level,save)?(level.feedbackStage??level.id):0});}
 function store(){
   if(loaded.blocked){saveWarning='本次进度暂未保存，原存档未覆盖';return false;}
   const ok=persist(storage,save,catalog);saveWarning=ok?'':'保存暂不可用，请勿关闭页面';return ok;
@@ -64,8 +64,8 @@ function cancelDrag(){
   if(id!==undefined)platform.release?.(id);
 }
 function enter(id,{restart=false,animate=false,elapsed=0}={}){
-  if(!Number.isInteger(id)||id<1||id>unlocked(save,catalog))return;
-  cancelDrag();landing=null;level=LEVELS[id-1];chapterId=chapterFor(id).id;a=!restart&&save.current?.levelId===id&&!complete(level,save.current.placements)?save.current:newAttempt(level);
+  if(!LEVELS.some(l=>l.id===id)||id>unlocked(save,catalog))return;
+  cancelDrag();landing=null;level=LEVELS.find(l=>l.id===id);chapterId=chapterFor(id).id;a=!restart&&save.current?.levelId===id&&!complete(level,save.current.placements)?save.current:newAttempt(level);
   hasStarted=true;save.current=a;save.pendingResult=null;mode='play';modal=null;selected=null;offeredHint=null;notice=null;
   resonance=null;cabinMotion=null;lastWish=wishSatisfied(level,a.placements);
   challengeClock=now();
@@ -104,7 +104,7 @@ function finishDeparture({animate=false,showReward=false,elapsed=0}={}){
   if(transfer&&elapsed<(chapterEnd?duration:FRAGMENT_REVEAL_MS)){mode='reward';completionReward=reward;draw();return;}
   if(chapterEnd){
     revealPostcard(ch,{animate:transfer,elapsed:Math.max(0,elapsed-duration)});return;
-  }else if(id<LEVELS.length)enter(catalog.sample?id+1:continuationLevel(save)??id+1,{animate,elapsed:transfer?elapsed-FRAGMENT_REVEAL_MS:elapsed});
+  }else if(id<LEVELS[LEVELS.length-1].id)enter(catalog.sample?id+1:continuationLevel(save)??id+1,{animate,elapsed:transfer?elapsed-FRAGMENT_REVEAL_MS:elapsed});
   else{
     chapterId=ch.id;mode='chapter';save.current=null;save.pendingResult=null;store();
     // Keep the full departure, then use the ordinary entry duration to reveal
@@ -118,7 +118,7 @@ function continueGame(){
   const target=continuationLevel(save,catalog);
   if(target===null){
     if(mode==='chapter'){enter(CHAPTERS.find(c=>c.id===chapterId).start);return;}
-    chapterId=chapterFor(LEVELS.length).id;action('chapter');return;
+    chapterId=chapterFor(LEVELS[LEVELS.length-1].id).id;action('chapter');return;
   }
   enter(target);
 }
@@ -162,7 +162,7 @@ function action(command){
   if(command.startsWith('level:')){enter(Number(command.slice(6)));return;}
   if(command.startsWith('chapter:')){
     const c=CHAPTERS.find(c=>c.id===Number(command.slice(8)));
-    if(c&&c.start<=unlocked(save)){chapterId=c.id;mode='chapter';modal=null;draw();}return;
+    if(c&&c.start<=unlocked(save,catalog)){chapterId=c.id;mode='chapter';modal=null;draw();}return;
   }
   if(command.startsWith('friend:')){browseFriend(Number(command.slice(7)));return;}
   if(command.startsWith('postcard:')){
@@ -182,7 +182,7 @@ function action(command){
     case 'chapter':
       if(mode==='friends'&&friendsBackChapter!==null)chapterId=friendsBackChapter;
       cancelDrag();modal=null;mode='chapter';notice=null;
-      if((save.current&&complete(LEVELS[save.current.levelId-1],save.current.placements))||(!save.current&&save.pendingResult&&journeyComplete(save))){save.current=null;save.pendingResult=null;store();}
+      if((save.current&&complete(LEVELS.find(l=>l.id===save.current.levelId),save.current.placements))||(!save.current&&save.pendingResult&&journeyComplete(save))){save.current=null;save.pendingResult=null;store();}
       break;
     case 'menu':modal='menu';break;
     case 'retry-art':platform.retryArt?.();break;
@@ -237,12 +237,12 @@ function action(command){
     case 'journey-next':{
       if(mode==='postcard'&&!celebratingPostcard()){mode=sceneBack;modal=null;break;}
       const id=mode==='postcard'?CHAPTERS.find(c=>c.id===postcardId).end:arrivalLevel;
-      if(mode==='postcard'&&save.current?.levelId>id&&!complete(LEVELS[save.current.levelId-1],save.current.placements))continueGame();
-      else if(mode==='postcard'&&id<LEVELS.length){
+      if(mode==='postcard'&&save.current?.levelId>id&&!complete(LEVELS.find(l=>l.id===save.current.levelId),save.current.placements))continueGame();
+      else if(mode==='postcard'&&id<LEVELS[LEVELS.length-1].id){
         save.pendingResult.stage='travel';store();mode='travel';modal=null;
         chapterTransition={kind:'travel',elapsed:0,duration:STAR_TRAVEL_MS};
         if(save.reducedMotion||systemReduced)arriveChapter();
-      }else if(id<LEVELS.length)enter(id+1,{animate:true});else action('chapter');break;
+      }else if(id<LEVELS[LEVELS.length-1].id)enter(id+1,{animate:true});else action('chapter');break;
     }
     case 'album':albumBack=['home','chapter','result','play'].includes(mode)?mode:albumBack;mode='album';modal=null;notice=null;break;
     case 'album-back':mode=albumBack;modal=null;break;
