@@ -103,8 +103,12 @@ test('every tray orientation stays inside its padded deck slot on mobile and des
   for(const p of g.pieces.filter(p=>!p.locked)){
    assert(p.tray.x>=p.slot.x-1e-9);assert(p.tray.x+p.tray.w<=p.slot.x+p.slot.w+1e-9);
    assert(p.tray.y>=p.slot.y-1e-9);assert(p.tray.y+p.tray.h<=p.slot.y+p.slot.h+1e-9);
-   assert((p.tray.x-b.x)*v.scale>=19.9);assert((b.x+b.w-p.tray.x-p.tray.w)*v.scale>=19.9);
-   assert((p.tray.y-b.y)*v.scale>=35.9);assert((b.y+b.h-p.tray.y-p.tray.h)*v.scale>=15.9);
+   assert((p.tray.x-b.x)*v.scale>=31.9);assert((b.x+b.w-p.tray.x-p.tray.w)*v.scale>=31.9);
+   assert((p.tray.y-b.y)*v.scale>=41.9);assert((b.y+b.h-p.tray.y-p.tray.h)*v.scale>=29.9);
+   // The painted frame consumes 24px sideways and 17px at the bottom.
+   // Even the 4px selection ring must have visible air inside that frame.
+   assert((p.tray.x-b.x)*v.scale-24-4>=3.9);
+   assert((b.y+b.h-p.tray.y-p.tray.h)*v.scale-17-4>=8.9);
    assert(p.tray.u*v.scale>=18,'long companions keep readable cells');
   }
  }

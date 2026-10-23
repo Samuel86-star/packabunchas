@@ -1,5 +1,6 @@
 import {paintDock,paintTools} from './linked-dock.js';
 import {paintLinkedHull,loadLinkedMaterials} from './linked-materials.js';
+import {paintLinkedCreature} from './linked-creature.js';
 import {orient,occupied,cabinsFor} from './core.js';
 import {cabinBadge,clutchBrackets,cabinControlGeometry,controlIcon} from './linked-clutch.js';
 import {hintDragState,paintLinkedHint} from './linked-hint-ui.js';
@@ -7,18 +8,34 @@ import {hintDragState,paintLinkedHint} from './linked-hint-ui.js';
 // Logical coordinates throughout. Fixed physical control sizes share the same
 // viewport transform as the canvas, pointer input and accessible DOM buttons.
 export function linkedLayout(level,a,v){
- const s=v.scale,h=v.logicalHeight,compact=h*s<620,rhythm=(324*52/320)/42,buttonH=44/s;
- const trayH=Math.min(158,Math.max(112/s,h*.19)),top=140/s;
- const bottom=h-(12+44+16+16)/s-trayH-42*rhythm;
+ const s=v.scale,h=v.logicalHeight,compact=h*s<620,buttonH=44/s;
+ const trayH=Math.max(128/s,Math.min(176,h*.20));
+ const targetHeight=264*level.height/level.width;
+ // Reserve 84px for toolbar/gaps, 86px for header/help and a 139px minimum
+ // frame position for its controls. Art has 371px above + 332px below its hole.
+ const hullScale=Math.max(.13,Math.min(.23,(h-170/s-trayH-targetHeight)/703,(h-223/s-trayH-targetHeight)/332));
+ const rhythm=332*hullScale/42,top=Math.max(139/s,86/s+371*hullScale);
+ const bottom=h-(12+44+12+16)/s-trayH-42*rhythm;
  const u=Math.min(264/level.width,(bottom-top)/level.height);
- const board={x:(390-level.width*u)/2,y:Math.max(top,Math.min(bottom-level.height*u,h*.42-level.height*u/2)),u,w:level.width*u,h:level.height*u,rhythm};
+ const board={x:(390-level.width*u)/2,y:top+Math.max(0,bottom-top-level.height*u)*.25,u,w:level.width*u,h:level.height*u,rhythm,hullScale,hullCrownScale:Math.min(.23,(top-86/s)/371)};
  const tray={x:18,y:board.y+board.h+42*rhythm+16/s,w:354,h:trayH};
- const toolsY=tray.y+tray.h+16/s;
- const waiting=level.pieces.filter(p=>!p.locked),gap=10/s,slot=(tray.w-40/s-gap*(waiting.length-1))/waiting.length;
+ const toolsY=tray.y+tray.h+12/s;
+ const waiting=level.pieces.filter(p=>!p.locked),gap=10/s;
+ const sizes=waiting.map(p=>{const cells=orient(p.cells,a.rotations[p.id]);return {w:Math.max(...cells.map(c=>c[0]))+1,h:Math.max(...cells.map(c=>c[1]))+1};});
+ const innerW=tray.w-64/s-gap*(waiting.length-1),innerH=tray.h-72/s;
+ // A tall bar must not shrink every shorter partner. Share the available width
+ // above each readable minimum, then centre each figure in its own safe slot.
+ const ideals=sizes.map(p=>Math.min(44,innerH/p.h)),minimum=ideals.map(u=>Math.min(u,18/s));
+ const minWidth=sizes.reduce((n,p,i)=>n+p.w*minimum[i],0),idealWidth=sizes.reduce((n,p,i)=>n+p.w*ideals[i],0);
+ const growth=idealWidth===minWidth?0:Math.max(0,Math.min(1,(innerW-minWidth)/(idealWidth-minWidth)));
+ const units=ideals.map((u,i)=>minWidth>innerW?minimum[i]*innerW/minWidth:minimum[i]+(u-minimum[i])*growth);
+ const extra=Math.max(0,(innerW-sizes.reduce((n,p,i)=>n+p.w*units[i],0))/waiting.length);
+ let cursor=tray.x+32/s;
+ const slots=sizes.map((p,i)=>{const slot={x:cursor,y:tray.y+42/s,w:p.w*units[i]+extra,h:innerH};cursor+=slot.w+gap;return slot;});
  const pieces=level.pieces.map(p=>{
   const r=a.rotations[p.id],cells=orient(p.cells,r),cw=Math.max(...cells.map(c=>c[0]))+1,ch=Math.max(...cells.map(c=>c[1]))+1;
-  const slotBox={x:tray.x+20/s+Math.max(0,waiting.indexOf(p))*(slot+gap),y:tray.y+36/s,w:slot,h:tray.h-52/s};
-  const unit=Math.min(44,slot/cw,slotBox.h/ch),x=slotBox.x+(slot-cw*unit)/2,y=slotBox.y+(slotBox.h-ch*unit)/2;
+  const index=Math.max(0,waiting.indexOf(p)),slotBox=slots[index],unit=units[index];
+  const x=slotBox.x+(slotBox.w-cw*unit)/2,y=slotBox.y+(slotBox.h-ch*unit)/2;
   const pose=a.placements[p.id],trayPose={x,y,u:unit,w:cw*unit,h:ch*unit};
   return {...p,r,oriented:cells,tray:trayPose,slot:slotBox,view:pose?{x:board.x+pose.x*u,y:board.y+pose.y*u,u,w:cw*u,h:ch*u}:trayPose,placed:!!pose};
  });
@@ -97,4 +114,4 @@ function board(c,ui,b){
   }c.stroke();
  }c.restore();
 }
-export const linkedUI={minHeight:560,load:loadLinkedMaterials,hull:paintLinkedHull,layout:linkedLayout,header,note,controls,tray:paintDock,tools:paintTools,board,hints:paintLinkedHint,cabinBadge,controlsOnCabin:true};
+export const linkedUI={minHeight:560,load:loadLinkedMaterials,hull:paintLinkedHull,creature:paintLinkedCreature,layout:linkedLayout,header,note,controls,tray:paintDock,tools:paintTools,board,hints:paintLinkedHint,cabinBadge,controlsOnCabin:true};

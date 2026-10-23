@@ -23,3 +23,15 @@ Production game UI sprite. Reference is style reference only. Create ONE blank i
 ### gold.png（编辑目标：cream.png）
 
 Edit the single blank game button into its warm golden yellow primary-action variant. Preserve exactly the same capsule shape, position, canvas proportions, polished dimensional enamel material, teal underside and narrow brass seam, transparent background. Change only the ivory face to rich honey-yellow enamel with pale golden cream highlights and amber lower bevel. No words or symbols. One button only.
+
+## 用户否定上一版后的重做 · 2026-10-23
+
+当前使用 `deck.png`、`cream.png` 与新 `hull-wide.png`。`gold.png` 保留为历史源素材，已停止加载和使用；三个工具统一奶油白，禁用不再把整个底色压暗成灰褐色。
+
+`hull-wide.png` 是内置 image_gen 依据同一概念图重新设计的横向船体，源文件 exec-45bf1ef0-9db9-4d33-9ff5-1425d3be39ee.png，原透明图直接保存。相比改装原竖船壳，新增完整高舱顶、下方双发动机和坡道。实际绘制保留各装饰完整等比段，只延展连接位置；小屏为可操作网格及待命区让出必要空间。
+
+最终提示词（参考为原始局内概念图）：
+
+Create one production game spacecraft frame sprite using this reference as style reference, NOT a screenshot. True transparent background and true transparent central opening. No words, no UI buttons, no characters, no tiles. Match the reference's soft sculpted cream porcelain, subdued turquoise enamel, amber lights, warm shadows and matte toy-like material, avoid mirror chrome or saturated neon. IMPORTANT: Redesign the body for a HORIZONTAL dual-cabin opening 7 units wide and 3 units tall. The inner opening must be a clean rectangular hole with straight horizontal and vertical sides, only slightly rounded corners, width/height exactly 7:3. The hole spans about 74% of full ship width. Despite this wide aperture the OUTER SHIP must remain a substantial tall rounded vessel, overall width/height about 1.15:1, NOT a flattened saucer or thin picture frame. A tall rounded upper dome with a large dimensional ivory five-point star on teal enamel, cream shoulders. The upper structure above the hole is about 34% total height. Below the hole show a generous 24%-height lower engine section and central boarding ramp, two visible downward thrusters. Narrow rounded teal side pods flanking the hole, small cream side fins, symmetrical. Front orthographic view with shallow depth, all three-dimensional details stay intact and not squashed. Crisp clean alpha silhouette, tightly framed, entire spaceship visible. Single isolated empty hull asset only.
+
+伙伴沿用动态形状，以Canvas连续轮廓绘制圆角、内凹高光、底部厚度、柔和投影和脸部；没有将概念图人物直接截成固定图片。它们仍需兼容所有旋转形状与触摸格子，不能把通过行为检查解释为已达到概念图美术质量。

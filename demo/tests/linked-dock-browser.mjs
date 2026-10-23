@@ -30,8 +30,8 @@ try{
     for(let r=0;r<4;r++){
      await click('rotate');dock=await page.evaluate(()=>window.__dock);
      const item=dock.geometry.pieces.find(x=>x.id===p.id),b=dock.geometry.trayBounds,scale=(await read()).viewport.scale;
-     assert((item.tray.x-b.x)*scale>=19.9);assert((b.x+b.w-item.tray.x-item.tray.w)*scale>=19.9);
-     assert((item.tray.y-b.y)*scale>=35.9);assert((b.y+b.h-item.tray.y-item.tray.h)*scale>=15.9);
+     assert((item.tray.x-b.x)*scale>=31.9);assert((b.x+b.w-item.tray.x-item.tray.w)*scale>=31.9);
+     assert((item.tray.y-b.y)*scale>=41.9);assert((b.y+b.h-item.tray.y-item.tray.h)*scale>=29.9);
     }
    }
    await page.screenshot({path:`${out}/${width}-${height}-L${id}.png`});
