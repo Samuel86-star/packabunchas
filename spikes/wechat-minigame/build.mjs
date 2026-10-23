@@ -5,7 +5,7 @@ import {ART_ASSETS} from '../../demo/art-assets.js';
 import {inspectProductionArt,inspectProductionLinkedArt,inspectProductionMusic,assertResourceBudget,assertLinkedResourceBudget,checkNativeArtFiles,checkLinkedNativeArtFiles,LINKED_NATIVE_ART_FILES} from '../../assets/art/resource-budget.mjs';
 const root=path.dirname(fileURLToPath(import.meta.url)),demo=path.resolve(root,'../../demo'),dist=path.join(root,'dist');
 const modules=['core','levels','storage','canvas-path','art-assets','music','render','controller',
-  'production-campaign','linked-campaign-data','relay-campaign-data','linked-ui','linked-guide','linked-hint','linked-feel','linked-sound',
+  'production-campaign','linked-campaign-data','relay-campaign-data','transfer-campaign-data','linked-ui','linked-guide','linked-hint','linked-feel','linked-sound',
   'linked-dock','linked-materials','linked-creature','linked-clutch','linked-hint-ui',
   'crew-l-sample','crew-family-materials','crew-family-data','crew-surface'];
 const artDirectory=path.resolve(root,'../../assets/art/p1'),artStats=inspectProductionArt(artDirectory);
@@ -60,4 +60,4 @@ assertLinkedResourceBudget({imageBytes:linkedArtStats.imageBytes+movedHull.lengt
 checkNativeArtFiles(path.join(root,'assets'));
 checkLinkedNativeArtFiles(path.join(root,'linked-assets/assets'));
 console.log(`Resource budget OK: main PNG ${mainImageBytes} B, linked PNG ${linkedArtStats.imageBytes+movedHull.length} B, combined RGBA ${((artStats.decodedRGBABytes+linkedArtStats.decodedRGBABytes)/1024**2).toFixed(2)} MiB, audio ${audioStats.audioBytes} B, license ${license.length} B, main PNG + audio + JS + license ${runtimeBytes} B.`);
-console.log(`Built ${outputs.length} shared modules, 50 campaign levels, 5 chapters and full UI.`);
+console.log(`Built ${outputs.length} shared modules, 60 campaign levels, 6 chapters and full UI.`);

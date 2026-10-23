@@ -20,8 +20,8 @@ test('native touches complete all new levels through reference and current-state
    }
    assert.equal(game.getState().mode,'launch',`L${candidate.id}`);assert.equal(game.getState().assisted,hints);game.advanceTime(2000);
   }
-  assert.equal(game.getState().mode,'chapter');assert.equal(game.getState().journey.chapterId,5);assert.equal(game.getState().progress.cleared.length,50);
-  const saved=JSON.parse(seed.get(SAVE_KEY));assert.equal(saved.current,null);assert.equal(saved.pendingResult,null);game.destroy();
+  assert.equal(game.getState().mode,'play');assert.equal(game.getState().level.id,51);assert.equal(game.getState().journey.chapterId,6);assert.equal(game.getState().progress.cleared.length,50);
+  const saved=JSON.parse(seed.get(SAVE_KEY));assert.equal(saved.current.levelId,51);assert.equal(saved.pendingResult,null);game.destroy();
  }
 });
 test('old 40-level completion, pending departure and mid-level replay preserve their proper destinations',()=>{

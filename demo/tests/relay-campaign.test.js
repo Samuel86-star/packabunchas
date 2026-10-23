@@ -19,8 +19,9 @@ function finish(l,a){
  }
  assert(complete(l,a.placements),`L${l.id} finishes`);
 }
-test('chapter five has ten authored layouts, supported materials and legal reference and live-hint routes',()=>{
- assert.equal(catalog.levels.length,50);assert.equal(catalog.chapters.length,5);assert.deepEqual(levels.map(l=>l.id),Array.from({length:10},(_,i)=>41+i));
+test('chapter five stays scoped to ten authored layouts inside the six-chapter release catalog',()=>{
+ assert.equal(catalog.levels.length,60);assert.equal(catalog.chapters.length,6);assert.deepEqual(levels.map(l=>l.id),Array.from({length:10},(_,i)=>41+i));
+ assert.deepEqual(catalog.levels.slice(40,50),levels);assert.deepEqual(catalog.chapters.at(-1),{id:6,name:'换班空间站',start:51,end:60,availableEnd:60,postcardAvailable:false,milestones:[]});
  for(const l of levels){
   assert.equal(l.board.length,l.pieces.reduce((n,p)=>n+p.cells.length,0));assert.equal(l.pieces.filter(p=>p.heavy).length,l.id===41?1:2);
   for(const p of l.pieces)for(let r=0;r<4;r++)assert(familyPose(p,orient(p.cells,r)),`L${l.id} ${p.id} r${r} material`);

@@ -41,7 +41,7 @@ export function wishSatisfied(level,placements){
   return false;
 }
 export function newAttempt(level){
-  return {levelId:level.id,version:level.version,placements:structuredClone(level.initialPlacements??{}),rotations:Object.fromEntries(level.pieces.map(p=>[p.id,p.initialRotation])),history:[],assisted:false,hint:null,moves:0,...(level.cabin?{cabinTurns:cabinsFor(level).map(()=>0),heldCabin:null}:{}),...(level.challenge?{challenge:{...level.challenge,used:0,elapsedMs:0,started:false}}:{})};
+  return {levelId:level.id,version:level.version,placements:structuredClone(level.initialPlacements??{}),rotations:Object.fromEntries(level.pieces.map(p=>[p.id,p.initialRotation])),history:[],assisted:false,hint:null,moves:0,...(level.cabin?{cabinTurns:cabinsFor(level).map(()=>0),heldCabin:level.initialHeldCabin??null}:{}),...(level.challenge?{challenge:{...level.challenge,used:0,elapsedMs:0,started:false}}:{})};
 }
 export function cabinPose(piece,pose,cabin,turns=1){
   let next={...pose};
