@@ -1,3 +1,4 @@
+import {PRODUCTION_CAMPAIGN} from './production-campaign.js';
 import {createGame} from './controller.js';
 import {makeRenderer,W,H} from './render.js';
 import {loadGameArt} from './art-assets.js';
@@ -7,12 +8,12 @@ import {LINKED_CATALOG} from './linked-level.js';
 import {LINKED_CAMPAIGN} from './linked-campaign.js';
 import {playLinkedSound} from './linked-sound.js';
 const sample=new URLSearchParams(location.search).get('sample');
-const catalog=sample==='linked40'?LINKED_CAMPAIGN:sample==='linked'?LINKED_CATALOG:sample==='v2'?SAMPLE_CATALOG:undefined;
-if(catalog)document.title=sample==='linked40'?'星际拼客 · 转盘港 31—40':catalog.linked?'星际拼客 · 联动船舱':'星际拼客 · 六关心愿试航';
+const catalog=sample==='linked40'?LINKED_CAMPAIGN:sample==='linked'?LINKED_CATALOG:sample==='v2'?SAMPLE_CATALOG:PRODUCTION_CAMPAIGN;
+if(sample&&catalog)document.title=sample==='linked40'?'星际拼客 · 转盘港 31—40':catalog.linked?'星际拼客 · 联动船舱':'星际拼客 · 六关心愿试航';
 
 const canvas=document.querySelector('canvas'),controls=document.querySelector('#controls'),announcer=document.querySelector('#announce');
-if(catalog?.linked)document.body.classList.add('linked-sample');
-const renderer=makeRenderer(canvas,{onBrandNeeded:loadBrand,catalog,...(catalog?.linked?{touchOnly:true,viewport:()=>{const b=canvas.getBoundingClientRect();return {width:b.width,height:b.height,pixelRatio:devicePixelRatio};}}:{})});let controlSignature='',brandIcon=null;
+if(catalog?.ui)document.body.classList.add('linked-sample');
+const renderer=makeRenderer(canvas,{onBrandNeeded:loadBrand,catalog,...(catalog?.ui?{touchOnly:true,viewport:()=>{const b=canvas.getBoundingClientRect();return {width:b.width,height:b.height,pixelRatio:devicePixelRatio};}}:{})});let controlSignature='',brandIcon=null;
 let storage;try{storage=window.localStorage;}catch{storage={getItem(){throw Error('Storage unavailable');},setItem(){throw Error('Storage unavailable');}};}
 let audio,artLoader,controlDrag=null;
 const music=createMusic({createAudio:()=>new Audio(),src:new URL('../assets/audio/star-voyage.mp3',import.meta.url).href,onError:()=>console.warn('背景音乐暂不可用，游戏可继续')});
@@ -33,7 +34,7 @@ function sound(kind,detail={}){
   }catch{/* Audio unavailable must never block a move. */}
 }
 function syncControls(specs,action){
-  const vp=catalog?.linked?renderer.getViewport():null;
+  const vp=catalog?.ui?renderer.getViewport():null;
   const signature=JSON.stringify([specs,vp]);if(signature===controlSignature)return;controlSignature=signature;
   const focused=document.activeElement?.dataset?.control;
   controls.replaceChildren(...specs.map(s=>{
@@ -77,7 +78,7 @@ function loadBrand(){
 artLoader=loadGameArt({createImage:()=>new Image(),resolve:file=>new URL('../assets/art/p1/'+file,import.meta.url).href,
   onAsset:(id,image)=>renderer.setArtAsset(id,image),onState:state=>{renderer.setArtStatus(state);game.redraw();}});
 catalog?.ui?.load?.(()=>game.redraw());
-function point(e){const b=canvas.getBoundingClientRect();if(catalog?.linked)return renderer.screenToGame({x:e.clientX-b.left,y:e.clientY-b.top});return {x:(e.clientX-b.left)/b.width*W,y:(e.clientY-b.top)/b.height*H};}
+function point(e){const b=canvas.getBoundingClientRect();if(catalog?.ui)return renderer.screenToGame({x:e.clientX-b.left,y:e.clientY-b.top});return {x:(e.clientX-b.left)/b.width*W,y:(e.clientY-b.top)/b.height*H};}
 canvas.addEventListener('pointerdown',e=>{if(controlDrag&&controlDrag.id!==e.pointerId)controlDrag=null;music.activate();if(e.pointerType==='touch')e.preventDefault();game.pointerDown({id:e.pointerId,point:point(e),touch:e.pointerType==='touch',button:e.button});});
 window.addEventListener('pointermove',e=>{const p=point(e);if(controlDrag?.id===e.pointerId&&Math.hypot(p.x-controlDrag.start.x,p.y-controlDrag.start.y)>=5)controlDrag.moved=true;if(e.buttons)e.preventDefault();game.pointerMove({id:e.pointerId,point:p,buttons:e.buttons});});
 window.addEventListener('pointerup',e=>{const pending=controlDrag?.id===e.pointerId?controlDrag:null,p=point(e);controlDrag=null;game.pointerUp({id:e.pointerId,point:p});if(pending&&!pending.moved&&Math.hypot(p.x-pending.start.x,p.y-pending.start.y)<5)game.action(pending.action);});

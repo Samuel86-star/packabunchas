@@ -11,7 +11,7 @@ export function continuationLevel(save,catalog=CAMPAIGN){
   if(LEVELS.every(level=>save.cleared[level.id]))return null;
   if(catalog.sample)return LEVELS.find(level=>!save.cleared[level.id]).id;
   const next=(save.pendingResult?.levelId??0)+1;
-  return save.pendingResult&&next<=unlocked(save)?next:unlocked(save);
+  return save.pendingResult&&next<=unlocked(save,catalog)?next:unlocked(save,catalog);
 }
 function validSnapshot(level,s){
   return s&&validLayout(level,s.placements)&&validCabinState(level,s)&&s.rotations&&level.pieces.every(p=>Number.isInteger(s.rotations[p.id])&&s.rotations[p.id]>=0&&s.rotations[p.id]<4&&(!s.placements[p.id]||s.placements[p.id].r===s.rotations[p.id]));
@@ -27,7 +27,7 @@ export function decodeSave(raw,catalog=CAMPAIGN){
   save.sound=data.sound!==false;save.reducedMotion=data.reducedMotion===true;
   if(catalog.sample){save.feedback=data.feedback!==false;for(const l of LEVELS)if(l.wish&&save.cleared[l.id]&&data.wishBadges?.[l.id]===true)save.wishBadges[l.id]=true;}
   for(const f of FRIENDS)if(save.cleared[f.level]&&data.unreadFriends?.[f.level]===true)save.unreadFriends[f.level]=true;
-  if(catalog.linked)save.learned=Object.fromEntries(['turn','heavy','hold'].filter(k=>data.learned?.[k]===true).map(k=>[k,true]));
+  if(catalog.linked||catalog.cabinLessons)save.learned=Object.fromEntries(['turn','heavy','hold'].filter(k=>data.learned?.[k]===true).map(k=>[k,true]));
   let recovered=false;
   if(data.current){
     const level=LEVELS.find(l=>l.id===data.current.levelId);

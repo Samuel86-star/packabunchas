@@ -1,3 +1,4 @@
+import {roundedRectPath} from './canvas-path.js';
 import {orient} from './core.js';
 import {cellContourCommands} from './render.js';
 import {replayPath} from './canvas-path.js';
@@ -35,13 +36,15 @@ export function paintLinkedHint({rect,text,context:c},ui,v){
   const cells=orient(p.cells,h.pose.r),x=b.x+h.pose.x*b.u,y=b.y+h.pose.y*b.u;
   contour(cells,x,y,b.u,mint,!ready,!ready);
   const [cx,cy]=cells[0];
-  if(!ready)badge('②',x+(cx+.5)*b.u,y+cy*b.u+2/s,mint);
+  badge(ready?'✓':'②',x+(cx+.5)*b.u,y+cy*b.u+2/s,mint);
   const center=x+(Math.max(...cells.map(c=>c[0]))+1)*b.u/2;
-  badge(ready?'✓ 松手':'② 放这里',center,b.y+b.h+7/s,mint,66);
+  // On short screens the machine starts immediately below the hull. Keep
+  // the target marker inside its cell instead of obscuring the hint display.
+  if(!ui.geometry.ui||ui.geometry.ui.machineTop-b.y-b.h>=28/s)badge(ready?'✓ 松手':'② 放这里',center,b.y+b.h+7/s,mint,66);
  }else if(h.type==='remove'){
   const t=ui.geometry.trayBounds;
   c.save();c.setLineDash([6/s,4/s]);c.lineWidth=2.5/s;c.strokeStyle=mint;
-  c.beginPath();c.roundRect(t.x+8/s,t.y+6/s,t.w-16/s,t.h-12/s,16/s);c.stroke();c.restore();
+  c.beginPath();roundedRectPath(c,t.x+8/s,t.y+6/s,t.w-16/s,t.h-12/s,16/s);c.stroke();c.restore();
   badge('② 放回这里',t.x+t.w/2,t.y+6/s,mint,78);
  }
 }

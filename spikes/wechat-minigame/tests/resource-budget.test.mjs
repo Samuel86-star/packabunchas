@@ -4,8 +4,9 @@ import {mkdtempSync,rmSync,cpSync,readFileSync,writeFileSync,mkdirSync,unlinkSyn
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {assertResourceBudget,RESOURCE_BUDGET,inspectProductionArt,checkNativeArtFiles,NATIVE_ART_FILES} from '../../../assets/art/resource-budget.mjs';
+import {assertResourceBudget,assertLinkedResourceBudget,RESOURCE_BUDGET,LINKED_RESOURCE_BUDGET,inspectProductionArt,inspectProductionLinkedArt,checkNativeArtFiles,checkLinkedNativeArtFiles,NATIVE_ART_FILES,LINKED_NATIVE_ART_FILES} from '../../../assets/art/resource-budget.mjs';
 const production=fileURLToPath(new URL('../../../assets/art/p1/',import.meta.url));
+const linkedProduction=fileURLToPath(new URL('../../../assets/art/linked-native/',import.meta.url));
 function fixture(t){const dir=mkdtempSync(path.join(tmpdir(),'packabunchas-budget-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));cpSync(production,dir,{recursive:true});return dir;}
 
 test('actual runtime PNGs match manifest hashes, pixels and budgets',()=>{
@@ -17,6 +18,11 @@ test('each project budget fails independently, accepts exact limits and rejects 
     assert.throws(()=>assertResourceBudget({...RESOURCE_BUDGET,[key]:RESOURCE_BUDGET[key]+1}),new RegExp('budget exceeded: '+key));
     assert.throws(()=>assertResourceBudget({...RESOURCE_BUDGET,[key]:NaN}),/Invalid resource accounting/);
   }
+});
+test('linked textures stay in their package and the combined decode budget',()=>{
+  const base=inspectProductionArt(production),linked=inspectProductionLinkedArt(linkedProduction,{baseDecodedRGBABytes:base.decodedRGBABytes});
+  assert(linked.imageBytes>0);assert.doesNotThrow(()=>assertLinkedResourceBudget({packageBytes:LINKED_RESOURCE_BUDGET.packageBytes,imageBytes:linked.imageBytes,decodedRGBABytes:linked.decodedRGBABytes},{baseDecodedRGBABytes:base.decodedRGBABytes}));
+  assert.throws(()=>assertLinkedResourceBudget({packageBytes:LINKED_RESOURCE_BUDGET.packageBytes+1,imageBytes:linked.imageBytes,decodedRGBABytes:linked.decodedRGBABytes},{baseDecodedRGBABytes:base.decodedRGBABytes}),/packageBytes/);
 });
 test('missing and stale images fail rather than silently shipping partial art',t=>{
   const dir=fixture(t),file=path.join(dir,'logo.png'),data=readFileSync(file);
@@ -38,6 +44,13 @@ test('native assets allow a clean first build but reject missing or stale packag
   for(const file of NATIVE_ART_FILES){mkdirSync(path.dirname(path.join(dir,file)),{recursive:true});writeFileSync(path.join(dir,file),'fixture');}
   assert.doesNotThrow(()=>checkNativeArtFiles(dir));
   writeFileSync(path.join(dir,'old-concept.png'),'fixture');assert.throws(()=>checkNativeArtFiles(dir,{allowMissing:true}),/Unexpected packaged/);
+});
+test('linked native assets have an explicit package allowlist',t=>{
+  const dir=mkdtempSync(path.join(tmpdir(),'packabunchas-linked-budget-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  assert.doesNotThrow(()=>checkLinkedNativeArtFiles(dir,{allowMissing:true}));assert.throws(()=>checkLinkedNativeArtFiles(dir),/Missing packaged linked resource/);
+  for(const file of LINKED_NATIVE_ART_FILES){mkdirSync(path.dirname(path.join(dir,file)),{recursive:true});writeFileSync(path.join(dir,file),'fixture');}
+  assert.doesNotThrow(()=>checkLinkedNativeArtFiles(dir));
+  writeFileSync(path.join(dir,'retired.png'),'fixture');assert.throws(()=>checkLinkedNativeArtFiles(dir,{allowMissing:true}),/Unexpected packaged linked resource/);
 });
 
 test('music hash and size are checked before packaging',async t=>{

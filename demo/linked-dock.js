@@ -1,3 +1,4 @@
+import {roundedRectPath} from './canvas-path.js';
 // Browser linked-cabin skin: teal boarding deck, warm enamel controls.
 // All decoration is drawn around the same layout used for pointer input.
 import {buttonMaterial} from './linked-materials.js';
@@ -11,14 +12,14 @@ function deckLettering(c,b,s,count,total){
  // Letter directly on the material's two recessed enamel nameplates.
  // Centre the visible glyphs, including numerals, rather than a shared baseline.
  const baseline=(label,size)=>{const m=c.measureText(label);return 20+((m?.actualBoundingBoxAscent??size*.8)-(m?.actualBoundingBoxDescent??size*.2))/2;};
- c.font=`900 13px ${face}`;c.textAlign='left';c.textBaseline='alphabetic';c.lineJoin='round';
+ c.font=`bold 13px ${face}`;c.textAlign='left';c.textBaseline='alphabetic';c.lineJoin='round';
  const nameY=baseline('待命区',13);
  for(const [i,char]of [...'待命区'].entries()){
   const x=43+i*16;c.lineWidth=2;c.strokeStyle='#0a3d48';c.strokeText(char,x,nameY);
   c.fillStyle=gradient(c,14,12,'#fff9df','#e6d3a1');c.fillText(char,x,nameY);
  }
- c.font=`700 11px ${face}`;c.fillStyle='#d1e4d5';c.fillText('已登船',w-115,baseline('已登船',11));
- c.font='800 13px "Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif';c.textAlign='center';c.fillStyle='#fff0c8';const capacity=`${count} / ${total}`;c.fillText(capacity,w-57,baseline(capacity,13));
+ c.font=`bold 11px ${face}`;c.fillStyle='#d1e4d5';c.fillText('已登船',w-115,baseline('已登船',11));
+ c.font='bold 13px "Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif';c.textAlign='center';c.fillStyle='#fff0c8';const capacity=`${count} / ${total}`;c.fillText(capacity,w-57,baseline(capacity,13));
  c.restore();
 }
 export function nearbyRotation(ui,s){
@@ -35,7 +36,7 @@ export function paintDock({rect,text,creature,buttons,context:c},ui,v){
  const b=ui.geometry.trayBounds,inner=ui.geometry.trayInterior,s=v.scale;
  c.save();c.lineWidth=1/s;
  deckLettering(c,b,s,Object.keys(ui.a.placements).length,ui.level.pieces.length);
- c.save();c.beginPath();c.roundRect(inner.x,inner.y,inner.w,inner.h,10/s);c.clip();
+ c.save();c.beginPath();roundedRectPath(c,inner.x,inner.y,inner.w,inner.h,10/s);c.clip();
  for(const p of ui.geometry.pieces.filter(p=>!p.locked)){
   const slot=p.slot;
   if(p.placed){

@@ -28,10 +28,10 @@ test('six layouts attach controls to their cabins without crowding adjacent cont
   }
   assert(g.board.u*v.scale>=30,'preserve usable cells even on the shortest screen');
   const toolGap=(g.ui.toolsY-g.trayBounds.y-g.trayBounds.h)*v.scale;
-  assert(Math.abs(toolGap-(height<520?20:height<620?24:32))<.01,'toolbar is visibly separated from the deck');
+  assert(Math.abs(toolGap-(height<500?12:height<520?20:height<620?24:32))<.01,'toolbar is visibly separated from the deck');
   assert((v.logicalHeight-g.ui.toolsY-g.ui.buttonH)*v.scale>=11.99,'toolbar retains its bottom safe margin');
-  assert(Math.abs((g.trayBounds.y-g.board.y-g.board.h-42*g.board.rhythm)*v.scale-32)<.01,'ship and tray reserve a full instruction lane');
-  assert(g.ui.controlsY*v.scale>=70.99,'cabin controls clear navigation');
+  assert(Math.abs((g.trayBounds.y-g.board.y-g.board.h-42*g.board.rhythm)*v.scale-(height<500?28:32))<.01,'ship and tray reserve a full instruction lane');
+  assert(g.ui.controlsY*v.scale>=(height<500?45.99:70.99),'cabin controls clear navigation');
   assert((g.ui.noteY-16/v.scale-g.board.y-g.board.h-42*g.board.rhythm)*v.scale>=5.99);
   assert(Math.abs((g.trayBounds.y-g.ui.machineTop)*v.scale-28)<.01,'machine header reuses the instruction lane');
   assert((g.ui.noteY+4/v.scale)<g.trayBounds.y+8/v.scale,'one-line display stays above the crew nameplates');

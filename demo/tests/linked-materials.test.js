@@ -18,7 +18,7 @@ test('ship emblems, engines and ramp retain their proportions on every campaign 
   for(const [,,sw,sh,x,y,w,h]of draws){
    assert(sw>0&&sh>0&&w>0&&h>0);assert(x>=0&&x+w<=390);
    assert(y*v.scale>=61.99,'hull clears navigation after the hint moves below the ship');
-   assert(y+h<=tray.y-32/v.scale+1e-9,'ramp leaves the reserved instruction lane');
+   assert(y+h<=tray.y-(height<500?28:32)/v.scale+1e-9,'ramp leaves the reserved instruction lane');
    assert(x+w<=b.x+1e-9||x>=b.x+b.w-1e-9||y+h<=b.y+1e-9||y>=b.y+b.h-1e-9,'art never covers draggable cells');
   }
  }

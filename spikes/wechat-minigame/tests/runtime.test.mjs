@@ -33,7 +33,7 @@ test('late production artwork does not cancel a drag already in progress',()=>{
   game.destroy();
 });
 
-test('all 30 authored solutions auto-continue through wx touch, collect three postcards and finish the journey',()=>{
+test('all 30 classic solutions auto-continue through wx touch, collect three postcards and enter the production fourth chapter',()=>{
   const {h,game}=createFixture();
   for(const level of LEVELS){
     assert.equal(game.getState().level.id,level.id);
@@ -50,7 +50,7 @@ test('all 30 authored solutions auto-continue through wx touch, collect three po
     assert(!game.getState().buttons.some(b=>b.id==='next'));
     if(level.id===30){
       assert.equal(game.getState().mode,'postcard');game.advanceTime(720);click(h,game,'journey-next');
-      assert.equal(game.getState().mode,'chapter');assert.equal(game.getState().progress.cleared.length,30);assert(!game.getState().buttons.some(button=>button.id==='level-31'));
+      assert.equal(game.getState().mode,'travel');game.advanceTime(1320);assert.equal(game.getState().mode,'chapter');assert.equal(game.getState().journey.chapterId,4);assert.equal(game.getState().progress.cleared.length,30);click(h,game,'level-31');assert.equal(game.getState().mode,'play');assert.equal(game.getState().level.id,31);
     }else if([12,24].includes(level.id)){
       assert.equal(game.getState().mode,'postcard');game.advanceTime(720);click(h,game,'journey-next');game.advanceTime(1320);click(h,game,'level-'+(level.id+1));
     }else{
@@ -110,14 +110,14 @@ test('canvas buttons bind to the pressing finger and rotate, undo and confirmed 
 test('rendering is coalesced and idle, with no DOM-only canvas APIs',()=>{
   const {h,game}=createFixture();assert.equal(h.frames.size,0);const state=game.getState(),piece=state.pieces[0],start={x:piece.view.x+piece.view.u/2,y:piece.view.y+piece.view.u/2};
   touchPoint(h,game,'TouchStart',start);for(let i=0;i<12;i++)touchPoint(h,game,'TouchMove',{x:150+i,y:320});assert.equal(h.frames.size,1,'many moves before paint share one frame');h.flushFrame();assert.equal(h.frames.size<=1,true);
-  touchPoint(h,game,'TouchCancel',start);game.advanceTime(1000);assert.equal(h.frames.size,0);assert(h.context.calls.some(call=>call[0]==='clip'));assert(h.context.calls.some(call=>call[0]==='fillText'&&call[1]==='待命区'));
+  touchPoint(h,game,'TouchCancel',start);game.advanceTime(1000);assert.equal(h.frames.size,0);assert(h.context.calls.some(call=>call[0]==='clip'));assert.equal(h.context.calls.filter(call=>call[0]==='strokeText'&&'待命区'.includes(call[1])).map(call=>call[1]).slice(-3).join(''),'待命区');
   const domino=cellContourCommands([[0,0],[1,0]],40);assert.equal(domino.filter(command=>command[0]==='M').length,1);assert.equal(domino.filter(command=>command[0]==='Z').length,1);assert(!('roundRect' in h.context));game.destroy();
 });
 
 test('DPR is capped at two and safe-area/capsule viewport maps touches after resize',()=>{
   const first={windowWidth:430,windowHeight:932,pixelRatio:3,safeArea:{left:10,right:420,top:20,bottom:900,width:410,height:880}},fixture=createFixture({windowInfo:first,menuButton:{top:28,bottom:60,left:330,right:410,width:80,height:32}}),{h,game}=fixture,scale=410/390;
   assert.equal(h.canvas.width,860);assert.equal(h.canvas.height,1864);assert.deepEqual(game.getViewport(),{width:430,height:932,pixelRatio:2,insetTop:66,insetBottom:32,insetLeft:10,insetRight:10,scale,offsetX:10+(410-390*scale)/2,offsetY:66,contentWidth:390*scale,contentHeight:834,logicalHeight:834/scale,navigation:{top:20,center:44,height:32}});
-  const preview=dragPiece(h,game,'A',LEVELS[0].solution.A);assert.equal(preview?.valid,true);assert.deepEqual(game.getState().pieces[0].placed,LEVELS[0].solution.A);
+  const preview=dragPiece(h,game,'A',LEVELS[0].solution.A);assert.equal(preview?.valid,true);assert.deepEqual(normalizedPose(game.getState().pieces[0].placed),LEVELS[0].solution.A);
   h.setWindowInfo({windowWidth:360,windowHeight:780,pixelRatio:2,safeArea:{left:0,right:360,top:40,bottom:760,width:360,height:720}});h.trigger('WindowResize');h.flushFrame();assert.equal(game.getViewport().insetTop,66);assert.equal(h.canvas.width,720);assert.equal(h.canvas.height,1560);assert.equal(dragPiece(h,game,'B',LEVELS[0].solution.B)?.valid,true);assert.equal(game.getState().mode,'launch');game.destroy();
 });
 

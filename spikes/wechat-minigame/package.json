@@ -1,5 +1,5 @@
 {
-  "name": "packabunchas-wechat-30-review",
+  "name": "packabunchas-wechat-40-development",
   "private": true,
   "scripts": {
     "build": "node build.mjs",

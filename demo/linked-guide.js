@@ -26,7 +26,7 @@ export function linkedGuide(level,a,save){
     if(cabinTurnStatus(level,a,other).blocked.length)return {stage:'blocked',text:'先移开跨舱伙伴，固定的那边会保持不动'};
     return {stage:'solo',button:other?'turn-cabin-1':'turn-cabin',text:`${a.heldCabin===0?'左':'右'}舱固定，转动${other===0?'左':'右'}舱`};
   }
-  if(level.lessonKind!=='none'&&save&&!save.learned?.turn&&!Object.keys(save.cleared??{}).length&&states.every(s=>s.cabinTurns.every(t=>t===0)))return {stage:'intro',button:'turn-cabin',text:'点舱角按钮，整舱一起转'};
+  if(level.lessonKind!=='none'&&save&&!save.learned?.turn&&(level.lessonKind==='turn'?!save.cleared?.[level.id]:!Object.keys(save.cleared??{}).length)&&states.every(s=>s.cabinTurns.every(t=>t===0)))return {stage:'intro',button:'turn-cabin',text:'点舱角按钮，整舱一起转'};
   return null;
 }
 

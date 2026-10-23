@@ -1,7 +1,8 @@
 import {replayPath} from './canvas-path.js';
 
 // The game contour, not the image alpha, owns the occupied footprint.
-export function paintCrewSurface(c,image,crop,piece,cells,shape,u,{selected,emphasized},grid){
+export function paintCrewSurface(c,image,crop,piece,cells,shape,u,{selected,emphasized},grid,sourceSize){
+ const sx=sourceSize&&image.width?image.width/sourceSize[0]:1,sy=sourceSize&&image.height?image.height/sourceSize[1]:1;
  const w=(Math.max(...cells.map(p=>p[0]))+1)*u,h=(Math.max(...cells.map(p=>p[1]))+1)*u,inset=Math.max(1,u*.035);
  const trace=()=>{c.beginPath();replayPath(c,shape);};
  c.save();c.translate(inset,inset);c.scale((w-2*inset)/w,(h-2*inset)/h);
@@ -11,8 +12,8 @@ export function paintCrewSurface(c,image,crop,piece,cells,shape,u,{selected,emph
  if(grid){
   // Register generated inner corners to exact unit boundaries. Adjacent pieces
   // share the same source cuts, keeping one continuous surface without seams.
-  for(const [x,y]of cells)c.drawImage(image,crop[0]+grid.x[x],crop[1]+grid.y[y],grid.x[x+1]-grid.x[x],grid.y[y+1]-grid.y[y],x*u,y*u,u,u);
- }else c.drawImage(image,...crop,0,0,w,h);
+  for(const [x,y]of cells)c.drawImage(image,(crop[0]+grid.x[x])*sx,(crop[1]+grid.y[y])*sy,(grid.x[x+1]-grid.x[x])*sx,(grid.y[y+1]-grid.y[y])*sy,x*u,y*u,u,u);
+ }else c.drawImage(image,crop[0]*sx,crop[1]*sy,crop[2]*sx,crop[3]*sy,0,0,w,h);
  // A restrained inner light/dark edge survives thumbnail downsampling. Never
  // enlarge the footprint or draw across a notch, even while hinting/dragging.
  if(u<32){
