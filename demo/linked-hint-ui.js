@@ -1,5 +1,5 @@
 import {roundedRectPath} from './canvas-path.js';
-import {orient} from './core.js';
+import {orient,cabinTurnStatus} from './core.js';
 import {cellContourCommands} from './render.js';
 import {replayPath} from './canvas-path.js';
 
@@ -16,7 +16,7 @@ export function hintDragState(ui){
 // Solid gold = source, dashed mint + ② = destination; shape also carries meaning.
 export function paintLinkedHint({rect,text,context:c},ui,v){
  const h=ui.a.hint,p=ui.geometry.pieces.find(p=>p.id===h?.id);
- if(h?.status!=='ready'||!p||ui.cabinMotion)return;
+ if(ui.cabinMotion)return;
  const s=v.scale,b=ui.geometry.board,ready=hintDragState(ui)==='ready',mint=ready?'#d7ffed':'#a6ffe5';
  const badge=(label,x,y,color,width=19)=>{
   const w=width/s;rect(Math.max(8/s,Math.min(390-8/s-w,x-w/2)),y,w,19/s,'#123e49',9/s,color);
@@ -28,6 +28,14 @@ export function paintLinkedHint({rect,text,context:c},ui,v){
   c.lineJoin='round';c.lineWidth=5/s;c.strokeStyle='#10343b';c.stroke();
   c.lineWidth=2.5/s;c.strokeStyle=color;c.setLineDash(dashed?[6/s,4/s]:[]);c.stroke();c.restore();
  };
+ // A turn points to the corner button. Mint outlines preview its actual riders;
+ // only a drag step gets the gold ① source, so riders never look like buttons.
+ const turn=h?.status==='ready'&&h.type==='turn'?h.index:!h&&ui.level.lessonKind==='duet'&&ui.guide?.stage==='turn'?0:null;
+ if(turn!==null&&ui.level.pieces.filter(p=>p.heavy).length>1&&!ui.drag){
+  const carried=cabinTurnStatus(ui.level,ui.a,turn).carried;
+  for(const rider of ui.geometry.pieces.filter(p=>p.heavy&&carried.includes(p.id)))contour(rider.oriented,rider.view.x,rider.view.y,rider.view.u,mint,false);
+ }
+ if(h?.status!=='ready'||!p)return;
  if(ui.drag?.id!==p.id){
   contour(p.oriented,p.view.x,p.view.y,p.view.u,'#ffe3a0',false);
   const [x,y]=p.oriented[0];badge('①',p.view.x+(x+.5)*p.view.u,p.view.y+y*p.view.u+2/s,'#ffe3a0');

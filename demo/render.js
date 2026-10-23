@@ -836,7 +836,7 @@ export function makeRenderer(canvas,options={}){
       }
       if(level.cabin){
         for(const [i,cb] of cabinsFor(level).entries())rect(b.x+cb.x*b.u+1,b.y+cb.y*b.u+1,cb.size*b.u-2,cb.size*b.u-2,i===1?'#84cfff22':'#edbd3930',8);
-        if(ui.resonance?.kind==='cabin'&&!ui.cabinMotion){
+        if(ui.resonance?.kind==='cabin'&&!ui.cabinMotion&&!a.hint){
           c.save();c.globalAlpha=Math.max(0,1-(ui.time-ui.resonance.at)/1100);
           for(const [cx,cy] of ui.resonance.cells)rect(b.x+cx*b.u+4,b.y+cy*b.u+4,b.u-8,b.u-8,'#b5ffe655',6,'#c2ffe5');c.restore();
         }

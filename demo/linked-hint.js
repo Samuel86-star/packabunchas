@@ -81,9 +81,23 @@ export function planLinked(level,a,{limit=6000}={}){
 }
 export function describeLinkedHint(level,a,step){
  const side=cabinsFor(level).length===1?'船舱':step.index?'右舱':'左舱';
- if(step.type==='turn')return {text:`下一步：${side}转一次`,button:step.index?'turn-cabin-1':'turn-cabin'};
+ const heavy=level.pieces.filter(p=>p.heavy);
+ if(step.type==='turn'){
+  const riders=heavy.filter(p=>cabinTurnStatus(level,a,step.index).carried.includes(p.id));
+  const text=heavy.length>1&&riders.length?`点${side} · ${riders.length===1?'先带一位转':'两位一起转'}`:`${side}转一次`;
+  return {text:`下一步：${text}`,button:step.index?'turn-cabin-1':'turn-cabin'};
+ }
  if(step.type==='hold')return {text:`下一步：${a.heldCabin===step.index?'解锁': '固定'}${side}`,button:'hold-'+step.index};
- return {text:step.type==='remove'?'下一步：把描边伙伴移回待命区':'下一步：把描边伙伴拖到虚线位置'};
+ if(step.type==='place'&&heavy.length>1&&heavy.some(p=>p.id===step.id)){
+  const piece=level.pieces.find(p=>p.id===step.id),cabins=cabinsFor(level);
+  const cabinOf=pose=>pose?cabins.findIndex(cb=>occupied(piece,pose).every(([x,y])=>x>=cb.x&&x<cb.x+cb.size&&y>=cb.y&&y<cb.y+cb.size)):-1;
+  const from=cabinOf(a.placements[step.id]),to=cabinOf(step.pose),name=i=>i?'右舱':'左舱';
+  if(to>=0){
+   const text=from>=0&&from!==to?`换舱：①${name(from)} → ${name(to)}②`:a.placements[step.id]?`拖动① → ${name(to)}②`:`${heavy.some(p=>a.placements[p.id])?'再':'先'}拖①上${name(to)}②`;
+   return {text:`下一步：${text}`};
+  }
+ }
+ return {text:step.type==='remove'?'下一步：拖动①伙伴 → ②待命区':'下一步：拖动①伙伴 → ②虚线处'};
 }
 export function nextLinkedHint(level,a,options){
  const plan=planLinked(level,a,options);if(plan.status!=='ready')return plan;
