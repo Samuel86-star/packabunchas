@@ -85,7 +85,7 @@ function note({rect,text,context},ui,v){
   rect(b.x+25/s,machineTop+6/s,b.w-50/s,24/s,'#083b48',8/s,'#ccb787');
   rect(b.x+24/s,b.y+34/s,b.w-48/s,toolsY-b.y-44/s,'#116773',10/s,'#7ba69e');
  }
- const message=linkedMessage(ui).replace(/^下一步：/,''),dragging=ui.drag&&ui.a.hint?.status==='ready';
+ const message=linkedMessage(ui).replace(/^下一步：/,'');
  const resting=message||'登船准备',w=b.w-64/s;
  // Keep the machine display present without making an inactive tutorial loud.
  // During a hinted drag, mirror the crucial cue above the hand as before.
@@ -95,10 +95,16 @@ function note({rect,text,context},ui,v){
   const width=Math.min(context.measureText(resting)?.width??resting.length*13/s,w-28/s);context.restore();
   controlIcon(context,ui,target.endsWith('1')?1:0,'turn',195+10/s-width/2-16/s,noteY-5/s,s);
  }
- // Paint the unobscured drag mirror first so accessibility/test consumers see
- // the same primary cue as the player; it has no input target of its own.
- if(dragging){rect(195-115/s,33/s,230/s,24/s,'#082f3deb',10/s);text(message,195,49/s,12/s,'#f3f6e8',650,'center',214/s);}
  text(resting,195+(turn?10/s:0),noteY,13/s,ui.notice?.error?'#ffcfaa':message?'#fff1d3':'#acd0c9',650,'center',w-(turn?28:0)/s);
+}
+function hints(api,ui,v){
+ paintLinkedHint(api,ui,v);
+ if(!ui.drag||ui.a.hint?.status!=='ready')return;
+ // This pass follows the dragged body and target outlines. An upward sweep
+ // must not erase the cue; this visual strip never intercepts touch input.
+ const s=v.scale,message=linkedMessage(ui).replace(/^下一步：/,'');
+ api.rect(195-115/s,33/s,230/s,24/s,'#082f3d',10/s);
+ api.text(message,195,49/s,12/s,'#f3f6e8',650,'center',214/s);
 }
 function controls({add,rect,text,context},ui,v){
  const s=v.scale,{level,a,geometry:g}=ui,cabins=cabinsFor(level);
@@ -158,4 +164,4 @@ function board(c,ui,b){
   }c.stroke();
  }c.restore();
 }
-export const linkedUI={minHeight:520,load:loadLinkedMaterials,hull:paintLinkedHull,creature:paintLinkedCreature,layout:linkedLayout,header,note,controls,tray:paintDock,tools:paintTools,board,hints:paintLinkedHint,cabinBadge,controlsOnCabin:true};
+export const linkedUI={minHeight:520,load:loadLinkedMaterials,hull:paintLinkedHull,creature:paintLinkedCreature,layout:linkedLayout,header,note,controls,tray:paintDock,tools:paintTools,board,hints,cabinBadge,controlsOnCabin:true};
