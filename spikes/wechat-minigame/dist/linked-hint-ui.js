@@ -1,6 +1,7 @@
 // Generated from demo/linked-hint-ui.js by build.mjs. Do not edit.
 const {roundedRectPath}=require('./canvas-path.js');
-const {orient,cabinTurnStatus}=require('./core.js');
+const {orient,cabinTurnStatus,cabinsFor}=require('./core.js');
+const {cabinControlGeometry}=require('./linked-clutch.js');
 const {cellContourCommands}=require('./render.js');
 const {replayPath}=require('./canvas-path.js');
 
@@ -21,12 +22,31 @@ function paintLinkedHint({rect,text,context:c},ui,v){
  const h=activeLinkedHint(ui),p=ui.geometry.pieces.find(p=>p.id===h?.id);
  if(ui.cabinMotion)return;
  const s=v.scale,b=ui.geometry.board,ready=hintDragState(ui)==='ready',mint=ready?'#d7ffed':'#a6ffe5';
+ const corners=cabinsFor(ui.level).map((_,i)=>cabinControlGeometry(ui.level,b,s,i));
  const badge=(label,x,y,color,width=19)=>{
   const w=width/s;rect(Math.max(8/s,Math.min(390-8/s-w,x-w/2)),y,w,19/s,'#123e49',9/s,color);
   text(label,Math.max((8+width/2)/s,Math.min(390-(8+width/2)/s,x)),y+13/s,11/s,color,750,'center');
  };
+ const pieceBadge=(label,cells,x,y,u,color)=>{
+  const positions=cells.map(([cx,cy])=>({x:x+(cx+.5)*u,y:y+cy*u+2/s}));
+  const touches=pos=>corners.some(c=>Math.abs(pos.x-c.cornerX)<28.5/s&&pos.y<c.turnCenterY+19/s&&pos.y+19/s>c.turnCenterY-19/s);
+  const pos=positions.find(pos=>!touches(pos))??{...positions[0]};
+  // Prefer another cell of the same partner; a one-cell fallback sits below
+  // the disc instead of disguising the rotation icon as a destination badge.
+  if(touches(pos))pos.y=Math.max(pos.y,...corners.map(c=>c.turnCenterY+19/s));
+  badge(label,pos.x,pos.y,color);
+ };
  const contour=(cells,x,y,u,color,dashed,fill=false)=>{
-  c.save();c.translate(x,y);c.beginPath();replayPath(c,cellContourCommands(cells,u));
+  c.save();
+  // Hints paint last so the destination survives dragging. At rest, leave
+  // the corner discs readable when a highlighted rider touches the top edge.
+  // Reverse winding cuts a hole using ordinary Canvas clip (also on WeChat).
+  if(!ui.drag)for(const {cornerX,turnCenterY}of corners){
+   const r=19/s;
+   c.beginPath();c.rect(0,0,390,v.logicalHeight);
+   c.moveTo(cornerX+r,turnCenterY);c.arc(cornerX,turnCenterY,r,0,Math.PI*2,true);c.clip();
+  }
+  c.translate(x,y);c.beginPath();replayPath(c,cellContourCommands(cells,u));
   if(fill){c.fillStyle='#a6ffe51c';c.fill();}
   c.lineJoin='round';c.lineWidth=5/s;c.strokeStyle='#10343b';c.stroke();
   c.lineWidth=2.5/s;c.strokeStyle=color;c.setLineDash(dashed?[6/s,4/s]:[]);c.stroke();c.restore();
@@ -41,13 +61,12 @@ function paintLinkedHint({rect,text,context:c},ui,v){
  if(h?.status!=='ready'||!p)return;
  if(ui.drag?.id!==p.id){
   contour(p.oriented,p.view.x,p.view.y,p.view.u,'#ffe3a0',false);
-  const [x,y]=p.oriented[0];badge('①',p.view.x+(x+.5)*p.view.u,p.view.y+y*p.view.u+2/s,'#ffe3a0');
+  pieceBadge('①',p.oriented,p.view.x,p.view.y,p.view.u,'#ffe3a0');
  }
  if(h.type==='place'){
   const cells=orient(p.cells,h.pose.r),x=b.x+h.pose.x*b.u,y=b.y+h.pose.y*b.u;
   contour(cells,x,y,b.u,mint,!ready,!ready);
-  const [cx,cy]=cells[0];
-  badge(ready?'✓':'②',x+(cx+.5)*b.u,y+cy*b.u+2/s,mint);
+  pieceBadge(ready?'✓':'②',cells,x,y,b.u,mint);
   const center=x+(Math.max(...cells.map(c=>c[0]))+1)*b.u/2;
   // On short screens the machine starts immediately below the hull. Keep
   // the target marker inside its cell instead of obscuring the hint display.

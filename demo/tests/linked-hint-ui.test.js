@@ -5,6 +5,22 @@ import {linkedLayout,linkedMessage,linkedUI} from '../linked-ui.js';
 import {LINKED_LEVELS} from '../linked-level.js';
 import {cabinControlGeometry} from '../linked-clutch.js';
 import {newAttempt} from '../core.js';
+import {TRANSFER_CAMPAIGN_LEVELS} from '../transfer-campaign-data.js';
+
+test('52 source and destination numbers stay on their partner without covering the corner rotation disc',()=>{
+ const level=TRANSFER_CAMPAIGN_LEVELS.find(l=>l.id===52),pose={x:5,y:0,r:3};
+ for(const scale of [320/390,1])for(const type of ['place','remove']){
+  const a=newAttempt(level),v={scale,logicalHeight:520};
+  if(type==='remove')a.placements.F=pose;
+  a.hint={status:'ready',type,id:'F',pose};
+  const geometry=linkedLayout(level,a,v),b=geometry.board,labels=[],context=new Proxy({},{get:()=>()=>{},set:()=>true});
+  paintLinkedHint({context,rect(){},text:(text,x,y)=>labels.push({text,x,y})},{level,a,geometry},v);
+  const number=labels.find(l=>l.text===(type==='place'?'②':'①'));
+  assert(number);assert(number.y-13/scale>=b.y+19/scale,'badge clears the disc');
+  assert(number.y+6/scale<=b.y+3*b.u,'badge remains within the tall partner');
+  assert(number.x>=b.x+5*b.u&&number.x<=b.x+6*b.u,'badge still identifies the same column');
+ }
+});
 
 test('release cue requires the indicated partner at the exact promised pose',()=>{
  const hint={status:'ready',type:'place',id:'D',pose:{x:5,y:1,r:3}},ui={a:{hint},drag:{id:'D'},preview:{id:'D',pose:hint.pose,valid:true}};

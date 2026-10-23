@@ -44,11 +44,18 @@ try{
   assert.equal(initial.level.id,id);assert(b.u*vp.scale>=29,`${tag} board cells`);
   for(const p of initial.pieces.filter(p=>!p.placed&&!p.locked)){assert(p.view.x>=t.x&&p.view.x+p.view.w<=t.x+t.w+.01);assert(p.view.y>=t.y&&p.view.y+p.view.h<=t.y+t.h+.01);assert(p.view.u*vp.scale>=16);}
   for(const name of ['undo','rotate','hint']){const key=initial.buttons.find(b=>b.id===name);assert(key.h*vp.scale>=43.9);assert(screen({x:key.x,y:key.y+key.h}).y<=height-vp.insetBottom);assert(key.y>=t.y+t.h);}
+  // Hint contours and numbered badges must leave both corner icons readable.
+  const turnIconPixels=side=>page.evaluate(({x,y})=>{
+   const canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),d=devicePixelRatio,r=Math.round(11*d),cx=Math.round(x*d),cy=Math.round(y*d),data=c.getImageData(cx-r,cy-r,r*2,r*2).data,out=[];
+   for(let yy=0;yy<r*2;yy++)for(let xx=0;xx<r*2;xx++)if((xx-r)**2+(yy-r)**2<r*r){const i=(yy*r*2+xx)*4;out.push(...data.slice(i,i+3));}return out;
+  },screen({x:b.x+(side?b.w:0),y:b.y}));
   await shot('start');const steps=[];let stressed=false;
   for(let n=0;n<30&&(await read()).mode==='play';n++){
+   const idleIcons=await Promise.all([0,1].map(turnIconPixels));
    await press('hint');const state=await read(),h=state.hint;assert.equal(h?.status,'ready');
    assert(!(await paint()).some(p=>p.kind==='text'&&/^✓ (已换到|第1位|两位重型)/.test(p.text)),'old landing message yields');
    await shot(`${n}-hint`);
+   for(const side of [0,1])assert.deepEqual(await turnIconPixels(side),idleIcons[side],`${tag} step ${n}: hint must clear ${side?'right':'left'} rotation icon`);
    if(h.button){await press(h.button);await page.evaluate(()=>advanceTime(600));}
    else{
     const p=state.pieces.find(p=>p.id===h.id),[cx,cy]=[...p.cells].sort((a,b)=>b[1]-a[1]||b[0]-a[0])[0],from={x:p.view.x+(cx+.7)*p.view.u,y:p.view.y+(cy+.7)*p.view.u};
