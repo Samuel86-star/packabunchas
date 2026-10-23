@@ -944,7 +944,7 @@ function makeRenderer(canvas,options={}){
       // short screens, with space below the tray and above the saved-state note.
       const controlHeight=Math.max(Y(52),options.touchOnly?36/viewport.scale:0),controlY=Y(800)-controlHeight;
       flow=false;
-      if(catalog.ui)catalog.ui.tools({add},ui,viewport);else if(ui.completionReward?.kind!=='fragment-transfer'){
+      if(catalog.ui)catalog.ui.tools({add,rect,text,context:c,icon:iconShape},ui,viewport);else if(ui.completionReward?.kind!=='fragment-transfer'){
       add({id:'undo',label:'撤销',icon:'undo',x:18,y:controlY,w:108,h:controlHeight,kind:'tool',disabled:frozen||!a.history.length,action:'undo'});
       add({id:'rotate',label:ui.linked&&level.pieces.find(p=>p.id===ui.selected)?.heavy?'不能单转':ui.linked?'转伙伴':'旋转',icon:'rotate',x:141,y:controlY,w:108,h:controlHeight,kind:'tool-main',disabled:frozen||!ui.selected||!!level.pieces.find(p=>p.id===ui.selected)?.heavy,action:'rotate'});
       add({id:ui.linked?'restart':'hint',label:ui.linked?'重来':'提示',icon:ui.linked?'rotate':'bulb',x:264,y:controlY,w:108,h:controlHeight,kind:'tool',disabled:frozen,action:ui.linked?'restart-confirm':'hint'});

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {hintDragState,paintLinkedHint} from '../linked-hint-ui.js';
 import {linkedLayout,linkedMessage,linkedUI} from '../linked-ui.js';
 import {LINKED_LEVELS} from '../linked-level.js';
+import {cabinControlGeometry} from '../linked-clutch.js';
 import {newAttempt} from '../core.js';
 
 test('release cue requires the indicated partner at the exact promised pose',()=>{
@@ -35,6 +36,7 @@ test('an explicit hint marks exactly one cabin icon and suppresses competing tut
   const context=new Proxy({},{get:(_,key)=>(...args)=>{if(key==='lineTo')arrows.push(args);},set:()=>true});
   linkedUI.controls({add:b=>buttons.push(b),rect:(...r)=>rects.push(r),text(){},context},{level,a,geometry,mode:'play',guide:{buttons:['turn-cabin','hold-1']}},v);
   const rings=rects.filter(r=>r[4]==='#fff0b544'),target=buttons.find(b=>b.id===button),hold=button.startsWith('hold-');
-  assert.equal(rings.length,1);assert(Math.abs(rings[0][0]-target.x-(hold?-2:5)/v.scale)<.01);assert.equal(target.w*v.scale,hold?52:44);
+  const geometryForSide=cabinControlGeometry(level,geometry.board,v.scale,button.endsWith('1')?1:0);
+  assert.equal(rings.length,1);assert(Math.abs(rings[0][0]-(hold?target.x-2/v.scale:geometryForSide.cornerX-17/v.scale))<.01);assert.equal(target.w*v.scale,hold?52:44);
  }
 });

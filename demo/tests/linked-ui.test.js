@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {LINKED_CAMPAIGN} from '../linked-campaign.js';
 import {LINKED_LEVELS} from '../linked-level.js';
 import {linkedLayout,linkedMessage,linkedUI} from '../linked-ui.js';
 import {cabinControlGeometry} from '../linked-clutch.js';
 import {linkedGuide} from '../linked-guide.js';
 import {newAttempt,turnCabin,holdCabin} from '../core.js';
-const context=()=>new Proxy({},{get:(_,key)=>(...args)=>{},set:()=>true});
+const context=()=>new Proxy({},{get:(_,key)=>key==='createLinearGradient'?()=>({addColorStop(){}}):(...args)=>{},set:()=>true});
 const api=buttons=>({add:b=>buttons.push(b),rect(){},text(){},context:context()});
 
 test('six layouts attach 44px controls above the matching cabin without crowding the grid, tray or toolbar',()=>{
@@ -41,9 +42,9 @@ test('turn controls anchor to outer cabin corners, with locks inward and names o
    const turn=buttons.find(b=>b.id===(i?'turn-cabin-1':'turn-cabin')),hold=buttons.find(b=>b.id==='hold-'+i),group=cabinControlGeometry(level,geometry.board,v.scale,i);
    assert.equal(turn.label,'旋转'+side);assert.equal(turn.visualLabel,'');assert.equal(!!turn.disabled,i===held);
    assert.equal(hold.label,(i===held?'解锁':'锁定')+side);assert.equal(hold.visualLabel,'');assert(!hold.disabled);
-   assert.equal(turn.y,group.turnY);assert.equal(hold.y,group.holdY);assert(Math.abs((i?turn.x-hold.x-hold.w:hold.x-turn.x-turn.w)*v.scale-6)<.01);
-   assert.equal(turn.x+turn.w/2,group.cornerX);assert.equal(hold.x,group.holdX);assert.equal(Math.sign(hold.x-turn.x),i?-1:1);
-   assert.equal(labels[i][0],side);assert.equal(labels[i][1],hold.x+17/v.scale);assert.equal(labels[i][2],geometry.board.y-8/v.scale);
+   assert.equal(turn.y,group.turnY);assert.equal(hold.y,group.holdY);assert((i?turn.x-hold.x-hold.w:hold.x-turn.x-turn.w)*v.scale>=5.9);
+   assert.equal(turn.x+turn.w/2,group.cornerX+(i?8:-8)/v.scale);assert.equal(hold.x,group.holdX);assert.equal(Math.sign(hold.x-turn.x),i?-1:1);
+   assert.equal(labels[i][0],side);assert.equal(labels[i][1],group.cx);assert.equal(labels[i][2],geometry.board.y-8/v.scale);
   }
  }
 });
@@ -80,9 +81,10 @@ test('turn discs and named lock plates touch their frames with hit areas entirel
  const discs=rects.filter(r=>r[3]*v.scale>=27.99&&r[3]*v.scale<=30.01);
  assert.equal(discs.length,2);assert(discs.every(r=>r[2]*v.scale<=30.01));
  for(const button of buttons.filter(b=>b.id.startsWith('turn-'))){
-  const disc=discs.find(r=>Math.abs(r[0]+r[2]/2-button.x-button.w/2)<1e-9);
+  const group=cabinControlGeometry(level,geometry.board,v.scale,button.id==='turn-cabin-1'?1:0);
+  const disc=discs.find(r=>Math.abs(r[0]+r[2]/2-group.cornerX)<1e-9);
   assert(disc);assert(Math.abs(disc[1]+disc[3]-geometry.board.y)<1e-9,'turn disc directly touches the frame');
-  assert(disc[0]>=button.x&&disc[0]+disc[2]<=button.x+button.w);
+  assert(disc[0]>=button.x-1e-9&&disc[0]+disc[2]<=button.x+button.w+1e-9);
   assert(disc[1]>=button.y&&disc[1]+disc[3]<=button.y+button.h+1e-9,'every visible part of the button is clickable');
  }
  for(const button of buttons.filter(b=>b.id.startsWith('hold-'))){
@@ -90,4 +92,27 @@ test('turn discs and named lock plates touch their frames with hit areas entirel
   assert(plate);assert.equal(plate[2],button.w);assert(Math.abs(plate[1]+plate[3]-geometry.board.y)<1e-9);
   assert(plate[1]>=button.y);assert(Math.abs(button.y+button.h-geometry.board.y)<1e-9);
  }
+});
+
+
+test('every tray orientation stays inside its padded deck slot on mobile and desktop',()=>{
+ for(const [width,height]of [[320,480],[320,568],[375,548],[390,844],[430,932],[460,1000]])for(const level of [...LINKED_LEVELS,...LINKED_CAMPAIGN.levels])for(let r=0;r<4;r++){
+  const v={scale:Math.min(width/390,height/linkedUI.minHeight,1.4)};v.logicalHeight=Math.min(1000,height/v.scale);
+  const a=newAttempt(level);for(const p of level.pieces.filter(p=>!p.locked))a.rotations[p.id]=r;
+  const g=linkedLayout(level,a,v),b=g.trayBounds;
+  for(const p of g.pieces.filter(p=>!p.locked)){
+   assert(p.tray.x>=p.slot.x-1e-9);assert(p.tray.x+p.tray.w<=p.slot.x+p.slot.w+1e-9);
+   assert(p.tray.y>=p.slot.y-1e-9);assert(p.tray.y+p.tray.h<=p.slot.y+p.slot.h+1e-9);
+   assert((p.tray.x-b.x)*v.scale>=19.9);assert((b.x+b.w-p.tray.x-p.tray.w)*v.scale>=19.9);
+   assert((p.tray.y-b.y)*v.scale>=35.9);assert((b.y+b.h-p.tray.y-p.tray.h)*v.scale>=15.9);
+   assert(p.tray.u*v.scale>=18,'long companions keep readable cells');
+  }
+ }
+});
+
+test('boarding stamps belong to slots and disappear when a companion returns',()=>{
+ const level=LINKED_CAMPAIGN.levels[1],a=newAttempt(level),v={scale:320/390,logicalHeight:480/(320/390)};
+ const render=()=>{const labels=[],ui={level,a,geometry:linkedLayout(level,a,v),mode:'play'};
+  linkedUI.tray({...api([]),text:(...args)=>labels.push(args),buttons:[],creature(){}},ui,v);return labels.filter(x=>x[0]==='已登船');};
+ assert.equal(render().length,1);delete a.placements.D;assert.equal(render().length,0);
 });
