@@ -26,12 +26,13 @@ function rotation(c,x,y,s,turns,color){
  if(turns===3)c.scale(-1,1);
  c.beginPath();c.rect(-7,-1,7,7);c.moveTo(-2,-8);c.arc(-2,1,9,-Math.PI/2,0);c.moveTo(3,-3);c.lineTo(7,1);c.lineTo(10,-3);c.stroke();c.restore();
 }
-// The 28px turn disc touches the frame; its 44px hit area expands upward only.
+// The disc stays on the corner. On clutch levels its 44px hit area expands
+// outward, leaving room for a lock plate whose cabin name is truly centred.
 export function cabinControlGeometry(level,b,s,index){
  const cb=cabinsFor(level)[index],cx=b.x+(cb.x+cb.size/2)*b.u,h=44/s,cornerX=b.x+(cb.x+(index?cb.size:0))*b.u;
- const turnX=cornerX-h/2,holdW=52/s,holdX=level.clutch?turnX+(index?-58:50)/s:null;
+ const turnX=cornerX-h/2+(level.clutch?(index?8:-8)/s:0),holdW=52/s,holdX=level.clutch?cx+(index?-41:-11)/s:null;
  const turnY=b.y-h,holdY=turnY;
- return {x:Math.min(turnX,holdX??turnX),y:turnY,w:(level.clutch?102:44)/s,h,cx,turnX,turnY,turnCenterY:b.y-14/s,holdX,holdY,holdW,cornerX};
+ return {x:Math.min(turnX,holdX??turnX),y:turnY,w:Math.max(turnX+h,(holdX??turnX)+(level.clutch?holdW:h))-Math.min(turnX,holdX??turnX),h,cx,turnX,turnY,turnCenterY:b.y-14/s,holdX,holdY,holdW,cornerX};
 }
 export function cabinBadge(){return true;}
 export function controlIcon(c,ui,index,kind,x,y,s){
