@@ -36,7 +36,7 @@ test('chapter six preserves the first fifty, uses supported art and has ten lega
 test('first-action cues point to the correct turn, switch and release without stale instructions',()=>{
  for(const [id,button]of [[51,'turn-cabin-1'],[52,'hold-1'],[53,'hold-1']]){
   const l=levels.find(l=>l.id===id),a=newAttempt(l);assert.equal(linkedGuide(l,a,{}).button,button);
-  const h=nextLinkedHint(l,a);assert.equal(h.button,button);assert(applyLinkedStep(l,a,h));assert.equal(linkedGuide(l,a,{}).stage,'done');
+  const h=nextLinkedHint(l,a);assert.equal(h.button,button);assert(applyLinkedStep(l,a,h));assert.equal(linkedGuide(l,a,{}).stage,id===51?'done':'shift-step');
   assert.equal(linkedGuide(l,newAttempt(l),{cleared:{[id]:true}}).stage,'done');
  }
  const switchState=newAttempt(levels[1]);assert.match(nextLinkedHint(levels[1],switchState).text,/换右舱固定 · 左舱可转/);

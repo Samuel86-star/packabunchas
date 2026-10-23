@@ -1,18 +1,33 @@
 // Generated from demo/linked-guide.js by build.mjs. Do not edit.
 const {occupied,validPlacement,cabinTurnStatus}=require('./core.js');
+const {nextLinkedHint,hintPosition}=require('./linked-hint.js');
+
+// Keep one live teaching step per level, not a solver call on every paint.
+const shiftSteps=new WeakMap();
 
 // Teaching never gates input. Completed lessons stay dismissed across undo/replay.
 function linkedGuide(level,a,save){
   const states=[...a.history,a];
-  // A single first-action cue for the chapter's pre-latched starting states.
-  // Any committed choice retires it; subsequent help follows the live solver.
+  // Follow the latch change through its first actual turn. Wrong locks and
+  // undo must not dismiss the lesson or leave a target for the old state.
   if(['shift-solo','shift-switch','shift-release'].includes(level.lessonKind)){
-    if(a.moves>0||save?.cleared?.[level.id])return {stage:'done'};
+    if(save?.cleared?.[level.id]||(level.lessonKind==='shift-solo'?a.moves>0:states.some(s=>s.cabinTurns.some(t=>t!==0))))return {stage:'done'};
+    if(level.lessonKind!=='shift-solo'){
+      const desired=level.lessonKind==='shift-switch'?1-level.initialHeldCabin:null;
+      if(a.heldCabin!==desired){
+        const index=desired??a.heldCabin,name=index?'右':'左';
+        return {stage:'hold',button:'hold-'+index,text:desired===null?`点${name}舱锁 · 两舱恢复联动`:`点${name}舱锁 · 换${index?'左':'右'}舱转`};
+      }
+      const position=hintPosition(a);let cached=shiftSteps.get(level);
+      if(cached?.position!==position){cached={position,hint:nextLinkedHint(level,a)};shiftSteps.set(level,cached);}
+      const hint=cached.hint;
+      if(hint.status!=='ready')return null;
+      const text=hint.type==='turn'?(a.heldCabin===null?`点${hint.index?'右':'左'}舱转 · 两舱一起动`:`${a.heldCabin?'右':'左'}舱保持 · 点${hint.index?'右':'左'}舱转`):hint.text;
+      return {stage:'shift-step',button:hint.button,hint,text};
+    }
     const held=a.heldCabin;if(held===null)return null;
     const other=1-held,name=i=>i?'右':'左';
-    if(level.lessonKind==='shift-solo')return cabinTurnStatus(level,a,other).allowed?{stage:'solo',button:other?'turn-cabin-1':'turn-cabin',text:`${name(held)}舱已固定，点${name(other)}舱转`}:null;
-    if(level.lessonKind==='shift-switch')return {stage:'hold',button:'hold-'+other,text:`点${name(other)}舱锁，换${name(held)}舱来转`};
-    return {stage:'hold',button:'hold-'+held,text:`点${name(held)}舱锁，恢复双舱联动`};
+    return cabinTurnStatus(level,a,other).allowed?{stage:'solo',button:other?'turn-cabin-1':'turn-cabin',text:`${name(held)}舱已固定，点${name(other)}舱转`}:null;
   }
   if(level.lessonKind==='duet'){
     if(save?.cleared?.[level.id]||states.some(s=>s.cabinTurns.some(t=>t!==0)))return {stage:'done'};

@@ -3,7 +3,7 @@ import {paintLinkedHull,loadLinkedMaterials,machineMaterial} from './linked-mate
 import {paintLinkedCreature} from './linked-creature.js';
 import {orient,occupied,cabinsFor} from './core.js';
 import {cabinBadge,clutchBrackets,cabinControlGeometry,controlIcon} from './linked-clutch.js';
-import {hintDragState,paintLinkedHint} from './linked-hint-ui.js';
+import {hintDragState,paintLinkedHint,activeLinkedHint} from './linked-hint-ui.js';
 import {linkedFeel} from './linked-feel.js';
 
 // Logical coordinates throughout. Fixed physical control sizes share the same
@@ -52,13 +52,13 @@ export function linkedLayout(level,a,v){
 }
 export function linkedMessage(ui){
  if(ui.notice?.error)return ui.notice.text;
- if(ui.a.hint?.status==='ready'){
-  const h=ui.a.hint,state=hintDragState(ui);
+ if(activeLinkedHint(ui)?.status==='ready'){
+  const h=activeLinkedHint(ui),state=hintDragState(ui);
   if(state==='other')return '这一步要拖动①伙伴';
   if(state==='ready')return '✓ 已对齐，松手放下';
   if(h.type==='place')return h.text??(ui.drag?'拖向②虚线处，对齐后松手':'拖动①伙伴 → ②虚线处');
   if(h.type==='remove')return '拖动①伙伴 → ②待命区';
-  return h.text;
+  return ui.a.hint?h.text:ui.guide.text;
  }
  if(ui.level&&!ui.level.cabin&&ui.preview)return ui.preview.valid?'已对齐，松手放下':'这里放不下，松手回原位';
  if(ui.drag||ui.cabinMotion)return '';
@@ -69,7 +69,7 @@ export function linkedMessage(ui){
  return linkedFeel.landingCue(ui)??'';
 }
 function header({text},ui,v){
- if(ui.drag&&ui.a.hint?.status==='ready')return;
+ if(ui.drag&&activeLinkedHint(ui)?.status==='ready')return;
  text(`第 ${String(ui.level.id).padStart(2,'0')} 关`,195,(v.logicalHeight*v.scale<500?28:ui.challenge?37:48)/v.scale,22/v.scale,'#fff1d3',800,'center');
  if(ui.challenge){
   const r=ui.challenge,timed=r.kind==='time',seconds=Math.ceil(r.remaining/1000);
@@ -99,7 +99,7 @@ function note({rect,text,context},ui,v){
 }
 function hints(api,ui,v){
  paintLinkedHint(api,ui,v);
- if(!ui.drag||ui.a.hint?.status!=='ready')return;
+ if(!ui.drag||activeLinkedHint(ui)?.status!=='ready')return;
  // This pass follows the dragged body and target outlines. An upward sweep
  // must not erase the cue; this visual strip never intercepts touch input.
  const s=v.scale,message=linkedMessage(ui).replace(/^下一步：/,'');
@@ -108,6 +108,7 @@ function hints(api,ui,v){
 }
 function controls({add,rect,text,context},ui,v){
  const s=v.scale,{level,a,geometry:g}=ui,cabins=cabinsFor(level);
+ const shiftLesson=['shift-switch','shift-release'].includes(level.lessonKind)&&ui.guide?.stage!=='done';
  if(level.gears&&a.heldCabin===null){
   const centers=cabins.map((_,i)=>cabinControlGeometry(level,g.board,s,i).cx),y=g.board.y-6/s;
   rect(centers[0],y,centers[1]-centers[0],2/s,'#ffe4a0',1/s);rect((centers[0]+centers[1])/2-4/s,y-3/s,8/s,8/s,'#ffe4a0',4/s);
@@ -117,10 +118,12 @@ function controls({add,rect,text,context},ui,v){
   const held=a.heldCabin===i,frozen=ui.mode!=='play'||!!ui.cabinMotion;
   const target=ui.a.hint?.button??(!ui.a.hint&&ui.guide?.button),teachingHold=!ui.a.hint&&ui.guide?.buttons?.includes('hold-'+i);
   const turnTarget=target===(i?'turn-cabin-1':'turn-cabin'),holdTarget=target==='hold-'+i||teachingHold;
-  if(!ui.drag&&!frozen&&(turnTarget||holdTarget)){
-   const tx=turnTarget?cornerX:cx,ty=g.board.y-46/s;
+  if(!ui.drag&&!frozen&&(turnTarget||holdTarget||shiftLesson)){
+   const tx=turnTarget&&!shiftLesson?cornerX:cx,ty=g.board.y-46/s;
    rect(tx-23/s,ty,46/s,16/s,'#123e49',7/s,color);
-   text(turnTarget?'转这里':held?'解锁':'固定这边',tx,ty+12/s,11/s,color,750,'center');
+   const state=held?'保持':ui.cabinStatuses?.[i]?.allowed===false?'先让路':a.heldCabin===null?'联动转':'单独转';
+   const label=holdTarget?(shiftLesson?(held?'点此解锁':'换这把锁'):(held?'解锁':'固定这边')):shiftLesson?state:'转这里';
+   text(label,tx,ty+12/s,11/s,color,750,'center');
   }
   if(!level.clutch){rect(cx-16/s,g.board.y-10/s,32/s,14/s,'#173f49',5/s,color);text(side,cx,g.board.y+1/s,11/s,color,650,'center');}
   add({id:i?'turn-cabin-1':'turn-cabin',label:'旋转'+side,visualLabel:'',x,y,w:h,h:turnH,kind:'hit-only',disabled:frozen||held,action:'turn-cabin:'+i,dragThrough:true});
