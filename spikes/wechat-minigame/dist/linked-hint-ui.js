@@ -4,9 +4,11 @@ const {orient,cabinTurnStatus}=require('./core.js');
 const {cellContourCommands}=require('./render.js');
 const {replayPath}=require('./canvas-path.js');
 
+const activeLinkedHint=ui=>ui.a.hint??ui.guide?.hint;
+
 // Only the exact promised placement earns “release”; another legal slot does not.
 function hintDragState(ui){
- const h=ui.a.hint,d=ui.drag,p=ui.preview;
+ const h=activeLinkedHint(ui),d=ui.drag,p=ui.preview;
  if(!d||!h?.id)return 'idle';
  if(d.id!==h.id)return 'other';
  if(h.type==='place'&&p?.valid&&p.id===h.id&&['x','y','r'].every(k=>p.pose[k]===h.pose[k]))return 'ready';
@@ -16,7 +18,7 @@ function hintDragState(ui){
 // Draw after the tray and dragged companion: neither can erase the destination.
 // Solid gold = source, dashed mint + ② = destination; shape also carries meaning.
 function paintLinkedHint({rect,text,context:c},ui,v){
- const h=ui.a.hint,p=ui.geometry.pieces.find(p=>p.id===h?.id);
+ const h=activeLinkedHint(ui),p=ui.geometry.pieces.find(p=>p.id===h?.id);
  if(ui.cabinMotion)return;
  const s=v.scale,b=ui.geometry.board,ready=hintDragState(ui)==='ready',mint=ready?'#d7ffed':'#a6ffe5';
  const badge=(label,x,y,color,width=19)=>{
@@ -60,4 +62,4 @@ function paintLinkedHint({rect,text,context:c},ui,v){
  }
 }
 
-module.exports={hintDragState,paintLinkedHint};
+module.exports={activeLinkedHint,hintDragState,paintLinkedHint};

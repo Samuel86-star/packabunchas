@@ -18,7 +18,7 @@ node --test spikes/wechat-minigame/tests/*.test.mjs
 
 全关卡新界面及联动伙伴使用的13张材质由 `assets/art/build-linked-native.mjs` 离线生成：原图线性缩至约25%，再用 pngquant 3.x 以质量70–90量化；浏览器原图不改。生成清单 `assets/art/linked-native/manifest.json` 逐张记录原始/输出宽高、X/Y裁剪倍率、字节数及原图和产物SHA-256，构建会重新核对这些字段。具体尺寸为：控制台1536×1024→384×256；宽船壳1341×1173→335×293；伙伴A–G各1254×1254→314×314；turn-0为1054×1493→264×373；turn-1和turn-3各1493×1054→373×264；turn-2为1024×1536→256×384。运行时按 `image.width / sourceWidth` 与 `image.height / sourceHeight` 分别缩放源裁剪坐标，避免整数取整造成边界漂移。
 
-微信构建把13张材质和原有 `assets/art/p1/hull.png` 放入 `linked-assets` 分包；主包不再重复携带该船壳。启动时先通过 `wx.loadSubpackage({name:'linked-assets'})` 加载分包，再以 `linked-assets/assets/...` 解析这些图片。2026-10-24实测：主包预算口径3,759,083 B，低于原3.75 MiB上限173,077 B；分包图片453,782 B，连同入口文件453,827 B，低于512 KiB上限70,461 B；全部运行图片估算解码33,450,644 B（31.90 MiB），低于32 MiB上限103,788 B。构建和测试都会拒绝未知文件、缺失文件、陈旧哈希或任一预算超限。
+微信构建把13张材质和原有 `assets/art/p1/hull.png` 放入 `linked-assets` 分包；主包不再重复携带该船壳。启动时先通过 `wx.loadSubpackage({name:'linked-assets'})` 加载分包，再以 `linked-assets/assets/...` 解析这些图片。2026-10-24实测：主包预算口径3,760,509 B，低于原3.75 MiB上限171,651 B；分包图片453,782 B，连同入口文件453,827 B，低于512 KiB上限70,461 B；全部运行图片估算解码33,450,644 B（31.90 MiB），低于32 MiB上限103,788 B。构建和测试都会拒绝未知文件、缺失文件、陈旧哈希或任一预算超限。
 
 分包方案参考腾讯云官方镜像的[小游戏分包加载说明](https://intl.cloud.tencent.com/zh/document/product/1219/68072)，其中说明由主包调用 `wx.loadSubpackage` 按需下载和加载分包。本次取证环境无法打开 `developers.weixin.qq.com` 对应原站页面，因此这里只把镜像用于确认加载机制；包体和解码上限仍以本项目更严格的本地预算及微信开发者工具实际构建结果为准。
 
