@@ -1,0 +1,73 @@
+✖ 41–50: rapid hint then undo removes the obsolete suggested selection as well as the target (46.050625ms)
+✖ 41–50: hint or undo during a turn takes effect now, without a delayed latch or replayed input (21.340292ms)
+✖ 48/50: landing → turn → hint → undo follows current positions, not the cancelled animation (84.63375ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 228.296291
+
+✖ failing tests:
+
+test at spikes/wechat-minigame/tests/relay-rapid.test.mjs:16:1
+✖ 41–50: rapid hint then undo removes the obsolete suggested selection as well as the target (46.050625ms)
+  AssertionError [ERR_ASSERTION]: L42: undo must not keep the old hint's E selected
+
+  'E' !== null
+
+      at TestContext.<anonymous> (file:///Users/maerun/Projects/maerun-games/packabunchas/spikes/wechat-minigame/tests/relay-rapid.test.mjs:21:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'E',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at spikes/wechat-minigame/tests/relay-rapid.test.mjs:24:1
+✖ 41–50: hint or undo during a turn takes effect now, without a delayed latch or replayed input (21.340292ms)
+  AssertionError [ERR_ASSERTION]: L41: hint can interrupt presentation
+      at TestContext.<anonymous> (file:///Users/maerun/Projects/maerun-games/packabunchas/spikes/wechat-minigame/tests/relay-rapid.test.mjs:29:4)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at spikes/wechat-minigame/tests/relay-rapid.test.mjs:38:1
+✖ 48/50: landing → turn → hint → undo follows current positions, not the cancelled animation (84.63375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'ready'
+
+      at TestContext.<anonymous> (file:///Users/maerun/Projects/maerun-games/packabunchas/spikes/wechat-minigame/tests/relay-rapid.test.mjs:44:111)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'ready',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
