@@ -240,8 +240,8 @@ export function makeRenderer(canvas,options={}){
     // Destination emerges after the acceleration; the route inherits its colour.
     if(t>.53){
       c.save();c.globalAlpha=Math.min(1,(t-.53)/.25);const r=38+27*(t-.53)/.47;
-      planet(195,cy,r,destination.id===2);
-      c.save();c.translate(195,cy);c.rotate(-.25);c.scale(1,.22);c.beginPath();c.arc(0,0,r*1.6,0,Math.PI*2);c.strokeStyle=destination.id===3?'#ffdb8c':'#d5c7edaa';c.lineWidth=3;c.stroke();c.restore();
+      destinationPlanet(destination,195,cy,r);
+
       text(destination.name,195,cy+r+48,28,'#fff0cc',800,'center',300);c.restore();
     }
     if(t>.86){c.save();c.globalAlpha=(t-.86)/.14;rect(0,0,W,viewport.logicalHeight,'#172a46',0);c.restore();}
@@ -356,6 +356,15 @@ export function makeRenderer(canvas,options={}){
     c.restore();
   }
   function planet(x,y,r,lavender=false){const oldFlow=flow,k=flow?Math.min(1,viewport.logicalHeight/H):1;c.save();c.translate(x,Y(y));c.scale(k,k);flow=false;x=0;y=0;shadow(()=>circle(x,y,r,gradient(y-r,r*2,lavender?'#e5ddfb':'#dcf8df',lavender?'#a0a7d9':'#71c8b4')));circle(x-r*.3,y-r*.3,r*.23,'#ffffff38');circle(x+r*.28,y+r*.4,r*.18,'#527e9718');flow=oldFlow;c.restore();}
+  function destinationPlanet(ch,x,y,r){
+    const key={1:'planet-mint',2:'planet-echo',3:'planet-ring',4:'planet-turntable',5:'planet-twin',6:'planet-dawn'}[ch.id];
+    if(key&&asset(key,x-r*1.3,y-r*1.3,r*2.6,r*2.6))return;
+    planet(x,y,r,ch.id===2);
+    if(ch.id===3){
+      const oldFlow=flow;c.save();c.translate(x,Y(y));c.rotate(-.28);c.scale(1,.3);flow=false;
+      c.beginPath();c.arc(0,0,r*1.4,0,Math.PI*2);c.strokeStyle='#f3d793';c.lineWidth=3;c.stroke();c.restore();flow=oldFlow;
+    }
+  }
   function ship(x,y,s=1){const oldFlow=flow,k=flow?Math.min(1,viewport.logicalHeight/H):1;c.save();c.translate(x,Y(y));c.scale(s*k,s*k);flow=false;path('M-42 75L-73 130Q-72 146-38 124Z','#5bafb8');path('M42 75L73 130Q72 146 38 124Z','#5bafb8');path('M0 0Q53 23 54 92L45 136Q0 153-45 136L-54 92Q-53 23 0 0Z',gradient(0,150,'#fff','#b9dbe4'),'#7ba6b4',2);rect(-31,53,62,49,'#b4e4e9',20,'#6ba3b4');path('M-16 61Q0 50 15 60',null,'#fff',4);rect(-21,124,42,9,'#edab76',5);path('M-12 145Q0 183 12 145Z',gradient(145,24,'#ffe3a7','#f6ad67'));flow=oldFlow;c.restore();}
   function creature(piece,x,y,u,r=0,{selected=false,emphasized=false,alpha=1,pop=0,happy=false}={}){
     const cells=orient(piece.cells,r),cw=Math.max(...cells.map(a=>a[0]))+1,ch=Math.max(...cells.map(a=>a[1]))+1;
@@ -579,7 +588,10 @@ export function makeRenderer(canvas,options={}){
     if(kind==='album-card'){
       const ch=spec.chapter,owned=spec.owned,leftW=w*.48;
       paper(x,y,w,h);
-      if(owned)groupPhoto(x+12,y+12,leftW,h-24,ch);
+      if(owned){
+        const ph=h-20,pw=Math.min(leftW,ph*2/3);
+        if(!asset(ch.postcardArt,x+12+(leftW-pw)/2,y+10,pw,ph))groupPhoto(x+12,y+12,leftW,h-24,ch);
+      }
       else if(spec.progress){
         const ph=h-28,pw=Math.min(leftW,ph*2/3);
         postcardMosaic(x+12+(leftW-pw)/2,y+14,pw,ph,spec.progress);
@@ -590,15 +602,15 @@ export function makeRenderer(canvas,options={}){
         lock(x+12+leftW/2,y+h*.78,'#e6c98f');
       }
       const tx=x+leftW+27,tw=w-leftW-39;
-      text(ch.name,tx,y+h*.24,23,'#214e51',800,'left',tw);
-      text(owned?'已收藏':spec.progress?`碎片 ${spec.progress.count} / ${spec.progress.total}`:`${spec.count} / ${ch.end-ch.start+1} 关`,tx,y+h*.44,15,'#426b63',650,'left',tw);
+      text(ch.name,tx,y+h*(owned?.30:.27),Math.min(23,h*.23),'#214e51',800,'left',tw);
+      text(owned?'已收藏':spec.progress?`碎片 ${spec.progress.count} / ${spec.progress.total}`:`${spec.count} / ${ch.end-ch.start+1} 关`,tx,y+h*(owned?.52:.46),15,'#426b63',650,'left',tw);
       if(owned){
         text('翻开',tx,y+h*.76,18,'#206c68',800,'left',tw-20);
         path(`M${x+w-31} ${y+h*.76-12}l7 7l-7 7`,null,'#276d66',2.5);
         path(`M${tx} ${y+h*.76+7}H${x+w-25}`,null,'#a8874e',1.5);
       }else{
         text(spec.progress?`第 ${spec.progress.nextLevel??ch.end} 关${spec.progress.count?'再得一块':'得首块'}`:`第 ${ch.end} 关解锁`,tx,y+h*.66,14,'#456b62',650,'left',tw);
-        if(spec.progress?.count)text('查看拼片 ›',tx,y+h*.83,16,'#206c68',750,'left',tw);
+        if(spec.progress)text(spec.progress.count?'查看拼片 ›':'查看收集目标 ›',tx,y+h*.83,16,'#206c68',750,'left',tw);
         if(ch.availableEnd<ch.end)text('后续关卡未开放',tx,y+h*.82,12,'#647a6c',550,'left',tw);
       }
       c.restore();return;
@@ -631,7 +643,7 @@ export function makeRenderer(canvas,options={}){
   }
 
   function draw(ui){
-    production=['home','play','launch','reward','result','chapter','friends','album','postcard','arrival','travel'].includes(ui.mode);
+    production=['home','play','launch','reward','result','chapter','friends','album','postcard','arrival','travel','galaxy','preview-route','preview-complete'].includes(ui.mode);
     const chapterId=ui.mode==='play'||ui.mode==='launch'?ui.level.chapterId:ui.mode==='result'?chapterFor(ui.save.pendingResult?.levelId??ui.level.id).id:ui.mode==='postcard'?ui.postcardId:ui.mode==='arrival'?chapterFor(ui.arrivalLevel).id:ui.chapterId,echo=chapterId===2;
     flow=false;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,canvas.width,canvas.height);c.save();
     c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
@@ -675,8 +687,10 @@ export function makeRenderer(canvas,options={}){
       if(sub)text(sub,195,y+32,14,'#d4eee5',600,'center',334);
     }
     function chapterHeader(ch,{title,progress}){
-      const nav=settingsCapsule(),frontier=unlocked(ui.save,catalog);
-      text(title,195,nav?26:36,15,'#c7e7e0',650,'center');
+      const nav=settingsCapsule(),previewRoute=ui.mode==='preview-route';
+      const titleY=nav?26:36;
+      text(title,195,titleY,15,'#c7e7e0',650,'center');
+      if(!previewRoute)add({id:'all-stars',label:'查看全部星球',x:112,y:0,w:166,h:Math.max(44,44/(viewport.scale*viewport.logicalHeight/H)),kind:'hit-only',action:'galaxy'});
       path('M127 93Q195 116 263 93',null,'#d7b975',1.5);
       c.save();c.shadowColor='#062b39';c.shadowBlur=5;c.shadowOffsetY=3;
       text(ch.name,195,86,37,'#fff0c7',850,'center',220);c.restore();
@@ -684,9 +698,9 @@ export function makeRenderer(canvas,options={}){
       text(progress,195,133,14,'#deeee1',650,'center');
       for(const direction of [-1,1]){
         const neighbor=CHAPTERS.find(cc=>cc.id===ch.id+direction);
-        const locked=!neighbor||neighbor.start>frontier;
+        const locked=!neighbor;
         const arrowH=Math.max(58,44/(viewport.scale*viewport.logicalHeight/H));
-        add({id:neighbor?'chapter-'+neighbor.id:'chapter-edge-'+direction,label:neighbor?(locked?`完成第 ${ch.end} 关，开启${neighbor.name}`:`前往${neighbor.name}`):'没有更多航线',x:direction<0?22:308,y:86-arrowH/2,w:60,h:arrowH,kind:'route-arrow',direction,locked:!!neighbor&&locked,disabled:locked,action:neighbor?'chapter:'+neighbor.id:''});
+        add({id:neighbor?'chapter-'+neighbor.id:'chapter-edge-'+direction,label:neighbor?`浏览${neighbor.name}`:'没有更多航线',x:direction<0?22:308,y:86-arrowH/2,w:60,h:arrowH,kind:'route-arrow',direction,locked:!!neighbor&&locked,disabled:locked,action:neighbor?(previewRoute?'preview-chapter:':'chapter:')+neighbor.id:''});
       }
     }
     function collectionReturn(id,label,action){
@@ -743,13 +757,50 @@ export function makeRenderer(canvas,options={}){
       for(let i=0;i<stops;i++)circle(195-(stops-1)*5+i*10,487,2.5,i<count?'#ffdb79':'#57868a');
       const label=target===null?'回看救援旅途':ui.hasStarted?`继续第 ${String(target).padStart(2,'0')} 关`:'开始救援';
       add({id:'home-continue',label,icon:'spark',x:75,y:536,w:240,h:62,action:'continue'});
+      add({id:'home-galaxy',label:'六站星图 ›',x:113,y:610,w:164,h:44,kind:'postcard-link',action:'galaxy'});
       const props=[{x:24,label:'航线',action:'chapter',id:'home-route',artId:'route'},{x:142,label:'伙伴',action:'friends',id:'home-friends',artId:'crew'},{x:260,label:'相册',action:'album',id:'home-album',artId:'album'}];
       for(const p of props)add({...p,y:667,w:106,h:106,kind:'port',unread:p.artId==='crew'&&Object.keys(ui.save.unreadFriends??{}).length>0});
       if(ui.saveWarning)readableNote(ui.saveWarning,810,{error:true});
+    }else if(ui.mode==='galaxy'){
+      const nav=settingsCapsule();flow=false;
+      const unit=1/viewport.scale,vh=viewport.logicalHeight,titleY=nav?40:73;
+      const total=LEVELS.filter(l=>ui.save.cleared[l.id]).length,cards=CHAPTERS.filter(ch=>chapterComplete(ui.save,ch)).length;
+      text(total===LEVELS.length?'满载而归':'六站星际旅程',195,titleY,29,'#fff0c7',850,'center',320);
+      text(`${total} / ${LEVELS.length} 关  ·  ${cards} / ${CHAPTERS.length} 张明信片`,195,titleY+27,14,'#cee7db',650,'center',330);
+      const top=titleY+44,footer=vh-110*unit,gap=10*unit,row=(footer-top-2*gap)/3;
+      for(const [i,ch] of CHAPTERS.entries()){
+        const x=20+(i%2)*183,y=top+Math.floor(i/2)*(row+gap),w=167;
+        const count=chapterLevels(ch).filter(l=>ui.save.cleared[l.id]).length,arrived=unlocked(ui.save,catalog)>=ch.start;
+        rect(x,y+3,w,row,'#062c38',18);
+        rect(x,y,w,row,gradient(y,row,'#428c86','#103947'),18,arrived?'#e4c984':'#82a9a7');
+        rect(x+4,y+4,w-8,row-8,'#0a35474d',14,'#b4e8d933');
+        const artBottom=y+row-43,artH=Math.max(36,row-48);
+        destinationPlanet(ch,x+w/2,y+7+artH/2,Math.min(48,artH/2.5));
+        text(ch.name,x+w/2,artBottom+15,20,'#fff0cb',800,'center',w-20);
+        text(`${ch.start}–${ch.end} 关 · ${count}/${ch.end-ch.start+1}`,x+w/2,y+row-9,12,'#cbe7dd',600,'center',w-15);
+        if(count===ch.end-ch.start+1){circle(x+w-16,y+17,10,'#f6d28a');iconShape('check',x+w-16,y+17,12,'#175d61');}
+        add({id:'star-'+ch.id,label:`浏览${ch.name}，第 ${ch.start} 至 ${ch.end} 关，已完成 ${count} 关`,x,y,w,h:row,kind:'hit-only',action:'chapter:'+ch.id});
+      }
+      const target=continuationLevel(ui.save,catalog),bh=44*unit,firstY=vh-98*unit;
+      add({id:'galaxy-continue',label:target===null?'翻开旅途相册':`继续第 ${String(target).padStart(2,'0')} 关`,x:24,y:firstY,w:342,h:bh,kind:'postcard-main',action:target===null?'album':'continue'});
+      const y=vh-48*unit;
+      rect(24,y,342,bh,'#073c4be8',20,'#a1b9b055');
+      add({id:'galaxy-return',label:'返回',x:24,y,w:ui.previewAllowed?102:162,h:bh,kind:'postcard-link',action:'galaxy-return'});
+      add({id:'galaxy-album',label:'相册',x:ui.previewAllowed?144:204,y,w:ui.previewAllowed?102:162,h:bh,kind:'postcard-link',action:'album'});
+      if(ui.previewAllowed)add({id:'preview-route',label:'开发试玩',x:264,y,w:102,h:bh,kind:'postcard-link',action:'preview-route'});
+      flow=true;
+    }else if(ui.mode==='preview-complete'){
+      settingsCapsule();
+      text('试玩完成',195,190,33,'#fff0c7',850,'center');
+      destinationPlanet(chapterFor(ui.level.id),195,350,85);
+      text(`第 ${ui.level.id} 关 · 满载出发`,195,530,24,'#fff0c7',750,'center',332);
+      text('试玩不会改变正式进度和收藏',195,570,14,'#cde8da',550,'center',332);
+      if(ui.level.id<LEVELS.length)add({id:'preview-next',label:`试玩第 ${ui.level.id+1} 关`,x:45,y:635,w:300,h:60,kind:'postcard-main',action:'preview-level:'+(ui.level.id+1)});
+      collectionReturn('preview-exit','返回试玩选关','preview-exit');
     }else if(ui.mode==='play'||ui.mode==='launch'){
       const {level,a,geometry:g}=ui;
       const nav=settingsCapsule(),headingY=nav?44:68;
-      if(catalog.ui){flow=false;add({id:'sample-route',label:'选关',x:390-76/viewport.scale,y:4/viewport.scale,w:64/viewport.scale,h:44/viewport.scale,kind:'postcard-link',action:'chapter'});flow=true;}else if(ui.sample)add({id:'sample-route',label:'选关',x:314,y:8,w:64,h:36,kind:'postcard-link',backdrop:true,action:'chapter'});
+      if(catalog.ui){flow=false;add({id:'sample-route',label:ui.previewing?'试玩选关':'选关',x:390-76/viewport.scale,y:4/viewport.scale,w:64/viewport.scale,h:44/viewport.scale,kind:'postcard-link',action:ui.previewing?'preview-exit':'chapter'});flow=true;}else if(ui.sample)add({id:'sample-route',label:'选关',x:314,y:8,w:64,h:36,kind:'postcard-link',backdrop:true,action:'chapter'});
       if(ui.mode==='play'){
       if(catalog.ui?.header){
         flow=false;catalog.ui.header({text},ui,viewport);flow=true;
@@ -964,13 +1015,14 @@ export function makeRenderer(canvas,options={}){
       catalog.ui?.hints?.({rect,text,context:c},ui,viewport);
       flow=true;
       }else{add({id:'skip',label:'跳过动画',x:130,y:760,w:130,h:40,kind:'postcard-link',backdrop:true,action:'result'});if(ui.saveWarning)readableNote(ui.saveWarning,832,{error:true});}
-    }else if(ui.mode==='chapter'){
-      const ch=CHAPTERS.find(c=>c.id===ui.chapterId),ls=chapterLevels(ch),count=ls.filter(l=>ui.save.cleared[l.id]).length;
+    }else if(ui.mode==='chapter'||ui.mode==='preview-route'){
+      const ch=CHAPTERS.find(c=>c.id===ui.chapterId),ls=chapterLevels(ch),count=ls.filter(l=>ui.save.cleared[l.id]).length,previewRoute=ui.mode==='preview-route';
       const current=continuationLevel(ui.save,catalog),frontier=unlocked(ui.save,catalog);
-      const finished=journeyComplete(ui.save)&&ch.id===chapterFor(LEVELS.length).id;
+      const finished=!previewRoute&&journeyComplete(ui.save)&&ch.id===chapterFor(LEVELS.length).id;
       const entry=ui.chapterTransition?.kind==='journey-complete'?Math.min(1,ui.chapterTransition.elapsed/ui.chapterTransition.duration):1;
       c.save();c.globalAlpha=1-(1-entry)**3;
-      chapterHeader(ch,{title:'航 线',progress:`已完成 ${count} / ${ls.length}`});
+      chapterHeader(ch,{title:previewRoute?`开发试玩 · 第 ${ch.id} / ${CHAPTERS.length} 站`:`全部星球 ›  ${ch.id} / ${CHAPTERS.length}`,progress:previewRoute?'任选关卡 · 不存进度':`已完成 ${count} / ${ls.length}`});
+      if(!previewRoute&&ch.start>frontier)readableNote(`先完成第 ${ch.start-1} 关，再从这里出发`,174,{size:13});
       // One continuous trail climbs through staggered islands; no grid or duplicate start CTA.
       const points=[[77,644],[195,627],[309,598],[309,486],[192,505],[77,472],[77,362],[195,381],[310,346],[309,239],[194,258],[77,227]];
       const nodes=ls.map((l,i)=>({l,x:points[i][0],y:points[i][1]}));
@@ -979,13 +1031,13 @@ export function makeRenderer(canvas,options={}){
         path(d,null,'#082e3e',9);c.save();c.setLineDash([3,8]);path(d,null,lit?'#f0d78e':'#659b9f',3);c.restore();
       }
       for(const {l,x,y} of nodes){
-        const active=l.id===current,done=!!ui.save.cleared[l.id],locked=l.id>frontier;
+        const active=!previewRoute&&l.id===current,done=!previewRoute&&!!ui.save.cleared[l.id],locked=!previewRoute&&l.id>frontier;
         c.save();if(locked)c.globalAlpha=.68;
         if(!asset('island',x-66,y-34,132,111)){path(`M${x-48} ${y+23}L${x-30} ${y+62}L${x+20} ${y+69}L${x+48} ${y+23}Z`,'#366f73','#79aca4',2);}
         c.restore();
         const nodeH=Math.max(66,44/(viewport.scale*viewport.logicalHeight/H));
         const resume=ui.save.current?.levelId===l.id&&!complete(l,ui.save.current.placements);
-        add({id:'level-'+l.id,label:`第 ${String(l.id).padStart(2,'0')} 关 · ${active?(resume?'继续':'出发'):done?'已完成，可重玩':locked?'未解锁':'可出发'}${l.challenge?` · ${l.challenge.limit}${l.challenge.kind==='time'?'秒':'步'}挑战`:''}`,number:String(l.id).padStart(2,'0'),x:x-(active?49:43),y:y-nodeH/2,w:active?98:86,h:nodeH,kind:'waypoint',done,current:active,resume,disabled:locked,action:'level:'+l.id});
+        add({id:'level-'+l.id,label:`第 ${String(l.id).padStart(2,'0')} 关 · ${previewRoute?'开发试玩':active?(resume?'继续':'出发'):done?'已完成，可重玩':locked?'未解锁':'可出发'}${l.challenge?` · ${l.challenge.limit}${l.challenge.kind==='time'?'秒':'步'}挑战`:''}`,number:String(l.id).padStart(2,'0'),x:x-(active?49:43),y:y-nodeH/2,w:active?98:86,h:nodeH,kind:'waypoint',done,current:active,resume,disabled:locked,action:(previewRoute?'preview-level:':'level:')+l.id});
         if(l.challenge){
           rect(x-39,y+nodeH/2+2,78,23,'#0b3543',10,'#d8bb7a');
           text(l.challenge.kind==='time'?`${l.challenge.limit} 秒`:`${l.challenge.limit} 步`,x,y+nodeH/2+18,12,'#ffe0a1',700,'center',66);
@@ -999,11 +1051,11 @@ export function makeRenderer(canvas,options={}){
         }
       }
       if(ls.length<=6&&!finished){
-        planet(195,284,64,ch.id===2);
+        destinationPlanet(ch,195,284,64);
         path('M108 301Q195 358 282 267',null,'#d7c18b',2);
         for(const [x,y,s] of [[104,242,13],[285,323,18],[253,211,10]])iconShape('spark',x,y,s,'#f3d798');
       }
-      if(finished){
+      if(finished&&ls.length<=6){
         plaque(55,247,280,116);iconShape('spark',195,267,22,'#ffda86');
         text('本次旅程已完成',195,305,24,'#fff0c7',800,'center',248);
         text(`${LEVELS.length} / ${LEVELS.length} 关 · 满载而归`,195,340,16,'#deeee1',650,'center',248);
@@ -1011,9 +1063,12 @@ export function makeRenderer(canvas,options={}){
       const friends=FRIENDS.filter(f=>f.chapterId===ch.id),owned=friends.filter(f=>ui.save.cleared[f.level]).length,collected=chapterComplete(ui.save,ch);
       const fragments=postcardProgress(ui.save,ch.id);
       const collectionH=Math.max(72,44/(viewport.scale*viewport.logicalHeight/H));
+      if(previewRoute)collectionReturn('preview-exit','退出试玩选关','preview-exit');
+      else{
       add({id:'friends',label:`伙伴，已相遇 ${owned} 位`,title:'伙伴',caption:`已相遇 ${owned} 位`,artId:'crew',x:23,y:784-collectionH/2,w:166,h:collectionH,kind:'route-collection',action:'friends',unread:Object.keys(ui.save.unreadFriends??{}).length>0});
-      if(ch.postcardAvailable)add({id:'postcard',label:collected?'查看章节明信片':fragments?`明信片碎片 ${fragments.count} / ${fragments.total}`:`完成第 ${ch.end} 关解锁明信片`,title:'明信片',caption:collected?'已收入相册':fragments?`碎片 ${fragments.count} / ${fragments.total}`:`第 ${ch.end} 关解锁`,artId:'album',x:201,y:784-collectionH/2,w:166,h:collectionH,kind:'route-collection',disabled:!collected&&!fragments?.count,action:'postcard:'+ch.id});
+      if(ch.postcardAvailable)add({id:'postcard',label:collected?'查看章节明信片':fragments?`明信片碎片 ${fragments.count} / ${fragments.total}`:`完成第 ${ch.end} 关解锁明信片`,title:'明信片',caption:collected?'已收入相册':fragments?`碎片 ${fragments.count} / ${fragments.total}`:`第 ${ch.end} 关解锁`,artId:'album',x:201,y:784-collectionH/2,w:166,h:collectionH,kind:'route-collection',action:'postcard:'+ch.id});
       else add({id:'album',label:'查看旅途相册',title:'相册',caption:'旅途明信片',artId:'album',x:201,y:784-collectionH/2,w:166,h:collectionH,kind:'route-collection',action:'album'});
+      }
       if(ui.saveWarning)readableNote(ui.saveWarning,178,{error:true});
       routeGuide(ui);
       c.restore();
@@ -1039,16 +1094,24 @@ export function makeRenderer(canvas,options={}){
       if(newFriend)add({id:'result-friends',label:`新伙伴${friend.name}已登船，去认识TA`,x:30,y:494-rise,w:330,h:newFragment?116:168,kind:'encounter',friend,action:'friends'});
       if(newFragment)add({id:'result-fragment',label:`获得明信片碎片，已收集 ${fragments.count} / ${fragments.total}，查看相册`,x:30,y:newFriend?478:344,w:330,h:newFriend?132:180,kind:'fragment-reward',progress:fragments,revealLevel:result.levelId,reveal,action:'album'});
       if(last&&!newFragment)text('旅途明信片已解锁',195,(newFriend?701:565)-rise,18,'#fff1d3',750,'center');
-      if(reviewEnd)readableNote('后续航线尚未开放',590-rise);
+      if(reviewEnd)readableNote('六站旅程 · 感谢一路同行',590-rise);
       add({id:'next',label:last?'收下旅途明信片':reviewEnd?'回看救援旅途':friend?.level===16&&result.first?'迎接桥桥归队':'继续下一关',icon:'spark',fontSize:22,x:45,y:newFragment?(newFriend?640:580):(newFriend?730:654)-rise,w:300,h:62,action:'next'});
       if(ui.saveWarning)readableNote(ui.saveWarning,818,{error:true});
     }else if(ui.mode==='album'){
-      collectionHeader('旅途相册');
-      for(const [i,ch] of CHAPTERS.filter(ch=>ch.postcardAvailable).entries()){
+      const nav=settingsCapsule();flow=false;
+      const unit=1/viewport.scale,vh=viewport.logicalHeight,titleY=nav?42:77;
+      text('旅途相册',195,titleY,30,'#fff0cc',800,'center',320);
+      const page=ui.albumPage??0,all=CHAPTERS.filter(ch=>ch.postcardAvailable),pages=Math.ceil(all.length/3);
+      const top=titleY+25,footer=vh-54*unit,pager=footer-52*unit,gap=10*unit,row=(pager-top-20*unit-2*gap)/3;
+      for(const [i,ch] of all.slice(page*3,page*3+3).entries()){
         const owned=chapterComplete(ui.save,ch),count=chapterLevels(ch).filter(l=>ui.save.cleared[l.id]).length,progress=postcardProgress(ui.save,ch.id);
-        add({id:'album-card-'+ch.id,label:owned?`翻开${ch.name}明信片`:progress?`${ch.name}明信片，碎片 ${progress.count} / ${progress.total}`:`${ch.name}明信片，完成第 ${ch.end} 关解锁`,x:29,y:128+i*206,w:332,h:184,kind:'album-card',chapter:ch,owned,count,progress,disabled:!owned&&!progress?.count,action:'postcard:'+ch.id});
+        add({id:'album-card-'+ch.id,label:owned?`翻开${ch.name}明信片`:`${ch.name}明信片，碎片 ${progress?.count??0} / 4`,x:29,y:top+i*(row+gap),w:332,h:row,kind:'album-card',chapter:ch,owned,count,progress,action:'postcard:'+ch.id});
       }
-      collectionReturn('album-return',ui.albumBack==='chapter'?'返回航线':ui.albumBack==='result'?'返回救援成果':ui.albumBack==='play'?`返回第 ${String(ui.level.id).padStart(2,'0')} 关`:'返回首页','album-back');
+      add({id:'album-prev',label:'上一页',x:45,y:pager,w:105,h:44*unit,kind:'postcard-link',disabled:page===0,action:'album-prev'});
+      text(`${page+1} / ${pages}`,195,pager+27*unit,16,'#fff0cf',750,'center');
+      add({id:'album-next',label:'下一页',x:240,y:pager,w:105,h:44*unit,kind:'postcard-link',disabled:page>=pages-1,action:'album-next'});
+      add({id:'album-return',label:ui.albumBack==='galaxy'?'返回星图':ui.albumBack==='chapter'?'返回航线':ui.albumBack==='result'?'返回救援成果':ui.albumBack==='play'?`返回第 ${String(ui.level.id).padStart(2,'0')} 关`:'返回首页',x:56,y:footer,w:278,h:44*unit,kind:'postcard-link',action:'album-back'});
+      flow=true;
     }else if(ui.mode==='postcard'){
       const ch=CHAPTERS.find(c=>c.id===ui.postcardId),nav=settingsCapsule();
       const fragments=postcardProgress(ui.save,ch.id),partial=fragments&&!fragments.complete;
@@ -1070,9 +1133,9 @@ export function makeRenderer(canvas,options={}){
       }
       if(!partial)text(`POSTCARD 0${ch.id}`,left+cardW*.1,top+cardH*.087,10,'#a37b49',600);
       if(!partial&&!(ch.id===1&&asset('postcard-caption',left+cardW*.12,top+cardH*.76,cardW*.76,cardH*.185))){
-        text(ch.name,0,top+cardH*.81,28,'#214f50',800,'center',cardW*.8);
-        text(ch.caption[0],0,top+cardH*.87,16,'#315653',500,'center',cardW*.86);
-        text(ch.caption[1],0,top+cardH*.92,16,'#315653',500,'center',cardW*.86);
+        text(ch.name,0,top+cardH*(ch.id>=4?.835:.81),ch.id>=4?24:28,'#214f50',800,'center',cardW*.8);
+        text(ch.caption[0],0,top+cardH*(ch.id>=4?.885:.87),16,'#315653',500,'center',cardW*.86);
+        text(ch.caption[1],0,top+cardH*(ch.id>=4?.935:.92),16,'#315653',500,'center',cardW*.86);
       }
       };
       if(reveal<1){
@@ -1180,7 +1243,7 @@ export function makeRenderer(canvas,options={}){
           add({id:'modal-restart-confirm',label:'重新开始',x:201,y:at,w:146,h:row,kind:'setting-link',action:'restart-confirm'});at+=row+gap;
         }
         if(home){
-          if(route)add({id:'modal-chapter',label:'返回航线',x:43,y:at,w:146,h:row,kind:'setting-nav',action:'chapter'});
+          if(route)add({id:'modal-chapter',label:ui.previewing?'退出试玩':'返回航线',x:43,y:at,w:146,h:row,kind:'setting-nav',action:ui.previewing?'preview-exit':'chapter'});
           add({id:'modal-home',label:'返回首页',x:route?201:43,y:at,w:route?146:304,h:row,kind:'setting-nav',action:'home'});at+=row+gap;
         }
         if(failed){add({id:'modal-retry-art',label:'画面未加载 · 点此重试',x:43,y:at,w:304,h:row,kind:'setting-link',action:'retry-art'});at+=row+gap;}

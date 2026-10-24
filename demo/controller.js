@@ -19,7 +19,7 @@ let level=initialLevel,a=save.current??newAttempt(level),mode=catalog.linked?(jo
 let resonance=null,lastWish=wishSatisfied(level,a.placements);
 let cabinMotion=null;
 let modal=null,selected=null,drag=null,pointer=null,preview=null,keyboardPose=null,pressedControl=null;
-let chapterId=chapterFor(initialLevel.id).id,postcardId=1,arrivalLevel=16,sceneBack='result',albumBack='home',selectedFriendLevel=4;
+let chapterId=chapterFor(initialLevel.id).id,postcardId=1,arrivalLevel=16,sceneBack='result',albumBack='home',galaxyBack='home',albumPage=0,selectedFriendLevel=4;
 let returning=null,landing=null,friendsBackChapter=null;
 let time=0,launchTime=0,returnMode='chapter',offeredHint=null,notice=null,saveWarning=loaded.warning,buttons=[];
 const pops={};const systemReduced=!!platform.reducedMotion;
@@ -27,7 +27,7 @@ let frameId=0,wakeId=0,dirty=false,previous=now(),lastPaint=-Infinity;
 const HOME_ARRIVAL_MS=960;
 let resultReveal=null;
 let homeArrival=null,homeArrivalSeen=false;
-let levelArrival=null,completionReward=null,chapterTransition=null,friendTransition=null;
+let levelArrival=null,completionReward=null,chapterTransition=null,friendTransition=null,previewSession=null,previewRouteBack=null;
 let challengeClock=now();
 if(!save.current&&!LEVELS.every(l=>save.cleared[l.id]))save.current=a;
 if(!save.pendingResult&&complete(level,a.placements)){settle(save,level,a);store();}
@@ -42,24 +42,52 @@ function say(text,error=false){notice={text,error,until:time+3000};platform.anno
 function clockRunning(){return !hidden&&mode==='play'&&!modal&&a.challenge?.kind==='time'&&a.challenge.started&&!challengeStatus(level,a)?.failed;}
 function checkChallenge(){
   if(mode==='play'&&challengeStatus(level,a)?.failed){
-    cancelDrag();landing=null;selected=null;notice=null;modal='challenge-failed';store();draw();return true;
+    cancelDrag();landing=null;selected=null;notice=null;modal='challenge-failed';if(!previewSession)store();draw();return true;
   }return false;
 }
 function chargeChallenge(ms){
   if(!clockRunning())return;
   const before=a.challenge.elapsedMs;
   a.challenge.elapsedMs=Math.min(level.challenge.limit*1000,before+Math.max(0,ms));
-  if(Math.ceil((level.challenge.limit*1000-before)/1000)!==Math.ceil((level.challenge.limit*1000-a.challenge.elapsedMs)/1000)){dirty=true;store();}
+  if(Math.ceil((level.challenge.limit*1000-before)/1000)!==Math.ceil((level.challenge.limit*1000-a.challenge.elapsedMs)/1000)){dirty=true;if(!previewSession)store();}
   checkChallenge();
 }
 function syncChallenge(){const current=now();chargeChallenge(current-challengeClock);challengeClock=current;}
 function beginChallenge(){
-  if(a.challenge?.kind==='time'&&!a.challenge.started){a.challenge.started=true;challengeClock=now();store();}
+  if(a.challenge?.kind==='time'&&!a.challenge.started){a.challenge.started=true;challengeClock=now();if(!previewSession)store();}
 }
 function cancelDrag(){
   const id=pointer?.id;
   pointer=null;drag=null;preview=null;keyboardPose=null;returning=null;pressedControl=null;
   if(id!==undefined)platform.release?.(id);
+}
+function previewBackState(){return {mode,chapterId,postcardId,arrivalLevel,sceneBack,albumBack,galaxyBack,albumPage,level,a,modal,selected,offeredHint,notice,resonance,cabinMotion,lastWish,resultReveal,homeArrival,levelArrival,completionReward,chapterTransition,friendTransition,launchTime,returnMode,friendsBackChapter};}
+function restoreBackState(back){
+  cancelDrag();landing=null;
+  ({mode,chapterId,postcardId,arrivalLevel,sceneBack,albumBack,galaxyBack,albumPage,level,a,modal,selected,offeredHint,notice,resonance,cabinMotion,lastWish,resultReveal,homeArrival,levelArrival,completionReward,chapterTransition,friendTransition,launchTime,returnMode,friendsBackChapter}=back);
+  challengeClock=now();
+}
+function beginPreview(id){
+  if(!platform.previewAllowed)return;
+  const target=LEVELS.find(level=>level.id===id);if(!target)return;
+  if(!previewSession)previewSession={back:previewBackState(),hintUsed:false};
+  cancelDrag();landing=null;level=target;a=newAttempt(target);chapterId=chapterFor(id).id;previewSession.levelId=id;previewSession.hintUsed=false;
+  mode='play';modal=null;selected=null;offeredHint=null;notice=null;resonance=null;cabinMotion=null;lastWish=wishSatisfied(level,a.placements);
+  resultReveal=null;homeArrival=null;levelArrival=null;completionReward=null;chapterTransition=null;friendTransition=null;launchTime=0;challengeClock=now();draw();
+}
+function restorePreview(){
+  if(!previewSession)return false;
+  const back=previewSession.back;previewSession=null;restoreBackState(back);return true;
+}
+function beginPreviewRoute(){
+  if(!platform.previewAllowed)return false;
+  if(previewSession)restorePreview();
+  if(mode==='preview-route')return true;
+  previewRouteBack=previewBackState();cancelDrag();mode='preview-route';modal=null;notice=null;chapterTransition=null;completionReward=null;return true;
+}
+function exitPreviewRoute(){
+  if(mode!=='preview-route'||!previewRouteBack)return false;
+  const back=previewRouteBack;previewRouteBack=null;restoreBackState(back);return true;
 }
 function enter(id,{restart=false,animate=false,elapsed=0}={}){
   if(!LEVELS.some(l=>l.id===id)||id>unlocked(save,catalog))return;
@@ -92,6 +120,9 @@ function browseFriend(id,start=0){
   platform.announce?.(`${target.name}，${save.cleared[target.level]?'已相遇':'尚未相遇'}，第 ${target.level} 关`);draw();
 }
 function finishDeparture({animate=false,showReward=false,elapsed=0}={}){
+  if(previewSession){
+    cancelDrag();landing=null;notice=null;resultReveal=null;modal=null;levelArrival=null;launchTime=0;completionReward=null;mode='preview-complete';draw();return;
+  }
   const result=save.pendingResult;if(!result)return;
   if(['travel','route'].includes(result.stage)){arriveChapter();return;}
   const id=result.levelId,ch=chapterFor(id),friend=FRIENDS.find(f=>f.level===id),fragments=postcardProgress(save,ch.id);
@@ -116,7 +147,7 @@ function continueGame(){
   const target=continuationLevel(save,catalog);
   if(target===null){
     if(mode==='chapter'){enter(CHAPTERS.find(c=>c.id===chapterId).start);return;}
-    chapterId=chapterFor(LEVELS[LEVELS.length-1].id).id;action('chapter');return;
+    chapterId=chapterFor(LEVELS[LEVELS.length-1].id).id;action('galaxy');return;
   }
   enter(target);
 }
@@ -132,20 +163,42 @@ function afterChange(kind='drop',id=selected,detail={}){
   if(!full||!enhanced)sound(landing?.milestone?'crew-seat':enhanced&&newWish?'wish':enhanced&&landing?.boarded?'board':kind==='undo'?'rotate':kind,{count:Object.keys(a.placements).length,...detail,...(landing?.milestone?{milestone:landing.milestone}:{})});
   if(landing)platform.announce?.(landing.milestone?.text??`${landing.boarded?'登船成功':'位置已调整'}，已登船 ${Object.keys(a.placements).length} / ${level.pieces.length}`);
   if(complete(level,a.placements)){
-    settle(save,level,a);store();cancelDrag();selected=null;mode='launch';launchTime=0;sound(enhanced?'full':'win',{wish});platform.announce?.(wish?'心愿达成，满载出发！':'所有伙伴已登船，救援完成！');
-  }else{save.current=a;checkChallenge();store();}
+    if(previewSession){cancelDrag();selected=null;mode='launch';launchTime=0;sound(enhanced?'full':'win',{wish});platform.announce?.(wish?'心愿达成，满载出发！':'所有伙伴已登船，试玩起飞！');}
+    else{settle(save,level,a);store();cancelDrag();selected=null;mode='launch';launchTime=0;sound(enhanced?'full':'win',{wish});platform.announce?.(wish?'心愿达成，满载出发！':'所有伙伴已登船，救援完成！');}
+  }else if(previewSession)checkChallenge();else{save.current=a;checkChallenge();store();}
   draw();
 }
 function setSelected(id){if(level.pieces.find(p=>p.id===id)?.locked)return;beginChallenge();selected=id;keyboardPose=null;preview=null;sound('pick');platform.focus?.();draw();}
 function action(command){
   syncChallenge();
+  if(command==='preview-route'){if(beginPreviewRoute())draw();return;}
+  if(command.startsWith('preview-chapter:')){
+    const id=Number(command.slice(16)),chapter=CHAPTERS.find(ch=>ch.id===id);if(!chapter||!beginPreviewRoute())return;
+    chapterId=id;mode='preview-route';modal=null;draw();return;
+  }
+  if(command.startsWith('preview-level:')){beginPreview(Number(command.slice(14)));return;}
+  if(command==='preview-exit'){if(restorePreview()||exitPreviewRoute())draw();return;}
+  if(previewSession&&command.startsWith('level:')){beginPreview(Number(command.slice(6)));return;}
+  if((previewSession||mode==='preview-route')&&command.startsWith('chapter:')){
+    const id=Number(command.slice(8));if(previewSession)restorePreview();if(mode==='preview-route')exitPreviewRoute();const chapter=CHAPTERS.find(ch=>ch.id===id);
+    if(chapter){chapterId=id;mode='chapter';modal=null;}draw();return;
+  }
+  if((previewSession||mode==='preview-route')&&['home','chapter','galaxy','album'].includes(command)){
+    if(previewSession)restorePreview();if(mode==='preview-route')exitPreviewRoute();modal=null;notice=null;
+    if(command==='galaxy'){galaxyBack=mode;mode='galaxy';}
+    else if(command==='album'){albumBack=['home','chapter','result','play','postcard'].includes(mode)?mode:'home';albumPage=0;mode='album';}
+    else mode=command;
+    draw();return;
+  }
+  if(mode==='preview-route'&&command.startsWith('level:'))exitPreviewRoute();
+  if(previewSession&&!['menu','close','sound','motion','rules','restart-confirm','restart','retry-art','rotate','undo','hint','use-hint','show-hint','turn-cabin','result'].includes(command)&&!command.startsWith('select:')&&!command.startsWith('hold:')&&!command.startsWith('turn-cabin:'))return;
   // A turn is already committed. Help may show its final layout immediately;
   // undo may restore the previous one, without queuing a late latch or input.
   const interruptTurn=cabinMotion&&mode==='play'&&!modal&&catalog.hint&&['hint','undo'].includes(command);
   if(cabinMotion&&!interruptTurn&&!['menu','close','sound','motion','rules','home','chapter','retry-art'].includes(command))return;
   if(interruptTurn){cabinMotion=null;resonance=null;}
   if(['home','chapter'].includes(command))cabinMotion=null;
-  if(a.challenge?.kind==='time')store();
+  if(a.challenge?.kind==='time'&&!previewSession)store();
   if(mode==='play'&&challengeStatus(level,a)?.failed&&!['restart','home','chapter','menu','close','sound','motion','rules','restart-confirm','retry-art'].includes(command))return;
   // Navigating away settles the saved completion; settings can pause the brief
   // reveal without consuming its time or losing the next puzzle destination.
@@ -166,12 +219,12 @@ function action(command){
   if(command.startsWith('level:')){enter(Number(command.slice(6)));return;}
   if(command.startsWith('chapter:')){
     const c=CHAPTERS.find(c=>c.id===Number(command.slice(8)));
-    if(c&&c.start<=unlocked(save,catalog)){chapterId=c.id;mode='chapter';modal=null;draw();}return;
+    if(c){chapterId=c.id;mode='chapter';modal=null;draw();}return;
   }
   if(command.startsWith('friend:')){browseFriend(Number(command.slice(7)));return;}
   if(command.startsWith('postcard:')){
     const c=CHAPTERS.find(c=>c.id===Number(command.slice(9)));
-    if(c?.postcardAvailable&&(chapterComplete(save,c)||postcardProgress(save,c.id)?.count>0)){postcardId=c.id;sceneBack=mode;mode='postcard';modal=null;draw();}return;
+    if(c?.postcardAvailable){postcardId=c.id;sceneBack=mode;mode='postcard';modal=null;draw();}return;
   }
   if(command.startsWith('arrival:')){
     const f=FRIENDS.find(f=>f.level===Number(command.slice(8)));
@@ -196,7 +249,7 @@ function action(command){
     case 'motion':save.reducedMotion=!(save.reducedMotion||systemReduced);if(systemReduced)save.reducedMotion=true;store();break;
     case 'feedback':if(catalog.sample){save.feedback=!save.feedback;resonance=null;store();}break;
     case 'restart-confirm':modal='restart-confirm';break;
-    case 'restart':enter(level.id,{restart:true});break;
+    case 'restart':if(previewSession)beginPreview(level.id);else enter(level.id,{restart:true});break;
     case 'turn-cabin':{
       if(mode!=='play'||modal||!level.cabin)break;
       const status=cabinTurnStatus(level,a,cabinIndex);
@@ -204,7 +257,7 @@ function action(command){
       cancelDrag();
       const before=structuredClone(a.placements),busy=new Set(level.pieces.flatMap(p=>before[p.id]?occupied(p,before[p.id]).map(key):[]));
       if(!turnCabin(level,a,cabinIndex))break;
-      catalog.learn?.(level,a,save,status);
+      if(!previewSession)catalog.learn?.(level,a,save,status);
       const impact=catalog.feel?.turn(level,status);
       selected=null;afterChange('cabin',null,impact);
       const occupiedNow=new Set(level.pieces.flatMap(p=>a.placements[p.id]?occupied(p,a.placements[p.id]).map(key):[]));
@@ -223,16 +276,16 @@ function action(command){
         const hint=catalog.hint(level,a);
         if(hint.status!=='ready'){say('暂未找到下一步，请稍后再试',true);break;}
         landing=null;resonance=null;for(const key of Object.keys(pops))delete pops[key];
-        a.hint=hint;a.assisted=true;save.hintUsed[hintKey(level)]=true;selected=hint.id??null;store();sound('hint');say(hint.text);break;
+        a.hint=hint;a.assisted=true;if(previewSession)previewSession.hintUsed=true;else{save.hintUsed[hintKey(level)]=true;store();}selected=hint.id??null;sound('hint');say(hint.text);break;
       }
       if(level.cabin){say(level.instruction);break;}
-      if(save.hintUsed[hintKey(level)]){modal='hint-used';break;}
+      if((previewSession?previewSession.hintUsed:save.hintUsed[hintKey(level)])){modal='hint-used';break;}
       offeredHint=findHint(level,a.placements);
       if(offeredHint.status==='ready')modal='hint';else say('暂时没找到合适的提示，可以撤销或稍后再试',true);
       break;
     case 'use-hint':
-      if(modal!=='hint'||save.hintUsed[hintKey(level)]||offeredHint?.status!=='ready')break;
-      a.hint=structuredClone(offeredHint);a.assisted=true;save.hintUsed[hintKey(level)]=true;selected=offeredHint.id;modal=null;store();sound('hint');say(offeredHint.type==='remove'?'虚线伙伴需要先回到待命区':'把高亮伙伴拖到虚线附近，会自动对齐');break;
+      if(modal!=='hint'||(previewSession?previewSession.hintUsed:save.hintUsed[hintKey(level)])||offeredHint?.status!=='ready')break;
+      a.hint=structuredClone(offeredHint);a.assisted=true;if(previewSession)previewSession.hintUsed=true;else{save.hintUsed[hintKey(level)]=true;store();}selected=offeredHint.id;modal=null;sound('hint');say(offeredHint.type==='remove'?'虚线伙伴需要先回到待命区':'把高亮伙伴拖到虚线附近，会自动对齐');break;
     case 'show-hint':modal=null;if(a.hint)selected=a.hint.id;notice=null;break;
     case 'result':if(mode==='launch')finishDeparture({animate:true,showReward:true});break;
     case 'next':finishDeparture();break;
@@ -247,9 +300,15 @@ function action(command){
         save.pendingResult.stage='travel';store();mode='travel';modal=null;
         chapterTransition={kind:'travel',elapsed:0,duration:STAR_TRAVEL_MS};
         if(save.reducedMotion||systemReduced)arriveChapter();
-      }else if(id<LEVELS[LEVELS.length-1].id)enter(id+1,{animate:true});else action('chapter');break;
+      }else if(id<LEVELS[LEVELS.length-1].id)enter(id+1,{animate:true});else{
+        chapterId=chapterFor(id).id;save.current=null;save.pendingResult=null;store();galaxyBack='chapter';mode='galaxy';modal=null;
+      }break;
     }
-    case 'album':albumBack=['home','chapter','result','play'].includes(mode)?mode:albumBack;mode='album';modal=null;notice=null;break;
+    case 'galaxy':galaxyBack=mode==='galaxy'?galaxyBack:mode;mode='galaxy';modal=null;notice=null;break;
+    case 'galaxy-return':mode=galaxyBack;modal=null;break;
+    case 'album':albumBack=['home','chapter','result','play','postcard','galaxy'].includes(mode)?mode:albumBack;albumPage=0;mode='album';modal=null;notice=null;break;
+    case 'album-prev':if(mode==='album')albumPage=Math.max(0,albumPage-1);break;
+    case 'album-next':if(mode==='album')albumPage=Math.min(Math.max(0,Math.ceil(CHAPTERS.filter(ch=>ch.postcardAvailable).length/3)-1),albumPage+1);break;
     case 'album-back':mode=albumBack;modal=null;break;
     case 'friends':{
       friendsBackChapter=chapterId;
@@ -271,7 +330,7 @@ function renderNow(){
     if(reduced||shipStatus==='failed'||shipStatus===undefined)homeArrivalSeen=true;
     else if(shipStatus==='ready'){homeArrivalSeen=true;homeArrival={elapsed:0};}
   }
-  buttons=renderer.draw({guide:catalog.guide?.(level,a,save)??null,linked:!!catalog.linked,cabinMotion,cabinStatus:cabinTurnStatus(level,a),cabinStatuses:cabinsFor(level).map((_,i)=>cabinTurnStatus(level,a,i)),sample:!!catalog.sample,resonance,wishMet:wishSatisfied(level,a.placements),save,level,a,mode,modal,challenge:challengeStatus(level,a),hasStarted,pressedControl,selected,drag,preview,returning,landing,geometry:getLayout(level,a),time,launchTime,resultReveal:resultReveal===null?null:resultReveal/320,homeArrival:homeArrival?homeArrival.elapsed/HOME_ARRIVAL_MS:null,levelArrival:levelArrival===null?null:levelArrival/ENTRY_MS,completionReward,chapterTransition,postcardCelebration:celebratingPostcard(),pops,notice,saveWarning,returnMode,albumBack,selectedFriendLevel,friendTransition,friendOffset:pointer?.kind==='friend'?pointer.offset:0,chapterId,postcardId,arrivalLevel,sceneBack,offeredHint,reduced});platform.syncControls?.(buttons,action);
+  buttons=renderer.draw({guide:catalog.guide?.(level,a,save)??null,linked:!!catalog.linked,cabinMotion,cabinStatus:cabinTurnStatus(level,a),cabinStatuses:cabinsFor(level).map((_,i)=>cabinTurnStatus(level,a,i)),sample:!!catalog.sample,previewAllowed:!!platform.previewAllowed,previewing:!!previewSession,resonance,wishMet:wishSatisfied(level,a.placements),save,level,a,mode,modal,challenge:challengeStatus(level,a),hasStarted,pressedControl,selected,drag,preview,returning,landing,geometry:getLayout(level,a),time,launchTime,resultReveal:resultReveal===null?null:resultReveal/320,homeArrival:homeArrival?homeArrival.elapsed/HOME_ARRIVAL_MS:null,levelArrival:levelArrival===null?null:levelArrival/ENTRY_MS,completionReward,chapterTransition,postcardCelebration:celebratingPostcard(),pops,notice,saveWarning,returnMode,albumBack,galaxyBack,albumPage,selectedFriendLevel,friendTransition,friendOffset:pointer?.kind==='friend'?pointer.offset:0,chapterId,postcardId,arrivalLevel,sceneBack,offeredHint,reduced});platform.syncControls?.(buttons,action);
 }
 // Input updates the snap immediately; painting is coalesced into one display frame.
 function draw(){dirty=true;queueFrame();}
@@ -410,7 +469,7 @@ function pointerUp({id,point:p}){
 function mouseUp(p){if(pointer&&!pointer.touch)pointerUp({id:pointer.id,point:p});}
 function pointerCancel(id){if(id===undefined||pointer?.id===id){cancelDrag();draw();}}
 function lostCapture(id){if(pointer?.touch&&pointer.id===id){cancelDrag();draw();}}
-function suspend(){syncChallenge();cabinMotion=null;landing=null;if(resonance?.impact)resonance=null;friendTransition=null;if(mode==='launch'||mode==='reward')finishDeparture();if(mode==='travel')arriveChapter();chapterTransition=null;levelArrival=null;completionReward=null;if(mode==='result')resultReveal=null;if(mode==='home'){homeArrival=null;homeArrivalSeen=true;}cancelDrag();store();draw();}
+function suspend(){syncChallenge();cabinMotion=null;landing=null;if(resonance?.impact)resonance=null;friendTransition=null;if(mode==='launch'||mode==='reward')finishDeparture();if(mode==='travel')arriveChapter();chapterTransition=null;levelArrival=null;completionReward=null;if(mode==='result')resultReveal=null;if(mode==='home'){homeArrival=null;homeArrivalSeen=true;}cancelDrag();if(!previewSession)store();draw();}
 function setHidden(value){syncChallenge();hidden=value;challengeClock=now();if(hidden){stopFrames();suspend();}else draw();}
 function resize(){friendTransition=null;cancelDrag();renderer.resize();draw();}
 function keyDown(e){
@@ -463,7 +522,7 @@ function update(ms){
 const advanceTime=ms=>{stopFrames();chargeChallenge(Math.max(0,Math.min(Number(ms)||0,60000)));challengeClock=now();update(Math.max(0,Math.min(Number(ms)||0,60000)));stopFrames();renderNow();dirty=false;if(animating())queueFrame();else rest();};
 const getState=()=>{
   const g=getLayout(level,a);
-  return {guide:catalog.guide?.(level,a,save)??null,linked:!!catalog.linked,cabins:cabinsFor(level),heldCabin:a.heldCabin??null,cabin:level.cabin?{...level.cabin,turns:a.cabinTurns,...cabinTurnStatus(level,a)}:null,cabinMotion,sample:!!catalog.sample,feedback:save.feedback!==false,wish:level.wish?{...level.wish,met:wishSatisfied(level,a.placements)}:null,wishBadges:save.wishBadges??{},resonance,challenge:challengeStatus(level,a),coordinateSystem:'Canvas 390 logical px wide with viewport-adapted height, origin top-left, x right, y down; grid origin board.x/y, one cell = board.u. Touch lift = min(24px, 0.25 cell); drag.display is the magnetic visual position.',mode,modal,launchTime,friendTransition:friendTransition?{...friendTransition}:null,resultReveal:resultReveal===null?null:resultReveal/320,homeArrival:homeArrival?{progress:homeArrival.elapsed/HOME_ARRIVAL_MS}:null,levelArrival:levelArrival===null?null:levelArrival/ENTRY_MS,completionReward:completionReward?{...completionReward}:null,chapterTransition:chapterTransition?{...chapterTransition}:null,postcardCelebration:celebratingPostcard(),art:renderer.getArtStatus?.()??{},journey:{chapterId,postcardId,arrivalLevel,selectedFriendLevel,chapters:CHAPTERS.map(c=>({id:c.id,name:c.name,complete:chapterComplete(save,c),availableEnd:c.availableEnd,fragments:postcardProgress(save,c.id)})),friends:FRIENDS.filter(f=>save.cleared[f.level]).map(f=>({name:f.name,level:f.level,chapterId:f.chapterId,unread:!!save.unreadFriends[f.level]}))},tray:{bounds:g.trayBounds,interior:g.trayInterior??null},level:{chapterId:level.chapterId,id:level.id,title:level.title,board:level.board,geometry:g.board},pieces:g.pieces.map(p=>({id:p.id,locked:!!p.locked,heavy:!!p.heavy,cells:p.oriented,rotation:p.r,placed:a.placements[p.id]??null,view:p.view,tray:p.tray})),selected,drag,preview,landing,assisted:a.assisted,hint:a.hint,hintUsed:!!save.hintUsed[hintKey(level)],undoCount:a.history.length,progress:{cleared:Object.keys(save.cleared).map(Number),independent:Object.keys(save.independent).map(Number),unlocked:unlocked(save,catalog)},notice:notice?.text??null,saveWarning,buttons:buttons.filter(b=>!b.piece).map(({id,label,x,y,w,h=50,disabled})=>({id,label,x,y,w,h,disabled:!!disabled}))};
+  return {guide:catalog.guide?.(level,a,save)??null,linked:!!catalog.linked,cabins:cabinsFor(level),heldCabin:a.heldCabin??null,cabin:level.cabin?{...level.cabin,turns:a.cabinTurns,...cabinTurnStatus(level,a)}:null,cabinMotion,sample:!!catalog.sample,previewAllowed:!!platform.previewAllowed,previewing:!!previewSession,galaxyBack,albumPage,feedback:save.feedback!==false,wish:level.wish?{...level.wish,met:wishSatisfied(level,a.placements)}:null,wishBadges:save.wishBadges??{},resonance,challenge:challengeStatus(level,a),coordinateSystem:'Canvas 390 logical px wide with viewport-adapted height, origin top-left, x right, y down; grid origin board.x/y, one cell = board.u. Touch lift = min(24px, 0.25 cell); drag.display is the magnetic visual position.',mode,modal,launchTime,friendTransition:friendTransition?{...friendTransition}:null,resultReveal:resultReveal===null?null:resultReveal/320,homeArrival:homeArrival?{progress:homeArrival.elapsed/HOME_ARRIVAL_MS}:null,levelArrival:levelArrival===null?null:levelArrival/ENTRY_MS,completionReward:completionReward?{...completionReward}:null,chapterTransition:chapterTransition?{...chapterTransition}:null,postcardCelebration:celebratingPostcard(),art:renderer.getArtStatus?.()??{},journey:{chapterId,postcardId,arrivalLevel,selectedFriendLevel,chapters:CHAPTERS.map(c=>({id:c.id,name:c.name,complete:chapterComplete(save,c),availableEnd:c.availableEnd,fragments:postcardProgress(save,c.id)})),friends:FRIENDS.filter(f=>save.cleared[f.level]).map(f=>({name:f.name,level:f.level,chapterId:f.chapterId,unread:!!save.unreadFriends[f.level]}))},tray:{bounds:g.trayBounds,interior:g.trayInterior??null},level:{chapterId:level.chapterId,id:level.id,title:level.title,board:level.board,geometry:g.board},pieces:g.pieces.map(p=>({id:p.id,locked:!!p.locked,heavy:!!p.heavy,cells:p.oriented,rotation:p.r,placed:a.placements[p.id]??null,view:p.view,tray:p.tray})),selected,drag,preview,landing,assisted:a.assisted,hint:a.hint,hintUsed:previewSession?previewSession.hintUsed:!!save.hintUsed[hintKey(level)],undoCount:a.history.length,progress:{cleared:Object.keys(save.cleared).map(Number),independent:Object.keys(save.independent).map(Number),unlocked:unlocked(save,catalog)},notice:notice?.text??null,saveWarning,buttons:buttons.filter(b=>!b.piece).map(({id,label,x,y,w,h=50,disabled})=>({id,label,x,y,w,h,disabled:!!disabled}))};
 };
 draw();
 return {action,pointerDown,pointerMove,pointerUp,mouseUp,pointerCancel,lostCapture,suspend,setHidden,resize,redraw:draw,pressControl:id=>{if(id&&chapterTransition?.kind==='route')chapterTransition=null;pressedControl=id;draw();},keyDown,advanceTime,getState,getButtons:()=>buttons,destroy(){hidden=true;cancelDrag();stopFrames();}};

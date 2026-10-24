@@ -5,6 +5,10 @@
     {
       "name": "linked-assets",
       "root": "linked-assets"
+    },
+    {
+      "name": "journey-assets",
+      "root": "journey-assets"
     }
   ]
 }

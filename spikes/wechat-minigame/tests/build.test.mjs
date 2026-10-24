@@ -5,7 +5,7 @@ import {readFileSync,readdirSync} from 'node:fs';
 import path from 'node:path';
 import {requireFromTest,root} from './runtime-harness.mjs';
 
-const expected=['art-assets.js','canvas-path.js','controller.js','core.js','levels.js','music.js','render.js','storage.js',
+const expected=['art-assets.js','journey-art.js','canvas-path.js','controller.js','core.js','levels.js','music.js','render.js','storage.js',
   'production-campaign.js','linked-campaign-data.js','relay-campaign-data.js','transfer-campaign-data.js','linked-ui.js','linked-guide.js','linked-hint.js','linked-feel.js','linked-sound.js',
   'linked-dock.js','linked-materials.js','linked-creature.js','linked-clutch.js','linked-hint-ui.js',
   'crew-l-sample.js','crew-family-materials.js','crew-family-data.js','crew-surface.js'].sort();
@@ -22,6 +22,7 @@ test('one deterministic build emits the complete CJS runtime',()=>{
   for(const name of ['logo','ship','space','route','crew','album','island','cabin','postcard-desk','postcard-mint','postcard-echo','postcard-ring','postcard-title','postcard-caption'])assert.deepEqual(readFileSync(path.join(root,'assets/art/p1',name+'.png')),readFileSync(path.join(root,'../../assets/art/p1',name+'.png')));
   assert.deepEqual(readFileSync(path.join(root,'linked-assets/assets/art/p1/hull.png')),readFileSync(path.join(root,'../../assets/art/p1/hull.png')),'the shared hull moved out of the main package');
   for(const file of ['linked-materials/boarding-console.png','linked-materials/hull-wide.png',...[...'ABCDEFG'].map(id=>`crew-family/${id}.png`),...[0,1,2,3].map(turn=>`crew-l-sample/turn-${turn}.png`)])assert.deepEqual(readFileSync(path.join(root,'linked-assets/assets',file)),readFileSync(path.join(root,'../../assets/art/linked-native',file)));
+  for(const file of ['postcard-turntable.png','postcard-twin.png','postcard-dawn.png','planet-mint.png','planet-echo.png','planet-ring.png','planet-turntable.png','planet-twin.png','planet-dawn.png'])assert.deepEqual(readFileSync(path.join(root,'journey-assets/assets/journey',file)),readFileSync(path.join(root,'../../assets/art/journey-native',file)));
   assert.deepEqual(readFileSync(path.join(root,'assets/audio/star-voyage.mp3')),readFileSync(path.join(root,'../../assets/audio/star-voyage.mp3')));
   assert.deepEqual(after,before);assert.deepEqual(readdirSync(path.join(root,'dist')).sort(),expected);
   for(const [name,source]of Object.entries(after)){assert(!/^\s*(?:import|export)\b/m.test(source),name);assert(!source.includes('import.meta'),name);assert(!source.includes('structuredClone('),name);assert(!source.includes('.at('),name);}

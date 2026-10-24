@@ -16,18 +16,28 @@ test('native full chapter reference and live hints finish 51–60 and keep sixty
   for(const candidate of candidates){
    assert.equal(game.getState().level.id,candidate.id);let n=0;
    while(game.getState().mode==='play'&&n<40){let step=candidate.referenceSteps[n];if(hints){click(h,game,'hint');step=game.getState().hint;assert.equal(step?.status,'ready');}runStep(h,game,step);n++;}
-   assert.equal(game.getState().mode,'launch',`L${candidate.id}`);assert.equal(game.getState().assisted,hints);game.advanceTime(2000);
+   assert.equal(game.getState().mode,'launch',`L${candidate.id}`);assert.equal(game.getState().assisted,hints);
+   if(candidate.id<60)game.advanceTime(2000);
+   else{
+    game.advanceTime(1500);assert.equal(game.getState().mode,'reward');assert.equal(game.getState().completionReward.chapterEnd,true);
+    game.advanceTime(1360);assert.equal(game.getState().mode,'postcard');assert.equal(game.getState().journey.postcardId,6);game.advanceTime(720);
+    click(h,game,'journey-next');
+   }
   }
-  assert.equal(game.getState().mode,'chapter');assert.equal(game.getState().journey.chapterId,6);assert.equal(game.getState().progress.cleared.length,60);game.destroy();
+  assert.equal(game.getState().mode,'galaxy');assert.equal(game.getState().journey.chapterId,6);assert.equal(game.getState().progress.cleared.length,60);game.destroy();
  }
 });
 test('50-level saves, pending departure and replays migrate without losing progress or hints',()=>{
  const l=catalog.levels[49],route=JSON.parse(readFileSync(new URL('../../../docs/secondary-development/levels-41-50/candidates.json',import.meta.url))).candidates.at(-1).referenceSteps;
  for(const mode of ['cleared','pending','replay']){
-  const save=saveForLevel(l);save.cleared[50]=true;save.independent[50]=true;save.hintUsed['48:1']=true;save.learned={turn:true,heavy:true,hold:true};save.current=null;
+  const save=saveForLevel(l);save.reducedMotion=false;save.cleared[50]=true;save.independent[50]=true;save.hintUsed['48:1']=true;save.learned={turn:true,heavy:true,hold:true};save.current=null;
   if(mode!=='cleared')save.current=newAttempt(l);
   if(mode==='pending'){for(const s of route)assert(applyLinkedStep(l,save.current,s));save.pendingResult={levelId:50,first:true,independent:true};}
   const seed=new Map([[SAVE_KEY,JSON.stringify(save)]]),{h,game}=createFixture({seed});if(game.getState().mode==='home')click(h,game,'home-continue');
+  if(mode==='pending'){
+   assert.equal(game.getState().mode,'postcard');assert.equal(game.getState().journey.postcardId,5);click(h,game,'journey-next');assert.equal(game.getState().mode,'travel');
+   game.advanceTime(1320);assert.equal(game.getState().mode,'chapter');click(h,game,'level-51');
+  }
   assert.equal(game.getState().level.id,mode==='replay'?50:51);if(mode!=='replay')assert.equal(game.getState().heldCabin,0);
   const stored=JSON.parse(seed.get(SAVE_KEY));assert.deepEqual(stored.cleared,save.cleared);assert.deepEqual(stored.independent,save.independent);assert.equal(stored.hintUsed['48:1'],true);game.destroy();
  }

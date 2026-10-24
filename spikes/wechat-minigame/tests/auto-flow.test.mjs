@@ -16,7 +16,7 @@ test('only a first completed chapter pauses; replay and the former level-30 endi
     const {h,game}=departure(id,{replay});game.advanceTime(!replay?3700:1740);assert.equal(game.getState().mode,mode);assert.equal(game.getState().level.id,target);
     assert(!game.getState().buttons.some(b=>b.id==='next'||b.id==='level-19'));
     if(id===12&&!replay){assert(game.getState().postcardCelebration);assert.equal(game.getState().buttons.find(b=>b.id==='journey-next').label,'前往回声星');click(h,game,'journey-next');game.advanceTime(1320);assert.equal(game.getState().mode,'chapter');click(h,game,'level-13');assert.equal(game.getState().level.id,13);}
-    if(id===30&&!replay){assert.equal(game.getState().buttons.find(b=>b.id==='journey-next').label,'前往转盘港');click(h,game,'journey-next');game.advanceTime(1320);assert.equal(game.getState().mode,'chapter');assert.equal(game.getState().journey.chapterId,4);click(h,game,'level-31');assert.equal(game.getState().level.id,31);}
+    if(id===30&&!replay){assert.equal(game.getState().buttons.find(b=>b.id==='journey-next').label,'前往转盘星');click(h,game,'journey-next');game.advanceTime(1320);assert.equal(game.getState().mode,'chapter');assert.equal(game.getState().journey.chapterId,4);click(h,game,'level-31');assert.equal(game.getState().level.id,31);}
     if(replay)assert.equal(game.getState().completionReward,null);game.destroy();
   }
 });
