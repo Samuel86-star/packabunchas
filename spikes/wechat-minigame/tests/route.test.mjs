@@ -15,8 +15,8 @@ test('route makes its current waypoint the continuation; locked nodes cannot sta
   assert(!buttons.some(b=>['back','continue'].includes(b.id)));
   assert.equal(buttons.find(b=>b.id==='level-8').label,'第 08 关 · 继续');
   assert(buttons.find(b=>b.id==='level-7').label.includes('可重玩'));
-  assert(buttons.find(b=>b.id==='chapter-2').disabled);
-  click(h,game,'level-9');assert.equal(game.getState().mode,'chapter');
+  assert(!buttons.find(b=>b.id==='chapter-2').disabled);
+  click(h,game,'level-9');assert.equal(game.getState().mode,'chapter');click(h,game,'chapter-2');assert.equal(game.getState().journey.chapterId,2);assert(game.getState().buttons.find(b=>b.id==='level-13').disabled);click(h,game,'chapter-1');
   click(h,game,'level-8');assert.equal(game.getState().mode,'play');assert.equal(game.getState().level.id,8);
   game.destroy();
 });
@@ -27,7 +27,7 @@ test('chapter browsing and returning through settings preserve the unfinished pu
   click(h,game,'chapter-1');assert.equal(game.getState().journey.chapterId,1);
   click(h,game,'chapter-2');assert.equal(game.getState().journey.chapterId,2);
   assert.equal(game.getState().buttons.filter(b=>b.id.startsWith('level-')).length,12);
-  assert(game.getState().buttons.find(b=>b.id==='level-19').disabled);assert(game.getState().buttons.find(b=>b.id==='chapter-3').disabled);
+  assert(game.getState().buttons.find(b=>b.id==='level-19').disabled);assert(!game.getState().buttons.find(b=>b.id==='chapter-3').disabled);
   click(h,game,'menu');click(h,game,'modal-home');click(h,game,'home-route');click(h,game,'level-18');
   assert.deepEqual(game.getState().pieces[0].placed,LEVELS[17].solution.A);assert(game.getState().hintUsed);
   assert.deepEqual(JSON.parse(seed.get(SAVE_KEY)).current,before.current);

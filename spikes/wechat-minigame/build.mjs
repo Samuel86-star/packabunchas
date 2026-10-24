@@ -2,20 +2,22 @@ import {readFileSync,mkdirSync,writeFileSync,renameSync,existsSync,unlinkSync,co
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {ART_ASSETS} from '../../demo/art-assets.js';
-import {inspectProductionArt,inspectProductionLinkedArt,inspectProductionMusic,assertResourceBudget,assertLinkedResourceBudget,checkNativeArtFiles,checkLinkedNativeArtFiles,LINKED_NATIVE_ART_FILES} from '../../assets/art/resource-budget.mjs';
+import {inspectProductionArt,inspectProductionLinkedArt,inspectProductionJourneyArt,inspectProductionMusic,assertResourceBudget,assertLinkedResourceBudget,assertJourneyResourceBudget,checkNativeArtFiles,checkLinkedNativeArtFiles,checkJourneyNativeArtFiles,LINKED_NATIVE_ART_FILES,JOURNEY_ART_FILES} from '../../assets/art/resource-budget.mjs';
 const root=path.dirname(fileURLToPath(import.meta.url)),demo=path.resolve(root,'../../demo'),dist=path.join(root,'dist');
-const modules=['core','levels','storage','canvas-path','art-assets','music','render','controller',
+const modules=['core','levels','storage','canvas-path','art-assets','journey-art','music','render','controller',
   'production-campaign','linked-campaign-data','relay-campaign-data','transfer-campaign-data','linked-ui','linked-guide','linked-hint','linked-feel','linked-sound',
   'linked-dock','linked-materials','linked-creature','linked-clutch','linked-hint-ui',
   'crew-l-sample','crew-family-materials','crew-family-data','crew-surface'];
 const artDirectory=path.resolve(root,'../../assets/art/p1'),artStats=inspectProductionArt(artDirectory);
 const linkedArtDirectory=path.resolve(root,'../../assets/art/linked-native'),linkedArtStats=inspectProductionLinkedArt(linkedArtDirectory,{baseDecodedRGBABytes:artStats.decodedRGBABytes});
+const journeyArtDirectory=path.resolve(root,'../../assets/art/journey-native'),journeyArtStats=inspectProductionJourneyArt(journeyArtDirectory,{baseDecodedRGBABytes:artStats.decodedRGBABytes+linkedArtStats.decodedRGBABytes});
 const movedHull=readFileSync(path.join(artDirectory,'hull.png')),mainImageBytes=artStats.imageBytes-movedHull.length;
 const audioDirectory=path.resolve(root,'../../assets/audio'),audioStats=inspectProductionMusic(audioDirectory);
 const license=readFileSync(path.resolve(root,'../../LICENSE'));
 // Fail before changing generated output; never silently delete unknown files.
 checkNativeArtFiles(path.join(root,'assets'),{allowMissing:true,allowMovedHull:true});
 checkLinkedNativeArtFiles(path.join(root,'linked-assets/assets'),{allowMissing:true});
+checkJourneyNativeArtFiles(path.join(root,'journey-assets/assets/journey'),{allowMissing:true});
 // These shared modules use only named relative imports and declaration exports.
 // Fail on unsupported syntax rather than silently shipping a partial conversion.
 const outputs=modules.map(name=>{
@@ -39,7 +41,7 @@ const outputs=modules.map(name=>{
 });
 const scriptBytes=outputs.reduce((n,[,source])=>n+Buffer.byteLength(source),0)+['game.js','runtime.js'].reduce((n,file)=>n+readFileSync(path.join(root,file)).length,0);
 const runtimeBytes=mainImageBytes+audioStats.audioBytes+scriptBytes+license.length;
-assertResourceBudget({imageBytes:mainImageBytes,decodedRGBABytes:artStats.decodedRGBABytes+linkedArtStats.decodedRGBABytes,audioBytes:audioStats.audioBytes,runtimeBytes});
+assertResourceBudget({imageBytes:mainImageBytes,decodedRGBABytes:artStats.decodedRGBABytes+linkedArtStats.decodedRGBABytes+journeyArtStats.decodedRGBABytes,audioBytes:audioStats.audioBytes,runtimeBytes});
 writeFileSync(path.join(root,'LICENSE.txt'),license);
 mkdirSync(dist,{recursive:true});
 for(const [name,source]of outputs){const target=path.join(dist,name+'.js');writeFileSync(target+'.tmp',source);renameSync(target+'.tmp',target);}
@@ -57,7 +59,13 @@ for(const file of LINKED_NATIVE_ART_FILES){const target=path.join(root,'linked-a
 const linkedEntry='// Resource-only linked campaign subpackage.\n';
 writeFileSync(path.join(root,'linked-assets/game.js'),linkedEntry);
 assertLinkedResourceBudget({imageBytes:linkedArtStats.imageBytes+movedHull.length,packageBytes:linkedArtStats.imageBytes+movedHull.length+Buffer.byteLength(linkedEntry),decodedRGBABytes:linkedArtStats.decodedRGBABytes},{baseDecodedRGBABytes:artStats.decodedRGBABytes});
+mkdirSync(path.join(root,'journey-assets/assets/journey'),{recursive:true});
+for(const file of JOURNEY_ART_FILES)copyFileSync(path.join(journeyArtDirectory,file),path.join(root,'journey-assets/assets/journey',file));
+const journeyEntry='// Resource-only journey artwork subpackage.\n';
+writeFileSync(path.join(root,'journey-assets/game.js'),journeyEntry);
+assertJourneyResourceBudget({packageBytes:journeyArtStats.imageBytes+Buffer.byteLength(journeyEntry),decodedRGBABytes:journeyArtStats.decodedRGBABytes},{baseDecodedRGBABytes:artStats.decodedRGBABytes+linkedArtStats.decodedRGBABytes});
 checkNativeArtFiles(path.join(root,'assets'));
 checkLinkedNativeArtFiles(path.join(root,'linked-assets/assets'));
-console.log(`Resource budget OK: main PNG ${mainImageBytes} B, linked PNG ${linkedArtStats.imageBytes+movedHull.length} B, combined RGBA ${((artStats.decodedRGBABytes+linkedArtStats.decodedRGBABytes)/1024**2).toFixed(2)} MiB, audio ${audioStats.audioBytes} B, license ${license.length} B, main PNG + audio + JS + license ${runtimeBytes} B.`);
+checkJourneyNativeArtFiles(path.join(root,'journey-assets/assets/journey'));
+console.log(`Resource budget OK: main PNG ${mainImageBytes} B, linked PNG ${linkedArtStats.imageBytes+movedHull.length} B, journey PNG ${journeyArtStats.imageBytes} B, combined RGBA ${((artStats.decodedRGBABytes+linkedArtStats.decodedRGBABytes+journeyArtStats.decodedRGBABytes)/1024**2).toFixed(2)} MiB, audio ${audioStats.audioBytes} B, license ${license.length} B, main PNG + audio + JS + license ${runtimeBytes} B.`);
 console.log(`Built ${outputs.length} shared modules, 60 campaign levels, 6 chapters and full UI.`);

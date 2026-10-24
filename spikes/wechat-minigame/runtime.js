@@ -6,6 +6,7 @@ const {playLinkedSound}=require('./dist/linked-sound.js');
 const {newAttempt,validLayout,complete}=require('./dist/core.js');
 const {freshSave,settle}=require('./dist/storage.js');
 const {ART_ASSETS,loadGameArt}=require('./dist/art-assets.js');
+const {JOURNEY_ART_ASSETS,loadJourneyArt}=require('./dist/journey-art.js');
 const {createMusic}=require('./dist/music.js');
 
 const SAVE_KEY='packabunchas.rescue.wechat.v1';
@@ -20,7 +21,7 @@ function migrateLegacy(raw){
   return JSON.stringify(save);
 }
 function createWechatGame({wx,canvas,requestFrame,cancelFrame,now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout}){
-  let active=null,hidden=false,audio=null,brandIcon=null,destroyed=false,artLoader=null,linkedLoader=null,hullLoader=null,packageState='idle';
+  let active=null,hidden=false,audio=null,brandIcon=null,destroyed=false,artLoader=null,journeyArtLoader=null,linkedLoader=null,hullLoader=null,packageState='idle',journeyPackageState='idle';
   let artStatus={};
   const music=createMusic({createAudio:()=>wx.createInnerAudioContext(),src:'assets/audio/star-voyage.mp3',onError:()=>console.warn('背景音乐暂不可用，游戏可继续')});
   function viewport(){
@@ -59,7 +60,8 @@ function createWechatGame({wx,canvas,requestFrame,cancelFrame,now=Date.now,setTi
   }
   // Use one clock for both scheduling and callbacks; platform RAF timestamps can
   // have a different epoch from Date.now(). No animation runs while idle.
-  const game=createGame({renderer,storage,catalog,platform:{now,requestFrame:fn=>requestFrame(()=>fn(now())),cancelFrame,setTimer,clearTimer,sound,setSoundEnabled:music.setEnabled,retryArt:()=>{artLoader?.retry();hullLoader?.retry();if(packageState==='failed')loadPackage();}}});
+  let previewAllowed=false;try{previewAllowed=['develop','trial'].includes(wx.getAccountInfoSync?.()?.miniProgram?.envVersion);}catch{/* Release-safe default. */}
+  const game=createGame({renderer,storage,catalog,platform:{now,requestFrame:fn=>requestFrame(()=>fn(now())),cancelFrame,setTimer,clearTimer,previewAllowed,sound,setSoundEnabled:music.setEnabled,retryArt:()=>{artLoader?.retry();hullLoader?.retry();journeyArtLoader?.retry();if(packageState==='failed')loadPackage();if(journeyPackageState==='failed')loadJourneyPackage();}}});
   function loadBrand(){
     if(brandIcon||!wx.createImage)return;
     brandIcon=wx.createImage();
@@ -83,7 +85,20 @@ function createWechatGame({wx,canvas,requestFrame,cancelFrame,now=Date.now,setTi
     const fail=()=>{if(!destroyed){packageState='failed';reportArt({hull:'failed'});}};
     try{wx.loadSubpackage({name:'linked-assets',success,fail});}catch{fail();}
   }
+  function loadJourneyPackage(){
+    if(destroyed||journeyPackageState==='loading'||journeyPackageState==='ready')return;
+    journeyPackageState='loading';reportArt(Object.fromEntries(JOURNEY_ART_ASSETS.map(asset=>[asset.id,'loading'])));
+    const success=()=>{
+      if(destroyed)return;
+      journeyPackageState='ready';
+      journeyArtLoader=loadJourneyArt({createImage:()=>wx.createImage(),resolve:file=>'journey-assets/assets/journey/'+file,
+        onAsset:(id,image)=>renderer.setArtAsset(id,image),onState:reportArt});
+    };
+    const fail=()=>{if(!destroyed){journeyPackageState='failed';reportArt(Object.fromEntries(JOURNEY_ART_ASSETS.map(asset=>[asset.id,'failed'])));}};
+    try{wx.loadSubpackage({name:'journey-assets',success,fail});}catch{fail();}
+  }
   loadPackage();
+  loadJourneyPackage();
   const inside=(b,p)=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+(b.h??50);
   const touchFor=(e,id)=>Array.from(e.changedTouches??[]).find(t=>id===undefined||t.identifier===id);
   const point=t=>renderer.screenToGame({x:t.clientX,y:t.clientY});
@@ -126,6 +141,6 @@ function createWechatGame({wx,canvas,requestFrame,cancelFrame,now=Date.now,setTi
   function resize(){active=null;game.resize();}
   const listeners={TouchStart:start,TouchMove:move,TouchEnd:end,TouchCancel:cancel,Hide:hide,Show:show,WindowResize:resize,AudioInterruptionBegin:()=>music.setInterrupted(true),AudioInterruptionEnd:()=>music.setInterrupted(false)};
   for(const [name,fn]of Object.entries(listeners))wx['on'+name]?.(fn);
-  return {getState:game.getState,advanceTime:game.advanceTime,getViewport:renderer.getViewport,destroy(){music.destroy();destroyed=true;active=null;artLoader?.destroy();hullLoader?.destroy();linkedLoader?.destroy();if(brandIcon){brandIcon.onload=null;brandIcon.onerror=null;}game.destroy();for(const [name,fn]of Object.entries(listeners))wx['off'+name]?.(fn);try{audio?.close()?.catch?.(()=>{});}catch{}}};
+  return {getState:game.getState,advanceTime:game.advanceTime,getViewport:renderer.getViewport,destroy(){music.destroy();destroyed=true;active=null;artLoader?.destroy();hullLoader?.destroy();journeyArtLoader?.destroy();linkedLoader?.destroy();if(brandIcon){brandIcon.onload=null;brandIcon.onerror=null;}game.destroy();for(const [name,fn]of Object.entries(listeners))wx['off'+name]?.(fn);try{audio?.close()?.catch?.(()=>{});}catch{}}};
 }
 module.exports={createWechatGame,SAVE_KEY,LEGACY_KEY,migrateLegacy};

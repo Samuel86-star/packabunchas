@@ -19,7 +19,14 @@ test('native touch completes levels 31-40 through both reference and hint routes
     if(useHints){click(h,game,'hint');step=game.getState().hint;assert.equal(step?.status,'ready',`L${candidate.id} hint ${index}`);}
     runStep(h,game,step);index++;
    }
-   assert.equal(game.getState().mode,'launch',`L${candidate.id} departure`);assert.equal(game.getState().assisted,useHints);game.advanceTime(2000);
+   assert.equal(game.getState().mode,'launch',`L${candidate.id} departure`);assert.equal(game.getState().assisted,useHints);
+   if(candidate.id<40)game.advanceTime(2000);
+   else{
+    game.advanceTime(1500);assert.equal(game.getState().mode,'reward');assert.equal(game.getState().completionReward.chapterEnd,true);
+    game.advanceTime(1360);assert.equal(game.getState().mode,'postcard');assert.equal(game.getState().journey.postcardId,4);game.advanceTime(720);
+    click(h,game,'journey-next');assert.equal(game.getState().mode,'travel');game.advanceTime(1320);assert.equal(game.getState().mode,'chapter');assert.equal(game.getState().journey.chapterId,5);
+    click(h,game,'level-41');
+   }
   }
   assert.equal(game.getState().mode,'play');assert.equal(game.getState().level.id,41);assert.equal(game.getState().journey.chapterId,5);assert.equal(game.getState().progress.cleared.length,40);
   const saved=JSON.parse(seed.get(SAVE_KEY));assert.equal(Object.keys(saved.cleared).length,40);assert.equal(saved.current.levelId,41);game.destroy();
@@ -47,11 +54,17 @@ test('a crew drag through a cabin corner rotates no cabin and returns the crew t
 test('subpackage failure can retry without changing progress; a late completion cannot revive a destroyed game',()=>{
  const h=harness(),requests=[];h.wx.loadSubpackage=request=>requests.push(request);
  const make=()=>requireFromTest(path.join(root,'runtime.js')).createWechatGame({wx:h.wx,canvas:h.canvas,requestFrame:h.requestFrame,cancelFrame:h.cancelFrame,now:h.now,setTimer:h.setTimer,clearTimer:h.clearTimer});
- const game=make();h.flushFrame();assert.equal(requests.length,1);requests[0].fail();h.flushFrame();assert.equal(game.getState().art.hull,'failed');
- const before=game.getState().pieces;click(h,game,'menu');click(h,game,'modal-retry-art');assert.equal(requests.length,2);requests[1].success();
+ const game=make();h.flushFrame();assert.deepEqual(requests.map(request=>request.name).sort(),['journey-assets','linked-assets']);const linked=()=>requests.filter(request=>request.name==='linked-assets'),journey=()=>requests.filter(request=>request.name==='journey-assets');linked()[0].fail();journey()[0].fail();h.flushFrame();assert.equal(game.getState().art.hull,'failed');assert.equal(game.getState().art['postcard-turntable'],'failed');
+ const before=game.getState().pieces;click(h,game,'menu');click(h,game,'modal-retry-art');assert.equal(linked().length,2);assert.equal(journey().length,2);linked()[1].success();journey()[1].success();
  for(const image of h.images)image.onload?.();h.flushFrame();assert.equal(game.getState().art.hull,'ready');assert.deepEqual(game.getState().pieces,before);
  game.destroy();for(const image of h.images){assert.equal(image.onload,null);assert.equal(image.onerror,null);}
  const other=harness(),pending=[];other.wx.loadSubpackage=request=>pending.push(request);
  const second=requireFromTest(path.join(root,'runtime.js')).createWechatGame({wx:other.wx,canvas:other.canvas,requestFrame:other.requestFrame,cancelFrame:other.cancelFrame,now:other.now});
- second.destroy();const count=other.images.length;pending[0].success();assert.equal(other.images.length,count);assert.equal(other.frames.size,0);
+ second.destroy();const count=other.images.length;for(const request of pending)request.success();assert.equal(other.images.length,count);assert.equal(other.frames.size,0);
+});
+
+test('native preview is limited to develop and trial environments',()=>{
+ for(const [envVersion,allowed] of [['develop',true],['trial',true],['release',false],[undefined,false]]){
+  const {game}=createFixture({envVersion});assert.equal(game.getState().previewAllowed,allowed,envVersion??'missing');game.destroy();
+ }
 });

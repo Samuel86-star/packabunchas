@@ -42,7 +42,7 @@ test('future companions are visible previews while rewards and reunion memories 
   assert(!fresh.game.getState().buttons.some(b=>b.id==='memory-16'));
   assert(fresh.h.context.calls.some(c=>c[0]==='fillText'&&c[1]==='完成第 16 关，与 TA 相遇'));
   click(fresh.h,fresh.game,'return');click(fresh.h,fresh.game,'home-album');click(fresh.h,fresh.game,'album-card-1');
-  assert.equal(fresh.game.getState().mode,'album');fresh.game.destroy();
+  assert.equal(fresh.game.getState().mode,'postcard');assert.equal(fresh.game.getState().journey.chapters[0].fragments.count,0);assert.equal(fresh.game.getState().journey.chapters[0].complete,false);fresh.game.destroy();
   const {h,game,seed}=fixture(),before=seed.get(SAVE_KEY);click(h,game,'home-friends');click(h,game,'memory-16');
   assert.deepEqual(game.getState().buttons.map(b=>b.id),['menu','journey-next']);
   click(h,game,'journey-next');assert.equal(game.getState().mode,'friends');assert.equal(seed.get(SAVE_KEY),before);game.destroy();

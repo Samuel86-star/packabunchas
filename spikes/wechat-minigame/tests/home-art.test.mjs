@@ -55,7 +55,7 @@ test('new players enter from home; browsing friends and settings returns without
   assert.equal(game.getState().mode,'home');
   assert.equal(game.getState().buttons.find(b=>b.id==='home-continue').label,'开始救援');
   assert(!game.getState().buttons.find(b=>b.id==='home-album').disabled);
-  click(h,game,'home-album');assert(game.getState().buttons.find(b=>b.id==='album-card-1').disabled);click(h,game,'album-return');
+  click(h,game,'home-album');assert(!game.getState().buttons.find(b=>b.id==='album-card-1').disabled);click(h,game,'album-return');
   click(h,game,'home-friends');click(h,game,'return');assert.equal(game.getState().mode,'home');
   click(h,game,'menu');assert(!game.getState().buttons.some(b=>b.id==='modal-restart'));
   click(h,game,'modal-dismiss');click(h,game,'home-continue');
@@ -106,15 +106,15 @@ test('a completed level-30 result migrates the old ledger and continues at level
   assert.deepEqual(game.getState().progress.cleared,Array.from({length:30},(_,i)=>i+1));game.destroy();
 });
 
-test('after all 60 production levels home leads to the final route, while an unfinished replay still resumes',()=>{
+test('after all 60 production levels home leads to the six-star overview, while an unfinished replay still resumes',()=>{
   for(const replay of [false,true]){
     const saved=saveForLevel(LEVELS[17]);for(let i=1;i<=60;i++)saved.cleared[i]=true;
     saved.current=replay?saveForLevel(LEVELS[0],{placements:{A:LEVELS[0].solution.A}}).current:null;
     const {h,game}=createFixture({seed:new Map([[SAVE_KEY,JSON.stringify(saved)]])});
     assert.equal(game.getState().mode,'home');click(h,game,'home-continue');
-    assert.equal(game.getState().mode,replay?'play':'chapter');
+    assert.equal(game.getState().mode,replay?'play':'galaxy');
     if(replay)assert.deepEqual(game.getState().pieces[0].placed,LEVELS[0].solution.A);
-    if(!replay){assert.equal(game.getState().journey.chapterId,6);click(h,game,'level-60');assert.equal(game.getState().mode,'play');assert.equal(game.getState().level.id,60);}
+    if(!replay){assert.equal(game.getState().journey.chapterId,6);click(h,game,'star-6');click(h,game,'level-60');assert.equal(game.getState().mode,'play');assert.equal(game.getState().level.id,60);}
     game.destroy();
   }
 });
@@ -147,7 +147,7 @@ test('home settings follows the native capsule and remains touchable above the c
     click(h,game,'modal-dismiss');assert.equal(game.getState().mode,'home');
     const cta=game.getState().buttons.find(b=>b.id==='home-continue'),route=game.getState().buttons.find(b=>b.id==='home-route');
     assert((route.y-cta.y-cta.h)*v.scale>=48,'separate primary rescue from collection entries');
-    click(h,game,'home-album');assert.equal(game.getState().mode,'album');click(h,game,'album-card-1');assert.equal(game.getState().mode,'album','uncollected postcard stays locked');click(h,game,'album-return');
+    click(h,game,'home-album');assert.equal(game.getState().mode,'album');click(h,game,'album-card-1');assert.equal(game.getState().mode,'postcard','uncollected postcard opens its milestone preview');click(h,game,'scene-back');click(h,game,'album-return');
     click(h,game,'home-route');assert.equal(game.getState().mode,'chapter');
     game.destroy();
   }
@@ -172,11 +172,11 @@ test('play settings replaces back; route and resume retain placements, undo and 
   game.destroy();
 });
 
-test('album opens before completion but unearned postcards cannot be entered',()=>{
+test('album previews unearned postcards without granting progress or rewards',()=>{
   const {h,game}=createFixture();
   click(h,game,'home-album');assert.equal(game.getState().mode,'album');
-  assert(game.getState().buttons.find(b=>b.id==='album-card-1').disabled);click(h,game,'album-card-1');assert.equal(game.getState().mode,'album');
-  assert(game.getState().buttons.find(b=>b.id==='album-card-2').disabled);assert(game.getState().buttons.find(b=>b.id==='album-card-3').disabled);
+  assert(!game.getState().buttons.find(b=>b.id==='album-card-1').disabled);click(h,game,'album-card-1');assert.equal(game.getState().mode,'postcard');assert.equal(game.getState().journey.chapters[0].fragments.count,0);assert.equal(game.getState().journey.chapters[0].complete,false);click(h,game,'scene-back');
+  assert(!game.getState().buttons.find(b=>b.id==='album-card-2').disabled);assert(!game.getState().buttons.find(b=>b.id==='album-card-3').disabled);
   click(h,game,'album-return');assert.equal(game.getState().mode,'home');assert.deepEqual(game.getState().progress.cleared,[]);
   game.destroy();
 });
@@ -186,7 +186,7 @@ test('album and selectable companion memories preserve an ongoing later rescue a
   const {h,game}=createFixture({seed:new Map([[SAVE_KEY,JSON.stringify(saved)]])});
   click(h,game,'home-continue');const before=game.getState();
   click(h,game,'menu');click(h,game,'modal-home');click(h,game,'home-album');
-  assert(!game.getState().buttons.find(b=>b.id==='album-card-1').disabled);assert(!game.getState().buttons.find(b=>b.id==='album-card-2').disabled);assert(game.getState().buttons.find(b=>b.id==='album-card-3').disabled);
+  assert(!game.getState().buttons.find(b=>b.id==='album-card-1').disabled);assert(!game.getState().buttons.find(b=>b.id==='album-card-2').disabled);assert(!game.getState().buttons.find(b=>b.id==='album-card-3').disabled);
   click(h,game,'album-card-1');assert.equal(game.getState().mode,'postcard');click(h,game,'scene-back');assert.equal(game.getState().mode,'album');
   click(h,game,'album-return');click(h,game,'home-friends');selectFriend(h,game,8);assert.equal(game.getState().journey.selectedFriendLevel,8);
   selectFriend(h,game,16);click(h,game,'memory-16');click(h,game,'journey-next');assert.equal(game.getState().mode,'friends');

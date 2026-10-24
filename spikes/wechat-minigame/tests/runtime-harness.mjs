@@ -19,7 +19,7 @@ function recordingContext(){
   return context;
 }
 
-export function harness({seed=new Map(),windowInfo,menuButton,deviceInfo,storageWriteFails=false}={}){
+export function harness({seed=new Map(),windowInfo,menuButton,deviceInfo,envVersion,storageWriteFails=false}={}){
   const listeners=new Map(),frames=new Map(),timers=new Map(),storage=seed,modals=[],images=[],musicPlayers=[];
   const context=recordingContext(),canvas={width:0,height:0,getContext:type=>type==='2d'?context:null};
   let info=windowInfo??{windowWidth:390,windowHeight:844,pixelRatio:2,safeArea:{left:0,right:390,top:0,bottom:844,width:390,height:844}};
@@ -29,6 +29,7 @@ export function harness({seed=new Map(),windowInfo,menuButton,deviceInfo,storage
     createImage(){const image={};images.push(image);return image;},
     getWindowInfo:()=>info,
     getDeviceInfo:()=>deviceInfo,
+    getAccountInfoSync:()=>envVersion===undefined?{}:{miniProgram:{envVersion}},
     getMenuButtonBoundingClientRect:()=>menuButton,
     getStorageSync:key=>storage.get(key),
     setStorageSync:(key,value)=>{if(storageWriteFails)throw Error('storage full');storage.set(key,value);},

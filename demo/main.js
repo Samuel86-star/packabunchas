@@ -2,6 +2,7 @@ import {PRODUCTION_CAMPAIGN} from './production-campaign.js';
 import {createGame} from './controller.js';
 import {makeRenderer,W,H} from './render.js';
 import {loadGameArt} from './art-assets.js';
+import {loadJourneyArt} from './journey-art.js';
 import {createMusic} from './music.js';
 import {SAMPLE_CATALOG} from './sample-levels.js';
 import {LINKED_CATALOG} from './linked-level.js';
@@ -17,7 +18,7 @@ const canvas=document.querySelector('canvas'),controls=document.querySelector('#
 if(catalog?.ui)document.body.classList.add('linked-sample');
 const renderer=makeRenderer(canvas,{onBrandNeeded:loadBrand,catalog,...(catalog?.ui?{touchOnly:true,viewport:()=>{const b=canvas.getBoundingClientRect();return {width:b.width,height:b.height,pixelRatio:devicePixelRatio};}}:{})});let controlSignature='',brandIcon=null;
 let storage;try{storage=window.localStorage;}catch{storage={getItem(){throw Error('Storage unavailable');},setItem(){throw Error('Storage unavailable');}};}
-let audio,artLoader,controlDrag=null;
+let audio,artLoader,journeyArtLoader,controlDrag=null,artStatus={};
 const music=createMusic({createAudio:()=>new Audio(),src:new URL('../assets/audio/star-voyage.mp3',import.meta.url).href,onError:()=>console.warn('背景音乐暂不可用，游戏可继续')});
 music.setHidden(document.hidden);
 function sound(kind,detail={}){
@@ -66,7 +67,7 @@ function syncControls(specs,action){
 }
 
 const game=createGame({renderer,storage,catalog,platform:{
-  reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,sound,setSoundEnabled:music.setEnabled,syncControls,retryArt:()=>artLoader?.retry(),
+  reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,previewAllowed:['localhost','127.0.0.1'].includes(location.hostname),sound,setSoundEnabled:music.setEnabled,syncControls,retryArt:()=>{artLoader?.retry();journeyArtLoader?.retry();},
   announce:text=>announcer.textContent=text,focus:()=>canvas.focus({preventScroll:true}),
   capture:id=>canvas.setPointerCapture(id),release:id=>{if(canvas.hasPointerCapture?.(id))canvas.releasePointerCapture(id);},
 }});
@@ -77,8 +78,11 @@ function loadBrand(){
   brandIcon.onerror=()=>console.warn('游戏图标加载失败，使用默认标记');
   brandIcon.src=new URL('../assets/art/p1/icon.png',import.meta.url).href;
 }
+const reportArt=state=>{artStatus={...artStatus,...state};renderer.setArtStatus(artStatus);game.redraw();};
 artLoader=loadGameArt({createImage:()=>new Image(),resolve:file=>new URL('../assets/art/p1/'+file,import.meta.url).href,
-  onAsset:(id,image)=>renderer.setArtAsset(id,image),onState:state=>{renderer.setArtStatus(state);game.redraw();}});
+  onAsset:(id,image)=>renderer.setArtAsset(id,image),onState:reportArt});
+journeyArtLoader=loadJourneyArt({createImage:()=>new Image(),resolve:file=>new URL('../assets/art/journey-native/'+file,import.meta.url).href,
+  onAsset:(id,image)=>renderer.setArtAsset(id,image),onState:reportArt});
 catalog?.ui?.load?.(()=>game.redraw());
 function point(e){const b=canvas.getBoundingClientRect();if(catalog?.ui)return renderer.screenToGame({x:e.clientX-b.left,y:e.clientY-b.top});return {x:(e.clientX-b.left)/b.width*W,y:(e.clientY-b.top)/b.height*H};}
 canvas.addEventListener('pointerdown',e=>{if(controlDrag&&controlDrag.id!==e.pointerId)controlDrag=null;music.activate();if(e.pointerType==='touch')e.preventDefault();game.pointerDown({id:e.pointerId,point:point(e),touch:e.pointerType==='touch',button:e.button});});
