@@ -395,3 +395,9 @@ core新局支持initialHeldCabin；guide只给51—53开局一次具体按钮指
 - 新回归先复现旧导航；首次全量289/290，旧章末测试sample-route改menu→modal-chapter后全量290通过，0跳过。网页320×568、微信Canvas320×480/390×844导航触摸通过；六站旅程四矩阵通过；标准客户端通过。两尺寸50张全界面图，另补最小屏25张并检查四个目标页面；非实体手机验证。
 - 本地微信60关6章同步，主包3,782,011 B、linked图片487,461 B、联合RGBA38.19MiB预算内；新图集33,679 B。网页navigation-craft-1。方案/源码/生成提示与验证记录docs/secondary-development/navigation-craft/。未发布或改动真实存档，保留原zip删除和方向文档。
 - 最终窄试玩退出键改纯文字，避免图标挤压；局部15项测试与三尺寸导航浏览器检查重新通过，0浏览器错误。对照证据demo/validation/navigation-craft/index.html。
+
+## 微信手机预览 · 2026-10-25
+
+- 为导航按钮与小屏实测重新构建60关6章。首次微信预览拒绝：转译后主包4138KB超过4096KB，说明本地源文件预算不能代替IDE最终打包检验。
+- project.config.json开启minified代码压缩，未改变PNG、分包、存档或安全设置；构建专项2项通过。IDE Reload This Project后重新预览上传成功，显示Code Package 4798KB（总包口径），运行面板0 errors/1 warning；未将总包数字当作主包数字。
+- 最新预览二维码留在IDE，显示10/25 19:28到期，截图/tmp/packabunchas-navigation-craft-phone-preview.png。CLI服务关闭，改用UI预览完成；未提审或发布。实体手机按钮质感由用户继续体验。
