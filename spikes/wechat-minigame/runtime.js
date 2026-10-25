@@ -30,7 +30,7 @@ function createWechatGame({wx,canvas,requestFrame,cancelFrame,now=Date.now,setTi
     // DevTools iPhone 13 Pro Max returns {} for this API. The safe area only
     // clears the notch; reserve a 44px navigation row when no capsule is given.
     const capsuleBottom=Number(capsule?.bottom),top=Math.max(0,safe.top??0,info.statusBarHeight??0);
-    const insetTop=Number.isFinite(capsuleBottom)&&capsuleBottom>0&&capsuleBottom<height?Math.max(top,capsuleBottom+6):top+44;
+    let insetTop=Number.isFinite(capsuleBottom)&&capsuleBottom>0&&capsuleBottom<height?Math.max(top,capsuleBottom+6):top+44;
     const capsuleTop=Number(capsule?.top),capsuleHeight=capsuleBottom-capsuleTop;
     const validCapsule=Number.isFinite(capsuleTop)&&capsuleTop>=0&&capsuleHeight>=24&&capsuleHeight<=48&&capsuleBottom<height;
     let navigation={top:validCapsule?Math.min(top,capsuleTop-4):top,center:validCapsule?(capsuleTop+capsuleBottom)/2:top+22,height:validCapsule?capsuleHeight:32};
@@ -40,6 +40,15 @@ function createWechatGame({wx,canvas,requestFrame,cancelFrame,now=Date.now,setTi
       // despite reporting safeTop=47 and an empty capsule rect. Real devices
       // always prefer their returned rect; do not apply this simulator offset.
       if(device?.platform==='devtools'&&device.model==='iPhone 12/13 Pro Max'&&width===428&&height===926&&top===47)navigation={top:38,center:60,height:32};
+    }
+    // Keep the artwork aligned with the system capsule, but reserve a full
+    // 44px touch row even when its visual centre is close to the status bar.
+    insetTop=Math.max(insetTop,navigation.top+44);
+    const capsuleLeft=Number(capsule?.left),capsuleRight=Number(capsule?.right);
+    navigation.right=validCapsule&&Number.isFinite(capsuleLeft)&&capsuleLeft>0&&capsuleRight>capsuleLeft&&capsuleRight<=width?capsuleLeft:width-Math.max(0,width-(safe.right??width))-96;
+    if(navigation.right-Math.max(0,safe.left??0)<146){
+      navigation={top:insetTop+4,center:insetTop+26,height:32,right:width-Math.max(0,width-(safe.right??width))};
+      insetTop=navigation.top+48;
     }
     return {width,height,pixelRatio:info.pixelRatio||1,insetTop,navigation,insetBottom:Math.max(0,height-(safe.bottom??height)),insetLeft:Math.max(0,safe.left??0),insetRight:Math.max(0,width-(safe.right??width))};
   }
