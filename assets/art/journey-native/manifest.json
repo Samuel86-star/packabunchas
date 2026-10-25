@@ -3,6 +3,19 @@
   "encoding": "sips maximum edge 736 postcards / 256 planets; pngquant 3.x quality 50–100 postcards + mint/echo planets / 60–100 other planets (visually reviewed), speed 1, metadata stripped; original browser sources retained only for provenance",
   "assets": [
     {
+      "id": "companion-journal",
+      "file": "companion-journal.png",
+      "source": "../../../demo/assets/journey/companion-journal.png",
+      "sourceWidth": 1024,
+      "sourceHeight": 1536,
+      "width": 490,
+      "height": 736,
+      "bytes": 207027,
+      "decodedRGBABytes": 1442560,
+      "sourceSha256": "662eb648f4643d3239cd783407763b0b4ed8e2d4199054ed9affa45d90e07286",
+      "sha256": "119bd1fa231595346434a9b06eb1b1fa1ab25116e09012fcc42553148802d8dc"
+    },
+    {
       "id": "postcard-turntable",
       "file": "postcard-turntable.png",
       "source": "../../../demo/assets/journey/postcard-turntable.png",
@@ -120,6 +133,6 @@
       "sha256": "42910f8f315cbb91c6e36dff63416a1b477b94e74d92dc621dda59cf4e354abf"
     }
   ],
-  "totalBytes": 683293,
-  "estimatedDecodedRGBABytes": 5900544
+  "totalBytes": 890320,
+  "estimatedDecodedRGBABytes": 7343104
 }

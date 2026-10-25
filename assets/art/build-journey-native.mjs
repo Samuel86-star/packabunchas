@@ -16,7 +16,7 @@ for(const spec of JOURNEY_ART_ASSETS){
   const sourceWidth=input.readUInt32BE(16),sourceHeight=input.readUInt32BE(20),planet=spec.id.startsWith('planet-'),maxEdge=planet?256:736;
   if(planet&&Math.abs(sourceWidth-sourceHeight)>Math.max(sourceWidth,sourceHeight)*.1)throw Error('Journey planet must be approximately square: '+spec.file);
   if(planet&&!pngHasAlpha(input))throw Error('Journey planet must have transparency: '+spec.file);
-  if(!planet&&(sourceHeight<=sourceWidth||sourceHeight/sourceWidth<1.35||sourceHeight/sourceWidth>1.7))throw Error('Journey postcard must be portrait: '+spec.file);
+  if(!planet&&(sourceHeight<=sourceWidth||sourceHeight/sourceWidth<1.35||sourceHeight/sourceWidth>1.7))throw Error('Journey paper artwork must be portrait: '+spec.file);
   const scaled=target+'.scaled.png',encoded=target+'.tmp';mkdirSync(path.dirname(target),{recursive:true});
   execFileSync('sips',['-Z',String(maxEdge),source,'--out',scaled],{stdio:'pipe'});
   // Dense postcards plus the mint/echo planets cannot meet pngquant's palette

@@ -318,7 +318,7 @@ function action(command){
       if(encountered)chapterId=encountered.chapterId;
       const unread=FRIENDS.find(f=>save.unreadFriends[f.level]);
       if(unread)chapterId=unread.chapterId;
-      selectedFriendLevel=(encountered??unread??FRIENDS.find(f=>f.chapterId===chapterId))?.level??null;readFriend(selectedFriendLevel);
+      selectedFriendLevel=(encountered??unread??FRIENDS.find(f=>f.chapterId===chapterId)??FRIENDS[0])?.level??null;readFriend(selectedFriendLevel);
       returnMode=['home','result'].includes(mode)?mode:'chapter';mode='friends';modal=null;break;
     }
   }

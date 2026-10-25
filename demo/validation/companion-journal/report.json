@@ -1,0 +1,55 @@
+{
+  "results": [
+    {
+      "tag": "320-480-224-met",
+      "screens": 6,
+      "passed": true
+    },
+    {
+      "tag": "320-480-224-future",
+      "screens": 6,
+      "passed": true
+    },
+    {
+      "tag": "320-568-224-met",
+      "screens": 6,
+      "passed": true
+    },
+    {
+      "tag": "320-568-224-future",
+      "screens": 6,
+      "passed": true
+    },
+    {
+      "tag": "390-844-294-met",
+      "screens": 6,
+      "passed": true
+    },
+    {
+      "tag": "390-844-294-future",
+      "screens": 6,
+      "passed": true
+    },
+    {
+      "tag": "428-926-332-met",
+      "screens": 6,
+      "passed": true
+    },
+    {
+      "tag": "428-926-332-future",
+      "screens": 6,
+      "passed": true
+    },
+    {
+      "tag": "320-568-140-met",
+      "screens": 6,
+      "passed": true
+    },
+    {
+      "tag": "320-568-140-future",
+      "screens": 6,
+      "passed": true
+    }
+  ],
+  "errors": []
+}

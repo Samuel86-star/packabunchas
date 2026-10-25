@@ -520,6 +520,22 @@ function makeRenderer(canvas,options={}){
       c.restore();return;
     }
 
+    if(kind==='journal-arrow'){
+      const ink=disabled?'#a99c83':'#315e59',mid=x+w/2,cy=y+h/2;
+      // Ink on the actual leaf: a full touch target without another metal key.
+      iconShape(spec.direction<0?'back':'forward',mid,cy,20/viewport.scale,ink);
+      if(spec.unread)circle(mid+14/viewport.scale,cy-8/viewport.scale,2.5/viewport.scale,'#b98036');
+      c.restore();return;
+    }
+    if(kind==='journal-link'){
+      const ink=spec.onPaper?'#315e59':'#eadac0',fs=14/viewport.scale,gap=7/viewport.scale,is=16/viewport.scale;
+      c.font=`bold ${fs}px ${font}`;
+      const tw=Math.min(c.measureText(label).width,w-is-gap),left=x+(w-tw-is-gap)/2;
+      iconShape(spec.navIcon,left+is/2,y+h/2,is,ink);
+      text(label,left+is+gap,y+h/2,fs,ink,600,'left',tw,true);
+      c.restore();return;
+    }
+
     if(kind==='postcard-link'){
       navigationKey(spec);c.restore();return;
     }
@@ -679,7 +695,11 @@ function makeRenderer(canvas,options={}){
     const chapterId=ui.mode==='play'||ui.mode==='launch'?ui.level.chapterId:ui.mode==='result'?chapterFor(ui.save.pendingResult?.levelId??ui.level.id).id:ui.mode==='postcard'?ui.postcardId:ui.mode==='arrival'?chapterFor(ui.arrivalLevel).id:ui.chapterId,echo=chapterId===2;
     flow=false;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,canvas.width,canvas.height);c.save();
     c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
-    if(['postcard','album','friends'].includes(ui.mode)&&art['postcard-desk']){
+    if(ui.mode==='friends'){
+      // The book owns the composition; a quiet textile surrounds it instead of
+      // a second, differently lit album photograph behind the page.
+      rect(0,0,W,H,gradient(0,H,'#203f43','#102d34'),0);
+    }else if(['postcard','album'].includes(ui.mode)&&art['postcard-desk']){
       const image=art['postcard-desk'],iw=image.width||384,ih=image.height||768;
       if(ui.chapterTransition?.kind==='postcard'){spaceBackground(false);c.globalAlpha=Math.min(1,ui.chapterTransition.elapsed/420);}
       c.drawImage(image,0,0,iw,ih,0,0,W,H);
@@ -1206,29 +1226,64 @@ function makeRenderer(canvas,options={}){
       }else collectionReturn('journey-next','收好，返回伙伴','scene-back');
     }else if(ui.mode==='friends'){
       const chosen=FRIENDS.find(f=>f.level===ui.selectedFriendLevel)??FRIENDS[0],index=FRIENDS.indexOf(chosen),known=!!ui.save.cleared[chosen.level];
-      collectionHeader('伙伴');
+      const nav=settingsCapsule();flow=false;
+      const unit=options.touchOnly?1/viewport.scale:1,vh=viewport.logicalHeight;
+      const top=nav?10*unit:58*unit,returnH=44*unit,available=vh-top-returnH-16*unit;
+      const leafH=Math.min(610,available),leafY=top+(available-leafH)/2,leafX=12,leafW=366;
+      const headH=44*unit,photoH=Math.min(290,leafH-headH-205*unit),photoY=leafY+headH,photoEnd=photoY+photoH;
+      const pagerY=leafY+leafH-61*unit,recordY=leafY+leafH-114*unit;
+      const motion=ui.friendTransition,offset=ui.friendOffset??0;
       const paintFriend=(friend,offset=0)=>{
-        const met=!!ui.save.cleared[friend.level],ch=CHAPTERS.find(c=>c.id===friend.chapterId),number=FRIENDS.indexOf(friend)+1;
+        const met=!!ui.save.cleared[friend.level],ch=CHAPTERS.find(c=>c.id===friend.chapterId);
         c.save();c.translate(offset,0);
-        paper(FRIEND_CARD.x,FRIEND_CARD.y,FRIEND_CARD.w,FRIEND_CARD.h);
-        text(`FRIEND 0${number}`,44,154,12,'#937345',650);
-        text(ch.name,340,154,14,'#315e5b',750,'right');
-        coverAsset('cabin',39,172,312,280);
-        plaque(65,407,260,32);
+        const image=art['companion-journal'];
+        if(image){
+          const iw=image.width,ih=image.height;
+          // Only blank paper and narrow binding strips stretch. The photograph
+          // is cover-cropped, while the character keeps square cells.
+          c.drawImage(image,0,0,iw,ih*.12,leafX,leafY,leafW,headH);
+          const footH=44*unit;
+          c.drawImage(image,0,ih*.625,iw,ih*.275,leafX,photoEnd,leafW,leafY+leafH-photoEnd-footH);
+          c.drawImage(image,0,ih*.9,iw,ih*.1,leafX,leafY+leafH-footH,leafW,footH);
+          const side=.105;
+          for(const right of [false,true])c.drawImage(image,iw*(right?1-side:0),ih*.12,iw*side,ih*.505,leafX+leafW*(right?1-side:0),photoY,leafW*side,photoH);
+          const sx=iw*side,sy=ih*.12,sw=iw*(1-side*2),sh=ih*.505,dx=leafX+leafW*side,dw=leafW*(1-side*2);
+          const k=Math.max(dw/sw,photoH/sh),dh=sh*k;
+          c.save();c.beginPath();c.rect(dx,photoY,dw,photoH);c.clip();
+          c.drawImage(image,sx,sy,sw,sh,dx,photoY+(photoH-dh)*.65,dw,dh);c.restore();
+        }else{
+          paper(leafX,leafY,leafW,leafH);coverAsset('cabin',50,photoY,290,photoH);
+        }
+        text('伙伴手记',203,leafY+headH*.61,Math.max(19,18*unit),'#315b55',750,'center',260,true);
         const cw=Math.max(...friend.cells.map(p=>p[0]))+1,hh=Math.max(...friend.cells.map(p=>p[1]))+1;
-        portrait(friend,195,424,Math.min(68,252/cw,192/hh));
-        // A visible future friend is a preview, never an earned collection stamp.
-        rect(49,187,met?74:88,27,met?'#124c50ee':'#f8ebcde8',12);
-        text(met?'已相遇':'尚未相遇',met?86:93,206,12,met?'#fff0c7':'#5c6b58',650,'center');
-        text(friend.name,195,496,30,'#174d50',800,'center',292);
-        path('M115 510Q195 520 270 502',null,'#c79e54',1.5);iconShape('spark',278,501,13,'#d8ab55');
-        paragraph(friend.description,49,544,292,16,'#315e5b');
-        text(met?`${ch.name} · 第 ${String(friend.level).padStart(2,'0')} 关相遇`:`完成第 ${String(friend.level).padStart(2,'0')} 关，与 TA 相遇`,195,584,14,'#5a7668',650,'center',292);
-        if(friend.level!==16||!met){circle(195,635,18,'#d8b56b22');iconShape('spark',195,635,18,'#c7a469');}
+        const u=Math.min(66,230/cw,photoH*.65/hh),bottom=photoEnd-Math.max(14,photoH*.075),center=203;
+        // Soft contact on the photographed seat, not a detached glossy pedestal.
+        const feet=friend.cells.filter(p=>p[1]===hh-1).map(p=>p[0]),footLeft=Math.min(...feet),footSpan=Math.max(...feet)-footLeft+1;
+        const contactX=center-cw*u/2+(footLeft+footSpan/2)*u,contactRadius=footSpan*u*.6;
+        c.save();c.translate(contactX,bottom+2);c.scale(1,.15);
+        const shade=c.createRadialGradient(0,0,1,0,0,contactRadius);shade.addColorStop(0,'#061d2488');shade.addColorStop(.55,'#102f3a44');shade.addColorStop(1,'#102f3a00');
+        c.fillStyle=shade;c.beginPath();c.arc(0,0,contactRadius,0,Math.PI*2);c.fill();c.restore();
+        creature(friend,center-cw*u/2,bottom-hh*u,u,0,{happy:true});
+        const nameY=photoEnd+22*unit,descriptionY=nameY+26*unit;
+        text(friend.name,203,nameY,Math.max(24,22*unit),'#245551',800,'center',290,true);
+        // Two deliberate lines stay readable on phones; no squeezed single row.
+        const parts=friend.description.split('，');
+        if(parts.length===2){
+          text(parts[0]+'，',203,descriptionY,14*unit,'#4e655c',500,'center',278,true);
+          text(parts[1],203,descriptionY+21*unit,14*unit,'#4e655c',500,'center',278,true);
+        }else text(friend.description,203,descriptionY+10*unit,14*unit,'#4e655c',500,'center',278,true);
+        const record=met?`${ch.name} · 第 ${String(friend.level).padStart(2,'0')} 关相遇`:`完成第 ${String(friend.level).padStart(2,'0')} 关，与 TA 相遇`;
+        text(record,203,recordY+(met&&friend.level===16?10:23)*unit,12*unit,met?'#476d60':'#776c58',650,'center',275,true);
+        if(met&&friend.level===16){
+          const ink=ui.pressedControl==='memory-16'?'#a27532':'#315e59';
+          c.font=`bold ${12*unit}px ${font}`;
+          const labelW=c.measureText('回看归队').width,left=203-(labelW+20*unit)/2;
+          iconShape('book',left+7*unit,recordY+32*unit,14*unit,ink);
+          text('回看归队',left+20*unit,recordY+32*unit,12*unit,ink,600,'left',128,true);
+        }
         c.restore();
       };
-      const motion=ui.friendTransition,offset=ui.friendOffset??0;
-      c.save();c.beginPath();c.rect(0,Y(114),W,Y(574));c.clip();
+      c.save();c.beginPath();c.rect(0,leafY,W,leafH);c.clip();
       if(motion){
         const from=FRIENDS.find(f=>f.level===motion.fromLevel),t=1-(1-Math.min(1,motion.elapsed/motion.duration))**3;
         const x=motion.start+(-motion.direction*W-motion.start)*t;
@@ -1239,19 +1294,14 @@ function makeRenderer(canvas,options={}){
         if(offset&&neighbor)paintFriend(neighbor,offset+direction*W);
       }
       c.restore();
-      if(known&&chosen.level===16&&!motion&&!offset){
-        const h=Math.max(44,44/(viewport.scale*viewport.logicalHeight/H));
-        add({id:'memory-16',label:'回看归队',x:112,y:638-h/2,w:166,h,kind:'postcard-link',action:'arrival:16',backdrop:true});
-      }
-      const arrowH=Math.max(58,44/(viewport.scale*viewport.logicalHeight/H));
+      if(known&&chosen.level===16&&!motion&&!offset)add({id:'memory-16',label:'回看归队',x:64,y:recordY,w:278,h:44*unit,kind:'hit-only',action:'arrival:16',backdrop:true});
       for(const direction of [-1,1]){
         const neighbor=FRIENDS[index+direction];
-        add({id:direction<0?'friend-prev':'friend-next',label:neighbor?`${direction<0?'上一位':'下一位'}伙伴：${neighbor.name}`:direction<0?'已经是第一位伙伴':'已经是最后一位伙伴',x:direction<0?56:274,y:719-arrowH/2,w:60,h:arrowH,kind:'route-arrow',direction,disabled:!neighbor,unread:neighbor&&ui.save.unreadFriends?.[neighbor.level],action:neighbor?'friend:'+neighbor.level:''});
+        add({id:direction<0?'friend-prev':'friend-next',label:neighbor?`${direction<0?'上一位':'下一位'}伙伴：${neighbor.name}`:direction<0?'已经是第一位伙伴':'已经是最后一位伙伴',x:direction<0?43:363-44*unit,y:pagerY,w:44*unit,h:44*unit,kind:'journal-arrow',direction,disabled:!neighbor,unread:neighbor&&ui.save.unreadFriends?.[neighbor.level],action:neighbor?'friend:'+neighbor.level:''});
       }
-      rect(140,689,110,58,'#082f3de8',22);text(`${index+1} / ${FRIENDS.length}`,195,711,16,'#fff0cd',750,'center');
-      text('左右滑动',195,741,11,'#c7dfd4',550,'center');
-      const returnH=Math.max(54,44/(viewport.scale*viewport.logicalHeight/H));
-      add({id:'return',label:ui.returnMode==='result'?'返回救援成果':ui.returnMode==='home'?'返回首页':'返回航线',x:56,y:801-returnH/2,w:278,h:returnH,kind:'postcard-link',backdrop:true,action:ui.returnMode});
+      text(`${String(index+1).padStart(2,'0')}  /  ${String(FRIENDS.length).padStart(2,'0')}`,203,pagerY+22*unit,12*unit,'#6c7864',600,'center',100,true);
+      add({id:'return',label:ui.returnMode==='result'?'返回救援成果':ui.returnMode==='home'?'返回首页':'返回航线',x:80,y:leafY+leafH+4*unit,w:230,h:returnH,kind:'journal-link',navIcon:ui.returnMode==='home'?'home':'back',backdrop:true,action:ui.returnMode});
+      flow=true;
     }else{c.restore();throw new Error(`Unknown render mode: ${ui.mode}`);}
     if(ui.completionReward?.kind==='fragment-transfer'&&['reward','play'].includes(ui.mode))fragmentTransfer(ui,add);
     if(ui.modal){

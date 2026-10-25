@@ -5,6 +5,7 @@
 - `postcard-turntable.png`、`postcard-twin.png`、`postcard-dawn.png`：沿用 `assets/art/p1/postcard-ring.png` 的纸张、金属包角、邮票和玩具质感，分别绘制转盘港、接力船坞、换班空间站。下部留白用于运行时中文文案。生成调用以此旧明信片为样式参考，`transparent_background: true`。
 - `planet-mint.png`、`planet-echo.png`、`planet-ring.png`、`planet-turntable.png`、`planet-twin.png`、`planet-dawn.png`：六颗透明背景目的地图标，独立生成，`transparent_background: true`。不以合成精灵表代替单图生成。
 - 首三章原明信片不改动。
+- `companion-journal.png`：2026-10-25 内置 imagegen 制作的伙伴册页。照片、纸页、装订共用一套光照；没有伙伴和功能文字。最终修订去除纸面压线，避免小屏动态排版时穿过正文。完整生成／编辑提示见 `companion-journal.prompt.txt`；原始出图保留在生成目录，项目只使用选定修订。运行时等比裁切照片，分别排版文字、角色和纸页空白，不把整个页面纵向压扁。
 
 共同美术要求：premium tactile 3D toy-like enamel; cream / teal / warm gold; softly rounded volume; specular highlights and ambient occlusion; readable at 96 px; no lettering, controls, humans or added limbs. Cards: portrait 2:3, illustrated top ~76%, blank cream paper bottom ~22%, worn paper edges, gold corners, small illustrated postage stamp and delicate postmark. Planets: square transparent background, centered with margin, no frame or postcard.
 

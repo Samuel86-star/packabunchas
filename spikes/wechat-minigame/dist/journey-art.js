@@ -2,6 +2,7 @@
 const {loadGameArt}=require('./art-assets.js');
 
 const JOURNEY_ART_ASSETS=Object.freeze([
+  {id:'companion-journal',file:'companion-journal.png'},
   {id:'postcard-turntable',file:'postcard-turntable.png'},
   {id:'postcard-twin',file:'postcard-twin.png'},
   {id:'postcard-dawn',file:'postcard-dawn.png'},

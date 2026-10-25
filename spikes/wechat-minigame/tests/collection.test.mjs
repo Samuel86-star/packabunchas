@@ -89,3 +89,17 @@ test('horizontal card swipes navigate once; taps, vertical motion, cancel and mu
   assert.deepEqual(game.getState().progress.cleared,[]);assert.deepEqual(game.getState().journey.friends,[]);
   assert.deepEqual(JSON.parse(seed.get(SAVE_KEY)),{...JSON.parse(before),unreadFriends:{},learned:{}});game.destroy();
 });
+
+test('entering the journal from later stars selects a real first page and the first swipe advances it',()=>{
+  for(const chapter of [4,5,6]){
+    const {h,game}=createFixture();click(h,game,'home-galaxy');click(h,game,'star-'+chapter);click(h,game,'friends');
+    assert.equal(game.getState().journey.selectedFriendLevel,4,'visible page and swipe cursor must agree');
+    const sy=game.getViewport().logicalHeight/844;
+    touchPoint(h,game,'TouchStart',{x:260,y:330*sy});
+    touchPoint(h,game,'TouchMove',{x:105,y:338*sy});
+    touchPoint(h,game,'TouchEnd',{x:105,y:338*sy});game.advanceTime(240);
+    assert.equal(game.getState().journey.selectedFriendLevel,8);
+    click(h,game,'return');assert.equal(game.getState().journey.chapterId,chapter);
+    assert.deepEqual(game.getState().progress.cleared,[]);game.destroy();
+  }
+});
