@@ -1,6 +1,6 @@
 // Generated from demo/linked-ui.js by build.mjs. Do not edit.
 const {paintDock,paintTools}=require('./linked-dock.js');
-const {paintLinkedHull,loadLinkedMaterials,machineMaterial}=require('./linked-materials.js');
+const {paintLinkedHull,loadLinkedMaterials,machineMaterial,glassMaterial,buttonMaterial}=require('./linked-materials.js');
 const {paintLinkedCreature}=require('./linked-creature.js');
 const {orient,occupied,cabinsFor}=require('./core.js');
 const {cabinBadge,clutchBrackets,cabinControlGeometry,controlIcon}=require('./linked-clutch.js');
@@ -148,6 +148,8 @@ function controls({add,rect,text,context},ui,v){
     context.fillStyle='#fff0b5';context.beginPath();context.moveTo(xx,cy-4/s);context.lineTo(xx,cy+4/s);context.lineTo(xx+6/s,cy);context.closePath();context.fill();context.restore();
    }
    rect(xx+(44-size)/2/s,cy-size/2/s,size/s,size/s,active?'#d7bd7d':'#173f49',size/2/s,active?'#fff0bd':color);
+   context.save();context.beginPath();context.arc(xx+22/s,cy,(size/2-1)/s,0,Math.PI*2);context.clip();
+   glassMaterial(context,xx+(44-size+2)/2/s,cy-(size/2-1)/s,(size-2)/s,(size-2)/s);context.restore();
   };
   ring(cornerX-22/s,turnCenterY,i?'turn-cabin-1':'turn-cabin',false);
   controlIcon(context,ui,i,'turn',cornerX,turnCenterY,s);
@@ -160,6 +162,7 @@ function controls({add,rect,text,context},ui,v){
     context.save();context.fillStyle='#fff0b5';context.beginPath();context.moveTo(hx-6/s,top+9/s);context.lineTo(hx-6/s,top+17/s);context.lineTo(hx,top+13/s);context.closePath();context.fill();context.restore();
    }
    rect(hx,top,holdW,26/s,held?'#d7bd7d':'#173f49',6/s,held?'#fff0bd':color);
+   (held?buttonMaterial:glassMaterial)(context,hx+1/s,top+1/s,holdW-2/s,24/s);
    // Inset the name toward its lock: 5px outer padding and 4px icon gap.
    text(side,cx+(i?-5:5)/s,g.board.y-8/s,11/s,held?'#173c47':color,650,'center');
    controlIcon(context,ui,i,'hold',cx+(i?-27:27)/s,g.board.y-10/s,s);

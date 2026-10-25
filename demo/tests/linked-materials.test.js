@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {paintLinkedHull,loadLinkedMaterials} from '../linked-materials.js';
+import {paintLinkedHull,loadLinkedMaterials,buttonMaterial,glassMaterial,panelMaterial} from '../linked-materials.js';
 import {linkedLayout,linkedUI} from '../linked-ui.js';
 import {LINKED_CAMPAIGN} from '../linked-campaign.js';
 import {newAttempt} from '../core.js';
@@ -21,5 +21,24 @@ test('ship emblems, engines and ramp retain their proportions on every campaign 
    assert(y+h<=tray.y-(height<500?28:32)/v.scale+1e-9,'ramp leaves the reserved instruction lane');
    assert(x+w<=b.x+1e-9||x>=b.x+b.w-1e-9||y+h<=b.y+1e-9||y>=b.y+b.h-1e-9,'art never covers draggable cells');
   }
+ }
+});
+
+test('journey fly-by renders a complete hull when only its cargo aperture is supplied',()=>{
+ const loader=loadLinkedMaterials(()=>{},()=>({width:1341,height:1173,set src(value){this.onload();}}));
+ const draws=[],b={x:127,y:68,w:136,h:128};
+ assert(paintLinkedHull({drawImage:(_, ...a)=>draws.push(a)},null,b));
+ assert(draws.length>10,'both shoulders, crown, ramp and side rails remain visible');
+ for(const draw of draws){assert(draw.every(Number.isFinite),'missing layout scales must never produce NaN');assert(draw[6]>0&&draw[7]>0);}
+ assert(draws.some(d=>d[5]<b.y)&&draws.some(d=>d[5]>=b.y+b.h),'crown and ramp surround the aperture');
+ loader.destroy();
+});
+
+test('shared enamel and glass retain positive corners on compact buttons and tall dialogs',()=>{
+ loadLinkedMaterials(()=>{},()=>({width:1536,height:1024,set src(value){this.onload();}}));
+ for(const paint of [buttonMaterial,glassMaterial,panelMaterial])for(const [w,h]of [[30,26],[44,44],[102,44],[300,60],[340,400],[167,100]]){
+  const draws=[],c=new Proxy({drawImage:(_, ...a)=>draws.push(a)},{get:(o,k)=>o[k]??(()=>{})});
+  assert(paint(c,0,0,w,h));
+  for(const d of draws){assert(d.every(Number.isFinite));assert(d[2]>0&&d[3]>0&&d[6]>0&&d[7]>0);assert(d[4]>=0&&d[5]>=0&&d[4]+d[6]<=w+.001&&d[5]+d[7]<=h+.001);}
  }
 });

@@ -2,8 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {LINKED_LEVELS} from '../linked-level.js';
 import {LINKED_CAMPAIGN_LEVELS} from '../linked-campaign-data.js';
+import {RELAY_CAMPAIGN_LEVELS} from '../relay-campaign-data.js';
+import {TRANSFER_CAMPAIGN_LEVELS} from '../transfer-campaign-data.js';
+import {LEVELS,FRIENDS} from '../levels.js';
 import {orient} from '../core.js';
-import {familyPose} from '../crew-family-materials.js';
+import {familyPose,familyMaterialRoute} from '../crew-family-materials.js';
 import {sampleOrientation} from '../crew-l-sample.js';
 import {CREW_FAMILY} from '../crew-family-data.js';
 
@@ -25,6 +28,20 @@ test('every partner in both linked routes has material for every rotation',()=>{
     assert(cuts.every((n,j)=>j===0||n>cuts[j-1]),'source sections must be positive and contiguous');
    }
   }
+ }
+});
+
+test('all 60 levels and collection portraits share the crew material route',()=>{
+ for(const level of LEVELS)for(const piece of level.pieces)for(let r=0;r<4;r++){
+  const route=familyMaterialRoute(piece,orient(piece.cells,r));
+  assert.equal(route?.kind,'soft',`level ${level.id} ${piece.id} rotation ${r}`);
+ }
+ for(const friend of FRIENDS)for(let r=0;r<4;r++){
+  assert.equal(familyMaterialRoute(friend,orient(friend.cells,r))?.kind,'soft',`friend ${friend.level} rotation ${r}`);
+ }
+ for(const level of [...LINKED_CAMPAIGN_LEVELS,...RELAY_CAMPAIGN_LEVELS,...TRANSFER_CAMPAIGN_LEVELS])for(const piece of level.pieces)for(let r=0;r<4;r++){
+  const cells=orient(piece.cells,r),image=sampleOrientation(piece,cells)>=0||familyMaterialRoute(piece,cells)?.kind==='image';
+  assert(image,`level ${level.id} ${piece.id} rotation ${r}`);
  }
 });
 
