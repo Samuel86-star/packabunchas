@@ -36,7 +36,7 @@ for(const [w,h]of [[320,480],[320,568],[375,667],[390,844],[428,926]])test(`${w}
     s.game.action('album-next');checkTargets(s,['album-card-4','album-card-5','album-card-6','album-prev','album-next','album-return']);
     s.game.action('postcard:6');assert.equal(s.game.getState().mode,'postcard');s.game.action('scene-back');assert.equal(s.game.getState().albumPage,1);
     s.game.action('preview-route');s.game.action('preview-chapter:6');assert(s.game.getState().buttons.filter(b=>b.id.startsWith('level-')).every(b=>!b.disabled));
-    s.game.action('preview-level:60');assert.equal(s.game.getState().previewing,true);assert.equal(s.game.getState().buttons.find(b=>b.id==='sample-route').label,'试玩选关');
+    s.game.action('preview-level:60');assert.equal(s.game.getState().previewing,true);assert.equal(s.game.getState().buttons.find(b=>b.id==='sample-route').label,'退出试玩');
     s.game.action('preview-exit');s.game.action('preview-exit');assert.equal(s.storage.get(SAVE_KEY),before);
   }finally{s.game.destroy();}
 });

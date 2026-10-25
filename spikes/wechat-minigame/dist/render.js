@@ -3,7 +3,7 @@ const {orient,validPlacement,complete,cabinsFor}=require('./core.js');
 const {CAMPAIGN}=require('./levels.js');
 const {unlocked,continuationLevel}=require('./storage.js');
 const {compilePath,replayPath,roundedRectPath}=require('./canvas-path.js');
-const {buttonMaterial,glassMaterial,panelMaterial}=require('./linked-materials.js');
+const {buttonMaterial,glassMaterial,panelMaterial,navigationMaterial}=require('./linked-materials.js');
 const W=390,H=844;
 const FRIEND_CARD={x:24,y:122,w:342,h:558};
 const LAUNCH_MS=1500;
@@ -118,6 +118,26 @@ function makeRenderer(canvas,options={}){
   function enamel(x,y,w,h){
     if(material(buttonMaterial,x,y,w,h))return;
     rect(x,y+3,w,h,'#4a4432',14);rect(x,y,w,h,gradient(y,h,'#fff4d9','#d7bb90'),14,'#f4d998');
+  }
+  function navigationFace(x,y,w,h,tone='ivory',round=false){
+    if(navigationMaterial(c,x,Y(y),w,Y(h),{tone,round}))return;
+    if(round){circle(x+w/2,y+h/2,Math.min(w,h)/2,gradient(y,h,'#fff4d8','#c2a77c'));return;}
+    rect(x,y,w,h,gradient(y,h,tone==='teal'?'#288f91':'#fff8e5',tone==='teal'?'#124e5c':'#d8c6a7'),h/2,'#d7bb7d');
+  }
+  function navigationKey(spec,tone='teal'){
+    const {x,y,w,h,label,disabled}=spec,fh=Math.min(h-6,42/viewport.scale),top=y+(h-fh)/2;
+    c.save();if(disabled)c.globalAlpha*=.34;
+    navigationFace(x,top,w,fh,tone);
+    const glyph=spec.navIcon??(label.includes('首页')?'home':label.includes('星图')?'orbit':label.includes('航线')?'route':label==='下一页'?'forward':label==='上一页'?'back':label.includes('归队')?'spark':'back');
+    const color=tone==='ivory'?'#174e54':'#fff1d2',fontSize=spec.fontSize??16;
+    if(w<110){text(label,x+w/2,y+h/2+5,Math.min(fontSize,14),color,700,'center',w-16);c.restore();return;}
+    c.font=`bold ${fontSize}px ${font}`;
+    const labelW=Math.min(c.measureText(label).width,w-60),start=x+(w-labelW-30)/2;
+    // Engraved icon and label have separate, optically aligned spaces.
+    c.save();c.shadowColor=tone==='ivory'?'#fffdf4':'#032b35';c.shadowOffsetY=1;
+    iconShape(glyph,start+10,y+h/2,20,color);
+    text(label,start+29,y+h/2+fontSize*.35,fontSize,color,700,'left',w-58);c.restore();
+    c.restore();
   }
   function plaque(x,y,w,h){
     if(material(glassMaterial,x,y,w,h))return;
@@ -432,6 +452,12 @@ function makeRenderer(canvas,options={}){
   function iconShape(name,x,y,size,color){
     c.save();c.translate(x,Y(y));c.scale(size/20,size/20);c.strokeStyle=color;c.fillStyle=color;c.lineWidth=2.4;c.lineCap='round';c.lineJoin='round';c.beginPath();
     if(name==='back'){c.moveTo(4,-8);c.lineTo(-4,0);c.lineTo(4,8);}
+    else if(name==='home'){c.moveTo(-9,-1);c.lineTo(0,-8);c.lineTo(9,-1);c.moveTo(-6,-2);c.lineTo(-6,8);c.lineTo(-2,8);c.lineTo(-2,2);c.lineTo(2,2);c.lineTo(2,8);c.lineTo(6,8);c.lineTo(6,-2);}
+    else if(name==='forward'){c.moveTo(-4,-8);c.lineTo(4,0);c.lineTo(-4,8);}
+    else if(name==='gear'){for(let i=0;i<32;i++){const a=i*Math.PI/16,r=i%4<2?9:7,xx=Math.cos(a)*r,yy=Math.sin(a)*r;if(i)c.lineTo(xx,yy);else c.moveTo(xx,yy);}c.closePath();c.moveTo(3.2,0);c.arc(0,0,3.2,0,Math.PI*2);}
+    else if(name==='orbit'){c.arc(0,0,6,0,Math.PI*2);c.moveTo(-9,4);c.bezierCurveTo(-15,-2,9,-10,10,-4);c.bezierCurveTo(14,1,-7,10,-9,4);}
+    else if(name==='route'){c.moveTo(-6,6);c.lineTo(6,0);c.lineTo(-6,-6);for(const [xx,yy]of [[-6,6],[6,0],[-6,-6]]){c.moveTo(xx+2,yy);c.arc(xx,yy,2,0,Math.PI*2);}}
+    else if(name==='book'){c.moveTo(0,-5);c.quadraticCurveTo(-4,-9,-9,-7);c.lineTo(-9,6);c.quadraticCurveTo(-4,4,0,8);c.quadraticCurveTo(4,4,9,6);c.lineTo(9,-7);c.quadraticCurveTo(4,-9,0,-5);c.lineTo(0,8);}
     else if(name==='menu')for(const yy of [-6,0,6]){c.moveTo(-8,yy);c.lineTo(8,yy);}
     else if(name==='check'){c.moveTo(-7,0);c.lineTo(-2,5);c.lineTo(8,-6);}
     else if(name==='undo'){c.moveTo(-3,-7);c.lineTo(-8,-2);c.lineTo(-3,3);c.moveTo(-8,-2);c.lineTo(3,-2);c.quadraticCurveTo(8,-2,8,3);c.lineTo(8,7);}
@@ -474,20 +500,16 @@ function makeRenderer(canvas,options={}){
       c.restore();return;
     }
     if(kind==='setting-toggle'){
-      text(label,x+16,y+h/2+6,18,'#fff0d1',700);
-      const on=spec.on,sx=x+w-70,cy=y+h/2;
-      text(on?'开':'关',sx-12,cy+5,13,on?'#c6f6df':'#b8cecf',600,'right');
-      rect(sx,cy-15,54,30,on?gradient(cy-15,30,'#6dd0b2','#268679'):'#0b303e',15,on?'#b5e9c7':'#698a91');
-      circle(sx+(on?39:15),cy,11,gradient(cy-11,22,'#fff3d0','#dab573'));
+      text(label,x+18,y+h/2+6,18,'#fff0d1',700);
+      const on=spec.on,sx=x+w-75,cy=y+h/2;
+      text(on?'开':'关',sx-12,cy+5,12,on?'#c6f6df':'#b8cecf',600,'right');
+      rect(sx,cy-16,58,32,'#062e38',16,'#9b906c');
+      rect(sx+3,cy-13,52,26,gradient(cy-13,26,on?'#45b7ac':'#173e49',on?'#1b756f':'#0b2933'),13,'#365c60');
+      navigationFace(sx+(on?29:1),cy-15,30,30,'ivory',true);
       c.restore();return;
     }
-    if(kind==='setting-link'){
-      plaque(x,y,w,h);
-      text(label,x+w/2,y+h/2+6,spec.fontSize??16,'#d8ede2',650,'center',w-18);
-      c.restore();return;
-    }
-    if(kind==='setting-nav'){
-      plaque(x,y+5,w,h-10);text(label,x+w/2,y+h/2+6,16,'#d3e8df',600,'center',w-18);
+    if(kind==='setting-link'||kind==='setting-nav'){
+      navigationKey({...spec,navIcon:spec.action==='rules'?'book':spec.action==='restart-confirm'?'rotate':undefined},kind==='setting-link'?'teal':'ivory');
       c.restore();return;
     }
     if(kind==='dismiss'){
@@ -497,10 +519,13 @@ function makeRenderer(canvas,options={}){
     }
 
     if(kind==='postcard-link'){
-      if(disabled)c.globalAlpha*=.38;
-      const faceH=Math.min(h-6,36/viewport.scale),top=y+(h-faceH)/2;
-      if(!material(glassMaterial,x,top,w,faceH))rect(x,top,w,faceH,'#073c4bd9',10,'#a2c3b288');
-      text(label,x+w/2,y+h/2+5,15,disabled?'#9bb7b1':'#e5eee0',650,'center',w-18);
+      navigationKey(spec);c.restore();return;
+    }
+    if(kind==='home-shortcut'){
+      const fh=spec.visualHeight??32/viewport.scale,top=y+(h-fh)/2;
+      navigationFace(x,top,w,fh);
+      iconShape('home',x+w*.26,y+h/2,19/viewport.scale,'#174e54');
+      text('首页',x+w*.67,y+h/2+4.2/viewport.scale,12/viewport.scale,'#174e54',750,'center',w*.45);
       c.restore();return;
     }
     if(kind==='postcard-main'){
@@ -510,9 +535,9 @@ function makeRenderer(canvas,options={}){
       c.restore();return;
     }
     if(kind==='capsule'){
-      const visualHeight=spec.visualHeight??32,top=y+(h-visualHeight)/2;
-      rect(x+4,top,w-8,visualHeight,'#031d2cba',visualHeight/2,'#a4c8cc66');
-      iconShape('menu',x+w/2,y+h/2,18/viewport.scale,'#f0f8f5');
+      const size=Math.min(w,spec.visualHeight??32/viewport.scale),cx=x+w/2,cy=y+h/2;
+      navigationFace(cx-size/2,cy-size/2,size,size,'ivory',true);
+      iconShape('gear',cx,cy,size*.52,'#1b6266');
       c.restore();return;
     }
     if(kind==='port'){
@@ -541,7 +566,7 @@ function makeRenderer(canvas,options={}){
       rect(x+3,y+7,w-6,face,disabled?'#102f3b':'#765832',face/2);
       rect(x,y,w,face,gradient(y,face,disabled?'#7c969a':'#fff2c6',disabled?'#395b65':'#bc8b4d'),face/2,active?'#fff9de':'#b9c7ad');
       rect(x+5,y+4,w-10,face-9,gradient(y,face,disabled?'#35535f':active?'#ffe59a':'#348f8c',disabled?'#1b3947':active?'#e8ad42':'#15515e'),face/2,disabled?'#64878c':'#b9e5d1');
-      c.save();if(disabled)c.globalAlpha*=.45;enamel(x,y,w,face);if(!active)plaque(x+5,y+4,w-10,face-9);c.restore();
+      c.save();if(disabled)c.globalAlpha*=.45;navigationFace(x,y,w,face,active?'ivory':'teal');c.restore();
       text(spec.number,mid,y+face*.68,active?27:23,active?'#204a50':'#f4edd8',800,'center',w-18);
       const badgeY=y+face+2;
       if(active){
@@ -555,12 +580,7 @@ function makeRenderer(canvas,options={}){
     if(kind==='route-arrow'){
       const mid=x+w/2,cy=y+h/2;
       c.save();if(disabled)c.globalAlpha*=.42;
-      // A circular casting needs its own bevel; a clipped rectangular asset
-      // leaves four flat corners visibly inside the round hit target.
-      circle(mid,cy+2,21,'#082b36');
-      circle(mid,cy,21,gradient(cy-21,42,'#fff3cf','#a8773c'),'#f2d798');
-      circle(mid,cy,18.5,gradient(cy-18.5,37,'#fffdf0','#d6c6a8'),'#9f8b67');
-      path(`M${mid-13} ${cy-10}Q${mid} ${cy-21} ${mid+13} ${cy-10}`,null,'#ffffffbb',1.6);
+      navigationFace(mid-21,cy-21,42,42,'ivory',true);
       c.restore();
       const d=spec.direction;
       if(spec.locked)lock(mid,cy+3,'#bbcfcb');
@@ -569,9 +589,7 @@ function makeRenderer(canvas,options={}){
       c.restore();return;
     }
     if(kind==='route-collection'){
-      rect(x,y+4,w,h,'#082d39',16);
-      rect(x,y,w,h,gradient(y,h,'#346e72','#123e4d'),16,'#9baf90');
-      material(panelMaterial,x,y,w,h);
+      navigationFace(x,y,w,h,'teal');
       asset(spec.artId,x+8,y+7,46,h-14);
       text(spec.title,x+63,y+h*.43,17,'#fff1d0',750,'left',w-70);
       text(spec.caption,x+63,y+h*.76,12,disabled?'#bbd3d0':'#d1e8dd',550,'left',w-70);
@@ -682,13 +700,13 @@ function makeRenderer(canvas,options={}){
     }
     function settingsCapsule(){
       const nav=viewport.navigation&&viewport.insetTop-viewport.navigation.top>=36?viewport.navigation:null;
-      if(nav){
-        // The left control shares the native capsule's physical centre, while
-        // the rest of the page remains below the navigation-row safe inset.
-        const h=Math.min(44,2*(nav.center-nav.top),2*(viewport.insetTop-nav.center))/viewport.scale;
-        flow=false;add({id:'menu',label:'设置',icon:'menu',x:12/viewport.scale,y:(nav.center-viewport.offsetY)/viewport.scale-h/2,w:56/viewport.scale,h,visualHeight:nav.height/viewport.scale,kind:'capsule',action:'menu'});flow=true;
-      }else if(catalog.ui){flow=false;add({id:'menu',label:'设置',icon:'menu',x:12,y:4/viewport.scale,w:56/viewport.scale,h:44/viewport.scale,kind:'capsule',action:'menu'});flow=true;}else add({id:'menu',label:'设置',icon:'menu',x:12,y:6,w:56,h:44,kind:'capsule',action:'menu'});
-      return nav;
+      const collection=['chapter','friends','album'].includes(ui.mode),s=viewport.scale;
+      const h=nav?Math.min(44,2*(nav.center-nav.top),2*(viewport.insetTop-nav.center))/s:44/s;
+      const y=nav?(nav.center-viewport.offsetY)/s-h/2:4/s;
+      flow=false;
+      if(collection)add({id:'page-home',label:'返回首页',x:12/s,y,w:78/s,h,visualHeight:(nav?nav.height:32)/s,kind:'home-shortcut',action:'home'});
+      add({id:'menu',label:'设置',x:(collection?102:12)/s,y,w:44/s,h,visualHeight:(nav?nav.height:32)/s,kind:'capsule',action:'menu'});
+      flow=true;return nav;
     }
     function collectionHeader(title,sub){
       const nav=settingsCapsule(),y=nav?57:83;
@@ -699,8 +717,7 @@ function makeRenderer(canvas,options={}){
     function chapterHeader(ch,{title,progress}){
       const nav=settingsCapsule(),previewRoute=ui.mode==='preview-route';
       const titleY=nav?26:36;
-      text(title,195,titleY,15,'#c7e7e0',650,'center');
-      if(!previewRoute)add({id:'all-stars',label:'查看全部星球',x:112,y:0,w:166,h:Math.max(44,44/(viewport.scale*viewport.logicalHeight/H)),kind:'hit-only',action:'galaxy'});
+      if(previewRoute)text(title,195,titleY,15,'#c7e7e0',650,'center');
       path('M127 93Q195 116 263 93',null,'#d7b975',1.5);
       c.save();c.shadowColor='#062b39';c.shadowBlur=5;c.shadowOffsetY=3;
       text(ch.name,195,86,37,'#fff0c7',850,'center',220);c.restore();
@@ -811,7 +828,7 @@ function makeRenderer(canvas,options={}){
     }else if(ui.mode==='play'||ui.mode==='launch'){
       const {level,a,geometry:g}=ui;
       const nav=settingsCapsule(),headingY=nav?44:68;
-      if(catalog.ui){flow=false;add({id:'sample-route',label:ui.previewing?'试玩选关':'选关',x:390-76/viewport.scale,y:4/viewport.scale,w:64/viewport.scale,h:44/viewport.scale,kind:'postcard-link',action:ui.previewing?'preview-exit':'chapter'});flow=true;}else if(ui.sample)add({id:'sample-route',label:'选关',x:314,y:8,w:64,h:36,kind:'postcard-link',backdrop:true,action:'chapter'});
+      if(catalog.ui&&(ui.sample||ui.previewing)){flow=false;add({id:'sample-route',label:ui.previewing?'退出试玩':'选关',x:390-76/viewport.scale,y:4/viewport.scale,w:64/viewport.scale,h:44/viewport.scale,kind:'postcard-link',action:ui.previewing?'preview-exit':'chapter'});flow=true;}else if(ui.sample)add({id:'sample-route',label:'选关',x:314,y:8,w:64,h:36,kind:'postcard-link',backdrop:true,action:'chapter'});
       if(ui.mode==='play'){
       if(catalog.ui?.header){
         flow=false;catalog.ui.header({text},ui,viewport);flow=true;
@@ -1032,7 +1049,7 @@ function makeRenderer(canvas,options={}){
       const finished=!previewRoute&&journeyComplete(ui.save)&&ch.id===chapterFor(LEVELS.length).id;
       const entry=ui.chapterTransition?.kind==='journey-complete'?Math.min(1,ui.chapterTransition.elapsed/ui.chapterTransition.duration):1;
       c.save();c.globalAlpha=1-(1-entry)**3;
-      chapterHeader(ch,{title:previewRoute?`开发试玩 · 第 ${ch.id} / ${CHAPTERS.length} 站`:`全部星球 ›  ${ch.id} / ${CHAPTERS.length}`,progress:previewRoute?'任选关卡 · 不存进度':`已完成 ${count} / ${ls.length}`});
+      chapterHeader(ch,{title:previewRoute?`开发试玩 · 第 ${ch.id} / ${CHAPTERS.length} 站`:'',progress:previewRoute?'任选关卡 · 不存进度':`已完成 ${count} / ${ls.length}`});
       if(!previewRoute&&ch.start>frontier)readableNote(`先完成第 ${ch.start-1} 关，再从这里出发`,174,{size:13});
       // One continuous trail climbs through staggered islands; no grid or duplicate start CTA.
       const points=[[77,644],[195,627],[309,598],[309,486],[192,505],[77,472],[77,362],[195,381],[310,346],[309,239],[194,258],[77,227]];
@@ -1234,13 +1251,14 @@ function makeRenderer(canvas,options={}){
       buttons.splice(0,buttons.length);c.save();c.setTransform(1,0,0,1,0,0);c.fillStyle='#17384b69';c.fillRect(0,0,canvas.width,canvas.height);c.restore();
       if(ui.modal==='menu'){
         flow=false;
-        const playing=ui.mode==='play',route=['play','launch','reward','result'].includes(ui.mode),home=ui.mode!=='home',failed=Object.values(artStatus).includes('failed');
+        const playing=ui.mode==='play',onRoute=ui.mode==='chapter',route=['play','launch','reward','result'].includes(ui.mode),home=ui.mode!=='home',failed=Object.values(artStatus).includes('failed');
         const row=Math.max(57,42/viewport.scale),gap=12,closeSize=Math.max(40,36/viewport.scale);
         const hh=88+row*(ui.sample?3:2)+16+(playing?row+gap:0)+(home?row+gap:0)+(failed?row+gap:0)+24;
         const y=(viewport.logicalHeight-hh)/2;
         equipment(25,y,340,hh);
+        rect(35,y+10,320,hh-20,gradient(y,hh,'#13515d','#0b3543'),18,'#3c7376');
         circle(195,y+3,20,gradient(y-17,40,'#fff0bd','#bd8f47'));
-        iconShape('spark',195,y+3,22,'#18565d');
+        iconShape('gear',195,y+3,22,'#18565d');
         text('航行设置',195,y+51,25,'#fff1d1',800,'center');
         add({id:'modal-dismiss',label:'关闭设置',x:311,y:y+20,w:closeSize,h:closeSize,kind:'dismiss',action:'close'});
         let at=y+76;
@@ -1256,7 +1274,8 @@ function makeRenderer(canvas,options={}){
         }
         if(home){
           if(route)add({id:'modal-chapter',label:ui.previewing?'退出试玩':'返回航线',x:43,y:at,w:146,h:row,kind:'setting-nav',action:ui.previewing?'preview-exit':'chapter'});
-          add({id:'modal-home',label:'返回首页',x:route?201:43,y:at,w:route?146:304,h:row,kind:'setting-nav',action:'home'});at+=row+gap;
+          if(onRoute)add({id:'modal-galaxy',label:'六站星图',x:43,y:at,w:146,h:row,kind:'setting-nav',action:'galaxy'});
+          add({id:'modal-home',label:'返回首页',x:route||onRoute?201:43,y:at,w:route||onRoute?146:304,h:row,kind:'setting-nav',action:'home'});at+=row+gap;
         }
         if(failed){add({id:'modal-retry-art',label:'画面未加载 · 点此重试',x:43,y:at,w:304,h:row,kind:'setting-link',action:'retry-art'});at+=row+gap;}
         outsidePanel(25,y-18,340,hh+23);flow=true;

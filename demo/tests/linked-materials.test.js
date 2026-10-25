@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {paintLinkedHull,loadLinkedMaterials,buttonMaterial,glassMaterial,panelMaterial} from '../linked-materials.js';
+import {paintLinkedHull,loadLinkedMaterials,buttonMaterial,glassMaterial,panelMaterial,navigationMaterial} from '../linked-materials.js';
 import {linkedLayout,linkedUI} from '../linked-ui.js';
 import {LINKED_CAMPAIGN} from '../linked-campaign.js';
 import {newAttempt} from '../core.js';
@@ -36,7 +36,7 @@ test('journey fly-by renders a complete hull when only its cargo aperture is sup
 
 test('shared enamel and glass retain positive corners on compact buttons and tall dialogs',()=>{
  loadLinkedMaterials(()=>{},()=>({width:1536,height:1024,set src(value){this.onload();}}));
- for(const paint of [buttonMaterial,glassMaterial,panelMaterial])for(const [w,h]of [[30,26],[44,44],[102,44],[300,60],[340,400],[167,100]]){
+ for(const paint of [buttonMaterial,glassMaterial,panelMaterial,navigationMaterial])for(const [w,h]of [[30,26],[44,44],[102,44],[300,60],[340,400],[167,100]]){
   const draws=[],c=new Proxy({drawImage:(_, ...a)=>draws.push(a)},{get:(o,k)=>o[k]??(()=>{})});
   assert(paint(c,0,0,w,h));
   for(const d of draws){assert(d.every(Number.isFinite));assert(d[2]>0&&d[3]>0&&d[6]>0&&d[7]>0);assert(d[4]>=0&&d[5]>=0&&d[4]+d[6]<=w+.001&&d[5]+d[7]<=h+.001);}
