@@ -1,4 +1,4 @@
-// Packaging only: quarter-resolution runtime textures for the linked campaign.
+// Packaging only: compact runtime textures for the linked campaign (1/4; navigation 1/3).
 // Requires the locally installed sips and pngquant 3.x. No game/runtime dependency.
 import {execFileSync} from 'node:child_process';
 import {readFileSync,writeFileSync,mkdirSync,renameSync,unlinkSync} from 'node:fs';
@@ -10,7 +10,7 @@ import {assertLinkedResourceBudget} from './resource-budget.mjs';
 const root=path.dirname(fileURLToPath(import.meta.url));
 const repository=path.resolve(root,'../..'),out=path.join(root,'linked-native');
 const files=[
-  'linked-materials/boarding-console.png','linked-materials/hull-wide.png',
+  'linked-materials/boarding-console.png','linked-materials/hull-wide.png','linked-materials/navigation-controls.png',
   ...[...'ABCDEFG'].map(id=>`crew-family/${id}.png`),
   ...[0,1,2,3].map(turn=>`crew-l-sample/turn-${turn}.png`),
 ];
@@ -18,7 +18,8 @@ const assets=[];
 for(const file of files){
   const source=path.join(repository,'demo/assets',file),target=path.join(out,file);
   const input=readFileSync(source),sourceWidth=input.readUInt32BE(16),sourceHeight=input.readUInt32BE(20);
-  const width=Math.round(sourceWidth/4),height=Math.round(sourceHeight/4),scaled=target+'.scaled.png',encoded=target+'.tmp';
+  const divisor=file.endsWith('navigation-controls.png')?3:4;
+  const width=Math.round(sourceWidth/divisor),height=Math.round(sourceHeight/divisor),scaled=target+'.scaled.png',encoded=target+'.tmp';
   mkdirSync(path.dirname(target),{recursive:true});
   execFileSync('sips',['-z',String(height),String(width),source,'--out',scaled],{stdio:'pipe'});
   execFileSync('pngquant',['--quality=70-90','--speed=1','--strip','--force','--output',encoded,scaled],{stdio:'pipe'});
@@ -29,7 +30,7 @@ for(const file of files){
     cropScaleX:width/sourceWidth,cropScaleY:height/sourceHeight,bytes:png.length,
     decodedRGBABytes:width*height*4,sourceSha256:createHash('sha256').update(input).digest('hex'),sha256:createHash('sha256').update(png).digest('hex')});
 }
-const manifest={version:1,encoding:'quarter-resolution via sips; pngquant 3.x quality 70–90, speed 1, metadata stripped; browser sources retained',assets,
+const manifest={version:1,encoding:'quarter-resolution (navigation atlas one-third) via sips; pngquant 3.x quality 70–90, speed 1, metadata stripped; browser sources retained',assets,
   totalBytes:assets.reduce((n,a)=>n+a.bytes,0),estimatedDecodedRGBABytes:assets.reduce((n,a)=>n+a.decodedRGBABytes,0)};
 assertLinkedResourceBudget(manifest);
 for(const {file}of assets)renameSync(path.join(out,file+'.tmp'),path.join(out,file));

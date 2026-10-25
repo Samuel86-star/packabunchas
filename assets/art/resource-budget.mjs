@@ -11,7 +11,7 @@ export const RESOURCE_BUDGET=Object.freeze({audioBytes:320*1024,imageBytes:3.5*1
 export const LINKED_RESOURCE_BUDGET=Object.freeze({packageBytes:512*1024});
 export const JOURNEY_RESOURCE_BUDGET=Object.freeze({packageBytes:1.5*1024**2});
 export const LINKED_ART_FILES=Object.freeze([
-  'linked-materials/boarding-console.png','linked-materials/hull-wide.png',
+  'linked-materials/boarding-console.png','linked-materials/hull-wide.png','linked-materials/navigation-controls.png',
   ...[...'ABCDEFG'].map(id=>`crew-family/${id}.png`),
   ...[0,1,2,3].map(turn=>`crew-l-sample/turn-${turn}.png`),
 ]);

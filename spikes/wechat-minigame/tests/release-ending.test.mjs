@@ -49,7 +49,7 @@ test('level 60 first clear keeps takeoff, collects the final postcard and reache
  const f=departure();f.game.advanceTime(1499);assert.equal(f.game.getState().mode,'launch');assert.equal(f.game.getState().completionReward,null);
  f.game.advanceTime(1);collectFinalPostcard(f);assertFinished(f);assert.equal(f.game.getState().chapterTransition,null);assert.equal(f.h.frames.size,0);
  click(f.h,f.game,'star-6');assert.equal(f.game.getState().mode,'chapter');click(f.h,f.game,'level-60');assert.equal(f.game.getState().mode,'play');assert.equal(f.game.getState().level.id,60);
- click(f.h,f.game,'sample-route');assertFinished(f,{allowCurrent:true,mode:'chapter'});click(f.h,f.game,'menu');click(f.h,f.game,'modal-home');assert.equal(f.game.getState().buttons.find(b=>b.id==='home-continue').label,'继续第 60 关');
+ click(f.h,f.game,'menu');click(f.h,f.game,'modal-chapter');assertFinished(f,{allowCurrent:true,mode:'chapter'});click(f.h,f.game,'menu');click(f.h,f.game,'modal-home');assert.equal(f.game.getState().buttons.find(b=>b.id==='home-continue').label,'继续第 60 关');
  click(f.h,f.game,'home-continue');assert.equal(f.game.getState().mode,'play');assert.equal(f.game.getState().level.id,60);f.game.destroy();
 });
 test('level 60 replay returns straight to the completed route without rewards',()=>{

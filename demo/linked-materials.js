@@ -5,7 +5,7 @@ import {roundedRectPath} from './canvas-path.js';
 const materials={};
 export function loadLinkedMaterials(redraw,createImage=()=>new Image(),resolve=file=>new URL(file,import.meta.url).href){
  const crew=loadCrewSample(redraw,createImage,resolve),family=loadFamilyMaterials(redraw,createImage,resolve),owned=[];
- for(const id of ['boarding-console','hull-wide']){
+ for(const id of ['boarding-console','hull-wide','navigation-controls']){
   if(materials[id])continue;
   const image=createImage();owned.push([id,image]);
   image.onload=()=>{materials[id]=image;redraw();};
@@ -14,7 +14,7 @@ export function loadLinkedMaterials(redraw,createImage=()=>new Image(),resolve=f
  }
  return {destroy(){crew.destroy();family.destroy();for(const [id,image]of owned){image.onload=null;image.onerror=null;if(materials[id]===image)delete materials[id];}}};
 }
-export function materialsReady(){return crewSampleReady()&&familyMaterialsReady()&&['boarding-console','hull-wide'].every(id=>!!materials[id]);}
+export function materialsReady(){return crewSampleReady()&&familyMaterialsReady()&&['boarding-console','hull-wide','navigation-controls'].every(id=>!!materials[id]);}
 // Stretch only quiet centre strips, keeping the sculpted borders at a fixed size.
 export function sliceImage(c,image,sx,sy,dx,dy,omitCentre=false,sourceSize=[1536,1024]){
  const kx=image.width?image.width/sourceSize[0]:1,ky=image.height?image.height/sourceSize[1]:1;
@@ -88,4 +88,21 @@ export function paintLinkedHull(c,_original,b){
   sliceImage(c,image,[x,x+w],[431,550,743],[dx,dx+w*k],[b.y,b.y+b.h-193*k,b.y+b.h],false,[1341,1173]);
  }
  return true;
+}
+
+// Purpose-authored navigation faces. Keep the endcaps proportional and stretch
+// only the quiet centre. Canvas silhouette clipping excludes the atlas backdrop.
+export function navigationMaterial(c,x,y,w,h,{tone='ivory',round=false}={}){
+ const image=materials['navigation-controls'];if(!image)return false;
+ c.save();c.beginPath();
+ if(round)c.arc(x+w/2,y+h/2,Math.min(w,h)/2,0,Math.PI*2);
+ else roundedRectPath(c,x,y,w,h,h/2);
+ c.clip();
+ const kx=image.width/1536,ky=image.height/1024;
+ if(round)c.drawImage(image,610*kx,650*ky,315*kx,314*ky,x,y,w,h);
+ else{
+  const sy=tone==='teal'?379:67,sh=248,edge=Math.min(h*.57,w/3);
+  sliceImage(c,image,[58,200,1340,1482],[sy,sy+sh],[x,x+edge,x+w-edge,x+w],[y,y+h]);
+ }
+ c.restore();return true;
 }

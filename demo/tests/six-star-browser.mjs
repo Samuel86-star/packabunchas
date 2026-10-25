@@ -32,7 +32,7 @@ try{
   await tap('home-galaxy');assert.equal((await read()).mode,'galaxy');await shot('galaxy');
   await tap('star-6');assert.equal((await read()).journey.chapterId,6);assert((await read()).buttons.find(b=>b.id==='level-51').disabled);await shot('future-chapter');
   await tap('chapter-5');await tap('chapter-6');await tap('postcard');assert.equal((await read()).mode,'postcard');await shot('postcard-empty');await tap('scene-back');
-  await tap('all-stars');await tap('preview-route');await tap('level-60');assert.equal((await read()).previewing,true);await tap('hint');await shot('preview60');await tap('sample-route');await tap('preview-exit');assert.equal((await read()).mode,'galaxy');
+  await tap('menu');await tap('modal-galaxy');await tap('preview-route');await tap('level-60');assert.equal((await read()).previewing,true);await tap('hint');await shot('preview60');await tap('sample-route');await tap('preview-exit');assert.equal((await read()).mode,'galaxy');
   await tap('galaxy-album');await shot('album-first');await tap('album-next');await shot('album-second');await tap('album-card-6');assert.equal((await read()).mode,'postcard');await tap('scene-back');assert.equal((await read()).albumPage,1);await tap('album-return');assert.equal(await stored(),before,'browsing/preview must preserve actual save');
   // Old cleared records must reveal all new cards without replaying milestones.
   const finished=freshSave(catalog);finished.sound=false;finished.reducedMotion=true;for(let id=1;id<=60;id++)finished.cleared[id]=true;

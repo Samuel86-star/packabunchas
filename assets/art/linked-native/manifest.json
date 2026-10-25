@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "encoding": "quarter-resolution via sips; pngquant 3.x quality 70–90, speed 1, metadata stripped; browser sources retained",
+  "encoding": "quarter-resolution (navigation atlas one-third) via sips; pngquant 3.x quality 70–90, speed 1, metadata stripped; browser sources retained",
   "assets": [
     {
       "file": "linked-materials/boarding-console.png",
@@ -29,6 +29,20 @@
       "decodedRGBABytes": 392620,
       "sourceSha256": "876ff8cb7d50d73fbaf63c9ccba4907740fa886406eb063a60173b5df5da5916",
       "sha256": "812647d997c459f590001d80a7080d992edaf9774c9dc843ae4c75f811a1adad"
+    },
+    {
+      "file": "linked-materials/navigation-controls.png",
+      "source": "../../../demo/assets/linked-materials/navigation-controls.png",
+      "sourceWidth": 1536,
+      "sourceHeight": 1024,
+      "width": 512,
+      "height": 341,
+      "cropScaleX": 0.3333333333333333,
+      "cropScaleY": 0.3330078125,
+      "bytes": 33679,
+      "decodedRGBABytes": 698368,
+      "sourceSha256": "235c40136458f5dbbf480218c460fb97c2c56433631980e5201c02c850acdeb8",
+      "sha256": "af8ad1f40da306d92e97d58b8a5cc6e986049400d407207c645ee0ee29e76c36"
     },
     {
       "file": "crew-family/A.png",
@@ -185,6 +199,6 @@
       "sha256": "a25f905b04321d0026ffcdea9eceaca79a5ac6cea0f488db86b3f035ea7636d3"
     }
   ],
-  "totalBytes": 173231,
-  "estimatedDecodedRGBABytes": 5121404
+  "totalBytes": 206910,
+  "estimatedDecodedRGBABytes": 5819772
 }
