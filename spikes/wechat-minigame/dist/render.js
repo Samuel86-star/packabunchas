@@ -130,7 +130,7 @@ function makeRenderer(canvas,options={}){
     const {x,y,w,h,label,disabled}=spec,fh=Math.min(h-6,42/viewport.scale),top=y+(h-fh)/2;
     c.save();if(disabled)c.globalAlpha*=.34;
     navigationFace(x,top,w,fh,tone);
-    const glyph=spec.navIcon??(label.includes('首页')?'home':label.includes('星图')?'orbit':label.includes('航线')?'route':label==='下一页'?'forward':label==='上一页'?'back':label.includes('归队')?'spark':'back');
+    const glyph=spec.navIcon??(label.includes('首页')?'home':label.includes('返回')?'back':label.includes('星图')?'orbit':label==='下一页'?'forward':label==='上一页'?'back':label.includes('归队')?'spark':'back');
     const color=tone==='ivory'?'#174e54':'#fff1d2',fontSize=Math.max(spec.fontSize??16,options.touchOnly?14/viewport.scale:0);
     if(w<110){text(label,x+w/2,y+h/2,fontSize,color,700,'center',w-16,true);c.restore();return;}
     c.font=`bold ${fontSize}px ${font}`;
@@ -459,7 +459,6 @@ function makeRenderer(canvas,options={}){
     else if(name==='forward'){c.moveTo(-4,-8);c.lineTo(4,0);c.lineTo(-4,8);}
     else if(name==='gear'){for(let i=0;i<32;i++){const a=i*Math.PI/16,r=i%4<2?9:7,xx=Math.cos(a)*r,yy=Math.sin(a)*r;if(i)c.lineTo(xx,yy);else c.moveTo(xx,yy);}c.closePath();c.moveTo(3.2,0);c.arc(0,0,3.2,0,Math.PI*2);}
     else if(name==='orbit'){c.arc(0,0,6,0,Math.PI*2);c.moveTo(-9,4);c.bezierCurveTo(-15,-2,9,-10,10,-4);c.bezierCurveTo(14,1,-7,10,-9,4);}
-    else if(name==='route'){c.moveTo(-6,6);c.lineTo(6,0);c.lineTo(-6,-6);for(const [xx,yy]of [[-6,6],[6,0],[-6,-6]]){c.moveTo(xx+2,yy);c.arc(xx,yy,2,0,Math.PI*2);}}
     else if(name==='book'){c.moveTo(0,-5);c.quadraticCurveTo(-4,-9,-9,-7);c.lineTo(-9,6);c.quadraticCurveTo(-4,4,0,8);c.quadraticCurveTo(4,4,9,6);c.lineTo(9,-7);c.quadraticCurveTo(4,-9,0,-5);c.lineTo(0,8);}
     else if(name==='menu')for(const yy of [-6,0,6]){c.moveTo(-8,yy);c.lineTo(8,yy);}
     else if(name==='check'){c.moveTo(-7,0);c.lineTo(-2,5);c.lineTo(8,-6);}
