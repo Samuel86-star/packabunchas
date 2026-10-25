@@ -1,0 +1,251 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "native": true,
+      "width": 320,
+      "height": 480,
+      "id": 19,
+      "taps": 4
+    },
+    {
+      "native": true,
+      "width": 320,
+      "height": 480,
+      "id": 23,
+      "taps": 12
+    },
+    {
+      "native": true,
+      "width": 320,
+      "height": 480,
+      "id": 28,
+      "taps": 12
+    },
+    {
+      "native": true,
+      "width": 320,
+      "height": 480,
+      "id": 52,
+      "taps": 8
+    },
+    {
+      "native": true,
+      "width": 320,
+      "height": 480,
+      "id": 60,
+      "taps": 4
+    },
+    {
+      "native": true,
+      "width": 320,
+      "height": 568,
+      "id": 19,
+      "taps": 4
+    },
+    {
+      "native": true,
+      "width": 320,
+      "height": 568,
+      "id": 23,
+      "taps": 12
+    },
+    {
+      "native": true,
+      "width": 320,
+      "height": 568,
+      "id": 28,
+      "taps": 12
+    },
+    {
+      "native": true,
+      "width": 320,
+      "height": 568,
+      "id": 52,
+      "taps": 8
+    },
+    {
+      "native": true,
+      "width": 320,
+      "height": 568,
+      "id": 60,
+      "taps": 4
+    },
+    {
+      "native": true,
+      "width": 375,
+      "height": 667,
+      "id": 19,
+      "taps": 4
+    },
+    {
+      "native": true,
+      "width": 375,
+      "height": 667,
+      "id": 23,
+      "taps": 12
+    },
+    {
+      "native": true,
+      "width": 375,
+      "height": 667,
+      "id": 28,
+      "taps": 12
+    },
+    {
+      "native": true,
+      "width": 375,
+      "height": 667,
+      "id": 52,
+      "taps": 8
+    },
+    {
+      "native": true,
+      "width": 375,
+      "height": 667,
+      "id": 60,
+      "taps": 4
+    },
+    {
+      "native": true,
+      "width": 390,
+      "height": 844,
+      "id": 19,
+      "taps": 4
+    },
+    {
+      "native": true,
+      "width": 390,
+      "height": 844,
+      "id": 23,
+      "taps": 12
+    },
+    {
+      "native": true,
+      "width": 390,
+      "height": 844,
+      "id": 28,
+      "taps": 12
+    },
+    {
+      "native": true,
+      "width": 390,
+      "height": 844,
+      "id": 52,
+      "taps": 8
+    },
+    {
+      "native": true,
+      "width": 390,
+      "height": 844,
+      "id": 60,
+      "taps": 4
+    },
+    {
+      "native": true,
+      "width": 428,
+      "height": 926,
+      "id": 19,
+      "taps": 4
+    },
+    {
+      "native": true,
+      "width": 428,
+      "height": 926,
+      "id": 23,
+      "taps": 12
+    },
+    {
+      "native": true,
+      "width": 428,
+      "height": 926,
+      "id": 28,
+      "taps": 12
+    },
+    {
+      "native": true,
+      "width": 428,
+      "height": 926,
+      "id": 52,
+      "taps": 8
+    },
+    {
+      "native": true,
+      "width": 428,
+      "height": 926,
+      "id": 60,
+      "taps": 4
+    },
+    {
+      "native": false,
+      "width": 320,
+      "height": 480,
+      "id": 19,
+      "taps": 4
+    },
+    {
+      "native": false,
+      "width": 320,
+      "height": 480,
+      "id": 23,
+      "taps": 12
+    },
+    {
+      "native": false,
+      "width": 320,
+      "height": 480,
+      "id": 28,
+      "taps": 12
+    },
+    {
+      "native": false,
+      "width": 320,
+      "height": 480,
+      "id": 52,
+      "taps": 8
+    },
+    {
+      "native": false,
+      "width": 320,
+      "height": 480,
+      "id": 60,
+      "taps": 4
+    },
+    {
+      "native": false,
+      "width": 390,
+      "height": 844,
+      "id": 19,
+      "taps": 4
+    },
+    {
+      "native": false,
+      "width": 390,
+      "height": 844,
+      "id": 23,
+      "taps": 12
+    },
+    {
+      "native": false,
+      "width": 390,
+      "height": 844,
+      "id": 28,
+      "taps": 12
+    },
+    {
+      "native": false,
+      "width": 390,
+      "height": 844,
+      "id": 52,
+      "taps": 8
+    },
+    {
+      "native": false,
+      "width": 390,
+      "height": 844,
+      "id": 60,
+      "taps": 4
+    }
+  ],
+  "errors": []
+}

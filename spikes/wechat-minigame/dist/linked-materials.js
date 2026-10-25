@@ -2,6 +2,7 @@
 // Browser originals and optimized native textures share measured source coordinates.
 const {loadCrewSample,crewSampleReady}=require('./crew-l-sample.js');
 const {loadFamilyMaterials,familyMaterialsReady}=require('./crew-family-materials.js');
+const {roundedRectPath}=require('./canvas-path.js');
 const materials={};
 function loadLinkedMaterials(redraw,createImage=()=>new Image(),resolve=file=>file){
  const crew=loadCrewSample(redraw,createImage,resolve),family=loadFamilyMaterials(redraw,createImage,resolve),owned=[];
@@ -47,15 +48,36 @@ function machineMaterial(c,g,s){
 }
 function buttonMaterial(c,x,y,w,h){
  const image=materials['boarding-console'];if(!image)return false;
+ const edge=Math.min(12*h/44,w/4,16),top=Math.min(11*h/44,h/3,14),bottom=Math.min(13*h/44,h/3,16);
  c.save();
+ c.beginPath();roundedRectPath(c,x,y,w,h,Math.min(16,h*.28,w*.25));c.clip();
  sliceImage(c,image,[570,620,920,974],[696,744,826,884],
-  [x,x+12*h/44,x+w-12*h/44,x+w],[y,y+11*h/44,y+h-13*h/44,y+h]);
+  [x,x+edge,x+w-edge,x+w],[y,y+top,y+h-bottom,y+h]);
  c.restore();return true;
+}
+
+// Reuse the approved console's enamel and recessed glass for navigation and
+// dialogs. Only the undecorated centre stretches; corner highlights stay small.
+function glassMaterial(c,x,y,w,h){
+ const image=materials['boarding-console'];if(!image)return false;
+ const edge=Math.min(13,w/4,h/3);
+ c.save();c.beginPath();roundedRectPath(c,x,y,w,h,Math.min(12,h*.3,w*.25));c.clip();
+ sliceImage(c,image,[326,375,1150,1206],[99,118,185,209],
+  [x,x+edge,x+w-edge,x+w],[y,y+edge,y+h-edge,y+h]);
+ c.restore();
+ return true;
+}
+function panelMaterial(c,x,y,w,h){
+ if(!buttonMaterial(c,x,y,w,h))return false;
+ const rim=Math.min(8,h/8,w/8);
+ glassMaterial(c,x+rim,y+rim,w-rim*2,h-rim*2);return true;
 }
 
 function paintLinkedHull(c,_original,b){
  const image=materials['hull-wide'];if(!image)return false;
- const k=b.hullScale,q=b.hullCrownScale,center=b.x+b.w/2;
+ // Journey fly-bys supply an aperture without the gameplay layout metadata.
+ // Derive the same proportionate frame instead of emitting NaN draw targets.
+ const k=b.hullScale??Math.min(b.w/820,b.h/312),q=b.hullCrownScale??k,center=b.x+b.w/2;
  // Each ornament is an intact, uniformly scaled section. Only the narrow
  // shoulder joins and plain vertical rails expand around the live aperture.
  sliceImage(c,image,[0,400,430,910,940,1341],[60,431],
@@ -69,4 +91,4 @@ function paintLinkedHull(c,_original,b){
  return true;
 }
 
-module.exports={loadLinkedMaterials,materialsReady,sliceImage,machineMaterial,buttonMaterial,paintLinkedHull};
+module.exports={loadLinkedMaterials,materialsReady,sliceImage,machineMaterial,buttonMaterial,glassMaterial,panelMaterial,paintLinkedHull};
