@@ -1,0 +1,187 @@
+{
+  "results": [
+    {
+      "tag": "320-480-224",
+      "passed": true,
+      "device": {
+        "windowInfo": {
+          "windowWidth": 320,
+          "windowHeight": 480,
+          "pixelRatio": 2,
+          "statusBarHeight": 20,
+          "safeArea": {
+            "top": 20,
+            "left": 0,
+            "right": 320,
+            "bottom": 480
+          }
+        },
+        "menuButton": {
+          "top": 24,
+          "bottom": 56,
+          "left": 224,
+          "right": 312,
+          "height": 32,
+          "width": 88
+        }
+      }
+    },
+    {
+      "tag": "320-568-224",
+      "passed": true,
+      "device": {
+        "windowInfo": {
+          "windowWidth": 320,
+          "windowHeight": 568,
+          "pixelRatio": 2,
+          "statusBarHeight": 20,
+          "safeArea": {
+            "top": 20,
+            "left": 0,
+            "right": 320,
+            "bottom": 568
+          }
+        },
+        "menuButton": {
+          "top": 24,
+          "bottom": 56,
+          "left": 224,
+          "right": 312,
+          "height": 32,
+          "width": 88
+        }
+      }
+    },
+    {
+      "tag": "360-640-264",
+      "passed": true,
+      "device": {
+        "windowInfo": {
+          "windowWidth": 360,
+          "windowHeight": 640,
+          "pixelRatio": 2,
+          "statusBarHeight": 24,
+          "safeArea": {
+            "top": 24,
+            "left": 0,
+            "right": 360,
+            "bottom": 640
+          }
+        },
+        "menuButton": {
+          "top": 28,
+          "bottom": 60,
+          "left": 264,
+          "right": 352,
+          "height": 32,
+          "width": 88
+        }
+      }
+    },
+    {
+      "tag": "375-667-279",
+      "passed": true,
+      "device": {
+        "windowInfo": {
+          "windowWidth": 375,
+          "windowHeight": 667,
+          "pixelRatio": 2,
+          "statusBarHeight": 20,
+          "safeArea": {
+            "top": 20,
+            "left": 0,
+            "right": 375,
+            "bottom": 667
+          }
+        },
+        "menuButton": {
+          "top": 26,
+          "bottom": 58,
+          "left": 279,
+          "right": 367,
+          "height": 32,
+          "width": 88
+        }
+      }
+    },
+    {
+      "tag": "390-844-294",
+      "passed": true,
+      "device": {
+        "windowInfo": {
+          "windowWidth": 390,
+          "windowHeight": 844,
+          "pixelRatio": 2,
+          "statusBarHeight": 47,
+          "safeArea": {
+            "top": 47,
+            "left": 0,
+            "right": 390,
+            "bottom": 810
+          }
+        },
+        "menuButton": {
+          "top": 51,
+          "bottom": 83,
+          "left": 294,
+          "right": 382,
+          "height": 32,
+          "width": 88
+        }
+      }
+    },
+    {
+      "tag": "320-480-154",
+      "passed": true,
+      "device": {
+        "windowInfo": {
+          "windowWidth": 320,
+          "windowHeight": 480,
+          "pixelRatio": 2,
+          "statusBarHeight": 20,
+          "safeArea": {
+            "top": 20,
+            "left": 0,
+            "right": 320,
+            "bottom": 480
+          }
+        },
+        "menuButton": {
+          "top": 24,
+          "bottom": 56,
+          "left": 154,
+          "right": 312,
+          "height": 32,
+          "width": 158
+        }
+      }
+    },
+    {
+      "tag": "320-568-140",
+      "passed": true,
+      "device": {
+        "windowInfo": {
+          "windowWidth": 320,
+          "windowHeight": 568,
+          "pixelRatio": 2,
+          "statusBarHeight": 20,
+          "safeArea": {
+            "top": 20,
+            "left": 0,
+            "right": 320,
+            "bottom": 568
+          }
+        },
+        "menuButton": {
+          "top": 24,
+          "bottom": 56,
+          "left": 140,
+          "right": 312,
+          "height": 32,
+          "width": 172
+        }
+      }
+    }
+  ],
+  "errors": []
+}

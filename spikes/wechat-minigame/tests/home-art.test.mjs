@@ -141,8 +141,8 @@ test('home settings follows the native capsule and remains touchable above the c
     const {h,game}=createFixture({windowInfo:{windowWidth:428,windowHeight:926,pixelRatio:3,statusBarHeight:47,safeArea:{top:47,left:0,right:428,bottom:892}},menuButton,deviceInfo});
     const v=game.getViewport(),settings=game.getState().buttons.find(b=>b.id==='menu');
     const top=v.offsetY+settings.y*v.scale,bottom=top+settings.h*v.scale;
-    assert.equal((top+bottom)/2,center);
-    assert(top>=v.navigation.top);assert(bottom<=v.insetTop);assert(settings.h*v.scale>=36);
+    assert(top<=center-16&&bottom>=center+16,'touch area contains the capsule-aligned artwork');
+    assert(top>=v.navigation.top);assert(bottom<=v.insetTop);assert(settings.h*v.scale>=44-.01);
     click(h,game,'menu');assert.equal(game.getState().modal,'menu');
     click(h,game,'modal-dismiss');assert.equal(game.getState().mode,'home');
     const cta=game.getState().buttons.find(b=>b.id==='home-continue'),route=game.getState().buttons.find(b=>b.id==='home-route');
@@ -158,7 +158,7 @@ test('play settings replaces back; route and resume retain placements, undo and 
   click(h,game,'home-continue');
   const settings=game.getState().buttons.find(b=>b.id==='menu'),v=game.getViewport();
   assert(!game.getState().buttons.some(b=>b.id==='back'));
-  assert.equal(v.offsetY+(settings.y+settings.h/2)*v.scale,67);
+  assert(v.offsetY+settings.y*v.scale<=51&&v.offsetY+(settings.y+settings.h)*v.scale>=83);
   click(h,game,'hint');click(h,game,'modal-use-hint');
   dragPiece(h,game,'A',LEVELS[0].solution.A);const before=game.getState();
   click(h,game,'menu');assert(!game.getState().buttons.some(b=>b.piece));

@@ -116,9 +116,9 @@ test('rendering is coalesced and idle, with no DOM-only canvas APIs',()=>{
 
 test('DPR is capped at two and safe-area/capsule viewport maps touches after resize',()=>{
   const first={windowWidth:430,windowHeight:932,pixelRatio:3,safeArea:{left:10,right:420,top:20,bottom:900,width:410,height:880}},fixture=createFixture({windowInfo:first,menuButton:{top:28,bottom:60,left:330,right:410,width:80,height:32}}),{h,game}=fixture,scale=410/390;
-  assert.equal(h.canvas.width,860);assert.equal(h.canvas.height,1864);assert.deepEqual(game.getViewport(),{width:430,height:932,pixelRatio:2,insetTop:66,insetBottom:32,insetLeft:10,insetRight:10,scale,offsetX:10+(410-390*scale)/2,offsetY:66,contentWidth:390*scale,contentHeight:834,logicalHeight:834/scale,navigation:{top:20,center:44,height:32}});
+  assert.equal(h.canvas.width,860);assert.equal(h.canvas.height,1864);assert.deepEqual(game.getViewport(),{width:430,height:932,pixelRatio:2,insetTop:66,insetBottom:32,insetLeft:10,insetRight:10,scale,offsetX:10+(410-390*scale)/2,offsetY:66,contentWidth:390*scale,contentHeight:834,logicalHeight:834/scale,navigation:{top:20,center:44,height:32,right:330}});
   const preview=dragPiece(h,game,'A',LEVELS[0].solution.A);assert.equal(preview?.valid,true);assert.deepEqual(normalizedPose(game.getState().pieces[0].placed),LEVELS[0].solution.A);
-  h.setWindowInfo({windowWidth:360,windowHeight:780,pixelRatio:2,safeArea:{left:0,right:360,top:40,bottom:760,width:360,height:720}});h.trigger('WindowResize');h.flushFrame();assert.equal(game.getViewport().insetTop,66);assert.equal(h.canvas.width,720);assert.equal(h.canvas.height,1560);assert.equal(dragPiece(h,game,'B',LEVELS[0].solution.B)?.valid,true);assert.equal(game.getState().mode,'launch');game.destroy();
+  h.setWindowInfo({windowWidth:360,windowHeight:780,pixelRatio:2,safeArea:{left:0,right:360,top:40,bottom:760,width:360,height:720}});h.trigger('WindowResize');h.flushFrame();assert.equal(game.getViewport().insetTop,68);assert.equal(h.canvas.width,720);assert.equal(h.canvas.height,1560);assert.equal(dragPiece(h,game,'B',LEVELS[0].solution.B)?.valid,true);assert.equal(game.getState().mode,'launch');game.destroy();
 });
 
 test('full save restores hint usage, corrupt saves stay untouched, write failures remain playable, and legacy level one migrates',()=>{

@@ -401,3 +401,9 @@ core新局支持initialHeldCabin；guide只给51—53开局一次具体按钮指
 - 为导航按钮与小屏实测重新构建60关6章。首次微信预览拒绝：转译后主包4138KB超过4096KB，说明本地源文件预算不能代替IDE最终打包检验。
 - project.config.json开启minified代码压缩，未改变PNG、分包、存档或安全设置；构建专项2项通过。IDE Reload This Project后重新预览上传成功，显示Code Package 4798KB（总包口径），运行面板0 errors/1 warning；未将总包数字当作主包数字。
 - 最新预览二维码留在IDE，显示10/25 19:28到期，截图/tmp/packabunchas-navigation-craft-phone-preview.png。CLI服务关闭，改用UI预览完成；未提审或发布。实体手机按钮质感由用户继续体验。
+
+## 首页与设置：小屏触摸复核 · 2026-10-25
+
+- 修复典型微信顶部40px点击区与设置关闭键偏小：原生导航预留44px，保持视觉与系统胶囊对齐；新增胶囊横向边界，至少12px留白，首页键66–78px自适应，极窄时另留一行。设置点击区至少44px、并排间距12px、组间10px。首页及设置操作文字14px起，按实际字体宽度和字形中心对齐。未改变图片、谜题、存档。
+- 新7组原生触摸测试覆盖三个页面四角命中、取消/开关/回原局面；原版先复现失败。主改动全量296通过；最后局部修正后46相关检查通过。实际Canvas浏览器7组与标准技能客户端通过，0浏览器错误，重点截图已查看。测试胶囊是宿主模拟，非实体手机验收。
+- 本地60关6章微信构建预算3,784,161 B，保留代码压缩；未重新生成二维码，用户当前手机仍是上次预览包。网页navigation-touch-1。证据demo/validation/navigation-touch/，报告docs/secondary-development/navigation-touch-review.md。保留原ZIP删除和方向文档。
