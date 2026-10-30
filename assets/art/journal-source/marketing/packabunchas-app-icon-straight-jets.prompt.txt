@@ -1,0 +1,13 @@
+Tool: built-in image_gen
+Purpose: modestly stronger short straight axial exhaust jets, retaining balanced background and joyful companions.
+Output: packabunchas-app-icon-straight-jets-144.png, 144x144 PNG, exported using macOS sips.
+Source copy: packabunchas-app-icon-straight-jets-source.png
+Generated source: /Users/maerun/.codex/generated_images/01a18ab5-81be-7423-9910-60e6d674270e/exec-724e81cb-3d15-46bd-990c-a6894c08afcd.png
+Reference: packabunchas-app-icon-balanced-joy-source.png
+
+Prompt:
+Precise localized edit of this game app icon: change ONLY the two engine exhaust plumes below the spacecraft.
+Preserve everything else exactly: spaceship shape, pose, position, scale, hull and nozzles; all four fitted companions, faces, colors; bronze star emblem; subdued distant planet, nebula and stars; image dimensions and lighting hierarchy.
+The current exhaust looks like two tiny diffuse amber puffs. Make each just slightly stronger and more defined: a short STRAIGHT axial jet issuing directly from the center of its own nozzle, approximately 1.5 times the current puff's visible length and only modestly brighter. Keep them compact, approximately 5-6 percent of total canvas height, fully within image. Soft tapered cone/teardrop silhouette, clear straight centerline aligned with the local nozzle's outward axis (normal to its exit plane), warm amber outer edge and soft golden core, no blown-out white. Do not use a vertical screen-axis plume if the corresponding nozzle is tilted; follow that nozzle's actual orientation.
+Physical coherence is crucial: jet connected to nozzle exit; no gaps, no curved centerline, no swooping ribbon, no arcing flame, no detached trail, no phantom third exhaust, no explosive sparks, no wide halo. The two jets may differ slightly in projected angle due to existing nozzle perspective but each remains straight along its nozzle axis. Do not add smoke or motion streaks.
+Maintain soft handmade watercolor rendering and subtle fading at the tips. Both jets remain secondary to the happy companions and cream spacecraft, much less prominent than long rocket flames. This is only a restrained slight increase from the provided subdued version. No other changes, no text, no watermark. Square app icon for final 144x144 PNG.

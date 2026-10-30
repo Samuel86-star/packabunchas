@@ -1,0 +1,44 @@
+{
+  "generatedAt": "2026-10-27",
+  "sourceDirectory": "Codex generated_images/01a17bdc-9e1d-7a02-b9c3-20c986c3d6ce",
+  "scope": "仅列当前生产源素材；当前界面以 currentGallery 为准。已删除的旧示意图不再作为可用素材列出。",
+  "files": [
+    {
+      "path": "handmade/approved-dual.png",
+      "bytes": 2629515,
+      "sha256": "894c828ad95230df3c02d538e0855a21948cd801f346f9383a370f2bc69c25b3",
+      "width": 941,
+      "height": 1672,
+      "sourceFile": "exec-5013f10c-1a53-43ed-899b-0ee32407c246.png",
+      "promptKey": "conceptDualCorrection",
+      "purpose": "User-approved corrected dual reference; clean pigment crops used for exact runtime-shaped mockup bodies",
+      "provider": "Built-in image_gen",
+      "sourcePreserved": true
+    },
+    {
+      "path": "handmade/single-ui.png",
+      "bytes": 2443273,
+      "sha256": "183badb5acb9ea1d36bd939222db6e5ac8398f60707c30f20bea80c68e46ee27",
+      "width": 941,
+      "height": 1672,
+      "sourceFile": "exec-5e63d79a-881b-41d3-94bd-b52a2cfb5609.png",
+      "promptKey": "single",
+      "purpose": "Empty modular single-cabin UI components, transparent alpha",
+      "provider": "Built-in image_gen",
+      "sourcePreserved": true
+    },
+    {
+      "path": "handmade/watercolor-sky.png",
+      "bytes": 2876010,
+      "sha256": "8d1eb4849c3f1e47c28fa1d713a1441b221ef132159aaef728411971fb2420d3",
+      "width": 941,
+      "height": 1672,
+      "sourceFile": "exec-5835b661-a277-4160-8dbf-37878cd1f311.png",
+      "promptKey": "background",
+      "purpose": "Opaque watercolor paper sky",
+      "provider": "Built-in image_gen",
+      "sourcePreserved": true
+    }
+  ],
+  "currentGallery": "../../../../docs/game-design/screens/play/index.html"
+}

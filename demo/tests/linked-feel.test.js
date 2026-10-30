@@ -1,19 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {LINKED_LEVELS,LINKED_CATALOG as catalog} from '../linked-level.js';
+import {CABIN_LEVELS as LINKED_LEVELS} from './fixtures/cabin-levels.js';
+import {PRODUCTION_CAMPAIGN as LINKED_CATALOG} from '../production-campaign.js';
+const catalog=LINKED_CATALOG;
 import {newAttempt,move,turnCabin} from '../core.js';
-import {freshSave} from '../storage.js';
+import {freshSave,SAVE_KEY} from '../storage.js';
 import {createGame} from '../controller.js';
 import {layout} from '../render.js';
 import {CAMPAIGN} from '../levels.js';
-function session({feedback=true,reduced=false,sound=true,blocked=false,levelId=6,prepare=levelId===6}={}){
+function session({reduced=false,sound=true,blocked=false,levelId=6,prepare=levelId===6}={}){
  const level=LINKED_LEVELS[levelId-1],save=freshSave(catalog),a=newAttempt(level);
  if(prepare){turnCabin(level,a);turnCabin(level,a);assert(move(level,a,'D',{x:1,y:1,r:0}));}
  if(blocked)assert(move(level,a,'E',{x:4,y:0,r:0}));
- Object.assign(save,{current:a,feedback,reducedMotion:reduced,sound});
- const sounds=[],data=new Map([[catalog.saveKey,JSON.stringify(save)]]);let ui,frames=0;
- const game=createGame({catalog,storage:{getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)},renderer:{getLayout:layout,draw:s=>(ui=s,[])},platform:{now:()=>0,requestFrame:()=>++frames,cancelFrame(){},setTimer:()=>1,clearTimer(){},sound:(kind,detail)=>sounds.push({kind,detail})}});
- game.advanceTime(0);return {game,sounds,ui:()=>ui,frames:()=>frames};
+ Object.assign(save,{current:a,reducedMotion:reduced,sound});
+ save.cleared=Object.fromEntries(Array.from({length:level.id-1},(_,i)=>[i+1,true]));
+ const sounds=[],data=new Map([[SAVE_KEY,JSON.stringify(save)]]);let ui,frames=0;
+ const game=createGame({catalog,storage:{getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)},renderer:{getLayout:layout,draw:s=>(ui=s,[])},platform:{now:()=>0,requestFrame:()=>++frames,cancelFrame(){},setTimer:()=>1,clearTimer(){},sound:(kind,detail)=>kind!=='ui'&&kind!=='page'&&sounds.push({kind,detail})}});
+ game.action('continue');game.advanceTime(0);return {game,sounds,ui:()=>ui,frames:()=>frames};
 }
 test('heavy relay has one drive and one synchronized latch, pauses and returns to rest',()=>{
  const {game,sounds,ui}=session();
@@ -33,8 +36,8 @@ test('heavy relay has one drive and one synchronized latch, pauses and returns t
   game.action('restart');game.advanceTime(0);assert.equal(ui().resonance,null);
  }finally{game.destroy();}
 });
-test('blocked turns, muted audio, feedback off and reduced motion respect their contracts',()=>{
- for(const options of [{blocked:true},{sound:false},{feedback:false},{reduced:true}]){
+test('blocked turns, muted audio and reduced motion respect their contracts',()=>{
+ for(const options of [{blocked:true},{sound:false},{reduced:true}]){
   const {game,sounds,ui}=session(options);
   try{
    game.action('turn-cabin:1');game.advanceTime(0);
@@ -42,11 +45,10 @@ test('blocked turns, muted audio, feedback off and reduced motion respect their 
    if(options.reduced){assert.equal(ui().cabinMotion,null);assert.match(catalog.feel.cue(ui()),/已调头/);}
    game.advanceTime(600);
    if(options.sound===false)assert.deepEqual(sounds,[]);
-   if(options.feedback===false){assert.equal(catalog.feel.cue(ui()),undefined);assert.equal(catalog.feel.ease(ui(),.5),undefined);assert.equal(sounds.some(s=>s.kind==='cabin-seat'),false);assert(sounds.every(s=>!s.detail.linkedLevel));}
   }finally{game.destroy();}
  }
 });
-test('held side never gets dual-cabin feedback; release campaign never enables sample effects',()=>{
+test('held side never gets dual-cabin feedback; release campaign never enables cabin effects',()=>{
  const {game,ui}=session();
  try{
   game.action('hold:0');game.action('turn-cabin:1');game.advanceTime(0);
@@ -72,7 +74,7 @@ test('first five lessons emit feedback for the actual cabin mechanics, never fak
   }finally{game.destroy();}
  }
 });
-test('level 5 latch, release, side swap and undo track the real held cabin without extra moves',()=>{
+test('level 37 latch, release, side swap and undo track the real held cabin without extra moves',()=>{
  const {game,ui,sounds}=session({levelId:5});
  try{
   const poses=game.getState().pieces.map(p=>p.placed);
@@ -88,19 +90,19 @@ test('level 5 latch, release, side swap and undo track the real held cabin witho
   assert.match(catalog.feel.cue(ui()),/稳住一边/);
  }finally{game.destroy();}
 });
-test('earlier departure cards count actual crew; confetti and the large gold card stay exclusive to six',()=>{
+test('earlier departure cards count actual crew; confetti and the large gold card stay exclusive to the finale',()=>{
  for(const level of LINKED_LEVELS){
   const calls=[],ctx=new Proxy({},{get:(_,name)=>(...args)=>calls.push([name,...args]),set:()=>true});
   const a=newAttempt(level);a.placements=Object.fromEntries(level.pieces.map(p=>[p.id,{x:0,y:0,r:0}]));
   const ui={level,a,save:{feedback:true},mode:'launch',launchTime:100,reduced:false};
   catalog.feel.overlay(ctx,ui,{y:300,h:108});
   assert(calls.some(([kind,text])=>kind==='fillText'&&text.startsWith(`${level.pieces.length} / ${level.pieces.length}`)));
-  assert.equal(calls.filter(c=>c[0]==='fillRect').length,level.id===6?24:0);
+  assert.equal(calls.filter(c=>c[0]==='fillRect').length,level.feedbackStage===6?24:0);
   calls.length=0;ui.reduced=true;catalog.feel.overlay(ctx,ui,{y:300,h:108});assert.equal(calls.filter(c=>c[0]==='fillRect').length,0);
  }
 });
-test('all earlier stages honor silent, reduced-motion and feedback-off settings',()=>{
- for(const levelId of [1,2,3,4,5])for(const options of [{sound:false},{reduced:true},{feedback:false}]){
+test('all earlier stages honor silent, reduced-motion settings',()=>{
+ for(const levelId of [1,2,3,4,5])for(const options of [{sound:false},{reduced:true}]){
   const {game,ui,sounds}=session({levelId,...options});
   try{
    if(levelId===5){game.action('hold:1');game.advanceTime(0);}
@@ -108,7 +110,6 @@ test('all earlier stages honor silent, reduced-motion and feedback-off settings'
    if(options.reduced)assert.equal(ui().cabinMotion,null);
    game.advanceTime(600);
    if(options.sound===false)assert.deepEqual(sounds,[]);
-   if(options.feedback===false){assert.equal(catalog.feel.cue(ui()),undefined);assert.equal(catalog.feel.ease(ui(),.5),undefined);assert(sounds.every(s=>!s.detail.linkedLevel));assert(!sounds.some(s=>['cabin-hold','cabin-seat'].includes(s.kind)));}
   }finally{game.destroy();}
  }
 });

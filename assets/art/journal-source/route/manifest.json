@@ -1,0 +1,66 @@
+{
+  "scope": "仅列当前生产源素材；当前界面以 currentGallery 为准。已删除的旧示意图不再作为可用素材列出。",
+  "files": [
+    {
+      "path": "handmade/components.png",
+      "bytes": 620315,
+      "sha256": "8d97c31ee68791d5da7591978c3720374809bd4b99dff80832a3bfd7c69a21e2",
+      "width": 941,
+      "height": 1671,
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "sourceFile": "exec-e0b9afdf-08d1-4e29-ae4d-8e7d644f49a0.png",
+      "promptKey": "components",
+      "provider": "Built-in image_gen",
+      "sourcePreserved": true,
+      "referenceOrigin": {
+        "sha256": "237098ac0795a55062e706bd5bc2ef5164760c8d3de5d4a90c57d408e49ca4d1",
+        "status": "生成时参考的旧界面图已清理；当前源图保留"
+      }
+    },
+    {
+      "path": "handmade/islands.png",
+      "bytes": 2794237,
+      "sha256": "0176af70c558f997601409409cc5de3c24eda73d27967fee72bd7392f19414a1",
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "sourceFile": "exec-d99aa887-bf4a-4d36-99fd-5728265d97f6.png",
+      "promptKey": "islands",
+      "provider": "Built-in image_gen",
+      "sourcePreserved": true,
+      "referenceOrigin": {
+        "sha256": "237098ac0795a55062e706bd5bc2ef5164760c8d3de5d4a90c57d408e49ca4d1",
+        "status": "生成时参考的旧界面图已清理；当前源图保留"
+      }
+    },
+    {
+      "path": "handmade/ring-planet.png",
+      "bytes": 1569987,
+      "sha256": "9ca262b9f102206c68fe2f436b1955bf9c83df163887bbad31b0b804631c3494",
+      "width": 1448,
+      "height": 1086,
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "sourceFile": "exec-efdd0ad0-5c0b-4055-9cb2-eefbc0d57a69.png",
+      "promptKey": "ring-planet",
+      "provider": "Built-in image_gen",
+      "sourcePreserved": true,
+      "referenceOrigin": {
+        "sha256": "237098ac0795a55062e706bd5bc2ef5164760c8d3de5d4a90c57d408e49ca4d1",
+        "status": "生成时参考的旧界面图已清理；当前源图保留"
+      }
+    }
+  ],
+  "currentGallery": "../../../../docs/game-design/screens/route/index.html"
+}

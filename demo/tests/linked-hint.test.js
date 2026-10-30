@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {LINKED_LEVELS,LINKED_CATALOG as catalog} from '../linked-level.js';
+import {CABIN_LEVELS as LINKED_LEVELS} from './fixtures/cabin-levels.js';
+import {PRODUCTION_CAMPAIGN as LINKED_CATALOG} from '../production-campaign.js';
+const catalog=LINKED_CATALOG;
 import {newAttempt,complete,validCabinState,validLayout,move,turnCabin,holdCabin} from '../core.js';
 import {planLinked,nextLinkedHint,applyLinkedStep,hintPosition,restoreLinkedHint} from '../linked-hint.js';
 import {freshSave,decodeSave} from '../storage.js';
@@ -41,7 +43,7 @@ test('a complete plan stays legal from varied user arrangements, including occup
  }
 });
 test('revealed hints survive reload only on their exact valid position; forged or stale actions are rejected',()=>{
- const level=LINKED_LEVELS[4],a=newAttempt(level),save=freshSave(catalog);a.hint=nextLinkedHint(level,a);save.current=a;a.assisted=true;
+ const level=LINKED_LEVELS[4],a=newAttempt(level),save=freshSave(catalog);a.hint=nextLinkedHint(level,a);save.current=a;save.cleared=Object.fromEntries(Array.from({length:a.levelId-1},(_,i)=>[i+1,true]));a.assisted=true;
  const reload=decodeSave(JSON.stringify(save),catalog).save.current;assert.deepEqual(reload.hint,a.hint);
  assert.equal(restoreLinkedHint(level,a,{...a.hint,index:'0'}),null);
  assert.equal(restoreLinkedHint(level,a,{...a.hint,type:'remove',id:'A'}),null);

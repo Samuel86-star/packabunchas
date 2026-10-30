@@ -1,0 +1,10 @@
+{
+  "source": "../../screenshots/390-home-chapter.png",
+  "sha256": "69a2e013c938a04ff6187d1bfd91c8d2456c942480ea4f8063fff0d3d72c139e",
+  "capturedAt": "2026-10-30T02:34:04.017Z",
+  "viewport": [
+    390,
+    844
+  ],
+  "host": "built-wechat-canvas-in-chromium"
+}

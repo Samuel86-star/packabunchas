@@ -1,8 +1,0 @@
-{
-  "passed": true,
-  "checks": [
-    "390-mouse: actual rotation animation, undo, border blocking, reload, drag/rotate all remaining crew, departure, replay, restart, release-save isolation",
-    "320-touch: actual rotation animation, undo, border blocking, reload, drag/rotate all remaining crew, departure, replay, restart, release-save isolation"
-  ],
-  "errors": []
-}

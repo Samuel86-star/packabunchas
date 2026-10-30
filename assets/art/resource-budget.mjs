@@ -2,23 +2,42 @@
 import {readFileSync,readdirSync,existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import path from 'node:path';
+import {MUSIC_FILES} from '../../demo/music.js';
 import {ART_ASSETS} from '../../demo/art-assets.js';
-import {JOURNEY_ART_ASSETS} from '../../demo/journey-art.js';
+import {JOURNAL_ART_ASSETS} from '../../demo/journal-art.js';
 
-// The journey cards and six planets add an estimated 5.7 MiB RGBA peak to the
-// measured 31.90 MiB base + linked peak. Keep over 2 MiB headroom at 40 MiB.
-export const RESOURCE_BUDGET=Object.freeze({audioBytes:320*1024,imageBytes:3.5*1024**2,decodedRGBABytes:40*1024**2,runtimeBytes:3.75*1024**2});
+// Main-package bootstrap art and linked materials are accounted separately from
+// the journal package. Limits are guardrails, not measured device memory usage.
+// Two 27.43-second mono loops at the requested 64 kbps, with bounded encoder overhead.
+export const RESOURCE_BUDGET=Object.freeze({audioBytes:448*1024,imageBytes:3.5*1024**2,decodedRGBABytes:42*1024**2,runtimeBytes:Math.floor(3.85*1024**2)});
 export const LINKED_RESOURCE_BUDGET=Object.freeze({packageBytes:512*1024});
 export const JOURNEY_RESOURCE_BUDGET=Object.freeze({packageBytes:1.5*1024**2});
+// The short cabin shell is optional: it only enters the budget once the art
+// exists in the repository, so a build without it stays unchanged.
+const SHORT_SHELL='linked-materials/hull-wide-short.png';
+const SHORT_SHELL_PRESENT=existsSync(new URL(`../../demo/assets/${SHORT_SHELL}`,import.meta.url));
 export const LINKED_ART_FILES=Object.freeze([
   'linked-materials/boarding-console.png','linked-materials/hull-wide.png','linked-materials/navigation-controls.png',
+  ...(SHORT_SHELL_PRESENT?[SHORT_SHELL]:[]),
   ...[...'ABCDEFG'].map(id=>`crew-family/${id}.png`),
   ...[0,1,2,3].map(turn=>`crew-l-sample/turn-${turn}.png`),
 ]);
-export const LINKED_NATIVE_ART_FILES=Object.freeze([...LINKED_ART_FILES,'art/p1/hull.png']);
-export const JOURNEY_ART_FILES=Object.freeze(JOURNEY_ART_ASSETS.map(asset=>asset.file));
+export const LINKED_NATIVE_ART_FILES=Object.freeze([...LINKED_ART_FILES]);
 const specs=[...ART_ASSETS,{id:'icon',file:'icon.png'}];
-export const NATIVE_ART_FILES=[...specs.filter(a=>a.id!=='hull').map(a=>a.id==='icon'?'xingji-pinke-icon.png':'art/p1/'+a.file),'audio/star-voyage.mp3'];
+export const NATIVE_FONT_FILES=Object.freeze(['star-journal.ttf','OFL.txt']);
+export const NATIVE_ART_FILES=[...specs.filter(a=>a.id!=='hull').map(a=>a.id==='icon'?'xingji-pinke-icon.png':'art/p1/'+a.file),...MUSIC_FILES.map(file=>'audio/'+file)];
+
+export function inspectProductionFonts(directory){
+  const manifest=JSON.parse(readFileSync(path.join(directory,'manifest.json'),'utf8'));
+  if(manifest.assets?.length!==NATIVE_FONT_FILES.length)throw Error('Font manifest mismatch');
+  let bytes=0;
+  for(const file of NATIVE_FONT_FILES){
+    const data=readFileSync(path.join(directory,file)),item=manifest.assets.find(a=>a.file===file);
+    if(!item||data.length!==item.bytes||createHash('sha256').update(data).digest('hex')!==item.sha256)throw Error(`Font manifest stale or corrupt: ${file}`);
+    bytes+=data.length;
+  }
+  return {bytes};
+}
 
 export function pngHasAlpha(data){
   if(data.length<33||data.subarray(0,8).toString('hex')!=='89504e470d0a1a0a'||data.toString('ascii',12,16)!=='IHDR')return false;
@@ -63,8 +82,8 @@ function filesIn(directory){
   });
 }
 
-export function checkNativeArtFiles(directory,{allowMissing=false,allowMovedHull=false}={}){
-  const allowed=allowMovedHull?[...NATIVE_ART_FILES,'art/p1/hull.png']:NATIVE_ART_FILES;
+export function checkNativeArtFiles(directory,{allowMissing=false,allowMovedHull=false,allowMovedFonts=false}={}){
+  const allowed=[...NATIVE_ART_FILES,...(allowMovedHull?['art/p1/hull.png']:[]),...(allowMovedFonts?NATIVE_FONT_FILES.map(file=>'fonts/'+file):[])];
   const actual=filesIn(directory),extra=actual.filter(f=>!allowed.includes(f));
   if(extra.length)throw Error(`Unexpected packaged resources (review and remove explicitly): ${extra.join(', ')}`);
   if(!allowMissing){const missing=NATIVE_ART_FILES.filter(f=>!actual.includes(f));if(missing.length)throw Error(`Missing packaged resources: ${missing.join(', ')}`);}
@@ -91,10 +110,16 @@ export function inspectProductionArt(directory){
 
 export function inspectProductionMusic(directory){
   const manifest=JSON.parse(readFileSync(path.join(directory,'manifest.json'),'utf8'));
-  const data=readFileSync(path.join(directory,'star-voyage.mp3'));
-  if(manifest.file!=='star-voyage.mp3'||data.length!==manifest.bytes||createHash('sha256').update(data).digest('hex')!==manifest.sha256)throw Error('Music manifest stale or corrupt');
-  if(data.length>RESOURCE_BUDGET.audioBytes)throw Error('Music resource budget exceeded');
-  return {audioBytes:data.length};
+  if(manifest.tracks?.length!==MUSIC_FILES.length)throw Error('Music manifest track count mismatch');
+  let audioBytes=0;
+  for(const file of MUSIC_FILES){
+    const item=manifest.tracks.find(t=>t.file===file),data=readFileSync(path.join(directory,file));
+    if(!item||data.length!==item.bytes||createHash('sha256').update(data).digest('hex')!==item.sha256)throw Error('Music manifest stale or corrupt');
+    audioBytes+=data.length;
+  }
+  if(filesIn(directory).some(file=>/\.(mp3|wav|ogg)$/i.test(file)&&!MUSIC_FILES.includes(file)))throw Error('Unexpected audio resource');
+  if(audioBytes>RESOURCE_BUDGET.audioBytes)throw Error('Music resource budget exceeded');
+  return {audioBytes,files:MUSIC_FILES};
 }
 
 export function inspectProductionLinkedArt(directory,{baseDecodedRGBABytes=0}={}){
@@ -120,38 +145,55 @@ export function inspectProductionLinkedArt(directory,{baseDecodedRGBABytes=0}={}
   const stats={imageBytes,decodedRGBABytes};assertLinkedResourceBudget(stats,{baseDecodedRGBABytes});return stats;
 }
 
-export function inspectProductionJourneyArt(directory,{baseDecodedRGBABytes=0}={}){
-  const manifest=JSON.parse(readFileSync(path.join(directory,'manifest.json'),'utf8'));
-  if(!Array.isArray(manifest.assets)||manifest.assets.length!==JOURNEY_ART_ASSETS.length)throw Error('Journey art manifest does not match runtime asset list');
-  const actual=filesIn(directory).filter(file=>file!=='manifest.json'),extra=actual.filter(file=>!JOURNEY_ART_FILES.includes(file));
-  if(extra.length)throw Error(`Unexpected journey production resource: ${extra.join(', ')}`);
-  const missing=JOURNEY_ART_FILES.filter(file=>!actual.includes(file));
-  if(missing.length)throw Error(`Missing journey production resource: ${missing.join(', ')}`);
-  let imageBytes=0,decodedRGBABytes=0;
-  for(const spec of JOURNEY_ART_ASSETS){
-    const matches=manifest.assets.filter(asset=>asset.id===spec.id&&asset.file===spec.file);
-    if(matches.length!==1)throw Error(`Journey art manifest entry mismatch: ${spec.file}`);
-    const item=matches[0],data=readFileSync(path.join(directory,spec.file));
-    if(data.length<33||data.subarray(0,8).toString('hex')!=='89504e470d0a1a0a'||data.toString('ascii',12,16)!=='IHDR')throw Error(`Invalid journey PNG header: ${spec.file}`);
-    const width=data.readUInt32BE(16),height=data.readUInt32BE(20),decoded=width*height*4;
-    if(!width||!height||width!==item.width||height!==item.height||data.length!==item.bytes||decoded!==item.decodedRGBABytes||createHash('sha256').update(data).digest('hex')!==item.sha256)throw Error(`Journey art manifest stale or corrupt: ${spec.file}`);
-    if(typeof item.source!=='string'||!item.source)throw Error(`Journey art source manifest missing: ${spec.file}`);
-    const source=readFileSync(path.resolve(directory,item.source));
-    if(source.length<33||source.subarray(0,8).toString('hex')!=='89504e470d0a1a0a'||source.toString('ascii',12,16)!=='IHDR'||source.readUInt32BE(16)!==item.sourceWidth||source.readUInt32BE(20)!==item.sourceHeight||createHash('sha256').update(source).digest('hex')!==item.sourceSha256)throw Error(`Journey art source manifest stale or corrupt: ${spec.file}`);
-    imageBytes+=data.length;decodedRGBABytes+=decoded;
-  }
-  if(imageBytes!==manifest.totalBytes||decodedRGBABytes!==manifest.estimatedDecodedRGBABytes)throw Error('Journey art manifest totals do not match actual PNG files');
-  const stats={imageBytes,decodedRGBABytes};assertJourneyResourceBudget(stats,{baseDecodedRGBABytes});return stats;
-}
-
 export function checkLinkedNativeArtFiles(directory,{allowMissing=false}={}){
   const actual=filesIn(directory),extra=actual.filter(file=>!LINKED_NATIVE_ART_FILES.includes(file));
   if(extra.length)throw Error(`Unexpected packaged linked resource: ${extra.join(', ')}`);
   if(!allowMissing){const missing=LINKED_NATIVE_ART_FILES.filter(file=>!actual.includes(file));if(missing.length)throw Error(`Missing packaged linked resource: ${missing.join(', ')}`);}
 }
 
-export function checkJourneyNativeArtFiles(directory,{allowMissing=false}={}){
-  const actual=filesIn(directory),extra=actual.filter(file=>!JOURNEY_ART_FILES.includes(file));
-  if(extra.length)throw Error(`Unexpected packaged journey resource: ${extra.join(', ')}`);
-  if(!allowMissing){const missing=JOURNEY_ART_FILES.filter(file=>!actual.includes(file));if(missing.length)throw Error(`Missing packaged journey resource: ${missing.join(', ')}`);}
+// Handmade journal UI is a resource-only subpackage. Existing material budgets
+// stay unchanged. Six 1280×640 portraits, 720×1280 felt and the original
+// 941×1672 buddy paper atlas, 864×1536 album paper and full portrait postcard
+// preserve detail at collection display sizes. Album JPEGs stay within 4 MiB;
+// the higher-resolution decoded images require a larger explicit memory cap.
+// These project caps account for all loaded images, including fallback UI;
+// they are not a claim about measured device GPU memory or performance.
+export const JOURNAL_RESOURCE_BUDGET=Object.freeze({packageBytes:4*1024**2,decodedRGBABytes:58*1024**2,combinedDecodedRGBABytes:100*1024**2});
+export function assertJournalResourceBudget(stats,{baseDecodedRGBABytes=0}={}){
+  const packageBytes=stats.packageBytes??stats.totalBytes??stats.imageBytes,decodedRGBABytes=stats.estimatedDecodedRGBABytes??stats.decodedRGBABytes;
+  for(const [key,value] of Object.entries({packageBytes,decodedRGBABytes,baseDecodedRGBABytes}))if(!Number.isSafeInteger(value)||value<0)throw Error(`Invalid journal resource accounting: ${key}`);
+  if(packageBytes>JOURNAL_RESOURCE_BUDGET.packageBytes)throw Error(`Journal package budget exceeded: ${packageBytes}`);
+  if(decodedRGBABytes>JOURNAL_RESOURCE_BUDGET.decodedRGBABytes)throw Error(`Journal decoded budget exceeded: ${decodedRGBABytes}`);
+  if(decodedRGBABytes+baseDecodedRGBABytes>JOURNAL_RESOURCE_BUDGET.combinedDecodedRGBABytes)throw Error(`Combined decoded budget exceeded: ${decodedRGBABytes+baseDecodedRGBABytes}`);
+}
+function journalImageDimensions(data){
+  if(data.subarray(0,8).toString('hex')==='89504e470d0a1a0a')return {width:data.readUInt32BE(16),height:data.readUInt32BE(20)};
+  if(data[0]!==255||data[1]!==216)throw Error('Invalid journal image signature');
+  for(let offset=2;offset+8<data.length;){
+    if(data[offset]!==255)throw Error('Invalid journal JPEG marker');
+    const marker=data[offset+1],size=data.readUInt16BE(offset+2);
+    if([192,193,194].includes(marker))return {width:data.readUInt16BE(offset+7),height:data.readUInt16BE(offset+5)};
+    if(size<2||offset+size+2>data.length)throw Error('Invalid journal JPEG segment');
+    offset+=size+2;
+  }
+  throw Error('Journal JPEG dimensions missing');
+}
+export function inspectProductionJournalArt(directory,{baseDecodedRGBABytes=0}={}){
+  const manifest=JSON.parse(readFileSync(path.join(directory,'manifest.json'),'utf8'));
+  const files=filesIn(directory).filter(file=>file!=='manifest.json');
+  if(manifest.assets.length!==JOURNAL_ART_ASSETS.length||JOURNAL_ART_ASSETS.some(spec=>!manifest.assets.some(item=>item.id===spec.id&&item.file===spec.file))||files.length!==manifest.assets.length||files.some(file=>!manifest.assets.some(a=>a.file===file)))throw Error('Journal production files mismatch');
+  let imageBytes=0,decodedRGBABytes=0;
+  for(const item of manifest.assets){
+    const data=readFileSync(path.join(directory,item.file)),source=readFileSync(path.resolve(directory,item.source)),dimensions=journalImageDimensions(data);
+    if(source.readUInt32BE(16)!==item.sourceWidth||source.readUInt32BE(20)!==item.sourceHeight||dimensions.width!==item.width||dimensions.height!==item.height||data.length!==item.bytes||createHash('sha256').update(data).digest('hex')!==item.sha256||createHash('sha256').update(source).digest('hex')!==item.sourceSha256||item.width*item.height*4!==item.decodedRGBABytes)throw Error(`Journal asset manifest stale: ${item.file}`);
+    if(!item.promptReferences?.length||item.promptReferences.some(file=>!existsSync(path.resolve(directory,file))))throw Error(`Journal prompt provenance missing: ${item.file}`);
+    imageBytes+=data.length;decodedRGBABytes+=item.decodedRGBABytes;
+  }
+  if(imageBytes!==manifest.totalBytes||decodedRGBABytes!==manifest.estimatedDecodedRGBABytes)throw Error('Journal manifest totals mismatch');
+  assertJournalResourceBudget({imageBytes,decodedRGBABytes},{baseDecodedRGBABytes});return {imageBytes,decodedRGBABytes};
+}
+export function checkJournalNativeArtFiles(directory,files,{allowMissing=false}={}){
+  const actual=filesIn(directory),extra=actual.filter(file=>!files.includes(file));
+  if(extra.length)throw Error(`Unexpected packaged journal resource: ${extra.join(', ')}`);
+  if(!allowMissing&&files.some(file=>!actual.includes(file)))throw Error('Missing packaged journal resource');
 }

@@ -1,3 +1,5 @@
+import {PRODUCTION_CAMPAIGN as catalog} from '../production-campaign.js';
+import {loadRendererArt} from '../../spikes/wechat-minigame/tests/runtime-harness.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {compilePath,replayPath,roundedRectPath} from '../canvas-path.js';
@@ -70,6 +72,7 @@ test('renderer preserves a positive sub-1 pixel ratio while enforcing only the u
 test('draw clears the full backing canvas before applying the content transform',()=>{
   const context=recordingContext(),canvas={width:0,height:0,getContext(){return context;}};
   const renderer=makeRenderer(canvas,{viewport:()=>({width:500,height:1000,pixelRatio:2,insetTop:20,insetBottom:30,insetLeft:10,insetRight:20})});
+  loadRendererArt(renderer);
   assert.throws(()=>renderer.draw({mode:'unknown',save:{cleared:{}}}),/Unknown render mode: unknown/);
   assert.deepEqual(context.calls.slice(0,4),[
     ['setTransform',1,0,0,1,0,0],['clearRect',0,0,1000,2000],['save'],
@@ -82,9 +85,9 @@ test('draw clears the full backing canvas before applying the content transform'
 
 test('touch-only rules replace keyboard instructions with phone controls',()=>{
   const context=recordingContext(),canvas={width:0,height:0,getContext(){return context;}},level=LEVELS[0],a=newAttempt(level);
-  const renderer=makeRenderer(canvas,{touchOnly:true});
-  renderer.draw({mode:'play',modal:'rules',save:freshSave(),level,a,geometry:layout(level,a),selected:null,drag:null,preview:null,returning:null,landing:null,time:0,launchTime:0,pops:{},notice:null,reduced:true});
+  const renderer=makeRenderer(canvas,{catalog,touchOnly:true});
+  loadRendererArt(renderer);renderer.draw({mode:'play',modal:'rules',save:freshSave(),level,a,geometry:renderer.getLayout(level,a),selected:null,drag:null,preview:null,returning:null,landing:null,time:0,launchTime:0,pops:{},notice:null,reduced:true});
   const copy=context.calls.filter(([name])=>name==='fillText').map(([,value])=>value);
-  assert(copy.some(value=>value.includes('单指拖动伙伴')));
+  assert(copy.some(value=>value.includes('拖进船舱')));
   assert.equal(copy.some(value=>value.includes('键盘：')),false);
 });

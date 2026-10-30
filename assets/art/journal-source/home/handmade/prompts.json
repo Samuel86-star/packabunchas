@@ -1,0 +1,13 @@
+{
+  "generator": "built-in image_gen",
+  "components": [
+    {
+      "stage": "remove text and extract",
+      "prompt": "Edit this approved mobile game UI reference into a reusable transparent UI component source. Keep the EXACT layout, framing, proportions, watercolor craftsmanship and positions of the title paper plaque, framed spaceship card with its bottom info plaque, leather main button, settings gear medallion, and bottom navigation paper panel. Preserve all original visible material detail, shadows, star ornaments, copper brass rims, teal cream spaceship and compass/book icons. Remove ALL text cleanly: title Packabunchas, Mint Star - Level 01, START RESCUE, Flight Path, Buddies, Album. Leave these areas naturally blank original paper or leather, ready for live text. Do not put any new text or symbols in the blank lettering areas. In the buddies icon only, replace the three generic square creatures with two cute simple continuous tetromino companions: mint-green L shape (3 square cells vertically and 1 cell right at bottom) and a horizontal coral 4-cell bar, one face each; rounded square grid proportions, matte watercolor, no limbs, arranged neatly inside the same circular badge. Remove ALL blue watercolor background and surrounding background paper between and around these components to genuine alpha transparency; keep the interiors of all paper panels fully opaque. Remove stray stars that are outside component boundaries. Keep the original layout on a vertical 9:16 canvas so components stay in the same coordinates and do not touch. Do not move, resize or redesign the components."
+    },
+    {
+      "stage": "character silhouette correction",
+      "prompt": "Edit ONLY the two tiny characters INSIDE the bottom middle circular buddies icon. Preserve absolutely everything else in this transparent UI component source, including canvas dimensions, component coordinates, all blank text regions, ship, panel edges, alpha transparency, gear and remaining icons. Correct the green character to exactly FOUR equal square grid cells as a continuous L tetromino: three cells tall in the left column plus one cell to the right of the bottom cell. Pattern: X. / X. / XX . Give it exactly one cute face on the topmost cell, no seams between cells, no limbs. Correct the coral character to exactly FOUR equal square grid cells long in a single horizontal bar, pattern XXXX, one face, continuous body no seams. Green L above left, coral bar below, both fully inside the badge. Slightly reduce their cell size if needed to fit. Keep their matte watercolor palette and softly rounded edges. Do not turn them into generic square creatures. No text anywhere."
+    }
+  ]
+}

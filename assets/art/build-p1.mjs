@@ -1,30 +1,26 @@
-// Packaging only: retain source art; menu props need just 256px for <= 112px display.
-// Requires the locally installed pngquant 3.x. No game/runtime dependency.
+// Main-package bootstrap only. sips/pngquant are build tools, not runtime dependencies.
 import {execFileSync} from 'node:child_process';
 import {readFileSync,writeFileSync,mkdirSync,renameSync,unlinkSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {assertResourceBudget} from './resource-budget.mjs';
-const root=path.dirname(fileURLToPath(import.meta.url)),out=path.join(root,'p1');
-mkdirSync(out,{recursive:true});
+const root=path.dirname(fileURLToPath(import.meta.url)),out=path.join(root,'p1');mkdirSync(out,{recursive:true});
+const specs=[
+ {id:'icon',source:'source/p1/icon.png',size:512},
+ {id:'loading-plate',source:'source/loading/paper-ship.png',size:1280},
+ {id:'loading-button',source:'journal-source/home/handmade/ui-components.png',size:600,crop:[265,825,950,60]},
+];
 const assets=[];
-for(const id of ['space','logo','ship','hull','icon','route','crew','album','island','cabin','postcard-desk','postcard-mint','postcard-title','postcard-caption']){
-  const source=path.join(root,'source/p1',id+'.png'),target=path.join(out,id+'.png');
-  // Home logo draws at <=891 backing pixels; ship at <=1081. Preserve a margin.
-  const size=({'logo':1000,'ship':1152,'cabin':480,'icon':512,'postcard-desk':768,'postcard-mint':960,'postcard-title':640,'postcard-caption':640})[id]??(['route','crew','album','island'].includes(id)?256:null),menuProp=!!size,encodedSource=menuProp?target+'.scaled.png':source;
-  if(menuProp)execFileSync('sips',['-Z',String(size),source,'--out',encodedSource],{stdio:'pipe'});
-  // The photograph's fine paper grain and near-opaque alpha fail Q70 palette
-  // encoding. Preserve the scaled full-colour PNG instead of lowering quality.
-  if(id==='postcard-mint')writeFileSync(target+'.tmp',readFileSync(encodedSource));
-  else execFileSync('pngquant',['--quality=70-100','--speed=1','--strip','--force','--output',target+'.tmp',encodedSource]);
-  const input=readFileSync(source),png=readFileSync(target+'.tmp'),width=png.readUInt32BE(16),height=png.readUInt32BE(20);
-  if(menuProp?Math.max(width,height)!==size:width!==input.readUInt32BE(16)||height!==input.readUInt32BE(20))throw Error('Unexpected dimensions: '+id);
-  if(menuProp)unlinkSync(encodedSource);
-  assets.push({id,file:id+'.png',source:'../source/p1/'+id+'.png',width,height,bytes:png.length,sourceBytes:input.length,decodedRGBABytes:width*height*4,sha256:createHash('sha256').update(png).digest('hex')});
+for(const spec of specs){
+ const source=path.join(root,spec.source),target=path.join(out,spec.id+'.png'),scaled=target+'.scaled.png';
+ if(spec.crop){const [h,w,y,x]=spec.crop;execFileSync('sips',['--cropToHeightWidth',String(h),String(w),'--cropOffset',String(y),String(x),source,'--out',scaled],{stdio:'pipe'});}
+ execFileSync('sips',['-Z',String(spec.size),spec.crop?scaled:source,'--out',scaled],{stdio:'pipe'});
+ execFileSync('pngquant',['--quality=70-100','--speed=1','--strip','--force','--output',target+'.tmp',scaled]);unlinkSync(scaled);
+ const data=readFileSync(target+'.tmp'),width=data.readUInt32BE(16),height=data.readUInt32BE(20);
+ assets.push({id:spec.id,file:spec.id+'.png',source:'../'+spec.source,width,height,bytes:data.length,decodedRGBABytes:width*height*4,sha256:createHash('sha256').update(data).digest('hex')});
 }
-const manifest={version:5,encoding:'pngquant 3.x, quality 70–100 except full-colour postcard-mint; sips maximum edges: logo 1000, ship 1152, props/island 256, cabin 480, runtime icon 512, postcard desk 768, card 960, lettering 640; other dimensions unchanged; original sources retained',assets,totalBytes:assets.reduce((n,a)=>n+a.bytes,0),estimatedDecodedRGBABytes:assets.reduce((n,a)=>n+a.decodedRGBABytes,0)};
+const manifest={version:7,encoding:'sips crop/scale; pngquant 70–100; blank bootstrap art only',assets,totalBytes:assets.reduce((n,a)=>n+a.bytes,0),estimatedDecodedRGBABytes:assets.reduce((n,a)=>n+a.decodedRGBABytes,0)};
 assertResourceBudget({imageBytes:manifest.totalBytes,decodedRGBABytes:manifest.estimatedDecodedRGBABytes});
-for(const {file}of assets)renameSync(path.join(out,file+'.tmp'),path.join(out,file));
-writeFileSync(path.join(out,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
-console.log(JSON.stringify(manifest,null,2));
+for(const a of assets)renameSync(path.join(out,a.file+'.tmp'),path.join(out,a.file));
+writeFileSync(path.join(out,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');console.log(`Bootstrap: ${manifest.totalBytes} B`);

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {PRODUCTION_CAMPAIGN as catalog} from '../production-campaign.js';
 import {newAttempt,cabinTurnStatus} from '../core.js';
 import {applyLinkedStep} from '../linked-hint.js';
-const routes=(await Promise.all(['31-40','41-50'].map(async range=>JSON.parse(await fs.readFile(new URL(`../../docs/secondary-development/levels-${range}/candidates.json`,import.meta.url))).candidates))).flat();
+const routes=(await Promise.all(['31-40','41-50'].map(async range=>JSON.parse(await fs.readFile(new URL(`./fixtures/levels-${range}.json`,import.meta.url))).candidates))).flat();
 const browser=await chromium.launch({headless:true}),out=process.env.MOTION_OUT??'/tmp/production50-motion',errors=[],checks=[];
 await fs.mkdir(out,{recursive:true});
 try{

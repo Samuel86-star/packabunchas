@@ -1,8 +1,0 @@
-{
-  "passed": true,
-  "checks": [
-    "390-mouse: level 2 load/turn and level 5 either-side hold/solo turn using in-place cues, no rules opened; undo/restart/reload adapt correctly",
-    "320-touch: level 2 load/turn and level 5 either-side hold/solo turn using in-place cues, no rules opened; undo/restart/reload adapt correctly"
-  ],
-  "errors": []
-}

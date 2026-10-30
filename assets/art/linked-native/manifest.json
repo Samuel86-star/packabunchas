@@ -45,6 +45,20 @@
       "sha256": "af8ad1f40da306d92e97d58b8a5cc6e986049400d407207c645ee0ee29e76c36"
     },
     {
+      "file": "linked-materials/hull-wide-short.png",
+      "source": "../../../demo/assets/linked-materials/hull-wide-short.png",
+      "sourceWidth": 1284,
+      "sourceHeight": 1225,
+      "width": 321,
+      "height": 306,
+      "cropScaleX": 0.25,
+      "cropScaleY": 0.24979591836734694,
+      "bytes": 28122,
+      "decodedRGBABytes": 392904,
+      "sourceSha256": "2bcb3b63c443053e53253f40c89afb0d937545558fd667eb5d83f6e913bd33e2",
+      "sha256": "2e6617556fd31d922ed7f794ff66afd454a78a104d292fdc8fed6aea78d90773"
+    },
+    {
       "file": "crew-family/A.png",
       "source": "../../../demo/assets/crew-family/A.png",
       "sourceWidth": 1254,
@@ -199,6 +213,6 @@
       "sha256": "a25f905b04321d0026ffcdea9eceaca79a5ac6cea0f488db86b3f035ea7636d3"
     }
   ],
-  "totalBytes": 206910,
-  "estimatedDecodedRGBABytes": 5819772
+  "totalBytes": 235032,
+  "estimatedDecodedRGBABytes": 6212676
 }

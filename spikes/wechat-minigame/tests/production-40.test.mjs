@@ -6,7 +6,7 @@ import {harness,createFixture,click,dragPiece,touchPoint,saveForLevel,SAVE_KEY,r
 
 const {PRODUCTION_CAMPAIGN}=requireFromTest(path.join(root,'dist/production-campaign.js'));
 const {newAttempt,move}=requireFromTest(path.join(root,'dist/core.js'));
-const candidates=JSON.parse(readFileSync(new URL('../../../docs/secondary-development/levels-31-40/candidates.json',import.meta.url))).candidates;
+const candidates=JSON.parse(readFileSync(new URL('../../../demo/tests/fixtures/levels-31-40.json',import.meta.url))).candidates;
 import {runStep} from './linked-touch-helpers.mjs';
 
 test('native touch completes levels 31-40 through both reference and hint routes',()=>{
@@ -20,9 +20,9 @@ test('native touch completes levels 31-40 through both reference and hint routes
     runStep(h,game,step);index++;
    }
    assert.equal(game.getState().mode,'launch',`L${candidate.id} departure`);assert.equal(game.getState().assisted,useHints);
-   if(candidate.id<40)game.advanceTime(2000);
+   if(candidate.id<40){game.advanceTime(4380);assert.equal(game.getState().mode,'chapter');click(h,game,'level-'+(candidate.id+1));}
    else{
-    game.advanceTime(1500);assert.equal(game.getState().mode,'reward');assert.equal(game.getState().completionReward.chapterEnd,true);
+    game.advanceTime(2400);assert.equal(game.getState().mode,'reward');assert.equal(game.getState().completionReward.chapterEnd,true);
     game.advanceTime(1360);assert.equal(game.getState().mode,'postcard');assert.equal(game.getState().journey.postcardId,4);game.advanceTime(720);
     click(h,game,'journey-next');assert.equal(game.getState().mode,'travel');game.advanceTime(1320);assert.equal(game.getState().mode,'chapter');assert.equal(game.getState().journey.chapterId,5);
     click(h,game,'level-41');
@@ -54,9 +54,9 @@ test('a crew drag through a cabin corner rotates no cabin and returns the crew t
 test('subpackage failure can retry without changing progress; a late completion cannot revive a destroyed game',()=>{
  const h=harness(),requests=[];h.wx.loadSubpackage=request=>requests.push(request);
  const make=()=>requireFromTest(path.join(root,'runtime.js')).createWechatGame({wx:h.wx,canvas:h.canvas,requestFrame:h.requestFrame,cancelFrame:h.cancelFrame,now:h.now,setTimer:h.setTimer,clearTimer:h.clearTimer});
- const game=make();h.flushFrame();assert.deepEqual(requests.map(request=>request.name).sort(),['journey-assets','linked-assets']);const linked=()=>requests.filter(request=>request.name==='linked-assets'),journey=()=>requests.filter(request=>request.name==='journey-assets');linked()[0].fail();journey()[0].fail();h.flushFrame();assert.equal(game.getState().art.hull,'failed');assert.equal(game.getState().art['postcard-turntable'],'failed');
- const before=game.getState().pieces;click(h,game,'menu');click(h,game,'modal-retry-art');assert.equal(linked().length,2);assert.equal(journey().length,2);linked()[1].success();journey()[1].success();
- for(const image of h.images)image.onload?.();h.flushFrame();assert.equal(game.getState().art.hull,'ready');assert.deepEqual(game.getState().pieces,before);
+ const game=make();h.flushFrame();assert.deepEqual(requests.map(request=>request.name).sort(),['journal-assets','journey-assets','linked-assets']);const journal=()=>requests.filter(request=>request.name==='journal-assets');const linked=()=>requests.filter(request=>request.name==='linked-assets'),journey=()=>requests.filter(request=>request.name==='journey-assets');linked()[0].fail();journey()[0].fail();journal()[0].fail();h.flushFrame();assert.equal(game.getState().art['linked-package'],'failed');assert.equal(game.getState().art['journal-font'],'failed');
+ const before=game.getState().pieces;click(h,game,'retry-art');assert.equal(linked().length,2);assert.equal(journey().length,2);assert.equal(journal().length,2);linked()[1].success();journey()[1].success();journal()[1].success();
+ for(const image of h.images)image.onload?.();h.flushFrame();assert.equal(game.getState().art['linked-package'],'ready');assert.equal(game.getState().art['journal-home-ui'],'ready');assert.deepEqual(game.getState().pieces,before);
  game.destroy();for(const image of h.images){assert.equal(image.onload,null);assert.equal(image.onerror,null);}
  const other=harness(),pending=[];other.wx.loadSubpackage=request=>pending.push(request);
  const second=requireFromTest(path.join(root,'runtime.js')).createWechatGame({wx:other.wx,canvas:other.canvas,requestFrame:other.requestFrame,cancelFrame:other.cancelFrame,now:other.now});

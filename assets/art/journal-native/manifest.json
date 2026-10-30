@@ -1,0 +1,625 @@
+{
+  "version": 1,
+  "encoding": "sharp max edge per runtime specification; PNG components: pngquant 3.x quality 45–85, no error-diffusion dithering, speed 3; opaque artwork: JPEG quality per asset (default 84, portraits 84), 4:4:4 unless jpegOptimized (per-asset quality with 4:2:0); PNG palette per asset, default 256 colors; metadata stripped; original blank component regions retained",
+  "assets": [
+    {
+      "id": "journal-home-ui",
+      "file": "home-ui.png",
+      "source": "../journal-source/home/handmade/ui-components.png",
+      "keepRegions": [
+        [
+          130,
+          35,
+          680,
+          270
+        ],
+        [
+          66,
+          286,
+          814,
+          650
+        ],
+        [
+          60,
+          950,
+          825,
+          265
+        ],
+        [
+          26,
+          1225,
+          890,
+          390
+        ]
+      ],
+      "sourceWidth": 941,
+      "sourceHeight": 1672,
+      "width": 540,
+      "height": 960,
+      "bytes": 224720,
+      "decodedRGBABytes": 2073600,
+      "sourceSha256": "1c225ea2ee5cbc40356981165e2f99168763cf8aced6121a90bc07c99bae52ea",
+      "sha256": "adbfb4368417e465c4efdb87997fc5c9569a4dff11517acb645262c48341e27a",
+      "promptReferences": [
+        "../journal-source/home/handmade/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-play-single",
+      "file": "play-single.png",
+      "source": "../journal-source/play/handmade/single-ui.png",
+      "keepRegions": [
+        [
+          300,
+          65,
+          340,
+          90
+        ],
+        [
+          160,
+          435,
+          620,
+          370
+        ],
+        [
+          325,
+          872,
+          294,
+          56
+        ],
+        [
+          0,
+          988,
+          941,
+          417
+        ],
+        [
+          25,
+          1456,
+          293,
+          146
+        ]
+      ],
+      "sourceWidth": 941,
+      "sourceHeight": 1672,
+      "width": 576,
+      "height": 1024,
+      "bytes": 122487,
+      "decodedRGBABytes": 2359296,
+      "sourceSha256": "183badb5acb9ea1d36bd939222db6e5ac8398f60707c30f20bea80c68e46ee27",
+      "sha256": "a437c3431fb7d34e461d3fc7c1a67517499faabebf56df0d522405e5b1bc40d7",
+      "promptReferences": [
+        "../journal-source/play/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-cabin-tall",
+      "file": "cabin-tall.png",
+      "source": "../journal-source/play/handmade/cabin-tall.png",
+      "sourceWidth": 1169,
+      "sourceHeight": 1345,
+      "width": 556,
+      "height": 640,
+      "bytes": 177164,
+      "decodedRGBABytes": 1423360,
+      "sourceSha256": "0d7b917be5350ce5a57b5870314d5ea2ef83048e2f4f8146a7e00347034ecc12",
+      "sha256": "d80b83c6ac10280c2c13026dd50bec0cce169d0f53f1a3df4d0af9cbf3ce4d9f",
+      "promptReferences": [
+        "../journal-source/play/handmade/cabin-tall.source.json",
+        "../journal-source/play/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-cabin-complete",
+      "file": "cabin-complete.png",
+      "source": "../journal-source/play/handmade/cabin-complete.png",
+      "sourceWidth": 1536,
+      "sourceHeight": 1024,
+      "width": 768,
+      "height": 512,
+      "bytes": 178741,
+      "decodedRGBABytes": 1572864,
+      "sourceSha256": "f3402f3399a30ddff0be42b8bf79c67a9cd2fa27b1c00b6e9004e373f3de92bd",
+      "sha256": "972b513d553a159ebaf32d84b0197f9f9018358e13ffa9073335145cbff35e00",
+      "promptReferences": [
+        "../journal-source/play/handmade/cabin-complete.source.json",
+        "../journal-source/play/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-play-sky",
+      "file": "play-sky.jpg",
+      "source": "../journal-source/play/handmade/watercolor-sky.png",
+      "sourceWidth": 941,
+      "sourceHeight": 1672,
+      "jpegOptimized": true,
+      "jpegQuality": 72,
+      "width": 720,
+      "height": 1280,
+      "bytes": 95961,
+      "decodedRGBABytes": 3686400,
+      "sourceSha256": "8d1eb4849c3f1e47c28fa1d713a1441b221ef132159aaef728411971fb2420d3",
+      "sha256": "d2698bfcbb81b9982f9adcd2e86aa7ec0290231ea52aa29c0ca18161881e7b37",
+      "promptReferences": [
+        "../journal-source/play/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-friends-ui",
+      "file": "friends-ui.png",
+      "source": "../journal-source/friends/handmade/journal-components.png",
+      "sourceWidth": 941,
+      "sourceHeight": 1672,
+      "width": 941,
+      "height": 1672,
+      "bytes": 701499,
+      "decodedRGBABytes": 6293408,
+      "sourceSha256": "05fc1c971f53d3ed61da78b958626cc25af57c8d8f21737cac442952fcd732c0",
+      "sha256": "af4aa2f095a503bd2b2f084891ea8c35e38f6c0f8f6fecc9d4dffed093f5960b",
+      "promptReferences": [
+        "../journal-source/friends/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-crumpled-paper",
+      "file": "crumpled-paper.jpg",
+      "source": "../journal-source/friends/handmade/crumpled-paper.png",
+      "sourceWidth": 1024,
+      "sourceHeight": 1536,
+      "jpegOptimized": true,
+      "jpegQuality": 75,
+      "width": 683,
+      "height": 1024,
+      "bytes": 57028,
+      "decodedRGBABytes": 2797568,
+      "sourceSha256": "4f8d73a9afb62d54605cac7e940c7276f013980976740a010f791d47cb2ce3ff",
+      "sha256": "3bb57e3d6da8bb62fa8188e947761efc6ed0344accc49af0ae28bbb90f552e4b",
+      "promptReferences": [
+        "../journal-source/friends/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-buddy-04",
+      "file": "buddy-04.jpg",
+      "source": "../journal-source/friends/handmade/portraits/buddy-04.png",
+      "sourceWidth": 1774,
+      "sourceHeight": 887,
+      "jpegQuality": 84,
+      "width": 1280,
+      "height": 640,
+      "bytes": 269538,
+      "decodedRGBABytes": 3276800,
+      "sourceSha256": "998cfdf323b2361ff36cae9b5d16568a0497ccd89164d862eb76abe468d602fc",
+      "sha256": "d3586de2fc6c58a5b6ff74bd4d1bcad1d532e1c1ff769ade1ea3943deac44ed8",
+      "promptReferences": [
+        "../journal-source/friends/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-buddy-08",
+      "file": "buddy-08.jpg",
+      "source": "../journal-source/friends/handmade/portraits/buddy-08.png",
+      "sourceWidth": 1774,
+      "sourceHeight": 887,
+      "jpegQuality": 84,
+      "width": 1280,
+      "height": 640,
+      "bytes": 272882,
+      "decodedRGBABytes": 3276800,
+      "sourceSha256": "d2f33911d7e2a86b22fd0cfab35c1be9403a76153002cf25166ef7b575498f50",
+      "sha256": "bdcfc88ae9e5dac3caa6f7c9ce7c17b49d4d91f36ca6c43c6d8b5d697a8553dc",
+      "promptReferences": [
+        "../journal-source/friends/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-buddy-12",
+      "file": "buddy-12.jpg",
+      "source": "../journal-source/friends/handmade/portraits/buddy-12.png",
+      "sourceWidth": 1774,
+      "sourceHeight": 887,
+      "jpegQuality": 84,
+      "width": 1280,
+      "height": 640,
+      "bytes": 268595,
+      "decodedRGBABytes": 3276800,
+      "sourceSha256": "27f885450628da10e4fe01ee823f52473581234927fc900fdd21a2bf21357a23",
+      "sha256": "81f32f21bd60ba3903bb04366c714cda3f22751c614c6d7a53853bb77fafa92c",
+      "promptReferences": [
+        "../journal-source/friends/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-buddy-16",
+      "file": "buddy-16.jpg",
+      "source": "../journal-source/friends/handmade/portraits/buddy-16.png",
+      "sourceWidth": 1774,
+      "sourceHeight": 887,
+      "jpegQuality": 84,
+      "width": 1280,
+      "height": 640,
+      "bytes": 263913,
+      "decodedRGBABytes": 3276800,
+      "sourceSha256": "c6fbc00e6c4410941d568c2ea3998945a5856f2728a26f4810434c6ccf17f4b8",
+      "sha256": "0aa556357a596f0491be919c022c6d90b7093f1bbd8fec4f3ff77159c0674430",
+      "promptReferences": [
+        "../journal-source/friends/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-buddy-19",
+      "file": "buddy-19.jpg",
+      "source": "../journal-source/friends/handmade/portraits/buddy-19.png",
+      "sourceWidth": 1774,
+      "sourceHeight": 887,
+      "jpegQuality": 84,
+      "width": 1280,
+      "height": 640,
+      "bytes": 270177,
+      "decodedRGBABytes": 3276800,
+      "sourceSha256": "d611ec30c2e9e97c48b9697a0f4de450931da29cf755f692fb35076a9afd8a0b",
+      "sha256": "e1abf796f057ce8998eefdc2e296390955e0d86e7b3b62186b6db1f8df626405",
+      "promptReferences": [
+        "../journal-source/friends/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-buddy-25",
+      "file": "buddy-25.jpg",
+      "source": "../journal-source/friends/handmade/portraits/buddy-25.png",
+      "sourceWidth": 1774,
+      "sourceHeight": 887,
+      "jpegQuality": 84,
+      "width": 1280,
+      "height": 640,
+      "bytes": 270016,
+      "decodedRGBABytes": 3276800,
+      "sourceSha256": "399467c411f943b2a79b2650532fa9b5c4b9bdfae338fabd08df8a619e2b189d",
+      "sha256": "4e723a84f3e8a46ac224ebadd272c9d0c9046d2ebdaa8e1313fc663346c84657",
+      "promptReferences": [
+        "../journal-source/friends/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-route-ui",
+      "file": "route-ui.png",
+      "source": "../journal-source/route/handmade/components.png",
+      "keepRegions": [
+        [
+          275,
+          26,
+          405,
+          260
+        ],
+        [
+          32,
+          1416,
+          879,
+          226
+        ]
+      ],
+      "sourceWidth": 941,
+      "sourceHeight": 1671,
+      "width": 432,
+      "height": 768,
+      "bytes": 30560,
+      "decodedRGBABytes": 1327104,
+      "sourceSha256": "8d97c31ee68791d5da7591978c3720374809bd4b99dff80832a3bfd7c69a21e2",
+      "sha256": "47bb71bf4e8bad95e5dc5e6c01d02ff0ecf1f2c19dd47008b1a73fc1d73409a8",
+      "promptReferences": [
+        "../journal-source/route/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-route-islands",
+      "file": "route-islands.png",
+      "source": "../journal-source/route/handmade/islands.png",
+      "sourceWidth": 1536,
+      "sourceHeight": 1024,
+      "pngColors": 128,
+      "width": 768,
+      "height": 512,
+      "bytes": 140312,
+      "decodedRGBABytes": 1572864,
+      "sourceSha256": "0176af70c558f997601409409cc5de3c24eda73d27967fee72bd7392f19414a1",
+      "sha256": "3b99bab1c4c8062388bb75c68811f99503339dc2b64364679d37b2d3fbb6adc7",
+      "promptReferences": [
+        "../journal-source/route/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-route-ring",
+      "file": "route-ring.png",
+      "source": "../journal-source/route/handmade/ring-planet.png",
+      "sourceWidth": 1448,
+      "sourceHeight": 1086,
+      "width": 160,
+      "height": 120,
+      "bytes": 8197,
+      "decodedRGBABytes": 76800,
+      "sourceSha256": "9ca262b9f102206c68fe2f436b1955bf9c83df163887bbad31b0b804631c3494",
+      "sha256": "f0815d1e9745efa94cdbbcd081c97a3bf729ab02753a5c2b43782129548b327b",
+      "promptReferences": [
+        "../journal-source/route/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-album-paper",
+      "file": "album-paper.jpg",
+      "source": "../journal-source/album/handmade/journal-paper.png",
+      "sourceWidth": 941,
+      "sourceHeight": 1672,
+      "jpegOptimized": true,
+      "jpegQuality": 68,
+      "width": 864,
+      "height": 1536,
+      "bytes": 75270,
+      "decodedRGBABytes": 5308416,
+      "sourceSha256": "5ce710188d0f0b5862f937d179e9fdc80cee018f93dcb64ad6b9747cee26f759",
+      "sha256": "7894f932c134a2d7e52d5c172491b40e47138485a79ba00a16f99fb590dc9f20",
+      "promptReferences": [
+        "../journal-source/album/handmade/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-settings-ui",
+      "file": "settings-ui.png",
+      "source": "../journal-source/settings/handmade/controls.png",
+      "keepRegions": [
+        [
+          620,
+          422,
+          315,
+          155
+        ],
+        [
+          620,
+          627,
+          315,
+          155
+        ],
+        [
+          8,
+          1016,
+          927,
+          190
+        ],
+        [
+          8,
+          1403,
+          927,
+          207
+        ]
+      ],
+      "sourceWidth": 941,
+      "sourceHeight": 1672,
+      "width": 432,
+      "height": 768,
+      "bytes": 60253,
+      "decodedRGBABytes": 1327104,
+      "sourceSha256": "180b65ed4b908b9b108a68f6db49621fe09ed78d81ae78dd08321c4b8ed1b414",
+      "sha256": "5308326b90deccb489549b581d611c46f47f5f91d0dec0aef35fecbcd6bbe215",
+      "promptReferences": [
+        "../journal-source/settings/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-settings-panel",
+      "file": "settings-panel.png",
+      "source": "../journal-source/settings/handmade/panel.png",
+      "keepRegions": [
+        [
+          28,
+          199,
+          884,
+          1368
+        ]
+      ],
+      "sourceWidth": 941,
+      "sourceHeight": 1671,
+      "width": 577,
+      "height": 1024,
+      "bytes": 193025,
+      "decodedRGBABytes": 2363392,
+      "sourceSha256": "734d7094b7f5553eee1dd3f8ef1c7b55df6efc5f789d34d98b8dce68cde5625a",
+      "sha256": "4a1c07968cd46d521bd5655eb355289afd131f79467ed81a204e7cd1a2bf0e5b",
+      "promptReferences": [
+        "../journal-source/settings/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-postcard-1",
+      "file": "postcard-1.jpg",
+      "source": "../journal-source/album/handmade/mint-postcard.png",
+      "sourceWidth": 1122,
+      "sourceHeight": 1402,
+      "jpegOptimized": true,
+      "jpegQuality": 68,
+      "width": 819,
+      "height": 1024,
+      "bytes": 174488,
+      "decodedRGBABytes": 3354624,
+      "sourceSha256": "2a9bd4b1f029f4a4aea123635f8b0e1d8b746807c85ad08dd90555f604b76385",
+      "sha256": "fd333a63a92965bfc04753ace134043b1e3324e6b95f3f5c20cc88948541ae7b",
+      "promptReferences": [
+        "../journal-source/album/handmade/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-postcard-2",
+      "file": "postcard-2.jpg",
+      "source": "../journal-source/album/handmade/planet-watercolors.png",
+      "crop": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "sourceWidth": 1536,
+      "sourceHeight": 1024,
+      "jpegOptimized": true,
+      "jpegQuality": 68,
+      "width": 512,
+      "height": 512,
+      "bytes": 51906,
+      "decodedRGBABytes": 1048576,
+      "sourceSha256": "33ee15af7ec818a98732f3d97f9294cc33df0587c8163c5e25c76ce09e272e7b",
+      "sha256": "55b31fc2555a1db463e4c89ea7a35c52aea301ad62c7945ab86ad414bf9f4e5c",
+      "promptReferences": [
+        "../journal-source/album/handmade/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-postcard-3",
+      "file": "postcard-3.jpg",
+      "source": "../journal-source/album/handmade/planet-watercolors.png",
+      "crop": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "sourceWidth": 1536,
+      "sourceHeight": 1024,
+      "jpegOptimized": true,
+      "jpegQuality": 68,
+      "width": 512,
+      "height": 512,
+      "bytes": 51292,
+      "decodedRGBABytes": 1048576,
+      "sourceSha256": "33ee15af7ec818a98732f3d97f9294cc33df0587c8163c5e25c76ce09e272e7b",
+      "sha256": "dd98b21c56eabde08ffde3d174cedc2bdbf34e74041b6f567d1b60fd0e9eb35b",
+      "promptReferences": [
+        "../journal-source/album/handmade/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-postcard-4",
+      "file": "postcard-4.jpg",
+      "source": "../journal-source/album/handmade/planet-watercolors.png",
+      "crop": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "sourceWidth": 1536,
+      "sourceHeight": 1024,
+      "jpegOptimized": true,
+      "jpegQuality": 68,
+      "width": 512,
+      "height": 512,
+      "bytes": 52239,
+      "decodedRGBABytes": 1048576,
+      "sourceSha256": "33ee15af7ec818a98732f3d97f9294cc33df0587c8163c5e25c76ce09e272e7b",
+      "sha256": "1a7b6b6058e63812384fec4428ed20b8b680725bfb914b0caeca9147fdd39829",
+      "promptReferences": [
+        "../journal-source/album/handmade/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-postcard-5",
+      "file": "postcard-5.jpg",
+      "source": "../journal-source/album/handmade/planet-watercolors.png",
+      "crop": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "sourceWidth": 1536,
+      "sourceHeight": 1024,
+      "jpegOptimized": true,
+      "jpegQuality": 68,
+      "width": 512,
+      "height": 512,
+      "bytes": 49313,
+      "decodedRGBABytes": 1048576,
+      "sourceSha256": "33ee15af7ec818a98732f3d97f9294cc33df0587c8163c5e25c76ce09e272e7b",
+      "sha256": "650b29e643eddbc80e0b575fb5ca33e7e53f5088455bfceaff4f94cb365b90a5",
+      "promptReferences": [
+        "../journal-source/album/handmade/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-postcard-6",
+      "file": "postcard-6.jpg",
+      "source": "../journal-source/album/handmade/planet-watercolors.png",
+      "crop": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "sourceWidth": 1536,
+      "sourceHeight": 1024,
+      "jpegOptimized": true,
+      "jpegQuality": 68,
+      "width": 512,
+      "height": 512,
+      "bytes": 51698,
+      "decodedRGBABytes": 1048576,
+      "sourceSha256": "33ee15af7ec818a98732f3d97f9294cc33df0587c8163c5e25c76ce09e272e7b",
+      "sha256": "7e2c0f71f4907563d221795150c8a0e51ab9cba80aacf3c9c1fd04dc62579aaa",
+      "promptReferences": [
+        "../journal-source/album/handmade/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-washes",
+      "file": "washes.png",
+      "source": "../journal-source/play/handmade/approved-dual.png",
+      "samples": [
+        [
+          252,
+          586,
+          65,
+          64
+        ],
+        [
+          624,
+          475,
+          65,
+          65
+        ],
+        [
+          534,
+          1260,
+          65,
+          65
+        ],
+        [
+          170,
+          1018,
+          65,
+          65
+        ],
+        [
+          577,
+          1103,
+          65,
+          65
+        ],
+        [
+          163,
+          1252,
+          65,
+          65
+        ]
+      ],
+      "sourceWidth": 941,
+      "sourceHeight": 1672,
+      "width": 390,
+      "height": 65,
+      "bytes": 9042,
+      "decodedRGBABytes": 101400,
+      "sourceSha256": "894c828ad95230df3c02d538e0855a21948cd801f346f9383a370f2bc69c25b3",
+      "sha256": "184723943fab7709222d051dff090661e6fbcf9e52e6d3672a7a91493106dc04",
+      "promptReferences": [
+        "../journal-source/play/prompts.json"
+      ]
+    }
+  ],
+  "totalBytes": 4120316,
+  "estimatedDecodedRGBABytes": 60541880
+}

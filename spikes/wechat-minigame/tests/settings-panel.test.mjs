@@ -35,7 +35,7 @@ test('switch rows persist preferences without closing settings; restart outside 
   click(h,game,'modal-motion');assert.equal(read().reducedMotion,!before.reducedMotion);assert.equal(game.getState().modal,'menu');
   click(h,game,'modal-restart-confirm');assert.equal(game.getState().modal,'restart-confirm');click(h,game,'modal-outside-bottom');
   assert.equal(game.getState().modal,null);assert.deepEqual(game.getState().pieces[0].placed,LEVELS[0].solution.A);
-  click(h,game,'menu');click(h,game,'modal-rules');click(h,game,'modal-outside-top');assert.equal(game.getState().modal,null);game.destroy();
+  click(h,game,'rules');click(h,game,'modal-outside-top');assert.equal(game.getState().modal,null);game.destroy();
 });
 
 test('home and pending result settings dismiss back to their own scene',()=>{

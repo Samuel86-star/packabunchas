@@ -1,7 +1,8 @@
 // Generated from demo/controller.js by build.mjs. Do not edit.
 const cloneData=value=>JSON.parse(JSON.stringify(value));
+const {journalSkyActive,journalPageChange,JOURNAL_FADE_MS,ROUTE_DEPARTURE_MS}=require('./journal-atmosphere.js');
 const {CAMPAIGN}=require('./levels.js');
-const {newAttempt,move,rotate,undo,complete,validPlacement,snapPlacement,findHint,orient,challengeStatus,wishSatisfied,turnCabin,cabinTurnStatus,cabinsFor,holdCabin,occupied,key}=require('./core.js');
+const {newAttempt,move,rotate,undo,complete,validPlacement,snapPlacement,findHint,orient,challengeStatus,turnCabin,cabinTurnStatus,cabinsFor,holdCabin,occupied,key}=require('./core.js');
 const {loadSave,persist,unlocked,continuationLevel,hintKey,settle}=require('./storage.js');
 const {layout,W,H,FRIEND_CARD,LAUNCH_MS,ENTRY_MS,FRAGMENT_REVEAL_MS,FRAGMENT_TRANSFER_MS,CHAPTER_TRANSFER_MS,POSTCARD_REVEAL_MS,STAR_TRAVEL_MS,ROUTE_GUIDE_MS}=require('./render.js');
 
@@ -14,68 +15,91 @@ const requestFrame=platform.requestFrame??requestAnimationFrame,cancelFrame=plat
 const setTimer=platform.setTimer??setTimeout,clearTimer=platform.clearTimer??clearTimeout;
 let hidden=false;
 const loaded=loadSave(storage,catalog),save=loaded.save;
-platform.setSoundEnabled?.(save.sound);
-const initialLevel=LEVELS.find(l=>l.id===(save.current?.levelId??(catalog.sample?LEVELS[0].id:unlocked(save,catalog))));
+platform.setAudioPreferences?.(save);
+const initialLevel=LEVELS.find(l=>l.id===(save.current?.levelId??unlocked(save,catalog)));
 let hasStarted=!!save.current||Object.keys(save.cleared).length>0;
-let level=initialLevel,a=save.current??newAttempt(level),mode=catalog.linked?(journeyComplete(save)&&!save.current?'chapter':'play'):catalog.sample?'chapter':'home';
-let resonance=null,lastWish=wishSatisfied(level,a.placements);
+let level=initialLevel,a=save.current??newAttempt(level),mode='home';
+let resonance=null;
 let cabinMotion=null;
 let modal=null,selected=null,drag=null,pointer=null,preview=null,keyboardPose=null,pressedControl=null;
-let chapterId=chapterFor(initialLevel.id).id,postcardId=1,arrivalLevel=16,sceneBack='result',albumBack='home',galaxyBack='home',albumPage=0,selectedFriendLevel=4;
-let returning=null,landing=null,friendsBackChapter=null;
+let chapterId=chapterFor(initialLevel.id).id,postcardId=1,arrivalLevel=16,sceneBack='result',albumBack='home',albumPage=0,selectedFriendLevel=4;
+let returning=null,landing=null,friendsBackChapter=null,routeScroll=null;
+let ambientTime=0,pageTransition=null,lastRenderedMode=null;
+let routeEnteredAt=0,lastRouteChapter=null,routeDeparture=null,routeHandoff=false;
 let time=0,launchTime=0,returnMode='chapter',offeredHint=null,notice=null,saveWarning=loaded.warning,buttons=[];
 const pops={};const systemReduced=!!platform.reducedMotion;
-let frameId=0,wakeId=0,dirty=false,previous=now(),lastPaint=-Infinity;
+const PAINT_INTERVAL=1000/60;
+let frameId=0,wakeId=0,dirty=false,previous=now(),nextPaint=-Infinity,savePending=false,saveTimer=null,inFrame=false;
 const HOME_ARRIVAL_MS=960;
 let resultReveal=null;
-let homeArrival=null,homeArrivalSeen=false;
+let homeArrival=null,homeArrivalSeen=false,homePresented=false;
 let levelArrival=null,completionReward=null,chapterTransition=null,friendTransition=null,previewSession=null,previewRouteBack=null;
-let challengeClock=now();
+let playPresented=false;
+let challengeClock=now(),wasResourceBlocked=resourcesBlocked();
+function resourcesBlocked(){return !!renderer.getResourceState&&renderer.getResourceState().phase!=='ready';}
 if(!save.current&&!LEVELS.every(l=>save.cleared[l.id]))save.current=a;
 if(!save.pendingResult&&complete(level,a.placements)){settle(save,level,a);store();}
 if(save.pendingResult)finishDeparture();
 
-function sound(kind,detail){if(save.sound)platform.sound?.(kind,{...detail,linkedLevel:catalog.feel?.enabled(level,save)?(level.feedbackStage??level.id):0});}
+function sound(kind,detail){const id=detail?.id??selected,pose=id&&a.placements[id],pan=pose?((pose.x+.5)/level.width-.5)*.8:0;if(save.sound)platform.sound?.(kind,{pan,...detail,linkedLevel:catalog.feel?.enabled(level,save)?(level.feedbackStage??level.id):0});}
 function store(){
+  // Automatic transitions and first/last challenge frames share this boundary.
+  // No synchronous storage (including serialization) may run inside RAF.
+  if(inFrame){storeSoon();return false;}
+  if(saveTimer!==null)clearTimer(saveTimer);saveTimer=null;
+  savePending=false;
   if(loaded.blocked){saveWarning='本次进度暂未保存，原存档未覆盖';return false;}
   const ok=persist(storage,save,catalog);saveWarning=ok?'':'保存暂不可用，请勿关闭页面';return ok;
 }
+// Mark changes during update; only a completed draw queues the storage task.
+// A timer yields out of RAF, but synchronous host storage can still delay a later
+// frame. Lifecycle saves remain immediate because background timers may not run.
+function storeSoon(){if(!previewSession)savePending=true;}
+function queueSave(){
+  if(!savePending||saveTimer!==null||hidden||resourcesBlocked())return;
+  saveTimer=setTimer(()=>{
+    saveTimer=null;
+    if(!savePending||hidden||resourcesBlocked())return;
+    const warning=saveWarning;store();
+    if(warning!==saveWarning)draw();
+  },0);
+}
 function say(text,error=false){notice={text,error,until:time+3000};platform.announce?.(text);}
-function clockRunning(){return !hidden&&mode==='play'&&!modal&&a.challenge?.kind==='time'&&a.challenge.started&&!challengeStatus(level,a)?.failed;}
+function clockRunning(){return !resourcesBlocked()&&!hidden&&mode==='play'&&playPresented&&!pageTransition&&levelArrival===null&&!modal&&a.challenge?.kind==='time'&&a.challenge.started&&!challengeStatus(level,a)?.failed;}
 function checkChallenge(){
   if(mode==='play'&&challengeStatus(level,a)?.failed){
-    cancelDrag();landing=null;selected=null;notice=null;modal='challenge-failed';if(!previewSession)store();draw();return true;
+    cancelDrag();landing=null;selected=null;notice=null;modal='challenge-failed';storeSoon();draw();return true;
   }return false;
 }
 function chargeChallenge(ms){
   if(!clockRunning())return;
   const before=a.challenge.elapsedMs;
   a.challenge.elapsedMs=Math.min(level.challenge.limit*1000,before+Math.max(0,ms));
-  if(Math.ceil((level.challenge.limit*1000-before)/1000)!==Math.ceil((level.challenge.limit*1000-a.challenge.elapsedMs)/1000)){dirty=true;if(!previewSession)store();}
+  if(Math.ceil((level.challenge.limit*1000-before)/1000)!==Math.ceil((level.challenge.limit*1000-a.challenge.elapsedMs)/1000)){dirty=true;if(!previewSession)storeSoon();}
   checkChallenge();
 }
-function syncChallenge(){const current=now();chargeChallenge(current-challengeClock);challengeClock=current;}
+function syncChallenge(){const current=now(),blocked=resourcesBlocked();if(!wasResourceBlocked&&!blocked)chargeChallenge(current-challengeClock);challengeClock=current;wasResourceBlocked=blocked;}
 function beginChallenge(){
-  if(a.challenge?.kind==='time'&&!a.challenge.started){a.challenge.started=true;challengeClock=now();if(!previewSession)store();}
+  if(a.challenge?.kind==='time'&&!a.challenge.started){a.challenge.started=true;challengeClock=now();storeSoon();}
 }
 function cancelDrag(){
   const id=pointer?.id;
   pointer=null;drag=null;preview=null;keyboardPose=null;returning=null;pressedControl=null;
   if(id!==undefined)platform.release?.(id);
 }
-function previewBackState(){return {mode,chapterId,postcardId,arrivalLevel,sceneBack,albumBack,galaxyBack,albumPage,level,a,modal,selected,offeredHint,notice,resonance,cabinMotion,lastWish,resultReveal,homeArrival,levelArrival,completionReward,chapterTransition,friendTransition,launchTime,returnMode,friendsBackChapter};}
+function previewBackState(){return {mode,chapterId,postcardId,arrivalLevel,sceneBack,albumBack,albumPage,level,a,modal,selected,offeredHint,notice,resonance,cabinMotion,resultReveal,homeArrival,levelArrival,completionReward,chapterTransition,friendTransition,launchTime,returnMode,friendsBackChapter};}
 function restoreBackState(back){
   cancelDrag();landing=null;
-  ({mode,chapterId,postcardId,arrivalLevel,sceneBack,albumBack,galaxyBack,albumPage,level,a,modal,selected,offeredHint,notice,resonance,cabinMotion,lastWish,resultReveal,homeArrival,levelArrival,completionReward,chapterTransition,friendTransition,launchTime,returnMode,friendsBackChapter}=back);
-  challengeClock=now();
+  ({mode,chapterId,postcardId,arrivalLevel,sceneBack,albumBack,albumPage,level,a,modal,selected,offeredHint,notice,resonance,cabinMotion,resultReveal,homeArrival,levelArrival,completionReward,chapterTransition,friendTransition,launchTime,returnMode,friendsBackChapter}=back);
+  playPresented=false;challengeClock=now();
 }
 function beginPreview(id){
   if(!platform.previewAllowed)return;
   const target=LEVELS.find(level=>level.id===id);if(!target)return;
   if(!previewSession)previewSession={back:previewBackState(),hintUsed:false};
   cancelDrag();landing=null;level=target;a=newAttempt(target);chapterId=chapterFor(id).id;previewSession.levelId=id;previewSession.hintUsed=false;
-  mode='play';modal=null;selected=null;offeredHint=null;notice=null;resonance=null;cabinMotion=null;lastWish=wishSatisfied(level,a.placements);
-  resultReveal=null;homeArrival=null;levelArrival=null;completionReward=null;chapterTransition=null;friendTransition=null;launchTime=0;challengeClock=now();draw();
+  mode='play';modal=null;selected=null;offeredHint=null;notice=null;resonance=null;cabinMotion=null;
+  resultReveal=null;homeArrival=null;levelArrival=null;completionReward=null;chapterTransition=null;friendTransition=null;launchTime=0;playPresented=false;challengeClock=now();draw();
 }
 function restorePreview(){
   if(!previewSession)return false;
@@ -95,9 +119,18 @@ function enter(id,{restart=false,animate=false,elapsed=0}={}){
   if(!LEVELS.some(l=>l.id===id)||id>unlocked(save,catalog))return;
   cancelDrag();landing=null;level=LEVELS.find(l=>l.id===id);chapterId=chapterFor(id).id;a=!restart&&save.current?.levelId===id&&!complete(level,save.current.placements)?save.current:newAttempt(level);
   hasStarted=true;save.current=a;save.pendingResult=null;mode='play';modal=null;selected=null;offeredHint=null;notice=null;
-  resonance=null;cabinMotion=null;lastWish=wishSatisfied(level,a.placements);
-  challengeClock=now();
+  resonance=null;cabinMotion=null;
+  playPresented=false;challengeClock=now();
   levelArrival=animate&&!save.reducedMotion&&!systemReduced&&elapsed<ENTRY_MS?elapsed:null;completionReward=null;chapterTransition=null;checkChallenge();store();draw();
+}
+function startRouteDeparture(id){
+ const button=buttons.find(b=>b.id==='level-'+id&&!b.disabled),g=routeBounds();
+ if(mode!=='chapter'||modal||id!==continuationLevel(save,catalog)||save.reducedMotion||systemReduced||!ambientReady()||!button||!g)return false;
+ const u=1/(renderer.getViewport?.().scale??1),focus={x:button.x+button.w/2,y:button.y+(button.h??50)/2};
+ const clamp=n=>Math.max(-24*u,Math.min(24*u,n));
+ cancelDrag();pageTransition=null;
+ routeDeparture={id,elapsed:0,focus,drift:{x:clamp((195-focus.x)*.16),y:clamp(((g.top+g.bottom)/2-focus.y)*.16)}};
+ sound('ui');draw();return true;
 }
 function celebratingPostcard(){return mode==='postcard'&&sceneBack==='chapter'&&save.pendingResult?.stage==='postcard'&&save.pendingResult.first&&save.pendingResult.levelId===CHAPTERS.find(c=>c.id===postcardId)?.end;}
 function revealPostcard(ch,{animate=false,elapsed=0}={}){
@@ -116,6 +149,7 @@ function browseFriend(id,start=0){
   if(mode!=='friends'||modal)return;
   const target=FRIENDS.find(f=>f.level===id),from=FRIENDS.find(f=>f.level===selectedFriendLevel);
   if(!target||target===from)return;
+  sound('page');
   const direction=FRIENDS.indexOf(target)>FRIENDS.indexOf(from)?1:-1;
   cancelDrag();selectedFriendLevel=target.level;chapterId=target.chapterId;readFriend(target.level);
   friendTransition=from&&!save.reducedMotion&&!systemReduced?{fromLevel:from.level,direction,start,elapsed:0,duration:220}:null;
@@ -125,7 +159,12 @@ function finishDeparture({animate=false,showReward=false,elapsed=0}={}){
   if(previewSession){
     cancelDrag();landing=null;notice=null;resultReveal=null;modal=null;levelArrival=null;launchTime=0;completionReward=null;mode='preview-complete';draw();return;
   }
-  const result=save.pendingResult;if(!result)return;
+  const result=save.pendingResult;
+  if(!result){
+    // No pending result means no departure to show. Leaving the launch or
+    // reward scene would strand the player on an animation with no exit.
+    mode='chapter';modal=null;notice=null;resultReveal=null;completionReward=null;draw();return;
+  }
   if(['travel','route'].includes(result.stage)){arriveChapter();return;}
   const id=result.levelId,ch=chapterFor(id),friend=FRIENDS.find(f=>f.level===id),fragments=postcardProgress(save,ch.id);
   const chapterEnd=ch.postcardAvailable&&id===ch.end&&result.first&&chapterComplete(save,ch);
@@ -135,9 +174,16 @@ function finishDeparture({animate=false,showReward=false,elapsed=0}={}){
   if(transfer&&elapsed<(chapterEnd?duration:FRAGMENT_REVEAL_MS)){mode='reward';completionReward=reward;draw();return;}
   if(chapterEnd){
     revealPostcard(ch,{animate:transfer,elapsed:Math.max(0,elapsed-duration)});return;
-  }else if(id<LEVELS[LEVELS.length-1].id)enter(catalog.sample?id+1:continuationLevel(save,catalog)??id+1,{animate,elapsed:transfer?elapsed-FRAGMENT_REVEAL_MS:elapsed});
-  else{
-    chapterId=ch.id;mode='chapter';save.current=null;save.pendingResult=null;store();
+  }else{
+    chapterId=ch.id;mode='chapter';
+    const nextId=continuationLevel(save,catalog);
+    if(nextId===null)save.current=null;
+    else{
+      level=LEVELS.find(l=>l.id===nextId);
+      a=save.current?.levelId===nextId&&!complete(level,save.current.placements)?save.current:newAttempt(level);
+      save.current=a;
+    }
+    save.pendingResult=null;store();
     // Keep the full departure, then use the ordinary entry duration to reveal
     // the finished route. No extra confirmation screen or saved reward flag.
     if(animate&&journeyComplete(save)&&!save.reducedMotion&&!systemReduced&&elapsed<ENTRY_MS)
@@ -149,7 +195,7 @@ function continueGame(){
   const target=continuationLevel(save,catalog);
   if(target===null){
     if(mode==='chapter'){enter(CHAPTERS.find(c=>c.id===chapterId).start);return;}
-    chapterId=chapterFor(LEVELS[LEVELS.length-1].id).id;action('galaxy');return;
+    chapterId=chapterFor(LEVELS[LEVELS.length-1].id).id;action('chapter');return;
   }
   enter(target);
 }
@@ -157,21 +203,29 @@ function afterChange(kind='drop',id=selected,detail={}){
   if(kind==='undo'&&catalog.hint&&level.cabin){selected=null;id=null;for(const key of Object.keys(pops))delete pops[key];}
   if(catalog.hint&&level.cabin)a.hint=null;
   preview=null;keyboardPose=null;notice=null;if(resonance?.kind==='cabin')resonance=null;if(id)pops[id]=time;
-  const wish=wishSatisfied(level,a.placements),full=complete(level,a.placements),enhanced=(catalog.sample||catalog.feel?.enabled(level,save))&&save.feedback!==false;
-  const newWish=wish&&!lastWish&&kind!=='undo';lastWish=wish;
-  if(enhanced&&newWish)resonance={kind:'wish',at:time};
+  const full=complete(level,a.placements),enhanced=catalog.feel?.enabled(level,save)&&save.feedback!==false;
   landing=kind==='drop'&&a.placements[id]?{id,pose:{...a.placements[id]},at:time,boarded:!a.history[a.history.length-1]?.placements[id]}:null;
   if(landing&&enhanced&&!full){const milestone=catalog.feel?.land?.(level,a,id);if(milestone)landing.milestone=milestone;}
-  if(!full||!enhanced)sound(landing?.milestone?'crew-seat':enhanced&&newWish?'wish':enhanced&&landing?.boarded?'board':kind==='undo'?'rotate':kind,{count:Object.keys(a.placements).length,...detail,...(landing?.milestone?{milestone:landing.milestone}:{})});
+  if(!full||!enhanced)sound(landing?.milestone?'crew-seat':enhanced&&landing?.boarded?'board':kind==='undo'?'rotate':kind,{count:Object.keys(a.placements).length,...detail,...(landing?.milestone?{milestone:landing.milestone}:{})});
   if(landing)platform.announce?.(landing.milestone?.text??`${landing.boarded?'登船成功':'位置已调整'}，已登船 ${Object.keys(a.placements).length} / ${level.pieces.length}`);
   if(complete(level,a.placements)){
-    if(previewSession){cancelDrag();selected=null;mode='launch';launchTime=0;sound(enhanced?'full':'win',{wish});platform.announce?.(wish?'心愿达成，满载出发！':'所有伙伴已登船，试玩起飞！');}
-    else{settle(save,level,a);store();cancelDrag();selected=null;mode='launch';launchTime=0;sound(enhanced?'full':'win',{wish});platform.announce?.(wish?'心愿达成，满载出发！':'所有伙伴已登船，救援完成！');}
+    if(previewSession){cancelDrag();selected=null;mode='launch';launchTime=0;sound(enhanced?'full':'win');platform.announce?.('所有伙伴已登船，试玩起飞！');}
+    else{
+      // A settlement that fails leaves no pending result. Entering the launch
+      // scene without one bricks the run: the departure scene has no way back.
+      const settled=settle(save,level,a);
+      if(!settled){say('这一船需要重新安排，请再试一次',true);checkChallenge();}
+      else{store();cancelDrag();selected=null;mode='launch';launchTime=0;sound(enhanced?'full':'win');platform.announce?.('所有伙伴已登船，救援完成！');}
+    }
   }else if(previewSession)checkChallenge();else{save.current=a;checkChallenge();store();}
   draw();
 }
-function setSelected(id){if(level.pieces.find(p=>p.id===id)?.locked)return;beginChallenge();selected=id;keyboardPose=null;preview=null;sound('pick');platform.focus?.();draw();}
+function setSelected(id){if(level.pieces.find(p=>p.id===id)?.locked)return;selected=id;keyboardPose=null;preview=null;sound('pick');platform.focus?.();draw();}
 function action(command){
+  if(routeDeparture)return; // The 550ms focus is one committed interaction, not a queue.
+  if(command==='retry-art'){platform.retryArt?.();draw();return;}
+  if(resourcesBlocked())return;
+  if(['route-up','route-down'].includes(command)&&['chapter','preview-route'].includes(mode)&&!modal){const g=routeBounds();if(g)scrollRoute(g.offset+(command==='route-up'?-1:1)*(g.bottom-g.top)*.65);return;}
   syncChallenge();
   if(command==='preview-route'){if(beginPreviewRoute())draw();return;}
   if(command.startsWith('preview-chapter:')){
@@ -185,31 +239,32 @@ function action(command){
     const id=Number(command.slice(8));if(previewSession)restorePreview();if(mode==='preview-route')exitPreviewRoute();const chapter=CHAPTERS.find(ch=>ch.id===id);
     if(chapter){chapterId=id;mode='chapter';modal=null;}draw();return;
   }
-  if((previewSession||mode==='preview-route')&&['home','chapter','galaxy','album'].includes(command)){
+  if((previewSession||mode==='preview-route')&&['home','chapter','album'].includes(command)){
     if(previewSession)restorePreview();if(mode==='preview-route')exitPreviewRoute();modal=null;notice=null;
-    if(command==='galaxy'){galaxyBack=mode;mode='galaxy';}
-    else if(command==='album'){albumBack=['home','chapter','result','play','postcard'].includes(mode)?mode:'home';albumPage=0;mode='album';}
+    if(command==='album'){albumBack=['home','chapter','result','play','postcard'].includes(mode)?mode:'home';albumPage=0;mode='album';}
     else mode=command;
     draw();return;
   }
   if(mode==='preview-route'&&command.startsWith('level:'))exitPreviewRoute();
-  if(previewSession&&!['menu','close','sound','motion','rules','restart-confirm','restart','retry-art','rotate','undo','hint','use-hint','show-hint','turn-cabin','result'].includes(command)&&!command.startsWith('select:')&&!command.startsWith('hold:')&&!command.startsWith('turn-cabin:'))return;
+  if(previewSession&&!['menu','close','sound','music','motion','rules','restart-confirm','restart','retry-art','rotate','undo','hint','use-hint','show-hint','turn-cabin','result'].includes(command)&&!command.startsWith('select:')&&!command.startsWith('hold:')&&!command.startsWith('turn-cabin:'))return;
   // A turn is already committed. Help may show its final layout immediately;
   // undo may restore the previous one, without queuing a late latch or input.
   const interruptTurn=cabinMotion&&mode==='play'&&!modal&&catalog.hint&&['hint','undo'].includes(command);
-  if(cabinMotion&&!interruptTurn&&!['menu','close','sound','motion','rules','home','chapter','retry-art'].includes(command))return;
+  if(cabinMotion&&!interruptTurn&&!['menu','close','sound','music','motion','rules','home','chapter','retry-art'].includes(command))return;
   if(interruptTurn){cabinMotion=null;resonance=null;}
   if(['home','chapter'].includes(command))cabinMotion=null;
   if(a.challenge?.kind==='time'&&!previewSession)store();
-  if(mode==='play'&&challengeStatus(level,a)?.failed&&!['restart','home','chapter','menu','close','sound','motion','rules','restart-confirm','retry-art'].includes(command))return;
+  if(mode==='play'&&challengeStatus(level,a)?.failed&&!['restart','home','chapter','menu','close','sound','music','motion','rules','restart-confirm','retry-art'].includes(command))return;
   // Navigating away settles the saved completion; settings can pause the brief
   // reveal without consuming its time or losing the next puzzle destination.
-  const settingsAction=['menu','close','sound','motion','retry-art'].includes(command);
+  if(['menu','close','rules','home','chapter','continue','restart-confirm','restart'].includes(command))sound('ui');
+  if(['album','friends','album-prev','album-next','album-back'].includes(command)||command.startsWith('postcard:')||command.startsWith('chapter:'))sound('page');
+  const settingsAction=['menu','close','sound','music','motion','retry-art'].includes(command);
   if(mode==='travel'&&!settingsAction&&command!=='skip-travel'){if(['home','chapter'].includes(command))arriveChapter();else return;}
   if(mode==='reward'&&!settingsAction&&command!=='reveal-postcard')finishDeparture();
   if(!settingsAction)chapterTransition=null;
   levelArrival=null;
-  if(mode!=='reward'&&!(completionReward?.kind==='fragment-transfer'&&['menu','close','sound','motion','retry-art'].includes(command)))completionReward=null;
+  if(mode!=='reward'&&!(completionReward?.kind==='fragment-transfer'&&['menu','close','sound','music','motion','retry-art'].includes(command)))completionReward=null;
   // Any intentional home action takes priority over its decorative entrance.
   if(mode==='home'){homeArrival=null;homeArrivalSeen=true;}
   if(mode==='result')resultReveal=null;
@@ -218,7 +273,7 @@ function action(command){
   returning=null;
   if(pointer)cancelDrag();
   if(command.startsWith('select:')){if(mode==='play'&&!modal)setSelected(command.slice(7));return;}
-  if(command.startsWith('level:')){enter(Number(command.slice(6)));return;}
+  if(command.startsWith('level:')){const id=Number(command.slice(6));if(!startRouteDeparture(id))enter(id);return;}
   if(command.startsWith('chapter:')){
     const c=CHAPTERS.find(c=>c.id===Number(command.slice(8)));
     if(c){chapterId=c.id;mode='chapter';modal=null;draw();}return;
@@ -244,12 +299,11 @@ function action(command){
       if((save.current&&complete(LEVELS.find(l=>l.id===save.current.levelId),save.current.placements))||(!save.current&&save.pendingResult&&journeyComplete(save))){save.current=null;save.pendingResult=null;store();}
       break;
     case 'menu':modal='menu';break;
-    case 'retry-art':platform.retryArt?.();break;
     case 'close':modal=null;checkChallenge();platform.focus?.();break;
     case 'rules':modal='rules';break;
-    case 'sound':save.sound=!save.sound;platform.setSoundEnabled?.(save.sound);store();if(save.sound)sound('drop');break;
+    case 'sound':save.sound=!save.sound;platform.setAudioPreferences?.(save);store();if(save.sound)sound('drop');break;
+    case 'music':save.music=!save.music;platform.setAudioPreferences?.(save);store();break;
     case 'motion':save.reducedMotion=!(save.reducedMotion||systemReduced);if(systemReduced)save.reducedMotion=true;store();break;
-    case 'feedback':if(catalog.sample){save.feedback=!save.feedback;resonance=null;store();}break;
     case 'restart-confirm':modal='restart-confirm';break;
     case 'restart':if(previewSession)beginPreview(level.id);else enter(level.id,{restart:true});break;
     case 'turn-cabin':{
@@ -303,12 +357,10 @@ function action(command){
         chapterTransition={kind:'travel',elapsed:0,duration:STAR_TRAVEL_MS};
         if(save.reducedMotion||systemReduced)arriveChapter();
       }else if(id<LEVELS[LEVELS.length-1].id)enter(id+1,{animate:true});else{
-        chapterId=chapterFor(id).id;save.current=null;save.pendingResult=null;store();galaxyBack='chapter';mode='galaxy';modal=null;
+        chapterId=chapterFor(id).id;save.current=null;save.pendingResult=null;store();mode='chapter';modal=null;
       }break;
     }
-    case 'galaxy':galaxyBack=mode==='galaxy'?galaxyBack:mode;mode='galaxy';modal=null;notice=null;break;
-    case 'galaxy-return':mode=galaxyBack;modal=null;break;
-    case 'album':albumBack=['home','chapter','result','play','postcard','galaxy'].includes(mode)?mode:albumBack;albumPage=0;mode='album';modal=null;notice=null;break;
+    case 'album':albumBack=['home','chapter','result','play','postcard'].includes(mode)?mode:albumBack;albumPage=0;mode='album';modal=null;notice=null;break;
     case 'album-prev':if(mode==='album')albumPage=Math.max(0,albumPage-1);break;
     case 'album-next':if(mode==='album')albumPage=Math.min(Math.max(0,Math.ceil(CHAPTERS.filter(ch=>ch.postcardAvailable).length/3)-1),albumPage+1);break;
     case 'album-back':mode=albumBack;modal=null;break;
@@ -325,27 +377,49 @@ function action(command){
   draw();
 }
 function renderNow(){
-  const reduced=save.reducedMotion||systemReduced,shipStatus=renderer.getArtStatus?.()?.ship;
+  platform.setAudioScene?.(mode);
+  if(resourcesBlocked()){buttons=renderer.draw({});platform.syncControls?.(buttons,action);return;}
+  if(save.reducedMotion||systemReduced||modal||hidden)pageTransition=null;
+  else if(ambientReady()&&journalPageChange(lastRenderedMode,mode))pageTransition={elapsed:0,duration:JOURNAL_FADE_MS};
+  if(!save.reducedMotion&&!systemReduced&&!hidden&&!modal&&lastRenderedMode==='launch'&&['chapter','reward','postcard'].includes(mode))pageTransition={elapsed:0,duration:160};
+  if(routeHandoff){pageTransition=(save.reducedMotion||systemReduced||hidden)?null:{elapsed:0,duration:180};routeHandoff=false;}
+  // Reset only on entry/chapter changes, never on scrolling or an asset redraw.
+  if(mode==='chapter'&&(lastRenderedMode!==mode||lastRouteChapter!==chapterId))routeEnteredAt=ambientTime;
+  lastRouteChapter=mode==='chapter'?chapterId:null;
+  lastRenderedMode=mode;
+  const reduced=save.reducedMotion||systemReduced,shipStatus=renderer.getArtStatus?.()?.['journal-home-ui'];
   // Wait for the ship, not every collection image. No frame loop while loading;
   // the existing asset callback schedules a redraw when the ship is available.
   if(mode==='home'&&!modal&&!homeArrivalSeen){
     if(reduced||shipStatus==='failed'||shipStatus===undefined)homeArrivalSeen=true;
     else if(shipStatus==='ready'){homeArrivalSeen=true;homeArrival={elapsed:0};}
   }
-  buttons=renderer.draw({guide:catalog.guide?.(level,a,save)??null,linked:!!catalog.linked,cabinMotion,cabinStatus:cabinTurnStatus(level,a),cabinStatuses:cabinsFor(level).map((_,i)=>cabinTurnStatus(level,a,i)),sample:!!catalog.sample,previewAllowed:!!platform.previewAllowed,previewing:!!previewSession,resonance,wishMet:wishSatisfied(level,a.placements),save,level,a,mode,modal,challenge:challengeStatus(level,a),hasStarted,pressedControl,selected,drag,preview,returning,landing,geometry:getLayout(level,a),time,launchTime,resultReveal:resultReveal===null?null:resultReveal/320,homeArrival:homeArrival?homeArrival.elapsed/HOME_ARRIVAL_MS:null,levelArrival:levelArrival===null?null:levelArrival/ENTRY_MS,completionReward,chapterTransition,postcardCelebration:celebratingPostcard(),pops,notice,saveWarning,returnMode,albumBack,galaxyBack,albumPage,selectedFriendLevel,friendTransition,friendOffset:pointer?.kind==='friend'?pointer.offset:0,chapterId,postcardId,arrivalLevel,sceneBack,offeredHint,reduced});platform.syncControls?.(buttons,action);
+  buttons=renderer.draw({ambientTime,routeDeparture,routeElapsed:ambientTime-routeEnteredAt,pageTransition,routeScroll,guide:catalog.guide?.(level,a,save)??null,cabinMotion,cabinStatus:cabinTurnStatus(level,a),cabinStatuses:cabinsFor(level).map((_,i)=>cabinTurnStatus(level,a,i)),previewAllowed:!!platform.previewAllowed,previewing:!!previewSession,resonance,save,level,a,mode,modal,challenge:challengeStatus(level,a),hasStarted,pressedControl,selected,drag,preview,returning,landing,geometry:getLayout(level,a),time,launchTime,resultReveal:resultReveal===null?null:resultReveal/320,homeArrival:homeArrival?homeArrival.elapsed/HOME_ARRIVAL_MS:null,levelArrival:levelArrival===null?null:levelArrival/ENTRY_MS,completionReward,chapterTransition,postcardCelebration:celebratingPostcard(),pops,notice,saveWarning,returnMode,albumBack,albumPage,selectedFriendLevel,friendTransition,friendOffset:pointer?.kind==='friend'?pointer.offset:0,chapterId,postcardId,arrivalLevel,sceneBack,offeredHint,reduced});platform.syncControls?.(buttons,action);
+  // Start/resume only after a complete, unobscured puzzle frame is drawn.
+  // Loading and entry fades are presentation time, never part of the allowance.
+  if(mode==='play'&&!hidden&&!modal&&!pageTransition&&levelArrival===null){
+    if(!playPresented){playPresented=true;challengeClock=now();}
+    beginChallenge();
+  }
+  if(!homePresented&&mode==='home'&&!hidden&&!modal&&homeArrivalSeen&&!homeArrival){
+    homePresented=true;platform.onHomePresented?.();
+  }
+  queueSave();
 }
 // Input updates the snap immediately; painting is coalesced into one display frame.
-function draw(){dirty=true;queueFrame();}
+function draw(){syncChallenge();dirty=true;queueFrame();}
 function queueFrame(){
   clearTimer(wakeId);wakeId=0;
   if(!hidden&&!frameId){previous=now();frameId=requestFrame(frame);}
 }
 function stopFrames(){cancelFrame(frameId);clearTimer(wakeId);frameId=0;wakeId=0;}
-function animating(){return (!modal&&(!!cabinMotion||!!friendTransition||levelArrival!==null||!!completionReward||!!chapterTransition))||(mode==='home'&&!modal&&!!homeArrival)||(mode==='result'&&!modal&&resultReveal!==null)||(mode==='launch'&&!modal)||!!returning||!!landing||(!!resonance&&!(modal&&resonance.impact))||
+function ambientReady(){return !resourcesBlocked()&&!!catalog.ui&&renderer.getArtStatus?.()['journal-play-sky']==='ready';}
+function ambientActive(){return ambientReady()&&!hidden&&journalSkyActive(mode,save.reducedMotion||systemReduced,modal);}
+function animating(){if(resourcesBlocked())return false;return !!routeDeparture||ambientActive()||(!modal&&!!pageTransition)||(!modal&&(!!cabinMotion||!!friendTransition||levelArrival!==null||!!completionReward||!!chapterTransition))||(mode==='home'&&!modal&&!!homeArrival)||(mode==='result'&&!modal&&resultReveal!==null)||(mode==='launch'&&!modal)||!!returning||!!landing||(!!resonance&&!(modal&&resonance.impact))||
   (!(save.reducedMotion||systemReduced)&&Object.values(pops).some(at=>time-at<340));}
 function rest(){
   // Wake once per displayed second; charge actual time, not capped frame deltas.
-  if(hidden)return;
+  if(hidden||resourcesBlocked())return;
   const delay=Math.min(notice?Math.max(1,notice.until-time):Infinity,clockRunning()?Math.max(1,1000-a.challenge.elapsedMs%1000):Infinity);
   if(Number.isFinite(delay))wakeId=setTimer(()=>{wakeId=0;syncChallenge();update(delay);draw();},delay);
 }
@@ -353,12 +427,23 @@ function frame(now){
   // Keep this frame's handle until painting ends. Scene transitions call draw()
   // during update; they must not start another RAF chain inside this one.
   if(hidden){frameId=0;return;}
-  syncChallenge();const active=animating();update(Math.min(50,now-previous));previous=now;
-  if(active)dirty=true;
-  // Keep input responsive without doubling drawing work on 120Hz displays.
-  if(dirty&&now-lastPaint>=15){renderNow();dirty=false;lastPaint=now;}
-  frameId=0;
-  if(dirty||animating())frameId=requestFrame(frame);else rest();
+  inFrame=true;
+  try{
+    syncChallenge();const requested=dirty,active=animating();update(Math.min(50,now-previous));previous=now;
+    if(active)dirty=true;
+    // Keep a 60Hz deadline instead of measuring from the last delivered frame.
+    // RAF can arrive ~2ms early after a late frame; the old 15ms gate discarded
+    // that frame and produced a visible 32ms gap despite cheap drawing work.
+    // Tolerate that jitter, cap high-refresh displays and never catch up in a loop.
+    // An explicit input/resize redraw must appear on the next available frame;
+    // only autonomous animation is rate-limited, never the user's new state.
+    if(dirty&&(requested||now>=nextPaint-PAINT_INTERVAL*.2)){
+      renderNow();dirty=false;
+      nextPaint=requested||now>=nextPaint+PAINT_INTERVAL?now+PAINT_INTERVAL:nextPaint+PAINT_INTERVAL;
+    }
+    frameId=0;
+    if(dirty||animating())frameId=requestFrame(frame);else rest();
+  }finally{inFrame=false;}
 }
 function hitPiece(p){
   const g=getLayout(level,a);let near=null,dist=13;
@@ -371,9 +456,16 @@ function hitPiece(p){
     }
   }return near;
 }
+function routeBounds(){return renderer.getRouteLayout?.({save,chapterId,mode,routeScroll});}
+function scrollRoute(offset){const g=routeBounds();if(g)routeScroll={chapterId,offset:Math.max(0,Math.min(g.max,offset))};draw();}
 function pointerDown({id,point:p,touch=false,button=0}){
+  if(routeDeparture)return;
+  if(resourcesBlocked()){cancelDrag();return;}
   syncChallenge();
   if(cabinMotion)return;
+  if(['chapter','preview-route'].includes(mode)&&!modal&&button===0){
+    const g=routeBounds();if(g&&p.y>=g.top&&p.y<=g.bottom){cancelDrag();pointer={id,start:p,touch,kind:'route',offset:g.offset};platform.capture?.(id);platform.focus?.();return;}
+  }
   if(mode==='friends'&&!modal&&button===0){
     if(pointer){cancelDrag();draw();return;}
     const sy=(renderer.getViewport?.().logicalHeight??H)/H,b=FRIEND_CARD;
@@ -387,7 +479,7 @@ function pointerDown({id,point:p,touch=false,button=0}){
   if(pointer){cancelDrag();say('已保留原位置，请用一根手指拖动');draw();return;}
   returning=null;landing=null;notice=null;
   const hit=hitPiece(p);if(!hit){selected=null;preview=null;draw();return;}
-  beginChallenge();const {piece,cx,cy}=hit;selected=piece.id;keyboardPose=null;preview=null;
+  const {piece,cx,cy}=hit;selected=piece.id;keyboardPose=null;preview=null;
   pointer={id,start:p,grabX:Math.max(cx+.15,Math.min(cx+.85,(p.x-piece.view.x)/piece.view.u)),grabY:Math.max(cy+.15,Math.min(cy+.85,(p.y-piece.view.y)/piece.view.u)),pieceId:piece.id,r:piece.r,touch};
   platform.capture?.(id);platform.focus?.();sound('pick');draw();
 }
@@ -424,6 +516,8 @@ function updateDrag(p){
     {x:drag.x,y:drag.y,r:drag.r,snapped:false};
 }
 function pointerMove({id,point:p,buttons=1}){
+  if(resourcesBlocked()){cancelDrag();return;}
+  if(pointer?.kind==='route'&&pointer.id===id){if(!pointer.touch&&(buttons&1)===0){cancelDrag();return;}scrollRoute(pointer.offset+pointer.start.y-p.y);return;}
   if(pointer?.kind==='friend'&&pointer.id===id&&mode==='friends'&&!modal){
     if(!pointer.touch&&(buttons&1)===0){cancelDrag();draw();return;}
     const dx=p.x-pointer.start.x,dy=p.y-pointer.start.y;
@@ -461,23 +555,32 @@ function finishDrag(p=pointer?.lastPoint??pointer?.start){
   draw();
 }
 function pointerUp({id,point:p}){
+  if(resourcesBlocked()){cancelDrag();return;}
+  if(pointer?.kind==='route'&&pointer.id===id){cancelDrag();draw();return;}
   if(pointer?.kind==='friend'&&pointer.id===id){
     const dx=p.x-pointer.start.x,dy=p.y-pointer.start.y,index=FRIENDS.findIndex(f=>f.level===selectedFriendLevel);
     const target=FRIENDS[index+(dx<0?1:-1)],offset=pointer.offset,commit=pointer.horizontal&&Math.abs(dx)>=50&&Math.abs(dx)>Math.abs(dy)*1.3;
-    cancelDrag();if(commit&&target)browseFriend(target.level,offset);else draw();return;
+    cancelDrag();if(commit&&target)browseFriend(target.level,offset);else draw();
+    return;
   }
   if(pointer?.id===id)finishDrag(p);
 }
 function mouseUp(p){if(pointer&&!pointer.touch)pointerUp({id:pointer.id,point:p});}
 function pointerCancel(id){if(id===undefined||pointer?.id===id){cancelDrag();draw();}}
-function lostCapture(id){if(pointer?.touch&&pointer.id===id){cancelDrag();draw();}}
-function suspend(){syncChallenge();cabinMotion=null;landing=null;if(resonance?.impact)resonance=null;friendTransition=null;if(mode==='launch'||mode==='reward')finishDeparture();if(mode==='travel')arriveChapter();chapterTransition=null;levelArrival=null;completionReward=null;if(mode==='result')resultReveal=null;if(mode==='home'){homeArrival=null;homeArrivalSeen=true;}cancelDrag();if(!previewSession)store();draw();}
+function lostCapture(id){if(pointer?.id===id){cancelDrag();draw();}}
+function suspend(){routeDeparture=null;routeHandoff=false;pageTransition=null;syncChallenge();if(resourcesBlocked()){cancelDrag();draw();return;}cabinMotion=null;landing=null;if(resonance?.impact)resonance=null;friendTransition=null;if(mode==='launch'||mode==='reward')finishDeparture();if(mode==='travel')arriveChapter();chapterTransition=null;levelArrival=null;completionReward=null;if(mode==='result')resultReveal=null;if(mode==='home'){homeArrival=null;homeArrivalSeen=true;}cancelDrag();if(!previewSession)store();draw();}
 function setHidden(value){syncChallenge();hidden=value;challengeClock=now();if(hidden){stopFrames();suspend();}else draw();}
-function resize(){friendTransition=null;cancelDrag();renderer.resize();draw();}
+function resize(){routeDeparture=null;routeHandoff=false;pageTransition=null;friendTransition=null;cancelDrag();renderer.resize();draw();}
 function keyDown(e){
+  if(routeDeparture){if(e.key==='Escape'){routeDeparture=null;draw();}return;}
+  if(resourcesBlocked()){cancelDrag();return;}
   syncChallenge();
   if(e.key==='Escape'){cancelDrag();if(modal)action('close');else if(mode==='play'||mode==='reward')action('menu');return;}
   if(cabinMotion)return;
+  if(['chapter','preview-route'].includes(mode)&&!modal){
+    if(e.onCanvas&&['ArrowUp','ArrowDown'].includes(e.key))action(e.key==='ArrowUp'?'route-up':'route-down');
+    return;
+  }
   if(mode==='friends'&&!modal&&!pointer&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&['ArrowLeft','ArrowRight'].includes(e.key)){const index=FRIENDS.findIndex(f=>f.level===selectedFriendLevel);browseFriend(FRIENDS[index+(e.key==='ArrowLeft'?-1:1)]?.level);return;}
   if(mode!=='play'||modal||pointer||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key.toLowerCase()==='r'){action('rotate');}
@@ -494,6 +597,13 @@ function keyDown(e){
   }
 }
 function update(ms){
+  if(resourcesBlocked())return;
+  if(ambientActive())ambientTime+=ms;
+  if(routeDeparture&&!hidden&&!modal){
+    routeDeparture.elapsed+=ms;
+    if(routeDeparture.elapsed>=ROUTE_DEPARTURE_MS){const id=routeDeparture.id;routeDeparture=null;routeHandoff=true;enter(id);}
+  }
+  if(pageTransition&&!modal){pageTransition.elapsed+=ms;if(pageTransition.elapsed>=pageTransition.duration)pageTransition=null;}
   if(modal&&resonance?.impact)resonance.at+=ms;
   if(cabinMotion&&!modal){cabinMotion.elapsed+=ms;if(cabinMotion.elapsed>=cabinMotion.duration){if(cabinMotion.impact&&catalog.feel?.enabled(level,save)){sound('cabin-seat',cabinMotion.impact);if(resonance)resonance.at=time+ms;}cabinMotion=null;}}
   if(friendTransition&&!modal){friendTransition.elapsed+=ms;if(friendTransition.elapsed>=friendTransition.duration)friendTransition=null;}
@@ -519,15 +629,15 @@ function update(ms){
   }
   if(resonance&&time-resonance.at>=1100)resonance=null;
   if(landing&&time-landing.at>=1100)landing=null;
-  if(mode==='launch'&&!modal){launchTime+=ms;const duration=save.reducedMotion||systemReduced?200:LAUNCH_MS;if(launchTime>=duration)finishDeparture({animate:true,showReward:true,elapsed:launchTime-duration});}
+  if(mode==='launch'&&!modal){launchTime+=ms;const duration=LAUNCH_MS;if(launchTime>=duration)finishDeparture({animate:true,showReward:true,elapsed:launchTime-duration});}
 }
 const advanceTime=ms=>{stopFrames();chargeChallenge(Math.max(0,Math.min(Number(ms)||0,60000)));challengeClock=now();update(Math.max(0,Math.min(Number(ms)||0,60000)));stopFrames();renderNow();dirty=false;if(animating())queueFrame();else rest();};
 const getState=()=>{
   const g=getLayout(level,a);
-  return {guide:catalog.guide?.(level,a,save)??null,linked:!!catalog.linked,cabins:cabinsFor(level),heldCabin:a.heldCabin??null,cabin:level.cabin?{...level.cabin,turns:a.cabinTurns,...cabinTurnStatus(level,a)}:null,cabinMotion,sample:!!catalog.sample,previewAllowed:!!platform.previewAllowed,previewing:!!previewSession,galaxyBack,albumPage,feedback:save.feedback!==false,wish:level.wish?{...level.wish,met:wishSatisfied(level,a.placements)}:null,wishBadges:save.wishBadges??{},resonance,challenge:challengeStatus(level,a),coordinateSystem:'Canvas 390 logical px wide with viewport-adapted height, origin top-left, x right, y down; grid origin board.x/y, one cell = board.u. Touch lift = min(24px, 0.25 cell); drag.display is the magnetic visual position.',mode,modal,launchTime,friendTransition:friendTransition?{...friendTransition}:null,resultReveal:resultReveal===null?null:resultReveal/320,homeArrival:homeArrival?{progress:homeArrival.elapsed/HOME_ARRIVAL_MS}:null,levelArrival:levelArrival===null?null:levelArrival/ENTRY_MS,completionReward:completionReward?{...completionReward}:null,chapterTransition:chapterTransition?{...chapterTransition}:null,postcardCelebration:celebratingPostcard(),art:renderer.getArtStatus?.()??{},journey:{chapterId,postcardId,arrivalLevel,selectedFriendLevel,chapters:CHAPTERS.map(c=>({id:c.id,name:c.name,complete:chapterComplete(save,c),availableEnd:c.availableEnd,fragments:postcardProgress(save,c.id)})),friends:FRIENDS.filter(f=>save.cleared[f.level]).map(f=>({name:f.name,level:f.level,chapterId:f.chapterId,unread:!!save.unreadFriends[f.level]}))},tray:{bounds:g.trayBounds,interior:g.trayInterior??null},level:{chapterId:level.chapterId,id:level.id,title:level.title,board:level.board,geometry:g.board},pieces:g.pieces.map(p=>({id:p.id,locked:!!p.locked,heavy:!!p.heavy,cells:p.oriented,rotation:p.r,placed:a.placements[p.id]??null,view:p.view,tray:p.tray})),selected,drag,preview,landing,assisted:a.assisted,hint:a.hint,hintUsed:previewSession?previewSession.hintUsed:!!save.hintUsed[hintKey(level)],undoCount:a.history.length,progress:{cleared:Object.keys(save.cleared).map(Number),independent:Object.keys(save.independent).map(Number),unlocked:unlocked(save,catalog)},notice:notice?.text??null,saveWarning,buttons:buttons.filter(b=>!b.piece).map(({id,label,x,y,w,h=50,disabled})=>({id,label,x,y,w,h,disabled:!!disabled}))};
+  return {audio:{music:save.music,sfx:save.sound},resources:renderer.getResourceState?.()??{phase:'ready'},ambient:{active:ambientActive(),time:ambientTime,reduced:save.reducedMotion||systemReduced},pageTransition:pageTransition?{...pageTransition}:null,routeDeparture:routeDeparture?cloneData(routeDeparture):null,routeElapsed:mode==='chapter'?ambientTime-routeEnteredAt:null,route: ['chapter','preview-route'].includes(mode)?routeBounds():null,guide:catalog.guide?.(level,a,save)??null,cabins:cabinsFor(level),heldCabin:a.heldCabin??null,cabin:level.cabin?{...level.cabin,turns:a.cabinTurns,...cabinTurnStatus(level,a)}:null,cabinMotion,previewAllowed:!!platform.previewAllowed,previewing:!!previewSession,albumPage,resonance,challenge:challengeStatus(level,a),coordinateSystem:'Canvas 390 logical px wide with viewport-adapted height, origin top-left, x right, y down; grid origin board.x/y, one cell = board.u. Touch lift = min(24px, 0.25 cell); drag.display is the magnetic visual position.',mode,modal,launchTime,friendTransition:friendTransition?{...friendTransition}:null,resultReveal:resultReveal===null?null:resultReveal/320,homeArrival:homeArrival?{progress:homeArrival.elapsed/HOME_ARRIVAL_MS}:null,levelArrival:levelArrival===null?null:levelArrival/ENTRY_MS,completionReward:completionReward?{...completionReward}:null,chapterTransition:chapterTransition?{...chapterTransition}:null,postcardCelebration:celebratingPostcard(),art:renderer.getArtStatus?.()??{},journey:{chapterId,postcardId,arrivalLevel,selectedFriendLevel,chapters:CHAPTERS.map(c=>({id:c.id,name:c.name,complete:chapterComplete(save,c),availableEnd:c.availableEnd,fragments:postcardProgress(save,c.id)})),friends:FRIENDS.filter(f=>save.cleared[f.level]).map(f=>({name:f.name,level:f.level,chapterId:f.chapterId,unread:!!save.unreadFriends[f.level]}))},tray:{bounds:g.trayBounds,interior:g.trayInterior??null},level:{chapterId:level.chapterId,id:level.id,title:level.title,board:level.board,geometry:g.board},pieces:g.pieces.map(p=>({id:p.id,locked:!!p.locked,heavy:!!p.heavy,cells:p.oriented,rotation:p.r,placed:a.placements[p.id]??null,view:p.view,tray:p.tray})),selected,drag,preview,landing,assisted:a.assisted,hint:a.hint,hintUsed:previewSession?previewSession.hintUsed:!!save.hintUsed[hintKey(level)],undoCount:a.history.length,progress:{cleared:Object.keys(save.cleared).map(Number),independent:Object.keys(save.independent).map(Number),unlocked:unlocked(save,catalog)},notice:notice?.text??null,saveWarning,buttons:buttons.filter(b=>!b.piece).map(({id,label,x,y,w,h=50,disabled})=>({id,label,x,y,w,h,disabled:!!disabled}))};
 };
 draw();
-return {action,pointerDown,pointerMove,pointerUp,mouseUp,pointerCancel,lostCapture,suspend,setHidden,resize,redraw:draw,pressControl:id=>{if(id&&chapterTransition?.kind==='route')chapterTransition=null;pressedControl=id;draw();},keyDown,advanceTime,getState,getButtons:()=>buttons,destroy(){hidden=true;cancelDrag();stopFrames();}};
+return {action,pointerDown,pointerMove,pointerUp,mouseUp,pointerCancel,lostCapture,suspend,setHidden,resize,redraw:draw,pressControl:id=>{if(id&&chapterTransition?.kind==='route')chapterTransition=null;pressedControl=id;draw();},keyDown,advanceTime,getState,getButtons:()=>buttons,destroy(){if(savePending&&!resourcesBlocked())store();hidden=true;cancelDrag();stopFrames();if(saveTimer!==null)clearTimer(saveTimer);saveTimer=null;savePending=false;renderer.destroy?.();}};
 }
 
 module.exports={createGame};

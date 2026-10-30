@@ -1,8 +1,0 @@
-{
-  "passed": true,
-  "checks": [
-    "390-mouse: all six real-input completions, shared rotation/transport/gears/holding, rule screens, automatic progression, save/reload, undo/restart, heavy rotation rejection, atomic border blocking",
-    "320-touch: all six real-input completions, shared rotation/transport/gears/holding, rule screens, automatic progression, save/reload, undo/restart, heavy rotation rejection, atomic border blocking"
-  ],
-  "errors": []
-}

@@ -1,0 +1,9 @@
+{
+  "source": "/Users/maerun/.codex/generated_images/01a17bdc-9e1d-7a02-b9c3-20c986c3d6ce/exec-5913f81e-c83e-4ddf-9cd5-98f3862160fe.png",
+  "sha256": "111893841fadf7f6ce29a6f6d801ae3dedc05011ffd9b5fee196a6dfd5a27fb0",
+  "role": "用户认可的伙伴纸上水彩呈现参考；不是运行截图或整屏运行资源",
+  "user_direction": "伙伴就是打印在纸张上的感觉，而不是照片贴在纸张上的感觉",
+  "approval": "用户确认：对了，就是这个意思",
+  "implementation": "复用正式六位伙伴水彩肖像；Canvas不规则淡化边缘与纸纹连续叠印；标题、进度和页码保持动态绘制。",
+  "prompt_note": "此处记录用户设计要求，未将其冒充原始生成工具完整提示词。"
+}

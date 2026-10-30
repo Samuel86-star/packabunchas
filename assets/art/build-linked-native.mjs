@@ -1,7 +1,7 @@
 // Packaging only: compact runtime textures for the linked campaign (1/4; navigation 1/3).
 // Requires the locally installed sips and pngquant 3.x. No game/runtime dependency.
 import {execFileSync} from 'node:child_process';
-import {readFileSync,writeFileSync,mkdirSync,renameSync,unlinkSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,renameSync,unlinkSync,existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
@@ -9,8 +9,10 @@ import {assertLinkedResourceBudget} from './resource-budget.mjs';
 
 const root=path.dirname(fileURLToPath(import.meta.url));
 const repository=path.resolve(root,'../..'),out=path.join(root,'linked-native');
+// The short cabin shell joins the package only when its art exists in the repo.
 const files=[
   'linked-materials/boarding-console.png','linked-materials/hull-wide.png','linked-materials/navigation-controls.png',
+  ...(existsSync(path.join(repository,'demo/assets/linked-materials/hull-wide-short.png'))?['linked-materials/hull-wide-short.png']:[]),
   ...[...'ABCDEFG'].map(id=>`crew-family/${id}.png`),
   ...[0,1,2,3].map(turn=>`crew-l-sample/turn-${turn}.png`),
 ];

@@ -49,7 +49,7 @@ function controlIcon(c,ui,index,kind,x,y,s){
 }
 function clutchBrackets(c,ui,b){
  if(ui.mode!=='play'||!ui.level.clutch)return;
- const s=44/ui.geometry.ui.buttonH;
+ const s=ui.geometry.ui.scale??44/ui.geometry.ui.buttonH;
  for(const [i,state]of clutchStates(ui).entries()){
   if(!state.held&&!state.changing)continue;
   const cb=cabinsFor(ui.level)[i],size=cb.size*b.u,x=b.x+cb.x*b.u,y=b.y+cb.y*b.u,spread=state.latch*5/s,len=10/s;

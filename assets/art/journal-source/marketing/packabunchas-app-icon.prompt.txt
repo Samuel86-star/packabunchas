@@ -1,0 +1,14 @@
+Tool: built-in image_gen
+Purpose: game app icon; manual upload asset, no runtime UI changes.
+Export: packabunchas-app-icon-144.png, exact 144x144 PNG, macOS sips resize.
+Source copy: packabunchas-app-icon-source.png
+Generated source: /Users/maerun/.codex/generated_images/01a18ab5-81be-7423-9910-60e6d674270e/exec-fb7430ff-11e2-4bc7-adfa-60a0b4515897.png
+Background: opaque full-bleed square; platform may apply corner mask.
+
+Final generation prompt:
+Use case: logo-brand.
+Create one square app icon for the cozy handcrafted space puzzle game Packabunchas. Final delivery will be 144x144 pixels, so design for exceptional legibility at that tiny size. 1:1 square image, opaque full-bleed background, no text anywhere.
+Centered visual hero: the iconic compact rounded retro spacecraft, cream-white hull with muted teal structural bands and a small teal tail fin, two simple warm golden circular portholes, and a welcoming small open front hatch with warm amber interior light. Small short landing ramp visibly projects from the front. No human pilots. Recognizable short rounded pod, never a long rocket. Simplify to big clean forms, not dense mechanical detail. Three-quarter side view with nose and hatch pointing right.
+The spacecraft is nestled inside ONE circular warm golden bronze frame with only four large subtle rivets. Thick readable ring, brushed aged bronze with softly painted highlights, no excessive ornamentation. The circular ring spans about 78% of the square width, precisely centered, with at least 10% empty padding on every side to safely survive a squircle corner mask. Spaceship fits comfortably inside the ring; no antennas, fins or ramp touch the outer image edges. Keep a clear gap between the ship silhouette and frame.
+Background outside and inside the frame: deep dark indigo/teal watercolor night sky, visible soft watercolor paper grain, only a few simple small golden star shapes, lots of quiet negative space. Full-bleed square background, no pre-rounded outer corners, no border touching square edges. The deep navy sky provides strong contrast to the warm cream spaceship and bronze ring.
+Style: cozy handcrafted fairy-tale watercolor and soft cut-paper layering; warm sepia, antique bronze, cream, teal, indigo; softly tactile and charming, restrained dimensional shading, no glossy plastic, no generic 3D cartoon rendering, no photorealistic metal. Use broad color shapes and a strong silhouette rather than fine grain or tiny rivet clusters. One hero and one frame only. No letters, no words, no numerals, no captions, no watermark, no additional icons. This must read immediately as a handcrafted space adventure game icon at 144 pixels.

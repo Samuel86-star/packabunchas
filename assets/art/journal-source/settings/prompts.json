@@ -1,0 +1,26 @@
+{
+  "provider": "Built-in image_gen",
+  "scope": "当前设置面板与控件图集的原始生成提示；旧整屏概念图已清理。",
+  "generatedAssets": [
+    {
+      "file": "handmade/panel.png",
+      "sourceFile": "exec-c7b6f336-89e6-4614-abfb-f5ad44f48fc8.png",
+      "transparentBackground": true,
+      "prompt": "Edit the approved settings concept, preserving exact 941x1672 canvas and original geometry, exquisite warm paper and stitched leather materials, soft upper-left lighting. Create a clean reusable BLANK MODAL PANEL. Keep ONLY the large central parchment card with its outer leather backing, stitches, rounded irregular corners, four tiny brass corner rivets and its soft natural shadow, in exactly its original position and size. Remove ALL internal content: header lettering, leaves, stars, decorative rules, speaker/feather icons, both toggles, all four action buttons, close button, footer. Restore uniform quiet coarse-fiber warm cream paper everywhere inside the panel, with no ghosts of removed content. Make everything OUTSIDE this large blank card truly transparent alpha. No text, no icons, no switches, no small buttons. No new objects.",
+      "referenceOrigin": {
+        "sha256": "e199930d0c331e7ff2cccac644172ca3fabb10c9d9fd4ce38a542c9f8cace6f2",
+        "status": "生成时参考的旧界面图已清理；当前源图保留"
+      }
+    },
+    {
+      "file": "handmade/controls.png",
+      "sourceFile": "exec-3a6786ef-511e-49ec-b45e-6cfb8aa09340.png",
+      "transparentBackground": true,
+      "prompt": "Edit the approved settings concept, preserving exact 941x1672 canvas and original geometry, exquisite warm paper and stitched leather materials, soft upper-left lighting. Create a transparent reusable UI CONTROL ATLAS in the SAME ORIGINAL positions and sizes. Remove the entire large parchment modal and the blurred game background, make both transparent. Keep ONLY: the top-right round leather close key WITH its X; the two retro toggle switches with their ivory knobs in original ON-right and OFF-left positions; the three broad parchment action buttons; the bottom reddish-brown leather restart button. Remove ALL Chinese lettering including 开/关 and action captions. Keep the book icon and far-right chevron on first paper button, left-arrow icon on second, house icon on third, curved restart arrow on leather button. Keep original brass rivets, stitching, edge shadows. Remove header, speaker and feather row icons, subtitles, decorative leaves, lines and footer. Every control individually isolated with true transparent surround, no panel or background behind controls. No words or numbers. Do not move or resize anything.",
+      "referenceOrigin": {
+        "sha256": "e199930d0c331e7ff2cccac644172ca3fabb10c9d9fd4ce38a542c9f8cace6f2",
+        "status": "生成时参考的旧界面图已清理；当前源图保留"
+      }
+    }
+  ]
+}

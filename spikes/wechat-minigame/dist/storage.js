@@ -1,17 +1,16 @@
 // Generated from demo/storage.js by build.mjs. Do not edit.
 const cloneData=value=>JSON.parse(JSON.stringify(value));
 const {CAMPAIGN}=require('./levels.js');
-const {newAttempt,validLayout,complete,challengeStatus,wishSatisfied,validCabinState}=require('./core.js');
+const {newAttempt,validLayout,complete,challengeStatus,validCabinState}=require('./core.js');
 const SAVE_KEY='packabunchas.rescue.stage-a.v1';
-const freshSave=(catalog=CAMPAIGN)=>({schema:1,cleared:{},independent:{},hintUsed:{},unreadFriends:{},current:null,pendingResult:null,sound:true,reducedMotion:false,...(catalog.sample?{wishBadges:{},feedback:true}:{})});
+const freshSave=(catalog=CAMPAIGN)=>({schema:1,cleared:{},independent:{},hintUsed:{},unreadFriends:{},current:null,pendingResult:null,sound:true,music:true,reducedMotion:false});
 const hintKey=level=>`${level.id}:${level.version}`;
-function unlocked(save,catalog=CAMPAIGN){const LEVELS=catalog.levels;if(catalog.sample)return LEVELS[LEVELS.length-1].id;let n=1;while(n<LEVELS.length&&save.cleared[n])n++;return n;}
+function unlocked(save,catalog=CAMPAIGN){const LEVELS=catalog.levels;let n=1;while(n<LEVELS.length&&save.cleared[n])n++;return n;}
 // Home's label and action must name the same playable destination, not a saved result scene.
 function continuationLevel(save,catalog=CAMPAIGN){
   const LEVELS=catalog.levels;
   if(save.current&&!complete(LEVELS.find(l=>l.id===save.current.levelId),save.current.placements))return save.current.levelId;
   if(LEVELS.every(level=>save.cleared[level.id]))return null;
-  if(catalog.sample)return LEVELS.find(level=>!save.cleared[level.id]).id;
   const next=(save.pendingResult?.levelId??0)+1;
   return save.pendingResult&&next<=unlocked(save,catalog)?next:unlocked(save,catalog);
 }
@@ -26,10 +25,9 @@ function decodeSave(raw,catalog=CAMPAIGN){
   // Prevent a malformed save from creating independent records for unfinished levels.
   for(const id of Object.keys(save.independent))if(!save.cleared[id])delete save.independent[id];
   for(const l of LEVELS)if(data.hintUsed?.[hintKey(l)]===true)save.hintUsed[hintKey(l)]=true;
-  save.sound=data.sound!==false;save.reducedMotion=data.reducedMotion===true;
-  if(catalog.sample){save.feedback=data.feedback!==false;for(const l of LEVELS)if(l.wish&&save.cleared[l.id]&&data.wishBadges?.[l.id]===true)save.wishBadges[l.id]=true;}
+  save.sound=data.sound!==false;save.music=typeof data.music==='boolean'?data.music:save.sound;save.reducedMotion=data.reducedMotion===true;
   for(const f of FRIENDS)if(save.cleared[f.level]&&data.unreadFriends?.[f.level]===true)save.unreadFriends[f.level]=true;
-  if(catalog.linked||catalog.cabinLessons)save.learned=Object.fromEntries(['turn','heavy','hold'].filter(k=>data.learned?.[k]===true).map(k=>[k,true]));
+  if(catalog.cabinLessons)save.learned=Object.fromEntries(['turn','heavy','hold'].filter(k=>data.learned?.[k]===true).map(k=>[k,true]));
   let recovered=false;
   if(data.current){
     const level=LEVELS.find(l=>l.id===data.current.levelId);
@@ -56,7 +54,6 @@ function decodeSave(raw,catalog=CAMPAIGN){
   }
   if(data.pendingResult&&save.cleared[data.pendingResult.levelId]){
     save.pendingResult={levelId:data.pendingResult.levelId,independent:data.pendingResult.independent===true,first:data.pendingResult.first===true};
-    if(catalog.sample)save.pendingResult.wish=data.pendingResult.wish===true;
     const id=save.pendingResult.levelId,c=chapterFor(id),stage=data.pendingResult.stage;
     if(['postcard','travel','route'].includes(stage)&&id===c.end&&chapterComplete(save,c)&&(stage==='postcard'||id<LEVELS[LEVELS.length-1].id))save.pendingResult.stage=stage;
     if(stage==='arrival'&&FRIENDS.some(f=>f.level===id))save.pendingResult.stage=stage;
@@ -64,7 +61,7 @@ function decodeSave(raw,catalog=CAMPAIGN){
   return {save,recovered};
 }
 function loadSave(storage,catalog=CAMPAIGN){
-  try{const raw=storage.getItem(catalog.saveKey??SAVE_KEY);if(!raw)return {save:freshSave(catalog),warning:''};const {save,recovered}=decodeSave(raw,catalog);return {save,warning:recovered?'已保留救援进度；这一关的旧摆放需要重新开始。':''};}
+  try{const raw=storage.getItem(catalog.saveKey??SAVE_KEY);if(!raw)return {save:freshSave(catalog),warning:storage.warning?.()??''};const {save,recovered}=decodeSave(raw,catalog);return {save,warning:recovered?'已保留救援进度；这一关的旧摆放需要重新开始。':''};}
   catch{return {save:freshSave(catalog),warning:'暂时无法读取本机存档。本次仍可游玩，原存档未覆盖。',blocked:true};}
 }
 function persist(storage,save,catalog=CAMPAIGN){
@@ -78,7 +75,6 @@ function settle(save,level,attempt){
   if(!attempt.assisted)save.independent[level.id]=true;
   save.current=attempt;
   const result={levelId:level.id,independent:!attempt.assisted,first};
-  if(level.wish){result.wish=wishSatisfied(level,attempt.placements);if(result.wish){save.wishBadges??={};save.wishBadges[level.id]=true;}}
   save.pendingResult=result;return result;
 }
 

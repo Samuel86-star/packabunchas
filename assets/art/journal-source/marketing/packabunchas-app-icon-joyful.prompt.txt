@@ -1,0 +1,27 @@
+Tool: built-in image_gen
+Purpose: joyful departure variation of fitted companion app icon; preview candidate, not replacing an approved asset.
+Output: packabunchas-app-icon-joyful-144.png, 144x144 PNG, exported with macOS sips.
+Source copy: packabunchas-app-icon-joyful-source.png
+Generated source: /Users/maerun/.codex/generated_images/01a18ab5-81be-7423-9910-60e6d674270e/exec-a5d5b0bf-6d23-49a5-ba86-811949de95a8.png
+Reference: packabunchas-app-icon-fitted-source.png
+
+Final prompt:
+Use case: logo-brand / precise app icon emotional polish.
+Edit the supplied Packabunchas icon to express "Everyone is aboard! We solved it! Let's happily depart!" Keep the approved visual identity and exact fitted puzzle arrangement. This is a restrained joyful variation, not a redesign.
+PRESERVE: the cream-white and muted teal front-view cargo spacecraft, centered gold star medallion, bronze cargo rim, small side portholes, short bottom ramp, deep teal-blue watercolor background, handmade matte watercolor/textile surfaces, exactly four continuous correctly-shaped companions with no arms or legs, existing relative sizes and snug spatial fit.
+Exact shape arrangement stays unchanged:
+GPPP
+GYYP
+GGYY
+RRRR
+G mint-green upright L, P lavender rotated mirrored L, Y butter-yellow Z, R coral-peach horizontal bar. Letters are specifications only, no letters in image. No jigsaw tabs, no extra limbs, no internal cell lines, no shape changes or movement of an individual piece out of its seat.
+CHANGE EXPRESSIONS with clear personality and celebratory joy:
+- Green L companion: two happy curved crescent eyes and a broad gentle joyful smile, a small open smile is okay, warm soft blush.
+- Purple upper-right companion: bright simple oval eyes and a small open laughing mouth, delighted, no huge glossy doll eyes.
+- Coral bottom bar: satisfied closed smiling eyes and a warm happy curved smile, looks relieved and proud.
+- Yellow middle companion: keep simple open eyes and a tender friendly smile, the calm joyful anchor.
+Exactly ONE face per character, faces on solid body and not enlarged beyond readability needs. Preserve their gentle adorable identity.
+CHANGE POSE: rotate the ENTIRE spacecraft AND the fitted group together by about FOUR degrees counterclockwise, a subtle buoyant launch tilt. Preserve all relative geometry and face alignment within the ship. Entire ship visible, rebalance the framing slightly smaller if needed so important parts are not clipped by circle/squircle masks, dark background margin on all edges. The four-degree tilt must be visible but modest, not dramatic flight or steep perspective.
+CHANGE LIGHT: slightly lift warm soft light around companion faces and the INNER rim of the hatch, maintaining distinct mint, lavender, butter and coral colors. Give the TOP gold star medallion a small delicate four-point warm-gold completion sparkle and add only TWO tiny nearby star flecks. Star badge remains visible underneath the sparkle; no blown-out light. Keep existing short low-key exhaust puffs, no longer or brighter jets, no white-hot flames. Background stars subdued; faces carry the emotion.
+Feel like a cozy shared victory and cheerful takeoff, not a trophy screen, not manic excitement. Do NOT add confetti, banners, text, badges, hands, accessories, planets, motion lines or outer gold rings. Keep clean broad silhouettes and low visual noise for final 144x144 pixel display.
+Full square 1:1 opaque output, no pre-rounded corners, no words or watermark.

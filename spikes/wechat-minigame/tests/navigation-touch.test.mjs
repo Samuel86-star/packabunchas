@@ -20,16 +20,33 @@ for(const [width,height,status,top,ch,left,bottom] of devices)test(`navigation t
      assert(b.w>=43.99&&b.h>=43.99,'44px touch target');assert(b.x>=0&&b.y>=status-.01);
      assert(b.x+b.w<=left-12+.01||b.y>=top+ch+6-.01,'12px horizontal capsule gap or content-row fallback');
     }
-    assert(menu.x-home.x-home.w>=11.99,'12px between home and gear');
+    assert(home.x-menu.x-menu.w>=11.99,'12px between home and gear');
+    assert(Math.abs(home.w-home.h)<.01&&Math.abs(home.w-menu.w)<.01,'matching round navigation controls keep 44px square touch areas');
     cornerTap(h,game,'menu',fx,fy);assert.equal(game.getState().modal,'menu');
     for(const b of game.getState().buttons.filter(b=>!b.id.startsWith('modal-outside'))){const r=screen(game,b);assert(r.w>=43.99&&r.h>=43.99,`${b.id} touch target`);assert(r.x>=0&&r.y>=game.getViewport().insetTop-1&&r.x+r.w<=width&&r.y+r.h<=height-bottom);}
     cornerTap(h,game,'modal-dismiss',fx,fy);assert.equal(game.getState().modal,null);
     cornerTap(h,game,'page-home',fx,fy);assert.equal(game.getState().mode,'home');
    }
   }
-  click(h,game,'home-continue');click(h,game,'menu');
+  click(h,game,'home-continue');
+  const nav=['menu','rules','back'].map(id=>screen(game,game.getState().buttons.find(b=>b.id===id)));
+  for(let i=0;i<nav.length;i++){
+   const b=nav[i];assert(b.w>=43.99&&b.h>=43.99);
+   assert(b.x+b.w<=left-12+.01||b.y>=top+ch+6-.01,'all three play controls clear capsule');
+   if(i)assert(nav[i].x-nav[i-1].x-nav[i-1].w>=11.99);
+  }
+  for(const [fx,fy] of [[0,0],[1,0],[0,1],[1,1]]){
+   const before=game.getState().pieces;
+   cornerTap(h,game,'rules',fx,fy);assert.equal(game.getState().modal,'rules');
+   assert(!game.getState().buttons.some(b=>['menu','rules','back'].includes(b.id)));
+   click(h,game,'modal-close');assert.deepEqual(game.getState().pieces,before);
+   cornerTap(h,game,'back',fx,fy);assert.equal(game.getState().mode,'chapter');
+   click(h,game,'page-home');click(h,game,'home-continue');assert.deepEqual(game.getState().pieces,before);
+  }
+  click(h,game,'menu');
   const controls=game.getState().buttons;
-  for(const [a,b] of [['modal-rules','modal-restart-confirm'],['modal-chapter','modal-home']]){const l=screen(game,controls.find(b=>b.id===a)),r=screen(game,controls.find(x=>x.id===b));assert(r.x-l.x-l.w>=11.99,'paired controls have 12px gap');}
+  assert(controls.some(b=>b.id==='modal-restart-confirm'));
+  assert(!controls.some(b=>['modal-rules','modal-home','modal-chapter'].includes(b.id)));
   for(const id of ['modal-sound','modal-motion']){
    cornerTap(h,game,id,0,0);assert.equal(game.getState().modal,'menu');
    cornerTap(h,game,id,1,1);assert.equal(game.getState().modal,'menu');

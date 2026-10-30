@@ -1,0 +1,13 @@
+{
+  "tool": "image_gen.imagegen",
+  "reference": "single-ui.png",
+  "prompt": "Edit the referenced game UI art into ONE isolated COMPLETE spaceship cargo cabin frame sprite, with transparent background. Preserve the exact cozy handmade aged cream enamel, teal paint, brass, watercolor ink rendering and frontal symmetrical perspective of the central cabin in reference. CRITICAL FIX: in reference the far left and right outer ship sides / round portholes are cut off at the canvas edges. Reconstruct both complete outer portholes and the gently rounded complete outer hull silhouette. The ENTIRE ship including antenna, both outer side portholes, side pods, lower feet, and boarding ramp must be visible, surrounded by at least 6% clear transparent padding on all sides. Do not truncate anything. No surrounding sky, background, cards, buttons, inventory pocket, typography or numbers. Just the single full cabin sprite. Keep one large rectangular empty dark muted teal fabric interior opening, no grid, no characters, no text, thick cream-white and brass frame. Opening is near-square with rounded corners, occupying about 62% of total ship width and 50% of height; retain a star medallion centrally above opening and antenna above it, paired amber lamps, cream and muted teal sides, horizontal brass rails, and broad boarding ramp below. Keep the bottom counter plaque completely blank. Outer most sides must curve naturally inward at top and bottom and both complete circular portholes visible. Render on true transparent alpha, no checkerboard, no ground rectangle. Asset intended for a nine-slice game frame, keep interior side borders vertical and undistorted. High quality cohesive matte hand-painted tactile artwork, not photoreal metallic gloss. Landscape or nearly square sprite canvas.",
+  "generatedFile": "exec-d64da443-512f-4ec0-a979-35a39ddb6fd2.png",
+  "opening": [
+    384,
+    348,
+    768,
+    404
+  ],
+  "usage": "Dynamic nine-slice frame; live grid, labels and counts rendered separately."
+}

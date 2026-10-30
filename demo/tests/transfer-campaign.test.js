@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {TRANSFER_CAMPAIGN_LEVELS as levels} from '../transfer-campaign-data.js';
-import {TRANSFER_CAMPAIGN as preview} from '../transfer-campaign.js';
 import {PRODUCTION_CAMPAIGN as catalog} from '../production-campaign.js';
 import {CAMPAIGN} from '../levels.js';
 import {LINKED_CAMPAIGN_LEVELS} from '../linked-campaign-data.js';
@@ -13,7 +12,7 @@ import {freshSave,decodeSave,continuationLevel} from '../storage.js';
 import {familyPose} from '../crew-family-materials.js';
 import {linkedGuide} from '../linked-guide.js';
 import {linkedMessage} from '../linked-ui.js';
-const candidates=JSON.parse(readFileSync(new URL('../../docs/secondary-development/levels-51-60/candidates.json',import.meta.url))).candidates;
+const candidates=JSON.parse(readFileSync(new URL('./fixtures/levels-51-60.json',import.meta.url))).candidates;
 function finish(l,a){
  const seen=new Set();for(let i=0;i<40&&!complete(l,a.placements);i++){
   const before=structuredClone(a),h=nextLinkedHint(l,a);assert.equal(h.status,'ready',`L${l.id}`);assert.deepEqual(a,before,'hint does not play for the user');assert(!seen.has(h.position),'no hint cycle');seen.add(h.position);
@@ -31,7 +30,6 @@ test('chapter six preserves the first fifty, uses supported art and has ten lega
   const a=newAttempt(l);assert(validLayout(l,a.placements));assert(validCabinState(l,a));assert(!complete(l,a.placements));
   for(const step of candidates.find(c=>c.id===l.id).referenceSteps)assert(applyLinkedStep(l,a,step));assert(complete(l,a.placements));finish(l,newAttempt(l));
  }
- assert.notEqual(preview.saveKey,catalog.saveKey);assert.notEqual(preview.saveKey,'packabunchas.relay-41-50.v1');
 });
 test('first-action cues point to the correct turn, switch and release without stale instructions',()=>{
  for(const [id,button]of [[51,'turn-cabin-1'],[52,'hold-1'],[53,'hold-1']]){

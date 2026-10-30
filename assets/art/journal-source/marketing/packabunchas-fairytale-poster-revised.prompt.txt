@@ -1,0 +1,20 @@
+Tool: built-in image_gen
+Purpose: revised standalone marketing poster, not a runtime game asset.
+Output: packabunchas-fairytale-poster-revised-720x1280.png
+Export: macOS sips, 720x1280 pixels.
+Source: /Users/maerun/.codex/generated_images/01a18ab5-81be-7423-9910-60e6d674270e/exec-2ddad09c-1732-409b-8765-79269e677ad9.png
+References in supplied order:
+/Users/maerun/Projects/maerun-games/packabunchas/assets/art/journal-source/marketing/packabunchas-fairytale-poster-720x1280.png
+/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/screenshots/390-home.png
+/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/screenshots/390-friends.png
+/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/screenshots/390-postcard-1.png
+
+Final prompt:
+Use case: ads-marketing / reference-guided poster revision.
+Revise image 1 into a 720x1280 vertical marketing poster for indie game 《星际拼客》(Packabunchas).
+CRUCIAL: image 1 is only the layout/edit target. Its rocket, wooden toy characters, human pilot, excessive gold spectacle and thick gold lettering are incorrect. Replace those designs by closely matching actual game imagery in references 2, 3 and 4. Reference 2 is authoritative for spaceship identity and palette; reference 3 for soft partner character and face; reference 4 for watercolor illustration style, partner silhouettes and floating-island world. Do not reproduce screenshot UI, progress numbers, buttons or frames.
+Keep a clear three-zone promotional composition: iconic spacecraft above, leather title at center, floating puzzle partners below. Cozy handcrafted fairy-tale pop-up-book atmosphere, visible watercolor paper fibers, very soft paper-cut layered edges, calm warm light, airy spacing. Zero generic 3D cartoon rendering. Deep starry indigo with muted teal undertones, gentle sparse gold stardust, broad cream watercolor clouds dissolving softly into paper. Avoid glitter rivers, hard stage-cut clouds, blinding rocket flames and intense contrast.
+TOP: recreate the distinctive compact round cream-white and teal retro spaceship from reference 2: teal tail and structural bands, small gold star emblem, bronze rivets, two warm circular portholes, welcoming open front hatch and visible landing ramp, warm cabin glow. Preserve recognizable proportions and design. No human pilot, no humanoid, no character in the cockpit. Float it gently through the sky, entire ship visible.
+CENTER: comfortably inset worn brown leather title banner with fine stitching, understated shallow gold embossing. Exact title "《星际拼客》" on first line, "(Packabunchas)" on second. Match handmade restrained typography, not heavy sculpted gold. Below on a soft aged-paper ribbon, exact Chinese text "开启会呼吸的星际解谜之旅". Correct characters, well spaced, optically centered, clearly readable. No other text.
+LOWER: use actual game partners, especially the mint-green L-shaped companion from reference 3, coral horizontal bar and lavender bent block from reference 4, plus a small pale yellow square if needed. All are continuous single puzzle-piece bodies made of pastel matte material with delicate watercolor/fabric softness faithful to the reference images. Keep the original silhouettes and signature tiny dark eyes, simple smiles and subtle blush. No arms, no legs, no hands, no feet, no noses, no accessories, no wood cracks, no giant mouths, no internal grid lines. Bodies must read as puzzle shapes rather than independent cubic toys. Float them organically among soft watercolor clouds with a few distant floating island nodes, enough negative space so each silhouette is clear.
+Match the actual game's understated handcrafted travel-journal aesthetic. This is illustrated marketing artwork, not functional UI. Preserve exact requested text and portrait 9:16 aspect ratio.

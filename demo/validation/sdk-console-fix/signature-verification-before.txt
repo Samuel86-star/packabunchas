@@ -1,3 +1,0 @@
-exit=1
-/Applications/wechatwebdevtools.app: invalid signature (code or signature have been modified)
-In architecture: arm64

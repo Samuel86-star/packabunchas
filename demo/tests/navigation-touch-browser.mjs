@@ -23,7 +23,7 @@ try{for(const [width,height,status,top,left,bottom] of devices){
    return fill.call(this,label,x,y,...args);
   };
  },{device,save});
- await page.goto((process.env.GAME_URL??'http://127.0.0.1:8767')+'/spikes/wechat-minigame/tests/browser-harness.html');
+ await page.goto((process.env.GAME_URL??'http://127.0.0.1:8769')+'/spikes/wechat-minigame/tests/browser-harness.html');
  await page.waitForFunction(()=>window.render_game_to_text&&nativeMaterialsReady()&&Object.values(JSON.parse(render_game_to_text()).art).every(v=>v==='ready'));
  // Test-only system chrome: visibly mark the real exclusion rectangle and consume taps.
  await page.evaluate(({left,top,width})=>{const capsule=document.createElement('div');capsule.textContent='••• │ ◉';capsule.id='test-system-capsule';Object.assign(capsule.style,{position:'fixed',left:left+'px',top:top+'px',width:width+'px',height:'32px',border:'1px solid #8aa7ad',borderRadius:'18px',background:'#052332',color:'white',font:'bold 16px/30px sans-serif',textAlign:'center',boxSizing:'border-box'});document.body.append(capsule);},{left,top,width:width-8-left});
@@ -34,19 +34,36 @@ try{for(const [width,height,status,top,left,bottom] of devices){
  const aligned=async(id,label,{home=false,toggle=false}={})=>{
   const b=await rect(id),text=await page.evaluate(label=>window.__paintText.findLast(t=>t.label===label),label);assert(text,`${tag} painted ${label}`);
   assert(text.fontPx>=13.9,`${tag} ${label} legible font ${text.fontPx}`);
-  const cy=home?await page.evaluate(()=>wechatViewport().navigation.center):b.y+b.h/2;
+  const cy=toggle?b.y+b.h*.35:home?await page.evaluate(()=>wechatViewport().navigation.center):b.y+b.h/2;
+  if(toggle){const subtitle=await page.evaluate(label=>window.__paintText.findLast(t=>t.label===label),{'音乐':'轻柔的旅途音乐','音效':'操作与伙伴的声音','轻动效':'减少翻页与飞行动画'}[label]);assert(subtitle,`${tag} setting subtitle`);assert(Math.abs(subtitle.cy-(b.y+b.h*.72))<1,`${tag} subtitle stays in its setting row`);}
   assert(Math.abs(text.cy-cy)<1,`${tag} ${label} vertical centring ${text.cy} vs ${cy}`);
-  if(!toggle){const expected=b.x+b.w/2+(home?25:Math.max(20*b.s,18)+6)/2;assert(Math.abs(text.cx-expected)<1,`${tag} ${label} icon+text group centring`);}
+  if(!toggle){const expected=b.x+b.w/2+(home?25:28)/2;assert(Math.abs(text.cx-expected)<1,`${tag} ${label} icon+text group centring`);}
  };
- await shot('home');await tap('menu');await aligned('modal-sound','声音',{toggle:true});await aligned('modal-motion','轻动效',{toggle:true});await shot('settings-home');await tap('modal-dismiss',1,0);
+ await shot('home');await tap('menu');await aligned('modal-music','音乐',{toggle:true});await aligned('modal-sound','音效',{toggle:true});await aligned('modal-motion','轻动效',{toggle:true});await shot('settings-home');await tap('modal-dismiss',1,0);
  for(const [entry,mode] of [['home-route','chapter'],['home-friends','friends'],['home-album','album']]){
-  await tap(entry);assert.equal((await state()).mode,mode);await aligned('page-home','首页',{home:true});
-  const home=await rect('page-home'),menu=await rect('menu');assert(home.h>=43.99&&menu.h>=43.99);assert(menu.x-home.x-home.w>=11.99);
+  await tap(entry);assert.equal((await state()).mode,mode);
+  assert.equal(await page.evaluate(()=>window.__paintText.some(t=>t.label==='首页')),false,'home is an icon-only control');
+  const home=await rect('page-home'),menu=await rect('menu');assert(home.h>=43.99&&menu.h>=43.99);assert(home.x-menu.x-menu.w>=11.99);
+  assert(Math.abs(home.w-home.h)<.01&&Math.abs(home.w-menu.w)<.01,'home and settings share square touch geometry');
   for(const b of [home,menu])assert(b.x+b.w<=left-12+.01||b.y>=top+38-.01,`${tag} capsule exclusion`);
   await shot(mode);await tap('menu',0,1);assert.equal((await state()).modal,'menu');await shot(`settings-${mode}`);await tap('modal-dismiss',0,1);await tap('page-home',1,1);assert.equal((await state()).mode,'home');
  }
- await tap('home-continue');await tap('menu');
- for(const [id,label] of [['modal-rules','玩法说明'],['modal-restart-confirm','重新开始'],['modal-chapter','返回航线'],['modal-home','返回首页']])await aligned(id,label);
- await shot('settings-play');await tap('modal-dismiss',1,1);assert.equal((await state()).modal,null);
+ await tap('home-continue');
+ const nav=await Promise.all(['menu','rules','back'].map(rect));
+ for(let i=0;i<nav.length;i++){
+  const b=nav[i];assert(b.w>=43.99&&b.h>=43.99);
+  assert(b.x+b.w<=left-12+.01||b.y>=top+38-.01,`${tag} all three play controls clear capsule`);
+  if(i)assert(b.x-nav[i-1].x-nav[i-1].w>=11.99);
+ }
+ await shot('play');const before=await state();
+ await tap('rules',1,1);assert.equal((await state()).modal,'rules');await shot('rules');
+ await tap('modal-close');assert.deepEqual((await state()).pieces,before.pieces);
+ await tap('back',0,1);assert.equal((await state()).mode,'chapter');
+ await tap('page-home');await tap('home-continue');await tap('menu');
+ assert(!(await state()).buttons.some(b=>['modal-rules','modal-home','modal-chapter'].includes(b.id)));
+ for(const [id,label] of [['modal-restart-confirm','重玩本关']])await aligned(id,label);
+ await shot('settings-play');await tap('modal-restart-confirm');assert.equal((await state()).modal,'restart-confirm');
+ await shot('restart');await tap('modal-close');assert.deepEqual((await state()).pieces,before.pieces);
+ await tap('menu');await tap('modal-dismiss',1,1);assert.equal((await state()).modal,null);
  results.push({tag,passed:true,device});await context.close();
 }assert.deepEqual(errors,[]);await fs.writeFile(`${output}/report.json`,JSON.stringify({results,errors},null,2));console.log(JSON.stringify({results:results.map(r=>r.tag),errors,passed:true},null,2));}finally{await browser.close();}

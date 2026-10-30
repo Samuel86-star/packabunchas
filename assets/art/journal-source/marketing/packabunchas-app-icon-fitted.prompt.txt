@@ -1,0 +1,37 @@
+Tool: built-in image_gen
+Purpose: redesigned app icon based on approved game screenshots and official companion silhouettes. Marketing/upload asset only; runtime UI unchanged.
+Output: packabunchas-app-icon-fitted-144.png
+Verified: PNG, 144x144 pixels, 41956 bytes (<2MB).
+Source copy: packabunchas-app-icon-fitted-source.png
+Generated source: /Users/maerun/.codex/generated_images/01a18ab5-81be-7423-9910-60e6d674270e/exec-52ec5c61-4795-48ff-9255-12f90cf53ecb.png
+Export: macOS sips resize.
+Visual inspection: viewed 144,96,72,48 pixel previews with rounded-square and circular masks. Core shapes remain visible; expressions simplify at 48px. Simulated masks only, not WeChat device upload verification or timed recognition testing.
+Companion shape source: assets/art/journal-source/friends/prompts.json, portrait04/08/12/16.
+Logical tiling verified by deterministic rotation/placement enumeration:
+GPPP
+GYYP
+GGYY
+RRRR
+Each letter denotes a single continuous tetromino. Illustration is a generated interpretation, not a pixel-exact reuse of production assets.
+References in supplied order:
+/Users/maerun/Projects/maerun-games/packabunchas/assets/art/journal-source/marketing/packabunchas-app-icon-packed-source.png
+/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/screenshots/390-play-4.png
+/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/screenshots/390-friends.png
+/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/screenshots/390-postcard-1.png
+
+Generation prompt:
+Use case: logo-brand. Produce a substantially redesigned final square Packabunchas game app icon, optimized for final export at 144x144 pixels.
+INPUT ROLES: image 1 is the previous icon to redesign, NOT an approved style. Image 2 is the authoritative in-game FRONT cargo spacecraft design. Image 3 is the authoritative mint L-shaped companion identity and soft watercolor textile finish. Image 4 is authoritative for companion family, palette and handcrafted world.
+Retain the clear idea of happy puzzle companions inside a spacecraft, but remove previous icon's four identical squares, huge shiny doll eyes, busy hardware, bright fire jets and outer gold circle.
+NEW DESIGN: a welcoming compact rounded cream-white and muted teal spacecraft seen straight-on, based on image 2's wide rectangular open cargo bay, gold star badge centered above the opening, two small understated side portholes, short bottom ramp lip. Simplify the spacecraft to broad recognisable shapes. Large open central cargo bay, containing EXACTLY FOUR continuous polyomino companions snugly fitted into a 4x4 square arrangement. No square grid lines visible inside their bodies. One friendly face per connected piece, no limbs or accessories. The four actual shapes fit perfectly with no gaps and NO JIGSAW TABS.
+EXACT FOUR-ROW ARRANGEMENT, letters are a layout specification and MUST NOT appear in artwork:
+G P P P
+G Y Y P
+G G Y Y
+R R R R
+Each cell is square and identical in scale. G is ONE mint-green L tetromino, 3 cells vertically on left with foot extending right at bottom. Its tiny smiling face is in its upper vertical arm. P is ONE pastel lavender rotated mirrored L tetromino: three cells across top from column2 to column4 plus one cell below at far right; one gentle face in its top bar, preferably column3. Y is ONE butter-yellow horizontal Z tetromino occupying the two middle cells of row2 and two right cells of row3, face on the solid central portion. R is ONE coral-peach straight horizontal I tetromino across the entire bottom row, face slightly left of its center. All four shapes MUST remain exact; subtly rounded corners but no deformation. Use narrow warm dark gaps to distinguish shapes, no interior segmentation and NO jigsaw knobs or sockets.
+PARTNER CHARACTER: faithfully match references 3 and 4: tender simple dark oval eyes, small closed curved smile, very subtle peach blush, soft rounded cloth-badge bodies, matte painted watercolor softness. Faces slightly enlarged for icon legibility, but no gigantic glossy eyes, no giant open mouths, no plastic toy cubes. Continuous body shapes are the key message.
+COMPOSITION: ship nearly fills square width but retains 7% quiet background margin on each side; all important features inside the central 86% circle/squircle-safe area. Cargo opening approximately 53-57% of total icon width so puzzle shapes and faces are dominant. Short compact dome, no tall dorsal fin. Restore simple gold star emblem on teal oval above the bay. Keep side windows small, muted, not bright spotlights. Bottom ramp is a short clean cream-and-teal lip with NO stairs or little rivets, does not obscure the red bar.
+LIGHT HIERARCHY: companions and pale ship are focal point. Soft warm cabin edge glow, not an orange wash over characters. Two tiny short soft amber exhaust wisps below the hull, under 7% icon height, low brightness, no white-hot cores, no firework sparks. Exhaust subordinate to companions. Remove external circular ring entirely; the bronze cargo opening rim provides framing. Reduce decorative hardware to only a few larger implied bronze marks.
+COLOR AND STYLE: deep muted teal-blue watercolor night background, broad calm paper washes; cream-white ship, muted teal structure, antique warm bronze accents; mint, butter, coral-peach and lavender companions. Gentle diffuse lighting and matte watercolor paper/textile feel, never shiny generic 3D render. Strong value separation, restrained saturation, no harsh black outlines. Only 3 small understated distant star dots, no planets, no clouds, no clutter. Simplified large visual masses, very little speckle or microtexture.
+Full-bleed square opaque background with no pre-rounded outer corners. Final icon must remain readable at 144px and smaller. No text, numbers, letters, logos or watermark. Priority: exact companion silhouettes and clear fitted arrangement, faithful front ship with star badge, peaceful warm handmade character.

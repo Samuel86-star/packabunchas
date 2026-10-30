@@ -1,3 +1,4 @@
+import {returnHome} from './browser-navigation.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -42,7 +43,7 @@ try{
     }
     await tap(`level-${id}`);let state=await read();assert.equal(state.mode,'play');assert.equal(state.level.id,id);
     assert.deepEqual(state.pieces[0].placed,LEVELS[id-1].solution.A);assert.equal(state.undoCount,1);assert(state.hintUsed);
-    await tap('menu');await tap('modal-chapter');await tap('menu');await tap('modal-home');
+    await tap('back');await tap('menu');await returnHome(page);
     assert.equal((await read()).mode,'home');await tap('home-route');
     if(id===18)await tap('chapter-1');
     await tap('level-4');state=await read();assert.equal(state.mode,'play');assert.equal(state.level.id,4);

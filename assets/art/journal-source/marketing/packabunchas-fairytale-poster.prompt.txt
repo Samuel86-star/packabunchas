@@ -1,0 +1,15 @@
+Tool: built-in image_gen
+Purpose: Standalone marketing poster; not a game UI asset.
+Output: packabunchas-fairytale-poster-720x1280.png
+Requested size: 720x1280; exported with macOS sips.
+Source: /Users/maerun/.codex/generated_images/01a18ab5-81be-7423-9910-60e6d674270e/exec-db596e02-83b9-46b3-9a64-86d442f2fa89.png
+User explicitly requested painted wooden partners for this promotional artwork.
+
+Final generation prompt:
+Use case: ads-marketing.
+Create one finished vertical marketing illustration for indie game 《星际拼客》(Packabunchas), exact target 720x1280 pixels, 9:16 portrait.
+Style: cozy, charming handcrafted fairy-tale pop-up book, watercolor textures, soft layered paper cuts, tactile paper fibers, worn leather stitching and delicate bronze craftsmanship. Soft warm lighting, emotionally welcoming, beautifully readable on a phone.
+Upper section: a whimsical hand-drawn spaceship made from cream paper and bronze, with portholes, small star emblem, and warmly glowing engine, sailing through a deep starry indigo night sky. Gentle flowing watercolor nebulae, cream mist and tiny glowing gold stardust. Clearly dimensional cut-paper layers without glossy plastic.
+Center: a worn brown leather banner with gold embossed title. Exact lettering: "《星际拼客》(Packabunchas)". Chinese title prominently on first line and "(Packabunchas)" neatly below within the same banner. Center all text optically with comfortable padding. Directly below, gracefully curved hand-lettered Chinese subheading, exact text: "开启会呼吸的星际解谜之旅". All text fully legible, correctly spelled, no added copy.
+Lower section: several adorable square-shaped puzzle block partners made of painted wood with subtly visible grain and softened corners, distinct happy facial expressions, clear eyes, little smiles and soft blush. Muted coral, sage, golden cream and soft lavender. Floating playfully in the spaceship's curling stardust wake, as part of the same magical scene. Rounded, tactile, alive, never UI switches. Layered watercolor paper clouds frame them.
+Keep the composition airy and balanced with generous visible background at the sides. This is a standalone promotional poster, not a screenshot or functional game UI. No buttons, no extra text, no watermark. Follow the requested wooden partner treatment for this poster.

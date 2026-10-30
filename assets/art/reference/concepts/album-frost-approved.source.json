@@ -1,0 +1,9 @@
+{
+  "source": "/Users/maerun/.codex/generated_images/01a17bdc-9e1d-7a02-b9c3-20c986c3d6ce/exec-5ea4bc53-e73b-496e-9b09-c8dfefb285d5.png",
+  "sha256": "a9a8f930b2ac4cb066caf5ba91ba5166f9475fc4b1c3a4288f8b785087b36410",
+  "role": "用户认可的磨砂预览示意；非运行截图或整屏游戏资源",
+  "user_direction": "尚未收集的星也给照片，但是有明显遮罩，比如磨砂层",
+  "approval": "用户明确确认相册及碎片示意图已通过，要求落实Demo",
+  "implementation": "复用真实明信片及固定四象限裁切，在未获得的内容上实时绘制柔焦与暖纸磨砂层；所有文字和计数由存档决定",
+  "prompt_note": "记录设计要求，非原始生成工具完整提示词"
+}

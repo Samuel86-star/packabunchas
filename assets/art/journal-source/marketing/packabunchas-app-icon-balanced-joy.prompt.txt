@@ -1,0 +1,16 @@
+Tool: built-in image_gen
+Purpose: reduce distracting planet and exhaust while preserving joyful companions and spacecraft pose.
+Output: packabunchas-app-icon-balanced-joy-144.png, 144x144 PNG, exported with macOS sips.
+Source copy: packabunchas-app-icon-balanced-joy-source.png
+Generated source: /Users/maerun/.codex/generated_images/01a18ab5-81be-7423-9910-60e6d674270e/exec-ed06db62-d045-4c33-910e-cb191f0bd00d.png
+Edit reference: packabunchas-app-icon-cosmic-joy-source.png
+
+Prompt:
+Make a strictly targeted visual-hierarchy correction to this existing game app icon.
+KEEP EXACTLY: spaceship pose, size, position and slight tilt; white/teal hull, star badge, open cargo bay; all four colored companion shapes and their fitted arrangement; every existing happy face and expression; material style and all foreground silhouette details. Do not redesign or change the characters. Keep full square opaque canvas.
+CHANGE ONLY background emphasis and flame intensity:
+1. UPPER-LEFT RINGED PLANET: keep it recognizable as a ringed planet but reduce its size to about 70% of its current diameter, keeping it in the upper-left background with comfortable edge padding. Strongly reduce its luminance and saturation: a distant muted slate blue/gray lavender planet, its ring a desaturated dim gray-gold, NOT luminous cream-yellow. Soften surface detail, lower edge contrast. It must be substantially darker than the spaceship and colorful companions, a quiet distant hint of outer space rather than a second hero.
+2. BACKGROUND: retain deep indigo/teal outer space but mute the bright purple/blue nebula patches into subtle soft low-contrast watercolor washes. Reduce the shooting stars to faint short traces. Reduce background star brightness and density. Keep enough celestial cues that it still clearly reads as outer space; do not replace it with flat solid paper.
+3. EXHAUST: completely REMOVE all long golden flame ribbons, curved swooshes, bottom-left streaming streaks, stray phantom exhaust trails and clouds of gold sparks. Restore dark watercolor space in all those areas. At each of the TWO actual engine nozzles leave only one tiny SHORT translucent amber glow/puff, approximately 3-4% of image height, soft faded edges, dim warm center. NO white or pale yellow hot core, NO long flames, NO sparks, NO trails to the image border. Engine glow must be less bright than the faces and hull. The existing tilted posture alone communicates takeoff.
+4. Keep cabin light warm but soften the two very bright inner ceiling lamps into muted amber to avoid hot spots.
+The first thing seen must be four joyful companions fitted inside the welcoming spaceship; the second is the spacecraft itself; the planet and short engine warmth are quiet supporting context. Keep the expressive joyful look and charm unchanged. Do not globally dim the foreground characters. No added objects, no text, no watermark. Intended final export 144x144 PNG.

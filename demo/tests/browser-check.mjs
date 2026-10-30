@@ -1,3 +1,4 @@
+import {returnHome} from './browser-navigation.mjs';
 // Browser checks use real pointer events; the reference solutions only choose the moves.
 // Run with an installed Playwright and a local static server (see demo/README.md).
 import {chromium} from 'playwright';
@@ -99,8 +100,8 @@ try{
     await page.setViewportSize({width,height});const bounds=await page.locator('canvas').boundingBox();assert(bounds.x>=-.1&&bounds.y>=-.1&&bounds.x+bounds.width<=width+.1&&bounds.y+bounds.height<=height+.1);viewports.push({width,height,canvas:bounds});
   }
   // Keyboard: choose a piece through its native button, then use the documented keys.
-  await click('menu');await click('modal-home');await click('home-route');await click('level-1');await place('A',{x:0,y:0,r:1});await page.screenshot({path:path.join(out,'rotated-placement.png')});await place('B',{x:1,y:0,r:1});await page.evaluate(()=>window.advanceTime(2500));assert.equal((await read()).mode,'play');assert.equal((await read()).level.id,2);
-  await click('menu');await click('modal-home');await click('home-route');await click('level-1');await page.locator('#control-piece-A').focus();await page.keyboard.press('Enter');await page.keyboard.press('Enter');assert((await read()).pieces[0].placed);await page.keyboard.press('z');assert.equal((await read()).pieces[0].placed,null);
+  await click('menu');await returnHome(page);await click('home-route');await click('level-1');await place('A',{x:0,y:0,r:1});await page.screenshot({path:path.join(out,'rotated-placement.png')});await place('B',{x:1,y:0,r:1});await page.evaluate(()=>window.advanceTime(2500));assert.equal((await read()).mode,'play');assert.equal((await read()).level.id,2);
+  await click('menu');await returnHome(page);await click('home-route');await click('level-1');await page.locator('#control-piece-A').focus();await page.keyboard.press('Enter');await page.keyboard.press('Enter');assert((await read()).pieces[0].placed);await page.keyboard.press('z');assert.equal((await read()).pieces[0].placed,null);
   const paint=await page.evaluate(()=>{const samples=[];for(let i=0;i<80;i++){const start=performance.now();window.advanceTime(16.67);samples.push(performance.now()-start);}samples.sort((a,b)=>a-b);return {meanMs:samples.reduce((a,b)=>a+b,0)/samples.length,p95Ms:samples[Math.floor(samples.length*.95)]};});
   // Separate touch context; real browser touch events exercise finger lift and capture.
   const tc=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),tp=await tc.newPage();await tp.goto(url);await tp.waitForFunction(()=>!!window.render_game_to_text());await tp.locator('#control-home-continue').click();const cdp=await tc.newCDPSession(tp);

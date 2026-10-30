@@ -1,19 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {LINKED_LEVEL as level,LINKED_LEVELS,LINKED_CATALOG as catalog} from '../linked-level.js';
+import {CABIN_LEVELS as LINKED_LEVELS} from './fixtures/cabin-levels.js';
+import {PRODUCTION_CAMPAIGN as LINKED_CATALOG} from '../production-campaign.js';
+const catalog=LINKED_CATALOG,level=LINKED_LEVELS[0];
 import {newAttempt,move,rotate,undo,solve,complete,validLayout,validCabinState,cabinTurnStatus,turnCabin,holdCabin} from '../core.js';
 import {freshSave,persist,decodeSave,SAVE_KEY,settle} from '../storage.js';
 import {createGame} from '../controller.js';
 import {layout} from '../render.js';
 import {readFileSync} from 'node:fs';
 import {canFinishWithoutHolding} from './linked-helpers.mjs';
-const witnesses=JSON.parse(readFileSync(new URL('./linked-solutions.json',import.meta.url)));
+const witnesses=JSON.parse(readFileSync(new URL('./fixtures/cabin-witnesses.json',import.meta.url)));
 
-const memory=()=>{const data=new Map([[SAVE_KEY,'release-sentinel']]);return {data,getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};};
+const memory=(id=31)=>{const save=freshSave(catalog);save.cleared=Object.fromEntries(Array.from({length:id-1},(_,i)=>[i+1,true]));save.current=newAttempt(catalog.levels[id-1]);const data=new Map([[SAVE_KEY,JSON.stringify(save)]]);return {data,getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};};
 function session(storage=memory()){
   const sounds=[];
   const game=createGame({catalog,storage,renderer:{draw:()=>[],getLayout:layout},platform:{now:()=>0,requestFrame:()=>1,cancelFrame(){},setTimer:()=>1,clearTimer(){},sound:k=>sounds.push(k)}});
-  return {game,storage,sounds};
+  game.action('continue');return {game,storage,sounds};
 }
 function place(game,id,pose){
   game.action('select:'+id);let p=game.getState().pieces.find(p=>p.id===id);
@@ -61,9 +63,9 @@ test('all crew inside are carried and crew entirely outside stay in place',()=>{
 });
 
 test('save restores orientation and undo; malformed resident positions are recovered safely',()=>{
-  const a=newAttempt(level),save=freshSave(catalog),storage=memory();turnCabin(level,a);save.current=a;
-  assert(persist(storage,save,catalog));assert.equal(storage.data.get(SAVE_KEY),'release-sentinel');
-  const restored=decodeSave(storage.data.get(catalog.saveKey),catalog).save.current;
+  const a=newAttempt(level),save=freshSave(catalog),storage=memory();turnCabin(level,a);save.current=a;save.cleared=Object.fromEntries(Array.from({length:a.levelId-1},(_,i)=>[i+1,true]));
+  assert(persist(storage,save,catalog));
+  const restored=decodeSave(storage.data.get(SAVE_KEY),catalog).save.current;
   assert.deepEqual(restored,a);assert(undo(restored,level));assert.equal(restored.cabinTurns[0],0);
   save.current.placements.A={x:0,y:0,r:1};
   const invalid=decodeSave(JSON.stringify(save),catalog);assert(invalid.recovered);assert.equal(invalid.save.current,null);
@@ -90,10 +92,10 @@ test('player turns cabin then drags the three crew to departure and can replay',
     game.action('turn-cabin');game.advanceTime(600);
     const fixed=Object.fromEntries(game.getState().pieces.filter(p=>p.placed).map(p=>[p.id,p.placed])),solution=solve(level,fixed).solution;
     for(const p of level.pieces.filter(p=>!p.locked))place(game,p.id,solution[p.id]);
-    assert.equal(game.getState().mode,'launch');assert.deepEqual(game.getState().progress.cleared,[1]);
-    game.advanceTime(1800);assert.equal(game.getState().level.id,2);game.action('chapter');
-    game.action('level:1');assert.equal(game.getState().cabin.turns[0],0);assert.equal(game.getState().pieces.filter(p=>p.placed).length,2);
-    assert.equal(storage.data.get(SAVE_KEY),'release-sentinel');
+    assert.equal(game.getState().mode,'launch');assert(game.getState().progress.cleared.includes(31));
+    game.advanceTime(3500);assert.equal(game.getState().level.id,32);game.action('chapter');
+    game.action('level:31');assert.equal(game.getState().cabin.turns[0],0);assert.equal(game.getState().pieces.filter(p=>p.placed).length,2);
+
   }finally{game.destroy();}
 });
 
@@ -103,23 +105,21 @@ test('settlement rejects a tiled board that bypasses the resident crew contract'
 });
 
 
-test('six lessons complete via actual transport, cabin turns and hold controls in sequence',()=>{
- const {game}=session();
- try{
-  for(const l of LINKED_LEVELS){
-   assert.equal(game.getState().level.id,l.id);const witness=witnesses[l.id-1];
+test('representative production levels complete via transport, turning and holding',()=>{
+ for(const [i,l] of LINKED_LEVELS.entries()){
+  const {game}=session(memory(l.id));
+  try{
+   const witness=witnesses[i];
    for(const step of witness.steps){
     if(step.kind==='turn'){game.action('turn-cabin:'+step.index);game.advanceTime(600);}
     else if(step.kind==='hold')game.action('hold:'+step.index);
     else place(game,step.id,step.pose);
    }
-   for(const p of l.pieces.filter(p=>!p.locked)){
-    if(JSON.stringify(game.getState().pieces.find(q=>q.id===p.id).placed)!==JSON.stringify(witness.solution[p.id]))place(game,p.id,witness.solution[p.id]);
-   }
-   assert.equal(game.getState().mode,'launch',`level ${l.id} departure`);game.advanceTime(1800);
-  }
-  assert.equal(game.getState().mode,'chapter');assert.equal(game.getState().progress.cleared.length,6);
- }finally{game.destroy();}
+   for(const p of l.pieces.filter(p=>!p.locked))if(JSON.stringify(game.getState().pieces.find(q=>q.id===p.id).placed)!==JSON.stringify(witness.solution[p.id]))place(game,p.id,witness.solution[p.id]);
+   assert.equal(game.getState().mode,'launch',`level ${l.id} departure`);
+   assert(game.getState().progress.cleared.includes(l.id));
+  }finally{game.destroy();}
+ }
 });
 
 test('heavy crew cannot be rotated directly or bypassed through a move pose',()=>{
@@ -140,7 +140,7 @@ test('clutch lesson cannot be solved through the coupled rotations alone; holdin
  const l=LINKED_LEVELS[4],a=newAttempt(l);
  for(let i=0;i<4;i++){assert.equal(solve(l,a.placements).status,'unsolvable');assert(turnCabin(l,a));}
  assert(holdCabin(l,a,0));assert(!turnCabin(l,a,0));assert(turnCabin(l,a,1));assert.deepEqual(a.cabinTurns,[0,1]);
- const save=freshSave(catalog);save.current=a;
+ const save=freshSave(catalog);save.current=a;save.cleared=Object.fromEntries(Array.from({length:a.levelId-1},(_,i)=>[i+1,true]));
  const restored=decodeSave(JSON.stringify(save),catalog).save.current;assert.deepEqual(restored.cabinTurns,[0,1]);assert.equal(restored.heldCabin,0);
  undo(restored,l);assert.deepEqual(restored.cabinTurns,[0,0]);undo(restored,l);assert.equal(restored.heldCabin,null);
 });
@@ -154,7 +154,7 @@ test('a piece bridging the gears blocks the entire coupled operation atomically'
 test('final relay cannot be bypassed by leaving gears coupled and freely moving heavy crew',()=>{
  assert.equal(canFinishWithoutHolding(LINKED_LEVELS[5]),false);
  assert(witnesses[5].steps.some(s=>s.kind==='hold'));
- const save=freshSave(catalog),a=newAttempt(LINKED_LEVELS[5]);save.current=a;
+ const save=freshSave(catalog),a=newAttempt(LINKED_LEVELS[5]);save.current=a;save.cleared=Object.fromEntries(Array.from({length:a.levelId-1},(_,i)=>[i+1,true]));
  a.cabinTurns=[0,7];assert(decodeSave(JSON.stringify(save),catalog).recovered);
  a.cabinTurns=[0,0];a.heldCabin=2;assert(decodeSave(JSON.stringify(save),catalog).recovered);
 });
@@ -166,10 +166,10 @@ test('first rotation teaching stays dismissed after undo, restart and reload, wh
   assert.equal(game.getState().guide.stage,'intro');game.action('turn-cabin');game.advanceTime(600);game.action('undo');
   assert.equal(game.getState().guide,null);game.action('restart');assert.equal(game.getState().guide,null);
   const reload=session(storage);assert.equal(reload.game.getState().guide,null);reload.game.destroy();
-  for(let id=1;id<=6;id++){
-   game.action('level:'+id);const before=game.getState();game.action('hint');const after=game.getState();
+  for(const l of LINKED_LEVELS){
+   const {game:lesson}=session(memory(l.id));const before=lesson.getState();lesson.action('hint');const after=lesson.getState();
    assert(after.notice.length>0);assert.deepEqual(after.pieces,before.pieces);assert.equal(after.undoCount,before.undoCount);assert.equal(after.hintUsed,true);assert.equal(after.hint.status,'ready');
-   game.advanceTime(6100);assert.equal(game.getState().notice,null);
+   lesson.advanceTime(6100);assert.equal(lesson.getState().notice,null);lesson.destroy();
   }
  }finally{game.destroy();}
 });

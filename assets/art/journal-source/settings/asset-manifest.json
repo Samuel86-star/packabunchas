@@ -1,0 +1,32 @@
+{
+  "generatedAssets": [
+    {
+      "file": "handmade/panel.png",
+      "sourceFile": "exec-c7b6f336-89e6-4614-abfb-f5ad44f48fc8.png",
+      "sourcePreserved": true
+    },
+    {
+      "file": "handmade/controls.png",
+      "sourceFile": "exec-3a6786ef-511e-49ec-b45e-6cfb8aa09340.png",
+      "sourcePreserved": true
+    }
+  ],
+  "scope": "仅列当前生产源素材；当前界面以 currentGallery 为准。已删除的旧示意图不再作为可用素材列出。",
+  "files": [
+    {
+      "file": "handmade/controls.png",
+      "bytes": 1684382,
+      "sha256": "180b65ed4b908b9b108a68f6db49621fe09ed78d81ae78dd08321c4b8ed1b414",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "file": "handmade/panel.png",
+      "bytes": 2188118,
+      "sha256": "734d7094b7f5553eee1dd3f8ef1c7b55df6efc5f789d34d98b8dce68cde5625a",
+      "width": 941,
+      "height": 1671
+    }
+  ],
+  "currentGallery": "../../../../docs/game-design/screens/settings/index.html"
+}

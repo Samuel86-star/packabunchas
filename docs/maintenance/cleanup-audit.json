@@ -1,0 +1,1584 @@
+{
+  "scope": "当前工作区；排除 .git、真实玩家存档与外部缓存",
+  "removedFiles": [
+    {
+      "file": "assets/art/journal-source/home/space.png",
+      "bytes": 813137,
+      "sha256": "55e9be845f74a54cc299254a6d788cc7c8fbcabb5aa080c0877708c7888daf1c",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/route/space.png",
+      "bytes": 813137,
+      "sha256": "55e9be845f74a54cc299254a6d788cc7c8fbcabb5aa080c0877708c7888daf1c",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/friends/space.png",
+      "bytes": 813137,
+      "sha256": "55e9be845f74a54cc299254a6d788cc7c8fbcabb5aa080c0877708c7888daf1c",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/play/space.png",
+      "bytes": 813137,
+      "sha256": "55e9be845f74a54cc299254a6d788cc7c8fbcabb5aa080c0877708c7888daf1c",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/album/space.png",
+      "bytes": 813137,
+      "sha256": "55e9be845f74a54cc299254a6d788cc7c8fbcabb5aa080c0877708c7888daf1c",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/friends/postcard-mint.png",
+      "bytes": 1166492,
+      "sha256": "e8f0ff26f7710f4c685a33c4dff3ed671d42bad78d49937184a87ab2109df5fe",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/album/postcard-mint.png",
+      "bytes": 1166492,
+      "sha256": "e8f0ff26f7710f4c685a33c4dff3ed671d42bad78d49937184a87ab2109df5fe",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/play/crew/G.png",
+      "bytes": 739786,
+      "sha256": "b756822b69e800dbb15a121d235e4f70c49b0da593e857f820bf8f00bb31fae5",
+      "canonical": "demo/assets/crew-family/G.png",
+      "reason": "obsolete standalone mockup copy; no literal consumers; no runtime/source exporter enumerates this directory; byte-identical active canonical retained"
+    },
+    {
+      "file": "assets/art/journal-source/friends/companion-journal.png",
+      "bytes": 207027,
+      "sha256": "119bd1fa231595346434a9b06eb1b1fa1ab25116e09012fcc42553148802d8dc",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/album/companion-journal.png",
+      "bytes": 207027,
+      "sha256": "119bd1fa231595346434a9b06eb1b1fa1ab25116e09012fcc42553148802d8dc",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/friends/postcard-desk.png",
+      "bytes": 206632,
+      "sha256": "18af6702e7972a7c659c11adc07d82e04b4434e133805b2e40fa5fd927a9c3e5",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/album/postcard-desk.png",
+      "bytes": 206632,
+      "sha256": "18af6702e7972a7c659c11adc07d82e04b4434e133805b2e40fa5fd927a9c3e5",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/play/crew/A.png",
+      "bytes": 527086,
+      "sha256": "a38a1d5c581bdde88cb15449b89d06458cfd7411f1fafb77a43462f14acec3b2",
+      "canonical": "demo/assets/crew-family/A.png",
+      "reason": "obsolete standalone mockup copy; no literal consumers; no runtime/source exporter enumerates this directory; byte-identical active canonical retained"
+    },
+    {
+      "file": "assets/art/journal-source/friends/postcard-echo.png",
+      "bytes": 173274,
+      "sha256": "c9fac2ed919edb20d8a37b9e80bd8b764f1d36ed42f9d2feb2f0dd0b8bdfb53f",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/album/postcard-echo.png",
+      "bytes": 173274,
+      "sha256": "c9fac2ed919edb20d8a37b9e80bd8b764f1d36ed42f9d2feb2f0dd0b8bdfb53f",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/friends/postcard-ring.png",
+      "bytes": 168833,
+      "sha256": "18d4d47c8999f2e99876433ac0c71acead01bb129f24cb50c7692f731fd54959",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/album/postcard-ring.png",
+      "bytes": 168833,
+      "sha256": "18d4d47c8999f2e99876433ac0c71acead01bb129f24cb50c7692f731fd54959",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/home/ship.png",
+      "bytes": 248220,
+      "sha256": "906f382eeac918bc254580ca7d3ea68a449e1632f5f699f15a4076337c630ab9",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/play/crew/D.png",
+      "bytes": 441116,
+      "sha256": "f499d68b24ab37c088cd2d7264e1cf6ee61d31ef2ee2e0d5dd9aad1f1731bc9a",
+      "canonical": "demo/assets/crew-family/D.png",
+      "reason": "obsolete standalone mockup copy; no literal consumers; no runtime/source exporter enumerates this directory; byte-identical active canonical retained"
+    },
+    {
+      "file": "assets/art/journal-source/play/crew/F.png",
+      "bytes": 423045,
+      "sha256": "c310d32119677a47a070ccd532f6f3500db207ecb87b763850345fea9b41f73c",
+      "canonical": "demo/assets/crew-family/F.png",
+      "reason": "obsolete standalone mockup copy; no literal consumers; no runtime/source exporter enumerates this directory; byte-identical active canonical retained"
+    },
+    {
+      "file": "assets/art/journal-source/play/crew/C.png",
+      "bytes": 413486,
+      "sha256": "724e3d25c40793b073eb162a1537187302106fa6dc65d225ee17b2bb5435a382",
+      "canonical": "demo/assets/crew-family/C.png",
+      "reason": "obsolete standalone mockup copy; no literal consumers; no runtime/source exporter enumerates this directory; byte-identical active canonical retained"
+    },
+    {
+      "file": "assets/art/journal-source/album/postcard-turntable.png",
+      "bytes": 188209,
+      "sha256": "b1046a053c07eacaecfcefdd87ceffb801adfb1acb98dd0c94f7c9d6af26dbbc",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/album/postcard-twin.png",
+      "bytes": 180719,
+      "sha256": "8310bba9ca74b2d82574deb081293c0799fd6358b2f05db80354d8e187c20f52",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/album/postcard-dawn.png",
+      "bytes": 172119,
+      "sha256": "512c47950af829a9b576ed52d508195d67c7b84e48c9c2e8b794ec3f7a49e6ad",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/home/logo.png",
+      "bytes": 94690,
+      "sha256": "b48fd4f4ee8d19f49b056dbe91d7bbcdd265c906df7db731496d04a514315003",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/route/logo.png",
+      "bytes": 94690,
+      "sha256": "b48fd4f4ee8d19f49b056dbe91d7bbcdd265c906df7db731496d04a514315003",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/play/crew/E.png",
+      "bytes": 267553,
+      "sha256": "8340d2f577ac11df2ca331a1156573958303adbae9d06ede2f395cd38f77a048",
+      "canonical": "demo/assets/crew-family/E.png",
+      "reason": "obsolete standalone mockup copy; no literal consumers; no runtime/source exporter enumerates this directory; byte-identical active canonical retained"
+    },
+    {
+      "file": "assets/art/journal-source/route/cabin.png",
+      "bytes": 91895,
+      "sha256": "218c88b930d0e7274b4b7c91a50df11cc76418bab0db12120248d329f5ad647d",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/play/crew/B.png",
+      "bytes": 178468,
+      "sha256": "877443ac3345150d672f7b3c9b6bc434ae2928fb78397aa979e6923ebbd96290",
+      "canonical": "demo/assets/crew-family/B.png",
+      "reason": "obsolete standalone mockup copy; no literal consumers; no runtime/source exporter enumerates this directory; byte-identical active canonical retained"
+    },
+    {
+      "file": "assets/art/journal-source/friends/postcard-title.png",
+      "bytes": 50159,
+      "sha256": "37a03d5be4a27ab98e331990309cf7538538b2c7208d04525f70bea6aa6ea46c",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/album/postcard-title.png",
+      "bytes": 50159,
+      "sha256": "37a03d5be4a27ab98e331990309cf7538538b2c7208d04525f70bea6aa6ea46c",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/home/album.png",
+      "bytes": 30344,
+      "sha256": "cb3de08f57c22f603a9c7456d6995c4a198595f713d4cfdd91664a5e4d96d2a1",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/route/album.png",
+      "bytes": 30344,
+      "sha256": "cb3de08f57c22f603a9c7456d6995c4a198595f713d4cfdd91664a5e4d96d2a1",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/album/album.png",
+      "bytes": 30344,
+      "sha256": "cb3de08f57c22f603a9c7456d6995c4a198595f713d4cfdd91664a5e4d96d2a1",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/home/crew.png",
+      "bytes": 26400,
+      "sha256": "e751d26e16ab542973519c48f70808ef3899e5dda55662005aefc501d3d8679a",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/route/crew.png",
+      "bytes": 26400,
+      "sha256": "e751d26e16ab542973519c48f70808ef3899e5dda55662005aefc501d3d8679a",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/album/crew.png",
+      "bytes": 26400,
+      "sha256": "e751d26e16ab542973519c48f70808ef3899e5dda55662005aefc501d3d8679a",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/route/planet-echo.png",
+      "bytes": 31192,
+      "sha256": "dc6fdb403b33bce8a9b854043331d00de3162f25751c81f45b7ff3fe995276d8",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/album/planet-echo.png",
+      "bytes": 31192,
+      "sha256": "dc6fdb403b33bce8a9b854043331d00de3162f25751c81f45b7ff3fe995276d8",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/route/planet-mint.png",
+      "bytes": 25815,
+      "sha256": "66a38bc36d91528459405854c3568fae468b161ea293e08c5d3025a2cc497b4c",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/album/planet-mint.png",
+      "bytes": 25815,
+      "sha256": "66a38bc36d91528459405854c3568fae468b161ea293e08c5d3025a2cc497b4c",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/route/planet-dawn.png",
+      "bytes": 24881,
+      "sha256": "42910f8f315cbb91c6e36dff63416a1b477b94e74d92dc621dda59cf4e354abf",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/album/planet-dawn.png",
+      "bytes": 24881,
+      "sha256": "42910f8f315cbb91c6e36dff63416a1b477b94e74d92dc621dda59cf4e354abf",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/route/planet-turntable.png",
+      "bytes": 24810,
+      "sha256": "51893268774608b8bf0bf78dc358bb05d47bab20c8b263b0fe8b9eebf905fe29",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/album/planet-turntable.png",
+      "bytes": 24810,
+      "sha256": "51893268774608b8bf0bf78dc358bb05d47bab20c8b263b0fe8b9eebf905fe29",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/home/route.png",
+      "bytes": 30716,
+      "sha256": "0840bf579029e52ce5aa273b3f15c49d10b1333cdae8bf3fc218870c76902c28",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/route/planet-ring.png",
+      "bytes": 19090,
+      "sha256": "173953710042bd432c4de8a4d561237bc951b9e37a99ec6184cf89f89b2379cb",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/album/planet-ring.png",
+      "bytes": 19090,
+      "sha256": "173953710042bd432c4de8a4d561237bc951b9e37a99ec6184cf89f89b2379cb",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/route/planet-twin.png",
+      "bytes": 16458,
+      "sha256": "2f56f502202eb1e178a4e5a7f0c806629bef4042e4685a1a58d6c4111d4703eb",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/album/planet-twin.png",
+      "bytes": 16458,
+      "sha256": "2f56f502202eb1e178a4e5a7f0c806629bef4042e4685a1a58d6c4111d4703eb",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": "assets/art/journal-source/route/island.png",
+      "bytes": 22596,
+      "sha256": "156a95a682b0cd786a940d6812dc94297e167c14f574ae44d8df553741e42029",
+      "reason": "旧版图的重复副本；原参照文件也已随旧 UI 回退退役"
+    },
+    {
+      "file": ".DS_Store",
+      "bytes": 14340,
+      "sha256": "ea1ff784bdcb80f5feaa5f0025278c2c63c1b3044ffde0e8b736eb5e6056f720",
+      "reason": "Finder metadata ignored by Git; no runtime/build use"
+    },
+    {
+      "file": "docs/.DS_Store",
+      "bytes": 10244,
+      "sha256": "e28b8f605681e72d72f0a050d24d78755cde3feb7821ec9b246a873761349a13",
+      "reason": "Finder metadata ignored by Git; no runtime/build use"
+    },
+    {
+      "file": "assets/art/reference/.DS_Store",
+      "bytes": 8196,
+      "sha256": "648c0e6b5a3f1673f2b106b1ca64344371b43d10be28303d397bd2a32e920488",
+      "reason": "Finder metadata ignored by Git; no runtime/build use"
+    },
+    {
+      "file": "docs/game-design/.DS_Store",
+      "bytes": 12292,
+      "sha256": "6360e01fed67e874692d48058d18541c77ef7f7e3002ed40fc8e34ded3739fbb",
+      "reason": "Finder metadata ignored by Git; no runtime/build use"
+    },
+    {
+      "file": "docs/art-direction/.DS_Store",
+      "bytes": 6148,
+      "sha256": "793d766f7fb25c707c0f059d9a7c09a95ad9e318443ddd154a783f8cf625c2bb",
+      "reason": "Finder metadata ignored by Git; no runtime/build use"
+    },
+    {
+      "file": "assets/art/p1/postcard-caption.png",
+      "bytes": 24985,
+      "sha256": "c8112cae07f37897aaddf17a6b17fb90dc18e2f998cb703ce5fcffe0d051313f",
+      "reason": "unused runtime decoration: no draw call, chapter/postcardArt or button artId references; remove loader/export entry; original master and generation prompt retained",
+      "sourceRetained": "assets/art/source/p1/postcard-caption.png"
+    },
+    {
+      "file": "spikes/wechat-minigame/assets/art/p1/postcard-caption.png",
+      "bytes": 24985,
+      "sha256": "c8112cae07f37897aaddf17a6b17fb90dc18e2f998cb703ce5fcffe0d051313f",
+      "reason": "unused runtime decoration: no draw call, chapter/postcardArt or button artId references; remove loader/export entry; original master and generation prompt retained",
+      "sourceRetained": "assets/art/source/p1/postcard-caption.png"
+    },
+    {
+      "file": "assets/art/journal-source/home/planet-dawn-thumb.png",
+      "bytes": 114078,
+      "sha256": "fa92939f7e0dafae11725fc39792b63809515ec11a4fe272c9db2fc63b687f1b",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/home/planet-echo-thumb.png",
+      "bytes": 136065,
+      "sha256": "ff299ac80df76f790faeb45d58e3cd164ffd565d478b90a819060a24564d67da",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/home/planet-twin-thumb.png",
+      "bytes": 73831,
+      "sha256": "50b224df0a1182a11e8fad498f0093caae2c1039058a4628306f14b19816fff2",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/home/planet-ring-thumb.png",
+      "bytes": 88609,
+      "sha256": "8c80ac5bbeb1e1283496ff986e5520d1ab10494557c8547e02aa6f11bd5fedab",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/home/planet-mint-thumb.png",
+      "bytes": 121978,
+      "sha256": "fe97d864a61b5ec78420c93697139a732b831e723f5cbb63978a8c0dfac7bdd9",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/home/planet-mint.png",
+      "bytes": 121978,
+      "sha256": "fe97d864a61b5ec78420c93697139a732b831e723f5cbb63978a8c0dfac7bdd9",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/home/planet-turntable-thumb.png",
+      "bytes": 115552,
+      "sha256": "d05e6aceaa4c8e2563cacc5cab7b76f0ad3ac203f36e1a7a2cda991ee880f736",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/travel/handmade/travel-concept.png",
+      "bytes": 3358397,
+      "sha256": "abe498b47efe724937de251786bd90c1b8b0d16166ac882db33e5bb30955dac7",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/album/handmade/approved-fragments.png",
+      "bytes": 2887256,
+      "sha256": "97ebc2edee8440019cf681e3a52f3c2b25ec4da4f69ff775f37fbb968cfd1561",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/album/handmade/leather-button.png",
+      "bytes": 2607372,
+      "sha256": "ed15a9fefff730879376ae1821e590d43c8cb2ff25891e20416e09b77ac25947",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/album/handmade/approved-complete.png",
+      "bytes": 3489779,
+      "sha256": "6283dcad30b79ef72bd5d38b87c1b265b0751b56fa8f795e0bfb92a3a1c478a0",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/album/handmade/approved-index.png",
+      "bytes": 2882031,
+      "sha256": "868bdfccd5b6fa357562160663019f4b0d0300a99101ed4683c5b265a16314d1",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/handmade/approved-single.png",
+      "bytes": 3004647,
+      "sha256": "ca93dbcb94b5f2cb8e1506d766f407229f3e318d5d05ccbb726a1ec15446ab65",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/handmade/dual-ui.png",
+      "bytes": 2328133,
+      "sha256": "dec6c97972345f37d08c4954c64d3da591a04351ab92ed0d805d69351db9a29c",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/handmade/hint-concept.png",
+      "bytes": 2046988,
+      "sha256": "f0d8c9799f9c865728a0a6037a1c2619ecb67e55ef461724de14a508151db88c",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/handmade/failure-concept.png",
+      "bytes": 2376203,
+      "sha256": "3a669e87a7e92363b95c1108afc2a4a7b40ef2e73c99c90eff0ec8fa62e832a6",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/handmade/moves-concept.png",
+      "bytes": 3015157,
+      "sha256": "be367a8f973ad25e3e0567da3aa968adc9903d90b35c4769cc35b3ff8b0990d7",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/hull-wide-short/l1.png",
+      "bytes": 43249,
+      "sha256": "67fa92dfa09ff7966fd017cead34b845a74f6f702a0239a65354f3bff0a61e36",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/hull-wide-short/l0.png",
+      "bytes": 58349,
+      "sha256": "dc8559e000a07748a567e875d7b456d12dcbcf34cd3ce98654ea0099658e1f08",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/hull-wide-short/r1.png",
+      "bytes": 44199,
+      "sha256": "479c1a36babe0c2dd2b0e87a4874b0000bdd2ce306d1bd593359989ac7ecc6b3",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/hull-wide-short/r0.png",
+      "bytes": 58857,
+      "sha256": "7f85ec1d3fda004ce99806e54ced3351c46d0cf9573e7816a2122005610b697d",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/hull-wide-short/c1.png",
+      "bytes": 14736,
+      "sha256": "aa11d58377c8fbd155bf7f8f365719573285a687ef135cb59016c4c6eaba7a7e",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/hull-wide-short/b4.png",
+      "bytes": 131121,
+      "sha256": "72fc0ad9f6a1ca57b347049f3404899409dd25397b8e8bcf6429b005c9bbcf4b",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/hull-wide-short/c0.png",
+      "bytes": 78114,
+      "sha256": "e13bb733d9244fee9b731ef42674b03f441b179461fa4351e387285cf5d6e173",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/hull-wide-short/c2.png",
+      "bytes": 205460,
+      "sha256": "b48b8b46ed9a6f3f920736f50fab969f543b97f8df8a6026fafff5e98b97173f",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/hull-wide-short/c3.png",
+      "bytes": 14842,
+      "sha256": "80829aab5360d6d8a8e5a2734905a3437d61a7a906fe8cc8cc715f4862d99d9a",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/hull-wide-short/b3.png",
+      "bytes": 7377,
+      "sha256": "5c773ddb7dfc48db88ddd632ccc0dc6f9f507b5cf1d6e3004fd5f603df1d97bf",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/hull-wide-short/b2.png",
+      "bytes": 180904,
+      "sha256": "ef8c08562022bfea2a3770f25465e111a5d3e6db16132b0ed9de4c82a60d9e4e",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/hull-wide-short/c4.png",
+      "bytes": 81960,
+      "sha256": "4f59c07d857f9cf59ee2d7c8b75774b45c0ece1b824a4ac4c2f0ea5625e0ffba",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/hull-wide-short/b0.png",
+      "bytes": 132429,
+      "sha256": "803ed4a6b53b67282bca53228836112b6d9f623d2b469c3b8f7c81319ddc82f7",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/hull-wide-short/b1.png",
+      "bytes": 7309,
+      "sha256": "ded345062690dab19f25a80ffa2f2bc701161791551a9b091b41be033fa772a8",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/hull-wide/l1.png",
+      "bytes": 68178,
+      "sha256": "969bc7d5d88da33211e90f6f32bc03bb3eee07c693e132902bafea3ed8f85222",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/hull-wide/l0.png",
+      "bytes": 33603,
+      "sha256": "7cb814cf6a1567090baa645314d1c7f919aa6e7564f6ce9e81fbf8c9af395f91",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/hull-wide/r1.png",
+      "bytes": 69833,
+      "sha256": "5b451c0a8d3035e22460aef90427cdda8f33070817cd7a94981e304b53569dcd",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/hull-wide/r0.png",
+      "bytes": 33481,
+      "sha256": "e9bed51ca94f9fa57af7599aec76a229eee7833fee7ca023a07d3def8f4ba089",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/hull-wide/c1.png",
+      "bytes": 14872,
+      "sha256": "1f6371549422b2ec4431ec4f769022732764a5f6e49c810802206ea913f7aa97",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/hull-wide/b4.png",
+      "bytes": 151320,
+      "sha256": "313b92d8aac4318b29d55a4b3d61d9fdcd1e013fb9682d5076f76096bf445aee",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/hull-wide/c0.png",
+      "bytes": 81892,
+      "sha256": "63097caabc30a09d178c10d85eabde6d6d9f8c13dbfaf23ce1c513de01d29283",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/hull-wide/c2.png",
+      "bytes": 206036,
+      "sha256": "7199fd0ebf467ced4a86074a555f3c1d5e55bb3650e8ae86dee34f9e22f2ca08",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/hull-wide/c3.png",
+      "bytes": 14837,
+      "sha256": "facccdd8eabd5a1e7af9b8194c3ae41cdf107265fc612f6bfa6bba55935eeeba",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/hull-wide/b3.png",
+      "bytes": 8313,
+      "sha256": "8605e817041d11819573446d1987af620d87431b3d17575c453e7877a0c2505d",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/hull-wide/b2.png",
+      "bytes": 192136,
+      "sha256": "ab0494a96271dd7c4c1e8c5a4e00513c4e050fef02535627287093ca8c1136d1",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/hull-wide/c4.png",
+      "bytes": 85380,
+      "sha256": "128a7e62576f1110acd4414a19627fd474bbdb0c422fd6988b7807367eadb161",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/hull-wide/b0.png",
+      "bytes": 153121,
+      "sha256": "760f743c45b076a1ab7ec9e3afff8cf06d673ef83569fc313ea4cbddde0785a2",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/play/hull-wide/b1.png",
+      "bytes": 8294,
+      "sha256": "4fff1abcf03c5e68b80f6eee84456a2dbe2ff60235f4f09990c13a415f0fe6db",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/friends/handmade/arrival-concept.png",
+      "bytes": 3193471,
+      "sha256": "e718ce0439cf951d14c1d2f4a9b38bbd0616b358af6aa07b8113495fb1d6e8bd",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/friends/handmade/cabin-watercolor.png",
+      "bytes": 2997284,
+      "sha256": "af6f9f278fbd148f801dd7a25c52ac59dcf49dc08f3d8f0b43da3126113a1079",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/friends/handmade/felt.png",
+      "bytes": 3653745,
+      "sha256": "fd39b7e66262ebf4478d69a8a3cfb00d2cadddf4e24b4bbe92bb4b8fefa27193",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/friends/handmade/approved-handbook.png",
+      "bytes": 2820665,
+      "sha256": "fd7722699abe3c00843ee0638a5dc3146daa33ce6cbc5c26aeaae2170ab69371",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/route/handmade/background.png",
+      "bytes": 3010705,
+      "sha256": "93ed9396c89ce1ae23ecc7608049cd58ef4212d9bc22cbca24bca59a7d640360",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/route/handmade/route-concept.png",
+      "bytes": 3412480,
+      "sha256": "237098ac0795a55062e706bd5bc2ef5164760c8d3de5d4a90c57d408e49ca4d1",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/home/handmade/approved-menu.png",
+      "bytes": 3080127,
+      "sha256": "117df965195d44a595c3f1e7ab4922312eeccaf1c9f2b6494822b489a780c56e",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/home/handmade/watercolor-paper.png",
+      "bytes": 2738977,
+      "sha256": "a2fc726167b1815986ab474435b2e1f0506beaffc572378ea8d51568fe3230ae",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/settings/handmade/background-route.png",
+      "bytes": 691897,
+      "sha256": "27795eef526cb5354420b4007b0b89f51702a81e16caae024500626c6a19cd62",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/settings/handmade/tutorial-concept.png",
+      "bytes": 2572965,
+      "sha256": "91746a4ad82b36321ac346b00f4bf318ec8c1eef73063f9e356458de1ff0231f",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/settings/handmade/background-play.png",
+      "bytes": 610691,
+      "sha256": "98f0e0f2fae00bd990c2daa810ebbe4f4a1e081daf4df7e826a2be1b957adc0f",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/settings/handmade/journal-paper.png",
+      "bytes": 3010705,
+      "sha256": "93ed9396c89ce1ae23ecc7608049cd58ef4212d9bc22cbca24bca59a7d640360",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/settings/handmade/settings-concept.png",
+      "bytes": 2591596,
+      "sha256": "e199930d0c331e7ff2cccac644172ca3fabb10c9d9fd4ce38a542c9f8cace6f2",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/settings/handmade/background-home.png",
+      "bytes": 608822,
+      "sha256": "92ab0c0cfe8030d50237ce3ea1d75c03a95f94efe5163949f410fe88b279aac8",
+      "reason": "已被当前正式图层替代的旧示意图、背景或展示派生图；不在当前运行/导出资源清单"
+    },
+    {
+      "file": "assets/art/journal-source/travel/handmade/travel-concept.source.json",
+      "bytes": 584,
+      "sha256": "b8b51c3564d32f71b3d15a792267c693381779bbdf3200373a323c2d65366000",
+      "reason": "随废弃概念图移除的独立生成记录；不供当前素材导出使用"
+    },
+    {
+      "file": "assets/art/journal-source/travel/handmade/travel-concept.prompt.json",
+      "bytes": 2224,
+      "sha256": "3c435d889855858fd156309b51b9c71440cd17036078be6ee0711a30db4f904a",
+      "reason": "随废弃概念图移除的独立生成记录；不供当前素材导出使用"
+    },
+    {
+      "file": "assets/art/journal-source/play/handmade/hint-concept.source.json",
+      "bytes": 580,
+      "sha256": "1fcc18ddd64567804a398997c2bc8c2c101bb64b480d75052464702cb0317fd6",
+      "reason": "随废弃概念图移除的独立生成记录；不供当前素材导出使用"
+    },
+    {
+      "file": "assets/art/journal-source/play/handmade/hint-concept.prompt.json",
+      "bytes": 4600,
+      "sha256": "c6551916b9569637e0aa555abf2d3ffe9ce464a2588ccf09c6cf4116009fe843",
+      "reason": "随废弃概念图移除的独立生成记录；不供当前素材导出使用"
+    },
+    {
+      "file": "assets/art/journal-source/play/handmade/failure-concept.source.json",
+      "bytes": 586,
+      "sha256": "d34f24f2cf83995a692d78421e8c22997aac3e877dbd19898cf893bddb047098",
+      "reason": "随废弃概念图移除的独立生成记录；不供当前素材导出使用"
+    },
+    {
+      "file": "assets/art/journal-source/play/handmade/failure-concept.prompt.json",
+      "bytes": 2290,
+      "sha256": "9e01ecd108a18a41ae64eb26a9488ee85156341f4100342d5198040791a30517",
+      "reason": "随废弃概念图移除的独立生成记录；不供当前素材导出使用"
+    },
+    {
+      "file": "assets/art/journal-source/play/handmade/moves-concept.source.json",
+      "bytes": 582,
+      "sha256": "061233858362213fa7e95ba34fa56231720873dea2d6778fb3fcfd2b1a956971",
+      "reason": "随废弃概念图移除的独立生成记录；不供当前素材导出使用"
+    },
+    {
+      "file": "assets/art/journal-source/play/handmade/moves-concept.prompt.json",
+      "bytes": 2707,
+      "sha256": "f30d993168eeed716e08b6a90e8b194d7bf71441cb52d1a5a53e109a0bdbf276",
+      "reason": "随废弃概念图移除的独立生成记录；不供当前素材导出使用"
+    },
+    {
+      "file": "assets/art/journal-source/friends/handmade/arrival-concept.source.json",
+      "bytes": 586,
+      "sha256": "1b0d7ed4ee8fc657f7fa26ab0c6835acda8622b706ad0ad4ea702a3ba1d63a79",
+      "reason": "随废弃概念图移除的独立生成记录；不供当前素材导出使用"
+    },
+    {
+      "file": "assets/art/journal-source/friends/handmade/arrival-concept.prompt.json",
+      "bytes": 2272,
+      "sha256": "ae2413f45ea197045700994a23909ed3bdb9c58b2dabfe994025dd991ec296ba",
+      "reason": "随废弃概念图移除的独立生成记录；不供当前素材导出使用"
+    },
+    {
+      "file": "assets/art/journal-source/route/handmade/route-concept.source.json",
+      "bytes": 827,
+      "sha256": "481f0899353a31a5f0a593953e0b485074ce6ca04adfecb14a454321c4f9a55d",
+      "reason": "随废弃概念图移除的独立生成记录；不供当前素材导出使用"
+    },
+    {
+      "file": "assets/art/journal-source/route/handmade/route-concept.prompt.txt",
+      "bytes": 4270,
+      "sha256": "1e04cff2e9e9a98e2dfeee5be73cce91e7a75f3d24248a664b22ed57d88df2fb",
+      "reason": "随废弃概念图移除的独立生成记录；不供当前素材导出使用"
+    },
+    {
+      "file": "assets/art/journal-source/settings/handmade/tutorial-concept.source.json",
+      "bytes": 1063,
+      "sha256": "fb72affa8e65796696d1cea71d7a39f8dbd8caf3558bc177e4fd234865f84e1b",
+      "reason": "随废弃概念图移除的独立生成记录；不供当前素材导出使用"
+    },
+    {
+      "file": "assets/art/journal-source/settings/handmade/tutorial-concept.prompts.json",
+      "bytes": 7296,
+      "sha256": "335e37110c70a5f082f484c0f70730beb5c44408a38664609cbd5e558d500b4f",
+      "reason": "随废弃概念图移除的独立生成记录；不供当前素材导出使用"
+    },
+    {
+      "file": "assets/art/journal-source/settings/handmade/settings-concept.source.json",
+      "bytes": 889,
+      "sha256": "7215440565d6cb7ee9c3d308ca6a7e93e565bc8bbf1491e6036f92317b5a83ff",
+      "reason": "随废弃概念图移除的独立生成记录；不供当前素材导出使用"
+    },
+    {
+      "file": "assets/art/journal-source/settings/handmade/settings-concept.prompt.txt",
+      "bytes": 4347,
+      "sha256": "ad618be3c2c4d73f8f11c3b258c4bb35e572dc671f4ebcd2d55bf53169411210",
+      "reason": "随废弃概念图移除的独立生成记录；不供当前素材导出使用"
+    },
+    {
+      "file": "assets/art/journal-source/home/handmade/home-glyphs.txt",
+      "bytes": 473,
+      "sha256": "685f0a3c1390c47ea8b9ae899365c1930353c63b9a58cddfadbe3c024646e457",
+      "reason": "已由 assets/fonts/star-journal.ttf 统一取代的旧示意页字体与子集记录；正式字体和相同 OFL 授权保留"
+    },
+    {
+      "file": "assets/art/journal-source/home/handmade/home-journal.ttf",
+      "bytes": 78648,
+      "sha256": "891cb969fc61b4f371c470457c3d221b09805bf556d6ec1ff6b82a80d252053b",
+      "reason": "已由 assets/fonts/star-journal.ttf 统一取代的旧示意页字体与子集记录；正式字体和相同 OFL 授权保留"
+    },
+    {
+      "file": "assets/art/journal-source/home/handmade/OFL.txt",
+      "bytes": 5171,
+      "sha256": "1a25e35da1031c6c3436fde545bb9cb5aca954e9873afe510c834b8b79bd21a0",
+      "reason": "已由 assets/fonts/star-journal.ttf 统一取代的旧示意页字体与子集记录；正式字体和相同 OFL 授权保留"
+    },
+    {
+      "file": "assets/art/journal-source/home/handmade/font-source.json",
+      "bytes": 298,
+      "sha256": "404a01d87e67d3cae3927c2d438c0d102a8024dcce5ea2c736b72c6c6613ab9d",
+      "reason": "已由 assets/fonts/star-journal.ttf 统一取代的旧示意页字体与子集记录；正式字体和相同 OFL 授权保留"
+    },
+    {
+      "file": "assets/art/journal-source/play/handmade/play-journal.ttf",
+      "bytes": 156504,
+      "sha256": "58044d28b22fcb516ecb62538675367eea1c72fe101ea47665c12a2c2e2dd048",
+      "reason": "已由 assets/fonts/star-journal.ttf 统一取代的旧示意页字体与子集记录；正式字体和相同 OFL 授权保留"
+    },
+    {
+      "file": "assets/art/journal-source/play/handmade/play-glyphs.txt",
+      "bytes": 1060,
+      "sha256": "f727063d429b78ed2c9ed74fbb1d8032f02af2356e8f201932a5b2d99cfbd72a",
+      "reason": "已由 assets/fonts/star-journal.ttf 统一取代的旧示意页字体与子集记录；正式字体和相同 OFL 授权保留"
+    },
+    {
+      "file": "assets/art/journal-source/play/handmade/OFL.txt",
+      "bytes": 5171,
+      "sha256": "1a25e35da1031c6c3436fde545bb9cb5aca954e9873afe510c834b8b79bd21a0",
+      "reason": "已由 assets/fonts/star-journal.ttf 统一取代的旧示意页字体与子集记录；正式字体和相同 OFL 授权保留"
+    },
+    {
+      "file": "assets/art/journal-source/play/handmade/font-source.json",
+      "bytes": 299,
+      "sha256": "84f981fc74c276e59da6545617ed2e604224573664d1a2f82b69cdd28c9640c7",
+      "reason": "已由 assets/fonts/star-journal.ttf 统一取代的旧示意页字体与子集记录；正式字体和相同 OFL 授权保留"
+    },
+    {
+      "file": "assets/art/journal-source/friends/handmade/buddy-journal.ttf",
+      "bytes": 127356,
+      "sha256": "47cef3bb824c2d9021306ff7321e933747bc3df7674ae87ff616cfda8e3cdc94",
+      "reason": "已由 assets/fonts/star-journal.ttf 统一取代的旧示意页字体与子集记录；正式字体和相同 OFL 授权保留"
+    },
+    {
+      "file": "assets/art/journal-source/friends/handmade/OFL.txt",
+      "bytes": 5171,
+      "sha256": "1a25e35da1031c6c3436fde545bb9cb5aca954e9873afe510c834b8b79bd21a0",
+      "reason": "已由 assets/fonts/star-journal.ttf 统一取代的旧示意页字体与子集记录；正式字体和相同 OFL 授权保留"
+    },
+    {
+      "file": "assets/art/journal-source/friends/handmade/font-source.json",
+      "bytes": 309,
+      "sha256": "9bc5a9721ae0f596e908c44970f2be7b49f429ce1754cb1cba73d2e650735c82",
+      "reason": "已由 assets/fonts/star-journal.ttf 统一取代的旧示意页字体与子集记录；正式字体和相同 OFL 授权保留"
+    },
+    {
+      "file": "assets/art/journal-source/friends/handmade/buddy-glyphs.txt",
+      "bytes": 889,
+      "sha256": "ad78ef785ee082c647dda57f94ca849820f4413993201f2afd1fe46d47ca1f5b",
+      "reason": "已由 assets/fonts/star-journal.ttf 统一取代的旧示意页字体与子集记录；正式字体和相同 OFL 授权保留"
+    },
+    {
+      "file": "assets/art/journal-source/route/handmade/route-journal.ttf",
+      "bytes": 100908,
+      "sha256": "ddb78b3e3c4a07c571cb4d3a1d7807e1a8220c5fe26cdf389e5dde2d518cc1b9",
+      "reason": "已由 assets/fonts/star-journal.ttf 统一取代的旧示意页字体与子集记录；正式字体和相同 OFL 授权保留"
+    },
+    {
+      "file": "assets/art/journal-source/route/handmade/route-glyphs.txt",
+      "bytes": 654,
+      "sha256": "7b08560c45f16e2bcfa5d0cdc803449b8a6fa13053223ef680e327790efe1096",
+      "reason": "已由 assets/fonts/star-journal.ttf 统一取代的旧示意页字体与子集记录；正式字体和相同 OFL 授权保留"
+    },
+    {
+      "file": "assets/art/journal-source/route/handmade/OFL.txt",
+      "bytes": 5171,
+      "sha256": "1a25e35da1031c6c3436fde545bb9cb5aca954e9873afe510c834b8b79bd21a0",
+      "reason": "已由 assets/fonts/star-journal.ttf 统一取代的旧示意页字体与子集记录；正式字体和相同 OFL 授权保留"
+    },
+    {
+      "file": "assets/art/journal-source/route/handmade/font-source.json",
+      "bytes": 282,
+      "sha256": "244fcf69ce1a8edc3d516db86440db89d7345b0ec63df40edf97e89158049967",
+      "reason": "已由 assets/fonts/star-journal.ttf 统一取代的旧示意页字体与子集记录；正式字体和相同 OFL 授权保留"
+    },
+    {
+      "file": "assets/art/journal-source/settings/handmade/settings-journal.ttf",
+      "bytes": 137700,
+      "sha256": "1d6e662db41d686db4330a60e2974cbf9532ff4c57bd8edfd1b825a17daa1d0d",
+      "reason": "已由 assets/fonts/star-journal.ttf 统一取代的旧示意页字体与子集记录；正式字体和相同 OFL 授权保留"
+    },
+    {
+      "file": "assets/art/journal-source/settings/handmade/OFL.txt",
+      "bytes": 5171,
+      "sha256": "1a25e35da1031c6c3436fde545bb9cb5aca954e9873afe510c834b8b79bd21a0",
+      "reason": "已由 assets/fonts/star-journal.ttf 统一取代的旧示意页字体与子集记录；正式字体和相同 OFL 授权保留"
+    },
+    {
+      "file": "assets/art/journal-source/settings/handmade/font-source.json",
+      "bytes": 278,
+      "sha256": "60e2640e16a2795dea698e0a3b808c4f610ef5bbd65d26abc429d53abdcab31b",
+      "reason": "已由 assets/fonts/star-journal.ttf 统一取代的旧示意页字体与子集记录；正式字体和相同 OFL 授权保留"
+    },
+    {
+      "file": "assets/art/journal-source/settings/handmade/settings-glyphs.txt",
+      "bytes": 925,
+      "sha256": "9a22935a189a49590408878d7efe835a2c1bb6b21f14bab9cb47fd13da057bad",
+      "reason": "已由 assets/fonts/star-journal.ttf 统一取代的旧示意页字体与子集记录；正式字体和相同 OFL 授权保留"
+    },
+    {
+      "file": "assets/art/reference/concepts/xingji-pinke-home-original-smaller-title.png",
+      "bytes": 2089345,
+      "sha256": "3749573af59742152919a6334fcd9055480f5982d7b463233915ef496111bf21",
+      "reason": "旧界面方向稿，当前视觉基准已为 docs/game-design 的认可实装图册"
+    },
+    {
+      "file": "assets/art/reference/concepts/xingji-pinke-arrival-direction.png",
+      "bytes": 2112303,
+      "sha256": "f849c895d929adfb3874dad9e21e8a0b7acbf1f60b1b1dadaae7916cfb1afaec",
+      "reason": "旧界面方向稿，当前视觉基准已为 docs/game-design 的认可实装图册"
+    },
+    {
+      "file": "assets/art/reference/concepts/xingji-pinke-friends-direction.png",
+      "bytes": 2279375,
+      "sha256": "2fb1526edac0a037e51d091632704353d5a1e1a3ac95ad36ea897998dafdfe22",
+      "reason": "旧界面方向稿，当前视觉基准已为 docs/game-design 的认可实装图册"
+    },
+    {
+      "file": "assets/art/reference/concepts/xingji-pinke-route-direction.png",
+      "bytes": 2287652,
+      "sha256": "52721dadc0af125dbfa93ff039afee84173cb2237dd78b031168f5efc546d416",
+      "reason": "旧界面方向稿，当前视觉基准已为 docs/game-design 的认可实装图册"
+    },
+    {
+      "file": "assets/art/reference/concepts/xingji-pinke-postcard-direction.png",
+      "bytes": 2366809,
+      "sha256": "214e5ebbf784db08a2b0ffd15009d03852d7c5bf644354f0f57b81c717a05b7d",
+      "reason": "旧界面方向稿，当前视觉基准已为 docs/game-design 的认可实装图册"
+    },
+    {
+      "file": "assets/art/reference/concepts/xingji-pinke-result-direction.png",
+      "bytes": 2040139,
+      "sha256": "de303958756a73bebdfcd22af51a5eaabf0ed1fa06040a36f7a9c89602e742be",
+      "reason": "旧界面方向稿，当前视觉基准已为 docs/game-design 的认可实装图册"
+    },
+    {
+      "file": "assets/art/journal-source/travel/manifest.json",
+      "bytes": 402,
+      "sha256": "28d94191f6ce9ecbe60bb2de4cae5412e75ef59155079527d3b8002948c775aa",
+      "reason": "该目录仅维护已废弃过场概念图，无当前生产素材"
+    },
+    {
+      "file": "assets/art/source/p1/postcard-caption.png",
+      "bytes": 605966,
+      "sha256": "66838b09e70be4f455a771755b536254d028e748f7057e821857363ff6756c37",
+      "reason": "上轮已移除闲置运行图，当前导出不再读取的旧装饰母版"
+    },
+    {
+      "file": "assets/art/p1/space.png",
+      "bytes": 813137,
+      "sha256": "55e9be845f74a54cc299254a6d788cc7c8fbcabb5aa080c0877708c7888daf1c",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "spikes/wechat-minigame/assets/art/p1/space.png",
+      "bytes": 813137,
+      "sha256": "55e9be845f74a54cc299254a6d788cc7c8fbcabb5aa080c0877708c7888daf1c",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/p1/logo.png",
+      "bytes": 94690,
+      "sha256": "b48fd4f4ee8d19f49b056dbe91d7bbcdd265c906df7db731496d04a514315003",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "spikes/wechat-minigame/assets/art/p1/logo.png",
+      "bytes": 94690,
+      "sha256": "b48fd4f4ee8d19f49b056dbe91d7bbcdd265c906df7db731496d04a514315003",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/p1/ship.png",
+      "bytes": 248220,
+      "sha256": "906f382eeac918bc254580ca7d3ea68a449e1632f5f699f15a4076337c630ab9",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "spikes/wechat-minigame/assets/art/p1/ship.png",
+      "bytes": 248220,
+      "sha256": "906f382eeac918bc254580ca7d3ea68a449e1632f5f699f15a4076337c630ab9",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/p1/hull.png",
+      "bytes": 280551,
+      "sha256": "614913f339b8b4b62bfba7ecbb215f2ea153f84c4d9fd01cae0a61b5766ac916",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "spikes/wechat-minigame/linked-assets/assets/art/p1/hull.png",
+      "bytes": 280551,
+      "sha256": "614913f339b8b4b62bfba7ecbb215f2ea153f84c4d9fd01cae0a61b5766ac916",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/p1/route.png",
+      "bytes": 30716,
+      "sha256": "0840bf579029e52ce5aa273b3f15c49d10b1333cdae8bf3fc218870c76902c28",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "spikes/wechat-minigame/assets/art/p1/route.png",
+      "bytes": 30716,
+      "sha256": "0840bf579029e52ce5aa273b3f15c49d10b1333cdae8bf3fc218870c76902c28",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/p1/crew.png",
+      "bytes": 26400,
+      "sha256": "e751d26e16ab542973519c48f70808ef3899e5dda55662005aefc501d3d8679a",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "spikes/wechat-minigame/assets/art/p1/crew.png",
+      "bytes": 26400,
+      "sha256": "e751d26e16ab542973519c48f70808ef3899e5dda55662005aefc501d3d8679a",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/p1/album.png",
+      "bytes": 30344,
+      "sha256": "cb3de08f57c22f603a9c7456d6995c4a198595f713d4cfdd91664a5e4d96d2a1",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "spikes/wechat-minigame/assets/art/p1/album.png",
+      "bytes": 30344,
+      "sha256": "cb3de08f57c22f603a9c7456d6995c4a198595f713d4cfdd91664a5e4d96d2a1",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/p1/island.png",
+      "bytes": 22596,
+      "sha256": "156a95a682b0cd786a940d6812dc94297e167c14f574ae44d8df553741e42029",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "spikes/wechat-minigame/assets/art/p1/island.png",
+      "bytes": 22596,
+      "sha256": "156a95a682b0cd786a940d6812dc94297e167c14f574ae44d8df553741e42029",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/p1/island-lighthouse.png",
+      "bytes": 23048,
+      "sha256": "1c67284917c8a53ddd54dc3d2468d059b1e642ecaefb730e87fbf74d0729740a",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "spikes/wechat-minigame/assets/art/p1/island-lighthouse.png",
+      "bytes": 23048,
+      "sha256": "1c67284917c8a53ddd54dc3d2468d059b1e642ecaefb730e87fbf74d0729740a",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/p1/island-waterfall.png",
+      "bytes": 23170,
+      "sha256": "987fd2841926186654261b442086f55b902910b2acbde8a5e911ad1080ba2e27",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "spikes/wechat-minigame/assets/art/p1/island-waterfall.png",
+      "bytes": 23170,
+      "sha256": "987fd2841926186654261b442086f55b902910b2acbde8a5e911ad1080ba2e27",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/p1/island-cabin.png",
+      "bytes": 23238,
+      "sha256": "9e425add5d805c0232b5ad73daaaee3382fb8235cfbba5b1b869f789d1ca61cd",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "spikes/wechat-minigame/assets/art/p1/island-cabin.png",
+      "bytes": 23238,
+      "sha256": "9e425add5d805c0232b5ad73daaaee3382fb8235cfbba5b1b869f789d1ca61cd",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/p1/island-grove.png",
+      "bytes": 23369,
+      "sha256": "3a27ba39b560e7b9e44271deef810076c3c302cee13fb18fbbc5e0783acb67cb",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "spikes/wechat-minigame/assets/art/p1/island-grove.png",
+      "bytes": 23369,
+      "sha256": "3a27ba39b560e7b9e44271deef810076c3c302cee13fb18fbbc5e0783acb67cb",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/p1/cabin.png",
+      "bytes": 91895,
+      "sha256": "218c88b930d0e7274b4b7c91a50df11cc76418bab0db12120248d329f5ad647d",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "spikes/wechat-minigame/assets/art/p1/cabin.png",
+      "bytes": 91895,
+      "sha256": "218c88b930d0e7274b4b7c91a50df11cc76418bab0db12120248d329f5ad647d",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/p1/postcard-desk.png",
+      "bytes": 206632,
+      "sha256": "18af6702e7972a7c659c11adc07d82e04b4434e133805b2e40fa5fd927a9c3e5",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "spikes/wechat-minigame/assets/art/p1/postcard-desk.png",
+      "bytes": 206632,
+      "sha256": "18af6702e7972a7c659c11adc07d82e04b4434e133805b2e40fa5fd927a9c3e5",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/p1/postcard-mint.png",
+      "bytes": 1166492,
+      "sha256": "e8f0ff26f7710f4c685a33c4dff3ed671d42bad78d49937184a87ab2109df5fe",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "spikes/wechat-minigame/assets/art/p1/postcard-mint.png",
+      "bytes": 1166492,
+      "sha256": "e8f0ff26f7710f4c685a33c4dff3ed671d42bad78d49937184a87ab2109df5fe",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/p1/postcard-title.png",
+      "bytes": 50159,
+      "sha256": "37a03d5be4a27ab98e331990309cf7538538b2c7208d04525f70bea6aa6ea46c",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "spikes/wechat-minigame/assets/art/p1/postcard-title.png",
+      "bytes": 50159,
+      "sha256": "37a03d5be4a27ab98e331990309cf7538538b2c7208d04525f70bea6aa6ea46c",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/p1/postcard-echo.png",
+      "bytes": 173274,
+      "sha256": "c9fac2ed919edb20d8a37b9e80bd8b764f1d36ed42f9d2feb2f0dd0b8bdfb53f",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "spikes/wechat-minigame/assets/art/p1/postcard-echo.png",
+      "bytes": 173274,
+      "sha256": "c9fac2ed919edb20d8a37b9e80bd8b764f1d36ed42f9d2feb2f0dd0b8bdfb53f",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/p1/postcard-ring.png",
+      "bytes": 168833,
+      "sha256": "18d4d47c8999f2e99876433ac0c71acead01bb129f24cb50c7692f731fd54959",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "spikes/wechat-minigame/assets/art/p1/postcard-ring.png",
+      "bytes": 168833,
+      "sha256": "18d4d47c8999f2e99876433ac0c71acead01bb129f24cb50c7692f731fd54959",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/journey-native/planet-ring.png",
+      "bytes": 19090,
+      "sha256": "173953710042bd432c4de8a4d561237bc951b9e37a99ec6184cf89f89b2379cb",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/journey-native/postcard-dawn.png",
+      "bytes": 172119,
+      "sha256": "512c47950af829a9b576ed52d508195d67c7b84e48c9c2e8b794ec3f7a49e6ad",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/journey-native/planet-dawn.png",
+      "bytes": 24881,
+      "sha256": "42910f8f315cbb91c6e36dff63416a1b477b94e74d92dc621dda59cf4e354abf",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/journey-native/planet-twin.png",
+      "bytes": 16458,
+      "sha256": "2f56f502202eb1e178a4e5a7f0c806629bef4042e4685a1a58d6c4111d4703eb",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/journey-native/postcard-twin.png",
+      "bytes": 180719,
+      "sha256": "8310bba9ca74b2d82574deb081293c0799fd6358b2f05db80354d8e187c20f52",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/journey-native/planet-turntable.png",
+      "bytes": 24810,
+      "sha256": "51893268774608b8bf0bf78dc358bb05d47bab20c8b263b0fe8b9eebf905fe29",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/journey-native/postcard-turntable.png",
+      "bytes": 188209,
+      "sha256": "b1046a053c07eacaecfcefdd87ceffb801adfb1acb98dd0c94f7c9d6af26dbbc",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/journey-native/companion-journal.png",
+      "bytes": 207027,
+      "sha256": "119bd1fa231595346434a9b06eb1b1fa1ab25116e09012fcc42553148802d8dc",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/journey-native/planet-mint.png",
+      "bytes": 25815,
+      "sha256": "66a38bc36d91528459405854c3568fae468b161ea293e08c5d3025a2cc497b4c",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/journey-native/planet-echo.png",
+      "bytes": 31192,
+      "sha256": "dc6fdb403b33bce8a9b854043331d00de3162f25751c81f45b7ff3fe995276d8",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "spikes/wechat-minigame/journey-assets/assets/journey/planet-ring.png",
+      "bytes": 19090,
+      "sha256": "173953710042bd432c4de8a4d561237bc951b9e37a99ec6184cf89f89b2379cb",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "spikes/wechat-minigame/journey-assets/assets/journey/postcard-dawn.png",
+      "bytes": 172119,
+      "sha256": "512c47950af829a9b576ed52d508195d67c7b84e48c9c2e8b794ec3f7a49e6ad",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "spikes/wechat-minigame/journey-assets/assets/journey/planet-dawn.png",
+      "bytes": 24881,
+      "sha256": "42910f8f315cbb91c6e36dff63416a1b477b94e74d92dc621dda59cf4e354abf",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "spikes/wechat-minigame/journey-assets/assets/journey/planet-twin.png",
+      "bytes": 16458,
+      "sha256": "2f56f502202eb1e178a4e5a7f0c806629bef4042e4685a1a58d6c4111d4703eb",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "spikes/wechat-minigame/journey-assets/assets/journey/postcard-twin.png",
+      "bytes": 180719,
+      "sha256": "8310bba9ca74b2d82574deb081293c0799fd6358b2f05db80354d8e187c20f52",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "spikes/wechat-minigame/journey-assets/assets/journey/planet-turntable.png",
+      "bytes": 24810,
+      "sha256": "51893268774608b8bf0bf78dc358bb05d47bab20c8b263b0fe8b9eebf905fe29",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "spikes/wechat-minigame/journey-assets/assets/journey/postcard-turntable.png",
+      "bytes": 188209,
+      "sha256": "b1046a053c07eacaecfcefdd87ceffb801adfb1acb98dd0c94f7c9d6af26dbbc",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "spikes/wechat-minigame/journey-assets/assets/journey/companion-journal.png",
+      "bytes": 207027,
+      "sha256": "119bd1fa231595346434a9b06eb1b1fa1ab25116e09012fcc42553148802d8dc",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "spikes/wechat-minigame/journey-assets/assets/journey/planet-mint.png",
+      "bytes": 25815,
+      "sha256": "66a38bc36d91528459405854c3568fae468b161ea293e08c5d3025a2cc497b4c",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "spikes/wechat-minigame/journey-assets/assets/journey/planet-echo.png",
+      "bytes": 31192,
+      "sha256": "dc6fdb403b33bce8a9b854043331d00de3162f25751c81f45b7ff3fe995276d8",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "demo/journey-art.js",
+      "bytes": 698,
+      "sha256": "c156cbc9c18441aabdc96c71bcce88654b8d010850f5eb109a1df4301a2fc40e",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/build-journey-native.mjs",
+      "bytes": 3514,
+      "sha256": "0934303632c975c1ef20314202b6be8ade6967669f88db249ee3b7d30e29649f",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "demo/tests/journey-art.test.js",
+      "bytes": 1734,
+      "sha256": "bb41b8ff7f835102fb51223c8156ae5a6fb8afc5c2129ffb38a77fea68c3d7d7",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "spikes/wechat-minigame/dist/journey-art.js",
+      "bytes": 805,
+      "sha256": "a1e516c7fd15113b84b2260759a9c75bd7cf553d937136b46040d527d9bcc7c7",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/journey-native/manifest.json",
+      "bytes": 5047,
+      "sha256": "999284437c11d05c23f8f031aece9aa7c69df57acdd3747f67d51327af0b6d89",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/source/p1/island-waterfall.png",
+      "bytes": 1505791,
+      "sha256": "2347df4f12bc445ae428c0492fbf2350ee7b88de7a222256b938da36c155e493",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/source/p1/postcard-ring.png",
+      "bytes": 2661688,
+      "sha256": "1765cb91fb7f1d0e754079dcab22d7f10172aa1d59b19784215cf5c156eece4c",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/source/p1/space.png",
+      "bytes": 1923740,
+      "sha256": "db06d84a5d44e15bd21db5a93880f89989a20e5ffc4c2cfbc0f4047c79c09fd8",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/source/p1/ship.png",
+      "bytes": 2032578,
+      "sha256": "2d6c7ec44cf276046da35c7f0aa1b147f6ea737fdde18d388508a5dfb2b16891",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/source/p1/crew.png",
+      "bytes": 1744422,
+      "sha256": "8f681a6cdc0739383babfe443d55eb1dac5421c01dd388d22433f2012cd15e59",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/source/p1/island.png",
+      "bytes": 1485921,
+      "sha256": "975a9749fbc10e6e12dd65fe53d5f9d7c20c94db876f2b1f0f447fff113457bd",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/source/p1/logo.png",
+      "bytes": 1172133,
+      "sha256": "9177a6096065d40a048ac8da95b655583bc5ce443eab472df63f780ac139113c",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/source/p1/postcard-title.png",
+      "bytes": 1458292,
+      "sha256": "f26e5ef94d743471a40acb7dc7ad57c17f479330cbcf3696cf3c8c36c3881337",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/source/p1/route.png",
+      "bytes": 1736490,
+      "sha256": "8665f91a0d20687f1de7aa916deea064c52ac27f458eb664dffff5d25919ef51",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/source/p1/album.png",
+      "bytes": 1940102,
+      "sha256": "783f771051c3d87a01d383859f485f251d4bf8dc3adf48e3a0a872a7c7139832",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/source/p1/postcard-desk.png",
+      "bytes": 3122893,
+      "sha256": "7c8630602fcf8017232daeb54b9a8e22dd7a8f8fd98e424a5527a12dbd997d8b",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/source/p1/postcards-30-provenance.md",
+      "bytes": 3770,
+      "sha256": "b8c1358163bd93e809d1c4892cd1d4472c6bf83d60457b9cdb6e1595c3cc9efd",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/source/p1/hull.png",
+      "bytes": 1014763,
+      "sha256": "77272c4ddcb1e727dae447d30771458357fa721d2fe936333cae1aadea615b12",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/source/p1/island-lighthouse.png",
+      "bytes": 1468091,
+      "sha256": "e6e77003f871bff7efdf26a38b539962d93ecb14dfd70b35c5ff2d3ad51c600f",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/source/p1/island-grove.png",
+      "bytes": 1501029,
+      "sha256": "9054004fa77fd71fb622f161ed2ff2c617c9d3be392ee320b51f84c4ed0a188c",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/source/p1/island-cabin.png",
+      "bytes": 1452408,
+      "sha256": "cf4dc20fea861d46e421f84593cfbee4bc72106ff01fa258975f1c69ec3cb025",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/source/p1/postcard-echo.png",
+      "bytes": 2854021,
+      "sha256": "ec274e72ea2646417010ee669d169fb5ae292639525b306fbeb47b68c6e3ab21",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/source/p1/cabin.png",
+      "bytes": 1952206,
+      "sha256": "75f1305d579efefae873d714808a2e36bfe000b25924518501c5ff77f789efe1",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/source/p1/postcard-mint.png",
+      "bytes": 2576471,
+      "sha256": "e30d6d8467dae1da72bd463e9449bfd7e5d9add405b667de5a92650d699e2b3b",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "demo/assets/journey/planet-ring.png",
+      "bytes": 1331466,
+      "sha256": "5e1f7fb47b060d44a4f7e765f6307781b69e0b5f65e028355569db98dd2b0739",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "demo/assets/journey/postcard-dawn.png",
+      "bytes": 2744407,
+      "sha256": "a02389691a4995100ed7834d37beb840cd1dab253dc59c262274198674de4d17",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "demo/assets/journey/planet-dawn.png",
+      "bytes": 1701200,
+      "sha256": "16b41debeccc800913fddbe1fa33de6e5f0aa5899610ceb7731af3622f236e12",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "demo/assets/journey/companion-journal.prompt.txt",
+      "bytes": 3036,
+      "sha256": "f18ebda374761d1d6517d0e27f530fbc89173ebfca2900002e8031cafbdd09e0",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "demo/assets/journey/README.md",
+      "bytes": 3733,
+      "sha256": "3de96f04d0cbc1ae0a8b990ed67369cb0c5f93ee575a649f14ab6d4e385385fb",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "demo/assets/journey/planet-twin.png",
+      "bytes": 1068408,
+      "sha256": "99cfa1457ad9b846f7275a2b586654dde4278221efda330225658ebcfe246161",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "demo/assets/journey/postcard-twin.png",
+      "bytes": 2802680,
+      "sha256": "5e12fc142f996d0c4e9e47a908eac500cc5c0b608ff8b2c8e0f7ba5335f4e020",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "demo/assets/journey/planet-turntable.png",
+      "bytes": 1595303,
+      "sha256": "9a8894bbcb5bd72f3f2eb2cea3f3a74ca55dede73d35b7e6dc5907a541088314",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "demo/assets/journey/postcard-turntable.png",
+      "bytes": 2873985,
+      "sha256": "c656cecf103d689f34a8699a904e3b92c046939756d32829f3b1e62a5f5fcc16",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "demo/assets/journey/companion-journal.png",
+      "bytes": 2457491,
+      "sha256": "662eb648f4643d3239cd783407763b0b4ed8e2d4199054ed9affa45d90e07286",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "demo/assets/journey/planet-mint.png",
+      "bytes": 1714501,
+      "sha256": "f3c8940aa14476ead0fcd093c62bbfbb28c292bef2416b400a7755d43ca98829",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "demo/assets/journey/planet-echo.png",
+      "bytes": 1963291,
+      "sha256": "3e4efb29d865d2a02636543e7bd8909b7f6793ee85c31de3b379110be0ce4f72",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/p1/postcard-prompts.json",
+      "bytes": 4584,
+      "sha256": "9acaa9853311aa2491d2be4a217d52b40285c02595aab460701319847addb034",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/p1/island-prompts.json",
+      "bytes": 17718,
+      "sha256": "3177e0fac639c421855d6a8728d6534736c7325e40b6957977ef8c52841206f1",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "assets/art/p1/p23-prompts.json",
+      "bytes": 1729,
+      "sha256": "56624b578818e2bfec1046d0852c699493ab00ad4c2e01a6e3fde5f17cbda8a7",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    },
+    {
+      "file": "demo/tests/wechat-layout-audit.mjs",
+      "bytes": 21897,
+      "sha256": "5e1a3f99125d2bfdf359a8ec7d9b18f5d0f77675939ef8d7fda7fa5e2407fc9c",
+      "reason": "统一加载／失败重试已替代旧整页回退；移除专属旧图、源图、生成记录和已失效的旧界面采集脚本"
+    }
+  ],
+  "removedFileCount": 257,
+  "removedFileBytes": 155771549,
+  "mainRuntimeBytesBefore": 3977033,
+  "mainRuntimeBytesAfter": 1342838,
+  "manualReview": [],
+  "verification": {
+    "testsPassed": 402,
+    "testsFailed": 0,
+    "testsSkipped": 0,
+    "screenshotsCaptured": 98,
+    "documentationViewportChecks": 27,
+    "deviceValidation": "浏览器适配层标准屏与小屏；未进行微信实体手机验证"
+  },
+  "latestCleanup": {
+    "files": 96,
+    "bytes": 62698204,
+    "runtimeBytesSaved": 2608750
+  },
+  "retainedCurrentDependencies": [
+    {
+      "file": "assets/art/journal-source/play/handmade/approved-dual.png",
+      "reason": "当前 journal-washes 色彩采样母版"
+    },
+    {
+      "file": "assets/fonts/OFL.txt",
+      "reason": "当前统一字体授权；重复旧副本已清理"
+    }
+  ]
+}

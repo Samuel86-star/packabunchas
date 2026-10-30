@@ -1,0 +1,34 @@
+{
+  "generator": "built-in image_gen",
+  "scope": "仅列当前生产源素材；当前界面以 currentGallery 为准。已删除的旧示意图不再作为可用素材列出。",
+  "assets": [
+    {
+      "file": "journal-paper.png",
+      "source": "/Users/maerun/.codex/generated_images/01a17bdc-9e1d-7a02-b9c3-20c986c3d6ce/exec-4411ca87-e92d-4137-8e3a-d82a1fcb9932.png",
+      "width": 941,
+      "height": 1672,
+      "bytes": 2611442,
+      "sha256": "5ce710188d0f0b5862f937d179e9fdc80cee018f93dcb64ad6b9747cee26f759",
+      "role": "source-artwork"
+    },
+    {
+      "file": "planet-watercolors.png",
+      "source": "/Users/maerun/.codex/generated_images/01a17bdc-9e1d-7a02-b9c3-20c986c3d6ce/exec-06a43e5c-2138-42ab-b970-a20a5990e59c.png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 3688852,
+      "sha256": "33ee15af7ec818a98732f3d97f9294cc33df0587c8163c5e25c76ce09e272e7b",
+      "role": "source-artwork"
+    },
+    {
+      "file": "mint-postcard.png",
+      "source": "/Users/maerun/.codex/generated_images/01a17bdc-9e1d-7a02-b9c3-20c986c3d6ce/exec-cbc65519-a502-4e7a-8cb1-4625a5684e2a.png",
+      "width": 1122,
+      "height": 1402,
+      "bytes": 3466492,
+      "sha256": "2a9bd4b1f029f4a4aea123635f8b0e1d8b746807c85ad08dd90555f604b76385",
+      "role": "source-artwork"
+    }
+  ],
+  "currentGallery": "../../../../../docs/game-design/screens/album/index.html"
+}

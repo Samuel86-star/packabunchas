@@ -1,0 +1,1145 @@
+{
+  "capturedAt": "2026-10-30T02:34:04.017Z",
+  "host": "built-wechat-canvas-in-chromium",
+  "deviceRun": false,
+  "levels": 60,
+  "chapters": 6,
+  "friends": 6,
+  "errors": [],
+  "images": [
+    {
+      "file": "390-settings-home.png",
+      "title": "首页设置",
+      "width": 390,
+      "height": 844,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "home",
+      "sha256": "b498dacca99e5add1ab22f9b5dfd9502d6af91403a7596677ca4c811f4c2a587"
+    },
+    {
+      "file": "390-route-1.png",
+      "title": "薄荷星航线",
+      "width": 390,
+      "height": 844,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "chapter",
+      "sha256": "8c55e5ae76a3ebe6461be13eeda7721fbe9396011c4c1dbf0a384a3a6c5f665f"
+    },
+    {
+      "file": "390-play-4.png",
+      "title": "基础拼装",
+      "width": 390,
+      "height": 844,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "play",
+      "sha256": "2300a6ab8e49642d291fc67998cde008f405710194bc39fa9b7b9404b875d87e"
+    },
+    {
+      "file": "390-hint-4.png",
+      "title": "基础提示确认",
+      "width": 390,
+      "height": 844,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "play",
+      "sha256": "5abd3be9b92af2f8388c33b8326d85f1ced4c8afaffb1851892f1d1816a18811"
+    },
+    {
+      "file": "390-settings-play.png",
+      "title": "局内设置",
+      "width": 390,
+      "height": 844,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "play",
+      "sha256": "617c3a6394a046575dd459844db40afbd650d82aed31c676daa6c53f778ead20"
+    },
+    {
+      "file": "390-rules.png",
+      "title": "玩法说明",
+      "width": 390,
+      "height": 844,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "play",
+      "sha256": "6f8b9138db3b6bf5b32348f56139de22a5ef0b0885ad6ef903c79a6f3d284bae"
+    },
+    {
+      "file": "390-restart.png",
+      "title": "重开确认",
+      "width": 390,
+      "height": 844,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "play",
+      "sha256": "27f3b1038684af6f16943a51abbc76251fd14aa74392a4390bdd741f8931835e"
+    },
+    {
+      "file": "390-route-5.png",
+      "title": "双子星航线",
+      "width": 390,
+      "height": 844,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "chapter",
+      "sha256": "29134c6fc33cb5d97bcad1119455810a6bed7039a8d201b4c311772a62e2d261"
+    },
+    {
+      "file": "390-play-48.png",
+      "title": "双重型换舱",
+      "width": 390,
+      "height": 844,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "play",
+      "sha256": "5c88f5c199de1cef99d0f63cfe2df2640db2a1cbe34fe93033d6d1fc321c2528"
+    },
+    {
+      "file": "390-hint-48.png",
+      "title": "换舱下一步提示",
+      "width": 390,
+      "height": 844,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "play",
+      "sha256": "8e6f26a1d0cf9cdc3638c08b2e8c3f5e9449c714e97333e27781d8ab4d1812bb"
+    },
+    {
+      "file": "390-route-6.png",
+      "title": "晨光星航线",
+      "width": 390,
+      "height": 844,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "chapter",
+      "sha256": "af360a610296125b602311bc194323ee4788cc747b80735fb65050c88c5030fd"
+    },
+    {
+      "file": "390-hint-52.png",
+      "title": "固定侧切换提示",
+      "width": 390,
+      "height": 844,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "play",
+      "sha256": "3c13fc3a65d9c8c87040e75896ba4d20e8b2cadca1ad61557b36921f89ab4c32"
+    },
+    {
+      "file": "390-album-1.png",
+      "title": "相册 · 前三站",
+      "width": 390,
+      "height": 844,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "album",
+      "sha256": "d9f1d036534a2941a33259c9843309fae082aa222d4a829c5addf99660185855"
+    },
+    {
+      "file": "390-postcard-1.png",
+      "title": "薄荷星 · 完整明信片",
+      "width": 390,
+      "height": 844,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "postcard",
+      "sha256": "00f589866bea6c0be5fad08e91d2c84e1ab2c16cc6c2b772955f1023233fecd2"
+    },
+    {
+      "file": "390-postcard-2.png",
+      "title": "回声星 · 完整明信片",
+      "width": 390,
+      "height": 844,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "postcard",
+      "sha256": "ffbbc085d32093b155ac649971d14ba3892fa62229e9fb8bc7eb90a351db6559"
+    },
+    {
+      "file": "390-postcard-3.png",
+      "title": "星环星 · 完整明信片",
+      "width": 390,
+      "height": 844,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "postcard",
+      "sha256": "c631690432982172995b75eafcd409ec23f1a5c9f306a1ef9e1c0bb5bee1925c"
+    },
+    {
+      "file": "390-album-2.png",
+      "title": "相册 · 后三站",
+      "width": 390,
+      "height": 844,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "album",
+      "sha256": "0cc07575f1cf476f0653888ecad18bbf9a021825dc23850a14f66813cd3601e1"
+    },
+    {
+      "file": "390-postcard-4.png",
+      "title": "转盘星 · 完整明信片",
+      "width": 390,
+      "height": 844,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "postcard",
+      "sha256": "aeafc67fd2ad16bfe37211feaa156034661b674d31e158b894bfa96117da900f"
+    },
+    {
+      "file": "390-postcard-5.png",
+      "title": "双子星 · 完整明信片",
+      "width": 390,
+      "height": 844,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "postcard",
+      "sha256": "b788bed67061b06ae9239f6d6971194418eb76af87db5cda39da948aa149717b"
+    },
+    {
+      "file": "390-postcard-6.png",
+      "title": "晨光星 · 完整明信片",
+      "width": 390,
+      "height": 844,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "postcard",
+      "sha256": "c69aec96ab59c85899f9919528076a58c0c31248fc9dd52b39c41ea86379154b"
+    },
+    {
+      "file": "390-friends.png",
+      "title": "伙伴手记",
+      "width": 390,
+      "height": 844,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "friends",
+      "sha256": "56be0f52ce9d0da444cf5269e1cdb9f22d056abae239d4f90892ee4474703a20"
+    },
+    {
+      "file": "390-friends-8.png",
+      "title": "珊瑚条条手记",
+      "width": 390,
+      "height": 844,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "friends",
+      "sha256": "a9248ac04df304418edbcd21d84f804b8a0893305ab61ecbbbf7e1167d6d297b"
+    },
+    {
+      "file": "390-friends-12.png",
+      "title": "星云卷卷手记",
+      "width": 390,
+      "height": 844,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "friends",
+      "sha256": "85f61b887161a1c07aa991f5a1ff1fcb044def677381cc5dea72e64bce2c4e8b"
+    },
+    {
+      "file": "390-friends-16.png",
+      "title": "回声桥桥手记",
+      "width": 390,
+      "height": 844,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "friends",
+      "sha256": "91a35b70ee32d972b5be894ab9f5cd37f3af4405e70ff5f248cd29613faf9420"
+    },
+    {
+      "file": "390-arrival.png",
+      "title": "桥桥归队回忆",
+      "width": 390,
+      "height": 844,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "arrival",
+      "sha256": "bbf3ace45bd1d1106a6081bc5f3791f63f40a52414ed9d444d6cdec060210ca2"
+    },
+    {
+      "file": "390-friends-19.png",
+      "title": "薄荷抱抱手记",
+      "width": 390,
+      "height": 844,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "friends",
+      "sha256": "55cce075ea4984e221e4b3547c3fa900be36abf5e2960fc99a03231e197428ab"
+    },
+    {
+      "file": "390-friends-25.png",
+      "title": "珊瑚灯灯手记",
+      "width": 390,
+      "height": 844,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "friends",
+      "sha256": "10df1cce74bccfeb2f54c0db1f385450bc08f065fbf03cc2089eed7b416edfa6"
+    },
+    {
+      "file": "320-settings-home.png",
+      "title": "首页设置",
+      "width": 320,
+      "height": 568,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "home",
+      "sha256": "2ad0ea634555e7a5c2724cd67b6a8d7b4ca60b102fba7e44c967426d27c2e4a7"
+    },
+    {
+      "file": "320-route-1.png",
+      "title": "薄荷星航线",
+      "width": 320,
+      "height": 568,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "chapter",
+      "sha256": "097ec721ade7fa3bc49e8848ded00789eba18b425d818936876d43be98977e81"
+    },
+    {
+      "file": "320-play-4.png",
+      "title": "基础拼装",
+      "width": 320,
+      "height": 568,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "play",
+      "sha256": "b9c30e19d36e0af245a7e8d9969fc62024e43725cbef8996877d0b44643238fd"
+    },
+    {
+      "file": "320-hint-4.png",
+      "title": "基础提示确认",
+      "width": 320,
+      "height": 568,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "play",
+      "sha256": "98f563d0f4e8301cb274b956feb5966a276c94894fea0e3d2d9c464b753538c9"
+    },
+    {
+      "file": "320-settings-play.png",
+      "title": "局内设置",
+      "width": 320,
+      "height": 568,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "play",
+      "sha256": "0e36216141d0ad7e49c1ff91132bea74b7a85119f9013149cb8c507d41b5937c"
+    },
+    {
+      "file": "320-rules.png",
+      "title": "玩法说明",
+      "width": 320,
+      "height": 568,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "play",
+      "sha256": "a3f65784fbbf8dfa112fc78bb38935b7fe8058b39bd697c0253d5b8d5d8724a4"
+    },
+    {
+      "file": "320-restart.png",
+      "title": "重开确认",
+      "width": 320,
+      "height": 568,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "play",
+      "sha256": "55208090e8e5ee0868a11f79c1b9f3846d2526540f1535ac258772ff9e3d7668"
+    },
+    {
+      "file": "320-route-5.png",
+      "title": "双子星航线",
+      "width": 320,
+      "height": 568,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "chapter",
+      "sha256": "abeccdedc479addc73328faa1b8f1fddced6e61bdacd27d993f712b5073294f2"
+    },
+    {
+      "file": "320-play-48.png",
+      "title": "双重型换舱",
+      "width": 320,
+      "height": 568,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "play",
+      "sha256": "4f4a19d93da310958f84d47664f3844c233c57f1050bf64c3de1de0ec7076f92"
+    },
+    {
+      "file": "320-hint-48.png",
+      "title": "换舱下一步提示",
+      "width": 320,
+      "height": 568,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "play",
+      "sha256": "97e934c3b48dc8df5f3a5dda3b872d8640a714d056f24956335c321b6f606e23"
+    },
+    {
+      "file": "320-route-6.png",
+      "title": "晨光星航线",
+      "width": 320,
+      "height": 568,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "chapter",
+      "sha256": "5e41423bf46867ff2a3f5c9320a19228f09417741cc88651c1a20cca0c44ef9f"
+    },
+    {
+      "file": "320-hint-52.png",
+      "title": "固定侧切换提示",
+      "width": 320,
+      "height": 568,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "play",
+      "sha256": "0e677966617f58aaf9e211e242c8497af236d7a4e3106c387d0647f4578c660e"
+    },
+    {
+      "file": "320-album-1.png",
+      "title": "相册 · 前三站",
+      "width": 320,
+      "height": 568,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "album",
+      "sha256": "38ab691ffaba4b4b851312dee7cf45702c326e81395f08985f402b5fed20ac89"
+    },
+    {
+      "file": "320-postcard-1.png",
+      "title": "薄荷星 · 完整明信片",
+      "width": 320,
+      "height": 568,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "postcard",
+      "sha256": "e1dca04d6c8f3836aeff046fdd94e670e0ec4add27a09e8da885e3f48bd83b77"
+    },
+    {
+      "file": "320-postcard-2.png",
+      "title": "回声星 · 完整明信片",
+      "width": 320,
+      "height": 568,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "postcard",
+      "sha256": "931bb49ec84c12f80b6a2e5cde76eab29ab2be889b07f7626ccc0e9a404d48a6"
+    },
+    {
+      "file": "320-postcard-3.png",
+      "title": "星环星 · 完整明信片",
+      "width": 320,
+      "height": 568,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "postcard",
+      "sha256": "7121ae6c15fa53016ff3e63b5815e1bbf981124b6e5edeea40c4839c5d8c4aff"
+    },
+    {
+      "file": "320-album-2.png",
+      "title": "相册 · 后三站",
+      "width": 320,
+      "height": 568,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "album",
+      "sha256": "305984aa3d0863ff30cd4308204a64ecd9dcddc6798656bcc60caa2de4242a5e"
+    },
+    {
+      "file": "320-postcard-4.png",
+      "title": "转盘星 · 完整明信片",
+      "width": 320,
+      "height": 568,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "postcard",
+      "sha256": "7664c9667161378d8144de378e2b74eb41ad0355ad7566fc5f31ab38c613329b"
+    },
+    {
+      "file": "320-postcard-5.png",
+      "title": "双子星 · 完整明信片",
+      "width": 320,
+      "height": 568,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "postcard",
+      "sha256": "b977d308a920f7235ef67e1f01c29df307371f7c508e958c695a3d6a5ae967f6"
+    },
+    {
+      "file": "320-postcard-6.png",
+      "title": "晨光星 · 完整明信片",
+      "width": 320,
+      "height": 568,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "postcard",
+      "sha256": "7aeba3495ef41559188d005c1d93a78de8e2f3878114b4a7c614ed65f829c750"
+    },
+    {
+      "file": "320-friends.png",
+      "title": "伙伴手记",
+      "width": 320,
+      "height": 568,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "friends",
+      "sha256": "df21740eaf16493db0f6114baf99c5a25ea43703e135acf93cfaa2366ecad779"
+    },
+    {
+      "file": "320-friends-8.png",
+      "title": "珊瑚条条手记",
+      "width": 320,
+      "height": 568,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "friends",
+      "sha256": "337ee36e300d7a2aa1dbf2d686a7f144a9aa20005a16d8d258a540913ad2e968"
+    },
+    {
+      "file": "320-friends-12.png",
+      "title": "星云卷卷手记",
+      "width": 320,
+      "height": 568,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "friends",
+      "sha256": "62fc2e9495c70d7f81c63f20fdd868c271e62a004c133e74d8ab53b54cdba51b"
+    },
+    {
+      "file": "320-friends-16.png",
+      "title": "回声桥桥手记",
+      "width": 320,
+      "height": 568,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "friends",
+      "sha256": "505e4ff578170391674ce7192b2a055d0ae4f6cb40ae5879348fe4dc920bd608"
+    },
+    {
+      "file": "320-arrival.png",
+      "title": "桥桥归队回忆",
+      "width": 320,
+      "height": 568,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "arrival",
+      "sha256": "b483f6816653950aa76a988ab2a753cd424184681731f8d7498387641a3b5489"
+    },
+    {
+      "file": "320-friends-19.png",
+      "title": "薄荷抱抱手记",
+      "width": 320,
+      "height": 568,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "friends",
+      "sha256": "3392a9957407e4a063b3eca65c6349d818948891588de2c52d6f7e2ee028f746"
+    },
+    {
+      "file": "320-friends-25.png",
+      "title": "珊瑚灯灯手记",
+      "width": 320,
+      "height": 568,
+      "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
+      "mode": "friends",
+      "sha256": "68b907fba8ca0cd667d9764034f01d33d1e4c06ee8effab4d8d891bf3916e5a8"
+    },
+    {
+      "file": "390-route-fresh.png",
+      "title": "航线 · 初次出发",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：完成 0 关",
+      "mode": "chapter",
+      "sha256": "d6796c269447fc55aee369fafe8f47cb5546cdc47905bcac69a01e77b7366157"
+    },
+    {
+      "file": "390-route-locked.png",
+      "title": "航线 · 章节未解锁",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：完成 0 关",
+      "mode": "chapter",
+      "sha256": "b5fbaf555f4de34902dd7a2df3d4db5fcdfedab9de6dc47eaba833b09baf9d07"
+    },
+    {
+      "file": "390-home.png",
+      "title": "首页",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：完成 0 关",
+      "mode": "home",
+      "sha256": "e9aada0ec5633b5648f1057f4b0d547d67809f32e6eb4007180df9313cfab5c0"
+    },
+    {
+      "file": "390-friends-unmet.png",
+      "title": "伙伴手记 · 尚未相遇",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：完成 0 关",
+      "mode": "friends",
+      "sha256": "6f82470df2e1a8d81caf761e043a25f1b7ddff28d1de00b1117d20c61f6b8dfa"
+    },
+    {
+      "file": "390-album-empty.png",
+      "title": "相册 · 前三站尚未收集",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：完成 0 关",
+      "mode": "album",
+      "sha256": "1e304679eeb3aaa6f8967c8ed40eaa898b7da4ce9865e99368ad1d229b4944f8"
+    },
+    {
+      "file": "390-album-empty-2.png",
+      "title": "相册 · 后三站尚未收集",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：完成 0 关",
+      "mode": "album",
+      "sha256": "34e70519bf437584a27f0c37529cad14601039d0319936438573956a10c8ef5d"
+    },
+    {
+      "file": "390-postcard-empty.png",
+      "title": "薄荷星 · 尚未收集",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：完成 0 关",
+      "mode": "postcard",
+      "sha256": "b18f2079c1cdc6a0b6263b7c15547aa219af9637e5c77c97e85103b54718e534"
+    },
+    {
+      "file": "390-play-idle-single.png",
+      "title": "单舱 · 思考时的暖光与眨眼",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：完成 3 关",
+      "mode": "play",
+      "sha256": "c40f691839c696f6e4ed2a7ea2a7e034613364826098351b0072c783775216cb"
+    },
+    {
+      "file": "390-route-progress.png",
+      "title": "航线 · 旅途中",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：完成 5 关",
+      "mode": "chapter",
+      "sha256": "d81a293e3fdb458ab11dd4cab6513c9b161e8e36054cf50ba2efc377164a0946"
+    },
+    {
+      "file": "390-settings-route.png",
+      "title": "航线设置",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：完成 5 关",
+      "mode": "chapter",
+      "sha256": "13da64745c081a7c51881129ec07a9e47a572c12113d3a23f4818fa084002db1"
+    },
+    {
+      "file": "390-route-focus.png",
+      "title": "航线 · 出发镜头推进",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：完成 5 关",
+      "mode": "chapter",
+      "sha256": "bbb8360e37892ef74dc4aae36ce7e77833df00829d0c62bec40154b1c122e5dd"
+    },
+    {
+      "file": "390-album-partial.png",
+      "title": "相册 · 部分收集",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：完成 5 关",
+      "mode": "album",
+      "sha256": "00d6855a00781e52cfee4bf4f12d397eff140fb7e661ed8f4bdfffe8be8bb67c"
+    },
+    {
+      "file": "390-postcard-partial.png",
+      "title": "薄荷星 · 已收一块",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：完成 5 关",
+      "mode": "postcard",
+      "sha256": "29cdfe6401feb712c96d7b63754c5f065236f1244545c120d4419b4256fbdc40"
+    },
+    {
+      "file": "390-home-progress.png",
+      "title": "首页 · 旅途中",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：完成 6 关",
+      "mode": "home",
+      "sha256": "a5c546bd7b049da972d4052817eb67082aa190e83077ddd5d80e452cd5b1f904"
+    },
+    {
+      "file": "390-challenge-time.png",
+      "title": "倒计时挑战",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：完成 6 关",
+      "mode": "play",
+      "sha256": "dc8cb65e0c14fa485c52ca271442615a146fee5b1bff6809318c460d862c99bf"
+    },
+    {
+      "file": "390-challenge-rules.png",
+      "title": "限时挑战 · 自动计时说明",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：完成 6 关",
+      "mode": "play",
+      "sha256": "381c0e3456ddfc6caa53456bf080dd7734969ee296a44afae2536ec314c302b1"
+    },
+    {
+      "file": "390-challenge-failed.png",
+      "title": "挑战失败与重试",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：完成 6 关",
+      "mode": "play",
+      "sha256": "79dc4f2f0d6a9655994482563679fcc9be55bdfa56e5acaa5175517623af39f6"
+    },
+    {
+      "file": "390-challenge-moves.png",
+      "title": "限步挑战",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：完成 10 关",
+      "mode": "play",
+      "sha256": "4f0e0b92dce0525cd36a26d25cd748843f106ed680bbd8f901363c76c9130150"
+    },
+    {
+      "file": "390-postcard-celebration.png",
+      "title": "首次收齐明信片",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：完成 12 关",
+      "mode": "postcard",
+      "sha256": "8b95fd979ba128f9d0bc457e64bc606c5cbf2743c2f6f3427490ef89f78d528a"
+    },
+    {
+      "file": "390-travel.png",
+      "title": "跨星飞行",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：完成 12 关",
+      "mode": "travel",
+      "sha256": "9e65e8b699ec7f6e79c35dea90b804a3a6010ed26288aca9fe26ca360d6e5e5b"
+    },
+    {
+      "file": "390-home-chapter.png",
+      "title": "首页 · 完成12关，继续13关",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：完成 12 关",
+      "mode": "home",
+      "sha256": "69a2e013c938a04ff6187d1bfd91c8d2456c942480ea4f8063fff0d3d72c139e"
+    },
+    {
+      "file": "390-route-hierarchy.png",
+      "title": "航线 · 当前17关与未来关卡",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：完成 16 关",
+      "mode": "chapter",
+      "sha256": "493bfdf4a1051dd03feb802678d98f9f74156f1a4b7e0ec8b360b62df6b7e098"
+    },
+    {
+      "file": "390-route-spacing.png",
+      "title": "航线 · 15与16关岛屿间距",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：完成 16 关",
+      "mode": "chapter",
+      "sha256": "78c5bdb9eaa7203084b7602a4de9607d99bb308807131026287bd6083ab648f9"
+    },
+    {
+      "file": "390-route-status.png",
+      "title": "航线 · 已通关、出发与未解锁",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：完成 16 关",
+      "mode": "chapter",
+      "sha256": "cf3851ad55fc9bee3aac0d1839cac8320df13c26a107e69c76d7430e78bc4644"
+    },
+    {
+      "file": "390-challenge-auto.png",
+      "title": "第17关 · 无操作自动倒计时",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：完成 16 关",
+      "mode": "play",
+      "sha256": "e8e4cb7a9e9534ce53580b299014e0cf7e3c3d136d79965bf72128455b06ceca"
+    },
+    {
+      "file": "390-home-living.png",
+      "title": "首页 · 轻浮、暖光与扫光",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：完成 22 关",
+      "mode": "home",
+      "sha256": "f73e6cf09855b7d7664c8dd93a83796aee95cd3bb62e491afca671e52b9ad360"
+    },
+    {
+      "file": "390-route-ring.png",
+      "title": "航线 · 星环终点",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：完成 26 关",
+      "mode": "chapter",
+      "sha256": "a7f1e883b23bfeb48f3f906586b6b14e613f90f733cf045f8ded0b9fab5e3697"
+    },
+    {
+      "file": "390-play-idle-dual.png",
+      "title": "双舱 · 思考时的暖光与眨眼",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：完成 47 关",
+      "mode": "play",
+      "sha256": "a0deff473829c7e286c005de216113d6222aa0e857cb72a41f5fb22c44445518"
+    },
+    {
+      "file": "390-home-complete.png",
+      "title": "首页 · 全部通关",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：完成 60 关",
+      "mode": "home",
+      "sha256": "b05e20305d489e9c5019c8fb5b5ec1dd00772ebb8c197a21da50976eaf495542"
+    },
+    {
+      "file": "320-route-fresh.png",
+      "title": "航线 · 初次出发",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：完成 0 关",
+      "mode": "chapter",
+      "sha256": "0a554ff57c100176df06f985f0a594feed12b905c114a620dfd6efcd30e0119c"
+    },
+    {
+      "file": "320-route-locked.png",
+      "title": "航线 · 章节未解锁",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：完成 0 关",
+      "mode": "chapter",
+      "sha256": "3edab742250834bfe865fd7d5404ed01f513c0833251633a5f2aea3ad3a8b636"
+    },
+    {
+      "file": "320-home.png",
+      "title": "首页",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：完成 0 关",
+      "mode": "home",
+      "sha256": "ba67ca2f253fcc94fa7d89f6b67fad0198c49de005f857831ed83aa1f259ec52"
+    },
+    {
+      "file": "320-friends-unmet.png",
+      "title": "伙伴手记 · 尚未相遇",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：完成 0 关",
+      "mode": "friends",
+      "sha256": "4781df21c1aaa891b646906df229820b29fef8257dc3bfd28daa44c85a12746c"
+    },
+    {
+      "file": "320-album-empty.png",
+      "title": "相册 · 前三站尚未收集",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：完成 0 关",
+      "mode": "album",
+      "sha256": "974b5040c75264ff1bb54aca90bea7b4efa7a1b941de2a106aa38b09d34071e2"
+    },
+    {
+      "file": "320-album-empty-2.png",
+      "title": "相册 · 后三站尚未收集",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：完成 0 关",
+      "mode": "album",
+      "sha256": "25c83f356f4d819aa531919145ab6c577e84d683e0813370b7fb4c3f4f2e50d6"
+    },
+    {
+      "file": "320-postcard-empty.png",
+      "title": "薄荷星 · 尚未收集",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：完成 0 关",
+      "mode": "postcard",
+      "sha256": "958eee2ef31dc344b16e70e32b7478be60d5c410bdb9262bbaf49e25220630ec"
+    },
+    {
+      "file": "320-play-idle-single.png",
+      "title": "单舱 · 思考时的暖光与眨眼",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：完成 3 关",
+      "mode": "play",
+      "sha256": "58739677c55424d2d1d940f5681f03d3b5f381ca88f90895fc4d3b24f20dbe0c"
+    },
+    {
+      "file": "320-route-progress.png",
+      "title": "航线 · 旅途中",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：完成 5 关",
+      "mode": "chapter",
+      "sha256": "95b14c45c8743888437f6625af15976538f294753cfb089a0c949f95b037bea9"
+    },
+    {
+      "file": "320-settings-route.png",
+      "title": "航线设置",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：完成 5 关",
+      "mode": "chapter",
+      "sha256": "e514e1f611cdd1eb2f897e986890bffa8863f13aff53ef37c1b5be0507f03789"
+    },
+    {
+      "file": "320-route-focus.png",
+      "title": "航线 · 出发镜头推进",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：完成 5 关",
+      "mode": "chapter",
+      "sha256": "cf6a2190819812ad641a8ab5cf1664379f6bdaceba5bc2a63de8cfb8a8d9af35"
+    },
+    {
+      "file": "320-album-partial.png",
+      "title": "相册 · 部分收集",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：完成 5 关",
+      "mode": "album",
+      "sha256": "f66fc2b025dd2f13c444308816c87ee1e2430064077c79bf5c0b53ba7f05672d"
+    },
+    {
+      "file": "320-postcard-partial.png",
+      "title": "薄荷星 · 已收一块",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：完成 5 关",
+      "mode": "postcard",
+      "sha256": "d0e18f29bb3248c8dda4c57d2eaebca0827ba4056b801616846fd0010fa826e2"
+    },
+    {
+      "file": "320-home-progress.png",
+      "title": "首页 · 旅途中",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：完成 6 关",
+      "mode": "home",
+      "sha256": "1342a1cce77263e36dbeb6bf1c01df79f5e17d47ec37b21ba1f9b84d04028fb6"
+    },
+    {
+      "file": "320-challenge-time.png",
+      "title": "倒计时挑战",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：完成 6 关",
+      "mode": "play",
+      "sha256": "43e47875e3530ea0ff3f01f3728cb01ce2b91faebed73b65f715dce56b1caf5a"
+    },
+    {
+      "file": "320-challenge-rules.png",
+      "title": "限时挑战 · 自动计时说明",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：完成 6 关",
+      "mode": "play",
+      "sha256": "6d9cb90ec7051f7effcae5f1bc4f2e66507da714b76d2286751782615bd88105"
+    },
+    {
+      "file": "320-challenge-failed.png",
+      "title": "挑战失败与重试",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：完成 6 关",
+      "mode": "play",
+      "sha256": "5b6ecdee080673fd3c4021f9b2a55410f84feaaedf65c9729c6838bff39b310c"
+    },
+    {
+      "file": "320-challenge-moves.png",
+      "title": "限步挑战",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：完成 10 关",
+      "mode": "play",
+      "sha256": "891275264ba2305c3a893c8855ccbd2fc88fa1a33da95d914653cd6b23495407"
+    },
+    {
+      "file": "320-postcard-celebration.png",
+      "title": "首次收齐明信片",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：完成 12 关",
+      "mode": "postcard",
+      "sha256": "02ce007a757a3ec53266d8b36247cb1010aced34cbc012fbb674b755232dd9d8"
+    },
+    {
+      "file": "320-travel.png",
+      "title": "跨星飞行",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：完成 12 关",
+      "mode": "travel",
+      "sha256": "5ae5ff1c9973b0b7df01aa94c7a3745bff70c116541ae3069a21498bd3e74595"
+    },
+    {
+      "file": "320-home-chapter.png",
+      "title": "首页 · 完成12关，继续13关",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：完成 12 关",
+      "mode": "home",
+      "sha256": "cb1a46e85b75af64e4b63733232b3a55bf9f2bf3cabae1801b3edb306b26da11"
+    },
+    {
+      "file": "320-route-hierarchy.png",
+      "title": "航线 · 当前17关与未来关卡",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：完成 16 关",
+      "mode": "chapter",
+      "sha256": "14f2a214db7b0be081a53b1eca83eeb585f3f487f0f317e2ed8e0b8a6547283c"
+    },
+    {
+      "file": "320-route-spacing.png",
+      "title": "航线 · 15与16关岛屿间距",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：完成 16 关",
+      "mode": "chapter",
+      "sha256": "e004aec7b73abaa06cd6b87bdb9b00d4979b51e0622c7eaa370d668e8dd06d45"
+    },
+    {
+      "file": "320-route-status.png",
+      "title": "航线 · 已通关、出发与未解锁",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：完成 16 关",
+      "mode": "chapter",
+      "sha256": "e84f53f73cadb527333de6e64fdbc0e8265332c5542759b91cbac1d6f4c6ef8c"
+    },
+    {
+      "file": "320-challenge-auto.png",
+      "title": "第17关 · 无操作自动倒计时",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：完成 16 关",
+      "mode": "play",
+      "sha256": "cb18bfb6ca15419afba27b4a6317eb74a77f63a0a84f38dc934af4809dc1af59"
+    },
+    {
+      "file": "320-home-living.png",
+      "title": "首页 · 轻浮、暖光与扫光",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：完成 22 关",
+      "mode": "home",
+      "sha256": "aed0d59ef3aa99eb616269b77f17deacfff2ecd993e816dfabeb011e114a1d37"
+    },
+    {
+      "file": "320-route-ring.png",
+      "title": "航线 · 星环终点",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：完成 26 关",
+      "mode": "chapter",
+      "sha256": "e7e15109f33d1f4069278baad26a17238a0c2a41aed2398f9b802b28a2319891"
+    },
+    {
+      "file": "320-play-idle-dual.png",
+      "title": "双舱 · 思考时的暖光与眨眼",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：完成 47 关",
+      "mode": "play",
+      "sha256": "69fbc56c7b729394974c8e819256667229bf0218baef41a89e2eebbdda8d64a8"
+    },
+    {
+      "file": "320-home-complete.png",
+      "title": "首页 · 全部通关",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：完成 60 关",
+      "mode": "home",
+      "sha256": "ed0ae57c0eee7529fcd49db41e6c092536607d68b38bdcb3c998e0153f1cea73"
+    },
+    {
+      "file": "390-victory-launch.png",
+      "title": "通关 · 合舱点火",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：真实拖放完成第1关，播放2.4秒起飞流程",
+      "mode": "launch",
+      "sha256": "3e93b00242423289343e1842ebbb871542e0cf2edc1aa2b15d22b7a887014ab8"
+    },
+    {
+      "file": "390-victory-handoff.png",
+      "title": "通关 · 起飞结束柔和衔接",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：真实拖放完成第1关，播放2.4秒起飞流程",
+      "mode": "chapter",
+      "sha256": "e93ff2abb5076848af0df1536bf384e718b86b9310de7f32cd102eb42fc8d823"
+    },
+    {
+      "file": "390-victory-route.png",
+      "title": "通关 · 奖励后返回航线",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档：真实拖放完成第1关，播放2.4秒起飞流程",
+      "mode": "chapter",
+      "sha256": "300a9584d1b881d1312f6d6a0108648cec479a737b547d8afc05597c95601840"
+    },
+    {
+      "file": "320-victory-launch.png",
+      "title": "通关 · 合舱点火",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：真实拖放完成第1关，播放2.4秒起飞流程",
+      "mode": "launch",
+      "sha256": "b60ec701bdfdb8e31f14270ff0af1f9c3011e5b88d3ffced6a9a872dcaf67d6d"
+    },
+    {
+      "file": "320-victory-handoff.png",
+      "title": "通关 · 起飞结束柔和衔接",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：真实拖放完成第1关，播放2.4秒起飞流程",
+      "mode": "chapter",
+      "sha256": "2fbf8dfbefe6752b48d634fd012f2e0ed8cc44d4b27b1bd974660db400430733"
+    },
+    {
+      "file": "320-victory-route.png",
+      "title": "通关 · 奖励后返回航线",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档：真实拖放完成第1关，播放2.4秒起飞流程",
+      "mode": "chapter",
+      "sha256": "117aa222e2836c48436478252e9dddd79e67b10ad509a111e301ad630bb6fb49"
+    },
+    {
+      "file": "390-loading.png",
+      "title": "资源加载 · 准备旅途",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档；拦截一个必需图片请求验证真实加载与失败状态",
+      "mode": "loading",
+      "sha256": "ebfa004530276f572faaac38abeff3497ccde4fcb1e258e7abf5bd818b1cd7eb"
+    },
+    {
+      "file": "390-loading-failed.png",
+      "title": "资源加载失败 · 重试",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离存档；拦截一个必需图片请求验证真实加载与失败状态",
+      "mode": "loading-failed",
+      "sha256": "a1b345917c6cf5394032a73cbc8388c9c514f36ff6c46945ac714615c1aab6ad"
+    },
+    {
+      "file": "320-loading.png",
+      "title": "资源加载 · 准备旅途",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档；拦截一个必需图片请求验证真实加载与失败状态",
+      "mode": "loading",
+      "sha256": "b722e247b76f7a4763ab16427340edff5d60fc9e3365f8d80d157e1bd21b859d"
+    },
+    {
+      "file": "320-loading-failed.png",
+      "title": "资源加载失败 · 重试",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离存档；拦截一个必需图片请求验证真实加载与失败状态",
+      "mode": "loading-failed",
+      "sha256": "8224bda6e29bcc94266ca2c2b7032b01b3486d9d8d293740e63a7dd390316350"
+    },
+    {
+      "file": "390-home-save-protected.png",
+      "title": "首页 · 原始记录保护",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离损坏存档；仅备份写入失败，主存档保持原文",
+      "mode": "home",
+      "sha256": "e7f9d80b0cb203d0f0e8df38d3547373b01ae78c168de4f0047bce6b1c8d1a9e"
+    },
+    {
+      "file": "390-play-save-blocked.png",
+      "title": "保存暂不可用 · 仍可游玩",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离损坏存档；仅备份写入失败，主存档保持原文",
+      "mode": "play",
+      "sha256": "c3b535c4182c42116465972c14e7391aab1c75e2e080eae2f408bbdd56c7866d"
+    },
+    {
+      "file": "320-home-save-protected.png",
+      "title": "首页 · 原始记录保护",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离损坏存档；仅备份写入失败，主存档保持原文",
+      "mode": "home",
+      "sha256": "4c740bae4f272fd46d7ca6518708702002e69fbfda8aa788f187bdbe6dfecf07"
+    },
+    {
+      "file": "320-play-save-blocked.png",
+      "title": "保存暂不可用 · 仍可游玩",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离损坏存档；仅备份写入失败，主存档保持原文",
+      "mode": "play",
+      "sha256": "82860407d66c2705b4fc1405a45eebc1a108bac1fdf1eea1f0c7e6c502aa5264"
+    }
+  ]
+}

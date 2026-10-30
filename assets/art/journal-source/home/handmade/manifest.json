@@ -1,0 +1,16 @@
+{
+  "generator": "built-in image_gen",
+  "scope": "仅列当前生产源素材；当前界面以 currentGallery 为准。已删除的旧示意图不再作为可用素材列出。",
+  "assets": [
+    {
+      "file": "ui-components.png",
+      "source": "/Users/maerun/.codex/generated_images/01a17bdc-9e1d-7a02-b9c3-20c986c3d6ce/exec-f7221b9b-73eb-4715-bbbc-c672b9df1ca1.png",
+      "width": 941,
+      "height": 1672,
+      "bytes": 2124223,
+      "sha256": "1c225ea2ee5cbc40356981165e2f99168763cf8aced6121a90bc07c99bae52ea",
+      "role": "source-artwork"
+    }
+  ],
+  "currentGallery": "../../../../../docs/game-design/screens/home/index.html"
+}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
-import {root,requireFromTest} from './runtime-harness.mjs';
+import {root,requireFromTest,loadRendererArt} from './runtime-harness.mjs';
 const {LEVELS}=requireFromTest(path.join(root,'dist/levels.js'));
 const {newAttempt}=requireFromTest(path.join(root,'dist/core.js'));
 const {freshSave}=requireFromTest(path.join(root,'dist/storage.js'));
@@ -15,7 +15,7 @@ function fixture(){
   const noop=()=>{},context=new Proxy({createLinearGradient:()=>({addColorStop:noop}),measureText:()=>({width:10})},{get:(o,k)=>k in o?o[k]:noop,set:(o,k,v)=>(o[k]=v,true)});
   let height=844;
   const renderer=makeRenderer({getContext:()=>context},{touchOnly:true,viewport:()=>({width:390,height,pixelRatio:2})});
-  renderer.setArtAsset('hull',{width:1254,height:1254});
+  loadRendererArt(renderer);
   const level=LEVELS[0],a=newAttempt(level);a.placements=structuredClone(level.solution);
   const ui={mode:'launch',level,a,geometry:layout(level,a),save:freshSave(),modal:null,selected:null,drag:null,preview:null,returning:null,landing:null,time:0,launchTime:0,pops:{},notice:null,reduced:false};
   return {renderer,ui,cacheSizes,cellContourCommands,resize:h=>{height=h;renderer.resize();ui.geometry=renderer.getLayout(level,a);}};

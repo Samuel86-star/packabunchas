@@ -1,0 +1,13 @@
+{
+  "tool": "image_gen.imagegen",
+  "reference": "cabin-complete.png",
+  "generatedFile": "exec-2a648055-1b8a-4d5f-8076-9deb79ad4a5f.png",
+  "prompt": "Create a TALLER near-square version of this exact full spaceship cabin sprite, on a PORTRAIT 1024x1536 transparent canvas. The central empty teal opening MUST be a perfect SQUARE, not a horizontal rectangle. It should be about 580 pixels wide and 580 pixels tall. The complete outer ship should be about 920 pixels wide and 1060 pixels tall. Leave clear transparent margins. The ship has the same cream enamel paper painted surfaces, teal patches, star roof medallion, antenna, paired upper lamps, blank plaque on boarding ramp, and BOTH entire rounded outer sides and complete side windows. Recompose the sides naturally for the taller square cabin. CRITICAL: Position each oval side porthole near the VERTICAL MIDDLE of its side wall, not at the top. Keep portholes proportional and tactile. Put each small brass clasp below its porthole. Side wall above and below these details is mostly plain lightly fibrous cream enamel so it can stretch in UI. The outer contour remains smooth and bulbous, no disconnected engines. Matte low saturation watercolor, no shiny plastic. No typography, no grid, no characters, no separate controls. True transparent alpha all around the entire ship, no shadow or glow outside. Keep antenna, bottom feet, ramp, both sides entirely within canvas. Do not stretch existing texture into vertical streaks; repaint naturally. Large square empty central teal area is the most important constraint.",
+  "opening": [
+    280,
+    444,
+    610,
+    554
+  ],
+  "usage": "Portrait board frame; labels and counts remain code-rendered."
+}

@@ -1,0 +1,19 @@
+Tool: built-in image_gen
+Purpose: stronger celebratory expressions and visible cosmic setting, app icon candidate.
+Output: packabunchas-app-icon-cosmic-joy-144.png, 144x144 PNG, exported using macOS sips.
+Source copy: packabunchas-app-icon-cosmic-joy-source.png
+Generated source: /Users/maerun/.codex/generated_images/01a18ab5-81be-7423-9910-60e6d674270e/exec-124c483f-dd30-4145-9e01-45fe020a121b.png
+Edit reference: packabunchas-app-icon-joyful-source.png
+
+Prompt:
+Edit this Packabunchas app icon to make the shared victory MUCH more joyful and the outer-space setting immediately unmistakable at 144x144 pixels. Preserve the exact four fitted polyomino companion silhouettes, cream-white/teal cargo spacecraft, front star badge and handmade watercolor aesthetic.
+EXPRESSIONS: bold delightful celebration, clearly different emotions. Mint L at left laughs with exuberant happy closed crescent eyes and a wide open laughing smile, small pink tongue. Lavender top-right has an excited wink (one happy closed eye, one lively oval eye) and a broad open delighted smile. Yellow middle Z has two happy raised crescent eyes and a big joyful laughing smile. Coral bottom bar has happy tightly curved laughing eyes and a wide proud grin with a simple tiny cream tooth highlight. Enlarge visible expressions by about 20 percent, maintaining enough body around faces. Warm rosy cheeks. These are joyful companions after solving a puzzle, not crazed or screaming. No giant glass doll eyes, no hands or legs. Exactly one face per continuous shape.
+ACTION: lively buoyant banking takeoff toward the upper right, visibly tilted about 9-11 degrees clockwise in the image, entire ship and packed group rotate together. Keep a nearly frontal cargo opening so shapes stay perfectly legible; use only subtle foreshortening. Add two compact curved warm-gold exhaust trails streaming down-left, soft watercolor edges and a few amber particles, enough to communicate motion but subordinate to faces. Ship about 82-85% canvas width, positioned slightly below center to leave actual SPACE scenery visible above it. No important part cropped. Do not deform individual shapes or break their fitted arrangement.
+SPACE BACKGROUND: replace the mostly plain paper-grain backdrop with a clear richly colored yet simple watercolor cosmos. In the upper-left background, one clearly readable small ringed planet: muted pale turquoise/lavender globe with a pale creamy-gold diagonal Saturn-like ring. Planet including ring occupies around 24% canvas width, fully readable against dark indigo and away from faces, with part of its bottom optionally behind the ship. Add a soft broad blue-purple nebula wash behind the upper-right area, 2 short delicate diagonal shooting stars in spare background, and only a few four-point star glints and sparse stardust. No terrestrial clouds, no cities, no text. The planet silhouette is critical: readable even at 144px, not just a tiny dot. Background lower contrast than spacecraft, no overpacked galaxy.
+PRESERVE EXACT OCCUPANCY, no letters drawn:
+GPPP
+GYYP
+GGYY
+RRRR
+Green one L, lavender one rotated mirrored L, yellow one Z, coral one horizontal bar. Keep same colors in softened mint, lavender, butter yellow, coral peach, continuous matte watercolor/soft cloth surface, no grids drawn over body, no jigsaw tabs or sockets, no limbs.
+Restore clear hierarchy: happy faces and colored fitted bodies first, iconic cream/teal spaceship second, ringed planet and small stars third. Clean simple larger shapes, soft warm light on faces, star emblem a modest completion sparkle, no excessive glowing gold frame. Full-bleed square opaque image, no rounded outer corners, no text or watermark. Final output for 144px app icon with safe corner clearance for squircle masking.

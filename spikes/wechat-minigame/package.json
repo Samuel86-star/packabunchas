@@ -1,5 +1,5 @@
 {
-  "name": "packabunchas-wechat-50-development",
+  "name": "packabunchas-wechat",
   "private": true,
   "scripts": {
     "build": "node build.mjs",

@@ -1,0 +1,99 @@
+{
+  "generatedAt": "2026-10-27",
+  "sourceDirectory": "Codex generated_images/01a17bdc-9e1d-7a02-b9c3-20c986c3d6ce",
+  "referenceChain": {
+    "handmade/portraits/buddy-08.png": "handmade/portraits/buddy-04.png",
+    "handmade/portraits/buddy-12.png": "handmade/portraits/buddy-04.png",
+    "handmade/portraits/buddy-16.png": "handmade/portraits/buddy-04.png",
+    "handmade/portraits/buddy-19.png": "handmade/portraits/buddy-04.png",
+    "handmade/portraits/buddy-25.png": "handmade/portraits/buddy-04.png"
+  },
+  "scope": "仅列当前生产源素材；当前界面以 currentGallery 为准。已删除的旧示意图不再作为可用素材列出。",
+  "files": [
+    {
+      "path": "handmade/journal-components.png",
+      "bytes": 2377867,
+      "sha256": "05fc1c971f53d3ed61da78b958626cc25af57c8d8f21737cac442952fcd732c0",
+      "width": 941,
+      "height": 1672,
+      "sourceFile": "exec-ff703b61-dd2e-4d0d-8289-3d502175f0dc.png",
+      "promptKey": "components",
+      "purpose": "Blank journal, brass keys and leather button, with original alpha",
+      "provider": "Built-in image_gen",
+      "sourcePreserved": true
+    },
+    {
+      "path": "handmade/portraits/buddy-04.png",
+      "sourceFile": "exec-600304f9-1af9-4719-933b-5de620e80354.png",
+      "promptKey": "portrait04",
+      "purpose": "Complete watercolor buddy and cabin portrait; illustrative proportions",
+      "provider": "Built-in image_gen",
+      "sourcePreserved": true,
+      "bytes": 2904271,
+      "sha256": "998cfdf323b2361ff36cae9b5d16568a0497ccd89164d862eb76abe468d602fc",
+      "width": 1774,
+      "height": 887
+    },
+    {
+      "path": "handmade/portraits/buddy-08.png",
+      "sourceFile": "exec-0107fb62-676d-4631-8b4d-277be1d335de.png",
+      "promptKey": "portrait08",
+      "purpose": "Complete watercolor buddy and cabin portrait; illustrative proportions",
+      "provider": "Built-in image_gen",
+      "sourcePreserved": true,
+      "bytes": 2758699,
+      "sha256": "d2f33911d7e2a86b22fd0cfab35c1be9403a76153002cf25166ef7b575498f50",
+      "width": 1774,
+      "height": 887
+    },
+    {
+      "path": "handmade/portraits/buddy-12.png",
+      "sourceFile": "exec-023c86f9-295a-4f0f-a001-72f296d8a90c.png",
+      "promptKey": "portrait12",
+      "purpose": "Complete watercolor buddy and cabin portrait; illustrative proportions",
+      "provider": "Built-in image_gen",
+      "sourcePreserved": true,
+      "bytes": 2742767,
+      "sha256": "27f885450628da10e4fe01ee823f52473581234927fc900fdd21a2bf21357a23",
+      "width": 1774,
+      "height": 887
+    },
+    {
+      "path": "handmade/portraits/buddy-16.png",
+      "sourceFile": "exec-5aa11de3-ee4f-4cab-804a-ec009f1c6ccd.png",
+      "promptKey": "portrait16",
+      "purpose": "Complete watercolor buddy and cabin portrait; illustrative proportions",
+      "provider": "Built-in image_gen",
+      "sourcePreserved": true,
+      "bytes": 2681137,
+      "sha256": "c6fbc00e6c4410941d568c2ea3998945a5856f2728a26f4810434c6ccf17f4b8",
+      "width": 1774,
+      "height": 887
+    },
+    {
+      "path": "handmade/portraits/buddy-19.png",
+      "sourceFile": "exec-fcf8e256-7198-43e7-8ebf-17dc913b200b.png",
+      "promptKey": "portrait19",
+      "purpose": "Complete watercolor buddy and cabin portrait; illustrative proportions",
+      "provider": "Built-in image_gen",
+      "sourcePreserved": true,
+      "bytes": 2787295,
+      "sha256": "d611ec30c2e9e97c48b9697a0f4de450931da29cf755f692fb35076a9afd8a0b",
+      "width": 1774,
+      "height": 887
+    },
+    {
+      "path": "handmade/portraits/buddy-25.png",
+      "sourceFile": "exec-0ecf55f1-b742-4ef1-8003-942e8f4de13a.png",
+      "promptKey": "portrait25",
+      "purpose": "Complete watercolor buddy and cabin portrait; illustrative proportions",
+      "provider": "Built-in image_gen",
+      "sourcePreserved": true,
+      "bytes": 2714872,
+      "sha256": "399467c411f943b2a79b2650532fa9b5c4b9bdfae338fabd08df8a619e2b189d",
+      "width": 1774,
+      "height": 887
+    }
+  ],
+  "currentGallery": "../../../../docs/game-design/screens/friends/index.html"
+}

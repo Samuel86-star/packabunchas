@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import {LEVELS} from '../levels.js';
 import {newAttempt} from '../core.js';
 import {freshSave} from '../storage.js';
-const out=new URL('../validation/auto-flow/launch/',import.meta.url);await fs.mkdir(out,{recursive:true});
+const out=new URL('file:///tmp/xingji-departure-browser/');await fs.mkdir(out,{recursive:true});
 const save=freshSave();save.current=newAttempt(LEVELS[0]);save.current.placements={A:structuredClone(LEVELS[0].solution.A)};
 const browser=await chromium.launch(),errors=[],results=[];
 try{
@@ -17,7 +17,7 @@ try{
       CanvasRenderingContext2D.prototype.clearRect=function(...args){window.paints++;return clear.apply(this,args);};
       if(scenario!=='idle'){let id=0;window.requestAnimationFrame=()=>++id;window.cancelAnimationFrame=()=>{};}
     },{save,scenario});
-    await page.goto('http://127.0.0.1:8765/spikes/wechat-minigame/tests/browser-harness.html');
+    await page.goto((process.env.GAME_URL??'http://127.0.0.1:8769')+'/spikes/wechat-minigame/tests/browser-harness.html');
     await page.waitForFunction(()=>!!window.render_game_to_text,null,{polling:30});
     await page.waitForFunction(()=>Object.values(JSON.parse(render_game_to_text()).art).every(v=>v==='ready'),null,{polling:30});
     const read=()=>page.evaluate(()=>JSON.parse(render_game_to_text()));
@@ -29,27 +29,27 @@ try{
     await page.evaluate(()=>advanceTime(0));
     if(scenario==='frames'){
       let previous=0;
-      for(const [name,at]of [['open',0],['closing',330],['closed',560],['ignition',700],['ascent',1060],['gone',1440],['entry',1560],['next',1740]]){
+      for(const [name,at]of [['open',0],['closing',528],['closed',896],['ignition',1120],['ascent',1696],['gone',2304],['route',2445],['settled',2660]]){
         await page.evaluate(ms=>advanceTime(ms),at-previous);previous=at;
         await page.screenshot({path:new URL(name+'.png',out).pathname});
-        const s=await read();assert.equal(s.mode,at<1500?'launch':'play');assert(!s.buttons.some(b=>b.id==='next'));
+        const s=await read();assert.equal(s.mode,at<2400?'launch':'chapter');assert(!s.buttons.some(b=>b.id==='next'));
       }
       assert.equal((await read()).levelArrival,null);assert.equal((await read()).level.id,2);
     }else if(scenario==='idle'){
-      await page.waitForFunction(()=>JSON.parse(render_game_to_text()).mode==='play'&&JSON.parse(render_game_to_text()).levelArrival===null);
-      await page.waitForTimeout(100);const n=await page.evaluate(()=>paints);await page.waitForTimeout(350);assert.equal(await page.evaluate(()=>paints),n,'settled next puzzle stops painting');
+      await page.waitForFunction(()=>JSON.parse(render_game_to_text()).mode==='chapter'&&JSON.parse(render_game_to_text()).levelArrival===null);
+      await page.waitForTimeout(100);const n=await page.evaluate(()=>paints);await page.waitForTimeout(350);assert((await read()).ambient.active || await page.evaluate(()=>paints)===n);
     }else if(scenario==='skip'){
-      await click('skip');assert.equal((await read()).mode,'play');assert.equal((await read()).level.id,2);
+      await click('skip');assert.equal((await read()).mode,'chapter');assert.equal((await read()).level.id,2);
     }else if(scenario==='menu'){
       await page.evaluate(()=>advanceTime(400));await click('menu');const at=(await read()).launchTime;
       await page.evaluate(()=>advanceTime(3000));assert.equal((await read()).launchTime,at);
-      await click('modal-dismiss');await page.evaluate(()=>advanceTime(1800));assert.equal((await read()).mode,'play');
+      await click('modal-dismiss');await page.evaluate(()=>advanceTime(2400));assert.equal((await read()).mode,'chapter');
     }else if(scenario==='reduced'){
-      await page.evaluate(()=>advanceTime(200));assert.equal((await read()).mode,'play');assert.equal((await read()).level.id,2);assert.equal((await read()).levelArrival,null);
+      await page.evaluate(()=>advanceTime(2400));assert.equal((await read()).mode,'chapter');assert.equal((await read()).level.id,2);assert.equal((await read()).levelArrival,null);
     }else{
       await page.reload();await page.waitForFunction(()=>!!window.render_game_to_text,null,{polling:30});await page.evaluate(()=>advanceTime(0));
-      if((await read()).mode==='home')await click('home-continue');
-      assert.equal((await read()).mode,'play');assert.equal((await read()).level.id,2);assert.equal((await read()).levelArrival,null);assert.deepEqual((await read()).progress.cleared,[1]);
+      if((await read()).mode==='home')await click('home-route');
+      assert.equal((await read()).mode,'chapter');assert.equal((await read()).level.id,2);assert.equal((await read()).levelArrival,null);assert.deepEqual((await read()).progress.cleared,[1]);
     }
     results.push({scenario,passed:true});const video=page.video();await context.close();
     if(video)await fs.copyFile(await video.path(),new URL('departure.webm',out));

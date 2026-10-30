@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {LINKED_LEVELS} from '../linked-level.js';
+import {CABIN_LEVELS as LINKED_LEVELS} from './fixtures/cabin-levels.js';
+import {PRODUCTION_CAMPAIGN as LINKED_CATALOG} from '../production-campaign.js';
 import {LINKED_CAMPAIGN_LEVELS} from '../linked-campaign-data.js';
 import {RELAY_CAMPAIGN_LEVELS} from '../relay-campaign-data.js';
 import {TRANSFER_CAMPAIGN_LEVELS} from '../transfer-campaign-data.js';

@@ -24,7 +24,7 @@ test('dismissing the hint offer never consumes help or changes the ongoing rescu
   click(h,game,'hint');assert(game.getState().buttons.some(b=>b.id==='modal-show-hint'));
   click(h,game,'modal-show-hint');assert.equal(game.getState().modal,null);
   assert.equal(game.getState().selected,granted.id);assert.deepEqual(game.getState().hint,granted);
-  game.advanceTime(4000);assert.equal(h.frames.size,0);game.destroy();
+  game.advanceTime(4000);assert.equal(h.frames.size,game.getState().ambient.active?1:0);game.destroy();
 });
 
 test('recovery hints explain moving a partner back and stop offering replay after that move',()=>{

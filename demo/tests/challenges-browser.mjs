@@ -23,7 +23,7 @@ for(const host of ['web','wechat'])for(const width of [320,390])for(const id of 
  assert.equal((await read()).challenge.kind,level.challenge.kind);
  if([7,11].includes(id))await page.screenshot({path:new URL(`${host}-${width}-L${id}-hud.png`,out).pathname});
  if(level.challenge.kind==='time'){
-   await step(60000);assert.equal((await read()).challenge.remaining,level.challenge.limit*1000);await select('A');await step(1000);
+   assert((await read()).challenge.started);const before=(await read()).challenge.remaining;await step(1000);assert((await read()).challenge.remaining<=before-1000);assert.equal((await read()).selected,null);
    await tap('menu');const paused=(await read()).challenge.remaining;await step(60000);assert.equal((await read()).challenge.remaining,paused);await tap('modal-dismiss');
    for(let i=0;i<3;i++)await step(60000);assert.equal((await read()).modal,'challenge-failed');
  }else{
@@ -32,8 +32,8 @@ for(const host of ['web','wechat'])for(const width of [320,390])for(const id of 
  }
  assert.equal((await read()).modal,'challenge-failed');
  if([7,11].includes(id))await page.screenshot({path:new URL(`${host}-${width}-L${id}-retry.png`,out).pathname});
- await page.reload();await page.waitForFunction(()=>typeof window.render_game_to_text==='function'&&JSON.parse(window.render_game_to_text()).buttons.length>0);await tap('home-continue');assert.equal((await read()).modal,'challenge-failed');await tap('modal-restart');assert.equal((await read()).challenge.remaining,level.challenge.limit*(level.challenge.kind==='time'?1000:1));
- if(id===11&&width===390){await tap('menu');await tap('modal-chapter');await page.screenshot({path:new URL(`${host}-route.png`,out).pathname});await tap('level-11');}
+ await page.reload();await page.waitForFunction(()=>typeof window.render_game_to_text==='function'&&JSON.parse(window.render_game_to_text()).buttons.length>0);await tap('home-continue');assert.equal((await read()).modal,'challenge-failed');await tap('modal-restart');const retry=(await read()).challenge;if(retry.kind==='time'){assert(retry.started);assert(retry.remaining<=retry.limit*1000&&retry.remaining>retry.limit*1000-1000);}else assert.equal(retry.remaining,retry.limit);
+ if(id===11&&width===390){await tap('back');await page.screenshot({path:new URL(`${host}-route.png`,out).pathname});await tap('level-11');}
  for(const p of level.pieces){await select(p.id);let piece=(await read()).pieces.find(q=>q.id===p.id);while(piece.rotation!==0){await tap('rotate');piece=(await read()).pieces.find(q=>q.id===p.id);}await drag(p.id,level.solution[p.id]);assert((await read()).pieces.find(q=>q.id===p.id).placed);}
  assert.equal((await read()).mode,'launch');await step(100);assert.equal((await read()).mode,'launch');await step(3000);assert.equal((await read()).level.id,id+1);assert.equal((await read()).mode,'play');
  results.push({host,width,id,failureReloadRetryWin:true});await context.close();
