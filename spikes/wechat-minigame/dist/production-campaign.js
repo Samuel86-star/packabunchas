@@ -8,7 +8,7 @@ const {linkedFeel}=require('./linked-feel.js');
 const {linkedGuide,learnCabin}=require('./linked-guide.js');
 const {nextLinkedHint,restoreLinkedHint}=require('./linked-hint.js');
 
-// One production journey and save ledger; prototype catalogs remain isolated.
+// One production journey and save ledger shared by web and WeChat.
 const levels=[...CAMPAIGN.levels,...LINKED_CAMPAIGN_LEVELS,...RELAY_CAMPAIGN_LEVELS,...TRANSFER_CAMPAIGN_LEVELS];
 const chapters=[...CAMPAIGN.chapters,
  {id:4,name:'转盘星',location:'转盘港',start:31,end:40,availableEnd:40,postcardAvailable:true,postcardArt:'postcard-turntable',milestones:[33,36,38,40],caption:['转过一圈又一圈，','总有伙伴在下一站等你。']},

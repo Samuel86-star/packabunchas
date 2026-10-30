@@ -1,36 +1,26 @@
-# 星际拼客 · 正式60关共享代码
+# 共享游戏源码
 
-本目录是网页端与微信小游戏共用代码的来源。使用原生 JavaScript 与 Canvas 2D，微信平台适配工程位于 [spikes/wechat-minigame](../spikes/wechat-minigame/README.md)。
+此目录提供网页端与微信小游戏共用的 Canvas 2D 游戏实现。玩法、系统和截图统一见 [game-design](../docs/game-design/README.md)。
 
-在项目根目录运行 `python3 -m http.server 8765`，打开 http://127.0.0.1:8765/demo/ 。请通过HTTP访问，不直接以file://加载ES模块。
+在项目根目录运行 `python3 -m http.server 8767 --directory .`，访问 `/demo/`。请使用 HTTP，不直接通过 file:// 加载 ES 模块。游戏只有正式旅程入口；正式设置不提供开发试玩，新关卡按需提供独立体验地址。
 
-## 当前内容
+## 代码入口
 
-最新独立试玩：[换班空间站51—60关](./?sample=transfer60)，独立存档，含换固定侧、恢复联动和临时停靠。
+- `production-campaign.js`：正式目录及章节组合。
+- `levels.js`、`linked-campaign-data.js`、`relay-campaign-data.js`、`transfer-campaign-data.js`：正式关卡数据。
+- `core.js`、`linked-hint.js`：规则与提示求解。
+- `storage.js`、`controller.js`：存档、交互与流程。
+- `render.js`、`linked-ui.js` 及相关模块：绘制与布局。
+- `main.js`：浏览器适配；[微信工程](../spikes/wechat-minigame/README.md)使用同源模块。
 
-上一章节试玩：[接力船坞41—50关](./?sample=relay50)，可任选十关，独立存档。
+浏览器只在 `localhost`／`127.0.0.1` 暴露 `window.advanceTime`；其他来源即使带 `preview`／`diagnostics` 参数也不开放手动推进。只读 `render_game_to_text` 保留用于诊断。这是入口契约，不是防篡改或服务端授权边界。
 
-此前的独立试玩：[转盘港31—40关](./?sample=linked40)。首次打开从31关开始，之后自动续玩；右上角「选关」可重玩任意一关。提示可以反复使用，会按当前局面给出实际下一步。此入口使用独立存档，正式旅程与六关样板存档独立，正式网页与微信目录现均为60关。
+## 验证
 
-- 薄荷星1–12、回声星13–24、星环星25–30、转盘港31–40、接力船坞41–50、换班空间站51–60；接受所有合法拼法。
-- 第7、17、26关倒计时；第11、22、29关限步；其余为普通拼图关。
-- 拖动、旋转、撤销、原30关每关一次免费提示；联动关可反复询问实际下一步、本机自动存档。
-- 普通过关合舱起飞后自动推进；章节末收集明信片并衔接下一星球；30关衔接转盘港，40关衔接接力船坞，50关衔接换班空间站，60关完成后可回看和重玩。
-- 六位伙伴、三张明信片、碎片收集、背景音乐、声音开关与轻动效。
-- 未接入商城、VIP、体力、排行榜、账号、云存档或广告。
+在项目根目录执行 `node --test demo/tests/*.test.js`。`tests/fixtures/` 保留正式关卡的参考路径、机制样例及数据生成脚本，这些不进入运行包。
 
-## 代码与验证
+浏览器脚本 `tests/*.mjs` 需要 Playwright、Chromium 和 HTTP 服务。测试使用隔离存档；临时日志和截图不提交。刷新游戏说明图册用 `tests/current-guide-browser.mjs`，方法见 [图册维护](../docs/game-design/README.md)。
 
-`production-campaign.js`：正式60关与界面组合；`levels.js`：原30关与收藏；`linked-campaign-data.js`：31—40关；`relay-campaign-data.js`：41—50关；`transfer-campaign-data.js`：51—60关；`core.js`：规则与提示求解；`storage.js`：存档；`controller.js`：交互和流程；`render.js`／`canvas-path.js`：绘制；`main.js`：浏览器适配。
+现用素材保留在 `assets/`；其中 `crew-l-sample` 是沿用的紫色 L 材质路径，已被正式关卡和微信构建使用，属于生产素材。素材实验室与独立样板入口已移除。
 
-```sh
-node --test demo/tests/*.test.js
-node spikes/wechat-minigame/build.mjs
-node --test spikes/wechat-minigame/tests/*.test.mjs
-```
-
-浏览器测试位于 tests/*.mjs，需要 Playwright、Chromium 和本地HTTP服务。保留全部回归脚本和旧档测试夹具；历史输出不作为运行依赖。
-
-[30关与章节设计](../docs/secondary-development/campaign-30.md) · [挑战规则](../docs/secondary-development/challenges.md) · [当前基线](../releases/current-30/README.md) · [音乐来源](../assets/audio/README.md)
-
-存档仅保存在当前浏览器／设备中；清理站点数据可能使进度丢失。本次目录清理不修改设备存档。原作版权与MIT声明见 [LICENSE](../LICENSE)。
+发布接口回归：`tests/debug-api-browser.mjs` 用本地代理模拟正式来源并检查正常入关；渲染成本采样：`tests/render-cost-browser.mjs` 测六场景真实 RAF、弹窗与轻动效停绘、两种渐变创建和控件签名序列化，默认每场景采样12秒，输出到 `/tmp/render-cost/`。浏览器计时不代表手机 GPU 或耗电。

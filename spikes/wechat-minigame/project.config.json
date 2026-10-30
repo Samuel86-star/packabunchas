@@ -52,6 +52,14 @@
       {
         "type": "file",
         "value": "LICENSE.txt"
+      },
+      {
+        "type": "file",
+        "value": "journey-assets/assets/fonts/OFL.txt"
+      },
+      {
+        "type": "file",
+        "value": "journey-assets/assets/fonts/star-journal.ttf"
       }
     ]
   },

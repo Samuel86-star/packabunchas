@@ -9,6 +9,10 @@
     {
       "name": "journey-assets",
       "root": "journey-assets"
+    },
+    {
+      "name": "journal-assets",
+      "root": "journal-assets"
     }
   ]
 }

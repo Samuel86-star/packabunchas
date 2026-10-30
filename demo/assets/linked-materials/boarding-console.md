@@ -2,12 +2,12 @@
 
 2026-10-23。由内置 image_gen 生成，不使用 CLI/API fallback。
 
-- 用户批准的概念图：docs/secondary-development/assets/concepts/boarding-console-approved.png
+- 用户批准的概念图：assets/art/reference/concepts/boarding-console-approved.png
 - 运行时空白材质：demo/assets/linked-materials/boarding-console.png（1536×1024，RGBA）
 - 原始概念输出：/Users/maerun/.codex/generated_images/01a1629f-39e4-7be2-bc7a-6204e7e11a08/exec-5bd1a0eb-beac-4927-aad6-78af16f5964a.png
 - 原始材质输出：/Users/maerun/.codex/generated_images/01a1629f-39e4-7be2-bc7a-6204e7e11a08/exec-2b20795b-e90c-482c-bf27-69b8b9272d08.png
 
-材质保留提示玻璃、空白铭牌、托盘、壳体和三枚空白键。linked-materials.js 在 Canvas 中按区域采样：提示屏、铭牌、托盘分别适配高度，安静的连接区域拉伸，按键独立九宫格绘制。文字、图标、伙伴以及提示标记均为原有运行时逻辑，未烘焙进图片。玻璃有效高度24 CSS px，整体头部36 CSS px，复用原有提示行和托盘上沿；未缩小船舱、伙伴或44px点击区域。仅用于浏览器联动样板，不进入当前提审30关包。
+材质保留提示玻璃、空白铭牌、托盘、壳体和三枚空白键。linked-materials.js 在 Canvas 中按区域采样：提示屏、铭牌、托盘分别适配高度，安静的连接区域拉伸，按键独立九宫格绘制。文字、图标、伙伴以及提示标记均为原有运行时逻辑，未烘焙进图片。玻璃有效高度24 CSS px，整体头部36 CSS px，复用原有提示行和托盘上沿；未缩小船舱、伙伴或44px点击区域。用于正式共享界面，微信使用优化后的分包材质。
 
 ## 概念图完整提示词
 
@@ -33,5 +33,5 @@ No annotations, no callout arrows, no watermark, no title outside machine, no jo
 Edit the supplied accepted mobile-game console concept into a production-ready BLANK UI MATERIAL, faithfully preserving the approved physical materials and object silhouette. Retain exactly ONE complete integrated machine: upper dark smoked teal mission display, middle spacious teal crew tray with two small blank embedded nameplates, lower subtly sloped console containing THREE identical blank warm ivory rounded rectangular physical keycaps. Preserve the lustrous teal enamel, cream structural sidewalls, restrained champagne metal rims, amber accent lamps, soft studio highlights, sculpted premium toy-like finish and shallow depth. Orthographic front-facing view, no skew, no exaggerated perspective. The three lower keys must be identical size and evenly spaced. All labels, numbers, Chinese characters, icons, dividing symbols INSIDE the screen, ALL crew characters and their shadows must be REMOVED completely and naturally filled with the appropriate clean glass / tray / keyface material. The display must be blank, all keycaps blank, both small nameplates blank. The tray is completely empty. Keep the machine itself complete and uncut with a little transparent padding. Remove the entire space/planet backdrop to genuine transparent background. No black background, no checker pattern baked into the pixels, no text, no symbols, no watermark. Single machine only, nearly filling the landscape canvas. Preserve original material quality rather than simplifying to flat vectors.
 ```
 
-材质生成输入是上述用户批准概念图，transparent_background=true。旧 deck.png 和 console-key.png 保留作历史源素材，当前联动页面不再请求这两张图。
+材质生成输入是上述用户批准概念图，transparent_background=true。当前机台与按键均取自此图。
 

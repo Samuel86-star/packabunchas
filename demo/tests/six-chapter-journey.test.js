@@ -54,7 +54,7 @@ test('postcard rewards derive from cleared milestones for every chapter and neve
   assert.deepEqual(catalog.postcardProgress(save,4),{chapterId:4,milestones:[33,36,38,40],collected:[33,36,40],count:3,total:4,nextLevel:38,complete:false});
   assert.equal(catalog.postcardProgress(save,5).count,4);assert.equal(catalog.postcardProgress(save,5).complete,false,'fragments alone do not complete a chapter');
   assert.equal(catalog.postcardProgress(save,6).count,4);assert.equal(catalog.postcardProgress(save,6).nextLevel,null);
-  assert.deepEqual(Object.keys(save).sort(),['schema','cleared','current','hintUsed','independent','pendingResult','reducedMotion','sound','unreadFriends'].sort());
+  assert.deepEqual(Object.keys(save).sort(),['schema','cleared','current','hintUsed','independent','pendingResult','reducedMotion','music','sound','unreadFriends'].sort());
 });
 
 test('all stars and empty postcards are browseable without replacing an ongoing rescue',()=>{
@@ -65,7 +65,7 @@ test('all stars and empty postcards are browseable without replacing an ongoing 
     s.game.action('postcard:6');assert.equal(s.game.getState().mode,'postcard');assert.equal(s.game.getState().journey.postcardId,6);
     s.game.action('scene-back');s.game.action('chapter:1');s.game.action('level:5');
     const state=s.game.getState();assert.equal(state.level.id,5);assert.deepEqual(state.pieces.find(p=>p.id==='A').placed,catalog.levels[4].solution.A);assert.equal(state.undoCount,1);
-    s.game.action('galaxy');assert.equal(s.game.getState().mode,'galaxy');s.game.action('galaxy-return');assert.equal(s.game.getState().mode,'play');assert.equal(s.game.getState().level.id,5);
+    s.game.action('album');assert.equal(s.game.getState().mode,'album');s.game.action('album-back');assert.equal(s.game.getState().mode,'play');assert.equal(s.game.getState().level.id,5);
     assert.deepEqual(JSON.parse(s.data.get(SAVE_KEY)).current,formal);
   }finally{s.game.destroy();}
 });
@@ -81,17 +81,16 @@ test('postcards at 30, 40 and 50 route to the next chapter while 60 completes th
   }
   const s=session(completedThrough(60));try{
     assert.equal(s.game.getState().mode,'postcard');s.game.action('journey-next');
-    assert.equal(s.game.getState().mode,'galaxy');assert.equal(s.game.getState().journey.chapterId,6);assert.equal(s.game.getState().progress.cleared.length,60);
+    assert.equal(s.game.getState().mode,'chapter');assert.equal(s.game.getState().journey.chapterId,6);assert.equal(s.game.getState().progress.cleared.length,60);
     assert.equal(JSON.parse(s.data.get(SAVE_KEY)).pendingResult,null);
   }finally{s.game.destroy();}
 });
 
-test('galaxy and two-page album navigation return to their exact source page',()=>{
+test('chapter and two-page album navigation return to their exact source page',()=>{
   const s=session();try{
-    assert.equal(s.game.getState().previewAllowed,false);s.game.action('galaxy');
-    assert.equal(s.game.getState().mode,'galaxy');assert.equal(s.game.getState().galaxyBack,'home');
+    assert.equal(s.game.getState().previewAllowed,false);s.game.action('chapter');
+    assert.equal(s.game.getState().mode,'chapter');assert.equal(s.game.getState().journey.chapterId,1);
     s.game.action('chapter:5');assert.equal(s.game.getState().journey.chapterId,5);
-    s.game.action('galaxy');assert.equal(s.game.getState().galaxyBack,'chapter');s.game.action('galaxy-return');assert.equal(s.game.getState().mode,'chapter');
     s.game.action('album');assert.equal(s.game.getState().albumPage,0);s.game.action('album-next');assert.equal(s.game.getState().albumPage,1);
     s.game.action('album-next');assert.equal(s.game.getState().albumPage,1);s.game.action('album-prev');assert.equal(s.game.getState().albumPage,0);
     s.game.action('album-back');assert.equal(s.game.getState().mode,'chapter');
@@ -109,7 +108,7 @@ test('developer preview is gated, isolated in memory and restores the formal att
     s.game.action('hint');s.game.action('use-hint');assert.equal(s.game.getState().hintUsed,true);assert.deepEqual(JSON.parse(s.data.get(SAVE_KEY)),before);
     s.game.action('level:2');assert.equal(s.game.getState().level.id,2);assert.equal(s.game.getState().previewing,true);assert.deepEqual(JSON.parse(s.data.get(SAVE_KEY)),before);
     completePreviewLevelOne(s.game);assert.equal(s.game.getState().mode,'launch');assert.deepEqual(JSON.parse(s.data.get(SAVE_KEY)),before);
-    s.game.advanceTime(1499);assert.equal(s.game.getState().mode,'launch');s.game.advanceTime(1);
+    s.game.advanceTime(2399);assert.equal(s.game.getState().mode,'launch');s.game.advanceTime(1);
     assert.equal(s.game.getState().mode,'preview-complete');assert.deepEqual(JSON.parse(s.data.get(SAVE_KEY)),before);
     s.game.action('preview-exit');const restored=s.game.getState();assert.equal(restored.mode,'home');assert.equal(restored.previewing,false);assert.equal(restored.level.id,5);
     assert.deepEqual(restored.pieces.find(p=>p.id==='A').placed,catalog.levels[4].solution.A);assert.equal(restored.undoCount,1);
@@ -124,7 +123,7 @@ test('preview launch skip, background and reduced motion finish without touching
       completePreviewLevelOne(s.game);assert.equal(s.game.getState().mode,'launch');
       if(scenario==='skip')s.game.action('result');
       else if(scenario==='background')s.game.setHidden(true);
-      else s.game.advanceTime(200);
+      else s.game.advanceTime(2400);
       assert.equal(s.game.getState().mode,'preview-complete',scenario);assert.deepEqual(JSON.parse(s.data.get(SAVE_KEY)),before,scenario);
       if(scenario==='background')s.game.setHidden(false);
       s.game.action('preview-exit');assert.equal(s.game.getState().mode,'postcard');assert.deepEqual(JSON.parse(s.data.get(SAVE_KEY)),before,scenario);
@@ -151,8 +150,8 @@ test('preview route has independent chapter navigation and unwinds through route
 
 test('leaving preview for another page restores formal pending settlement before navigating',()=>{
   const save=completedThrough(30),s=session(save,{previewAllowed:true});try{
-    assert.equal(s.game.getState().mode,'postcard');s.game.action('preview-level:60');s.game.action('galaxy');
-    assert.equal(s.game.getState().mode,'galaxy');assert.equal(s.game.getState().previewing,false);
+    assert.equal(s.game.getState().mode,'postcard');s.game.action('preview-level:60');s.game.action('chapter');
+    assert.equal(s.game.getState().mode,'chapter');assert.equal(s.game.getState().previewing,false);
     assert.deepEqual(JSON.parse(s.data.get(SAVE_KEY)).pendingResult,{levelId:30,first:true,independent:true,stage:'postcard'});
   }finally{s.game.destroy();}
 });

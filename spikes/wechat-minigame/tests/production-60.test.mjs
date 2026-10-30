@@ -7,7 +7,7 @@ import {runStep} from './linked-touch-helpers.mjs';
 const {PRODUCTION_CAMPAIGN:catalog}=requireFromTest(path.join(root,'dist/production-campaign.js'));
 const {newAttempt}=requireFromTest(path.join(root,'dist/core.js'));
 const {applyLinkedStep}=requireFromTest(path.join(root,'dist/linked-hint.js'));
-const candidates=JSON.parse(readFileSync(new URL('../../../docs/secondary-development/levels-51-60/candidates.json',import.meta.url))).candidates;
+const candidates=JSON.parse(readFileSync(new URL('../../../demo/tests/fixtures/levels-51-60.json',import.meta.url))).candidates;
 test('native full chapter reference and live hints finish 51–60 and keep sixty progress records',()=>{
  for(const hints of [false,true]){
   const save=saveForLevel(catalog.levels[50]);save.current=newAttempt(catalog.levels[50]);save.reducedMotion=false;
@@ -17,18 +17,18 @@ test('native full chapter reference and live hints finish 51–60 and keep sixty
    assert.equal(game.getState().level.id,candidate.id);let n=0;
    while(game.getState().mode==='play'&&n<40){let step=candidate.referenceSteps[n];if(hints){click(h,game,'hint');step=game.getState().hint;assert.equal(step?.status,'ready');}runStep(h,game,step);n++;}
    assert.equal(game.getState().mode,'launch',`L${candidate.id}`);assert.equal(game.getState().assisted,hints);
-   if(candidate.id<60)game.advanceTime(2000);
+   if(candidate.id<60){game.advanceTime(4380);assert.equal(game.getState().mode,'chapter');click(h,game,'level-'+(candidate.id+1));}
    else{
-    game.advanceTime(1500);assert.equal(game.getState().mode,'reward');assert.equal(game.getState().completionReward.chapterEnd,true);
+    game.advanceTime(2400);assert.equal(game.getState().mode,'reward');assert.equal(game.getState().completionReward.chapterEnd,true);
     game.advanceTime(1360);assert.equal(game.getState().mode,'postcard');assert.equal(game.getState().journey.postcardId,6);game.advanceTime(720);
     click(h,game,'journey-next');
    }
   }
-  assert.equal(game.getState().mode,'galaxy');assert.equal(game.getState().journey.chapterId,6);assert.equal(game.getState().progress.cleared.length,60);game.destroy();
+  assert.equal(game.getState().mode,'chapter');assert.equal(game.getState().journey.chapterId,6);assert.equal(game.getState().progress.cleared.length,60);game.destroy();
  }
 });
 test('50-level saves, pending departure and replays migrate without losing progress or hints',()=>{
- const l=catalog.levels[49],route=JSON.parse(readFileSync(new URL('../../../docs/secondary-development/levels-41-50/candidates.json',import.meta.url))).candidates.at(-1).referenceSteps;
+ const l=catalog.levels[49],route=JSON.parse(readFileSync(new URL('../../../demo/tests/fixtures/levels-41-50.json',import.meta.url))).candidates.at(-1).referenceSteps;
  for(const mode of ['cleared','pending','replay']){
   const save=saveForLevel(l);save.reducedMotion=false;save.cleared[50]=true;save.independent[50]=true;save.hintUsed['48:1']=true;save.learned={turn:true,heavy:true,hold:true};save.current=null;
   if(mode!=='cleared')save.current=newAttempt(l);

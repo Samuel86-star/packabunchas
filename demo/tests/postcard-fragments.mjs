@@ -1,10 +1,11 @@
+import {returnHome} from './browser-navigation.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {LEVELS} from '../levels.js';
 import {freshSave,SAVE_KEY} from '../storage.js';
 import {newAttempt} from '../core.js';
-const out=new URL('../validation/fragment-flight/',import.meta.url);await fs.mkdir(out,{recursive:true});
+const out=new URL('file:///tmp/xingji-fragments-browser/');await fs.mkdir(out,{recursive:true});
 const browser=await chromium.launch(),results=[],errors=[];
 try{
   for(const profile of [{name:'web',native:false,width:390,height:844},{name:'wechat',native:true,width:390,height:844},{name:'short',native:true,width:320,height:568}])for(const id of [3,6,9,12]){
@@ -15,7 +16,7 @@ try{
     for(const p of l.pieces){save.current.rotations[p.id]=0;if(p.id!==last.id)save.current.placements[p.id]={...l.solution[p.id]};}
     await page.addInitScript(({key,save})=>{if(!sessionStorage.getItem('seeded')){localStorage.setItem(key,JSON.stringify(save));sessionStorage.setItem('seeded','1');}window.paints=0;const clear=CanvasRenderingContext2D.prototype.clearRect;CanvasRenderingContext2D.prototype.clearRect=function(...args){paints++;return clear.apply(this,args);};},{key,save});
     page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
-    await page.goto('http://127.0.0.1:8765/'+(profile.native?'spikes/wechat-minigame/tests/browser-harness.html':'demo/'));
+    await page.goto((process.env.GAME_URL??'http://127.0.0.1:8769')+'/'+(profile.native?'spikes/wechat-minigame/tests/browser-harness.html':'demo/'));
     const ready=()=>page.waitForFunction(()=>!!window.render_game_to_text&&Object.values(JSON.parse(render_game_to_text()).art).every(s=>s==='ready'));
     await ready();
     const read=()=>page.evaluate(()=>JSON.parse(render_game_to_text()));
@@ -29,17 +30,16 @@ try{
     await page.waitForTimeout(50);assert((await read()).preview?.valid);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(35);
     let openedDock=false;
     if(id===12){
-      await page.evaluate(()=>advanceTime(3700));await shot('reward');assert.equal((await read()).mode,'postcard');assert((await read()).postcardCelebration);await tap('journey-next');await page.evaluate(()=>advanceTime(1320));assert.equal((await read()).mode,'chapter');await tap('level-13');
+      await page.evaluate(()=>advanceTime(5400));await shot('reward');assert.equal((await read()).mode,'postcard');assert((await read()).postcardCelebration);await tap('journey-next');await page.evaluate(()=>advanceTime(1320));assert.equal((await read()).mode,'chapter');await tap('level-13');
     }else{
       if(realtime)await page.waitForFunction(()=>JSON.parse(render_game_to_text()).mode==='reward'&&JSON.parse(render_game_to_text()).completionReward.elapsed>=140);
-      else await page.evaluate(()=>{const s=JSON.parse(render_game_to_text());advanceTime(Math.max(0,1500-s.launchTime)+200);});
+      else await page.evaluate(()=>{const s=JSON.parse(render_game_to_text());advanceTime(Math.max(0,2400-s.launchTime)+200);});
       assert.equal((await read()).mode,'reward');assert.equal((await read()).level.id,id);await shot('reveal');
-      if(realtime)await page.waitForFunction(()=>{const s=JSON.parse(render_game_to_text());return s.mode==='play'&&s.completionReward?.elapsed>=740;});
+      if(realtime)await page.waitForFunction(()=>{const s=JSON.parse(render_game_to_text());return s.mode==='chapter'&&s.completionReward?.elapsed>=740;});
       else await page.evaluate(()=>advanceTime(Math.max(0,740-JSON.parse(render_game_to_text()).completionReward.elapsed)));
-      assert.equal((await read()).mode,'play');assert.equal((await read()).level.id,id+1);await shot('flight');
+      assert.equal((await read()).mode,'chapter');assert.equal((await read()).level.id,id+1);await shot('flight');
       if(profile.name==='web'&&id===6){
-        await tap('reward-album');assert.equal((await read()).mode,'album');assert.equal((await read()).buttons.find(b=>b.id==='album-return').label,'返回第 07 关');
-        await tap('album-card-1');await tap('scene-back');await tap('album-return');openedDock=true;
+        await tap('postcard');assert.equal((await read()).mode,'postcard');await tap('scene-back');await page.evaluate(()=>advanceTime(1200));openedDock=true;
       }else{
         if(realtime)await page.waitForFunction(()=>{const s=JSON.parse(render_game_to_text());return s.completionReward?.elapsed>=1000;});
         else await page.evaluate(()=>advanceTime(Math.max(0,1050-JSON.parse(render_game_to_text()).completionReward.elapsed)));
@@ -47,16 +47,16 @@ try{
         if(realtime)await page.waitForFunction(()=>JSON.parse(render_game_to_text()).completionReward===null);
         else await page.evaluate(()=>advanceTime(300));
       }
-      assert.equal((await read()).completionReward,null);await page.waitForFunction(()=>JSON.parse(render_game_to_text()).buttons.some(b=>b.id==='hint'),null,{polling:20});
+      assert.equal((await read()).completionReward,null);await tap('level-'+(id+1));
     }
     assert.equal((await read()).journey.chapters[0].fragments.count,id/3);
     assert.equal((await read()).mode,'play');assert.equal((await read()).level.id,id+1);assert(!(await read()).buttons.some(b=>b.id==='next'));
     await page.reload();await ready();assert.equal((await read()).mode,'home');await tap('home-continue');
     assert.equal((await read()).completionReward,null);await page.evaluate(()=>advanceTime(0));
-    const settled=await page.evaluate(()=>paints);await page.waitForTimeout(200);assert.equal(await page.evaluate(()=>paints),settled);
-    await tap('menu');await tap('modal-home');await tap('home-album');await shot('album');await tap('album-card-1');assert.equal((await read()).mode,'postcard');await shot('postcard');
-    assert.deepEqual((await read()).buttons.map(b=>b.id),['menu','scene-back']);
-    await tap('scene-back');await tap('album-return');await tap('home-continue');
+    const settled=await page.evaluate(()=>paints);await page.waitForTimeout(200);assert((await read()).ambient.active || await page.evaluate(()=>paints)===settled);
+    await tap('menu');await returnHome(page);await tap('home-album');await shot('album');await tap('album-card-1');assert.equal((await read()).mode,'postcard');await shot('postcard');
+    assert.deepEqual((await read()).buttons.map(b=>b.id),['menu','page-home','scene-back']);
+    await tap('scene-back');await tap('page-home');await tap('home-continue');
     assert.equal((await read()).level.id,id+1);assert.equal((await read()).mode,'play');
     results.push({host:profile.name,milestone:id,openedDock,passed:true});const video=page.video();await context.close();if(video)await fs.copyFile(await video.path(),new URL('fragment-flight.webm',out));
   }

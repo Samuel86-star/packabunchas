@@ -1,20 +1,34 @@
+import {loadGameArt} from './art-assets.js';
 // Browser originals and optimized native textures share measured source coordinates.
 import {loadCrewSample,crewSampleReady} from './crew-l-sample.js';
 import {loadFamilyMaterials,familyMaterialsReady} from './crew-family-materials.js';
 import {roundedRectPath} from './canvas-path.js';
 const materials={};
 export function loadLinkedMaterials(redraw,createImage=()=>new Image(),resolve=file=>new URL(file,import.meta.url).href){
- const crew=loadCrewSample(redraw,createImage,resolve),family=loadFamilyMaterials(redraw,createImage,resolve),owned=[];
- for(const id of ['boarding-console','hull-wide','navigation-controls']){
-  if(materials[id])continue;
-  const image=createImage();owned.push([id,image]);
-  image.onload=()=>{materials[id]=image;redraw();};
-  image.onerror=()=>console.warn(`联动界面素材 ${id} 加载失败，使用备用绘制`);
-  image.src=resolve(`./assets/linked-materials/${id}.png`);
- }
- return {destroy(){crew.destroy();family.destroy();for(const [id,image]of owned){image.onload=null;image.onerror=null;if(materials[id]===image)delete materials[id];}}};
+ const crew=loadCrewSample(redraw,createImage,resolve),family=loadFamilyMaterials(redraw,createImage,resolve);
+ const owned=[];
+ const loader=loadGameArt({createImage,resolve,assets:['boarding-console','hull-wide','hull-wide-short','navigation-controls'].map(id=>({id,file:`./assets/linked-materials/${id}.png`})),
+  onAsset:(id,image)=>{materials[id]=image;owned.push([id,image]);},
+  onState:state=>redraw({'boarding-console':state['boarding-console']})});
+ return {retry:loader.retry,destroy(){loader.destroy();crew.destroy();family.destroy();for(const [id,image]of owned)if(materials[id]===image)delete materials[id];}};
 }
+
 export function materialsReady(){return crewSampleReady()&&familyMaterialsReady()&&['boarding-console','hull-wide','navigation-controls'].every(id=>!!materials[id]);}
+// Per-shell slice tables. The short shell serves wide 2:1 apertures; the long
+// shell keeps the 4x3 proportion. Decoration slices are never stretched.
+const HULL_SHELLS={
+ 'hull-wide':{size:[1341,1173],topX:[0,400,430,910,940,1341],topY:[60,431],
+  bottomX:[0,430,450,890,910,1341],bottomY:[743,1075],
+  railLeft:[0,252],railRight:[1088,1341],railY:[431,550,743],scaleW:820,scaleH:312},
+ 'hull-wide-short':{size:[1284,1225],topX:[0,372,402,882,912,1284],topY:[69,440],
+  bottomX:[0,402,422,862,882,1284],bottomY:[876,1188],
+  railLeft:[0,229],railRight:[1054,1284],railY:[440,740,876],scaleW:810,scaleH:437},
+};
+function selectHullShell(b){
+ return b.w/b.h>1.6&&materials['hull-wide-short']?'hull-wide-short':'hull-wide';
+}
+// Which shell a board uses, so callers can read the matching slice table.
+export function hullShellFor(b){return selectHullShell(b);}
 // Stretch only quiet centre strips, keeping the sculpted borders at a fixed size.
 export function sliceImage(c,image,sx,sy,dx,dy,omitCentre=false,sourceSize=[1536,1024]){
  const kx=image.width?image.width/sourceSize[0]:1,ky=image.height?image.height/sourceSize[1]:1;
@@ -73,23 +87,33 @@ export function panelMaterial(c,x,y,w,h){
 }
 
 export function paintLinkedHull(c,_original,b){
- const image=materials['hull-wide'];if(!image)return false;
- // Journey fly-bys supply an aperture without the gameplay layout metadata.
- // Derive the same proportionate frame instead of emitting NaN draw targets.
- const k=b.hullScale??Math.min(b.w/820,b.h/312),q=b.hullCrownScale??k,center=b.x+b.w/2;
- // Each ornament is an intact, uniformly scaled section. Only the narrow
- // shoulder joins and plain vertical rails expand around the live aperture.
- sliceImage(c,image,[0,400,430,910,940,1341],[60,431],
-  [b.x-252*q,b.x+148*q,center-240*q,center+240*q,b.x+b.w-148*q,b.x+b.w+253*q],[b.y-371*q,b.y],false,[1341,1173]);
- sliceImage(c,image,[0,430,450,890,910,1341],[743,1075],
-  [b.x-252*k,b.x+178*k,center-220*k,center+220*k,b.x+b.w-178*k,b.x+b.w+253*k],[b.y+b.h,b.y+b.h+332*k],false,[1341,1173]);
+ const shell=selectHullShell(b),spec=HULL_SHELLS[shell],image=materials[shell];if(!image)return false;
+ const k=b.hullScale??Math.min(b.w/spec.scaleW,b.h/spec.scaleH),q=b.hullCrownScale??k;
+ const topH=spec.topY[1]-spec.topY[0],bottomH=spec.bottomY[1]-spec.bottomY[0];
+ const railLower=spec.railY[2]-spec.railY[1];
+ // Ornament columns keep the shared scale and the two quiet shoulders take up
+ // the slack, so the shell always spans the board plus its rails. Deriving the
+ // columns from the source keeps every ornament unstretched in either shell.
+ const widths=sx=>sx.slice(1).map((x,i)=>x-sx[i]);
+ const railL=spec.railLeft[1]-spec.railLeft[0],railR=spec.railRight[1]-spec.railRight[0];
+ const destX=(w,scale)=>{
+  const ornament=(w[0]+w[2]+w[4])*scale,slack=b.w+(railL+railR)*scale-ornament;
+  const left=slack*w[1]/(w[1]+w[3]),right=slack-left,d=[b.x-railL*scale];
+  d.push(d[0]+w[0]*scale);
+  d.push(d[1]+left);
+  d.push(d[2]+w[2]*scale);
+  d.push(d[3]+right);
+  d.push(d[4]+w[4]*scale);
+  return d;
+ };
+ sliceImage(c,image,spec.topX,spec.topY,destX(widths(spec.topX),q),[b.y-topH*q,b.y],false,spec.size);
+ sliceImage(c,image,spec.bottomX,spec.bottomY,destX(widths(spec.bottomX),k),[b.y+b.h,b.y+b.h+bottomH*k],false,spec.size);
  for(const right of [false,true]){
-  const x=right?1088:0,w=right?253:252,dx=right?b.x+b.w:b.x-w*k;
-  sliceImage(c,image,[x,x+w],[431,550,743],[dx,dx+w*k],[b.y,b.y+b.h-193*k,b.y+b.h],false,[1341,1173]);
+  const x=right?spec.railRight[0]:spec.railLeft[0],w=right?spec.railRight[1]-spec.railRight[0]:spec.railLeft[1]-spec.railLeft[0],dx=right?b.x+b.w:b.x-w*k;
+  sliceImage(c,image,[x,x+w],spec.railY,[dx,dx+w*k],[b.y,b.y+b.h-railLower*k,b.y+b.h],false,spec.size);
  }
  return true;
 }
-
 // Purpose-authored navigation faces. Keep the endcaps proportional and stretch
 // only the quiet centre. Canvas silhouette clipping excludes the atlas backdrop.
 export function navigationMaterial(c,x,y,w,h,{tone='ivory',round=false}={}){

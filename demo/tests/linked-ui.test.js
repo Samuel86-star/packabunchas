@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {LINKED_CAMPAIGN} from '../linked-campaign.js';
-import {LINKED_LEVELS} from '../linked-level.js';
+import {LINKED_CAMPAIGN_LEVELS} from '../linked-campaign-data.js';
+import {CABIN_LEVELS as LINKED_LEVELS} from './fixtures/cabin-levels.js';
+import {PRODUCTION_CAMPAIGN as LINKED_CATALOG} from '../production-campaign.js';
 import {PRODUCTION_CAMPAIGN} from '../production-campaign.js';
 import {linkedLayout,linkedMessage,linkedUI} from '../linked-ui.js';
 import {cabinControlGeometry} from '../linked-clutch.js';
@@ -137,7 +138,7 @@ test('turn controls anchor to outer cabin corners, with locks inward and names o
 test('quiet header has only the level; ordinary success and selection never restart an instruction strip',()=>{
  const level=LINKED_LEVELS[4],a=newAttempt(level);holdCabin(level,a,0);turnCabin(level,a,1);
  const ui={level,a,guide:linkedGuide(level,a),save:{}},labels=[];
- linkedUI.header({text:s=>labels.push(s)},ui,{scale:1});assert.deepEqual(labels,['第 05 关']);
+ linkedUI.header({text:s=>labels.push(s)},ui,{scale:1});assert.deepEqual(labels,['第 37 关']);
  assert.equal(linkedMessage(ui),'');assert.equal(linkedMessage({...ui,selected:'C',notice:{text:'已撤回一步'}}),'');
  assert.equal(linkedMessage({...ui,notice:{text:'先移开跨舱伙伴',error:true}}),'先移开跨舱伙伴');
  assert.equal(linkedMessage({...ui,a:{...a,hint:{status:'ready',text:'点舱旁旋转'}}}),'点舱旁旋转');
@@ -181,7 +182,7 @@ test('turn disc centres coincide with cabin corners and the entire visible disc 
 
 
 test('every tray orientation stays inside its padded deck slot on mobile and desktop',()=>{
- for(const [width,height]of [[320,480],[320,568],[375,548],[390,844],[430,932],[460,1000]])for(const level of [...LINKED_LEVELS,...LINKED_CAMPAIGN.levels])for(let r=0;r<4;r++){
+ for(const [width,height]of [[320,480],[320,568],[375,548],[390,844],[430,932],[460,1000]])for(const level of [...LINKED_LEVELS,...LINKED_CAMPAIGN_LEVELS])for(let r=0;r<4;r++){
   const v={scale:Math.min(width/390,height/linkedUI.minHeight,1.4)};v.logicalHeight=Math.min(1000,height/v.scale);
   const a=newAttempt(level);for(const p of level.pieces.filter(p=>!p.locked))a.rotations[p.id]=r;
   const g=linkedLayout(level,a,v),b=g.trayBounds;
@@ -199,14 +200,14 @@ test('every tray orientation stays inside its padded deck slot on mobile and des
 });
 
 test('boarding stamps belong to slots and disappear when a companion returns',()=>{
- const level=LINKED_CAMPAIGN.levels[1],a=newAttempt(level),v={scale:320/390,logicalHeight:480/(320/390)};
+ const level=LINKED_CAMPAIGN_LEVELS[1],a=newAttempt(level),v={scale:320/390,logicalHeight:480/(320/390)};
  const render=()=>{const labels=[],ui={level,a,geometry:linkedLayout(level,a,v),mode:'play'};
   linkedUI.tray({...api([]),text:(...args)=>labels.push(args),buttons:[],creature(){}},ui,v);return labels.filter(x=>x[0]==='已登船');};
  assert.equal(render().length,1);delete a.placements.D;assert.equal(render().length,0);
 });
 
 test('tray rotation preserves one shared cell size and stationary slots for all partners',()=>{
- for(const [width,height]of [[320,480],[375,548],[390,844],[1280,900]])for(const level of [...LINKED_LEVELS,...LINKED_CAMPAIGN.levels]){
+ for(const [width,height]of [[320,480],[375,548],[390,844],[1280,900]])for(const level of [...LINKED_LEVELS,...LINKED_CAMPAIGN_LEVELS]){
   const v={scale:Math.min(width/390,height/linkedUI.minHeight,1.4)};v.logicalHeight=Math.min(1000,height/v.scale);
   const a=newAttempt(level),initial=linkedLayout(level,a,v).pieces.filter(p=>!p.locked);
   for(const p of initial)assert.equal(p.tray.u,initial[0].tray.u,'same grid scale across the waiting crew');

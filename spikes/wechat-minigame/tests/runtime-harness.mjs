@@ -1,17 +1,19 @@
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
+import {readFileSync} from 'node:fs';
 
 export const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 export const requireFromTest=createRequire(import.meta.url);
 export const SAVE_KEY='packabunchas.rescue.wechat.v1';
 export const LEGACY_KEY='packabunchas.wechat-spike.level-1.v1';
+export const BACKUP_KEY='packabunchas.rescue.wechat.unreadable.v1';
 
 function recordingContext(){
   const calls=[];
   const record=name=>(...args)=>calls.push([name,...args]);
   const context={calls};
-  for(const name of ['setTransform','clearRect','fillRect','drawImage','beginPath','moveTo','lineTo','quadraticCurveTo','bezierCurveTo','closePath','fill','stroke','arc','save','restore','translate','scale','rotate','rect','clip','setLineDash','strokeText'])context[name]=record(name);
+  for(const name of ['setTransform','transform','clearRect','fillRect','strokeRect','drawImage','beginPath','moveTo','lineTo','quadraticCurveTo','bezierCurveTo','closePath','fill','stroke','arc','save','restore','translate','scale','rotate','rect','clip','setLineDash','strokeText'])context[name]=record(name);
   context.fillText=(value,...args)=>calls.push(['fillText',String(value),...args]);
   context.measureText=value=>({width:String(value).length*8});
   context.createLinearGradient=(...args)=>{calls.push(['createLinearGradient',...args]);return {addColorStop:record('addColorStop')};};
@@ -25,6 +27,7 @@ export function harness({seed=new Map(),windowInfo,menuButton,deviceInfo,envVers
   let info=windowInfo??{windowWidth:390,windowHeight:844,pixelRatio:2,safeArea:{left:0,right:390,top:0,bottom:844,width:390,height:844}};
   let clock=0,nextFrame=1,nextTimer=1,audioStarts=0,audioDisconnects=0;
   const wx={
+    loadFont:()=> 'StarJournal',
     loadSubpackage({success}){success();},
     createImage(){const image={};images.push(image);return image;},
     getWindowInfo:()=>info,
@@ -32,13 +35,16 @@ export function harness({seed=new Map(),windowInfo,menuButton,deviceInfo,envVers
     getAccountInfoSync:()=>envVersion===undefined?{}:{miniProgram:{envVersion}},
     getMenuButtonBoundingClientRect:()=>menuButton,
     getStorageSync:key=>storage.get(key),
-    setStorageSync:(key,value)=>{if(storageWriteFails)throw Error('storage full');storage.set(key,value);},
+    setStorageSync:(key,value)=>{if(typeof storageWriteFails==='function'?storageWriteFails(key,value):storageWriteFails)throw Error('storage full');storage.set(key,value);},
     showModal:args=>modals.push(args),
     createInnerAudioContext(){
-      const p={plays:0,pauses:0,destroyed:false,events:{},play(){this.plays++;this.events.play?.();},pause(){this.pauses++;},destroy(){this.destroyed=true;},onError(fn){this.events.error=fn;},offError(){delete this.events.error;},onPlay(fn){this.events.play=fn;},offPlay(){delete this.events.play;}};
+      const p={plays:0,pauses:0,paused:true,destroyed:false,events:{},play(){this.plays++;this.paused=false;this.events.play?.();},pause(){this.pauses++;this.paused=true;this.events.pause?.();},destroy(){this.destroyed=true;},onPause(fn){this.events.pause=fn;},offPause(){delete this.events.pause;},onStop(fn){this.events.stop=fn;},offStop(){delete this.events.stop;},onEnded(fn){this.events.ended=fn;},offEnded(){delete this.events.ended;},onError(fn){this.events.error=fn;},offError(){delete this.events.error;},onPlay(fn){this.events.play=fn;},offPlay(){delete this.events.play;}};
       musicPlayers.push(p);return p;
     },
-    createWebAudioContext(){return {state:'running',currentTime:0,destination:{},suspend(){},close(){},resume(){},createOscillator(){return {frequency:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){},start(){audioStarts++;},stop(){this.onended?.();},disconnect(){audioDisconnects++;}};},createGain(){return {gain:{setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){},disconnect(){audioDisconnects++;}};}};},
+    createWebAudioContext(){return {state:'running',get currentTime(){return clock/1000;},destination:{},suspend(){},close(){},resume(){},
+      createBuffer(channels,length,rate){return {duration:length/rate,getChannelData:()=>new Float32Array(length)};},
+      createBufferSource(){return {connect(){},start(){audioStarts++;this.onended?.();},stop(){this.onended?.();},disconnect(){audioDisconnects++;}};},
+      createGain(){return {gain:{setValueAtTime(){}},connect(){},disconnect(){audioDisconnects++;}};}};},
   };
   for(const name of ['TouchStart','TouchMove','TouchEnd','TouchCancel','Hide','Show','WindowResize','AudioInterruptionBegin','AudioInterruptionEnd']){
     wx['on'+name]=fn=>listeners.set(name,fn);
@@ -59,8 +65,14 @@ export function harness({seed=new Map(),windowInfo,menuButton,deviceInfo,envVers
 }
 
 export function createFixture(options={}){
-  const h=harness(options),runtime=requireFromTest(path.join(root,'runtime.js'));
+  const h=harness({envVersion:'develop',...options}),runtime=requireFromTest(path.join(root,'runtime.js'));
   const game=runtime.createWechatGame({wx:h.wx,canvas:h.canvas,requestFrame:h.requestFrame,cancelFrame:h.cancelFrame,now:h.now,setTimer:h.setTimer,clearTimer:h.clearTimer});
+  if(options.loadArt!==false)for(const image of h.images){
+    const data=readFileSync(path.join(root,image.src));
+    if(data.toString('ascii',1,4)==='PNG'){image.width=data.readUInt32BE(16);image.height=data.readUInt32BE(20);}
+    else for(let offset=2;offset<data.length;){const marker=data[offset+1],size=data.readUInt16BE(offset+2);if([192,193,194].includes(marker)){image.width=data.readUInt16BE(offset+7);image.height=data.readUInt16BE(offset+5);break;}offset+=size+2;}
+    image.onload?.();
+  }
   h.flushFrame();return {h,game,runtime};
 }
 
@@ -71,9 +83,26 @@ export function touchPoint(h,game,type,logical,id=1,options={}){
   h.event(type,{changed,touches});
 }
 
-export function click(h,game,id,touchId=1){
+export function click(h,game,id,touchId=1,{settleRoute=true}={}){
   const button=game.getState().buttons.find(item=>item.id===id);if(!button)throw Error(`Button ${id} is not visible in mode ${game.getState().mode}`);
   const point={x:button.x+button.w/2,y:button.y+button.h/2};touchPoint(h,game,'TouchStart',point,touchId);touchPoint(h,game,'TouchEnd',point,touchId);h.flushFrame();
+  // Functional tests await the committed route interaction. Animation tests
+  // opt out to examine every frame, cancellation and pre-entry save state.
+  const focus=game.getState().routeDeparture;
+  if(settleRoute&&focus)game.advanceTime(550-focus.elapsed);
+}
+
+// Follow actual visible exits; settings no longer duplicate the home shortcut.
+export function returnHome(h,game){
+ for(let step=0;step<12;step++){
+  const state=game.getState();if(state.mode==='home'&&!state.modal)return;
+  const ids=state.modal?['modal-chapter','modal-preview-exit','modal-dismiss','modal-close']:['page-home','back','scene-back','return','journey-next','skip-travel','preview-exit','menu'];
+  const button=ids.map(id=>state.buttons.find(b=>b.id===id&&!b.disabled)).find(Boolean);
+  if(button)click(h,game,button.id);
+  else if(['launch','reward','travel','postcard'].includes(state.mode))game.advanceTime(2000);
+  else throw Error('No visible home path from '+state.mode+' / '+state.modal);
+ }
+ throw Error('Home navigation did not finish');
 }
 
 export function dragPiece(h,game,pieceId,pose,{cellIndex=0,fraction=.5,jitterX=0,jitterY=0,releaseJitterX=0,releaseJitterY=0,touchId=1,advanceMs=400}={}){
@@ -93,7 +122,14 @@ export function selectFriend(h,game,level){
   const {FRIENDS}=requireFromTest(path.join(root,'dist/levels.js'));
   if(!FRIENDS.some(f=>f.level===level))throw Error('Unknown companion '+level);
   for(let i=0;i<FRIENDS.length&&game.getState().journey.selectedFriendLevel!==level;i++){
-    click(h,game,game.getState().journey.selectedFriendLevel<level?'friend-next':'friend-prev');game.advanceTime(240);
+    click(h,game,game.getState().journey.selectedFriendLevel<level?'friend-next':'friend-prev');game.advanceTime(game.getState().friendTransition?.duration??0);
   }
   if(game.getState().journey.selectedFriendLevel!==level)throw Error('Companion navigation failed');
+}
+
+// Shared renderer-only fixtures use the same current manifests as the native host.
+export function loadRendererArt(renderer){
+ const manifest=JSON.parse(readFileSync(path.join(root,'../../assets/art/journal-native/manifest.json')));
+ for(const asset of manifest.assets)renderer.setArtAsset(asset.id,{width:asset.width,height:asset.height});
+ renderer.setArtStatus(Object.fromEntries([...manifest.assets.map(a=>[a.id,'ready']),['journal-font','ready']]));
 }

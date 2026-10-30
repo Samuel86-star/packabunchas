@@ -34,7 +34,7 @@ export function linkedGuide(level,a,save){
     if(status.allowed&&heavy.every(p=>status.carried.includes(p.id)))return {stage:'turn',button:'turn-cabin',text:'点舱角，两位重型一起转'};
     return null;
   }
-  if((level.lessonKind??(level.id===2?'heavy':null))==='heavy'){
+  if(level.lessonKind==='heavy'){
     const p=level.pieces.find(p=>p.heavy),cb=level.cabin;
     if(save?.learned?.heavy||save?.cleared?.[level.id]||states.some(s=>s.rotations[p.id]!==p.initialRotation))return {stage:'done'};
     const status=cabinTurnStatus(level,a);
@@ -46,7 +46,7 @@ export function linkedGuide(level,a,save){
     }
     return {stage:'space',text:'中舱还装不下它，先转舱或移开其他伙伴'};
   }
-  if((level.lessonKind??(level.id===5?'hold':null))==='hold'){
+  if(level.lessonKind==='hold'){
     const learned=states.some((s,i)=>{
       const prev=states[i-1],held=prev?.heldCabin;
       return Number.isInteger(held)&&s.heldCabin===held&&s.cabinTurns[held]===prev.cabinTurns[held]&&s.cabinTurns[1-held]!==prev.cabinTurns[1-held];

@@ -1,3 +1,4 @@
+import {returnHome} from './browser-navigation.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -23,24 +24,24 @@ async function idle(page){await page.waitForFunction(()=>Object.values(JSON.pars
 try{
   // A previously finished twelve-level save has no new milestone fields.
   let f=await fixture(cleared(12));await f.click('home-continue');assert.equal((await f.read()).level.id,13);
-  await f.click('menu');await f.click('modal-chapter');await f.click('chapter-1');await f.click('postcard');
+  await f.click('back');await f.click('chapter-1');await f.click('postcard');
   assert.equal((await f.read()).mode,'postcard');await idle(f.page);
   assert(!(await f.read()).buttons.some(b=>b.id==='journey-next'));await f.click('scene-back');await f.click('chapter-2');await f.click('level-13');assert.equal((await f.read()).level.id,13);
   checks.push('legacy twelve-level save unlocks chapter two and its postcard');await f.context.close();
   // Memory browsing must not replace an ongoing later puzzle or refill its help.
   const s=cleared(17);s.current=newAttempt(LEVELS[17]);move(LEVELS[17],s.current,'A',LEVELS[17].solution.A);s.hintUsed['18:1']=true;
-  f=await fixture(s);await f.click('home-continue');await f.click('menu');await f.click('modal-chapter');await f.click('chapter-1');await f.click('postcard');await f.click('scene-back');await f.click('chapter-2');await f.click('level-18');
+  f=await fixture(s);await f.click('home-continue');await f.click('back');await f.click('chapter-1');await f.click('postcard');await f.click('scene-back');await f.click('chapter-2');await f.click('level-18');
   assert.equal((await f.read()).level.id,18);assert.deepEqual((await f.read()).pieces[0].placed,LEVELS[17].solution.A);assert((await f.read()).hintUsed);assert.equal((await f.read()).undoCount,1);
-  await f.click('menu');await f.click('modal-chapter');await f.click('friends');await f.click('memory-16');assert.equal((await f.read()).mode,'arrival');await idle(f.page);
+  await f.click('back');await f.click('friends');await f.click('memory-16');assert.equal((await f.read()).mode,'arrival');await idle(f.page);
   await f.click('journey-next');assert.equal((await f.read()).mode,'friends');await f.click('return');await f.click('level-18');
   assert.equal((await f.read()).level.id,18);assert.deepEqual((await f.read()).pieces[0].placed,LEVELS[17].solution.A);
-  await f.click('menu');await f.click('modal-chapter');assert((await f.read()).buttons.find(b=>b.id==='level-19').disabled);assert((await f.read()).buttons.some(b=>b.id==='postcard'&&!b.disabled));
+  await f.click('back');assert((await f.read()).buttons.find(b=>b.id==='level-19').disabled);assert((await f.read()).buttons.some(b=>b.id==='postcard'&&!b.disabled));
   checks.push('postcard and reunion memories preserve current puzzle, undo and help; unavailable content stays locked');await f.context.close();
   f=await fixture(freshSave());await f.click('home-album');assert.equal((await f.read()).mode,'album');
-  assert((await f.read()).buttons.find(b=>b.id==='album-card-1').disabled);await idle(f.page);await f.click('album-return');assert.equal((await f.read()).mode,'home');await f.context.close();
+  assert((await f.read()).buttons.find(b=>b.id==='album-card-1').disabled);await idle(f.page);await f.click('page-home');assert.equal((await f.read()).mode,'home');await f.context.close();
   f=await fixture(s);await f.click('home-album');await f.click('album-card-1');await f.click('scene-back');assert.equal((await f.read()).mode,'album');await idle(f.page);
-  await f.click('album-return');await f.click('home-friends');await selectFriend(f,8);assert.equal((await f.read()).journey.selectedFriendLevel,8);await idle(f.page);
-  await selectFriend(f,16);await f.click('memory-16');await f.click('journey-next');assert.equal((await f.read()).mode,'friends');await f.click('return');await f.click('home-continue');
+  await f.click('page-home');await f.click('home-friends');await selectFriend(f,8);assert.equal((await f.read()).journey.selectedFriendLevel,8);await idle(f.page);
+  await selectFriend(f,16);await f.click('memory-16');await f.click('journey-next');assert.equal((await f.read()).mode,'friends');await f.click('page-home');await f.click('home-continue');
   assert.equal((await f.read()).level.id,18);assert.deepEqual((await f.read()).pieces[0].placed,LEVELS[17].solution.A);assert.equal((await f.read()).undoCount,1);assert((await f.read()).hintUsed);
   checks.push('album locked/owned cards and selectable companion stories preserve ongoing rescue and stay idle');await f.context.close();
   for(const [id,stage] of [[12,'postcard'],[16,'arrival']]){
@@ -55,7 +56,7 @@ try{
     const save=cleared(id);save.current=newAttempt(LEVELS[id-1]);save.current.placements=structuredClone(LEVELS[id-1].solution);
     for(const [p,pose]of Object.entries(save.current.placements))save.current.rotations[p]=pose.r;
     save.pendingResult={levelId:id,first:true,independent:true};f=await fixture(save);
-    await f.click('menu');await f.click('modal-home');
+    await f.click('menu');await returnHome(f.page);
     assert.equal((await f.read()).buttons.find(b=>b.id==='home-continue').label,id===30?'回看救援旅途':`继续第 ${String(id+1).padStart(2,'0')} 关`);
     if(id===12){
       await f.page.waitForFunction(()=>Object.values(JSON.parse(window.render_game_to_text()).art).every(s=>s==='ready'));
@@ -67,11 +68,11 @@ try{
       await f.page.reload();await f.click('home-continue');assert.equal((await f.read()).level.id,id+1);assert.equal((await f.read()).mode,'play');
     }
     if(id===12){
-      await f.click('menu');await f.click('modal-home');await f.click('home-album');
+      await f.click('menu');await returnHome(f.page);await f.click('home-album');
       assert(!(await f.read()).buttons.find(b=>b.id==='album-card-1').disabled);await f.click('album-card-1');assert.equal((await f.read()).mode,'postcard');
     }
     if(id===16){
-      await f.click('menu');await f.click('modal-home');await f.click('home-friends');await selectFriend(f,16);
+      await f.click('menu');await returnHome(f.page);await f.click('home-friends');await selectFriend(f,16);
       await f.click('memory-16');assert.equal((await f.read()).mode,'arrival');
     }
     checks.push(`result ${id} → settings → home names the playable destination; continuation and collections survive reload`);await f.context.close();

@@ -38,7 +38,7 @@ try{
   await tap('menu');const selected=(await state()).journey.selectedFriendLevel;
   await swipe(270,310,90,310);assert.equal((await state()).journey.selectedFriendLevel,selected);
   if((await state()).modal)await tap('modal-dismiss');
-  await tap('return');assert.equal((await state()).mode,'home');await tap('home-continue');assert.equal((await state()).level.id,1);
+  await tap('page-home');assert.equal((await state()).mode,'home');await tap('home-continue');assert.equal((await state()).level.id,1);
   const persisted=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);assert.deepEqual(persisted.cleared,{});assert.equal(persisted.pendingResult,null);
   results.push({host:native?'wechat-canvas-browser':'web',width,height,passed:true});await context.close();
  }

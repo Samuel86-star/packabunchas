@@ -17,12 +17,16 @@ export function hintDragState(ui){
 
 // Draw after the tray and dragged companion: neither can erase the destination.
 // Solid gold = source, dashed mint + ② = destination; shape also carries meaning.
-export function paintLinkedHint({rect,text,context:c},ui,v){
+export function paintLinkedHint({rect,text,context:c,paper,label:journalLabel},ui,v){
  const h=activeLinkedHint(ui),p=ui.geometry.pieces.find(p=>p.id===h?.id);
  if(ui.cabinMotion)return;
  const s=v.scale,b=ui.geometry.board,ready=hintDragState(ui)==='ready',mint=ready?'#d7ffed':'#a6ffe5';
  const corners=cabinsFor(ui.level).map((_,i)=>cabinControlGeometry(ui.level,b,s,i));
  const badge=(label,x,y,color,width=19)=>{
+  if(paper){
+   const w=width/s,left=Math.max(8/s,Math.min(390-8/s-w,x-w/2));
+   paper(left,y,w,19/s);journalLabel(label,left+w/2,y+9.5/s,11/s,'#5b402c','center',w-4/s);return;
+  }
   const w=width/s;rect(Math.max(8/s,Math.min(390-8/s-w,x-w/2)),y,w,19/s,'#123e49',9/s,color);
   text(label,Math.max((8+width/2)/s,Math.min(390-(8+width/2)/s,x)),y+13/s,11/s,color,750,'center');
  };

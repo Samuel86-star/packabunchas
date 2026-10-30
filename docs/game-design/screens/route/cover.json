@@ -1,0 +1,10 @@
+{
+  "source": "../../screenshots/390-route-ring.png",
+  "sha256": "a7f1e883b23bfeb48f3f906586b6b14e613f90f733cf045f8ded0b9fab5e3697",
+  "capturedAt": "2026-10-30T02:34:04.017Z",
+  "viewport": [
+    390,
+    844
+  ],
+  "host": "built-wechat-canvas-in-chromium"
+}

@@ -1,3 +1,4 @@
+import {returnHome} from './browser-navigation.mjs';
 // Browser and built WeChat Canvas navigation regression. This is not a device run.
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
@@ -40,6 +41,7 @@ try{
       }else await page.locator(`[data-control="${id}"]`).tap();
       await page.evaluate(()=>advanceTime(1));
     };
+  const browseChapter=async id=>{let current=(await read()).journey.chapterId;while(current!==id){current+=Math.sign(id-current);await tap('chapter-'+current);}};
     const assertTopNavigation=async mode=>{
       const state=await read();assert.equal(state.mode,mode);
       const home=state.buttons.find(button=>button.id==='page-home'),menu=state.buttons.find(button=>button.id==='menu');
@@ -55,23 +57,22 @@ try{
       }
     };
 
-    await tap('home-continue');assert.equal((await read()).mode,'play');assert.equal((await read()).buttons.some(button=>button.id==='sample-route'),false);
+    await tap('home-continue');assert.equal((await read()).mode,'play');assert.equal((await read()).buttons.some(button=>button.id==='preview-exit'),false);
     const before=await stored();
-    await tap('menu');await tap('modal-chapter');await assertTopNavigation('chapter');
+    await tap('back');await assertTopNavigation('chapter');
     assert.equal((await read()).buttons.some(button=>button.id==='all-stars'),false);
-    await tap('menu');await tap('modal-galaxy');assert.equal((await read()).mode,'galaxy');
-    await tap('galaxy-return');assert.equal((await read()).mode,'chapter');
+    await tap('menu');await tap('modal-dismiss');assert.equal((await read()).mode,'chapter');
 
     await tap('friends');await assertTopNavigation('friends');await tap('return');assert.equal((await read()).mode,'chapter');
     await tap('page-home');assert.equal((await read()).mode,'home');
     await tap('home-friends');await assertTopNavigation('friends');await tap('page-home');assert.equal((await read()).mode,'home');
-    await tap('home-album');await assertTopNavigation('album');await tap('album-return');assert.equal((await read()).mode,'home');
+    await tap('home-album');await assertTopNavigation('album');await tap('page-home');assert.equal((await read()).mode,'home');
     await tap('home-album');await tap('page-home');assert.equal((await read()).mode,'home');
     assert.equal(await stored(),before,`${tag} browsing and home navigation preserve formal save`);
 
-    await tap('home-galaxy');await tap('star-6');await tap('menu');await tap('modal-galaxy');await tap('preview-route');await tap('level-60');
-    assert.equal((await read()).previewing,true);assert.match((await read()).buttons.find(button=>button.id==='sample-route').label,/试玩/);
-    await tap('menu');await tap('modal-home');
+    await tap('home-route');await browseChapter(6);await tap('menu');
+    assert(!(await read()).buttons.some(b=>['preview-route','modal-home'].includes(b.id)));
+    await returnHome(page);
     const restored=await read();assert.equal(restored.mode,'home');assert.equal(restored.previewing,false);assert.equal(restored.level.id,5);assert.equal(restored.undoCount,1);
     assert.deepEqual(restored.pieces.find(piece=>piece.id==='A').placed,catalog.levels[4].solution.A);
     assert.equal(await stored(),before,`${tag} preview home restores formal save`);

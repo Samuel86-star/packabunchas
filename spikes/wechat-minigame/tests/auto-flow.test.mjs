@@ -11,10 +11,10 @@ function departure(id,{replay=false}={}){
   dragPiece(f.h,f.game,last.id,l.solution[last.id],{advanceMs:0});return {...f,seed};
 }
 
-test('only a first completed chapter pauses; replay and the former level-30 ending continue automatically',()=>{
-  for(const [id,replay,mode,target] of [[12,false,'postcard',12],[12,true,'play',13],[24,false,'postcard',24],[24,true,'play',25],[30,false,'postcard',30],[30,true,'play',31]]){
-    const {h,game}=departure(id,{replay});game.advanceTime(!replay?3700:1740);assert.equal(game.getState().mode,mode);assert.equal(game.getState().level.id,target);
-    assert(!game.getState().buttons.some(b=>b.id==='next'||b.id==='level-19'));
+test('first chapter completion presents its postcard; replays return to the route',()=>{
+  for(const [id,replay,mode,target] of [[12,false,'postcard',12],[12,true,'chapter',13],[24,false,'postcard',24],[24,true,'chapter',25],[30,false,'postcard',30],[30,true,'chapter',31]]){
+    const {h,game}=departure(id,{replay});game.advanceTime(!replay?5400:3440);assert.equal(game.getState().mode,mode);assert.equal(game.getState().level.id,target);
+    assert(!game.getState().buttons.some(b=>b.id==='next'));
     if(id===12&&!replay){assert(game.getState().postcardCelebration);assert.equal(game.getState().buttons.find(b=>b.id==='journey-next').label,'前往回声星');click(h,game,'journey-next');game.advanceTime(1320);assert.equal(game.getState().mode,'chapter');click(h,game,'level-13');assert.equal(game.getState().level.id,13);}
     if(id===30&&!replay){assert.equal(game.getState().buttons.find(b=>b.id==='journey-next').label,'前往转盘星');click(h,game,'journey-next');game.advanceTime(1320);assert.equal(game.getState().mode,'chapter');assert.equal(game.getState().journey.chapterId,4);click(h,game,'level-31');assert.equal(game.getState().level.id,31);}
     if(replay)assert.equal(game.getState().completionReward,null);game.destroy();
@@ -23,22 +23,23 @@ test('only a first completed chapter pauses; replay and the former level-30 endi
 
 test('hiding and reloading at every departure phase preserves awards and the exact destination without replay',()=>{
   for(const id of [3,12])for(const at of [0,760,1490]){
-    let f=departure(id);f.game.advanceTime(at);f.h.trigger('Hide');assert.equal(f.h.frames.size,0);
+    let f=departure(id);f.game.advanceTime(at);f.h.trigger('Hide');assert.equal(f.h.frames.size,f.game.getState().ambient.active?1:0);
     const saved=JSON.parse(f.seed.get(SAVE_KEY));assert(saved.cleared[id]);assert.equal(saved.current.levelId,id===12?12:4);
     f.game.destroy();f={...createFixture({seed:f.seed}),seed:f.seed};
     assert.equal(f.game.getState().mode,id===12?'postcard':'home');assert.equal(f.game.getState().completionReward,null);assert.equal(f.game.getState().levelArrival,null);
     assert.equal(f.game.getState().journey.chapters[0].fragments.count,id/3);
     if(id!==12){click(f.h,f.game,'home-continue');assert.equal(f.game.getState().level.id,4);}
-    assert.equal(f.h.frames.size,0);f.game.destroy();
+    assert.equal(f.h.frames.size,f.game.getState().ambient.active?1:0);f.game.destroy();
   }
 });
 
-test('input during fragment delivery uses unchanged next-puzzle geometry without canceling collection',()=>{
-  const {h,game,seed}=departure(3);game.advanceTime(1980);
-  assert.equal(game.getState().level.id,4);assert.equal(game.getState().levelArrival,0);assert(game.getState().completionReward.fragment);
+test('route selection after fragment delivery enters the prepared puzzle without losing collection',()=>{
+  const {h,game,seed}=departure(3);game.advanceTime(2880);
+  assert.equal(game.getState().level.id,4);assert.equal(game.getState().mode,'chapter');assert(game.getState().completionReward.fragment);
+  click(h,game,'level-4');assert.equal(game.getState().completionReward,null);
   const p=game.getState().pieces[0],[cx,cy]=p.cells[0],point={x:p.view.x+(cx+.5)*p.view.u,y:p.view.y+(cy+.5)*p.view.u};
   touchPoint(h,game,'TouchStart',point);touchPoint(h,game,'TouchEnd',point);h.flushFrame();
-  assert.equal(game.getState().selected,p.id);assert.equal(game.getState().levelArrival,null);assert.equal(game.getState().completionReward.kind,'fragment-transfer');game.advanceTime(700);assert.equal(game.getState().completionReward,null);
+  assert.equal(game.getState().selected,p.id);assert.equal(game.getState().levelArrival,null);assert.equal(game.getState().completionReward,null);game.advanceTime(700);assert.equal(game.getState().completionReward,null);
   while(game.getState().pieces[0].rotation!==0)click(h,game,'rotate');
   assert(dragPiece(h,game,p.id,LEVELS[3].solution[p.id]).valid);assert.deepEqual(JSON.parse(JSON.stringify(game.getState().pieces[0].placed)),LEVELS[3].solution[p.id]);
   assert.equal(JSON.parse(seed.get(SAVE_KEY)).current.levelId,4);assert.deepEqual(game.getState().progress.cleared,[1,2,3]);game.destroy();

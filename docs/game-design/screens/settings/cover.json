@@ -1,0 +1,10 @@
+{
+  "source": "../../screenshots/390-settings-play.png",
+  "sha256": "617c3a6394a046575dd459844db40afbd650d82aed31c676daa6c53f778ead20",
+  "capturedAt": "2026-10-30T02:34:04.017Z",
+  "viewport": [
+    390,
+    844
+  ],
+  "host": "built-wechat-canvas-in-chromium"
+}

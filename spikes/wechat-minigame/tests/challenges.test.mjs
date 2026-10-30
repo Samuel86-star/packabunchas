@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import {createFixture,click,dragPiece,touchPoint,saveForLevel,SAVE_KEY,requireFromTest,root} from './runtime-harness.mjs';
+import {returnHome,createFixture,click,dragPiece,touchPoint,saveForLevel,SAVE_KEY,requireFromTest,root} from './runtime-harness.mjs';
 const {LEVELS}=requireFromTest(path.join(root,'dist/levels.js'));
 const {newAttempt,move,rotate,undo,challengeStatus}=requireFromTest(path.join(root,'dist/core.js'));
 const {decodeSave,settle,freshSave}=requireFromTest(path.join(root,'dist/storage.js'));
@@ -41,18 +41,39 @@ test('old saves keep placements and records without converting historical rotati
   assert.deepEqual(restored.current.placements,s.current.placements);assert.equal(restored.current.challenge.used,0);assert.deepEqual(restored.cleared,s.cleared);assert.deepEqual(restored.hintUsed,s.hintUsed);
   restored.current.challenge.used=4;assert.equal(decodeSave(JSON.stringify(restored)).save.current.challenge.used,4);
 });
-test('timer waits for first partner input and sleeps between displayed seconds',()=>{
-  const f=boot(7),{h,game}=f;game.advanceTime(60000);assert.equal(game.getState().challenge.remaining,120000);assert.equal(h.timers.size,0);
-  select(f);assert(game.getState().challenge.started);game.advanceTime(1500);assert(game.getState().challenge.remaining<119000);assert.equal(h.frames.size,0);assert.equal(h.timers.size,1);
-  h.advanceTimers(4100);h.flushFrame();assert(game.getState().challenge.remaining<115000,'a delayed timer must charge all elapsed time');game.destroy();assert.equal(h.timers.size,0);
+test('timer starts after the first presented puzzle frame without partner input',()=>{
+  for(const id of [7,17,26]){
+    const f=boot(id),{h,game}=f,limit=LEVELS[id-1].challenge.limit*1000;
+    assert(game.getState().challenge.started);assert.equal(game.getState().challenge.remaining,limit);
+    game.advanceTime(1500);assert.equal(game.getState().challenge.remaining,limit-1500);
+    assert.equal(game.getState().selected,null);assert.equal(h.frames.size,0);
+    h.advanceTimers(0);assert.equal(h.timers.size,1,'only the next challenge wake remains after storage runs');
+    h.advanceTimers(4100);h.flushFrame();assert(game.getState().challenge.remaining<limit-5500,'a delayed timer charges actual elapsed time');
+    game.destroy();assert.equal(h.timers.size,0);
+  }
+});
+test('route camera and fade never spend time, including resumed attempts',()=>{
+  for(const resumed of [false,true]){
+    const level=LEVELS[16],save=saveForLevel(level);save.reducedMotion=false;save.current=newAttempt(level);
+    save.current.challenge.started=resumed;save.current.challenge.elapsedMs=resumed?7000:0;
+    const {h,game}=createFixture({seed:new Map([[SAVE_KEY,JSON.stringify(save)]])}),limit=resumed?143000:150000;
+    try{
+      click(h,game,'home-route');game.advanceTime(1200);click(h,game,'level-17',1,{settleRoute:false});
+      game.advanceTime(550-game.getState().routeDeparture.elapsed);
+      assert.equal(game.getState().mode,'play');assert.equal(game.getState().challenge.remaining,limit);
+      game.advanceTime(179);assert.equal(game.getState().challenge.remaining,limit);
+      game.advanceTime(1);assert.equal(game.getState().pageTransition,null);assert(game.getState().challenge.started);
+      assert.equal(game.getState().challenge.remaining,limit);game.advanceTime(1100);assert.equal(game.getState().challenge.remaining,limit-1100);
+    }finally{game.destroy();}
+  }
 });
 test('settings, hints, background and home pause time and reload preserves the remaining allowance',()=>{
   const f=boot(17),{h,game}=f;select(f);game.advanceTime(1200);
   for(const panel of ['menu','hint']){
     click(h,game,panel);const remaining=game.getState().challenge.remaining;game.advanceTime(60000);assert.equal(game.getState().challenge.remaining,remaining);click(h,game,'modal-dismiss');
   }
-  h.trigger('Hide');const left=game.getState().challenge.remaining;h.advanceTimers(60000);game.advanceTime(60000);assert.equal(game.getState().challenge.remaining,left);assert.equal(h.frames.size,0);h.trigger('Show');h.flushFrame();
-  click(h,game,'menu');click(h,game,'modal-home');const homeLeft=game.getState().challenge.remaining;game.advanceTime(60000);assert.equal(game.getState().challenge.remaining,homeLeft);
+  h.trigger('Hide');const left=game.getState().challenge.remaining;h.advanceTimers(60000);game.advanceTime(60000);assert.equal(game.getState().challenge.remaining,left);assert.equal(h.frames.size,game.getState().ambient.active?1:0);h.trigger('Show');h.flushFrame();
+  click(h,game,'menu');returnHome(h,game);const homeLeft=game.getState().challenge.remaining;game.advanceTime(60000);assert.equal(game.getState().challenge.remaining,homeLeft);
   game.destroy();const reload=createFixture({seed:h.storage});click(reload.h,reload.game,'home-continue');assert(Math.abs(reload.game.getState().challenge.remaining-homeLeft)<50);reload.game.destroy();
 });
 test('expiry cancels an in-flight placement; failure survives reload and retry keeps earned progress and hint usage',()=>{
@@ -62,7 +83,7 @@ test('expiry cancels an in-flight placement; failure survives reload and retry k
   assert.equal(game.getState().modal,'challenge-failed');assert.equal(game.getState().drag,null);assert.equal(game.getState().progress.unlocked,7);
   touchPoint(h,game,'TouchEnd',{x:190,y:350});assert(!game.getState().pieces.some(p=>p.placed));assert(!game.getState().buttons.some(b=>b.id.startsWith('modal-outside')));
   game.destroy();const r=createFixture({seed:h.storage});click(r.h,r.game,'home-continue');assert.equal(r.game.getState().modal,'challenge-failed');
-  click(r.h,r.game,'modal-restart');assert.equal(r.game.getState().challenge.remaining,120000);assert.equal(r.game.getState().challenge.started,false);assert(r.game.getState().hintUsed);assert.equal(r.game.getState().progress.cleared.length,6);r.game.destroy();
+  click(r.h,r.game,'modal-restart');assert.equal(r.game.getState().challenge.remaining,120000);assert.equal(r.game.getState().challenge.started,true);assert(r.game.getState().hintUsed);assert.equal(r.game.getState().progress.cleared.length,6);r.game.destroy();
 });
 test('limit-ending move opens one retry panel and cannot be dismissed into extra moves',()=>{
   const f=boot(11,s=>{s.current.challenge.used=5;s.current.rotations.A=0;}),{h,game}=f;
@@ -75,9 +96,29 @@ test('completing at the final step uses the existing departure and grants the or
     s.current.placements=structuredClone(l.solution);delete s.current.placements[last.id];for(const p of l.pieces)s.current.rotations[p.id]=0;s.current.challenge.used=6;
   }),{h,game}=f;
   dragPiece(h,game,last.id,l.solution[last.id],{advanceMs:0});assert.equal(game.getState().mode,'launch');assert.equal(game.getState().challenge.remaining,0);assert.equal(game.getState().journey.chapters[2].fragments.count,3);
-  game.advanceTime(100);assert.equal(game.getState().mode,'launch');game.advanceTime(2900);assert.equal(game.getState().level.id,30);assert.equal(game.getState().mode,'play');assert.equal(game.getState().challenge,null);game.destroy();
+  game.advanceTime(100);assert.equal(game.getState().mode,'launch');game.advanceTime(4300);assert.equal(game.getState().level.id,30);assert.equal(game.getState().mode,'chapter');assert.equal(game.getState().challenge,null);game.destroy();
 });
 test('a stalled final release past the time limit cannot turn into a win',()=>{
   const l=LEVELS[6],last=l.pieces.at(-1),f=boot(7,s=>{s.current.placements=structuredClone(l.solution);delete s.current.placements[last.id];for(const p of l.pieces)s.current.rotations[p.id]=0;s.current.challenge.started=true;s.current.challenge.elapsedMs=119950;}),{h,game}=f;
   h.advanceTimers(100);dragPiece(h,game,last.id,l.solution[last.id],{advanceMs:0});assert.equal(game.getState().modal,'challenge-failed');assert.equal(game.getState().progress.unlocked,7);game.destroy();
+});
+
+
+test('direct rules and route return pause a timed puzzle; replay remains confirmed in settings',()=>{
+ const {h,game}=boot(17);try{
+  game.advanceTime(1100);click(h,game,'rules');
+  const remaining=game.getState().challenge.remaining;game.advanceTime(10000);
+  assert.equal(game.getState().modal,'rules');assert.equal(game.getState().challenge.remaining,remaining);
+  click(h,game,'modal-close');click(h,game,'back');assert.equal(game.getState().mode,'chapter');
+  const routeLeft=game.getState().challenge.remaining;game.advanceTime(10000);
+  assert.equal(game.getState().challenge.remaining,routeLeft);
+  click(h,game,'page-home');click(h,game,'home-continue');
+  assert(Math.abs(game.getState().challenge.remaining-routeLeft)<50);
+  click(h,game,'menu');click(h,game,'modal-restart-confirm');
+  const before=game.getState().challenge.remaining;game.advanceTime(10000);
+  assert.equal(game.getState().challenge.remaining,before);click(h,game,'modal-close');
+  assert.equal(game.getState().challenge.remaining,before-16,'closing confirmation resumes one fixture frame');
+  click(h,game,'menu');click(h,game,'modal-restart-confirm');click(h,game,'modal-restart');
+  assert.equal(game.getState().challenge.remaining,150000);
+ }finally{game.destroy();}
 });

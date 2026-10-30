@@ -1,6 +1,5 @@
-"""Original score + additive synthesis; no downloaded music or sampled instruments.
-Rebuild: python3 assets/audio/compose.py (numpy and ffmpeg required).
-PCM intermediates live in a temporary directory; only the small MP3 is shipped.
+"""Original cheerful score and damped acoustic models; no third-party samples.
+Rebuild with Python/numpy + ffmpeg. PCM intermediates are temporary.
 """
 import hashlib
 import json
@@ -11,101 +10,181 @@ import wave
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent
-RATE, BPM, BARS = 32000, 100, 16
+RATE, BPM, BARS = 32000, 102, 8
 BEAT = 60 / BPM
 DURATION = BARS * 4 * BEAT
 N = round(RATE * DURATION)
-mix = np.zeros(N)
 
 
-def voice(midi, duration, kind):
+def note_velocity(beat, midi):
+    """Repeatable performance variation, with a clear but gentle metric accent."""
+    on_beat = abs(beat-round(beat)) < .08
+    position = round(beat) % 4
+    accent = (1.08 if position == 0 else .96 if position == 2 else .86) if on_beat else .72
+    variation = ((midi*17 + round(beat*1000)*13) % 11 - 5) * .005
+    return float(np.clip(accent + variation, .65, 1.12))
+
+
+def voice(midi, duration, guitar=False, velocity=1.0):
     t = np.arange(round(duration * RATE)) / RATE
     f = 440 * 2 ** ((midi - 69) / 12)
-    phase = 2 * np.pi * f * t
-    if kind == 'pad':
-        # Breathable, rounded harmonics; slow attack leaves room for puzzle SFX.
-        v = np.sin(phase + .08 * np.sin(2*np.pi*.32*t))
-        v += .23*np.sin(2*phase+.3) + .07*np.sin(3*phase)
-        env = np.minimum(1, t/.18) * np.minimum(1, (duration-t)/.6)
-        env *= .92 + .08*np.cos(2*np.pi*.24*t)
-    elif kind == 'bass':
-        v = np.sin(phase) + .25*np.sin(2*phase)
-        env = (1-np.exp(-t*12))*np.exp(-t/.5)*np.minimum(1,(duration-t)/.3)
-    elif kind == 'tap':
-        v = np.sin(phase) + .4*np.sin(phase*1.49)
-        env = (1-np.exp(-t*220))*np.exp(-t/.045)*np.minimum(1,(duration-t)/.02)
+    # A rounded fundamental with richer low harmonics and a quiet music-box
+    # shimmer. Higher partials decay faster so the sustain stays warm.
+    out = np.zeros(len(t))
+    for harmonic, gain in ((1, 1), (2, .48), (3, .26), (4, .16),
+                           (5, .085), (6, .05), (7, .028), (8, .016)):
+        detune = (1 + .00012 * harmonic * (harmonic-1)) if not guitar else 1
+        if f * harmonic * detune >= RATE * .45:
+            continue  # Keep any future high notes below the aliasing region.
+        decay = (.30 if guitar else .62) * (.72+.28*velocity) / harmonic**.55
+        brightness = velocity**(.35*min(harmonic-1, 4))
+        out += gain * brightness * np.sin(2*np.pi*f*harmonic*detune*t) * np.exp(-t/decay)
+    attack = (.003 if guitar else .005) / (.75+.25*velocity)
+    env = (1-np.exp(-t/attack)) * np.minimum(1, (duration-t)/.08)
+    return out * np.maximum(env, 0) * velocity
+
+
+def micro_pulse(index):
+    """A distant, short gear/tine tick; no square wave or pitched beep tail."""
+    t = np.arange(round(.18*RATE))/RATE
+    noise = np.random.default_rng(20261029+index).normal(0, .25, len(t))
+    frequencies = np.fft.rfftfreq(len(t), 1/RATE)
+    band = (1-np.exp(-(frequencies/850)**4)) / (1+(frequencies/3200)**6)
+    grain = np.fft.irfft(np.fft.rfft(noise)*band, n=len(t))
+    tine = sum(gain*np.sin(2*np.pi*f*t)*np.exp(-t/decay)
+               for f, gain, decay in ((1175, .22, .030), (1741, .09, .019), (2390, .035, .012)))
+    envelope = (1-np.exp(-t/.008))*np.minimum(1, (.18-t)/.015)
+    return (tine + grain*.25*np.exp(-t/.035))*envelope
+
+
+def midrange_eq(frequencies):
+    # A gentle, broad scoop around 300–800 Hz; preserve bass body and the
+    # quiet upper shimmer. Apply AFTER loudness normalization, never make up
+    # this cut with a broadband gain boost that would refill the SFX window.
+    octaves = np.log2(np.maximum(frequencies, 1)/490)
+    cut_db = -4 * np.exp(-.5*(octaves/.80)**4)
+    return 10**(cut_db/20)
+
+
+def pulse_beats():
+    # Half-beat placements, slightly staggered rather than nudged downbeats.
+    return [beat+.5+(.035, -.018, .060, .012)[i % 4]
+            for i, beat in enumerate(range(0, BARS*4, 2))]
+
+
+def score_notes(quiet):
+    """Separate arrangements, not the same score played at different gains.
+
+    Events are (MIDI note, beat, duration, gain, marimba). Keeping the shared
+    tempo and major tonal family makes scene crossfades gentle; different
+    melodies, rests and accompaniment patterns give each scene its own role.
+    """
+    events = []
+    chords = [[62,66,69,74], [67,71,74,79], [62,66,69,74], [69,73,76,81]]
+    for bar in range(BARS):
+        notes = chords[(bar//2) % 4]
+        at = bar*4
+        if quiet:
+            # Four light, separated marimba contacts. No long chord pad;
+            # upper chord tones stay present even while the melody rests.
+            pattern = (1, 2, 3, 2) if bar % 2 == 0 else (2, 1, 2, 3)
+            for offset, tone in zip((0, 1.25, 2, 3.25), pattern):
+                events.append((notes[tone], at+offset, .78, .036, True))
+            bass = ((0, notes[0]-12), (2, notes[2]-12))
+        else:
+            # Bouncing eighth notes and a small off-beat upper-register reply.
+            for j, tone in enumerate((0, 2, 1, 3, 2, 1, 3, 2)):
+                events.append((notes[tone], at+j*.5+(.035 if j % 2 else 0),
+                               .64, .030, True))
+            if bar % 2:
+                for offset, tone in ((2.75, 1), (3.5, 2)):
+                    events.append((notes[tone]+12, at+offset, .48, .020, False))
+            bass = ((0, notes[0]-12), (1.5, notes[2]-12), (2.75, notes[0]-12))
+        for offset, note in bass:
+            events.append((note, at+offset, .45, .022 if quiet else .028, True))
+    if quiet:
+        # Mostly stepwise phrases with real gaps: attentive, airy, still bright.
+        melody = [(0,78),(1,76),(2.5,74),(5,76),
+                  (8,79),(9,78),(10.5,76),(13,78),
+                  (16,78),(17,81),(18.5,78),(21,76),
+                  (24,76),(25,78),(26.5,76),(29,73),(31,74)]
     else:
-        # Soft glass/wood hybrid, with high overtones decaying before the body.
-        v = np.sin(phase)*np.exp(-t/.48)
-        v += .26*np.sin(2*phase)*np.exp(-t/.19)
-        v += .09*np.sin(3*phase)*np.exp(-t/.09)
-        env = (1-np.exp(-t*95))*np.minimum(1,(duration-t)/.25)
-    return v * np.maximum(env, 0)
+        # A distinct call-and-response hook: leaps, repeated answers and pickups.
+        melody = [(0,78),(.75,81),(1.5,86),(2.5,81),(3,78),(3.5,81),
+                  (4.5,86),(5,81),(6,78),(7.5,74),
+                  (8,79),(8.75,83),(9.5,86),(10.5,83),(11,79),(11.5,83),
+                  (12.5,86),(13,83),(14,81),(15.5,79),
+                  (16,78),(16.75,81),(17.5,86),(18.5,81),(19,78),(19.5,81),
+                  (20.5,86),(21,88),(22,86),(23.5,81),
+                  (24,81),(24.75,85),(25.5,88),(26.5,85),(27,81),(27.5,76),
+                  (28.5,81),(29,78),(30,76),(31.5,73)]
+    events.extend((note, beat, .95 if quiet else .78, .032 if quiet else .048, False)
+                  for beat, note in melody)
+    return events
 
 
-def add(midi, beat, duration, gain, kind='pluck'):
-    signal = voice(midi, duration, kind)*gain
-    # Wrap release tails into the next cycle, including the final chord's decay.
-    index = (round(beat*BEAT*RATE)+np.arange(len(signal))) % N
-    np.add.at(mix, index, signal)
+def compose(quiet):
+    mix = np.zeros(N)
+    for note, beat, duration, gain, marimba in score_notes(quiet):
+        signal = voice(note, duration, marimba, note_velocity(beat, note))*gain
+        index = (round(beat*BEAT*RATE)+np.arange(len(signal))) % N
+        np.add.at(mix, index, signal)
+    # Every two beats on the off-beat, with small offsets and alternating weight.
+    # A full pattern repeats with the loop; no random drift or growing density.
+    for i, beat in enumerate(pulse_beats()):
+        pulse = micro_pulse(i) * (.016 if quiet else .032) * (1 if i % 2 == 0 else .78)
+        index = (round(beat*BEAT*RATE)+np.arange(len(pulse))) % N
+        np.add.at(mix, index, pulse)
+    # Short, unfiltered early reflections retain clear upper harmonics.
+    # Circular taps make a seamless loop without a dark feedback/low-pass tail.
+    frequencies = np.fft.rfftfreq(N, 1/RATE)
+    dry = mix.copy()
+    for delay, gain in ((.071, .065), (.113, .045), (.181, .025)):
+        mix += np.roll(dry, round(delay*RATE))*gain
+    mix -= mix.mean()
+    mix *= min((.070 if quiet else .078)/np.sqrt(np.mean(mix**2)), .42/np.max(np.abs(mix)))
+    mix = np.fft.irfft(np.fft.rfft(mix)*midrange_eq(frequencies), n=N)
+    return mix
 
 
-# Eight two-bar harmonies, with a suspended last phrase returning gently to D.
-chords = [([62,66,69,73,76],38), ([61,64,69,71],45),
-          ([59,62,66,69],35), ([59,62,67,69],43),
-          ([62,66,69,76],38), ([59,62,66,73],35),
-          ([59,62,67,74],43), ([57,62,64,69],45)]
-for i, (notes,bass) in enumerate(chords):
-    at = i*8
-    for j,note in enumerate(notes):
-        add(note, at, 4.9, .006/len(notes)**.5, 'pad')
-    for offset in (0,3.5,4,7):
-        add(bass, at+offset, 1.1, .028, 'bass')
-    for j,offset in enumerate((.5,1.75,3,4.5,5.75,7)):
-        add(notes[(j*2+i)%len(notes)]+12, at+offset, 1.2, .012 if j%2 else .016)
 
-# A small original question/answer motif, with rests and a varied second phrase.
-phrases = [
-    [(0,78),(1.5,81),(3,76)], [(1,73),(2.5,76)],
-    [(0,78),(2,76),(3,73)], [(1,71)],
-    [(.5,74),(2,78)], [(0,76),(2.5,73)],
-    [(1,74),(2.5,71)], [(1,69)],
-    [(0,78),(1.5,81),(3,83)], [(1,81),(2.5,76)],
-    [(.5,78),(2,73)], [(1,74),(3,73)],
-    [(0,74),(2,78)], [(1,76),(2.5,74)],
-    [(.5,76),(2,73)], [(1,69)],
-]
-for bar, notes in enumerate(phrases):
-    for beat,note in notes:
-        add(note, bar*4+beat, 1.4, .033)
+def victory():
+    """Three-second D-major reward: rising chimes, tonic resolution, airy dust."""
+    mix = np.zeros(RATE*3)
+    notes = [(0,74),(.18,78),(.36,81),(.54,86),(.82,85),(1.02,86)]
+    notes += [(1.32,n) for n in (74,78,81,86)]
+    for at, note in notes:
+        signal = voice(note, min(1.65, 3-at), velocity=1.08)*.10
+        start = round(at*RATE)
+        mix[start:start+len(signal)] += signal[:len(mix)-start]
+    t = np.arange(len(mix))/RATE
+    noise = np.random.default_rng(102).normal(0, 1, len(mix))
+    hz = np.fft.rfftfreq(len(mix), 1/RATE)
+    dust = np.fft.irfft(np.fft.rfft(noise)*np.exp(-((hz-3400)/1900)**2), n=len(mix))
+    mix += dust*.018*np.sin(np.pi*np.clip(t/1.4,0,1))**2
+    mix *= np.minimum(1, (3-t)/.35)
+    mix *= min(.14/np.sqrt(np.mean(mix**2)), .65/np.max(np.abs(mix)))
+    return mix
 
-# A quiet wood-like backbeat gives movement without a driving drum loop.
-for bar in range(BARS):
-    for beat in (1, 3):
-        add(75 if beat == 1 else 78, bar*4+beat, .2, .008, 'tap')
 
-# Quiet circular echoes (no runtime DSP or render-loop audio work).
-dry = mix.copy()
-for delay,gain in ((BEAT*.5,.07),(BEAT*1.5,.025)):
-    mix += np.roll(dry, round(delay*RATE))*gain
-mix -= mix.mean()
-mix *= min(.075/np.sqrt(np.mean(mix**2)), .65/np.max(np.abs(mix)))
-pcm = (mix*32767).astype('<i2')
-target = ROOT/'star-voyage.mp3'
-with tempfile.TemporaryDirectory(prefix='xingji-music-') as tmp:
-    wav = Path(tmp)/'master.wav'
-    with wave.open(str(wav),'wb') as w:
-        w.setnchannels(1);w.setsampwidth(2);w.setframerate(RATE);w.writeframes(pcm.tobytes())
-    subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(wav),
-                    '-map_metadata','-1','-codec:a','libmp3lame','-b:a','48k',
-                    '-write_xing','1',str(target)],check=True)
-data=target.read_bytes()
-manifest={'title':'星间漫游','file':target.name,'version':2,'bpm':BPM,'bars':BARS,
-          'durationSeconds':DURATION,'sampleRate':RATE,'channels':1,'bitrate':48000,
-          'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest(),
-          'source':'compose.py — original note sequence and additive synthesis, no third-party samples',
-          'pcmPeakDbFS':round(float(20*np.log10(np.max(np.abs(mix)))),2),
-          'pcmRmsDbFS':round(float(20*np.log10(np.sqrt(np.mean(mix**2)))),2),
-          'pcmLoopBoundaryDelta':round(float(abs(mix[0]-mix[-1])),7)}
-(ROOT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
-print(json.dumps(manifest,ensure_ascii=False,indent=2))
+def export_tracks():
+    tracks=[]
+    scores = [('star-voyage.mp3','星间漫游',compose(False),True),
+              ('quiet-orbit.mp3','纸上星光',compose(True),True),
+              ('level-complete.mp3','满载星光',victory(),False)]
+    for file, title, mix, loop in scores:
+        pcm=(mix*32767).astype('<i2')
+        with tempfile.TemporaryDirectory(prefix='xingji-music-') as tmp:
+            wav=Path(tmp)/'master.wav'
+            with wave.open(str(wav),'wb') as w:
+                w.setnchannels(1);w.setsampwidth(2);w.setframerate(RATE);w.writeframes(pcm.tobytes())
+            subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(wav),'-map_metadata','-1','-codec:a','libmp3lame','-b:a','64k','-write_xing','1',str(ROOT/file)],check=True)
+        data=(ROOT/file).read_bytes()
+        tracks.append(dict(file=file,title=title,bpm=BPM if loop else None,bars=BARS if loop else None,loop=loop,durationSeconds=len(mix)/RATE,sampleRate=RATE,channels=1,bitrate=64000,bytes=len(data),sha256=hashlib.sha256(data).hexdigest(),pcmPeakDbFS=round(float(20*np.log10(np.max(np.abs(mix)))),2),pcmRmsDbFS=round(float(20*np.log10(np.sqrt(np.mean(mix**2)))),2),pcmLoopBoundaryDelta=round(float(abs(mix[0]-mix[-1])),7)))
+    manifest=dict(version=8,source='compose.py — original 102 BPM major-key scores: playful leaping music-box home theme and sparse stepwise marimba puzzle theme, unfiltered early reflections, gentle mid scoop and three-second victory chimes; no third-party samples',tracks=tracks)
+    (ROOT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
+    print(json.dumps(manifest,ensure_ascii=False,indent=2))
+
+
+if __name__ == "__main__":
+    export_tracks()

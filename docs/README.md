@@ -1,0 +1,9 @@
+# 星际拼客 · 文档入口
+
+- [游戏设计与最终界面](game-design/README.md)：当前世界观、玩法、系统规则、布局记录和真实运行截图。
+- [界面总览](game-design/index.html)：七个系统的当前封面、状态图和尺寸图。
+- [资源与代码清理审计](maintenance/cleanup-audit.md)：本次删除清单、包体核算和保留待核实项。
+- [前端与性能审计](review/README.md)：Canvas 渲染管线、共享控制器与微信宿主的性能、内存与状态机审计记录。
+- [美术规范](art-direction/README.md)：长期风格约束、组件规范和视觉验收要求。
+
+生产源素材、生成提示与授权归入 [journal-source](../assets/art/journal-source/README.md)，辅助美术参考归入 [reference](../assets/art/reference/README.md)。文档只维护当前设计和交付，不保存过程版本；未实施的想法须明确标为提案。

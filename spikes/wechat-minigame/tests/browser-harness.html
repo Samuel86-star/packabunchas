@@ -1,19 +1,26 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>微信适配层 · 浏览器验证（非微信实机）</title><style>html,body{margin:0;overflow:hidden;background:#d6e9ed}canvas{display:block;width:100vw;height:100vh;touch-action:none}</style><canvas id="canvas"></canvas><script type="module">
 // Test-only host: exercise the built CJS WeChat adapter with an actual Canvas.
-const sources={},cache={},names=['core','levels','storage','canvas-path','art-assets','journey-art','music','render','controller',
-  'production-campaign','linked-campaign-data','relay-campaign-data','transfer-campaign-data','linked-ui','linked-guide','linked-hint','linked-feel','linked-sound',
+const sources={},cache={},names=['core','levels','storage','canvas-path','art-assets','resource-loading','journal-art','journal-atmosphere','journal-ui','journal-navigation','journal-collections','music','sound','audio','render','controller',
+  'production-campaign','linked-campaign-data','relay-campaign-data','transfer-campaign-data','linked-ui','linked-guide','linked-hint','linked-feel',
   'linked-dock','linked-materials','linked-creature','linked-clutch','linked-hint-ui',
   'crew-l-sample','crew-family-materials','crew-family-data','crew-surface'];
 await Promise.all([...names.map(n=>'dist/'+n+'.js'),'runtime.js'].map(async name=>{sources[name]=await(await fetch('../'+name)).text();}));
 function load(name){if(cache[name])return cache[name].exports;const module={exports:{}};cache[name]=module;new Function('module','exports','require',sources[name])(module,module.exports,child=>load(name==='runtime.js'?child.slice(2):'dist/'+child.slice(2)));return module.exports;}
 const listeners={},canvas=document.querySelector('canvas');
+// wx.loadFont is synchronous; preload the actual packaged font before booting
+// this asynchronous browser host, rather than silently testing a fallback face.
+const journalFont=new FontFace('StarJournal',`url(${new URL('../journey-assets/assets/fonts/star-journal.ttf',location.href).href})`);
+await journalFont.load();document.fonts.add(journalFont);
 const testDevice=window.__wechatTestDevice;
 const wx={loadSubpackage:({success})=>success(),getAccountInfoSync:()=>({miniProgram:{envVersion:'develop'}}),getWindowInfo:()=>testDevice?.windowInfo??({windowWidth:innerWidth,windowHeight:innerHeight,pixelRatio:devicePixelRatio,safeArea:{top:innerHeight<740?20:44,left:0,right:innerWidth,bottom:innerHeight-(innerHeight<740?0:21)}}),getMenuButtonBoundingClientRect:()=>testDevice?.menuButton??({left:innerWidth-96,right:innerWidth-8,top:innerHeight<740?24:44,bottom:innerHeight<740?56:76}),getStorageSync:key=>localStorage.getItem(key)??'',setStorageSync:(key,value)=>localStorage.setItem(key,value),createWebAudioContext:()=>new AudioContext()};
+wx.loadFont=()=>journalFont.family;
+wx.getDeviceInfo=()=>testDevice?.deviceInfo;
 wx.createInnerAudioContext=()=>{
   const audio=new Audio(),src=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'src');
   Object.defineProperty(audio,'src',{get(){return src.get.call(audio);},set(value){src.set.call(audio,new URL('../'+value,location.href).href);}});
   audio.destroy=()=>{audio.pause();audio.removeAttribute('src');audio.load();};return audio;
 };
+wx.createCanvas=()=>document.createElement('canvas');
 wx.createImage=()=>{
   const image=new Image(),src=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
   Object.defineProperty(image,'src',{get(){return src.get.call(image);},set(value){src.set.call(image,new URL('../'+value,location.href).href);}});

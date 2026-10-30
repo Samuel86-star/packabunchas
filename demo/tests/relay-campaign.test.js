@@ -3,13 +3,12 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {RELAY_CAMPAIGN_LEVELS as levels} from '../relay-campaign-data.js';
 import {PRODUCTION_CAMPAIGN as catalog} from '../production-campaign.js';
-import {RELAY_CAMPAIGN as preview} from '../relay-campaign.js';
 import {newAttempt,complete,validLayout,validCabinState,cabinTurnStatus,turnCabin,holdCabin,move,undo,orient} from '../core.js';
 import {planLinked,nextLinkedHint,applyLinkedStep} from '../linked-hint.js';
 import {freshSave,decodeSave,continuationLevel} from '../storage.js';
 import {familyPose} from '../crew-family-materials.js';
 import {linkedFeel} from '../linked-feel.js';
-const candidates=JSON.parse(readFileSync(new URL('../../docs/secondary-development/levels-41-50/candidates.json',import.meta.url))).candidates;
+const candidates=JSON.parse(readFileSync(new URL('./fixtures/levels-41-50.json',import.meta.url))).candidates;
 function finish(l,a){
  const seen=new Set();
  while(!complete(l,a.placements)&&seen.size<50){
@@ -71,7 +70,6 @@ test('the 40-level ledger continues at 41 and dual-heavy states, undo and hints 
   a.hint=nextLinkedHint(l,a);a.assisted=true;s.current=a;s.hintUsed[`${l.id}:1`]=true;
   const decoded=decodeSave(JSON.stringify(s),catalog);assert.equal(decoded.recovered,false);assert.deepEqual(decoded.save.current,a);assert(undo(decoded.save.current,l));finish(l,decoded.save.current);
  }
- assert.notEqual(preview.saveKey,catalog.saveKey);assert.equal(preview.levels[0].id,41);assert.equal(preview.levels.at(-1).id,50);
 });
 
 test('the small-screen return marker stays between the machine nameplates, above crew',async()=>{

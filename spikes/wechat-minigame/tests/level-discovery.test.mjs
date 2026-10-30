@@ -19,7 +19,7 @@ test('fixed cargo in hull gaps cannot be selected or filled and does not create 
   const preview=dragPiece(h,game,'A',{x:3,y:0,r:0});assert.equal(preview.valid,false);
   assert(game.getState().pieces.every(p=>p.placed===null));assert.equal(game.getState().undoCount,undoCount);
   assert.deepEqual(game.getState().progress,before.progress);assert.deepEqual(game.getState().buttons.map(b=>b.id),buttons);
-  game.advanceTime(1200);assert.equal(h.frames.size,0);game.destroy();
+  game.advanceTime(1200);assert.equal(h.frames.size,game.getState().ambient.active?1:0);game.destroy();
 });
 
 test('old level 9 resumes the new puzzle with retained progress and fresh hint',()=>{

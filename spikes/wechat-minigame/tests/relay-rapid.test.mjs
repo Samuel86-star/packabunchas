@@ -36,7 +36,7 @@ test('41–50: hint or undo during a turn takes effect now, without a delayed la
    f.h.context.calls.length=0;click(f.h,f.game,command);const after=f.game.getState();
    assert.equal(after.cabinMotion,null);assert.equal(after.resonance,null);assert.equal(after.landing,null);
    if(command==='undo'){assert.deepEqual(poses(after),poses(before));assert.equal(after.undoCount,before.undoCount);assert.equal(after.selected,null);}
-   else{const expected=structuredClone(a);assert(applyLinkedStep(level,expected,step));assert.deepEqual(after.hint,nextLinkedHint(level,expected));assert.deepEqual(poses(after),poses(rotated));assert(labels(f.h).includes(after.hint.text.replace(/^下一步：/,'')));}
+   else{const expected=structuredClone(a);assert(applyLinkedStep(level,expected,step));assert.deepEqual(after.hint,nextLinkedHint(level,expected));assert.deepEqual(poses(after),poses(rotated));assert(labels(f.h).join('').replace(/\s/g,'').includes(after.hint.text.replace(/^下一步：/,'').replace(/\s/g,'')));}
    const sounds=f.h.audioStarts;f.game.advanceTime(1200);assert.equal(f.h.audioStarts,sounds,'cancelled presentation never plays its old latch later');assert.deepEqual(poses(f.game.getState()),poses(after));assert.deepEqual(f.game.getState().hint,after.hint);
   }finally{f.game.destroy();}
  }

@@ -1,3 +1,4 @@
+import {journalNavigationLayout} from './journal-navigation.js';
 import {paintDock,paintTools} from './linked-dock.js';
 import {paintLinkedHull,loadLinkedMaterials,machineMaterial,glassMaterial,buttonMaterial} from './linked-materials.js';
 import {paintLinkedCreature} from './linked-creature.js';
@@ -9,9 +10,10 @@ import {linkedFeel} from './linked-feel.js';
 // Logical coordinates throughout. Fixed physical control sizes share the same
 // viewport transform as the canvas, pointer input and accessible DOM buttons.
 export function linkedLayout(level,a,v){
+ if(v.journal)return journalLayout(level,a,v);
  const s=v.scale,h=v.logicalHeight,compact=h*s<620,tight=h*s<500,classic=!level.cabin,buttonH=44/s,toolsGap=(classic&&compact)||tight?12:h*s<520?20:compact?24:32;
  const trayH=Math.max((classic||tight?128:134)/s,Math.min(176,h*.20)+6/s);
- const targetHeight=Math.min(264*level.height/level.width,classic?32*level.height/s:Infinity);
+ const targetHeight=Math.min(264*level.height/level.width,classic?44*level.height/s:Infinity);
  // Reuse the instruction lane as the machine's slim glass header. Keeping the
  // gameplay geometry intact preserves crew scale, drag clearance and ship size.
  // Reserve 62px for navigation and 115px for the first cabin corner.
@@ -60,6 +62,55 @@ export function linkedLayout(level,a,v){
  });
  return {board,pieces,boardAreaTop:board.y-16/s,boardAreaBottom:board.y+board.h+20/s,trayBounds:tray,trayInterior,trayCrewBounds,ui:{compact,controlsY:board.y-44/s,toolsY,buttonH,machineTop:tray.y-28/s,noteY:tray.y-6/s,celebrationY:Math.max(board.y+board.h+90/s,h*.65)}};
 }
+// The journal skin has a bounded fabric pocket and a separate tool row. Work
+// in physical pixels here so its proportions survive native safe-area insets.
+function journalLayout(level,a,v){
+ const s=v.scale,H=v.logicalHeight*s,W=390*s,compact=H<620,tight=H<500,dual=!!level.cabin;
+ const waiting=level.pieces.filter(p=>!p.locked),extents=waiting.map(p=>Math.max(...p.cells.flat())+1);
+ const maxExtent=Math.max(1,...extents),rows=!compact&&dual&&waiting.length>3?2:1,cols=Math.ceil(waiting.length/rows);
+ const buttonPx=compact?44:W>=420?72:64,toolsY=(H-12-buttonPx)/s,gap=compact?12:14;
+ const pocketPx=compact?32+maxExtent*18+36:dual?(W>=420?247:221):(W>=420?186:154);
+ // Compact by default; dense one-row puzzles retain their readable 18px cells.
+ const minimumPocket=extents.reduce((n,e)=>n+e,0)*18+8*Math.max(0,waiting.length-1)+32;
+ const pocketW=Math.min(W-28,Math.max(Math.min(366,W-48),rows===1?minimumPocket:0));
+ const tray={x:(W-pocketW)/2/s,y:toolsY-(gap+pocketPx)/s,w:pocketW/s,h:pocketPx/s};
+ const toolsW=Math.min(pocketW-8,336)/s,toolsX=(390-toolsW)/2,toolGap=10/s;
+ const lane=compact?34:dual?76:44,head=journalNavigationLayout(v,3).contentTop*s+(level.challenge&&H>=500?100:68),minTop=dual?(tight?106:110):76;
+ const hullTall=level.width/level.height<1.6,crown=hullTall?355.2:208.8,ramp=hullTall?277.6:163.2,sides=hullTall?447.2:460.8;
+ const targetQ=compact?.22:W>=420?.39:.35;
+ // Allocate readable cells first, then scale the shell to their height. A
+ // tiny 2×2 board must not donate all its space to an oversized roof/ramp.
+ const sourceHeight=hullTall?443.2:242.4,available=tray.y*s-lane-head,maxBoard=compact?148:W>=420?213:198;
+ const naturalCell=Math.min(66,maxBoard/level.height,available/(level.height*(1+(crown+ramp)/sourceHeight)),(W-24)/(level.width+level.height*sides/sourceHeight));
+ const q=Math.max(.035,Math.min(targetQ,level.height*naturalCell/sourceHeight,(available-level.height*20.1)/(crown+ramp),(tray.y*s-lane-minTop-level.height*20.1)/ramp,(W-24-level.width*20.1)/sides));
+ const top=Math.max(minTop,head+crown*q),bottom=tray.y*s-lane-ramp*q;
+ const cell=Math.max(1,Math.min(66,(W-24-sides*q)/level.width,maxBoard/level.height,(bottom-top)/level.height));
+ // Bottom anchoring preserves the counter, ramp and instruction separation;
+ // surplus height belongs above the ship, never inside the waiting pocket.
+ const y=Math.max(top,bottom-level.height*cell),u=cell/s;
+ const board={x:(390-level.width*u)/2,y:y/s,u,w:level.width*u,h:level.height*u,hullTall,hullTop:crown*q/s,hullBottom:ramp*q/s,hullSides:sides*q/s,rhythm:ramp*q/(42*s),hullScale:q/s,hullCrownScale:q/s,journal:true};
+ const trayInterior={x:tray.x+12/s,y:tray.y+32/s,w:tray.w-24/s,h:tray.h-39/s};
+ const trayCrewBounds={...trayInterior,h:tray.h-68/s};
+ const rowGap=44,bodyH=(pocketPx-68-rowGap*(rows-1))/rows,availableW=tray.w*s-32;
+ const rowExtents=Array.from({length:rows},(_,row)=>extents.slice(row*cols,(row+1)*cols));
+ const slotGap=8,unitPx=Math.min(29,...rowExtents.map(es=>(availableW-slotGap*(es.length-1))/Math.max(1,es.reduce((n,x)=>n+x,0))),bodyH/maxExtent),unit=unitPx/s;
+ const slots=[];
+ for(let row=0;row<rows;row++){
+  const es=rowExtents[row],extra=(availableW-slotGap*(es.length-1)-es.reduce((n,x)=>n+x,0)*unitPx)/Math.max(1,es.length);
+  let cursor=tray.x+16/s;
+  for(const extent of es){
+   const slot={x:cursor,y:trayCrewBounds.y+(row*(bodyH+rowGap)+(bodyH-maxExtent*unitPx)/2)/s,w:(extent*unitPx+extra)/s,h:maxExtent*unit,highlightPad:3/s};
+   slots.push(slot);cursor+=slot.w+slotGap/s;
+  }
+ }
+ const pieces=level.pieces.map(p=>{
+  const r=a.rotations[p.id],cells=orient(p.cells,r),cw=Math.max(...cells.map(c=>c[0]))+1,ch=Math.max(...cells.map(c=>c[1]))+1;
+  const slot=slots[Math.max(0,waiting.indexOf(p))]??{x:195,y:trayCrewBounds.y,w:0,h:0,highlightPad:0};
+  const trayPose={x:slot.x+(slot.w-cw*unit)/2,y:slot.y+(slot.h-ch*unit)/2,u:unit,w:cw*unit,h:ch*unit},pose=a.placements[p.id];
+  return {...p,r,oriented:cells,tray:trayPose,slot,view:pose?{x:board.x+pose.x*u,y:board.y+pose.y*u,u,w:cw*u,h:ch*u}:trayPose,placed:!!pose};
+ });
+ return {board,pieces,boardAreaTop:board.y-16/s,boardAreaBottom:board.y+board.h+20/s,trayBounds:tray,trayInterior,trayCrewBounds,ui:{compact,scale:s,toolsX,toolsW,toolGap,controlsY:board.y-44/s,toolsY,buttonH:buttonPx/s,machineTop:tray.y-28/s,noteY:tray.y-20/s,celebrationY:Math.max(board.y+board.h+90/s,v.logicalHeight*.65)}};
+}
 export function linkedMessage(ui){
  if(ui.notice?.error)return ui.notice.text;
  if(activeLinkedHint(ui)?.status==='ready'){
@@ -83,7 +134,7 @@ function header({text},ui,v){
  text(`第 ${String(ui.level.id).padStart(2,'0')} 关`,195,(v.logicalHeight*v.scale<500?28:ui.challenge?37:48)/v.scale,22/v.scale,'#fff1d3',800,'center');
  if(ui.challenge){
   const r=ui.challenge,timed=r.kind==='time',seconds=Math.ceil(r.remaining/1000);
-  const label=timed?`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}${r.started?'':' · 拖动开始'}`:`剩余 ${r.remaining} 步`;
+  const label=timed?`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`:`剩余 ${r.remaining} 步`;
   text(label,195,(v.logicalHeight*v.scale<500?49:59)/v.scale,12/v.scale,r.remaining<=(timed?10000:2)?'#ffc4a4':'#e0edda',700,'center');
  }
 }
@@ -109,6 +160,8 @@ function note({rect,text,context},ui,v){
 }
 function hints(api,ui,v){
  paintLinkedHint(api,ui,v);
+ // The journal header itself carries the drag cue; do not cover it with a strip.
+ if(api.paper)return;
  if(!ui.drag||activeLinkedHint(ui)?.status!=='ready')return;
  // This pass follows the dragged body and target outlines. An upward sweep
  // must not erase the cue; this visual strip never intercepts touch input.
@@ -180,4 +233,4 @@ function board(c,ui,b){
   }c.stroke();
  }c.restore();
 }
-export const linkedUI={minHeight:520,load:loadLinkedMaterials,hull:paintLinkedHull,creature:paintLinkedCreature,layout:linkedLayout,header,note,controls,tray:paintDock,tools:paintTools,board,hints,cabinBadge,controlsOnCabin:true};
+export const linkedUI={message:linkedMessage,minHeight:520,load:loadLinkedMaterials,hull:paintLinkedHull,creature:paintLinkedCreature,layout:linkedLayout,header,note,controls,tray:paintDock,tools:paintTools,board,hints,cabinBadge,controlsOnCabin:true};

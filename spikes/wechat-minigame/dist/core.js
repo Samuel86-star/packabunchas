@@ -1,19 +1,50 @@
 // Generated from demo/core.js by build.mjs. Do not edit.
 const cloneData=value=>JSON.parse(JSON.stringify(value));
 const key=([x,y])=>`${x},${y}`;
+// Oriented shapes never change. Cache them per piece so a hint search and the
+// renderer stop allocating the same cells thousands of times per second.
+// The cached pairs are frozen so no caller can corrupt the cache, and the outer
+// array is copied per call so callers keep the freedom to reorder it.
+const orients=new WeakMap();
 function orient(cells,r=0){
-  let a=cells.map(p=>[...p]);
-  for(let i=0;i<((r%4)+4)%4;i++)a=a.map(([x,y])=>[-y,x]);
-  const minX=Math.min(...a.map(p=>p[0])),minY=Math.min(...a.map(p=>p[1]));
-  return a.map(([x,y])=>[x-minX,y-minY]);
+  let table=orients.get(cells);
+  if(!table){table=[];orients.set(cells,table);}
+  const k=((r%4)+4)%4;
+  let out=table[k];
+  if(!out){
+    let a=cells.map(p=>[...p]);
+    for(let i=0;i<k;i++)a=a.map(([x,y])=>[-y,x]);
+    const minX=Math.min(...a.map(p=>p[0])),minY=Math.min(...a.map(p=>p[1]));
+    out=Object.freeze(a.map(([x,y])=>Object.freeze([x-minX,y-minY])));
+    table[k]=out;
+  }
+  return out.slice();
 }
 function occupied(piece,pose){return orient(piece.cells,pose.r).map(([x,y])=>[x+pose.x,y+pose.y]);}
-function validPlacement(level,placements,id,pose){
+// Poses are plain {x,y,r} records. An explicit clone is ten times cheaper
+// than structuredClone, and a hint search clones thousands of boards.
+const clonePlacements=placements=>{
+  const out={};
+  for(const [id,pose] of Object.entries(placements))out[id]={x:pose.x,y:pose.y,r:pose.r};
+  return out;
+};
+// The playable cells never change for a level, and a hint search asks for the
+// same board thousands of times. Build the lookup once per level.
+const boardSets=new WeakMap();
+function boardSet(level){let set=boardSets.get(level);if(!set){set=new Set(level.board.map(key));boardSets.set(level,set);}return set;}
+// Cells taken by the other partners of one state. Every candidate placement of
+// that state shares it, so a search scans the board once instead of once per
+// candidate. `excludeId` is the piece being placed.
+function busyCells(level,placements,excludeId){
+  const busy=new Set();
+  for(const p of level.pieces){if(p.id!==excludeId&&placements[p.id])occupied(p,placements[p.id]).forEach(c=>busy.add(key(c)));}
+  return busy;
+}
+function validPlacement(level,placements,id,pose,busy){
   if(!pose||![pose.x,pose.y,pose.r].every(Number.isInteger)||pose.r<0||pose.r>3)return false;
   const piece=level.pieces.find(p=>p.id===id);if(!piece||'form'in pose)return false;
-  const board=new Set(level.board.map(key)),busy=new Set();
-  for(const p of level.pieces){if(p.id!==id&&placements[p.id])occupied(p,placements[p.id]).forEach(c=>busy.add(key(c)));}
-  return occupied(piece,pose).every(c=>board.has(key(c))&&!busy.has(key(c)));
+  const board=boardSet(level),taken=busy??busyCells(level,placements,id);
+  return occupied(piece,pose).every(c=>board.has(key(c))&&!taken.has(key(c)));
 }
 // Snap near a grid boundary to a legal neighbour, never across a whole cell.
 // This is input tolerance only: it does not rotate pieces or search for a solution.
@@ -30,18 +61,24 @@ function snapPlacement(level,placements,id,anchor){
 }
 function validLayout(level,placements){
   if(!placements||typeof placements!=='object'||Array.isArray(placements))return false;
-  if(Object.keys(placements).some(id=>!level.pieces.some(piece=>piece.id===id)))return false;
-  return Object.keys(placements).every(id=>validPlacement(level,placements,id,placements[id]));
+  const ids=Object.keys(placements);
+  if(ids.some(id=>!level.pieces.some(piece=>piece.id===id)))return false;
+  // One pass instead of one busy set per piece: every partner must sit on the
+  // board, and no two may claim the same cell. A hint search validates whole
+  // boards thousands of times, and the quadratic form dominated it.
+  const board=boardSet(level),owner=new Map();
+  for(const id of ids){
+    const piece=level.pieces.find(p=>p.id===id),pose=placements[id];
+    if(!pose||![pose.x,pose.y,pose.r].every(Number.isInteger)||pose.r<0||pose.r>3||'form'in pose)return false;
+    for(const cell of occupied(piece,pose)){
+      const k=key(cell);
+      if(!board.has(k)||owner.has(k))return false;
+      owner.set(k,id);
+    }
+  }
+  return true;
 }
 function complete(level,placements){return level.pieces.every(piece=>placements[piece.id])&&validLayout(level,placements);}
-// A wish is a soft objective. It never changes placement legality or completion.
-function wishSatisfied(level,placements){
-  const wish=level.wish;if(!wish)return false;
-  const cells=id=>{const p=level.pieces.find(p=>p.id===id),pose=placements[id];return p&&pose?occupied(p,pose):[];};
-  if(wish.kind==='window')return cells(wish.piece).some(([x,y])=>x===wish.cell[0]&&y===wish.cell[1]);
-  if(wish.kind==='neighbors')return cells(wish.pieces[0]).some(([x,y])=>cells(wish.pieces[1]).some(([xx,yy])=>Math.abs(x-xx)+Math.abs(y-yy)===1));
-  return false;
-}
 function newAttempt(level){
   return {levelId:level.id,version:level.version,placements:cloneData(level.initialPlacements??{}),rotations:Object.fromEntries(level.pieces.map(p=>[p.id,p.initialRotation])),history:[],assisted:false,hint:null,moves:0,...(level.cabin?{cabinTurns:cabinsFor(level).map(()=>0),heldCabin:level.initialHeldCabin??null}:{}),...(level.challenge?{challenge:{...level.challenge,used:0,elapsedMs:0,started:false}}:{})};
 }
@@ -80,7 +117,7 @@ function cabinTurnStatus(level,a,index=0){
 }
 function turnCabin(level,a,index=0){
   const status=cabinTurnStatus(level,a,index);if(!status.allowed||challengeStatus(level,a)?.failed)return false;
-  const next=cloneData(a.placements),cabins=cabinsFor(level);
+  const next=clonePlacements(a.placements),cabins=cabinsFor(level);
   for(const g of status.groups)for(const id of g.carried)next[id]=cabinPose(level.pieces.find(p=>p.id===id),next[id],cabins[g.index],g.turns);
   if(!validLayout(level,next))return false;
   a.history.push(snapshot(a));if(a.history.length>100)a.history.shift();
@@ -104,7 +141,7 @@ function boardSignature(level,placements){
 function countBoardChange(level,a,before){
   if(a.challenge?.kind==='moves'&&boardSignature(level,before)!==boardSignature(level,a.placements))a.challenge.used++;
 }
-function snapshot(attempt){return {placements:cloneData(attempt.placements),rotations:{...attempt.rotations},...(attempt.cabinTurns===undefined?{}:{cabinTurns:[...attempt.cabinTurns],heldCabin:attempt.heldCabin})};}
+function snapshot(attempt){return {placements:clonePlacements(attempt.placements),rotations:{...attempt.rotations},...(attempt.cabinTurns===undefined?{}:{cabinTurns:[...attempt.cabinTurns],heldCabin:attempt.heldCabin})};}
 function move(level,a,id,pose){
   if(challengeStatus(level,a)?.failed)return false;
   if(!level.pieces.some(p=>p.id===id&&!p.locked))return false;
@@ -129,32 +166,57 @@ function undo(a,level){
   a.placements=prev.placements;a.rotations=prev.rotations;if(prev.cabinTurns!==undefined){a.cabinTurns=prev.cabinTurns;a.heldCabin=prev.heldCabin;}if(level)countBoardChange(level,a,before);a.moves++;return true;
 }
 
-// Enumerate actual placements, then branch at the most constrained empty cell.
-// A budget exhaustion is distinct from unsolvable; callers must not consume a hint on it.
-function solve(level,fixed={},budget=150000,{wish=false}={}){
-  if(!validLayout(level,fixed))return {status:'invalid',nodes:0};
-  const board=new Set(level.board.map(key));let nodes=0,exhausted=false;
-  const candidates={};
+// Every legal placement of every piece on this board. The table depends only
+// on the level, so a search reuses it instead of re-enumerating the board on
+// every call. A hint search asks for it hundreds of times.
+const HINT_SEARCH_MS=400;
+const candidateTables=new WeakMap();
+function candidateTable(level,expired){
+  if(expired())return null;
+  const cached=candidateTables.get(level);
+  if(cached)return cached;
+  const board=boardSet(level),candidates={};
   for(const p of level.pieces){
     const seen=new Set();candidates[p.id]=[];
     for(let r=0;r<4;r++){
       const cells=orient(p.cells,r),sig=cells.map(key).sort().join(';');if(seen.has(sig))continue;seen.add(sig);
       for(let y=0;y<level.height;y++)for(let x=0;x<level.width;x++){
+        if(expired())return null;
         const cellsAt=cells.map(([cx,cy])=>key([cx+x,cy+y]));
         if(cellsAt.every(c=>board.has(c)))candidates[p.id].push({id:p.id,pose:{x,y,r},cells:cellsAt});
       }
     }
   }
+  if(expired())return null;
+  candidateTables.set(level,candidates);
+  return candidates;
+}
+// Enumerate actual placements, then branch at the most constrained empty cell.
+// A budget exhaustion is distinct from unsolvable; callers must not consume a hint on it.
+// Cooperative deadline: checks cover setup, candidate enumeration and branching.
+// JS cannot preempt one primitive, GC or host scheduling; this is not a hard
+// wall-clock guarantee. deadline=0 explicitly disables the time limit for tools.
+function solve(level,fixed={},budget=150000,{deadline=0,now=Date.now}={}){
+  const expired=()=>!!deadline&&now()>=deadline;
+  if(expired())return {status:'timeout',nodes:0};
+  if(!validLayout(level,fixed))return {status:'invalid',nodes:0};
+  const board=boardSet(level);let nodes=0,exhausted=false;
+  const candidates=candidateTable(level,expired);
+  if(!candidates)return {status:'timeout',nodes:0};
   const busy=new Set();for(const p of level.pieces)if(fixed[p.id])occupied(p,fixed[p.id]).forEach(c=>busy.add(key(c)));
   const remaining=level.pieces.filter(p=>!fixed[p.id]).map(p=>p.id);
   function visit(ids,used,result){
     if(++nodes>budget){exhausted=true;return null;}
-    if(!ids.length)return used.size===board.size&&(!wish||wishSatisfied(level,result))?result:null;
+    if(expired()){exhausted=true;return null;}
+    if(!ids.length)return used.size===board.size?result:null;
     let choices=null;
     for(const cell of board){
       if(used.has(cell))continue;
       const possible=[];
-      for(const id of ids)for(const c of candidates[id])if(c.cells.includes(cell)&&c.cells.every(k=>!used.has(k)))possible.push(c);
+      for(const id of ids)for(const c of candidates[id]){
+        if(expired()){exhausted=true;return null;}
+        if(c.cells.includes(cell)&&c.cells.every(k=>!used.has(k)))possible.push(c);
+      }
       if(!possible.length)return null;
       if(!choices||possible.length<choices.length)choices=possible;
       if(choices.length===1)break;
@@ -167,10 +229,13 @@ function solve(level,fixed={},budget=150000,{wish=false}={}){
     return null;
   }
   const solution=visit(remaining,busy,cloneData(fixed));
-  return {status:solution?'solved':exhausted?'timeout':'unsolvable',solution,nodes};
+  if(expired()||exhausted)return {status:'timeout',nodes};
+  return {status:solution?'solved':'unsolvable',solution,nodes};
 }
-function findHint(level,placements,{wish=!!level.wish,budget=150000}={}){
-  const result=solve(level,placements,budget,{wish});
+function findHint(level,placements,{budget=150000,now=Date.now,deadline=now()+HINT_SEARCH_MS}={}){
+  const expired=()=>!!deadline&&now()>=deadline;
+  const result=solve(level,placements,budget,{deadline,now});
+  if(expired())return {status:'timeout'};
   if(result.status==='timeout'||result.status==='invalid')return {status:result.status};
   if(result.status==='solved'){
     const id=level.pieces.find(p=>!placements[p.id])?.id;
@@ -179,13 +244,15 @@ function findHint(level,placements,{wish=!!level.wish,budget=150000}={}){
   const ids=Object.keys(placements);
   // Find the smallest subset whose removal permits completion. Show one removal at a time.
   for(let count=1;count<=ids.length;count++)for(let mask=1;mask<(1<<ids.length);mask++){
+    if(expired())return {status:'timeout'};
     const remove=ids.filter((_,i)=>mask&(1<<i));if(remove.length!==count)continue;
     const kept=Object.fromEntries(Object.entries(placements).filter(([id])=>!remove.includes(id)));
-    const candidate=solve(level,kept,budget,{wish});
+    const candidate=solve(level,kept,budget,{deadline,now});
+    if(expired())return {status:'timeout'};
     if(candidate.status==='timeout')return {status:'timeout'};
     if(candidate.status==='solved')return {status:'ready',type:'remove',id:remove[0]};
   }
   return {status:'unavailable'};
 }
 
-module.exports={key,orient,occupied,validPlacement,snapPlacement,validLayout,complete,wishSatisfied,newAttempt,cabinPose,cabinsFor,validCabinState,cabinTurnStatus,turnCabin,holdCabin,challengeStatus,snapshot,move,rotate,undo,solve,findHint};
+module.exports={key,orient,occupied,clonePlacements,busyCells,validPlacement,snapPlacement,validLayout,complete,newAttempt,cabinPose,cabinsFor,validCabinState,cabinTurnStatus,turnCabin,holdCabin,challengeStatus,snapshot,move,rotate,undo,HINT_SEARCH_MS,solve,findHint};

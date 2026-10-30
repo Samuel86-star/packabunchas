@@ -4,3 +4,6 @@ __pycache__/
 
 # WeChat DevTools preferences are specific to this computer.
 /spikes/wechat-minigame/project.private.config.json
+
+# Disposable browser validation outputs; current screenshots live in docs/game-design.
+/demo/validation/

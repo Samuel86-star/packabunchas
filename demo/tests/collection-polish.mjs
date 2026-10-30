@@ -46,7 +46,7 @@ try{
       assert.deepEqual((await read()).buttons.map(b=>b.id),['menu','journey-next']);await shot('reunion');
       await tap('journey-next');assert.equal((await read()).mode,'friends');
     }else assert(!(await read()).buttons.some(b=>b.id==='memory-16'));
-    await tap('return');await tap('home-album');await shot(owned?'album':'album-empty');
+    await tap('page-home');await tap('home-album');await shot(owned?'album':'album-empty');
     await tap('album-card-1',.2,.35);
     if(owned){
       assert.equal((await read()).mode,'postcard');assert.deepEqual((await read()).buttons.map(b=>b.id),['menu','scene-back']);
@@ -55,7 +55,7 @@ try{
       await tap('scene-back');assert.equal((await read()).mode,'album');
     }else assert.equal((await read()).mode,'album');
     assert(!(await read()).buttons.some(b=>b.id==='album-card-2'));assert.equal((await read()).mode,'album');
-    await tap('album-return');assert.equal(await saved(),before,'browsing does not persist a different attempt or outcome');
+    await tap('page-home');assert.equal(await saved(),before,'browsing does not persist a different attempt or outcome');
     await tap('home-continue');const state=await read();assert.equal(state.mode,'play');assert.equal(state.level.id,id);
     if(owned){assert.deepEqual(state.pieces[0].placed,LEVELS[17].solution.A);assert.equal(state.undoCount,1);assert(state.hintUsed);}
     results.push({host:native?'wechat-canvas-browser':'web',owned,passed:true});await context.close();

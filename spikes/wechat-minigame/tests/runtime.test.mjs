@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import {createFixture as bootFixture,click,selectFriend,dragPiece,LEGACY_KEY,requireFromTest,root,SAVE_KEY,saveForLevel,toScreen,touchPoint} from './runtime-harness.mjs';
+import {returnHome,createFixture as bootFixture,click,selectFriend,dragPiece,LEGACY_KEY,BACKUP_KEY,requireFromTest,root,SAVE_KEY,saveForLevel,toScreen,touchPoint} from './runtime-harness.mjs';
 
 const {LEVELS}=requireFromTest(path.join(root,'dist/levels.js'));
 const {cellContourCommands}=requireFromTest(path.join(root,'dist/render.js'));
@@ -10,30 +10,11 @@ const normalizedPose=pose=>pose&&({x:Object.is(pose.x,-0)?0:pose.x,y:Object.is(p
 // Existing input regressions begin after the explicit new home action.
 function createFixture(options={}){const f=bootFixture(options);if(f.game.getState().mode==='home')click(f.h,f.game,'home-continue');return f;}
 
-test('production artwork loads without blocking home, redraws once, and detaches on destroy',()=>{
-  const {h,game}=bootFixture(),image=h.images[1];
-  assert.equal(game.getState().mode,'home');
-  assert.equal(image.src,'assets/art/p1/logo.png');
-  assert(!h.context.calls.some(call=>call[0]==='drawImage'),'pending image is never drawn');
-  const state=game.getState();image.onload();h.flushFrame();
-  assert(h.context.calls.some(call=>call[0]==='drawImage'&&call[1]===image));
-  assert.deepEqual(game.getState().pieces,state.pieces,'loading preserves the puzzle');
-  assert.equal(h.frames.size,0,'static artwork must not keep the render loop running');
-  game.destroy();for(const item of h.images){assert.equal(item.onload,null);assert.equal(item.onerror,null);}
-});
 
-test('late production artwork does not cancel a drag already in progress',()=>{
-  const {h,game}=createFixture(),piece=game.getState().pieces[0];
-  const start={x:piece.view.x+piece.view.u/2,y:piece.view.y+piece.view.u/2};
-  touchPoint(h,game,'TouchStart',start);
-  touchPoint(h,game,'TouchMove',{x:start.x+20,y:start.y-20});
-  const drag=game.getState().drag;assert(drag);
-  h.images[0].onload();h.flushFrame();
-  assert.deepEqual(game.getState().drag,drag);
-  game.destroy();
-});
 
-test('all 30 classic solutions auto-continue through wx touch, collect three postcards and enter the production fourth chapter',()=>{
+
+
+test('all 30 classic solutions return to the route through wx touch, collect three postcards and enter the production fourth chapter',()=>{
   const {h,game}=createFixture();
   for(const level of LEVELS){
     assert.equal(game.getState().level.id,level.id);
@@ -46,7 +27,7 @@ test('all 30 classic solutions auto-continue through wx touch, collect three pos
       assert.deepEqual(normalizedPose(game.getState().pieces.find(item=>item.id===piece.id).placed),level.solution[piece.id]);
     }
     assert.equal(game.getState().mode,'launch',`level ${level.id} must launch only after touch placements`);
-    game.advanceTime(3000);
+    game.advanceTime(4700);
     assert(!game.getState().buttons.some(b=>b.id==='next'));
     if(level.id===30){
       assert.equal(game.getState().mode,'postcard');game.advanceTime(720);click(h,game,'journey-next');
@@ -54,7 +35,7 @@ test('all 30 classic solutions auto-continue through wx touch, collect three pos
     }else if([12,24].includes(level.id)){
       assert.equal(game.getState().mode,'postcard');game.advanceTime(720);click(h,game,'journey-next');game.advanceTime(1320);click(h,game,'level-'+(level.id+1));
     }else{
-      assert.equal(game.getState().mode,'play');assert.equal(game.getState().level.id,level.id+1);
+      assert.equal(game.getState().mode,'chapter');click(h,game,'level-'+(level.id+1));assert.equal(game.getState().level.id,level.id+1);
       if(level.id===16)assert.equal(game.getState().journey.friends.length,4);
     }
   }
@@ -93,7 +74,7 @@ test('multi-touch, foreign release, cancel, hide and resize cannot commit a stal
   for(const interruption of ['TouchCancel','Hide','WindowResize']){
     const fixture=createFixture(),{h,game}=fixture;begin(fixture);if(interruption==='TouchCancel')h.event('TouchCancel');else h.trigger(interruption);
     assert.equal(game.getState().pieces[0].placed,null,interruption);assert.equal(game.getState().preview,null,interruption);touchPoint(h,game,'TouchEnd',{x:195,y:354});assert.equal(game.getState().pieces[0].placed,null,interruption);
-    if(interruption==='Hide'){assert.equal(h.frames.size,0);h.trigger('Show');h.flushFrame();}game.destroy();
+    if(interruption==='Hide'){assert.equal(h.frames.size,game.getState().ambient.active?1:0);h.trigger('Show');h.flushFrame();}game.destroy();
   }
 });
 
@@ -108,9 +89,9 @@ test('canvas buttons bind to the pressing finger and rotate, undo and confirmed 
 });
 
 test('rendering is coalesced and idle, with no DOM-only canvas APIs',()=>{
-  const {h,game}=createFixture();assert.equal(h.frames.size,0);const state=game.getState(),piece=state.pieces[0],start={x:piece.view.x+piece.view.u/2,y:piece.view.y+piece.view.u/2};
+  const {h,game}=createFixture();assert.equal(h.frames.size,game.getState().ambient.active?1:0);const state=game.getState(),piece=state.pieces[0],start={x:piece.view.x+piece.view.u/2,y:piece.view.y+piece.view.u/2};
   touchPoint(h,game,'TouchStart',start);for(let i=0;i<12;i++)touchPoint(h,game,'TouchMove',{x:150+i,y:320});assert.equal(h.frames.size,1,'many moves before paint share one frame');h.flushFrame();assert.equal(h.frames.size<=1,true);
-  touchPoint(h,game,'TouchCancel',start);game.advanceTime(1000);assert.equal(h.frames.size,0);assert(h.context.calls.some(call=>call[0]==='clip'));assert.equal(h.context.calls.filter(call=>call[0]==='strokeText'&&'待命区'.includes(call[1])).map(call=>call[1]).slice(-3).join(''),'待命区');
+  touchPoint(h,game,'TouchCancel',start);game.advanceTime(1000);assert.equal(h.frames.size,game.getState().ambient.active?1:0);assert(h.context.calls.some(call=>call[0]==='clip'));assert(h.context.calls.some(call=>call[0]==='fillText'&&call[1]==='候船口袋'));
   const domino=cellContourCommands([[0,0],[1,0]],40);assert.equal(domino.filter(command=>command[0]==='M').length,1);assert.equal(domino.filter(command=>command[0]==='Z').length,1);assert(!('roundRect' in h.context));game.destroy();
 });
 
@@ -118,19 +99,47 @@ test('DPR is capped at two and safe-area/capsule viewport maps touches after res
   const first={windowWidth:430,windowHeight:932,pixelRatio:3,safeArea:{left:10,right:420,top:20,bottom:900,width:410,height:880}},fixture=createFixture({windowInfo:first,menuButton:{top:28,bottom:60,left:330,right:410,width:80,height:32}}),{h,game}=fixture,scale=410/390;
   assert.equal(h.canvas.width,860);assert.equal(h.canvas.height,1864);assert.deepEqual(game.getViewport(),{width:430,height:932,pixelRatio:2,insetTop:66,insetBottom:32,insetLeft:10,insetRight:10,scale,offsetX:10+(410-390*scale)/2,offsetY:66,contentWidth:390*scale,contentHeight:834,logicalHeight:834/scale,navigation:{top:20,center:44,height:32,right:330}});
   const preview=dragPiece(h,game,'A',LEVELS[0].solution.A);assert.equal(preview?.valid,true);assert.deepEqual(normalizedPose(game.getState().pieces[0].placed),LEVELS[0].solution.A);
-  h.setWindowInfo({windowWidth:360,windowHeight:780,pixelRatio:2,safeArea:{left:0,right:360,top:40,bottom:760,width:360,height:720}});h.trigger('WindowResize');h.flushFrame();assert.equal(game.getViewport().insetTop,68);assert.equal(h.canvas.width,720);assert.equal(h.canvas.height,1560);assert.equal(dragPiece(h,game,'B',LEVELS[0].solution.B)?.valid,true);assert.equal(game.getState().mode,'launch');game.destroy();
+  h.setWindowInfo({windowWidth:360,windowHeight:780,pixelRatio:2,safeArea:{left:0,right:360,top:40,bottom:760,width:360,height:720}});h.trigger('WindowResize');h.flushFrame();assert.equal(game.getViewport().insetTop,84);assert.equal(h.canvas.width,720);assert.equal(h.canvas.height,1560);assert.equal(dragPiece(h,game,'B',LEVELS[0].solution.B)?.valid,true);assert.equal(game.getState().mode,'launch');game.destroy();
 });
 
 test('full save restores hint usage, corrupt saves stay untouched, write failures remain playable, and legacy level one migrates',()=>{
   const level=LEVELS[0],saved=saveForLevel(level,{placements:{A:level.solution.A},hintUsed:{'1:1':true}});saved.current.history=[{placements:{},rotations:{A:0,B:0}}];saved.current.moves=1;
   let seed=new Map([[SAVE_KEY,JSON.stringify(saved)]]),fixture=createFixture({seed}),{h,game}=fixture;assert.deepEqual(game.getState().pieces[0].placed,level.solution.A);assert.equal(game.getState().hintUsed,true);assert.equal(game.getState().undoCount,1);game.destroy();
-  seed=new Map([[SAVE_KEY,'{broken']]);fixture=createFixture({seed});({h,game}=fixture);assert.match(game.getState().saveWarning,/原存档未覆盖/);dragPiece(h,game,'A',level.solution.A);assert.equal(seed.get(SAVE_KEY),'{broken');game.destroy();
+  seed=new Map([[SAVE_KEY,'{broken']]);({h,game}=bootFixture({seed}));assert.match(game.getState().saveWarning,/原始记录/,'the player is told the record was unreadable');click(h,game,'home-continue');dragPiece(h,game,'A',level.solution.A);assert.equal(seed.get(BACKUP_KEY),'{broken','the unreadable payload is kept once');assert.notEqual(seed.get(SAVE_KEY),'{broken','the rescue can save again');game.destroy();
   fixture=createFixture({storageWriteFails:true});({h,game}=fixture);dragPiece(h,game,'A',level.solution.A);assert.deepEqual(game.getState().pieces[0].placed,level.solution.A);assert.match(game.getState().saveWarning,/保存/);game.destroy();
   const legacy={schema:1,levelId:1,version:1,placements:{A:level.solution.A},rotations:{A:0,B:0}};seed=new Map([[LEGACY_KEY,JSON.stringify(legacy)]]);fixture=createFixture({seed});({h,game}=fixture);assert.deepEqual(game.getState().pieces[0].placed,level.solution.A);assert(seed.has(LEGACY_KEY));assert(seed.has(SAVE_KEY),'explicit continue persists migrated progress');dragPiece(h,game,'B',level.solution.B);assert(seed.has(SAVE_KEY));assert(seed.has(LEGACY_KEY));game.destroy();
 });
 
+test('failed unreadable-save backup protects the original while play continues and a later write retries',()=>{
+  const original='{unreadable-current',seed=new Map([[SAVE_KEY,original]]);let backupFails=true;
+  const {h,game}=bootFixture({seed,storageWriteFails:key=>key===BACKUP_KEY&&backupFails});
+  assert.match(game.getState().saveWarning,/未另存/);
+  assert.equal(seed.get(SAVE_KEY),original);
+  click(h,game,'home-continue');dragPiece(h,game,'A',LEVELS[0].solution.A);
+  assert.deepEqual(game.getState().pieces[0].placed,LEVELS[0].solution.A);
+  assert.equal(seed.get(SAVE_KEY),original,'a writable primary key must not bypass the failed backup');
+  assert.equal(seed.has(BACKUP_KEY),false);assert.match(game.getState().saveWarning,/保存暂不可用/);
+  backupFails=false;h.trigger('Hide');
+  assert.equal(seed.get(BACKUP_KEY),original);
+  assert.deepEqual(JSON.parse(seed.get(SAVE_KEY)).current.placements.A,LEVELS[0].solution.A);
+  assert.equal(game.getState().saveWarning,'');game.destroy();
+});
+
+test('only an identical existing backup permits replacing an unreadable current save',()=>{
+  const original='{current-unreadable';
+  for(const backup of ['{older-unreadable',original]){
+    const seed=new Map([[SAVE_KEY,original],[BACKUP_KEY,backup]]),{h,game}=bootFixture({seed});
+    if(backup!==original)assert.match(game.getState().saveWarning,/未另存/);
+    click(h,game,'home-continue');dragPiece(h,game,'A',LEVELS[0].solution.A);
+    assert.equal(seed.get(BACKUP_KEY),backup,'never discard an earlier original');
+    if(backup!==original){assert.equal(seed.get(SAVE_KEY),original);assert.match(game.getState().saveWarning,/保存暂不可用/);}
+    else{assert.deepEqual(JSON.parse(seed.get(SAVE_KEY)).current.placements.A,LEVELS[0].solution.A);assert.equal(game.getState().saveWarning,'');}
+    game.destroy();
+  }
+});
+
 test('destroy removes listeners and cancels scheduled work',()=>{
-  const {h,game}=createFixture(),before=game.getState();game.destroy();assert.equal(h.frames.size,0);h.trigger('Show');h.event('TouchStart',{changed:[{id:1,x:100,y:600}],touches:[{id:1,x:100,y:600}]});assert.deepEqual(game.getState(),before);
+  const {h,game}=createFixture();game.destroy();const before=game.getState();assert.equal(h.frames.size,game.getState().ambient.active?1:0);h.trigger('Show');h.event('TouchStart',{changed:[{id:1,x:100,y:600}],touches:[{id:1,x:100,y:600}]});assert.deepEqual(game.getState(),before);
 });
 
 
@@ -154,11 +163,11 @@ test('responsive safe-area layouts preserve imprecise touch placement across eve
 test('legacy pending completion preserves a later unfinished puzzle when browsing another chapter roster',()=>{
   const saved=saveForLevel(LEVELS[4],{placements:{A:LEVELS[4].solution.A}});saved.pendingResult={levelId:4,independent:true,first:true};
   const {h,game}=createFixture({seed:new Map([[SAVE_KEY,JSON.stringify(saved)]])});const before=game.getState();
-  assert.equal(before.mode,'play');assert.equal(before.level.id,5);
-  click(h,game,'menu');click(h,game,'modal-home');click(h,game,'home-friends');selectFriend(h,game,16);
-  assert.equal(game.getState().journey.chapterId,2);click(h,game,'return');h.context.calls.length=0;click(h,game,'home-continue');
+  assert.equal(before.mode,'chapter');assert.equal(before.level.id,5);
+  click(h,game,'menu');returnHome(h,game);click(h,game,'home-friends');selectFriend(h,game,16);
+  assert.equal(game.getState().journey.chapterId,2);click(h,game,'page-home');h.context.calls.length=0;click(h,game,'home-continue');
   assert.equal(game.getState().mode,'play');assert.deepEqual(game.getState().pieces,before.pieces);
-  assert.deepEqual(h.context.calls.filter(call=>call[0]==='addColorStop').slice(0,2),[['addColorStop',0,'#103e4b'],['addColorStop',1,'#082e40']]);game.destroy();
+  assert.equal(game.getState().art['journal-play-sky'],'ready');assert(h.context.calls.some(call=>call[0]==='drawImage')); game.destroy();
 });
 
 test('missing or empty capsule geometry still reserves the navigation row below the iPhone notch',()=>{

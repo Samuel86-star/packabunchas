@@ -2,15 +2,15 @@ const {createGame}=require('./dist/controller.js');
 const {makeRenderer}=require('./dist/render.js');
 const {PRODUCTION_CAMPAIGN:catalog}=require('./dist/production-campaign.js');
 const LEVELS=catalog.levels;
-const {playLinkedSound}=require('./dist/linked-sound.js');
 const {newAttempt,validLayout,complete}=require('./dist/core.js');
 const {freshSave,settle}=require('./dist/storage.js');
 const {ART_ASSETS,loadGameArt}=require('./dist/art-assets.js');
-const {JOURNEY_ART_ASSETS,loadJourneyArt}=require('./dist/journey-art.js');
-const {createMusic}=require('./dist/music.js');
+const {JOURNAL_ART_ASSETS,loadJournalArt}=require('./dist/journal-art.js');
+const {createGameAudio}=require('./dist/audio.js');
 
 const SAVE_KEY='packabunchas.rescue.wechat.v1';
 const LEGACY_KEY='packabunchas.wechat-spike.level-1.v1';
+const BACKUP_KEY='packabunchas.rescue.wechat.unreadable.v1';
 // Import only the known single-level prototype format; never overwrite its source.
 function migrateLegacy(raw){
   const data=typeof raw==='string'?JSON.parse(raw):raw,level=LEVELS[0];
@@ -20,10 +20,25 @@ function migrateLegacy(raw){
   if(complete(level,attempt.placements))settle(save,level,attempt);
   return JSON.stringify(save);
 }
-function createWechatGame({wx,canvas,requestFrame,cancelFrame,now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout}){
-  let active=null,hidden=false,audio=null,brandIcon=null,destroyed=false,artLoader=null,journeyArtLoader=null,linkedLoader=null,hullLoader=null,packageState='idle',journeyPackageState='idle';
+function createWechatGame({wx,canvas,requestFrame,cancelFrame,now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout,audioDiagnostics=false}){
+  let active=null,hidden=false,destroyed=false,artLoader=null,linkedLoader=null,packageState='idle',journeyPackageState='idle',journalPackageState='idle',journalArtLoader=null;
   let artStatus={};
-  const music=createMusic({createAudio:()=>wx.createInnerAudioContext(),src:'assets/audio/star-voyage.mp3',onError:()=>console.warn('背景音乐暂不可用，游戏可继续')});
+  let homeMusicReady=false,homeMusicStarted=false,homeMusicTimer=null;
+  let retainSilentMusic=false;try{retainSilentMusic=wx.getDeviceInfo?.()?.platform==='ios';}catch{/* Keep normal playback on unknown hosts. */}
+  let previewAllowed=false;try{previewAllowed=['develop','trial'].includes(wx.getAccountInfoSync?.()?.miniProgram?.envVersion);}catch{/* Release-safe default. */}
+  if(audioDiagnostics&&previewAllowed){
+    const unavailable=()=>console.warn('[music] 手机调试面板未开启，可尝试右上角菜单中的开发调试入口');
+    try{if(wx.setEnableDebug)wx.setEnableDebug({enableDebug:true,fail:unavailable});else unavailable();}catch{unavailable();}
+    console.info('[music]',JSON.stringify({event:'diagnostics-ready',build:'music-home-ready-20261030',retainSilentMusic}));
+  }
+  const music=createGameAudio({createAudio:()=>wx.createInnerAudioContext(),createContext:()=>wx.createWebAudioContext(),resolve:file=>'assets/audio/'+file,now,setTimer,clearTimer,retainSilentMusic,onError:()=>console.warn('声音暂不可用，游戏可继续'),...(audioDiagnostics&&previewAllowed?{onDiagnostic:state=>console.info('[music]',JSON.stringify({time:now(),...state}))}:{})});
+  function cancelHomeMusic(){if(homeMusicTimer!==null)clearTimer(homeMusicTimer);homeMusicTimer=null;}
+  function activateAudio(){homeMusicStarted=true;cancelHomeMusic();music.activate();}
+  function queueHomeMusic(){
+    if(!homeMusicReady||homeMusicStarted||homeMusicTimer!==null||hidden||destroyed)return;
+    // Yield out of the completed home frame; no audio creation during drawing.
+    homeMusicTimer=setTimer(()=>{homeMusicTimer=null;if(!hidden&&!destroyed)activateAudio();},0);
+  }
   function viewport(){
     const info=wx.getWindowInfo(),safe=info.safeArea??{},width=info.windowWidth,height=info.windowHeight;
     let capsule;try{capsule=wx.getMenuButtonBoundingClientRect?.();}catch{/* Use the navigation-row fallback below. */}
@@ -33,7 +48,7 @@ function createWechatGame({wx,canvas,requestFrame,cancelFrame,now=Date.now,setTi
     let insetTop=Number.isFinite(capsuleBottom)&&capsuleBottom>0&&capsuleBottom<height?Math.max(top,capsuleBottom+6):top+44;
     const capsuleTop=Number(capsule?.top),capsuleHeight=capsuleBottom-capsuleTop;
     const validCapsule=Number.isFinite(capsuleTop)&&capsuleTop>=0&&capsuleHeight>=24&&capsuleHeight<=48&&capsuleBottom<height;
-    let navigation={top:validCapsule?Math.min(top,capsuleTop-4):top,center:validCapsule?(capsuleTop+capsuleBottom)/2:top+22,height:validCapsule?capsuleHeight:32};
+    let navigation={top,center:validCapsule?(capsuleTop+capsuleBottom)/2:top+22,height:validCapsule?capsuleHeight:32};
     if(!validCapsule){
       let device;try{device=wx.getDeviceInfo?.();}catch{/* Keep the general navigation-row fallback. */}
       // Verified DevTools 2.02 iPhone frame paints its capsule at y=44..76,
@@ -43,6 +58,7 @@ function createWechatGame({wx,canvas,requestFrame,cancelFrame,now=Date.now,setTi
     }
     // Keep the artwork aligned with the system capsule, but reserve a full
     // 44px touch row even when its visual centre is close to the status bar.
+    navigation.top=Math.max(top,navigation.top);
     insetTop=Math.max(insetTop,navigation.top+44);
     const capsuleLeft=Number(capsule?.left),capsuleRight=Number(capsule?.right);
     navigation.right=validCapsule&&Number.isFinite(capsuleLeft)&&capsuleLeft>0&&capsuleRight>capsuleLeft&&capsuleRight<=width?capsuleLeft:width-Math.max(0,width-(safe.right??width))-96;
@@ -52,60 +68,99 @@ function createWechatGame({wx,canvas,requestFrame,cancelFrame,now=Date.now,setTi
     }
     return {width,height,pixelRatio:info.pixelRatio||1,insetTop,navigation,insetBottom:Math.max(0,height-(safe.bottom??height)),insetLeft:Math.max(0,safe.left??0),insetRight:Math.max(0,width-(safe.right??width))};
   }
-  const renderer=makeRenderer(canvas,{catalog,viewport,touchOnly:true,onBrandNeeded:loadBrand});
+  const renderer=makeRenderer(canvas,{createSurface:wx.createCanvas?()=>wx.createCanvas():undefined,catalog,viewport,touchOnly:true});
+  // Never replace an unreadable primary record until its exact bytes are safe.
+  // A different existing backup belongs to another record and must also survive.
+  let unreadable=false,backupPending=false;
+  function preserveUnreadable(raw){
+    const backup=wx.getStorageSync(BACKUP_KEY);
+    if(backup===raw)return;
+    if(backup!==''&&backup!==undefined&&backup!==null)throw Error('Unreadable save backup occupied');
+    wx.setStorageSync(BACKUP_KEY,raw);
+    if(wx.getStorageSync(BACKUP_KEY)!==raw)throw Error('Unreadable save backup not retained');
+  }
+  function readSave(){
+    const raw=wx.getStorageSync(SAVE_KEY);
+    if(raw===''||raw===undefined||raw===null)return null;
+    const text=typeof raw==='string'?raw:JSON.stringify(raw);
+    try{JSON.parse(text);return text;}catch{/* unreadable payload */}
+    unreadable=true;
+    try{preserveUnreadable(raw);backupPending=false;}catch{backupPending=true;}
+    return null;
+  }
   const storage={
     getItem(key){
-      const raw=wx.getStorageSync(SAVE_KEY);if(raw!==''&&raw!==undefined&&raw!==null)return typeof raw==='string'?raw:JSON.stringify(raw);
+      const text=readSave();if(text!==null)return text;
       const legacy=wx.getStorageSync(LEGACY_KEY);return legacy!==''&&legacy!==undefined&&legacy!==null?migrateLegacy(legacy):null;},
-    setItem(key,value){wx.setStorageSync(SAVE_KEY,value);},
+    // The player is told that the previous record could not be read.
+    warning:()=>unreadable?(backupPending?'原始记录未另存，暂不能保存，请勿关闭。':'上次存档无法读取，已保留原始记录，本趟从第一关重新开始。'):'',
+    setItem(key,value){
+      // Retry protection on every save; failures propagate to persist(), which
+      // reports unavailable saving while keeping the in-memory game playable.
+      const raw=wx.getStorageSync(SAVE_KEY);
+      if(raw!==''&&raw!==undefined&&raw!==null){try{JSON.parse(typeof raw==='string'?raw:JSON.stringify(raw));}catch{preserveUnreadable(raw);backupPending=false;}}
+      wx.setStorageSync(SAVE_KEY,value);},
   };
-  function sound(kind,detail={}){
-    try{
-      audio??=wx.createWebAudioContext();if(audio.state==='suspended')audio.resume()?.catch?.(()=>{});
-      if(detail.linkedLevel&&playLinkedSound(audio,kind,detail))return;
-      const notes={pick:[510],rotate:[610,720],drop:[720,980],reject:[260],win:[523,659,784,1046],hint:[550,740]}[kind]??[500];
-      notes.forEach((freq,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.08;o.type='sine';o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(kind==='reject'?.025:.045,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g);g.connect(audio.destination);o.onended=()=>{o.disconnect();g.disconnect();};o.start(t);o.stop(t+.16);});
-    }catch{/* Unavailable audio must not interrupt placement or saving. */}
-  }
   // Use one clock for both scheduling and callbacks; platform RAF timestamps can
-  // have a different epoch from Date.now(). No animation runs while idle.
-  let previewAllowed=false;try{previewAllowed=['develop','trial'].includes(wx.getAccountInfoSync?.()?.miniProgram?.envVersion);}catch{/* Release-safe default. */}
-  const game=createGame({renderer,storage,catalog,platform:{now,requestFrame:fn=>requestFrame(()=>fn(now())),cancelFrame,setTimer,clearTimer,previewAllowed,sound,setSoundEnabled:music.setEnabled,retryArt:()=>{artLoader?.retry();hullLoader?.retry();journeyArtLoader?.retry();if(packageState==='failed')loadPackage();if(journeyPackageState==='failed')loadJourneyPackage();}}});
-  function loadBrand(){
-    if(brandIcon||!wx.createImage)return;
-    brandIcon=wx.createImage();
-    brandIcon.onload=()=>{if(!destroyed){renderer.setBrandIcon(brandIcon);game.redraw();}};
-    brandIcon.onerror=()=>console.warn('游戏图标加载失败，使用默认标记');
-    brandIcon.src='assets/xingji-pinke-icon.png';
+  // have a different epoch from Date.now(). Ambient motion shares this RAF clock and stops while hidden.
+  const game=createGame({renderer,storage,catalog,platform:{now,requestFrame:fn=>requestFrame(()=>fn(now())),cancelFrame,setTimer,clearTimer,previewAllowed,sound:music.play,setAudioPreferences:music.setPreferences,setAudioScene:music.setScene,onHomePresented:()=>{homeMusicReady=true;queueHomeMusic();},retryArt:()=>{artLoader?.retry();linkedLoader?.retry?.();journalArtLoader?.retry();if(artStatus['journal-font']==='failed')loadJournalFont();if(packageState==='failed')loadPackage();if(journeyPackageState==='failed')loadJourneyPackage();if(journalPackageState==='failed')loadJournalPackage();}}});
+const reportArt=state=>{if(destroyed)return;artStatus={...artStatus,...state};renderer.setArtStatus(artStatus);game.redraw();};
+  function loadJournalFont(){
+    if(destroyed)return;
+    if(journeyPackageState!=='ready'){reportArt({'journal-font':'loading'});return;}
+    try{
+      const family=wx.loadFont('journey-assets/assets/fonts/star-journal.ttf');
+      if(!family)throw Error('Font unavailable');
+      renderer.setJournalFont(family);reportArt({'journal-font':'ready'});
+    }catch{reportArt({'journal-font':'failed'});}
   }
-  const reportArt=state=>{if(destroyed)return;artStatus={...artStatus,...state};renderer.setArtStatus(artStatus);game.redraw();};
-  artLoader=loadGameArt({assets:ART_ASSETS.filter(a=>a.id!=='hull'),createImage:()=>wx.createImage(),resolve:file=>'assets/art/p1/'+file,
-    onAsset:(id,image)=>renderer.setArtAsset(id,image),onState:reportArt});
+  reportArt({'journal-font':'loading'});
+  artLoader=loadGameArt({createImage:()=>wx.createImage(),resolve:file=>'assets/art/p1/'+file,
+    onAsset:(id,image)=>renderer.setArtAsset(id,image),onState:reportArt,setTimer,clearTimer});
+  const packageTimers=new Set();
+  function requestPackage(name,success,fail){
+    let settled=false;
+    const finish=fn=>{if(settled||destroyed)return;settled=true;clearTimer(timer);packageTimers.delete(timer);fn();};
+    const timer=setTimer(()=>finish(fail),15000);packageTimers.add(timer);
+    try{wx.loadSubpackage({name,success:()=>finish(success),fail:()=>finish(fail)});}catch{finish(fail);}
+  }
   function loadPackage(){
     if(destroyed||packageState==='loading'||packageState==='ready')return;
-    packageState='loading';reportArt({hull:'loading'});
+    packageState='loading';reportArt({'linked-package':'loading'});
     const success=()=>{
       if(destroyed)return;
       packageState='ready';
-      hullLoader=loadGameArt({assets:ART_ASSETS.filter(a=>a.id==='hull'),createImage:()=>wx.createImage(),resolve:file=>'linked-assets/assets/art/p1/'+file,
-        onAsset:(id,image)=>renderer.setArtAsset(id,image),onState:reportArt});
-      linkedLoader=catalog.ui.load(()=>{if(!destroyed)game.redraw();},()=>wx.createImage(),file=>'linked-assets/'+file.replace(/^\.\//,''));
+      reportArt({'linked-package':'ready'});
+      linkedLoader=catalog.ui.load(state=>{if(state)reportArt(state);else if(!destroyed)game.redraw();},()=>wx.createImage(),file=>'linked-assets/'+file.replace(/^\.\//,''));
     };
-    const fail=()=>{if(!destroyed){packageState='failed';reportArt({hull:'failed'});}};
-    try{wx.loadSubpackage({name:'linked-assets',success,fail});}catch{fail();}
+    const fail=()=>{if(!destroyed){packageState='failed';reportArt({'linked-package':'failed'});}};
+    requestPackage('linked-assets',success,fail);
   }
   function loadJourneyPackage(){
     if(destroyed||journeyPackageState==='loading'||journeyPackageState==='ready')return;
-    journeyPackageState='loading';reportArt(Object.fromEntries(JOURNEY_ART_ASSETS.map(asset=>[asset.id,'loading'])));
+    journeyPackageState='loading';reportArt({'journal-font':'loading'});
     const success=()=>{
       if(destroyed)return;
       journeyPackageState='ready';
-      journeyArtLoader=loadJourneyArt({createImage:()=>wx.createImage(),resolve:file=>'journey-assets/assets/journey/'+file,
-        onAsset:(id,image)=>renderer.setArtAsset(id,image),onState:reportArt});
+      loadJournalFont();
+
     };
-    const fail=()=>{if(!destroyed){journeyPackageState='failed';reportArt(Object.fromEntries(JOURNEY_ART_ASSETS.map(asset=>[asset.id,'failed'])));}};
-    try{wx.loadSubpackage({name:'journey-assets',success,fail});}catch{fail();}
+    const fail=()=>{if(!destroyed){journeyPackageState='failed';reportArt({'journal-font':'failed'});}};
+    requestPackage('journey-assets',success,fail);
   }
+  function loadJournalPackage(){
+    if(destroyed||journalPackageState==='loading'||journalPackageState==='ready')return;
+    journalPackageState='loading';reportArt(Object.fromEntries(JOURNAL_ART_ASSETS.map(asset=>[asset.id,'loading'])));
+    const success=()=>{
+      if(destroyed)return;
+      journalPackageState='ready';
+      journalArtLoader=loadJournalArt({createImage:()=>wx.createImage(),resolve:file=>'journal-assets/assets/journal/'+file,
+        onAsset:(id,image)=>renderer.setArtAsset(id,image),onState:reportArt,setTimer,clearTimer});
+    };
+    const fail=()=>{if(!destroyed){journalPackageState='failed';reportArt(Object.fromEntries(JOURNAL_ART_ASSETS.map(asset=>[asset.id,'failed'])));}};
+    requestPackage('journal-assets',success,fail);
+  }
+  loadJournalPackage();
   loadPackage();
   loadJourneyPackage();
   const inside=(b,p)=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+(b.h??50);
@@ -115,8 +170,14 @@ function createWechatGame({wx,canvas,requestFrame,cancelFrame,now=Date.now,setTi
   function start(e){
     if(hidden)return;
     if(e.touches?.length!==1){cancel();return;}
-    if(active)return;
-    const t=touchFor(e);if(!t)return;music.activate();const p=point(t);
+    if(active){
+      // Exactly one finger is down and it is not the one this gesture started
+      // with: that gesture's finger already lifted without a release we saw.
+      // Keep the stale gesture would block every later touch.
+      if(e.touches?.some(t=>t.identifier===active.id))return;
+      cancel();
+    }
+    const t=touchFor(e);if(!t)return;activateAudio();const p=point(t);
     // Buttons come from the last painted screen, exactly matching visible targets.
     let button=game.getButtons().find(b=>!b.piece&&!(b.disabled&&b.dragThrough)&&inside(b,p));
     const overCrew=button?.dragThrough&&game.getState().pieces.some(q=>!q.locked&&q.cells.some(([x,y])=>p.x>=q.view.x+x*q.view.u&&p.x<=q.view.x+(x+1)*q.view.u&&p.y>=q.view.y+y*q.view.u&&p.y<=q.view.y+(y+1)*q.view.u));
@@ -124,7 +185,7 @@ function createWechatGame({wx,canvas,requestFrame,cancelFrame,now=Date.now,setTi
     active={id:t.identifier,start:p,button,cancelled:false};
     if(button&&!button.disabled)game.pressControl(button.id);
     // Empty padding around a local key must not clear the selected partner.
-    if(!button||overCrew)game.pointerDown({id:t.identifier,point:p,touch:true});
+    if(!button||overCrew||button.routeNode)game.pointerDown({id:t.identifier,point:p,touch:true});
   }
   function move(e){
     if(hidden)return;if(e.touches?.length>1){cancel();return;}
@@ -133,7 +194,9 @@ function createWechatGame({wx,canvas,requestFrame,cancelFrame,now=Date.now,setTi
     else game.pointerMove({id:t.identifier,point:p});
   }
   function end(e){
-    if(hidden||!active)return;const t=touchFor(e,active.id);if(!t)return;
+    if(hidden||!active)return;
+    // A foreign release must not end the gesture that is still running.
+    const t=touchFor(e,active.id);if(!t)return;
     const current=active,p=point(t);active=null;
     if(current.button){
       if(current.button.dragThrough){
@@ -145,11 +208,11 @@ function createWechatGame({wx,canvas,requestFrame,cancelFrame,now=Date.now,setTi
       if(b&&!b.disabled&&!current.cancelled&&b.action===current.button.action&&inside(b,p))game.action(b.action);
     }else game.pointerUp({id:t.identifier,point:p});
   }
-  function hide(){music.setHidden(true);hidden=true;active=null;game.setHidden(true);try{audio?.suspend()?.catch?.(()=>{});}catch{}}
-  function show(){music.setHidden(false);hidden=false;active=null;game.resize();game.setHidden(false);}
+  function hide(){cancelHomeMusic();music.setHidden(true);hidden=true;active=null;game.setHidden(true);}
+  function show(){music.setHidden(false);hidden=false;active=null;game.resize();game.setHidden(false);queueHomeMusic();}
   function resize(){active=null;game.resize();}
   const listeners={TouchStart:start,TouchMove:move,TouchEnd:end,TouchCancel:cancel,Hide:hide,Show:show,WindowResize:resize,AudioInterruptionBegin:()=>music.setInterrupted(true),AudioInterruptionEnd:()=>music.setInterrupted(false)};
   for(const [name,fn]of Object.entries(listeners))wx['on'+name]?.(fn);
-  return {getState:game.getState,advanceTime:game.advanceTime,getViewport:renderer.getViewport,destroy(){music.destroy();destroyed=true;active=null;artLoader?.destroy();hullLoader?.destroy();journeyArtLoader?.destroy();linkedLoader?.destroy();if(brandIcon){brandIcon.onload=null;brandIcon.onerror=null;}game.destroy();for(const [name,fn]of Object.entries(listeners))wx['off'+name]?.(fn);try{audio?.close()?.catch?.(()=>{});}catch{}}};
+  return {getState:game.getState,...(previewAllowed?{advanceTime:game.advanceTime}:{}),getViewport:renderer.getViewport,destroy(){cancelHomeMusic();music.destroy();destroyed=true;for(const timer of packageTimers)clearTimer(timer);packageTimers.clear();active=null;artLoader?.destroy();journalArtLoader?.destroy();linkedLoader?.destroy();game.destroy();for(const [name,fn]of Object.entries(listeners))wx['off'+name]?.(fn);}};
 }
-module.exports={createWechatGame,SAVE_KEY,LEGACY_KEY,migrateLegacy};
+module.exports={createWechatGame,SAVE_KEY,LEGACY_KEY,BACKUP_KEY,migrateLegacy};
