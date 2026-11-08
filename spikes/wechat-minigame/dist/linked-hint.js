@@ -1,5 +1,5 @@
 // Generated from demo/linked-hint.js by build.mjs. Do not edit.
-const {HINT_SEARCH_MS,snapshot,occupied,key,cabinsFor,validCabinState,validLayout,validPlacement,busyCells,cabinTurnStatus,turnCabin,holdCabin,move,solve,complete,orient}=require('./core.js');
+const {HINT_SEARCH_MS,snapshot,occupied,key,cabinsFor,validCabinState,validSeatGoals,validLayout,validPlacement,busyCells,cabinTurnStatus,turnCabin,holdCabin,move,solve,complete,orient}=require('./core.js');
 
 // Search every heavy partner jointly: loading one must not strand another.
 // Ordinary crew may return to the tray; replay the path on the full board below.
@@ -103,7 +103,7 @@ function closestFinish(level,a,fallback,deadline,now,expired){
 function planLinked(level,a,{limit=6000,now=Date.now,deadline=now()+SEARCH_MS}={}){
  const expired=()=>!!deadline&&now()>=deadline;
  if(expired())return {status:'timeout'};
- if(!validLayout(level,a.placements)||!validCabinState(level,a))return {status:'invalid'};
+ if(!validSeatGoals(level)||!validLayout(level,a.placements)||!validCabinState(level,a))return {status:'invalid'};
  const done=complete(level,a.placements);if(expired())return {status:'timeout'};
  if(done)return {status:'complete',steps:[]};
  const route=mechanismPath(level,a,limit,deadline,now,expired);if(route.status!=='ready')return route;

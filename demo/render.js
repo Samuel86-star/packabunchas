@@ -3,6 +3,7 @@ import {ROUTE_DEPARTURE_MS,journalPlayFrame,journalRouteCamera,journalRouteDepth
 import {journalNavigationLayout,journalNavigationSecondary} from './journal-navigation.js';
 import {orient,validPlacement,cabinsFor} from './core.js';
 import {createJournalUI} from './journal-ui.js';
+import {seatGoalView,paintSeatStamp,paintSeatCorners} from './seat-ui.js';
 import {CAMPAIGN} from './levels.js';
 import {compilePath,replayPath,roundedRectPath} from './canvas-path.js';
 import {buttonMaterial,panelMaterial} from './linked-materials.js';
@@ -54,7 +55,7 @@ export function makeRenderer(canvas,options={}){
   const viewportSource=options.viewport??(()=>({width:W,height:H,pixelRatio:globalThis.devicePixelRatio||1}));
   let viewport,flow=true,artStatus={};
   const art={};
-  let previousMode=null,fadeSurface=null,fadeCaptured=false,preparedFadeMode=null,journal=null;
+  let previousMode=null,fadeSurface=null,fadeCaptured=false,preparedFadeMode=null,journal=null,seatView=null;
   // Fixed geometry: no random allocations, new assets or cached dynamic paths during travel.
   // UI anchors use a flexible vertical rhythm. Puzzle cells and artwork keep
   // uniform proportions; their origins are laid out before drawing.
@@ -189,7 +190,7 @@ export function makeRenderer(canvas,options={}){
     const oldFlow=flow,k=flow?Math.min(1,viewport.logicalHeight/H):1;c.save();c.translate(x,Y(y));c.scale(k,k);flow=false;c.globalAlpha=alpha;
     if(pop){c.translate(cw*u/2,ch*u/2);c.scale(1+pop,1-pop);c.translate(-cw*u/2,-ch*u/2);}
     const shape=cellContourCommands(cells,u);
-    journal.creature(piece,cells,shape,u,{selected,emphasized,happy,blink});flow=oldFlow;c.restore();
+    journal.creature(piece,cells,shape,u,{selected,emphasized,happy,blink,seatGoal:seatView?.pieceId===piece.id,seatSatisfied:seatView?.satisfied});flow=oldFlow;c.restore();
   }
   function iconShape(name,x,y,size,color){
     c.save();c.translate(x,Y(y));c.scale(size/20,size/20);c.strokeStyle=color;c.fillStyle=color;c.lineWidth=2.4;c.lineCap='round';c.lineJoin='round';c.beginPath();
@@ -243,6 +244,7 @@ export function makeRenderer(canvas,options={}){
       if(fadeSurface){if(fadeSurface.width!==1)fadeSurface.width=1;if(fadeSurface.height!==1)fadeSurface.height=1;}
     }
     previousMode=ui.mode;
+    seatView=['play','launch'].includes(ui.mode)?seatGoalView(ui):null;
     flow=false;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,canvas.width,canvas.height);c.save();
     c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
     const route=ui.mode==='chapter'&&journal.ready(),routeGeometry=route?journal.routeGeometry(ui):null;
@@ -298,11 +300,12 @@ export function makeRenderer(canvas,options={}){
     }else if(ui.mode==='preview-complete'){
       settingsCapsule();
       text('试玩完成',195,190,33,'#fff0c7',850,'center');
-      asset('journal-postcard-'+chapterFor(ui.level.id).id,95,250,200,230);
-      text(`第 ${ui.level.id} 关 · 满载出发`,195,530,24,'#fff0c7',750,'center',332);
-      text('试玩不会改变正式进度和收藏',195,570,14,'#cde8da',550,'center',332);
+      if(chapterFor(ui.level.id))asset('journal-postcard-'+chapterFor(ui.level.id).id,95,250,200,230);
+      else for(const [i,l]of (catalog.previewLevels??[]).entries())add({id:'prototype-'+l.id,label:`试玩第 ${l.id} 关`,x:65,y:275+i*70,w:260,h:54,kind:'postcard-main',action:'preview-level:'+l.id});
+      text(`第 ${ui.level.id} 关 · 满载出发`,195,530,24,chapterFor(ui.level.id)?'#fff0c7':'#513e30',750,'center',332);
+      text('试玩不会改变正式进度和收藏',195,570,14,chapterFor(ui.level.id)?'#cde8da':'#725c46',550,'center',332);
       if(ui.level.id<LEVELS.length)add({id:'preview-next',label:`试玩第 ${ui.level.id+1} 关`,x:45,y:635,w:300,h:60,kind:'postcard-main',action:'preview-level:'+(ui.level.id+1)});
-      collectionReturn('preview-exit','返回试玩选关','preview-exit');
+      collectionReturn('preview-exit',chapterFor(ui.level.id)?'返回试玩选关':'返回原页面','preview-exit');
     }else if(ui.mode==='play'||ui.mode==='launch'){
       const {level,a,geometry:g}=ui;
       flow=false;journal.playHeader(ui,add);flow=true;
@@ -391,6 +394,7 @@ export function makeRenderer(canvas,options={}){
       if(preview){const p=level.pieces.find(p=>p.id===preview.id);if(p){creature(p,b.x+preview.pose.x*b.u,b.y+preview.pose.y*b.u,b.u,preview.pose.r,{alpha:.3,selected:preview.valid});const cells=orient(p.cells,preview.pose.r);c.save();c.translate(b.x+preview.pose.x*b.u,b.y+preview.pose.y*b.u);c.lineWidth=2.7;c.setLineDash([6,4]);c.strokeStyle=preview.valid?TEAL:'#c46562';strokeCommands(cellContourCommands(cells,b.u));c.restore();}}
       if(hintRemove){const p=g.pieces.find(p=>p.id===a.hint.id);c.save();c.translate(p.view.x,p.view.y);c.lineWidth=4;c.strokeStyle='#db7a60';c.setLineDash([6,4]);strokeCommands(cellContourCommands(p.oriented,b.u));c.restore();}
       catalog.feel?.paint(c,ui,b);catalog.ui?.board(c,ui,b);
+      paintSeatStamp(c,b,seatView);paintSeatCorners(c,b,seatView);
       }
       if(launching&&closed>0)cargoHatch(b,closed);
       c.restore();catalog.feel?.overlay(c,ui,b);flow=true;

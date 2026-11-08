@@ -5,7 +5,7 @@ import {readFileSync,readdirSync} from 'node:fs';
 import path from 'node:path';
 import {requireFromTest,root} from './runtime-harness.mjs';
 
-const expected=['art-assets.js','resource-loading.js','journal-art.js','journal-atmosphere.js','journal-ui.js','journal-navigation.js','journal-collections.js','canvas-path.js','controller.js','core.js','levels.js','music.js','render.js','storage.js',
+const expected=['art-assets.js','resource-loading.js','journal-art.js','journal-atmosphere.js','journal-ui.js','journal-navigation.js','journal-collections.js','canvas-path.js','controller.js','core.js','seat-ui.js','levels.js','music.js','render.js','storage.js',
   'production-campaign.js','linked-campaign-data.js','relay-campaign-data.js','transfer-campaign-data.js','linked-ui.js','linked-guide.js','linked-hint.js','linked-feel.js','sound.js','audio.js',
   'linked-dock.js','linked-materials.js','linked-creature.js','linked-clutch.js','linked-hint-ui.js',
   'crew-l-sample.js','crew-family-materials.js','crew-family-data.js','crew-surface.js'].sort();

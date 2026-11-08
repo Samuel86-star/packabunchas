@@ -1,6 +1,6 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>微信适配层 · 浏览器验证（非微信实机）</title><style>html,body{margin:0;overflow:hidden;background:#d6e9ed}canvas{display:block;width:100vw;height:100vh;touch-action:none}</style><canvas id="canvas"></canvas><script type="module">
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><link rel="icon" href="../assets/xingji-pinke-icon.png"><meta name="viewport" content="width=device-width,initial-scale=1"><title>微信适配层 · 浏览器验证（非微信实机）</title><style>html,body{margin:0;overflow:hidden;background:#d6e9ed}canvas{display:block;width:100vw;height:100vh;touch-action:none}</style><canvas id="canvas"></canvas><script type="module">
 // Test-only host: exercise the built CJS WeChat adapter with an actual Canvas.
-const sources={},cache={},names=['core','levels','storage','canvas-path','art-assets','resource-loading','journal-art','journal-atmosphere','journal-ui','journal-navigation','journal-collections','music','sound','audio','render','controller',
+const sources={},cache={},names=['core','seat-ui','levels','storage','canvas-path','art-assets','resource-loading','journal-art','journal-atmosphere','journal-ui','journal-navigation','journal-collections','music','sound','audio','render','controller',
   'production-campaign','linked-campaign-data','relay-campaign-data','transfer-campaign-data','linked-ui','linked-guide','linked-hint','linked-feel',
   'linked-dock','linked-materials','linked-creature','linked-clutch','linked-hint-ui',
   'crew-l-sample','crew-family-materials','crew-family-data','crew-surface'];
@@ -30,6 +30,12 @@ for(const name of ['TouchStart','TouchMove','TouchEnd','TouchCancel','Hide','Sho
 const pointers=new Map();
 for(const [event,name]of [['pointerdown','TouchStart'],['pointermove','TouchMove'],['pointerup','TouchEnd'],['pointercancel','TouchCancel']])canvas.addEventListener(event,e=>{e.preventDefault();if(event==='pointerdown')canvas.setPointerCapture(e.pointerId);if(event==='pointermove'&&!pointers.has(e.pointerId))return;const touch={identifier:e.pointerId,clientX:e.clientX,clientY:e.clientY};if(event==='pointerup'||event==='pointercancel')pointers.delete(e.pointerId);else pointers.set(e.pointerId,touch);listeners[name]?.({changedTouches:[touch],touches:[...pointers.values()]});});
 window.addEventListener('resize',()=>listeners.WindowResize?.());window.addEventListener('pagehide',()=>listeners.Hide?.());
+// Test host only: unpublished recipes never enter the native release bundle.
+const prototypeId=Number(new URLSearchParams(location.search).get('prototype'));
+if(['localhost','127.0.0.1'].includes(location.hostname)&&[62,65,66].includes(prototypeId)){
+ const {SEAT_PROTOTYPES}=await import('../../../demo/seat-prototype-data.js');
+ Object.assign(load('dist/production-campaign.js').PRODUCTION_CAMPAIGN,{previewLevels:SEAT_PROTOTYPES,previewStart:prototypeId});
+}
 const game=load('runtime.js').createWechatGame({wx,canvas,requestFrame:requestAnimationFrame,cancelFrame:cancelAnimationFrame});
 window.render_game_to_text=()=>JSON.stringify(game.getState());window.advanceTime=game.advanceTime;window.wechatViewport=game.getViewport;window.nativeMaterialsReady=load('dist/linked-materials.js').materialsReady;
 </script></html>

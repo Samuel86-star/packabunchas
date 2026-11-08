@@ -1,11 +1,11 @@
 {
   "scope": "当前认可 Demo 的真实运行状态；不保留原始设计稿覆盖分支。",
-  "capturedAt": "2026-10-30T02:34:04.017Z",
+  "capturedAt": "2026-10-30T08:18:03.243Z",
   "host": "built-wechat-canvas-in-chromium",
   "deviceRun": false,
   "sourceManifest": "screenshots.json",
-  "sourceImages": 126,
-  "uniqueScenes": 63,
+  "sourceImages": 160,
+  "uniqueScenes": 80,
   "groups": [
     {
       "id": "loading",
@@ -73,10 +73,24 @@
         "victory-launch",
         "victory-handoff",
         "victory-route",
-        "play-save-blocked"
+        "play-save-blocked",
+        "prototype-62",
+        "prototype-62-hint",
+        "prototype-62-complete",
+        "prototype-65",
+        "prototype-65-hint",
+        "prototype-65-seated",
+        "prototype-65-blocked",
+        "prototype-65-complete",
+        "prototype-66",
+        "prototype-66-hint",
+        "prototype-66-complete",
+        "prototype-62-wrong-seat",
+        "prototype-65-wrong-seat",
+        "prototype-66-wrong-seat"
       ],
       "status": "current-runtime-captured",
-      "description": "保留完整舱体轮廓、紧凑候船口袋与三键操作区；原水彩背景慢漂、舱灯呼吸与候船伙伴错峰微浮／眨眼，拖拽触区固定；包含单舱、双舱、提示、限时、限步与失败重试；限时在画面呈现后自动开始，加载与转场不扣时。满载后播放胜利短曲与预热起飞声，舱门合拢后停止绘制被遮挡的舱内内容，2.4秒起飞结束以160毫秒淡化衔接航线或碎片奖励。"
+      "description": "正式目录仍60关；额外列出62/65/66隔离开发原型，非新增正式关卡。原型使用信封座位、世界坐标与可重复下一步提示，真实玩家试玩未验收。保留完整舱体轮廓、紧凑候船口袋与三键操作区；原水彩背景慢漂、舱灯呼吸与候船伙伴错峰微浮／眨眼，拖拽触区固定；包含单舱、双舱、提示、限时、限步与失败重试；限时在画面呈现后自动开始，加载与转场不扣时。满载后播放胜利短曲与预热起飞声，舱门合拢后停止绘制被遮挡的舱内内容，2.4秒起飞结束以160毫秒淡化衔接航线或碎片奖励。"
     },
     {
       "id": "friends",
@@ -127,7 +141,10 @@
         "settings-route",
         "settings-play",
         "rules",
-        "restart"
+        "restart",
+        "prototype-62-rules",
+        "prototype-65-rules",
+        "prototype-66-rules"
       ],
       "status": "current-runtime-captured",
       "description": "音乐、音效与轻动效独立控制并保存在本机；浏览页不重复提供首页出口；局内顶部依次为设置、玩法说明、返回航线。局内设置仅保留三个偏好开关及重玩本关；重玩仍需确认，不重复提供返回和说明入口。"
@@ -495,6 +512,146 @@
       ]
     },
     {
+      "scene": "prototype-62",
+      "title": "开发原型 · 第62关",
+      "directory": "screens/play",
+      "status": "current-runtime-captured",
+      "images": [
+        "screenshots/390-prototype-62.png",
+        "screenshots/320-prototype-62.png"
+      ]
+    },
+    {
+      "scene": "prototype-62-hint",
+      "title": "开发原型 · 第62关下一步",
+      "directory": "screens/play",
+      "status": "current-runtime-captured",
+      "images": [
+        "screenshots/390-prototype-62-hint.png",
+        "screenshots/320-prototype-62-hint.png"
+      ]
+    },
+    {
+      "scene": "prototype-62-complete",
+      "title": "开发原型 · 第62关试玩完成",
+      "directory": "screens/play",
+      "status": "current-runtime-captured",
+      "images": [
+        "screenshots/390-prototype-62-complete.png",
+        "screenshots/320-prototype-62-complete.png"
+      ]
+    },
+    {
+      "scene": "prototype-65",
+      "title": "开发原型 · 第65关",
+      "directory": "screens/play",
+      "status": "current-runtime-captured",
+      "images": [
+        "screenshots/390-prototype-65.png",
+        "screenshots/320-prototype-65.png"
+      ]
+    },
+    {
+      "scene": "prototype-65-hint",
+      "title": "开发原型 · 第65关下一步",
+      "directory": "screens/play",
+      "status": "current-runtime-captured",
+      "images": [
+        "screenshots/390-prototype-65-hint.png",
+        "screenshots/320-prototype-65-hint.png"
+      ]
+    },
+    {
+      "scene": "prototype-65-seated",
+      "title": "开发原型 · 让路转舱后回到原座",
+      "directory": "screens/play",
+      "status": "current-runtime-captured",
+      "images": [
+        "screenshots/390-prototype-65-seated.png",
+        "screenshots/320-prototype-65-seated.png"
+      ]
+    },
+    {
+      "scene": "prototype-65-blocked",
+      "title": "开发原型 · 已就座但挡住转舱",
+      "directory": "screens/play",
+      "status": "current-runtime-captured",
+      "images": [
+        "screenshots/390-prototype-65-blocked.png",
+        "screenshots/320-prototype-65-blocked.png"
+      ]
+    },
+    {
+      "scene": "prototype-65-complete",
+      "title": "开发原型 · 第65关试玩完成",
+      "directory": "screens/play",
+      "status": "current-runtime-captured",
+      "images": [
+        "screenshots/390-prototype-65-complete.png",
+        "screenshots/320-prototype-65-complete.png"
+      ]
+    },
+    {
+      "scene": "prototype-66",
+      "title": "开发原型 · 第66关",
+      "directory": "screens/play",
+      "status": "current-runtime-captured",
+      "images": [
+        "screenshots/390-prototype-66.png",
+        "screenshots/320-prototype-66.png"
+      ]
+    },
+    {
+      "scene": "prototype-66-hint",
+      "title": "开发原型 · 第66关下一步",
+      "directory": "screens/play",
+      "status": "current-runtime-captured",
+      "images": [
+        "screenshots/390-prototype-66-hint.png",
+        "screenshots/320-prototype-66-hint.png"
+      ]
+    },
+    {
+      "scene": "prototype-66-complete",
+      "title": "开发原型 · 第66关试玩完成",
+      "directory": "screens/play",
+      "status": "current-runtime-captured",
+      "images": [
+        "screenshots/390-prototype-66-complete.png",
+        "screenshots/320-prototype-66-complete.png"
+      ]
+    },
+    {
+      "scene": "prototype-62-wrong-seat",
+      "title": "开发原型 · 第62关满板错座",
+      "directory": "screens/play",
+      "status": "current-runtime-captured",
+      "images": [
+        "screenshots/390-prototype-62-wrong-seat.png",
+        "screenshots/320-prototype-62-wrong-seat.png"
+      ]
+    },
+    {
+      "scene": "prototype-65-wrong-seat",
+      "title": "开发原型 · 第65关满板错座",
+      "directory": "screens/play",
+      "status": "current-runtime-captured",
+      "images": [
+        "screenshots/390-prototype-65-wrong-seat.png",
+        "screenshots/320-prototype-65-wrong-seat.png"
+      ]
+    },
+    {
+      "scene": "prototype-66-wrong-seat",
+      "title": "开发原型 · 第66关满板错座",
+      "directory": "screens/play",
+      "status": "current-runtime-captured",
+      "images": [
+        "screenshots/390-prototype-66-wrong-seat.png",
+        "screenshots/320-prototype-66-wrong-seat.png"
+      ]
+    },
+    {
       "scene": "friends-unmet",
       "title": "伙伴手记 · 尚未相遇",
       "directory": "screens/friends",
@@ -762,6 +919,36 @@
       "images": [
         "screenshots/390-restart.png",
         "screenshots/320-restart.png"
+      ]
+    },
+    {
+      "scene": "prototype-62-rules",
+      "title": "开发原型 · 第62关说明",
+      "directory": "screens/settings",
+      "status": "current-runtime-captured",
+      "images": [
+        "screenshots/390-prototype-62-rules.png",
+        "screenshots/320-prototype-62-rules.png"
+      ]
+    },
+    {
+      "scene": "prototype-65-rules",
+      "title": "开发原型 · 第65关说明",
+      "directory": "screens/settings",
+      "status": "current-runtime-captured",
+      "images": [
+        "screenshots/390-prototype-65-rules.png",
+        "screenshots/320-prototype-65-rules.png"
+      ]
+    },
+    {
+      "scene": "prototype-66-rules",
+      "title": "开发原型 · 第66关说明",
+      "directory": "screens/settings",
+      "status": "current-runtime-captured",
+      "images": [
+        "screenshots/390-prototype-66-rules.png",
+        "screenshots/320-prototype-66-rules.png"
       ]
     },
     {

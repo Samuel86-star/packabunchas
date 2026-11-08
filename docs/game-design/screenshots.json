@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-10-30T02:34:04.017Z",
+  "capturedAt": "2026-10-30T08:18:03.243Z",
   "host": "built-wechat-canvas-in-chromium",
   "deviceRun": false,
   "levels": 60,
@@ -14,7 +14,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "home",
-      "sha256": "b498dacca99e5add1ab22f9b5dfd9502d6af91403a7596677ca4c811f4c2a587"
+      "sha256": "ddfa39e0bb26fad681582b786576939649caf8ff998119b485846ef066ea9158"
     },
     {
       "file": "390-route-1.png",
@@ -23,7 +23,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "chapter",
-      "sha256": "8c55e5ae76a3ebe6461be13eeda7721fbe9396011c4c1dbf0a384a3a6c5f665f"
+      "sha256": "205a1bb10a4d0e7acaa23e766af752827e39ff21a98e884b2afc28cdaf5a4c18"
     },
     {
       "file": "390-play-4.png",
@@ -32,7 +32,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "play",
-      "sha256": "2300a6ab8e49642d291fc67998cde008f405710194bc39fa9b7b9404b875d87e"
+      "sha256": "4458fe500ba2228c10cbbe8a1c986577a899384c6e8cd3da5662d54b36cf1611"
     },
     {
       "file": "390-hint-4.png",
@@ -41,7 +41,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "play",
-      "sha256": "5abd3be9b92af2f8388c33b8326d85f1ced4c8afaffb1851892f1d1816a18811"
+      "sha256": "b3b49dd5ed35523114a0936e5f3ac336baa7484a8a9d9b8ca42e94c64f181698"
     },
     {
       "file": "390-settings-play.png",
@@ -50,7 +50,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "play",
-      "sha256": "617c3a6394a046575dd459844db40afbd650d82aed31c676daa6c53f778ead20"
+      "sha256": "57b041a8fc220c3d9a37de0474eaaa9db16f12b8febf102bf77755ece3a52422"
     },
     {
       "file": "390-rules.png",
@@ -59,7 +59,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "play",
-      "sha256": "6f8b9138db3b6bf5b32348f56139de22a5ef0b0885ad6ef903c79a6f3d284bae"
+      "sha256": "14f0fe1e080410b80a1528a6e407e4e24f46b58aef42070547f02d7d7f6eb121"
     },
     {
       "file": "390-restart.png",
@@ -68,7 +68,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "play",
-      "sha256": "27f3b1038684af6f16943a51abbc76251fd14aa74392a4390bdd741f8931835e"
+      "sha256": "5481922917edb02fbc2436eb70bd1bc0ce03d60c7fed5a8535250ca771d22243"
     },
     {
       "file": "390-route-5.png",
@@ -77,7 +77,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "chapter",
-      "sha256": "29134c6fc33cb5d97bcad1119455810a6bed7039a8d201b4c311772a62e2d261"
+      "sha256": "78a0f908319dcd22476f632217cd7fcc98d7df3dcf32e7960236f05d82c50e3b"
     },
     {
       "file": "390-play-48.png",
@@ -86,7 +86,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "play",
-      "sha256": "5c88f5c199de1cef99d0f63cfe2df2640db2a1cbe34fe93033d6d1fc321c2528"
+      "sha256": "f2056a4e377bfd7b70f0653e4a836de8021cb270c21fabdfef8db8c4b9fdd087"
     },
     {
       "file": "390-hint-48.png",
@@ -95,7 +95,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "play",
-      "sha256": "8e6f26a1d0cf9cdc3638c08b2e8c3f5e9449c714e97333e27781d8ab4d1812bb"
+      "sha256": "51d21758379ffb94d88809cd2b00e51e9f7cdf0839886a3d4bdd26fa7fee09e2"
     },
     {
       "file": "390-route-6.png",
@@ -104,7 +104,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "chapter",
-      "sha256": "af360a610296125b602311bc194323ee4788cc747b80735fb65050c88c5030fd"
+      "sha256": "fc770d86c736290531fc0056631f1629d8de2db5731986c3bed572bde07a48be"
     },
     {
       "file": "390-hint-52.png",
@@ -113,7 +113,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "play",
-      "sha256": "3c13fc3a65d9c8c87040e75896ba4d20e8b2cadca1ad61557b36921f89ab4c32"
+      "sha256": "212a163964c04eec088067f58c623096edb1a124b8a5cde1c7d2f17daf4e0970"
     },
     {
       "file": "390-album-1.png",
@@ -122,7 +122,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "album",
-      "sha256": "d9f1d036534a2941a33259c9843309fae082aa222d4a829c5addf99660185855"
+      "sha256": "137efbba67d9fbd0ea2471ff7caa2994f89980ae1e2f3a54b09dd3abe8dff83e"
     },
     {
       "file": "390-postcard-1.png",
@@ -131,7 +131,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "postcard",
-      "sha256": "00f589866bea6c0be5fad08e91d2c84e1ab2c16cc6c2b772955f1023233fecd2"
+      "sha256": "9dea3d1cdb366dadf8595b106e4b07ec9a580b0ddc5b4b77cc62a712ef789bc6"
     },
     {
       "file": "390-postcard-2.png",
@@ -140,7 +140,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "postcard",
-      "sha256": "ffbbc085d32093b155ac649971d14ba3892fa62229e9fb8bc7eb90a351db6559"
+      "sha256": "6fad55fed1a94e4a3d3fe0252a71b1d8dd88bfe5f9f2a302da3f92a4e67ae253"
     },
     {
       "file": "390-postcard-3.png",
@@ -149,7 +149,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "postcard",
-      "sha256": "c631690432982172995b75eafcd409ec23f1a5c9f306a1ef9e1c0bb5bee1925c"
+      "sha256": "002ea18a61ee5c32d4cd9434827de57f38a8593c574aeb9bf0bb6ed372156ace"
     },
     {
       "file": "390-album-2.png",
@@ -158,7 +158,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "album",
-      "sha256": "0cc07575f1cf476f0653888ecad18bbf9a021825dc23850a14f66813cd3601e1"
+      "sha256": "831661299180a4ea1d8fabda4a5ecec4bc1e959a8fad3f2f794bf87a2e67a0d8"
     },
     {
       "file": "390-postcard-4.png",
@@ -167,7 +167,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "postcard",
-      "sha256": "aeafc67fd2ad16bfe37211feaa156034661b674d31e158b894bfa96117da900f"
+      "sha256": "7cfa0ea485341012dd75d9ed8fb31c1ac9fdc83c6e52bbe6bf62123396e66ae7"
     },
     {
       "file": "390-postcard-5.png",
@@ -176,7 +176,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "postcard",
-      "sha256": "b788bed67061b06ae9239f6d6971194418eb76af87db5cda39da948aa149717b"
+      "sha256": "da373da5de2ee1594a6114c92caf304ca26185826bcd6a409cba9a91cab480df"
     },
     {
       "file": "390-postcard-6.png",
@@ -185,7 +185,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "postcard",
-      "sha256": "c69aec96ab59c85899f9919528076a58c0c31248fc9dd52b39c41ea86379154b"
+      "sha256": "7c2cec05f016571685ca863ed3e803a3e537139d9be6304e2511da917cb00049"
     },
     {
       "file": "390-friends.png",
@@ -194,7 +194,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "friends",
-      "sha256": "56be0f52ce9d0da444cf5269e1cdb9f22d056abae239d4f90892ee4474703a20"
+      "sha256": "1aed50a87f80c18dab29bcdc6a34feaaec815efef0b1dd1c71f7a01e00883a4c"
     },
     {
       "file": "390-friends-8.png",
@@ -203,7 +203,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "friends",
-      "sha256": "a9248ac04df304418edbcd21d84f804b8a0893305ab61ecbbbf7e1167d6d297b"
+      "sha256": "20007902c1e53d807a713d3f80433368b6466d6973c941b6a36800f32f6cb2c4"
     },
     {
       "file": "390-friends-12.png",
@@ -212,7 +212,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "friends",
-      "sha256": "85f61b887161a1c07aa991f5a1ff1fcb044def677381cc5dea72e64bce2c4e8b"
+      "sha256": "1be988a79ca9b5c79c9e9c9042740b2877e19f8194f4da4c9c945cfe4a2d5fa7"
     },
     {
       "file": "390-friends-16.png",
@@ -221,7 +221,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "friends",
-      "sha256": "91a35b70ee32d972b5be894ab9f5cd37f3af4405e70ff5f248cd29613faf9420"
+      "sha256": "edd475ee91a5b41e186864890b12f6e68a9860304369855567092586dbab1697"
     },
     {
       "file": "390-arrival.png",
@@ -230,7 +230,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "arrival",
-      "sha256": "bbf3ace45bd1d1106a6081bc5f3791f63f40a52414ed9d444d6cdec060210ca2"
+      "sha256": "76a43c3fa13da26e44e0c664803acc2b0bde34045b7727637f7a37edb5f3a115"
     },
     {
       "file": "390-friends-19.png",
@@ -239,7 +239,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "friends",
-      "sha256": "55cce075ea4984e221e4b3547c3fa900be36abf5e2960fc99a03231e197428ab"
+      "sha256": "c9377176827680fe023d40497a469b7a1f6142cc32807b860b32572eed87b768"
     },
     {
       "file": "390-friends-25.png",
@@ -248,7 +248,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "friends",
-      "sha256": "10df1cce74bccfeb2f54c0db1f385450bc08f065fbf03cc2089eed7b416edfa6"
+      "sha256": "d54494a2bea170ad273a94355c726a2d112f2061291a82e3faa67eba8cd96699"
     },
     {
       "file": "320-settings-home.png",
@@ -257,7 +257,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "home",
-      "sha256": "2ad0ea634555e7a5c2724cd67b6a8d7b4ca60b102fba7e44c967426d27c2e4a7"
+      "sha256": "2fe62206fb4bd4b328e2b395497678eb0c0c84918553b7480f82a13416cdf8b8"
     },
     {
       "file": "320-route-1.png",
@@ -266,7 +266,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "chapter",
-      "sha256": "097ec721ade7fa3bc49e8848ded00789eba18b425d818936876d43be98977e81"
+      "sha256": "fa84ef47e38aa0ddd572d1bd5d36ee5152fb7e0eaabf5157cece3aeba4a8f0f2"
     },
     {
       "file": "320-play-4.png",
@@ -275,7 +275,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "play",
-      "sha256": "b9c30e19d36e0af245a7e8d9969fc62024e43725cbef8996877d0b44643238fd"
+      "sha256": "530b6b06e283e8c0406c89e74da7473c077dac22fa63e85b385293a6fe8623a3"
     },
     {
       "file": "320-hint-4.png",
@@ -284,7 +284,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "play",
-      "sha256": "98f563d0f4e8301cb274b956feb5966a276c94894fea0e3d2d9c464b753538c9"
+      "sha256": "5e4bc40249e3a209b15ca6c13142d357fa37a17b319596871c381f350e9ea20a"
     },
     {
       "file": "320-settings-play.png",
@@ -293,7 +293,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "play",
-      "sha256": "0e36216141d0ad7e49c1ff91132bea74b7a85119f9013149cb8c507d41b5937c"
+      "sha256": "b12160dc0a0624fabc2bfdb58ec37fc835518f3c4f48aea2187a7aa806e4629f"
     },
     {
       "file": "320-rules.png",
@@ -302,7 +302,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "play",
-      "sha256": "a3f65784fbbf8dfa112fc78bb38935b7fe8058b39bd697c0253d5b8d5d8724a4"
+      "sha256": "62b932f83ba83727b1d710ecbb76526e671f0739711c5521b95d0c74b52d3fa1"
     },
     {
       "file": "320-restart.png",
@@ -311,7 +311,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "play",
-      "sha256": "55208090e8e5ee0868a11f79c1b9f3846d2526540f1535ac258772ff9e3d7668"
+      "sha256": "5a1ed20ffc533e96f5dc57ebb514b603dd28baca7c1c38d118a214c6f55a358a"
     },
     {
       "file": "320-route-5.png",
@@ -320,7 +320,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "chapter",
-      "sha256": "abeccdedc479addc73328faa1b8f1fddced6e61bdacd27d993f712b5073294f2"
+      "sha256": "6fd94b041d69fff63c6c0cb10db4ee963dea75fe946f5454174aa1f97c1ab4bf"
     },
     {
       "file": "320-play-48.png",
@@ -329,7 +329,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "play",
-      "sha256": "4f4a19d93da310958f84d47664f3844c233c57f1050bf64c3de1de0ec7076f92"
+      "sha256": "fb64cbf34ba7d1f1a04664324ed9a8daffd1ea25956d3d8557bd9dacbdc61a84"
     },
     {
       "file": "320-hint-48.png",
@@ -338,7 +338,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "play",
-      "sha256": "97e934c3b48dc8df5f3a5dda3b872d8640a714d056f24956335c321b6f606e23"
+      "sha256": "debd20a00b8af3035ec18674b6ab6f5af1450288a908d6c50c9067e620e54cae"
     },
     {
       "file": "320-route-6.png",
@@ -347,7 +347,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "chapter",
-      "sha256": "5e41423bf46867ff2a3f5c9320a19228f09417741cc88651c1a20cca0c44ef9f"
+      "sha256": "4221bdd77881943b813a52001a4c0985af4c57b06713925cbaf8e333cda4eb27"
     },
     {
       "file": "320-hint-52.png",
@@ -356,7 +356,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "play",
-      "sha256": "0e677966617f58aaf9e211e242c8497af236d7a4e3106c387d0647f4578c660e"
+      "sha256": "ffc1ed0f9a94ef19d2b7b50922443125d1763348d11fd8a81b78b4f893c65c29"
     },
     {
       "file": "320-album-1.png",
@@ -365,7 +365,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "album",
-      "sha256": "38ab691ffaba4b4b851312dee7cf45702c326e81395f08985f402b5fed20ac89"
+      "sha256": "975116d653cb3d856813bae00797cf006698a586786d7ff00defd462a84741f3"
     },
     {
       "file": "320-postcard-1.png",
@@ -374,7 +374,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "postcard",
-      "sha256": "e1dca04d6c8f3836aeff046fdd94e670e0ec4add27a09e8da885e3f48bd83b77"
+      "sha256": "ea1f67d656ac223a802d50b79efa3ac9eb41e978cd00040418a22cbf9ab74d94"
     },
     {
       "file": "320-postcard-2.png",
@@ -383,7 +383,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "postcard",
-      "sha256": "931bb49ec84c12f80b6a2e5cde76eab29ab2be889b07f7626ccc0e9a404d48a6"
+      "sha256": "2821b3b09669ba87c60a880a86dc3e080a5ad918d75f0bcf0f3c01cb71aafb42"
     },
     {
       "file": "320-postcard-3.png",
@@ -392,7 +392,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "postcard",
-      "sha256": "7121ae6c15fa53016ff3e63b5815e1bbf981124b6e5edeea40c4839c5d8c4aff"
+      "sha256": "2cefca2d6881cb36a2f88871d1fbde554bcb599fe3ffdb80330268d68b23682a"
     },
     {
       "file": "320-album-2.png",
@@ -401,7 +401,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "album",
-      "sha256": "305984aa3d0863ff30cd4308204a64ecd9dcddc6798656bcc60caa2de4242a5e"
+      "sha256": "99c7187d60040cea9eeeb546c1c8cc61d38e3ef6cac97ac6a0ce60a5145509bb"
     },
     {
       "file": "320-postcard-4.png",
@@ -410,7 +410,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "postcard",
-      "sha256": "7664c9667161378d8144de378e2b74eb41ad0355ad7566fc5f31ab38c613329b"
+      "sha256": "2415ae014417fe98749902af838067d09423033a5d8eb38681c905189e4b577e"
     },
     {
       "file": "320-postcard-5.png",
@@ -419,7 +419,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "postcard",
-      "sha256": "b977d308a920f7235ef67e1f01c29df307371f7c508e958c695a3d6a5ae967f6"
+      "sha256": "d22221303dc210f354fc0ecfa46f6b1559db1193ec30b8aa0aa8cf225f3a60ca"
     },
     {
       "file": "320-postcard-6.png",
@@ -428,7 +428,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "postcard",
-      "sha256": "7aeba3495ef41559188d005c1d93a78de8e2f3878114b4a7c614ed65f829c750"
+      "sha256": "e20ddbd20f2f48d0d5dc55f75ebdd3da84b58561e912e8b0d5c1c0b6e7af94d6"
     },
     {
       "file": "320-friends.png",
@@ -437,7 +437,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "friends",
-      "sha256": "df21740eaf16493db0f6114baf99c5a25ea43703e135acf93cfaa2366ecad779"
+      "sha256": "804b6a8c585fcc58c21b081974eb4f36c1c394d6b6f0b2922a2749f584d63920"
     },
     {
       "file": "320-friends-8.png",
@@ -446,7 +446,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "friends",
-      "sha256": "337ee36e300d7a2aa1dbf2d686a7f144a9aa20005a16d8d258a540913ad2e968"
+      "sha256": "dca922002dfbdb887a62676e8b3d192be2ed0163f361192b9bc2a878c5d39797"
     },
     {
       "file": "320-friends-12.png",
@@ -455,7 +455,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "friends",
-      "sha256": "62fc2e9495c70d7f81c63f20fdd868c271e62a004c133e74d8ab53b54cdba51b"
+      "sha256": "8fd3e2faa3074db5d8922e3048808c57bace01861d2039e6485ad0070f0bbcaf"
     },
     {
       "file": "320-friends-16.png",
@@ -464,7 +464,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "friends",
-      "sha256": "505e4ff578170391674ce7192b2a055d0ae4f6cb40ae5879348fe4dc920bd608"
+      "sha256": "7a1fdc071955ba9db7ba040719dde1e6a7087d674b9be38672e3534c58a24dc3"
     },
     {
       "file": "320-arrival.png",
@@ -473,7 +473,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "arrival",
-      "sha256": "b483f6816653950aa76a988ab2a753cd424184681731f8d7498387641a3b5489"
+      "sha256": "d202b7826107d7aebfe246139937d8d03e4017412eff880c4422647f0959fee0"
     },
     {
       "file": "320-friends-19.png",
@@ -482,7 +482,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "friends",
-      "sha256": "3392a9957407e4a063b3eca65c6349d818948891588de2c52d6f7e2ee028f746"
+      "sha256": "84d3e280800c8e9bcee6c750f9a50986e6df6601fa32a2624d1232762e2501e9"
     },
     {
       "file": "320-friends-25.png",
@@ -491,7 +491,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "friends",
-      "sha256": "68b907fba8ca0cd667d9764034f01d33d1e4c06ee8effab4d8d891bf3916e5a8"
+      "sha256": "d44731723ad6cb869b5fbdb74de01305c2461dba5c9060bbd8945e3f8f3d6bfa"
     },
     {
       "file": "390-route-fresh.png",
@@ -500,7 +500,7 @@
       "height": 844,
       "scenario": "隔离存档：完成 0 关",
       "mode": "chapter",
-      "sha256": "d6796c269447fc55aee369fafe8f47cb5546cdc47905bcac69a01e77b7366157"
+      "sha256": "252d21af55588fac13c9f65e9d4a7e7e2b83c2e899262a7245eb3b94d84db8eb"
     },
     {
       "file": "390-route-locked.png",
@@ -509,7 +509,7 @@
       "height": 844,
       "scenario": "隔离存档：完成 0 关",
       "mode": "chapter",
-      "sha256": "b5fbaf555f4de34902dd7a2df3d4db5fcdfedab9de6dc47eaba833b09baf9d07"
+      "sha256": "d2f6c77b5d8d631095d4fdb8cdaa419fbe2e91e9283b50abdb5c38602cd24e4b"
     },
     {
       "file": "390-home.png",
@@ -518,7 +518,7 @@
       "height": 844,
       "scenario": "隔离存档：完成 0 关",
       "mode": "home",
-      "sha256": "e9aada0ec5633b5648f1057f4b0d547d67809f32e6eb4007180df9313cfab5c0"
+      "sha256": "90c052665ac1e2df37b50bbcc6a5fa6a44f35fb8a684c1c19276be8d0592a2c6"
     },
     {
       "file": "390-friends-unmet.png",
@@ -527,7 +527,7 @@
       "height": 844,
       "scenario": "隔离存档：完成 0 关",
       "mode": "friends",
-      "sha256": "6f82470df2e1a8d81caf761e043a25f1b7ddff28d1de00b1117d20c61f6b8dfa"
+      "sha256": "93e71629856c4c7526bba0960e7e95d6392cf131951b73770ba8fa3f1c7ae194"
     },
     {
       "file": "390-album-empty.png",
@@ -536,7 +536,7 @@
       "height": 844,
       "scenario": "隔离存档：完成 0 关",
       "mode": "album",
-      "sha256": "1e304679eeb3aaa6f8967c8ed40eaa898b7da4ce9865e99368ad1d229b4944f8"
+      "sha256": "6cd2d80f9099a3c9fcdddf9448d748ef520057fbeb0fb79d4d60978c938a5d58"
     },
     {
       "file": "390-album-empty-2.png",
@@ -545,7 +545,7 @@
       "height": 844,
       "scenario": "隔离存档：完成 0 关",
       "mode": "album",
-      "sha256": "34e70519bf437584a27f0c37529cad14601039d0319936438573956a10c8ef5d"
+      "sha256": "59d759e4a9061ed33e4db778b5c83571ac09856ae43f2d5b321ac3235e128013"
     },
     {
       "file": "390-postcard-empty.png",
@@ -554,7 +554,7 @@
       "height": 844,
       "scenario": "隔离存档：完成 0 关",
       "mode": "postcard",
-      "sha256": "b18f2079c1cdc6a0b6263b7c15547aa219af9637e5c77c97e85103b54718e534"
+      "sha256": "da9899721a81fd36887b9e794c3fe6360078b870fe0bf0ec20f7740b4eedf0cf"
     },
     {
       "file": "390-play-idle-single.png",
@@ -563,7 +563,7 @@
       "height": 844,
       "scenario": "隔离存档：完成 3 关",
       "mode": "play",
-      "sha256": "c40f691839c696f6e4ed2a7ea2a7e034613364826098351b0072c783775216cb"
+      "sha256": "7ccf60e44f28960e48e7a90313c08908ff02b6a70cd2961a69bb8a4fb6580770"
     },
     {
       "file": "390-route-progress.png",
@@ -572,7 +572,7 @@
       "height": 844,
       "scenario": "隔离存档：完成 5 关",
       "mode": "chapter",
-      "sha256": "d81a293e3fdb458ab11dd4cab6513c9b161e8e36054cf50ba2efc377164a0946"
+      "sha256": "851b4434ff35cec1d30be7d5405c02a6ce538781cb4048abee6421b6a323efb9"
     },
     {
       "file": "390-settings-route.png",
@@ -581,7 +581,7 @@
       "height": 844,
       "scenario": "隔离存档：完成 5 关",
       "mode": "chapter",
-      "sha256": "13da64745c081a7c51881129ec07a9e47a572c12113d3a23f4818fa084002db1"
+      "sha256": "ce23ddcdf3a29e38a29c48824345b81eb504ab1c0d0b9c21000f119af7c925f0"
     },
     {
       "file": "390-route-focus.png",
@@ -590,7 +590,7 @@
       "height": 844,
       "scenario": "隔离存档：完成 5 关",
       "mode": "chapter",
-      "sha256": "bbb8360e37892ef74dc4aae36ce7e77833df00829d0c62bec40154b1c122e5dd"
+      "sha256": "bde5446b2e93368a71408dd590b3f55caf507e1d73a4fd65d1d94440e1bb90b2"
     },
     {
       "file": "390-album-partial.png",
@@ -599,7 +599,7 @@
       "height": 844,
       "scenario": "隔离存档：完成 5 关",
       "mode": "album",
-      "sha256": "00d6855a00781e52cfee4bf4f12d397eff140fb7e661ed8f4bdfffe8be8bb67c"
+      "sha256": "27299b3fb998417d49b7cd76f9c2641c00635759879e2bea040c890392c40930"
     },
     {
       "file": "390-postcard-partial.png",
@@ -608,7 +608,7 @@
       "height": 844,
       "scenario": "隔离存档：完成 5 关",
       "mode": "postcard",
-      "sha256": "29cdfe6401feb712c96d7b63754c5f065236f1244545c120d4419b4256fbdc40"
+      "sha256": "2cfbd9b0688a9705bde4e3198a062419f9f87959e1a7c20759a17f18113a06c9"
     },
     {
       "file": "390-home-progress.png",
@@ -617,7 +617,7 @@
       "height": 844,
       "scenario": "隔离存档：完成 6 关",
       "mode": "home",
-      "sha256": "a5c546bd7b049da972d4052817eb67082aa190e83077ddd5d80e452cd5b1f904"
+      "sha256": "bb004281582585fd62b4bbc2f16ebe7999f11d33fa02739aedc94082133ee07a"
     },
     {
       "file": "390-challenge-time.png",
@@ -626,7 +626,7 @@
       "height": 844,
       "scenario": "隔离存档：完成 6 关",
       "mode": "play",
-      "sha256": "dc8cb65e0c14fa485c52ca271442615a146fee5b1bff6809318c460d862c99bf"
+      "sha256": "e3cbca03926a388b64d24d2f3ffa4784bc5d052b482cecf1252220e858685438"
     },
     {
       "file": "390-challenge-rules.png",
@@ -635,7 +635,7 @@
       "height": 844,
       "scenario": "隔离存档：完成 6 关",
       "mode": "play",
-      "sha256": "381c0e3456ddfc6caa53456bf080dd7734969ee296a44afae2536ec314c302b1"
+      "sha256": "ac4eacbde61edc2bb6aedf454fc0c716784194bd69db080a15af6f2875333844"
     },
     {
       "file": "390-challenge-failed.png",
@@ -644,7 +644,7 @@
       "height": 844,
       "scenario": "隔离存档：完成 6 关",
       "mode": "play",
-      "sha256": "79dc4f2f0d6a9655994482563679fcc9be55bdfa56e5acaa5175517623af39f6"
+      "sha256": "4828d09f059dc03cab64850a3b64d364c8aaebd3c510851a772176b761b6b11f"
     },
     {
       "file": "390-challenge-moves.png",
@@ -653,7 +653,7 @@
       "height": 844,
       "scenario": "隔离存档：完成 10 关",
       "mode": "play",
-      "sha256": "4f0e0b92dce0525cd36a26d25cd748843f106ed680bbd8f901363c76c9130150"
+      "sha256": "86292f61c0786f48d495cadfef9e833aee363ca4b8e4257f30aae7e89e9ca7da"
     },
     {
       "file": "390-postcard-celebration.png",
@@ -662,7 +662,7 @@
       "height": 844,
       "scenario": "隔离存档：完成 12 关",
       "mode": "postcard",
-      "sha256": "8b95fd979ba128f9d0bc457e64bc606c5cbf2743c2f6f3427490ef89f78d528a"
+      "sha256": "5121f5688f07dc252c7d3d6373564021fdd5d2542621f4dd95632e1773b866fd"
     },
     {
       "file": "390-travel.png",
@@ -671,7 +671,7 @@
       "height": 844,
       "scenario": "隔离存档：完成 12 关",
       "mode": "travel",
-      "sha256": "9e65e8b699ec7f6e79c35dea90b804a3a6010ed26288aca9fe26ca360d6e5e5b"
+      "sha256": "eda97c3ddb9ffb1d83a1047f2ca949a7cab6cf7669db96987819ff7ef1b692cb"
     },
     {
       "file": "390-home-chapter.png",
@@ -680,7 +680,7 @@
       "height": 844,
       "scenario": "隔离存档：完成 12 关",
       "mode": "home",
-      "sha256": "69a2e013c938a04ff6187d1bfd91c8d2456c942480ea4f8063fff0d3d72c139e"
+      "sha256": "245bcac0a09cbdbb86881449f5ce01d513607a83d8279ffedcca21e2e2739dbd"
     },
     {
       "file": "390-route-hierarchy.png",
@@ -689,7 +689,7 @@
       "height": 844,
       "scenario": "隔离存档：完成 16 关",
       "mode": "chapter",
-      "sha256": "493bfdf4a1051dd03feb802678d98f9f74156f1a4b7e0ec8b360b62df6b7e098"
+      "sha256": "d208db15cc2b2d8ce897970bc991427205bcdfcb3790125b221bd1f821df744e"
     },
     {
       "file": "390-route-spacing.png",
@@ -698,7 +698,7 @@
       "height": 844,
       "scenario": "隔离存档：完成 16 关",
       "mode": "chapter",
-      "sha256": "78c5bdb9eaa7203084b7602a4de9607d99bb308807131026287bd6083ab648f9"
+      "sha256": "f13138d87ccf97a01aef4551fd898a3a2a4bbbaa75702a7c2ae9b7d96cf23785"
     },
     {
       "file": "390-route-status.png",
@@ -707,7 +707,7 @@
       "height": 844,
       "scenario": "隔离存档：完成 16 关",
       "mode": "chapter",
-      "sha256": "cf3851ad55fc9bee3aac0d1839cac8320df13c26a107e69c76d7430e78bc4644"
+      "sha256": "93873e31c85de639e7c22e71422d183701bda01aba40dc2f9de7531adcbefbdc"
     },
     {
       "file": "390-challenge-auto.png",
@@ -716,7 +716,7 @@
       "height": 844,
       "scenario": "隔离存档：完成 16 关",
       "mode": "play",
-      "sha256": "e8e4cb7a9e9534ce53580b299014e0cf7e3c3d136d79965bf72128455b06ceca"
+      "sha256": "58096f3afc8375617c5cafb69698647f02f44c5acd0e41dff013fc83ed11044a"
     },
     {
       "file": "390-home-living.png",
@@ -725,7 +725,7 @@
       "height": 844,
       "scenario": "隔离存档：完成 22 关",
       "mode": "home",
-      "sha256": "f73e6cf09855b7d7664c8dd93a83796aee95cd3bb62e491afca671e52b9ad360"
+      "sha256": "3c036a4e204c7650d5184e4d457e249d556d0e8f05326813bc451277d37564d6"
     },
     {
       "file": "390-route-ring.png",
@@ -734,7 +734,7 @@
       "height": 844,
       "scenario": "隔离存档：完成 26 关",
       "mode": "chapter",
-      "sha256": "a7f1e883b23bfeb48f3f906586b6b14e613f90f733cf045f8ded0b9fab5e3697"
+      "sha256": "d4f36c02fed6433cc9e8b0b7e95fb6e1a6d5aad5486545a3c9d52aee098d3649"
     },
     {
       "file": "390-play-idle-dual.png",
@@ -743,7 +743,7 @@
       "height": 844,
       "scenario": "隔离存档：完成 47 关",
       "mode": "play",
-      "sha256": "a0deff473829c7e286c005de216113d6222aa0e857cb72a41f5fb22c44445518"
+      "sha256": "20423b295938b8f151dcf5afcfae781fb874deef1bedb9af8ca85abe33b0e5bd"
     },
     {
       "file": "390-home-complete.png",
@@ -752,7 +752,7 @@
       "height": 844,
       "scenario": "隔离存档：完成 60 关",
       "mode": "home",
-      "sha256": "b05e20305d489e9c5019c8fb5b5ec1dd00772ebb8c197a21da50976eaf495542"
+      "sha256": "9d5570cf41e1aa63c701004298ae8bd8959830ed8313164d3fccd122dd9ca0ca"
     },
     {
       "file": "320-route-fresh.png",
@@ -761,7 +761,7 @@
       "height": 568,
       "scenario": "隔离存档：完成 0 关",
       "mode": "chapter",
-      "sha256": "0a554ff57c100176df06f985f0a594feed12b905c114a620dfd6efcd30e0119c"
+      "sha256": "4bd8565c6ec845caf8f224781bc24ac74dec111521cdfd037589769c67c48c90"
     },
     {
       "file": "320-route-locked.png",
@@ -770,7 +770,7 @@
       "height": 568,
       "scenario": "隔离存档：完成 0 关",
       "mode": "chapter",
-      "sha256": "3edab742250834bfe865fd7d5404ed01f513c0833251633a5f2aea3ad3a8b636"
+      "sha256": "0a919187602fc77326edb2627d8fde93b7a53d9152a881fe09aa3c43ff955067"
     },
     {
       "file": "320-home.png",
@@ -779,7 +779,7 @@
       "height": 568,
       "scenario": "隔离存档：完成 0 关",
       "mode": "home",
-      "sha256": "ba67ca2f253fcc94fa7d89f6b67fad0198c49de005f857831ed83aa1f259ec52"
+      "sha256": "d6dbd172f4333b26ffbc0690c3d6fc60ae90af4ee3833ddb2fbaf7d436173835"
     },
     {
       "file": "320-friends-unmet.png",
@@ -788,7 +788,7 @@
       "height": 568,
       "scenario": "隔离存档：完成 0 关",
       "mode": "friends",
-      "sha256": "4781df21c1aaa891b646906df229820b29fef8257dc3bfd28daa44c85a12746c"
+      "sha256": "cab2f1f3c35d69479a321d05c69ee40d2dab94b81c9514186e54dbdaca09ee78"
     },
     {
       "file": "320-album-empty.png",
@@ -797,7 +797,7 @@
       "height": 568,
       "scenario": "隔离存档：完成 0 关",
       "mode": "album",
-      "sha256": "974b5040c75264ff1bb54aca90bea7b4efa7a1b941de2a106aa38b09d34071e2"
+      "sha256": "9698884e0225401e37c4755d8265f778e251309c68a3fc21432d9766e702f478"
     },
     {
       "file": "320-album-empty-2.png",
@@ -806,7 +806,7 @@
       "height": 568,
       "scenario": "隔离存档：完成 0 关",
       "mode": "album",
-      "sha256": "25c83f356f4d819aa531919145ab6c577e84d683e0813370b7fb4c3f4f2e50d6"
+      "sha256": "219530cfc8e33f64b47cb24367cf645cd0c546053c6c36efd36dbb16ac037374"
     },
     {
       "file": "320-postcard-empty.png",
@@ -815,7 +815,7 @@
       "height": 568,
       "scenario": "隔离存档：完成 0 关",
       "mode": "postcard",
-      "sha256": "958eee2ef31dc344b16e70e32b7478be60d5c410bdb9262bbaf49e25220630ec"
+      "sha256": "e80a1314a4d450fd99f54015f4d06ecaf468b61c090f96ea3329fba4ca5023a1"
     },
     {
       "file": "320-play-idle-single.png",
@@ -824,7 +824,7 @@
       "height": 568,
       "scenario": "隔离存档：完成 3 关",
       "mode": "play",
-      "sha256": "58739677c55424d2d1d940f5681f03d3b5f381ca88f90895fc4d3b24f20dbe0c"
+      "sha256": "4604a8c876aead605a3d3f28eca7a4c6fabde4f9ca7a0b5c5cfb6996ad20c310"
     },
     {
       "file": "320-route-progress.png",
@@ -833,7 +833,7 @@
       "height": 568,
       "scenario": "隔离存档：完成 5 关",
       "mode": "chapter",
-      "sha256": "95b14c45c8743888437f6625af15976538f294753cfb089a0c949f95b037bea9"
+      "sha256": "fa11391f7e4159786d1ba3d87698c63e8c8a0b72c045f7f29b762d1c4ffe43cf"
     },
     {
       "file": "320-settings-route.png",
@@ -842,7 +842,7 @@
       "height": 568,
       "scenario": "隔离存档：完成 5 关",
       "mode": "chapter",
-      "sha256": "e514e1f611cdd1eb2f897e986890bffa8863f13aff53ef37c1b5be0507f03789"
+      "sha256": "b34bb2dd8c0c8826a66a3b46a76656bc97e7c76361cee85ab1a93ae808fedc13"
     },
     {
       "file": "320-route-focus.png",
@@ -851,7 +851,7 @@
       "height": 568,
       "scenario": "隔离存档：完成 5 关",
       "mode": "chapter",
-      "sha256": "cf6a2190819812ad641a8ab5cf1664379f6bdaceba5bc2a63de8cfb8a8d9af35"
+      "sha256": "01a9007bb2f62a24d7cf60cf180f1cdaaf558ea9b93745dca2f75bccb468c9a1"
     },
     {
       "file": "320-album-partial.png",
@@ -860,7 +860,7 @@
       "height": 568,
       "scenario": "隔离存档：完成 5 关",
       "mode": "album",
-      "sha256": "f66fc2b025dd2f13c444308816c87ee1e2430064077c79bf5c0b53ba7f05672d"
+      "sha256": "2d50c4cc686353553264a0e70f1e0fbf278514c6721c00825ab805dbffa98ce5"
     },
     {
       "file": "320-postcard-partial.png",
@@ -869,7 +869,7 @@
       "height": 568,
       "scenario": "隔离存档：完成 5 关",
       "mode": "postcard",
-      "sha256": "d0e18f29bb3248c8dda4c57d2eaebca0827ba4056b801616846fd0010fa826e2"
+      "sha256": "852270a172ee2059a69ebe1aa65fab25737df75f001dfbf9838e6348c1bfca09"
     },
     {
       "file": "320-home-progress.png",
@@ -878,7 +878,7 @@
       "height": 568,
       "scenario": "隔离存档：完成 6 关",
       "mode": "home",
-      "sha256": "1342a1cce77263e36dbeb6bf1c01df79f5e17d47ec37b21ba1f9b84d04028fb6"
+      "sha256": "385983d8146b0d9d60256162f7f794205db29484ba4073ee68dc66077789c0a6"
     },
     {
       "file": "320-challenge-time.png",
@@ -887,7 +887,7 @@
       "height": 568,
       "scenario": "隔离存档：完成 6 关",
       "mode": "play",
-      "sha256": "43e47875e3530ea0ff3f01f3728cb01ce2b91faebed73b65f715dce56b1caf5a"
+      "sha256": "ce67577e73d6bad95a3ff72eed2a6f497a8bfc4489ec92110bbae40b8175118b"
     },
     {
       "file": "320-challenge-rules.png",
@@ -896,7 +896,7 @@
       "height": 568,
       "scenario": "隔离存档：完成 6 关",
       "mode": "play",
-      "sha256": "6d9cb90ec7051f7effcae5f1bc4f2e66507da714b76d2286751782615bd88105"
+      "sha256": "ef9fed13f54b205299ddabcda39d87435be61eacdc3cf191262822b4ed2aeb23"
     },
     {
       "file": "320-challenge-failed.png",
@@ -905,7 +905,7 @@
       "height": 568,
       "scenario": "隔离存档：完成 6 关",
       "mode": "play",
-      "sha256": "5b6ecdee080673fd3c4021f9b2a55410f84feaaedf65c9729c6838bff39b310c"
+      "sha256": "a1a81b0cfd568632550837fec1ef18e4766d61696052d7fd23dd3b71d9660994"
     },
     {
       "file": "320-challenge-moves.png",
@@ -914,7 +914,7 @@
       "height": 568,
       "scenario": "隔离存档：完成 10 关",
       "mode": "play",
-      "sha256": "891275264ba2305c3a893c8855ccbd2fc88fa1a33da95d914653cd6b23495407"
+      "sha256": "a1cbb280174d315d9a80d3ad90a4e455cb1778b570b8276fdad14e3c66cd8100"
     },
     {
       "file": "320-postcard-celebration.png",
@@ -923,7 +923,7 @@
       "height": 568,
       "scenario": "隔离存档：完成 12 关",
       "mode": "postcard",
-      "sha256": "02ce007a757a3ec53266d8b36247cb1010aced34cbc012fbb674b755232dd9d8"
+      "sha256": "19bb9b555acd23fd9860cbfa79ff3f01783eaa2e7551a0981470007422d32bdc"
     },
     {
       "file": "320-travel.png",
@@ -932,7 +932,7 @@
       "height": 568,
       "scenario": "隔离存档：完成 12 关",
       "mode": "travel",
-      "sha256": "5ae5ff1c9973b0b7df01aa94c7a3745bff70c116541ae3069a21498bd3e74595"
+      "sha256": "09b78b9056f9f846ff8590ef5aeb5875ae8e5c93e3c8877c4637dd8d1375ac60"
     },
     {
       "file": "320-home-chapter.png",
@@ -941,7 +941,7 @@
       "height": 568,
       "scenario": "隔离存档：完成 12 关",
       "mode": "home",
-      "sha256": "cb1a46e85b75af64e4b63733232b3a55bf9f2bf3cabae1801b3edb306b26da11"
+      "sha256": "e0ac1c44bae5c985f99bb545ebe56685317c7c1043f05c059d606b6e437e9aa9"
     },
     {
       "file": "320-route-hierarchy.png",
@@ -950,7 +950,7 @@
       "height": 568,
       "scenario": "隔离存档：完成 16 关",
       "mode": "chapter",
-      "sha256": "14f2a214db7b0be081a53b1eca83eeb585f3f487f0f317e2ed8e0b8a6547283c"
+      "sha256": "474da79031ce2078402d447ae83c209e5028583a0012180f80f4dec9d40069ec"
     },
     {
       "file": "320-route-spacing.png",
@@ -959,7 +959,7 @@
       "height": 568,
       "scenario": "隔离存档：完成 16 关",
       "mode": "chapter",
-      "sha256": "e004aec7b73abaa06cd6b87bdb9b00d4979b51e0622c7eaa370d668e8dd06d45"
+      "sha256": "1ae3f2b9f2a5d35d7914a1137d35b511422d4f12888fe20648bca5189da16647"
     },
     {
       "file": "320-route-status.png",
@@ -968,7 +968,7 @@
       "height": 568,
       "scenario": "隔离存档：完成 16 关",
       "mode": "chapter",
-      "sha256": "e84f53f73cadb527333de6e64fdbc0e8265332c5542759b91cbac1d6f4c6ef8c"
+      "sha256": "981345f066faa7526dd815cb2d80a3225287a904360aeb460036319be1ae5746"
     },
     {
       "file": "320-challenge-auto.png",
@@ -977,7 +977,7 @@
       "height": 568,
       "scenario": "隔离存档：完成 16 关",
       "mode": "play",
-      "sha256": "cb18bfb6ca15419afba27b4a6317eb74a77f63a0a84f38dc934af4809dc1af59"
+      "sha256": "4abce7841d1bb0f20565286f81df71e558900b46c79efb3a897adfebc9f240b0"
     },
     {
       "file": "320-home-living.png",
@@ -986,7 +986,7 @@
       "height": 568,
       "scenario": "隔离存档：完成 22 关",
       "mode": "home",
-      "sha256": "aed0d59ef3aa99eb616269b77f17deacfff2ecd993e816dfabeb011e114a1d37"
+      "sha256": "ea142c3c9d51c039287905b1aee765f72cebd1494707c69b1f1dfa8b8e5ad52d"
     },
     {
       "file": "320-route-ring.png",
@@ -995,7 +995,7 @@
       "height": 568,
       "scenario": "隔离存档：完成 26 关",
       "mode": "chapter",
-      "sha256": "e7e15109f33d1f4069278baad26a17238a0c2a41aed2398f9b802b28a2319891"
+      "sha256": "00bfb626adfc127a65941325f7f0e1a5818bcd2afaf74da268501ef8584d29c9"
     },
     {
       "file": "320-play-idle-dual.png",
@@ -1004,7 +1004,7 @@
       "height": 568,
       "scenario": "隔离存档：完成 47 关",
       "mode": "play",
-      "sha256": "69fbc56c7b729394974c8e819256667229bf0218baef41a89e2eebbdda8d64a8"
+      "sha256": "cb4c6a35bbb4ad35a2a92ba5e790de35b9a1b468dba6e98788106645ea9b8111"
     },
     {
       "file": "320-home-complete.png",
@@ -1013,7 +1013,7 @@
       "height": 568,
       "scenario": "隔离存档：完成 60 关",
       "mode": "home",
-      "sha256": "ed0ae57c0eee7529fcd49db41e6c092536607d68b38bdcb3c998e0153f1cea73"
+      "sha256": "505d0ab66e7be47d0a2a95c8816b71fde6dcc016c8785a89fffa01107d642385"
     },
     {
       "file": "390-victory-launch.png",
@@ -1022,7 +1022,7 @@
       "height": 844,
       "scenario": "隔离存档：真实拖放完成第1关，播放2.4秒起飞流程",
       "mode": "launch",
-      "sha256": "3e93b00242423289343e1842ebbb871542e0cf2edc1aa2b15d22b7a887014ab8"
+      "sha256": "258e80e43fa6cd077cb793d0986044b36f92f83882dc63b696d27bd9972fb3b4"
     },
     {
       "file": "390-victory-handoff.png",
@@ -1031,7 +1031,7 @@
       "height": 844,
       "scenario": "隔离存档：真实拖放完成第1关，播放2.4秒起飞流程",
       "mode": "chapter",
-      "sha256": "e93ff2abb5076848af0df1536bf384e718b86b9310de7f32cd102eb42fc8d823"
+      "sha256": "896f28a3d223e235ee991988b2716aef0127e801f0fc762100bb8e78b574b52e"
     },
     {
       "file": "390-victory-route.png",
@@ -1040,7 +1040,7 @@
       "height": 844,
       "scenario": "隔离存档：真实拖放完成第1关，播放2.4秒起飞流程",
       "mode": "chapter",
-      "sha256": "300a9584d1b881d1312f6d6a0108648cec479a737b547d8afc05597c95601840"
+      "sha256": "ad8bec713a79b21ea925e1cf152e7db1b49aef823d2bd70af73ee77ae7d4b24a"
     },
     {
       "file": "320-victory-launch.png",
@@ -1049,7 +1049,7 @@
       "height": 568,
       "scenario": "隔离存档：真实拖放完成第1关，播放2.4秒起飞流程",
       "mode": "launch",
-      "sha256": "b60ec701bdfdb8e31f14270ff0af1f9c3011e5b88d3ffced6a9a872dcaf67d6d"
+      "sha256": "22b3315a16e58e8062269ded202f9119d95b962cc4a6b3d6edf2057cb03ff271"
     },
     {
       "file": "320-victory-handoff.png",
@@ -1058,7 +1058,7 @@
       "height": 568,
       "scenario": "隔离存档：真实拖放完成第1关，播放2.4秒起飞流程",
       "mode": "chapter",
-      "sha256": "2fbf8dfbefe6752b48d634fd012f2e0ed8cc44d4b27b1bd974660db400430733"
+      "sha256": "9f5909bf95ba6ce8200c6fbe3e6f44c42207888f84581203083ddb26bad2b088"
     },
     {
       "file": "320-victory-route.png",
@@ -1067,7 +1067,7 @@
       "height": 568,
       "scenario": "隔离存档：真实拖放完成第1关，播放2.4秒起飞流程",
       "mode": "chapter",
-      "sha256": "117aa222e2836c48436478252e9dddd79e67b10ad509a111e301ad630bb6fb49"
+      "sha256": "e1589cdcad2df78d1d7b965ca445134fb4ee3c4a63279fa8cea32f1254f114bd"
     },
     {
       "file": "390-loading.png",
@@ -1076,7 +1076,7 @@
       "height": 844,
       "scenario": "隔离存档；拦截一个必需图片请求验证真实加载与失败状态",
       "mode": "loading",
-      "sha256": "ebfa004530276f572faaac38abeff3497ccde4fcb1e258e7abf5bd818b1cd7eb"
+      "sha256": "056667d23b459c46b94d2a54404ad0014b97b11a4e891ecdc42f5df1915601d8"
     },
     {
       "file": "390-loading-failed.png",
@@ -1085,7 +1085,7 @@
       "height": 844,
       "scenario": "隔离存档；拦截一个必需图片请求验证真实加载与失败状态",
       "mode": "loading-failed",
-      "sha256": "a1b345917c6cf5394032a73cbc8388c9c514f36ff6c46945ac714615c1aab6ad"
+      "sha256": "eb4da3885895606548fb56700d1a4551ac0a2c62d3e4bb093e1947d35e849c21"
     },
     {
       "file": "320-loading.png",
@@ -1094,7 +1094,7 @@
       "height": 568,
       "scenario": "隔离存档；拦截一个必需图片请求验证真实加载与失败状态",
       "mode": "loading",
-      "sha256": "b722e247b76f7a4763ab16427340edff5d60fc9e3365f8d80d157e1bd21b859d"
+      "sha256": "d065ce1c9a4272363287f475d641960d3c3f9736faaf3757830cde513df44f3f"
     },
     {
       "file": "320-loading-failed.png",
@@ -1103,7 +1103,7 @@
       "height": 568,
       "scenario": "隔离存档；拦截一个必需图片请求验证真实加载与失败状态",
       "mode": "loading-failed",
-      "sha256": "8224bda6e29bcc94266ca2c2b7032b01b3486d9d8d293740e63a7dd390316350"
+      "sha256": "6ad920cf5e9f4d8d01870ac21fcab5f0ac96bf47cf1e6fb8f31ce4a025457e8c"
     },
     {
       "file": "390-home-save-protected.png",
@@ -1112,7 +1112,7 @@
       "height": 844,
       "scenario": "隔离损坏存档；仅备份写入失败，主存档保持原文",
       "mode": "home",
-      "sha256": "e7f9d80b0cb203d0f0e8df38d3547373b01ae78c168de4f0047bce6b1c8d1a9e"
+      "sha256": "eb9fcb3ae5db64c47e09a71700af411f68c303d1455811dac24ed81790a5cea0"
     },
     {
       "file": "390-play-save-blocked.png",
@@ -1121,7 +1121,7 @@
       "height": 844,
       "scenario": "隔离损坏存档；仅备份写入失败，主存档保持原文",
       "mode": "play",
-      "sha256": "c3b535c4182c42116465972c14e7391aab1c75e2e080eae2f408bbdd56c7866d"
+      "sha256": "142b6ca36df4348cee7e0a8517d51be15f2c51b3c070a71a2626ed1f29ef8aa2"
     },
     {
       "file": "320-home-save-protected.png",
@@ -1130,7 +1130,7 @@
       "height": 568,
       "scenario": "隔离损坏存档；仅备份写入失败，主存档保持原文",
       "mode": "home",
-      "sha256": "4c740bae4f272fd46d7ca6518708702002e69fbfda8aa788f187bdbe6dfecf07"
+      "sha256": "573077bce35b70caf2ff4cd5898d22ae3f03485bb7789581773a3d92332d64ea"
     },
     {
       "file": "320-play-save-blocked.png",
@@ -1139,7 +1139,313 @@
       "height": 568,
       "scenario": "隔离损坏存档；仅备份写入失败，主存档保持原文",
       "mode": "play",
-      "sha256": "82860407d66c2705b4fc1405a45eebc1a108bac1fdf1eea1f0c7e6c502aa5264"
+      "sha256": "c81845c669c889bc0905b9bee1f3bb34c58824a889b769e41dce84dc553e7400"
+    },
+    {
+      "file": "390-prototype-62.png",
+      "title": "开发原型 · 第62关",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离开发原型 L62；正式目录仍60关；非微信实机",
+      "mode": "play",
+      "sha256": "b1c58b753696e1a4dabb74257132315005652d83f51df6b8b6634d4d4f36640b"
+    },
+    {
+      "file": "390-prototype-62-rules.png",
+      "title": "开发原型 · 第62关说明",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离开发原型 L62；正式目录仍60关；非微信实机",
+      "mode": "play",
+      "sha256": "c31f2803ccbac01eb18833cf2d0e9c0b15c4cfe42559b201b941a121b4631d96"
+    },
+    {
+      "file": "390-prototype-62-wrong-seat.png",
+      "title": "开发原型 · 第62关满板错座",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离开发原型 L62；正式目录仍60关；非微信实机",
+      "mode": "play",
+      "sha256": "fc8753d2a9d2c105671efd5bcb0eb8dfe15b93867eed6ab08d07e978d4526751"
+    },
+    {
+      "file": "390-prototype-62-hint.png",
+      "title": "开发原型 · 第62关下一步",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离开发原型 L62；正式目录仍60关；非微信实机",
+      "mode": "play",
+      "sha256": "1c7869beb2fb6503077b86da36c35adc05a6835b2ce627a72bb247a27b2996cb"
+    },
+    {
+      "file": "390-prototype-62-complete.png",
+      "title": "开发原型 · 第62关试玩完成",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离开发原型 L62；正式目录仍60关；非微信实机",
+      "mode": "preview-complete",
+      "sha256": "ef943a7eec5d12d4eed4914b33c0d1f62c9d08af7b95d6b56fabcc2376a0fb87"
+    },
+    {
+      "file": "390-prototype-65.png",
+      "title": "开发原型 · 第65关",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离开发原型 L65；正式目录仍60关；非微信实机",
+      "mode": "play",
+      "sha256": "b160d6b7d9fd34c9b841af64b9bf34f4c65e8d66cf5723f339db9ee06d53ce15"
+    },
+    {
+      "file": "390-prototype-65-rules.png",
+      "title": "开发原型 · 第65关说明",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离开发原型 L65；正式目录仍60关；非微信实机",
+      "mode": "play",
+      "sha256": "257ad07df922ce4afecc914e685f2b203bfa405c361c789d3b5df56ac4ebabfc"
+    },
+    {
+      "file": "390-prototype-65-blocked.png",
+      "title": "开发原型 · 已就座但挡住转舱",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离开发原型 L65；正式目录仍60关；非微信实机",
+      "mode": "play",
+      "sha256": "9b426865481ae1a70278ab163be8d939f6f56d09e507d31ab44ea01afe4e3641"
+    },
+    {
+      "file": "390-prototype-65-seated.png",
+      "title": "开发原型 · 让路转舱后回到原座",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离开发原型 L65；正式目录仍60关；非微信实机",
+      "mode": "play",
+      "sha256": "c8df3e6e4d1f4e788b0a71888c492e545b19b121517983c2838ccbda1fc57daf"
+    },
+    {
+      "file": "390-prototype-65-wrong-seat.png",
+      "title": "开发原型 · 第65关满板错座",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离开发原型 L65；正式目录仍60关；非微信实机",
+      "mode": "play",
+      "sha256": "2ee0aa187c33afe6915017151632eb317d069295986ac74d7b027d87681d9ffb"
+    },
+    {
+      "file": "390-prototype-65-hint.png",
+      "title": "开发原型 · 第65关下一步",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离开发原型 L65；正式目录仍60关；非微信实机",
+      "mode": "play",
+      "sha256": "61b5430cc19047588b38f2a2cbc1c4bb9f32628e9593ec8d6155544c4b0a52e3"
+    },
+    {
+      "file": "390-prototype-65-complete.png",
+      "title": "开发原型 · 第65关试玩完成",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离开发原型 L65；正式目录仍60关；非微信实机",
+      "mode": "preview-complete",
+      "sha256": "118fa5196c5faf27e9a4ccab38606b558ee281bd80c674cb2badad71f045d00f"
+    },
+    {
+      "file": "390-prototype-66.png",
+      "title": "开发原型 · 第66关",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离开发原型 L66；正式目录仍60关；非微信实机",
+      "mode": "play",
+      "sha256": "9e133bae32e5b68aac4f95e8ee072e74c6a459c65cedb44bbc56f57094bb2986"
+    },
+    {
+      "file": "390-prototype-66-rules.png",
+      "title": "开发原型 · 第66关说明",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离开发原型 L66；正式目录仍60关；非微信实机",
+      "mode": "play",
+      "sha256": "62ddc63d677a77ec31770f10923d6f4123b98f66ffaa93163fe76eda11459450"
+    },
+    {
+      "file": "390-prototype-66-wrong-seat.png",
+      "title": "开发原型 · 第66关满板错座",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离开发原型 L66；正式目录仍60关；非微信实机",
+      "mode": "play",
+      "sha256": "a3398e4dbdfaab28454a61da4bb73004bd708f85b902e316abbf54f7a9578d01"
+    },
+    {
+      "file": "390-prototype-66-hint.png",
+      "title": "开发原型 · 第66关下一步",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离开发原型 L66；正式目录仍60关；非微信实机",
+      "mode": "play",
+      "sha256": "20569848681e69dbf66732f66e7075316de30b75a6f00cf0920d9328dc801689"
+    },
+    {
+      "file": "390-prototype-66-complete.png",
+      "title": "开发原型 · 第66关试玩完成",
+      "width": 390,
+      "height": 844,
+      "scenario": "隔离开发原型 L66；正式目录仍60关；非微信实机",
+      "mode": "preview-complete",
+      "sha256": "f9c53622fc2af553151f87b529ee473cefa6975a700ae94d09d147bf2b139b60"
+    },
+    {
+      "file": "320-prototype-62.png",
+      "title": "开发原型 · 第62关",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离开发原型 L62；正式目录仍60关；非微信实机",
+      "mode": "play",
+      "sha256": "c8af18fd996f138487298f471d3fd3fc6e48bcf0e53e949a77d6621cf8f0d8c6"
+    },
+    {
+      "file": "320-prototype-62-rules.png",
+      "title": "开发原型 · 第62关说明",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离开发原型 L62；正式目录仍60关；非微信实机",
+      "mode": "play",
+      "sha256": "777170f5227b428dd12107abcf89ac62682a4db4d10f602803311e55eb464f42"
+    },
+    {
+      "file": "320-prototype-62-wrong-seat.png",
+      "title": "开发原型 · 第62关满板错座",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离开发原型 L62；正式目录仍60关；非微信实机",
+      "mode": "play",
+      "sha256": "2cdc7fa00af729372ae1f0d00c5ead6083293ded1fb5a9129e0a9499399185b3"
+    },
+    {
+      "file": "320-prototype-62-hint.png",
+      "title": "开发原型 · 第62关下一步",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离开发原型 L62；正式目录仍60关；非微信实机",
+      "mode": "play",
+      "sha256": "5f76da34f31e2070283b5455a3be7c27507ae478cd3e38ece5f237bce317a017"
+    },
+    {
+      "file": "320-prototype-62-complete.png",
+      "title": "开发原型 · 第62关试玩完成",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离开发原型 L62；正式目录仍60关；非微信实机",
+      "mode": "preview-complete",
+      "sha256": "34a1c087561079dac2c4fe008096eacb3b84f1d4c52865cc5d3b1220539f0104"
+    },
+    {
+      "file": "320-prototype-65.png",
+      "title": "开发原型 · 第65关",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离开发原型 L65；正式目录仍60关；非微信实机",
+      "mode": "play",
+      "sha256": "0f75f0c7872925e1e53a1b02ce1dd4b767f14c75d13ec31239aae602a84d228b"
+    },
+    {
+      "file": "320-prototype-65-rules.png",
+      "title": "开发原型 · 第65关说明",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离开发原型 L65；正式目录仍60关；非微信实机",
+      "mode": "play",
+      "sha256": "aaa7f56886da38c64588d8864f8741c1d89c718578ded76d1dae1929ef578e9d"
+    },
+    {
+      "file": "320-prototype-65-blocked.png",
+      "title": "开发原型 · 已就座但挡住转舱",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离开发原型 L65；正式目录仍60关；非微信实机",
+      "mode": "play",
+      "sha256": "0c00ec171645e88cdc7f91cc006f48d89574547ab782649f83ed6b634b792eb0"
+    },
+    {
+      "file": "320-prototype-65-seated.png",
+      "title": "开发原型 · 让路转舱后回到原座",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离开发原型 L65；正式目录仍60关；非微信实机",
+      "mode": "play",
+      "sha256": "89ad730e8057d058a5bb96a6474346b5ca4695b741342e37a6163bfe8545ea44"
+    },
+    {
+      "file": "320-prototype-65-wrong-seat.png",
+      "title": "开发原型 · 第65关满板错座",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离开发原型 L65；正式目录仍60关；非微信实机",
+      "mode": "play",
+      "sha256": "1642d66fb9f5685dae11a06671728313add6fdb9b93162f89883653a972d155d"
+    },
+    {
+      "file": "320-prototype-65-hint.png",
+      "title": "开发原型 · 第65关下一步",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离开发原型 L65；正式目录仍60关；非微信实机",
+      "mode": "play",
+      "sha256": "fc9f793f28724e55da2a136a378435a59a77ff2b0f31b692b998ffe774cad1dd"
+    },
+    {
+      "file": "320-prototype-65-complete.png",
+      "title": "开发原型 · 第65关试玩完成",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离开发原型 L65；正式目录仍60关；非微信实机",
+      "mode": "preview-complete",
+      "sha256": "13efa68a9c385be4f289a73cff5bcf9321fc648c50cae6f3ef55334c209c73bc"
+    },
+    {
+      "file": "320-prototype-66.png",
+      "title": "开发原型 · 第66关",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离开发原型 L66；正式目录仍60关；非微信实机",
+      "mode": "play",
+      "sha256": "03d1a75f670ebf00b051a48a1cf1e45cdd714f51d599c396e62a1d8dc6323e60"
+    },
+    {
+      "file": "320-prototype-66-rules.png",
+      "title": "开发原型 · 第66关说明",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离开发原型 L66；正式目录仍60关；非微信实机",
+      "mode": "play",
+      "sha256": "ded4789ed197bf843d5b1875853dfbfb246c879a533ca76d64dc35d190ccf9ec"
+    },
+    {
+      "file": "320-prototype-66-wrong-seat.png",
+      "title": "开发原型 · 第66关满板错座",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离开发原型 L66；正式目录仍60关；非微信实机",
+      "mode": "play",
+      "sha256": "02ac564be06be146bccdb094f84f6d4bc26b429e7c01bdd263bad781921e53b3"
+    },
+    {
+      "file": "320-prototype-66-hint.png",
+      "title": "开发原型 · 第66关下一步",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离开发原型 L66；正式目录仍60关；非微信实机",
+      "mode": "play",
+      "sha256": "96efa65cccda51a5a7002d88f0624ec74a1211bf1210e8c276d5e0b07f1a0557"
+    },
+    {
+      "file": "320-prototype-66-complete.png",
+      "title": "开发原型 · 第66关试玩完成",
+      "width": 320,
+      "height": 568,
+      "scenario": "隔离开发原型 L66；正式目录仍60关；非微信实机",
+      "mode": "preview-complete",
+      "sha256": "7d313353933dc9e1090a4b80a8f12d0522c51a13f8ed93472f929d7b8bda73c0"
     }
   ]
 }
