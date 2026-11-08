@@ -78,8 +78,25 @@ function validLayout(level,placements){
   }
   return true;
 }
-function complete(level,placements){return level.pieces.every(piece=>placements[piece.id])&&validLayout(level,placements);}
+// Seats constrain the finished arrangement, never a legal intermediate move.
+function validSeatGoals(level){
+  if(level.seatGoals===undefined)return true;
+  if(!Array.isArray(level.seatGoals)||level.seatGoals.length>1)return false;
+  return level.seatGoals.every(goal=>goal&&typeof goal.pieceId==='string'&&
+    level.pieces.some(p=>p.id===goal.pieceId&&!p.locked)&&
+    Array.isArray(goal.cell)&&goal.cell.length===2&&goal.cell.every(Number.isInteger)&&
+    level.board.some(([x,y])=>x===goal.cell[0]&&y===goal.cell[1]));
+}
+function seatGoalsSatisfied(level,placements){
+  if(!validSeatGoals(level))return false;
+  return (level.seatGoals??[]).every(goal=>{
+    const piece=level.pieces.find(p=>p.id===goal.pieceId),pose=placements?.[goal.pieceId];
+    return !!pose&&occupied(piece,pose).some(([x,y])=>x===goal.cell[0]&&y===goal.cell[1]);
+  });
+}
+function complete(level,placements){return level.pieces.every(piece=>placements?.[piece.id])&&validLayout(level,placements)&&seatGoalsSatisfied(level,placements);}
 function newAttempt(level){
+  if(!validSeatGoals(level))throw new Error('Invalid seat goals');
   return {levelId:level.id,version:level.version,placements:cloneData(level.initialPlacements??{}),rotations:Object.fromEntries(level.pieces.map(p=>[p.id,p.initialRotation])),history:[],assisted:false,hint:null,moves:0,...(level.cabin?{cabinTurns:cabinsFor(level).map(()=>0),heldCabin:level.initialHeldCabin??null}:{}),...(level.challenge?{challenge:{...level.challenge,used:0,elapsedMs:0,started:false}}:{})};
 }
 function cabinPose(piece,pose,cabin,turns=1){
@@ -199,10 +216,18 @@ function candidateTable(level,expired){
 function solve(level,fixed={},budget=150000,{deadline=0,now=Date.now}={}){
   const expired=()=>!!deadline&&now()>=deadline;
   if(expired())return {status:'timeout',nodes:0};
-  if(!validLayout(level,fixed))return {status:'invalid',nodes:0};
+  if(!validSeatGoals(level)||!validLayout(level,fixed))return {status:'invalid',nodes:0};
   const board=boardSet(level);let nodes=0,exhausted=false;
-  const candidates=candidateTable(level,expired);
-  if(!candidates)return {status:'timeout',nodes:0};
+  const table=candidateTable(level,expired);
+  if(!table)return {status:'timeout',nodes:0};
+  const candidates={...table};
+  for(const goal of level.seatGoals??[]){
+    const cell=key(goal.cell);
+    // A fixed partial solution cannot be completed without moving a wrong-seat
+    // target. findHint/planLinked will then offer a legal recovery action.
+    if(fixed[goal.pieceId]&&!seatGoalsSatisfied(level,fixed))return {status:'unsolvable',nodes:0};
+    candidates[goal.pieceId]=table[goal.pieceId].filter(c=>c.cells.includes(cell));
+  }
   const busy=new Set();for(const p of level.pieces)if(fixed[p.id])occupied(p,fixed[p.id]).forEach(c=>busy.add(key(c)));
   const remaining=level.pieces.filter(p=>!fixed[p.id]).map(p=>p.id);
   function visit(ids,used,result){
@@ -255,4 +280,4 @@ function findHint(level,placements,{budget=150000,now=Date.now,deadline=now()+HI
   return {status:'unavailable'};
 }
 
-module.exports={key,orient,occupied,clonePlacements,busyCells,validPlacement,snapPlacement,validLayout,complete,newAttempt,cabinPose,cabinsFor,validCabinState,cabinTurnStatus,turnCabin,holdCabin,challengeStatus,snapshot,move,rotate,undo,HINT_SEARCH_MS,solve,findHint};
+module.exports={key,orient,occupied,clonePlacements,busyCells,validPlacement,snapPlacement,validLayout,validSeatGoals,seatGoalsSatisfied,complete,newAttempt,cabinPose,cabinsFor,validCabinState,cabinTurnStatus,turnCabin,holdCabin,challengeStatus,snapshot,move,rotate,undo,HINT_SEARCH_MS,solve,findHint};

@@ -7,7 +7,7 @@ import {inspectProductionJournalArt,assertJournalResourceBudget,checkJournalNati
 import {inspectProductionFonts,NATIVE_FONT_FILES} from '../../assets/art/resource-budget.mjs';
 import {inspectProductionArt,inspectProductionLinkedArt,inspectProductionMusic,assertResourceBudget,assertLinkedResourceBudget,assertJourneyResourceBudget,checkNativeArtFiles,checkLinkedNativeArtFiles,LINKED_NATIVE_ART_FILES} from '../../assets/art/resource-budget.mjs';
 const root=path.dirname(fileURLToPath(import.meta.url)),demo=path.resolve(root,'../../demo'),dist=path.join(root,'dist');
-const modules=['core','levels','storage','canvas-path','art-assets','resource-loading','journal-art','journal-atmosphere','journal-ui','journal-navigation','journal-collections','music','sound','audio','render','controller',
+const modules=['core','seat-ui','levels','storage','canvas-path','art-assets','resource-loading','journal-art','journal-atmosphere','journal-ui','journal-navigation','journal-collections','music','sound','audio','render','controller',
   'production-campaign','linked-campaign-data','relay-campaign-data','transfer-campaign-data','linked-ui','linked-guide','linked-hint','linked-feel',
   'linked-dock','linked-materials','linked-creature','linked-clutch','linked-hint-ui',
   'crew-l-sample','crew-family-materials','crew-family-data','crew-surface'];

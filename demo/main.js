@@ -4,9 +4,16 @@ import {makeRenderer,W,H} from './render.js';
 import {loadGameArt} from './art-assets.js';
 import {loadJournalArt} from './journal-art.js';
 import {createGameAudio} from './audio.js';
-const catalog=PRODUCTION_CAMPAIGN;
+let catalog=PRODUCTION_CAMPAIGN;
 // Reuse the preview boundary; URL flags cannot enable mutating release APIs.
 const debugAllowed=['localhost','127.0.0.1'].includes(location.hostname);
+// Only this explicit local prototype URL loads unpublished content. Save data
+// and the formal 60-level catalog retain their existing scope.
+const prototypeId=Number(new URLSearchParams(location.search).get('prototype'));
+if(debugAllowed&&[62,65,66].includes(prototypeId)){
+  const {SEAT_PROTOTYPES}=await import('./seat-prototype-data.js?v=seat-yield-20261030a');
+  catalog={...PRODUCTION_CAMPAIGN,previewLevels:SEAT_PROTOTYPES,previewStart:prototypeId};
+}
 
 const canvas=document.querySelector('canvas'),controls=document.querySelector('#controls'),announcer=document.querySelector('#announce');
 if(catalog?.ui)document.body.classList.add('production-game');
@@ -95,7 +102,7 @@ window.addEventListener('pointermove',e=>{const p=point(e);if(controlDrag?.id===
 window.addEventListener('pointerup',e=>{const pending=controlDrag?.id===e.pointerId?controlDrag:null,p=point(e);controlDrag=null;game.pointerUp({id:e.pointerId,point:p});if(pending&&!pending.moved&&Math.hypot(p.x-pending.start.x,p.y-pending.start.y)<5)game.action(pending.action);});
 window.addEventListener('mouseup',e=>{if(e.button===0)game.mouseUp(point(e));});
 window.addEventListener('pointercancel',e=>{controlDrag=null;game.pointerCancel(e.pointerId);});
-canvas.addEventListener('lostpointercapture',e=>{if(controlDrag?.id===e.pointerId)controlDrag=null;if(capturedRoute===e.pointerId)capturedRoute=null;game.lostCapture(e.pointerId);});
+canvas.addEventListener('lostpointercapture',e=>{if(controlDrag?.id===e.pointerId)controlDrag=null;if(capturedRoute===e.pointerId)capturedRoute=null;game.lostCapture(e.pointerId,{buttons:e.buttons,point:point(e)});});
 window.addEventListener('blur',()=>{controlDrag=null;music.setInterrupted(true);game.setHidden(true);});
 window.addEventListener('focus',()=>{music.setInterrupted(false);game.setHidden(document.hidden);});
 window.addEventListener('pagehide',()=>{controlDrag=null;music.setHidden(true);game.setHidden(true);});
@@ -118,3 +125,8 @@ window.addEventListener('keydown',e=>{
 });
 if(debugAllowed)window.advanceTime=game.advanceTime;
 window.render_game_to_text=()=>JSON.stringify({...game.getState(),viewport:renderer.getViewport()});
+
+if(debugAllowed&&catalog.previewStart&&new URLSearchParams(location.search).get('inputTrace')==='1'){
+ const {installInputTrace}=await import('./tests/input-trace.js?v=capture-release-20261030b');
+ installInputTrace({game,canvas,point,renderer});
+}

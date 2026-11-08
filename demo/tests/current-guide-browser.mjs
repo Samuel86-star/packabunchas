@@ -13,6 +13,7 @@ import {newAttempt} from '../core.js';
 import {captureVictoryGuide} from './victory-guide-browser.mjs';
 import {captureLoadingGuide} from './loading-guide-browser.mjs';
 import {captureSaveGuide} from './save-guide-browser.mjs';
+import {captureSeatPrototypes} from './seat-prototypes-browser.mjs';
 import {renderGuide} from './current-guide-page.mjs';
 import {renderSystemSheets} from './current-guide-sheets.mjs';
 
@@ -99,6 +100,7 @@ try{
     records.push(...await captureVictoryGuide(browser,base,staging));
     records.push(...await captureLoadingGuide(browser,base,staging));
     records.push(...await captureSaveGuide(browser,base,staging));
+    records.push(...await captureSeatPrototypes(browser,base,staging));
   }finally{await browser.close();}
   if(errors.length)throw new Error(errors.join('\n'));
   for(const item of records){const bytes=await fs.readFile(path.join(staging,item.file));item.sha256=createHash('sha256').update(bytes).digest('hex');}

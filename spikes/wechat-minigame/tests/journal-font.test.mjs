@@ -18,7 +18,7 @@ test('bundled font covers every companion name, description and encounter record
 
 test('handmade UI and collection modules have bundled Chinese glyphs',()=>{
   const manifest=JSON.parse(readFileSync(path.resolve(root,'../../assets/fonts/manifest.json')));
-  for(const file of ['journal-ui.js','journal-collections.js','render.js','linked-ui.js','controller.js','resource-loading.js']){
+  for(const file of ['journal-ui.js','journal-collections.js','render.js','linked-ui.js','controller.js','resource-loading.js','seat-ui.js','seat-prototype-data.js','production-campaign.js']){
     const source=readFileSync(path.resolve(root,'../../demo',file),'utf8');
     for(const char of source)if(/[\u4e00-\u9fff]/u.test(char))assert(manifest.codepoints.includes(char.codePointAt(0)),`${file}: unbundled glyph ${char}`);
   }

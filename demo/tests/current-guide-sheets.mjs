@@ -19,10 +19,10 @@ function systemPage(system,manifest){
 }
 async function sheetHtml(system,records,kind,manifest,imagesDirectory){
  const sizes=kind==='sizes',scale=sizes?.66:300/390;
- const tiles=await Promise.all(records.map(async r=>{
-   const data=(await fs.readFile(path.join(imagesDirectory,r.file))).toString('base64');
-   return `<figure><figcaption><strong>${esc(r.title)}</strong><span>${r.width} × ${r.height}</span></figcaption><img src="data:image/png;base64,${data}" width="${r.width*scale}" height="${r.height*scale}"></figure>`;
- }));
+ const tiles=records.map(r=>{
+   const source=pathToFileURL(path.resolve(imagesDirectory,r.file)).href;
+   return `<figure><figcaption><strong>${esc(r.title)}</strong><span>${r.width} × ${r.height}</span></figcaption><img src="${source}" width="${r.width*scale}" height="${r.height*scale}"></figure>`;
+ });
  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;background:#eee3cd;color:#493c2b;font:15px/1.5 'PingFang SC',sans-serif}main{padding:30px;width:1060px}h1{font:600 28px/1.4 'Songti SC',serif;margin:0 0 8px}p{margin:0 0 22px;font-size:13px;color:#77654b}.grid{display:grid;grid-template-columns:${sizes?`repeat(${Math.min(2,records.length/2)},257.4px 211.2px)`:`repeat(${Math.min(3,records.length)},300px)`};gap:24px;justify-content:center}figure{margin:0;align-self:start}figcaption{height:57px;display:flex;flex-direction:column;justify-content:center}strong{font-weight:500;font-size:15px}span{font-size:12px;color:#77654b}img{display:block;box-shadow:0 3px 10px #32291b30}footer{margin-top:24px;font-size:12px;color:#77654b}</style></head><body><main><h1>${system.title} · ${sizes?'尺寸图':'状态图'}</h1><p>${system.note}</p><div class="grid">${tiles.join('')}</div><footer>${boundary}<br>${sizes?'标准屏与小屏按相同比例并排，每个视口独立采集。':'390 × 844 标准屏；各状态与当前 Demo 一致。'}<br>采集：${esc(manifest.capturedAt)} · 最终版本，覆盖更新</footer></main></body></html>`;
 }
 export async function renderSystemSheets(manifest,{output=root,imagesDirectory=path.join(output,'screenshots')}={}){
@@ -38,7 +38,6 @@ export async function renderSystemSheets(manifest,{output=root,imagesDirectory=p
  let browser;
  try{
   browser=await chromium.launch();
-  const page=await browser.newPage({viewport:{width:1060,height:900},deviceScaleFactor:1});
   for(const system of GUIDE_SYSTEMS){
    const dir=path.join(stage,'screens',system.id);await fs.mkdir(dir,{recursive:true});
    const standard=systemRecords(manifest,system),small=systemRecords(manifest,system,320),cover=manifest.images.find(r=>r.file===`390-${system.cover}.png`);
@@ -47,9 +46,15 @@ export async function renderSystemSheets(manifest,{output=root,imagesDirectory=p
    await fs.writeFile(path.join(dir,'cover.json'),json({source:`../../screenshots/${cover.file}`,sha256:cover.sha256,capturedAt:manifest.capturedAt,viewport:[cover.width,cover.height],host:manifest.host}));
    for(const kind of ['states','sizes']){
     const records=kind==='states'?standard:standard.flatMap((r,i)=>[r,small[i]]);
-    await page.setContent(await sheetHtml(system,records,kind,manifest,imagesDirectory));
-    await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()));});
-    await page.locator('main').screenshot({path:path.join(dir,kind+'-sheet.png')});
+    // File-backed images avoid large base64 protocol payloads. Release each sheet's decoded images.
+    const htmlFile=path.join(stage,system.id+'-'+kind+'.html');
+    await fs.writeFile(htmlFile,await sheetHtml(system,records,kind,manifest,imagesDirectory));
+    const page=await browser.newPage({viewport:{width:1060,height:900},deviceScaleFactor:1});
+    try{
+     await page.goto(pathToFileURL(htmlFile).href);
+     await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()));});
+     await page.locator('main').screenshot({path:path.join(dir,kind+'-sheet.png')});
+    }finally{await page.close();}
    }
    await fs.writeFile(path.join(dir,'index.html'),systemPage(system,manifest));
    await fs.writeFile(path.join(dir,'README.md'),`# ${system.title} · 当前最终界面\n\n${system.note}\n\n以用户认可的当前 Demo 为视觉标准。本目录仅交付当前运行画面，封面、状态图、尺寸图与总览共用同一批截图。\n\n- [系统图册](index.html)\n- [封面](cover.png)\n- [状态图](states-sheet.png)：${standard.length} 个真实状态，390 × 844。\n- [尺寸图](sizes-sheet.png)：同一批状态在 390 × 844 和 320 × 568 下分别采集。\n- [采集记录与图片校验值](../../screenshots.json)\n- [玩法与系统规则](../../systems.md)\n\n${boundary}。采集时间：${manifest.capturedAt}。尚未进行微信实体手机验收。静态图不证明动效或帧率，动态计数不可烘焙进游戏素材。\n\n刷新：在项目根目录运行 \`GAME_URL=http://127.0.0.1:8769 node demo/tests/current-guide-browser.mjs\`，自动构建、采集并更新全部图册。仅重排现有截图可运行 \`node demo/tests/current-guide-sheets.mjs\`，不会改变采集时间。两者均需要现有 Playwright 环境。\n\n生产源素材、提示词及授权统一见 [素材目录](../../../../assets/art/journal-source/README.md)，美术参考图见 [参考目录](../../../../assets/art/reference/README.md)。本目录只交付当前界面；游戏素材入口为 [journal-art.js](../../../../demo/journal-art.js)。\n`);

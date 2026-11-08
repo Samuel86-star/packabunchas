@@ -8,6 +8,7 @@ const {validPlacement,cabinsFor}=require('./core.js');
 const {cabinControlGeometry,controlIcon}=require('./linked-clutch.js');
 const {nearbyRotation}=require('./linked-dock.js');
 const {paintJournalCollection}=require('./journal-collections.js');
+const {paintSeatTag}=require('./seat-ui.js');
 
 const INK='#5b402c',MUTED='#806448',CREAM='#f9e5bf';
 const ISLANDS=[[20,40,514,472,286,365],[540,40,480,472,769,365],[1024,60,512,452,1279,365],[20,520,514,484,286,839],[540,540,490,464,769,839],[1040,530,490,474,1280,834]];
@@ -583,7 +584,7 @@ function createJournalUI({context:ctx,art,catalog,viewport,font,icon,contour,tim
   for(const [x,y]of ui.level.board)rect(b.x+x*b.u+.7,b.y+y*b.u+.7,b.u-1.4,b.u-1.4,'#f3e5b807',1,'#9bada16b');
   return true;
  }
- function creature(piece,cells,shape,u,{selected=false,emphasized=false,happy=false,blink=0}={}){
+ function creature(piece,cells,shape,u,{selected=false,emphasized=false,happy=false,blink=0,seatGoal=false,seatSatisfied=false}={}){
   if(!ready())return false;
   const w=(Math.max(...cells.map(c=>c[0]))+1)*u,h=(Math.max(...cells.map(c=>c[1]))+1)*u;
   const pigments={A:'#a9c3a0',B:'#e6c986',C:'#c3b2c8',D:'#dea98d',E:'#a6c4cb',F:'#c3b2c8',G:'#dfb4ac'};
@@ -611,6 +612,7 @@ function createJournalUI({context:ctx,art,catalog,viewport,font,icon,contour,tim
   ctx.save();ctx.fillStyle='#384534';for(const dx of [-.12,.12])oval(cx+dx*u,cy-.05*u,.044*u,Math.max(.009,.059*(1-blink))*u);
   ctx.fillStyle='#d88b80a6';for(const dx of [-.23,.23])oval(cx+dx*u,cy+.09*u,.075*u,.046*u);
   ctx.strokeStyle='#43503a';ctx.lineWidth=Math.max(1,u*.026);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cx-.08*u,cy+.08*u);ctx.quadraticCurveTo(cx,cy+(happy?.24:.19)*u,cx+.08*u,cy+.08*u);ctx.stroke();ctx.restore();
+  if(seatGoal)paintSeatTag(ctx,cells,u,seatSatisfied,viewport().scale);
   if(piece.locked){const anchor=cells.reduce((a,b)=>a[1]>b[1]||a[1]===b[1]&&a[0]>b[0]?a:b);rect((anchor[0]+.74)*u,(anchor[1]+.74)*u,u*.20,u*.20,'#8f7756',3);label('定',(anchor[0]+.84)*u,(anchor[1]+.84)*u,u*.13,CREAM);}return true;
  }
  function playHeader(ui,add){
@@ -620,7 +622,7 @@ function createJournalUI({context:ctx,art,catalog,viewport,font,icon,contour,tim
   if(ui.drag&&(ui.a.hint??ui.guide?.hint)?.status==='ready'){
    label(catalog.ui.message(ui).replace(/^下一步：/,''),195,y+d*.58,12*u,INK,'center',w-18*u);return;
   }
-  label(`${ch.name} · ${String(ui.level.id).padStart(2,'0')}`,195,y+d*.43,17*u,INK,'center',w-8);
+  label(`${ch?.name??'试玩'} · ${String(ui.level.id).padStart(2,'0')}`,195,y+d*.43,17*u,INK,'center',w-8);
   const compactChallenge=!!ui.challenge&&v.logicalHeight/u<500;
   if(!compactChallenge)label(ui.level.title??ui.level.tag??'',195,y+d*.76,10*u,MUTED,'center',w-10);
   if(ui.challenge){const r=ui.challenge,timed=r.kind==='time',sec=Math.ceil(r.remaining/1000),s=timed?`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`:`剩余步数 ${r.remaining}`,yy=y+d+8*u;
@@ -731,7 +733,8 @@ function createJournalUI({context:ctx,art,catalog,viewport,font,icon,contour,tim
   let lines=restart?['清空本关摆放，保留救援进度。','已经使用的免费提示不会刷新。']:resume?[`第 ${ui.level.id} 关 · 已登船 ${Object.keys(ui.a.placements).length} / ${ui.level.pieces.length}`,'已保存摆放，回来就能接着想。']:['拖进船舱，填满标出的空位。','选中伙伴，旋转方向；放错可撤销。','让每位伙伴登船，满载出发。'];
   if(rules&&ui.challenge){const r=ui.challenge;title=r.kind==='time'?'倒计时挑战':'限步挑战';lines=r.kind==='time'?[`${r.limit} 秒内安排所有伙伴登船。`,'画面显示后自动开始计时。','设置、提示、后台和离开时暂停。','重开恢复时间。']:[`${r.limit} 步内安排所有伙伴登船。`,'登船、调整、移回和撤销摆放各用1步。','待命旋转、选中和无效落点不扣步。','最后一步填满船舱，仍算成功。'];}
   if(rules&&ui.level.cabin){title='联动船舱';lines=[ui.level.lesson,'常驻伙伴随舱转动，不能单独拖动。',...(ui.level.pieces.some(p=>p.heavy)?['重型伙伴可拖动，要借船舱调头。']:[]),...(ui.level.gears?['齿轮联动时，两舱同时反向旋转。']:[]),...(ui.level.clutch?['固定一舱，另一舱独立转；再点松开。']:[]),'跨舱伙伴会挡住转动，先移开。'];}
-  const basic=rules&&!ui.challenge&&!ui.level.cabin;
+  if(rules&&ui.level.seatGoals?.length){title=ui.level.cabin?'联动与专属座位':'专属座位';const seatLines=['信封布签伙伴，对应同款信封座位。','伙伴任意一格盖住座位，就算已就座。',...(ui.level.cabin?['座位留在原处，不随船舱转动。']:[]),'其他伙伴可暂坐；选中目标可找座位。','全员登船且坐对专属座位，才能出发。'];lines=ui.level.cabin?[...lines,...seatLines]:seatLines;}
+  const basic=rules&&!ui.challenge&&!ui.level.cabin&&!ui.level.seatGoals?.length;
   const step=basic?(small?80:116)*u:35*u,actions=rules?1:2,hh=82*u+lines.length*step+actions*52*u+20*u,y=drawPanel(hh,title);
   lines.forEach((s,i)=>{const yy=y+78*u+i*step;if(basic){panel(45,yy,300,step-10*u,'photo');tutorialPicture(i,54,yy+12*u,70*u,step-32*u);const copy=[['拖进船舱','填满标出的空位'],['旋转方向','放错了可以撤销'],['伙伴全部登船','满载出发！']][i];label(String(i+1).padStart(2,'0'),236,yy+18*u,11*u,MUTED);label(copy[0],236,yy+step*.46,16*u,INK,'center',176);label(copy[1],236,yy+step*.73,13*u,MUTED,'center',176);}else label(s,195,yy+12*u,13*u,MUTED,'center',300);});
   let at=y+78*u+lines.length*step;const specs=rules?[[ui.level.cabin?'开始安排':'知道了','close']]:restart?[['继续现在的摆放','close'],['确认重新开始','restart']]:[['继续这一船','close'],['重新开始本关','restart-confirm']];

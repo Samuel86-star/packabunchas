@@ -1,5 +1,6 @@
 // Generated from demo/production-campaign.js by build.mjs. Do not edit.
 const {CAMPAIGN}=require('./levels.js');
+const {seatGoalsSatisfied}=require('./core.js');
 const {LINKED_CAMPAIGN_LEVELS}=require('./linked-campaign-data.js');
 const {RELAY_CAMPAIGN_LEVELS}=require('./relay-campaign-data.js');
 const {TRANSFER_CAMPAIGN_LEVELS}=require('./transfer-campaign-data.js');
@@ -31,9 +32,11 @@ const PRODUCTION_CAMPAIGN={
  chapterLevels:chapter=>levels.filter(l=>l.chapterId===(typeof chapter==='number'?chapter:chapter?.id)),
  chapterComplete,postcardProgress,
  journeyComplete:save=>levels.every(l=>save?.cleared?.[l.id]===true),
- guide:(level,a,save)=>level.cabin?linkedGuide(level,a,save):null,
+ guide:(level,a,save)=>level.seatGoals?.length?{
+  stage:'seat',text:a.moves===0?level.instruction:seatGoalsSatisfied(level,a.placements)?'专属座位：已就座':level.pieces.every(p=>a.placements[p.id])?'还有伙伴没坐对专属座位':'专属座位：未就座',
+ }:level.cabin?linkedGuide(level,a,save):null,
  learn:learnCabin,hint:nextLinkedHint,
- restoreHint:(level,a,h)=>level.cabin?restoreLinkedHint(level,a,h):a.hint,
+ restoreHint:(level,a,h)=>(level.cabin||level.hintPolicy==='repeatable')?restoreLinkedHint(level,a,h):a.hint,
 };
 
 module.exports={PRODUCTION_CAMPAIGN};

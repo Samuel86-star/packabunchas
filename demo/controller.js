@@ -1,6 +1,6 @@
 import {journalSkyActive,journalPageChange,JOURNAL_FADE_MS,ROUTE_DEPARTURE_MS} from './journal-atmosphere.js';
 import {CAMPAIGN} from './levels.js';
-import {newAttempt,move,rotate,undo,complete,validPlacement,snapPlacement,findHint,orient,challengeStatus,turnCabin,cabinTurnStatus,cabinsFor,holdCabin,occupied,key} from './core.js';
+import {newAttempt,move,rotate,undo,complete,validPlacement,snapPlacement,findHint,orient,challengeStatus,turnCabin,cabinTurnStatus,cabinsFor,holdCabin,occupied,key,seatGoalsSatisfied} from './core.js';
 import {loadSave,persist,unlocked,continuationLevel,hintKey,settle} from './storage.js';
 import {layout,W,H,FRIEND_CARD,LAUNCH_MS,ENTRY_MS,FRAGMENT_REVEAL_MS,FRAGMENT_TRANSFER_MS,CHAPTER_TRANSFER_MS,POSTCARD_REVEAL_MS,STAR_TRAVEL_MS,ROUTE_GUIDE_MS} from './render.js';
 
@@ -93,9 +93,9 @@ function restoreBackState(back){
 }
 function beginPreview(id){
   if(!platform.previewAllowed)return;
-  const target=LEVELS.find(level=>level.id===id);if(!target)return;
+  const target=LEVELS.find(level=>level.id===id)??catalog.previewLevels?.find(level=>level.id===id);if(!target)return;
   if(!previewSession)previewSession={back:previewBackState(),hintUsed:false};
-  cancelDrag();landing=null;level=target;a=newAttempt(target);chapterId=chapterFor(id).id;previewSession.levelId=id;previewSession.hintUsed=false;
+  cancelDrag();landing=null;level=target;a=newAttempt(target);chapterId=chapterFor(id)?.id??chapterId;previewSession.levelId=id;previewSession.hintUsed=false;
   mode='play';modal=null;selected=null;offeredHint=null;notice=null;resonance=null;cabinMotion=null;
   resultReveal=null;homeArrival=null;levelArrival=null;completionReward=null;chapterTransition=null;friendTransition=null;launchTime=0;playPresented=false;challengeClock=now();draw();
 }
@@ -198,8 +198,8 @@ function continueGame(){
   enter(target);
 }
 function afterChange(kind='drop',id=selected,detail={}){
-  if(kind==='undo'&&catalog.hint&&level.cabin){selected=null;id=null;for(const key of Object.keys(pops))delete pops[key];}
-  if(catalog.hint&&level.cabin)a.hint=null;
+  if(kind==='undo'&&catalog.hint&&(level.cabin||level.hintPolicy==='repeatable')){selected=null;id=null;for(const key of Object.keys(pops))delete pops[key];}
+  if(catalog.hint&&(level.cabin||level.hintPolicy==='repeatable'))a.hint=null;
   preview=null;keyboardPose=null;notice=null;if(resonance?.kind==='cabin')resonance=null;if(id)pops[id]=time;
   const full=complete(level,a.placements),enhanced=catalog.feel?.enabled(level,save)&&save.feedback!==false;
   landing=kind==='drop'&&a.placements[id]?{id,pose:{...a.placements[id]},at:time,boarded:!a.history.at(-1)?.placements[id]}:null;
@@ -326,7 +326,7 @@ function action(command){
     case 'undo':if(mode==='play'&&!modal&&undo(a,level)){afterChange('undo');if(!modal)say('已撤回一步，可以重新安排');}break;
     case 'hint':
       if(mode!=='play'||modal)break;
-      if(catalog.hint&&level.cabin){
+      if(catalog.hint&&(level.cabin||level.hintPolicy==='repeatable')){
         const hint=catalog.hint(level,a);
         if(hint.status!=='ready'){say('暂未找到下一步，请稍后再试',true);break;}
         landing=null;resonance=null;for(const key of Object.keys(pops))delete pops[key];
@@ -489,11 +489,13 @@ function updateDrag(p){
   const lift=pointer.touch?Math.min(24,b.u*.25):0;
   drag={id:pointer.pieceId,r:pointer.r,x:p.x-pointer.grabX*b.u,y:p.y-pointer.grabY*b.u-lift};
   const anchor={x:(drag.x-b.x)/b.u,y:(drag.y-b.y)/b.u,r:drag.r};
-  preview=p.y<geometry.boardAreaBottom&&p.y>geometry.boardAreaTop?{id:drag.id,...snapPlacement(level,a.placements,drag.id,anchor)}:null;
+  // The occupied shape decides the drop, not the pointer's position. A bottom
+  // edge grab (plus touch lift) can sit outside the hull while the shape snaps in.
+  preview={id:drag.id,...snapPlacement(level,a.placements,drag.id,anchor)};
   // A revealed solution is an assisted target. Only the indicated partner
   // aligns near its bounds; linked hints also support moving crew already aboard.
   const h=a.hint;
-  if(preview&&h?.type==='place'&&h.id===drag.id&&(!a.placements[h.id]||(catalog.hint&&level.cabin))&&validPlacement(level,a.placements,h.id,h.pose)){
+  if(preview&&h?.type==='place'&&h.id===drag.id&&(!a.placements[h.id]||(catalog.hint&&(level.cabin||level.hintPolicy==='repeatable')))&&validPlacement(level,a.placements,h.id,h.pose)){
     const hp=level.pieces.find(piece=>piece.id===h.id),cells=orient(hp.cells,h.pose.r);
     const w=Math.max(...cells.map(c=>c[0]))+1,hgt=Math.max(...cells.map(c=>c[1]))+1;
     const x=(p.x-b.x)/b.u-h.pose.x,y=(p.y-b.y)/b.u-h.pose.y;
@@ -565,7 +567,14 @@ function pointerUp({id,point:p}){
 }
 function mouseUp(p){if(pointer&&!pointer.touch)pointerUp({id:pointer.id,point:p});}
 function pointerCancel(id){if(id===undefined||pointer?.id===id){cancelDrag();draw();}}
-function lostCapture(id){if(pointer?.id===id){cancelDrag();draw();}}
+function lostCapture(id,{buttons,point:p}={}){
+  if(pointer?.id!==id)return;
+  // Some desktop hosts release capture before delivering pointerup. With an
+  // explicitly released mouse, commit the same visible target once. Actual
+  // cancellations, touch loss and capture loss while held still cancel.
+  if(pointer.pieceId&&!pointer.touch&&buttons===0&&!hidden&&!resourcesBlocked()&&mode==='play'&&!modal){finishDrag(p);return;}
+  cancelDrag();draw();
+}
 function suspend(){routeDeparture=null;routeHandoff=false;pageTransition=null;syncChallenge();if(resourcesBlocked()){cancelDrag();draw();return;}cabinMotion=null;landing=null;if(resonance?.impact)resonance=null;friendTransition=null;if(mode==='launch'||mode==='reward')finishDeparture();if(mode==='travel')arriveChapter();chapterTransition=null;levelArrival=null;completionReward=null;if(mode==='result')resultReveal=null;if(mode==='home'){homeArrival=null;homeArrivalSeen=true;}cancelDrag();if(!previewSession)store();draw();}
 function setHidden(value){syncChallenge();hidden=value;challengeClock=now();if(hidden){stopFrames();suspend();}else draw();}
 function resize(){routeDeparture=null;routeHandoff=false;pageTransition=null;friendTransition=null;cancelDrag();renderer.resize();draw();}
@@ -632,8 +641,9 @@ function update(ms){
 const advanceTime=ms=>{stopFrames();chargeChallenge(Math.max(0,Math.min(Number(ms)||0,60000)));challengeClock=now();update(Math.max(0,Math.min(Number(ms)||0,60000)));stopFrames();renderNow();dirty=false;if(animating())queueFrame();else rest();};
 const getState=()=>{
   const g=getLayout(level,a);
-  return {audio:{music:save.music,sfx:save.sound},resources:renderer.getResourceState?.()??{phase:'ready'},ambient:{active:ambientActive(),time:ambientTime,reduced:save.reducedMotion||systemReduced},pageTransition:pageTransition?{...pageTransition}:null,routeDeparture:routeDeparture?structuredClone(routeDeparture):null,routeElapsed:mode==='chapter'?ambientTime-routeEnteredAt:null,route: ['chapter','preview-route'].includes(mode)?routeBounds():null,guide:catalog.guide?.(level,a,save)??null,cabins:cabinsFor(level),heldCabin:a.heldCabin??null,cabin:level.cabin?{...level.cabin,turns:a.cabinTurns,...cabinTurnStatus(level,a)}:null,cabinMotion,previewAllowed:!!platform.previewAllowed,previewing:!!previewSession,albumPage,resonance,challenge:challengeStatus(level,a),coordinateSystem:'Canvas 390 logical px wide with viewport-adapted height, origin top-left, x right, y down; grid origin board.x/y, one cell = board.u. Touch lift = min(24px, 0.25 cell); drag.display is the magnetic visual position.',mode,modal,launchTime,friendTransition:friendTransition?{...friendTransition}:null,resultReveal:resultReveal===null?null:resultReveal/320,homeArrival:homeArrival?{progress:homeArrival.elapsed/HOME_ARRIVAL_MS}:null,levelArrival:levelArrival===null?null:levelArrival/ENTRY_MS,completionReward:completionReward?{...completionReward}:null,chapterTransition:chapterTransition?{...chapterTransition}:null,postcardCelebration:celebratingPostcard(),art:renderer.getArtStatus?.()??{},journey:{chapterId,postcardId,arrivalLevel,selectedFriendLevel,chapters:CHAPTERS.map(c=>({id:c.id,name:c.name,complete:chapterComplete(save,c),availableEnd:c.availableEnd,fragments:postcardProgress(save,c.id)})),friends:FRIENDS.filter(f=>save.cleared[f.level]).map(f=>({name:f.name,level:f.level,chapterId:f.chapterId,unread:!!save.unreadFriends[f.level]}))},tray:{bounds:g.trayBounds,interior:g.trayInterior??null},level:{chapterId:level.chapterId,id:level.id,title:level.title,board:level.board,geometry:g.board},pieces:g.pieces.map(p=>({id:p.id,locked:!!p.locked,heavy:!!p.heavy,cells:p.oriented,rotation:p.r,placed:a.placements[p.id]??null,view:p.view,tray:p.tray})),selected,drag,preview,landing,assisted:a.assisted,hint:a.hint,hintUsed:previewSession?previewSession.hintUsed:!!save.hintUsed[hintKey(level)],undoCount:a.history.length,progress:{cleared:Object.keys(save.cleared).map(Number),independent:Object.keys(save.independent).map(Number),unlocked:unlocked(save,catalog)},notice:notice?.text??null,saveWarning,buttons:buttons.filter(b=>!b.piece).map(({id,label,x,y,w,h=50,disabled})=>({id,label,x,y,w,h,disabled:!!disabled}))};
+  return {audio:{music:save.music,sfx:save.sound},resources:renderer.getResourceState?.()??{phase:'ready'},ambient:{active:ambientActive(),time:ambientTime,reduced:save.reducedMotion||systemReduced},pageTransition:pageTransition?{...pageTransition}:null,routeDeparture:routeDeparture?structuredClone(routeDeparture):null,routeElapsed:mode==='chapter'?ambientTime-routeEnteredAt:null,route: ['chapter','preview-route'].includes(mode)?routeBounds():null,guide:catalog.guide?.(level,a,save)??null,cabins:cabinsFor(level),heldCabin:a.heldCabin??null,cabin:level.cabin?{...level.cabin,turns:a.cabinTurns,...cabinTurnStatus(level,a)}:null,cabinMotion,previewAllowed:!!platform.previewAllowed,previewing:!!previewSession,albumPage,resonance,challenge:challengeStatus(level,a),coordinateSystem:'Canvas 390 logical px wide with viewport-adapted height, origin top-left, x right, y down; grid origin board.x/y, one cell = board.u. Touch lift = min(24px, 0.25 cell); drag.display is the magnetic visual position.',mode,modal,launchTime,friendTransition:friendTransition?{...friendTransition}:null,resultReveal:resultReveal===null?null:resultReveal/320,homeArrival:homeArrival?{progress:homeArrival.elapsed/HOME_ARRIVAL_MS}:null,levelArrival:levelArrival===null?null:levelArrival/ENTRY_MS,completionReward:completionReward?{...completionReward}:null,chapterTransition:chapterTransition?{...chapterTransition}:null,postcardCelebration:celebratingPostcard(),art:renderer.getArtStatus?.()??{},journey:{chapterId,postcardId,arrivalLevel,selectedFriendLevel,chapters:CHAPTERS.map(c=>({id:c.id,name:c.name,complete:chapterComplete(save,c),availableEnd:c.availableEnd,fragments:postcardProgress(save,c.id)})),friends:FRIENDS.filter(f=>save.cleared[f.level]).map(f=>({name:f.name,level:f.level,chapterId:f.chapterId,unread:!!save.unreadFriends[f.level]}))},tray:{bounds:g.trayBounds,interior:g.trayInterior??null},level:{chapterId:level.chapterId,id:level.id,title:level.title,board:level.board,geometry:g.board,seatGoals:level.seatGoals??[],seatSatisfied:seatGoalsSatisfied(level,a.placements)},pieces:g.pieces.map(p=>({id:p.id,locked:!!p.locked,heavy:!!p.heavy,cells:p.oriented,rotation:p.r,placed:a.placements[p.id]??null,view:p.view,tray:p.tray})),selected,drag,preview,landing,assisted:a.assisted,hint:a.hint,hintUsed:previewSession?previewSession.hintUsed:!!save.hintUsed[hintKey(level)],undoCount:a.history.length,progress:{cleared:Object.keys(save.cleared).map(Number),independent:Object.keys(save.independent).map(Number),unlocked:unlocked(save,catalog)},notice:notice?.text??null,saveWarning,buttons:buttons.filter(b=>!b.piece).map(({id,label,x,y,w,h=50,disabled})=>({id,label,x,y,w,h,disabled:!!disabled}))};
 };
 draw();
+if(platform.previewAllowed&&catalog.previewStart)beginPreview(catalog.previewStart);
 return {action,pointerDown,pointerMove,pointerUp,mouseUp,pointerCancel,lostCapture,suspend,setHidden,resize,redraw:draw,pressControl:id=>{if(id&&chapterTransition?.kind==='route')chapterTransition=null;pressedControl=id;draw();},keyDown,advanceTime,getState,getButtons:()=>buttons,destroy(){if(savePending&&!resourcesBlocked())store();hidden=true;cancelDrag();stopFrames();if(saveTimer!==null)clearTimer(saveTimer);saveTimer=null;savePending=false;renderer.destroy?.();}};
 }
