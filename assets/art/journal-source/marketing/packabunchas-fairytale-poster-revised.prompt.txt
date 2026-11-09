@@ -5,9 +5,9 @@ Export: macOS sips, 720x1280 pixels.
 Source: /Users/maerun/.codex/generated_images/01a18ab5-81be-7423-9910-60e6d674270e/exec-2ddad09c-1732-409b-8765-79269e677ad9.png
 References in supplied order:
 /Users/maerun/Projects/maerun-games/packabunchas/assets/art/journal-source/marketing/packabunchas-fairytale-poster-720x1280.png
-/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/screenshots/390-home.png
-/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/screenshots/390-friends.png
-/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/screenshots/390-postcard-1.png
+/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/home/screenshots/390-home.png
+/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/systems/friends/screenshots/390-friends.png
+/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/systems/album/screenshots/390-postcard-1.png
 
 Final prompt:
 Use case: ads-marketing / reference-guided poster revision.

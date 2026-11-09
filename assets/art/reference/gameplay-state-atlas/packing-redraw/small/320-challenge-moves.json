@@ -1,0 +1,12 @@
+{
+  "id": "320-challenge-moves",
+  "group": "packing",
+  "width": 320,
+  "height": 568,
+  "key": "challenge-moves",
+  "state": "Optional movechallenge level11. HUD自选限步挑战, budget剩余6步. Shipempty4x3cells. FOURwaitingfeltcompanions mintverticaldomino2, yellow2x2square4, purpleLtriomino3, coralverticalItriomino3. Pouch候船口袋·4位. Paperhint先观察，再放置. Footer撤销/旋转disabled/提示 . Noindependentmodeentry.",
+  "ref": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-6dc63c52-7088-450c-a454-bb91ec5378ed.png",
+  "dest": "docs/game-design/gameplay/packing/screens/screenshots/320-challenge-moves.png",
+  "prompt": "Edit this exact screen into shorter320:568 portrait9:16, highresolution. Preserve all characters, geometry, counters, Chinese text and state. Keep topback thenmenu alignednativecapsule. Reduce whitespace, do notstretch orclip. Preserve single row of3tools immediately above bottomsafearea. No bottom返回航线 row. Enlarge actual cabin/pouch as space permits. Samewarmhandmadepaper,leather,felt art, notnewdesign.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-f6f71d2e-5f94-44f5-9b66-d478143eb810.png"
+}

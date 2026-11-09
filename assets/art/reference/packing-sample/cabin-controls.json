@@ -1,0 +1,9 @@
+{
+  "id": "cabin-controls",
+  "refs": [
+    "/Users/maerun/Projects/maerun-games/packabunchas/assets/art/journal-source/play/handmade/approved-dual.png",
+    "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/gameplay/packing/ui-art/board.png"
+  ],
+  "prompt": "Use case: infographic-diagram. Four close-up dual cabin CONTROL STATES on calm warm parchment,2columns2rows, landscape3:2. Reference1 is the STRICT CONTROL POSITION CONTRACT: each 3x3cabin has a round rotation icon seated at its outer TOP corner; left/right name plates plus padlocks directly ABOVE EACH OWN GRID on ship frame. Reference2 ONLY supplies current cream/teal handpainted ship and plush materials. No phone HUD,no pouch,no bottomtoolbar,no separate external lock buttons. Use identical twin3x3cabin geometry in all4panels, no pieces inside so controls remain clear. Top left labelled '独立双舱': each outer corner rotation button enabled, plates左舱 and右舱 have NO lock icons. Top right labelled '联动 · 两侧解锁': both rotation buttons enabled, both nameplate padlocks visibly OPEN. Bottom left labelled '锁住左舱': LEFT plate brown leather and CLOSED lock, LEFT corner rotation button clearly muted disabled; RIGHT nameplate pale parchment OPEN lock and RIGHT corner rotation enabled. Bottom right labelled '锁住右舱': RIGHT leatherplate CLOSED lock and RIGHT rotation muted disabled; LEFT paleplate OPEN lock and LEFT rotation enabled. Never show both locks closed. Both idle rotation icons use same clockwise symbol as real control; linked opposite motion is explained in surrounding document, not extra buttons. Every button anchored on its own shipframe, preserve equal squarecells3columns3rows per side. Warm matte paper,copper,felt, restrainedhighlights,no neon. Clean large Chinese labels and generous gap.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-ba3dced8-4f59-4405-a576-2cb964ff1d89.png"
+}

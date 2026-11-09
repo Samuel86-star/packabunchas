@@ -1,3 +1,4 @@
+import {waitForResources} from './resource-ready.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -19,19 +20,19 @@ try{
     },{save,scenario});
     await page.goto((process.env.GAME_URL??'http://127.0.0.1:8769')+'/spikes/wechat-minigame/tests/browser-harness.html');
     await page.waitForFunction(()=>!!window.render_game_to_text,null,{polling:30});
-    await page.waitForFunction(()=>Object.values(JSON.parse(render_game_to_text()).art).every(v=>v==='ready'),null,{polling:30});
+    await waitForResources(page);
     const read=()=>page.evaluate(()=>JSON.parse(render_game_to_text()));
-    const click=async id=>{const pt=await page.evaluate(id=>{const b=JSON.parse(render_game_to_text()).buttons.find(b=>b.id===id),v=wechatViewport();return {x:v.offsetX+(b.x+b.w/2)*v.scale,y:v.offsetY+(b.y+b.h/2)*v.scale};},id);await page.mouse.click(pt.x,pt.y);await page.evaluate(()=>advanceTime(0));};
+    const click=async id=>{await waitForResources(page);const pt=await page.evaluate(id=>{const b=JSON.parse(render_game_to_text()).buttons.find(b=>b.id===id),v=wechatViewport();return {x:v.offsetX+(b.x+b.w/2)*v.scale,y:v.offsetY+(b.y+b.h/2)*v.scale};},id);await page.mouse.click(pt.x,pt.y);await waitForResources(page);await page.evaluate(()=>advanceTime(0));};
     await page.evaluate(()=>advanceTime(0));await click('home-continue');
     const coords=await page.evaluate(()=>{const s=JSON.parse(render_game_to_text()),p=s.pieces.find(p=>p.id==='B'),b=s.level.geometry,v=wechatViewport();const pt=(x,y)=>({x:v.offsetX+x*v.scale,y:v.offsetY+y*v.scale});return {from:pt(p.view.x+p.view.u/2,p.view.y+p.view.u/2),to:pt(b.x+b.u/2,b.y+b.u*1.5)};});
-    await page.mouse.move(coords.from.x,coords.from.y);await page.mouse.down();await page.mouse.move(coords.to.x,coords.to.y,{steps:8});await page.mouse.up();
+    await page.mouse.move(coords.from.x,coords.from.y);await page.mouse.down();await page.mouse.move(coords.to.x,coords.to.y,{steps:8});await page.mouse.up();await waitForResources(page);
     assert.equal((await read()).mode,'launch');assert.deepEqual((await read()).progress.cleared,[1]);
     await page.evaluate(()=>advanceTime(0));
     if(scenario==='frames'){
       let previous=0;
       for(const [name,at]of [['open',0],['closing',528],['closed',896],['ignition',1120],['ascent',1696],['gone',2304],['route',2445],['settled',2660]]){
         await page.evaluate(ms=>advanceTime(ms),at-previous);previous=at;
-        await page.screenshot({path:new URL(name+'.png',out).pathname});
+        await waitForResources(page);await page.screenshot({path:new URL(name+'.png',out).pathname});
         const s=await read();assert.equal(s.mode,at<2400?'launch':'chapter');assert(!s.buttons.some(b=>b.id==='next'));
       }
       assert.equal((await read()).levelArrival,null);assert.equal((await read()).level.id,2);

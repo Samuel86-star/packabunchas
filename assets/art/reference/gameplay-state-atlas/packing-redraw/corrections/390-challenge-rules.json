@@ -1,0 +1,15 @@
+{
+  "id": "390-challenge-rules",
+  "group": "packing",
+  "width": 390,
+  "height": 844,
+  "key": "challenge-rules",
+  "state": "Same 4x3 shipoptionalchallenge behinddimmedoverlay. Polishedstandard paperinner/leatheredge tutorialmodal title出发前的小贴士 with copperlanternillustration. Concise lines 自选限时挑战 · 120秒 / 把所有伙伴安顿进船舱 / 暂停时，计时也会暂停 / 主线仍可慢慢想. Buttons 开始尝试 and 返回航线. Legible Chinese; balancedshape matched originalfooterleather notgenericroundedbox.",
+  "ref": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-252eb37a-869f-4ebd-a4d5-be8f156ac38b.png",
+  "dest": "docs/game-design/gameplay/packing/screens/screenshots/390-challenge-rules.png",
+  "prompt": "Precise local correction of this complete game screen. Keep the full image, exact art style, materials, content, proportions, and 390:844 portrait aspect. Restore the TOP NAVIGATION: a cream thin back arrow at far left, a cream three-line MENU immediately to its right, and the native WeChat capsule '••• | ○' at far right, with all centers on the SAME horizontal line and comfortable top margin. The capsule contains ONLY native dots and circle, never game data. Do not remove the menu. Bottom remains exactly ONE row of three tools, no bottom return button. Keep all game state and artwork unchanged. Do not redesign anything else.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-28b4c469-5e6c-43c7-9153-a9c5feaaa982.png",
+  "layout": "single-row-bottom-tools",
+  "review": "pending",
+  "repair": "Keep all game state and artwork unchanged."
+}

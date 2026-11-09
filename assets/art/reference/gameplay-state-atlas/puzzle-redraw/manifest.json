@@ -1,0 +1,134 @@
+{
+  "kind": "imagegen-full-screen-design",
+  "deviceRun": false,
+  "approval": "新增整屏生成状态示意，已自检，待用户评审；不是游戏实装",
+  "visualStatus": "redrawn-self-reviewed-pending-user-review",
+  "generator": "built-in image_gen.imagegen",
+  "source": "assets/art/reference/gameplay-state-atlas/puzzle-redraw/prompts.json",
+  "inputArtifactHashes": {
+    "docs/game-design/gameplay/star-chart-puzzle/ui-art/traditional.png": "0c704275a8cba65fa40486c5275434a682829ba8e99b8eea3a0f749cb3a1a6f5",
+    "docs/game-design/gameplay/star-chart-puzzle/ui-art/capacity-small.png": "775c0cef3b76fcf45515627dcdc3d3012a933baf44b37f034512d9489a1ac915",
+    "docs/game-design/gameplay/star-chart-puzzle/screenshots/390-puzzle-complete.png": "2f3dee99a01dfae9242e1dabfc7e1aa4945e58fb4fae24ec5f7f020f1aeb4fde",
+    "docs/game-design/gameplay/star-chart-puzzle/screenshots/320-puzzle-complete.png": "4df18d1911a48b43db58270ea96dd591f914aac9fff99d7f03dbbced4faaeecd",
+    "docs/game-design/gameplay/star-chart-puzzle/screenshots/390-puzzle-progress.png": "8757e914f0c526ae576ab23c9288cc1a7db81ab6f8da1dbcbe953ba2c75bb71b",
+    "docs/game-design/gameplay/star-chart-puzzle/screenshots/320-puzzle-progress.png": "b580475828508af8c9c1d4fd6523a63f4fba55e9e0ed1714e88d5a76c252b03a",
+    "docs/game-design/gameplay/star-chart-puzzle/screenshots/390-puzzle-initial.png": "82d3a8b22d8ae19aa5c16e0a1d231c8a4644a6b366bd22fa4c349d0ac21ded0d"
+  },
+  "images": [
+    {
+      "file": "320-puzzle-complete.png",
+      "title": "十二片完成12/12",
+      "kind": "imagegen-full-screen-design",
+      "deviceRun": false,
+      "designTarget": {
+        "width": 320,
+        "height": 568
+      },
+      "width": 941,
+      "height": 1672,
+      "nativeWidth": 941,
+      "nativeHeight": 1672,
+      "sha256": "4df18d1911a48b43db58270ea96dd591f914aac9fff99d7f03dbbced4faaeecd",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1b173-35fe-72e2-be17-3eebc6665224/exec-11256dac-b31f-406e-9ab2-aebe6a856250.png",
+      "review": "self-reviewed-pending-user-review",
+      "promptFile": "assets/art/reference/gameplay-state-atlas/puzzle-redraw/prompts.json"
+    },
+    {
+      "file": "320-puzzle-initial.png",
+      "title": "十二片开局0/12",
+      "kind": "imagegen-full-screen-design",
+      "deviceRun": false,
+      "designTarget": {
+        "width": 320,
+        "height": 568
+      },
+      "width": 941,
+      "height": 1672,
+      "nativeWidth": 941,
+      "nativeHeight": 1672,
+      "sha256": "add8da40f8bbbaeab9cc783f783bb192b2a273bc76b93df3f0b201ae08e1861e",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1b173-35fe-72e2-be17-3eebc6665224/exec-fdcdbe9c-554e-429e-ae8c-44fbf17add38.png",
+      "review": "self-reviewed-pending-user-review",
+      "promptFile": "assets/art/reference/gameplay-state-atlas/puzzle-redraw/prompts.json"
+    },
+    {
+      "file": "320-puzzle-progress.png",
+      "title": "六片进度6/12",
+      "kind": "imagegen-full-screen-design",
+      "deviceRun": false,
+      "designTarget": {
+        "width": 320,
+        "height": 568
+      },
+      "width": 941,
+      "height": 1672,
+      "nativeWidth": 941,
+      "nativeHeight": 1672,
+      "sha256": "b580475828508af8c9c1d4fd6523a63f4fba55e9e0ed1714e88d5a76c252b03a",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1b173-35fe-72e2-be17-3eebc6665224/exec-1ea47b45-0b07-460d-8c77-02e07898a1d3.png",
+      "review": "self-reviewed-pending-user-review",
+      "promptFile": "assets/art/reference/gameplay-state-atlas/puzzle-redraw/prompts.json"
+    },
+    {
+      "file": "390-puzzle-complete.png",
+      "title": "十二片完成12/12",
+      "kind": "imagegen-full-screen-design",
+      "deviceRun": false,
+      "designTarget": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 853,
+      "height": 1844,
+      "nativeWidth": 853,
+      "nativeHeight": 1844,
+      "sha256": "2f3dee99a01dfae9242e1dabfc7e1aa4945e58fb4fae24ec5f7f020f1aeb4fde",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1b173-35fe-72e2-be17-3eebc6665224/exec-906eeb77-26d3-4a70-81ed-3f36dd4c12d4.png",
+      "review": "self-reviewed-pending-user-review",
+      "promptFile": "assets/art/reference/gameplay-state-atlas/puzzle-redraw/prompts.json"
+    },
+    {
+      "file": "390-puzzle-initial.png",
+      "title": "十二片开局0/12",
+      "kind": "imagegen-full-screen-design",
+      "deviceRun": false,
+      "designTarget": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 853,
+      "height": 1844,
+      "nativeWidth": 853,
+      "nativeHeight": 1844,
+      "sha256": "82d3a8b22d8ae19aa5c16e0a1d231c8a4644a6b366bd22fa4c349d0ac21ded0d",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1b173-35fe-72e2-be17-3eebc6665224/exec-513a2551-d52c-4abd-bdc7-742c0460f854.png",
+      "review": "self-reviewed-pending-user-review",
+      "promptFile": "assets/art/reference/gameplay-state-atlas/puzzle-redraw/prompts.json"
+    },
+    {
+      "file": "390-puzzle-progress.png",
+      "title": "六片进度6/12",
+      "kind": "imagegen-full-screen-design",
+      "deviceRun": false,
+      "designTarget": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 852,
+      "height": 1846,
+      "nativeWidth": 852,
+      "nativeHeight": 1846,
+      "sha256": "8757e914f0c526ae576ab23c9288cc1a7db81ab6f8da1dbcbe953ba2c75bb71b",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1b173-35fe-72e2-be17-3eebc6665224/exec-42a631e4-e8d7-4039-b1ce-2b3a74b0d45b.png",
+      "review": "self-reviewed-pending-user-review",
+      "promptFile": "assets/art/reference/gameplay-state-atlas/puzzle-redraw/prompts.json"
+    }
+  ],
+  "limits": [
+    "原生生成尺寸与设计目标分别记录，未缩放、裁切或拉伸，不宣称DPR2截图。",
+    "每张已实际查看，检查3列4行、0/6/12计数、同一航图主体、候选分页与底部四工具。",
+    "航图主体保持同一内容；生成式碎片边缘与局部画面不是确定性切图，生产前仍须按统一净图校验实际裁切、唯一性与吸附。",
+    "顶部与底栏无重复返回；小屏底部留白较紧，实际安全区和44px触区需实装验证。",
+    "未修改游戏、正式关卡、真实存档；用户尚未认可。微信实机、交互、动效及性能未验证。"
+  ]
+}

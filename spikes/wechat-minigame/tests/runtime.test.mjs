@@ -1,21 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import {returnHome,createFixture as bootFixture,click,selectFriend,dragPiece,LEGACY_KEY,BACKUP_KEY,requireFromTest,root,SAVE_KEY,saveForLevel,toScreen,touchPoint} from './runtime-harness.mjs';
+import {returnHome,createFixture as bootFixture,createLegacyFixture as bootLegacyFixture,click,selectFriend,dragPiece,LEGACY_KEY,BACKUP_KEY,requireFromTest,root,SAVE_KEY,saveForLevel,toScreen,touchPoint} from './runtime-harness.mjs';
 
 const {LEVELS}=requireFromTest(path.join(root,'dist/levels.js'));
 const {cellContourCommands}=requireFromTest(path.join(root,'dist/render.js'));
 const normalizedPose=pose=>pose&&({x:Object.is(pose.x,-0)?0:pose.x,y:Object.is(pose.y,-0)?0:pose.y,r:pose.r});
 
 // Existing input regressions begin after the explicit new home action.
+function createLegacyFixture(options={}){const f=bootLegacyFixture(options);if(f.game.getState().mode==='home')click(f.h,f.game,'home-continue');return f;}
 function createFixture(options={}){const f=bootFixture(options);if(f.game.getState().mode==='home')click(f.h,f.game,'home-continue');return f;}
 
 
 
 
 
-test('all 30 classic solutions return to the route through wx touch, collect three postcards and enter the production fourth chapter',()=>{
-  const {h,game}=createFixture();
+test('[legacy source contract] all 30 classic solutions return to the route through wx touch, collect three postcards and enter the production fourth chapter',()=>{
+  const {h,game}=createLegacyFixture();
   for(const level of LEVELS){
     assert.equal(game.getState().level.id,level.id);
     for(const piece of level.pieces){
@@ -42,8 +43,8 @@ test('all 30 classic solutions return to the route through wx touch, collect thr
   assert.deepEqual(game.getState().progress.independent,LEVELS.map(level=>level.id));assert(h.storage.has(SAVE_KEY));game.destroy();
 });
 
-test('hint direction magnetically aligns and release coordinate jitter commits the visible preview',()=>{
-  const {h,game}=createFixture();click(h,game,'hint');click(h,game,'modal-use-hint');
+test('[legacy source contract] hint direction magnetically aligns and release coordinate jitter commits the visible preview',()=>{
+  const {h,game}=createLegacyFixture();click(h,game,'hint');click(h,game,'modal-use-hint');
   const state=game.getState(),hint=state.hint,piece=state.pieces.find(item=>item.id===hint.id),board=state.level.geometry;
   const xs=piece.cells.map(cell=>cell[0]),ys=piece.cells.map(cell=>cell[1]),target={x:board.x+(hint.pose.x+(Math.max(...xs)+1)/2)*board.u,y:board.y+(hint.pose.y+(Math.max(...ys)+1)/2)*board.u+Math.min(24,board.u*.25)},start={x:piece.view.x+piece.view.u*.8,y:piece.view.y+piece.view.u*.8};
   touchPoint(h,game,'TouchStart',start);touchPoint(h,game,'TouchMove',target);const preview=game.getState().preview;
@@ -51,11 +52,11 @@ test('hint direction magnetically aligns and release coordinate jitter commits t
   assert.deepEqual(game.getState().pieces.find(item=>item.id===hint.id).placed,preview.pose);assert.equal(game.getState().hintUsed,true);assert.equal(game.getState().assisted,true);game.destroy();
 });
 
-test('three imprecise grab points place every piece on all 30 levels',()=>{
+test('[legacy source contract] three imprecise grab points place every piece on all 30 levels',()=>{
   let gestures=0;
   for(const level of LEVELS)for(const piece of level.pieces)for(const sample of [0,1,2]){
     const placements=JSON.parse(JSON.stringify(level.solution));delete placements[piece.id];
-    const seed=new Map([[SAVE_KEY,JSON.stringify(saveForLevel(level,{placements}))]]),{h,game}=createFixture({seed});
+    const seed=new Map([[SAVE_KEY,JSON.stringify(saveForLevel(level,{placements}))]]),{h,game}=createLegacyFixture({seed});
     let current=game.getState().pieces.find(item=>item.id===piece.id);const [sx,sy]=current.cells[0],select={x:current.view.x+(sx+.5)*current.view.u,y:current.view.y+(sy+.5)*current.view.u};touchPoint(h,game,'TouchStart',select);touchPoint(h,game,'TouchEnd',select);h.flushFrame();for(let turns=0;turns<(4-current.rotation)%4;turns++)click(h,game,'rotate');current=game.getState().pieces.find(item=>item.id===piece.id);const index=sample===0?0:sample===1?Math.floor(current.cells.length/2):current.cells.length-1;
     const preview=dragPiece(h,game,piece.id,level.solution[piece.id],{advanceMs:0,cellIndex:index,fraction:[.08,.5,.92][sample],jitterX:[-.12,.11,.12][sample],jitterY:[-.12,.11,-.12][sample]});
     assert.equal(preview?.valid,true,`L${level.id} ${piece.id} grip ${sample}`);assert.deepEqual(normalizedPose(preview.pose),level.solution[piece.id]);assert.deepEqual(normalizedPose(game.getState().pieces.find(item=>item.id===piece.id).placed),level.solution[piece.id]);gestures++;game.destroy();
@@ -69,7 +70,7 @@ test('multi-touch, foreign release, cancel, hide and resize cannot commit a stal
     const fixture=createFixture(),{h,game}=fixture,{end}=begin(fixture),a=toScreen(game,end),b={x:a.x+20,y:a.y+20};h.event('TouchStart',{changed:[{id:2,...b}],touches:[{id:1,...a},{id:2,...b}]});h.event('TouchEnd',{changed:[{id:1,...a}],touches:[]});assert.equal(game.getState().pieces[0].placed,null);assert.equal(game.getState().preview,null);game.destroy();
   }
   {
-    const fixture=createFixture(),{h,game}=fixture,{end}=begin(fixture,7);touchPoint(h,game,'TouchEnd',end,8);assert.equal(game.getState().pieces[0].placed,null);touchPoint(h,game,'TouchEnd',end,7);assert.deepEqual(game.getState().pieces[0].placed,LEVELS[0].solution.A);game.destroy();
+    const fixture=createFixture(),{h,game}=fixture,{end}=begin(fixture,7);touchPoint(h,game,'TouchEnd',end,8);assert.equal(game.getState().pieces[0].placed,null);touchPoint(h,game,'TouchEnd',end,7);assert.deepEqual(normalizedPose(game.getState().pieces[0].placed),LEVELS[0].solution.A);game.destroy();
   }
   for(const interruption of ['TouchCancel','Hide','WindowResize']){
     const fixture=createFixture(),{h,game}=fixture;begin(fixture);if(interruption==='TouchCancel')h.event('TouchCancel');else h.trigger(interruption);
@@ -84,14 +85,14 @@ test('canvas buttons bind to the pressing finger and rotate, undo and confirmed 
   const rotate=game.getState().buttons.find(button=>button.id==='rotate'),center={x:rotate.x+rotate.w/2,y:rotate.y+rotate.h/2},before=game.getState().pieces[0].rotation;
   touchPoint(h,game,'TouchStart',center,3);touchPoint(h,game,'TouchEnd',center,4);assert.equal(game.getState().pieces[0].rotation,before);touchPoint(h,game,'TouchEnd',center,3);h.flushFrame();assert.equal(game.getState().pieces[0].rotation,(before+1)%4);
   while(game.getState().pieces[0].rotation!==0)click(h,game,'rotate');dragPiece(h,game,'A',LEVELS[0].solution.A);click(h,game,'undo');assert.equal(game.getState().pieces[0].placed,null);
-  dragPiece(h,game,'A',LEVELS[0].solution.A);click(h,game,'menu');click(h,game,'modal-restart-confirm');click(h,game,'modal-restart');assert.equal(game.getState().pieces[0].placed,null);assert.equal(game.getState().undoCount,0);
+  dragPiece(h,game,'A',LEVELS[0].solution.A);click(h,game,'menu');click(h,game,'modal-3');click(h,game,'modal-1');assert.equal(game.getState().pieces[0].placed,null);assert.equal(game.getState().undoCount,0);
   assert(h.audioStarts>0);assert(h.audioDisconnects>0);game.destroy();
 });
 
 test('rendering is coalesced and idle, with no DOM-only canvas APIs',()=>{
   const {h,game}=createFixture();assert.equal(h.frames.size,game.getState().ambient.active?1:0);const state=game.getState(),piece=state.pieces[0],start={x:piece.view.x+piece.view.u/2,y:piece.view.y+piece.view.u/2};
   touchPoint(h,game,'TouchStart',start);for(let i=0;i<12;i++)touchPoint(h,game,'TouchMove',{x:150+i,y:320});assert.equal(h.frames.size,1,'many moves before paint share one frame');h.flushFrame();assert.equal(h.frames.size<=1,true);
-  touchPoint(h,game,'TouchCancel',start);game.advanceTime(1000);assert.equal(h.frames.size,game.getState().ambient.active?1:0);assert(h.context.calls.some(call=>call[0]==='clip'));assert(h.context.calls.some(call=>call[0]==='fillText'&&call[1]==='候船口袋'));
+  touchPoint(h,game,'TouchCancel',start);game.advanceTime(1000);assert.equal(h.frames.size,game.getState().ambient.active?1:0);assert(h.context.calls.some(call=>call[0]==='clip'));assert(h.context.calls.some(call=>call[0]==='drawImage'&&call[1].src?.endsWith('pk-pocket-panel.png')));
   const domino=cellContourCommands([[0,0],[1,0]],40);assert.equal(domino.filter(command=>command[0]==='M').length,1);assert.equal(domino.filter(command=>command[0]==='Z').length,1);assert(!('roundRect' in h.context));game.destroy();
 });
 
@@ -102,17 +103,17 @@ test('DPR is capped at two and safe-area/capsule viewport maps touches after res
   h.setWindowInfo({windowWidth:360,windowHeight:780,pixelRatio:2,safeArea:{left:0,right:360,top:40,bottom:760,width:360,height:720}});h.trigger('WindowResize');h.flushFrame();assert.equal(game.getViewport().insetTop,84);assert.equal(h.canvas.width,720);assert.equal(h.canvas.height,1560);assert.equal(dragPiece(h,game,'B',LEVELS[0].solution.B)?.valid,true);assert.equal(game.getState().mode,'launch');game.destroy();
 });
 
-test('full save restores hint usage, corrupt saves stay untouched, write failures remain playable, and legacy level one migrates',()=>{
+test('[legacy source contract] full save restores hint usage, corrupt saves stay untouched, write failures remain playable, and legacy level one migrates',()=>{
   const level=LEVELS[0],saved=saveForLevel(level,{placements:{A:level.solution.A},hintUsed:{'1:1':true}});saved.current.history=[{placements:{},rotations:{A:0,B:0}}];saved.current.moves=1;
-  let seed=new Map([[SAVE_KEY,JSON.stringify(saved)]]),fixture=createFixture({seed}),{h,game}=fixture;assert.deepEqual(game.getState().pieces[0].placed,level.solution.A);assert.equal(game.getState().hintUsed,true);assert.equal(game.getState().undoCount,1);game.destroy();
-  seed=new Map([[SAVE_KEY,'{broken']]);({h,game}=bootFixture({seed}));assert.match(game.getState().saveWarning,/原始记录/,'the player is told the record was unreadable');click(h,game,'home-continue');dragPiece(h,game,'A',level.solution.A);assert.equal(seed.get(BACKUP_KEY),'{broken','the unreadable payload is kept once');assert.notEqual(seed.get(SAVE_KEY),'{broken','the rescue can save again');game.destroy();
-  fixture=createFixture({storageWriteFails:true});({h,game}=fixture);dragPiece(h,game,'A',level.solution.A);assert.deepEqual(game.getState().pieces[0].placed,level.solution.A);assert.match(game.getState().saveWarning,/保存/);game.destroy();
-  const legacy={schema:1,levelId:1,version:1,placements:{A:level.solution.A},rotations:{A:0,B:0}};seed=new Map([[LEGACY_KEY,JSON.stringify(legacy)]]);fixture=createFixture({seed});({h,game}=fixture);assert.deepEqual(game.getState().pieces[0].placed,level.solution.A);assert(seed.has(LEGACY_KEY));assert(seed.has(SAVE_KEY),'explicit continue persists migrated progress');dragPiece(h,game,'B',level.solution.B);assert(seed.has(SAVE_KEY));assert(seed.has(LEGACY_KEY));game.destroy();
+  let seed=new Map([[SAVE_KEY,JSON.stringify(saved)]]),fixture=createLegacyFixture({seed}),{h,game}=fixture;assert.deepEqual(game.getState().pieces[0].placed,level.solution.A);assert.equal(game.getState().hintUsed,true);assert.equal(game.getState().undoCount,1);game.destroy();
+  seed=new Map([[SAVE_KEY,'{broken']]);({h,game}=bootLegacyFixture({seed}));assert.match(game.getState().saveWarning,/原始记录/,'the player is told the record was unreadable');click(h,game,'home-continue');dragPiece(h,game,'A',level.solution.A);assert.equal(seed.get(BACKUP_KEY),'{broken','the unreadable payload is kept once');assert.notEqual(seed.get(SAVE_KEY),'{broken','the rescue can save again');game.destroy();
+  fixture=createLegacyFixture({storageWriteFails:true});({h,game}=fixture);dragPiece(h,game,'A',level.solution.A);assert.deepEqual(game.getState().pieces[0].placed,level.solution.A);assert.match(game.getState().saveWarning,/保存/);game.destroy();
+  const legacy={schema:1,levelId:1,version:1,placements:{A:level.solution.A},rotations:{A:0,B:0}};seed=new Map([[LEGACY_KEY,JSON.stringify(legacy)]]);fixture=createLegacyFixture({seed});({h,game}=fixture);assert.deepEqual(game.getState().pieces[0].placed,level.solution.A);assert(seed.has(LEGACY_KEY));assert(seed.has(SAVE_KEY),'explicit continue persists migrated progress');dragPiece(h,game,'B',level.solution.B);assert(seed.has(SAVE_KEY));assert(seed.has(LEGACY_KEY));game.destroy();
 });
 
-test('failed unreadable-save backup protects the original while play continues and a later write retries',()=>{
+test('[legacy source contract] failed unreadable-save backup protects the original while play continues and a later write retries',()=>{
   const original='{unreadable-current',seed=new Map([[SAVE_KEY,original]]);let backupFails=true;
-  const {h,game}=bootFixture({seed,storageWriteFails:key=>key===BACKUP_KEY&&backupFails});
+  const {h,game}=bootLegacyFixture({seed,storageWriteFails:key=>key===BACKUP_KEY&&backupFails});
   assert.match(game.getState().saveWarning,/未另存/);
   assert.equal(seed.get(SAVE_KEY),original);
   click(h,game,'home-continue');dragPiece(h,game,'A',LEVELS[0].solution.A);
@@ -125,10 +126,10 @@ test('failed unreadable-save backup protects the original while play continues a
   assert.equal(game.getState().saveWarning,'');game.destroy();
 });
 
-test('only an identical existing backup permits replacing an unreadable current save',()=>{
+test('[legacy source contract] only an identical existing backup permits replacing an unreadable current save',()=>{
   const original='{current-unreadable';
   for(const backup of ['{older-unreadable',original]){
-    const seed=new Map([[SAVE_KEY,original],[BACKUP_KEY,backup]]),{h,game}=bootFixture({seed});
+    const seed=new Map([[SAVE_KEY,original],[BACKUP_KEY,backup]]),{h,game}=bootLegacyFixture({seed});
     if(backup!==original)assert.match(game.getState().saveWarning,/未另存/);
     click(h,game,'home-continue');dragPiece(h,game,'A',LEVELS[0].solution.A);
     assert.equal(seed.get(BACKUP_KEY),backup,'never discard an earlier original');
@@ -143,12 +144,12 @@ test('destroy removes listeners and cancels scheduled work',()=>{
 });
 
 
-test('responsive safe-area layouts preserve imprecise touch placement across every authored level',()=>{
+test('[legacy source contract] responsive safe-area layouts preserve imprecise touch placement across every authored level',()=>{
   const profiles=[[320,568,64,0],[375,667,64,0],[390,844,89,34],[428,926,89,34],[430,932,95,34],[360,800,64,20],[768,1024,64,20]];
   for(const [width,height,top,bottom] of profiles)for(const level of LEVELS){
     const piece=level.pieces.at(-1),placements=JSON.parse(JSON.stringify(level.solution));delete placements[piece.id];
     const seed=new Map([[SAVE_KEY,JSON.stringify(saveForLevel(level,{placements}))]]);
-    const {h,game}=createFixture({seed,windowInfo:{windowWidth:width,windowHeight:height,pixelRatio:3,safeArea:{left:0,right:width,top:20,bottom:height-bottom}},menuButton:{bottom:top-6}});
+    const {h,game}=createLegacyFixture({seed,windowInfo:{windowWidth:width,windowHeight:height,pixelRatio:3,safeArea:{left:0,right:width,top:20,bottom:height-bottom}},menuButton:{bottom:top-6}});
 
     let current=game.getState().pieces.find(item=>item.id===piece.id);const [x,y]=current.cells[0],point={x:current.view.x+(x+.5)*current.view.u,y:current.view.y+(y+.5)*current.view.u};
     touchPoint(h,game,'TouchStart',point);touchPoint(h,game,'TouchEnd',point);h.flushFrame();

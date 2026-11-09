@@ -1,0 +1,9 @@
+{
+  "id": "cabin-regions",
+  "refs": [
+    "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/gameplay/packing/ui-art/board.png",
+    "/Users/maerun/Projects/maerun-games/packabunchas/assets/art/journal-source/play/handmade/approved-dual.png"
+  ],
+  "prompt": "Use case: infographic-diagram. TWO detailed frontview ship cabin region diagrams side by side on clean warm parchment, landscape2:1. Same cream/teal retro spaceship art identity as references. No phone UI/no pouch/no footer/nocharacters. LEFT labelled '5×3 · 中央单转舱': exact5columns3rows squarecellgrid, central3columns are a framed3x3rotating region, outermostleft andright columns remain fixed storage. One circular turnbutton seated on centralregion topLEFT corner, tiny铭牌船舱 above centralregion. RIGHT labelled '7×3 · 非对称双转区': exact7columns3rows squarecellgrid. RotatingLEFTregion occupiescolumns2,3,4 all3rows (3x3), rotatingRIGHTregion occupiescolumns6,7 TOP TWO rows(2x2). Othercells are fixed buffer:col1allrows,col5allrows,and cols6,7bottomrow. Clearly show thin copperregionframes without deleting fixedcells. Left turnbutton at3x3region topLEFTcorner, rightturnbutton at2x2region topRIGHTcorner, left/rightnameplates and OPENlocks on correspondingframe justabovegrid. Maintain cellsize equal across whole7x3surface, do not inflate2x2region to3x3. Adapt shell to full width, remain coherent ship. Soft matte handpainted paper,copper,teal, simplelegiblegeometry. No addedswitches.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-3221fe50-6640-4622-b4ff-b2fc3e29501c.png"
+}

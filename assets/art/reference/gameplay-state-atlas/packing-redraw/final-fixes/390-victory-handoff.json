@@ -1,0 +1,17 @@
+{
+  "id": "390-victory-handoff",
+  "group": "packing",
+  "width": 390,
+  "height": 844,
+  "key": "victory-handoff",
+  "state": "Route transition afterlevel1arrival. Sharedrouteartstyle, header firstchapterhandwritten星际航线. Singlelinearconstellationpath among3floatingislands, level1stamped已通关, nextlevel2centralandhighlighted, level3locked. Warmshortpaperlabel伙伴已送达 aboveislands,subtledeparturestartrail. Topbackthenmenu alignedWeChatcapsule, no bottomnavnoalbumnopartnerentry. Mainislandsfillfreedlowerarea. Shipandsoftplush matchpainting.",
+  "ref": "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/route/concepts/packing-selected.png",
+  "dest": "docs/game-design/gameplay/packing/screens/screenshots/390-victory-handoff.png",
+  "prompt": "Use this exact route screen as base. Add one small warm parchment transient toast 伙伴已送达 between title and upper island. Remove harsh glowing yellow outline around current island; subtle copper badge emphasizes currentlevel2. Keep bottomlevel1completed,middlelevel2selected,toplevel3locked,exact same path and scene. No additional buttons or bottom navigation. Preserve fullportraitlayout.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-98de2233-da78-499b-8800-6a7c3c555606.png",
+  "layout": "single-row-bottom-tools",
+  "review": "pending",
+  "refs": [
+    "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-57a83e20-b2bb-4a45-9054-f015e497377c.png"
+  ]
+}

@@ -1,3 +1,4 @@
+import {waitForResources} from './resource-ready.mjs';
 // Real-time rendering evidence; never uses the player's storage or virtual time.
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
@@ -20,13 +21,13 @@ try{
    await page.addInitScript(({key,save})=>localStorage.setItem(key,JSON.stringify(save)),{key:native?'packabunchas.rescue.wechat.v1':SAVE_KEY,save});
   }
   await page.goto(base+(native?'/spikes/wechat-minigame/tests/browser-harness.html':'/demo/'));
-  await page.waitForFunction(()=>window.render_game_to_text&&Object.values(JSON.parse(render_game_to_text()).art).every(s=>s==='ready'));
+  await waitForResources(page,{flush:false});
   const state=()=>page.evaluate(()=>JSON.parse(render_game_to_text()));
-  const tap=async id=>{
+  const tap=async id=>{await waitForResources(page,{flush:false});
    const b=(await state()).buttons.find(b=>b.id===id&&!b.disabled);assert(b,tag+' '+id);
    if(native){const v=await page.evaluate(()=>wechatViewport());await page.mouse.click(v.offsetX+(b.x+b.w/2)*v.scale,v.offsetY+(b.y+b.h/2)*v.scale);}
    else await page.locator('#control-'+id).click();
-   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));await waitForResources(page,{flush:false});
   };
   const geometry=s=>s.buttons.map(({id,x,y,w,h})=>({id,x,y,w,h}));
   async function sample(name){
@@ -43,7 +44,7 @@ try{
   }
   await sample('home');await tap('home-route');
   await page.waitForFunction(()=>JSON.parse(render_game_to_text()).pageTransition);
-  await page.screenshot({path:`${out}/${tag}-fade.png`});await sample('route');
+  await waitForResources(page,{flush:false});await page.screenshot({path:`${out}/${tag}-fade.png`});await sample('route');
   await tap('friends');await sample('friends');await tap('page-home');await page.waitForTimeout(550);
   await tap('home-album');await sample('album');await tap('album-card-1');await sample('postcard');
   await tap('page-home');await page.waitForTimeout(550);await tap('home-continue');await sample('play');

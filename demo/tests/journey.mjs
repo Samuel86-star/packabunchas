@@ -1,3 +1,4 @@
+import {waitForResources} from './resource-ready.mjs';
 import {returnHome} from './browser-navigation.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
@@ -16,11 +17,11 @@ async function fixture(save){
     window.paints=0;const clear=CanvasRenderingContext2D.prototype.clearRect;
     CanvasRenderingContext2D.prototype.clearRect=function(...args){window.paints++;return clear.apply(this,args);};
   },{key:SAVE_KEY,save});
-  await page.goto('http://127.0.0.1:8765/demo/');await page.waitForFunction(()=>!!window.render_game_to_text);
-  return {page,context,read:()=>page.evaluate(()=>JSON.parse(window.render_game_to_text())),click:async id=>{await page.locator('#control-'+id).click();await page.waitForTimeout(50);}};
+  await page.goto('http://127.0.0.1:8765/demo/');await waitForResources(page);
+  return {page,context,read:()=>page.evaluate(()=>JSON.parse(window.render_game_to_text())),click:async id=>{await page.locator('#control-'+id).click();await waitForResources(page);await page.waitForTimeout(50);}};
 }
 function cleared(n){const s=freshSave();for(let i=1;i<=n;i++)s.cleared[i]=s.independent[i]=true;return s;}
-async function idle(page){await page.waitForFunction(()=>Object.values(JSON.parse(window.render_game_to_text()).art).every(s=>s==='ready'));await page.waitForTimeout(150);const n=await page.evaluate(()=>window.paints);await page.waitForTimeout(400);assert.equal(await page.evaluate(()=>window.paints),n,'milestone pages stop drawing when idle');}
+async function idle(page){await waitForResources(page);await page.waitForTimeout(150);const n=await page.evaluate(()=>window.paints);await page.waitForTimeout(400);assert.equal(await page.evaluate(()=>window.paints),n,'milestone pages stop drawing when idle');}
 try{
   // A previously finished twelve-level save has no new milestone fields.
   let f=await fixture(cleared(12));await f.click('home-continue');assert.equal((await f.read()).level.id,13);
@@ -47,7 +48,7 @@ try{
   for(const [id,stage] of [[12,'postcard'],[16,'arrival']]){
     const save=cleared(id);save.current=newAttempt(LEVELS[id-1]);save.current.placements=structuredClone(LEVELS[id-1].solution);for(const [p,pose]of Object.entries(save.current.placements))save.current.rotations[p]=pose.r;
     save.pendingResult={levelId:id,first:true,independent:true,stage};f=await fixture(save);
-    if(id===12){assert.equal((await f.read()).mode,'postcard');await idle(f.page);await f.page.reload();assert.equal((await f.read()).mode,'postcard');await f.click('journey-next');await f.page.evaluate(()=>advanceTime(1320));assert.equal((await f.read()).mode,'chapter');await f.click('level-13');}
+    if(id===12){assert.equal((await f.read()).mode,'postcard');await idle(f.page);await f.page.reload();await waitForResources(f.page);assert.equal((await f.read()).mode,'postcard');await f.click('journey-next');await f.page.evaluate(()=>advanceTime(1320));assert.equal((await f.read()).mode,'chapter');await f.click('level-13');}
     else{assert.equal((await f.read()).mode,'play');await f.page.reload();await f.click('home-continue');}
     assert.equal((await f.read()).mode,'play');assert.equal((await f.read()).level.id,id+1);
     checks.push(stage+' legacy save resolves its automatic destination and survives reload');await f.context.close();
@@ -59,7 +60,7 @@ try{
     await f.click('menu');await returnHome(f.page);
     assert.equal((await f.read()).buttons.find(b=>b.id==='home-continue').label,id===30?'回看救援旅途':`继续第 ${String(id+1).padStart(2,'0')} 关`);
     if(id===12){
-      await f.page.waitForFunction(()=>Object.values(JSON.parse(window.render_game_to_text()).art).every(s=>s==='ready'));
+      await waitForResources(f.page);
       await f.page.evaluate(()=>advanceTime(1000));await f.page.screenshot({path:out+'/home-continue-13.png'});
     }
     await f.click('home-continue');assert.equal((await f.read()).mode,id===30?'chapter':'play');

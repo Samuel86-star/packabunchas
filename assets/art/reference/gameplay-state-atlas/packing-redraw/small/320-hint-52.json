@@ -1,0 +1,14 @@
+{
+  "id": "320-hint-52",
+  "group": "packing",
+  "width": 320,
+  "height": 568,
+  "key": "hint-52",
+  "state": "Level52 TWO sidebyside3x3 squarecabins insamecreamtealship. HUD52·船舱拼装,2/6. FixedmintLtriomino leftatglobal(1,1),(2,1),(1,2);yellowverticaldomino rightat(4,0),(4,1). Four candidatesgreenT,coralLheavy,blueI,purpleIheavy, each3or4cells andsoftcontinuousplush. Right cabinlockselector highlightedwithcopperpin, inlinepaperhint 换右舱固定，让左舱转动. Smallpapercontrols 左舱固定 / 换右舱固定. Footer撤销/转舱/提示. No modal.",
+  "ref": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-67e07fb8-d692-4eae-ac9c-cc3d53959af2.png",
+  "dest": "docs/game-design/gameplay/packing/screens/screenshots/320-hint-52.png",
+  "prompt": "Use case: ui-mockup. Edit this exact approved state into a shorter 320:568 portrait screen, high-resolution 9:16. Preserve the same ship, exact grid dimensions, plush shapes, colors, counters, text, overlay and state. Keep TOP LEFT back arrow then menu, aligned with TOP RIGHT native capsule. Reduce vertical whitespace to adapt, not by squeezing objects. Bottom leather controls contain exactly one row of three tools, anchored just above safe bottom. No bottom return row. Enlarge actual playable cabin and waiting pouch where space permits. Keep natural warm paper and tactile felt, readable Chinese, all elements fully visible. Do not introduce extra ship windows, characters, buttons or UI.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-5387bca0-b2a8-4452-9912-e3a87467996f.png",
+  "layout": "single-row-bottom-tools",
+  "review": "pending"
+}

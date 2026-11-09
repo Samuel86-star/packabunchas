@@ -1,10 +1,14 @@
 {
   "asset": "boat-hull.png",
   "tool": "OpenAI built-in image_gen, transparent background",
-  "references": [
-    "assets/art/journal-native/cabin-complete.png",
-    "docs/game-design/gameplay/packing/screens/screenshots/390-play-idle-single.png"
-  ],
+  "historicalReferences": {
+    "gitRevision": "2f6e938e58cf46009033b806634fd65a8d05733d",
+    "paths": [
+      "assets/art/journal-native/cabin-complete.png",
+      "docs/game-design/screenshots/390-play-idle-single.png"
+    ],
+    "recordedScreenshotPath": "docs/game-design/gameplay/packing/screens/screenshots/390-play-idle-single.png"
+  },
   "prompt": "Create one production game sprite: a single empty small spacecraft hull viewed exactly top-down, pointing right, with an overall hull width-to-height ratio about 1.4:1, isolated with genuinely transparent background. Use both provided project images only as style and material references: match the existing finely detailed handmade watercolor game art, aged cream painted metal, muted teal structures, warm brass rivets, subtle wear and soft warm light. The large OPEN empty cockpit occupies approximately 60% of the boat's length and 60% of its height, with dark teal fabric lining, ready for a separate character sprite to be composited on top. Clearly distinguish the right-facing bow from the left rear engine nozzle. Include a small soft contact shadow. Render with precise but painterly texture readable at tiny size, not flat vector art. No character, face, person, text, numbers, letters, badge characters, grid, background, scene, platform, or other objects. Complete hull fully visible with modest transparent margins.",
   "dimensions": [1484, 1060],
   "alpha": "RGBA; transparent and opaque pixels present"

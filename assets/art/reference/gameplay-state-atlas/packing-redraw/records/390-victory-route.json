@@ -1,0 +1,14 @@
+{
+  "id": "390-victory-route",
+  "group": "packing",
+  "width": 390,
+  "height": 844,
+  "key": "victory-route",
+  "state": "Stable linear route afterlevel1complete, sameapprovedroutecomposition andstarrycloudbackground. Level1lowernode已通关,level2centerselected parchmentnumber and leather出发,level3uppernode locked. One continuousdottedpath, one highlightedcurrentnode, no branches,no bottomnav. Header firstchapter星际航线,progress已完成1/12. Backthenmenu topalignednativecapsule. Packingislands showlittlecreamtealshipwithsoftshapedplush puzzle, no extragamemodeentrances.",
+  "ref": "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/route/concepts/packing-selected.png",
+  "dest": "docs/game-design/gameplay/packing/screens/screenshots/390-victory-route.png",
+  "prompt": "Edit this full-screen game art using the specified state, preserve premium handmade storybook art, same characters and ship. One full-screen image, aspect390:844. Stable linear route afterlevel1complete, sameapprovedroutecomposition andstarrycloudbackground. Level1lowernode已通关,level2centerselected parchmentnumber and leather出发,level3uppernode locked. One continuousdottedpath, one highlightedcurrentnode, no branches,no bottomnav. Header firstchapter星际航线,progress已完成1/12. Backthenmenu topalignednativecapsule. Packingislands showlittlecreamtealshipwithsoftshapedplush puzzle, no extragamemodeentrances. Avoid any repeated navigation action. Follow given state, not genericboardinglayout.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-57a83e20-b2bb-4a45-9054-f015e497377c.png",
+  "layout": "single-row-bottom-tools",
+  "review": "pending"
+}

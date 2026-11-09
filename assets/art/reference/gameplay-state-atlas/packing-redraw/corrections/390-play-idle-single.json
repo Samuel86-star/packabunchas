@@ -1,0 +1,15 @@
+{
+  "id": "390-play-idle-single",
+  "group": "packing",
+  "width": 390,
+  "height": 844,
+  "key": "play-idle-single",
+  "state": "Same initial level4 4x3 board empty 0/3, exactly same three waiting companions, mint L, yellow L, purple square. Only one companion gently blinking eyes as idle, no alternate UI.",
+  "ref": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-a83d2447-9fd3-4451-9aff-748a8d80cf84.png",
+  "dest": "docs/game-design/gameplay/packing/screens/screenshots/390-play-idle-single.png",
+  "prompt": "Precise local correction of this complete game screen. Keep the full image, exact art style, materials, content, proportions, and 390:844 portrait aspect. Restore the TOP NAVIGATION: a cream thin back arrow at far left, a cream three-line MENU immediately to its right, and the native WeChat capsule '••• | ○' at far right, with all centers on the SAME horizontal line and comfortable top margin. The capsule contains ONLY native dots and circle, never game data. Do not remove the menu. Bottom remains exactly ONE row of three tools, no bottom return button. Undo and rotate are disabled. Keep the board and plush unchanged. Do not redesign anything else.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-fcd9d0a7-ad7b-493c-99df-62556a19e985.png",
+  "layout": "single-row-bottom-tools",
+  "review": "pending",
+  "repair": "Undo and rotate are disabled. Keep the board and plush unchanged."
+}

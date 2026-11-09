@@ -1,6 +1,8 @@
 import test from 'node:test';
+// Legacy source-catalog/UI contract; formal packing uses its own native tests.
+const legacyTest=(name,fn)=>test('[legacy source contract] '+name,fn);
 import assert from 'node:assert/strict';
-import {createFixture,click,touchPoint} from './runtime-harness.mjs';
+import {createLegacyFixture,click,touchPoint} from './runtime-harness.mjs';
 
 const devices=[
   [320,480,20,24,32,224,0], [320,568,20,24,32,224,0],
@@ -9,8 +11,8 @@ const devices=[
 ];
 function screen(game,b){const v=game.getViewport();return {x:v.offsetX+b.x*v.scale,y:v.offsetY+b.y*v.scale,w:b.w*v.scale,h:b.h*v.scale};}
 function cornerTap(h,game,id,fx,fy){const b=game.getState().buttons.find(b=>b.id===id),s=game.getViewport().scale,p={x:b.x+(fx?b.w-1/s:1/s),y:b.y+(fy?b.h-1/s:1/s)};touchPoint(h,game,'TouchStart',p);touchPoint(h,game,'TouchEnd',p);h.flushFrame();}
-for(const [width,height,status,top,ch,left,bottom] of devices)test(`navigation touch boundaries ${width}x${height}, capsule left ${left}`,()=>{
- const {h,game}=createFixture({windowInfo:{windowWidth:width,windowHeight:height,pixelRatio:3,statusBarHeight:status,safeArea:{top:status,left:0,right:width,bottom:height-bottom}},menuButton:{top,bottom:top+ch,left,right:width-8,width:width-8-left,height:ch}});
+for(const [width,height,status,top,ch,left,bottom] of devices)legacyTest(`navigation touch boundaries ${width}x${height}, capsule left ${left}`,()=>{
+ const {h,game}=createLegacyFixture({windowInfo:{windowWidth:width,windowHeight:height,pixelRatio:3,statusBarHeight:status,safeArea:{top:status,left:0,right:width,bottom:height-bottom}},menuButton:{top,bottom:top+ch,left,right:width-8,width:width-8-left,height:ch}});
  try{
   for(const entry of ['home-route','home-friends','home-album']){
    for(const [fx,fy] of [[0,0],[1,0],[0,1],[1,1]]){

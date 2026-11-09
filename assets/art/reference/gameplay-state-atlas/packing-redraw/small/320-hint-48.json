@@ -1,0 +1,14 @@
+{
+  "id": "320-hint-48",
+  "group": "packing",
+  "width": 320,
+  "height": 568,
+  "key": "hint-48",
+  "state": "Level48 dual-cabin art and geometry exactly TWO3x3cabinapertures sidebyside. 2/6 fixedmintLtriomino atglobal(0,1),(1,1),(0,2);yellowverticaldomino(3,1),(3,2). Fourcandidates greenT4,coralL3heavy,blueI3,purpleI3heavy. Contextual nonmodal hint: subtle outline aroundgreenT and emptyupperleftcabin area, small stitched① tags, no fills coveringfixedplush. Paper message 先把①拖进左舱，再一起转向. HUD48·船舱拼装;footer转舱/撤销/提示.",
+  "ref": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-184a7d2f-218b-4454-8596-043c4e8f5c91.png",
+  "dest": "docs/game-design/gameplay/packing/screens/screenshots/320-hint-48.png",
+  "prompt": "Use case: ui-mockup. Edit this exact approved state into a shorter 320:568 portrait screen, high-resolution 9:16. Preserve the same ship, exact grid dimensions, plush shapes, colors, counters, text, overlay and state. Keep TOP LEFT back arrow then menu, aligned with TOP RIGHT native capsule. Reduce vertical whitespace to adapt, not by squeezing objects. Bottom leather controls contain exactly one row of three tools, anchored just above safe bottom. No bottom return row. Enlarge actual playable cabin and waiting pouch where space permits. Keep natural warm paper and tactile felt, readable Chinese, all elements fully visible. Do not introduce extra ship windows, characters, buttons or UI.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-484321fe-c4c2-4a0c-98aa-14f8f6ab8bae.png",
+  "layout": "single-row-bottom-tools",
+  "review": "pending"
+}

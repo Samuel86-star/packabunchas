@@ -1,0 +1,14 @@
+{
+  "id": "320-play-idle-single",
+  "group": "packing",
+  "width": 320,
+  "height": 568,
+  "key": "play-idle-single",
+  "state": "Same initial level4 4x3 board empty 0/3, exactly same three waiting companions, mint L, yellow L, purple square. Only one companion gently blinking eyes as idle, no alternate UI.",
+  "ref": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-32232ff9-3a1c-4300-97cc-e7d686423a99.png",
+  "dest": "docs/game-design/gameplay/packing/screens/screenshots/320-play-idle-single.png",
+  "prompt": "Edit the supplied COMPLETE game screen using exactly this new approved functional layout: top-left back is the ONLY route exit; footer is SINGLE ROW ONLY with 撤销 / 旋转 (or 转舱 when dual) / 提示, anchored just above bottom safe margin. NEVER add a second footer row, return pill, navigation tab or replacement CTA; all saved space belongs to the enlarged playable ship cabin and taller cream-paper-lined companion pouch. Preserve the same art, warm watercolor starry background, cream/teal spaceship identity, thick soft felt bodies and readable warm handwritten lettering. Keep paper/leather/felt/metal distinct, matte and handcrafted, no flat vector substitutes or stretched material. All screen content comfortably visible; antenna must not touch HUD, at least one clear small gap. ONE full screen only. Aspect 320:568. Exact requested state: Same initial level4 4x3 board empty 0/3, exactly same three waiting companions, mint L, yellow L, purple square. Only one companion gently blinking eyes as idle, no alternate UI. Short9:16mobile keep fullbuttons/characters no clipping, reducepaddingnotfont. If showing a modal keep it above dimmed board; modal actions may include exit but MAIN GAME footer must be single3toolrow withoutreturn. Counts inHUD describeactualplacedcompanions notgridcells. For dualboard exactly2 square3x3windows. Explicitpaperinstruction 填满两舱18格 forduals; NO12格 labelondual. Neveraddhard internal seam/grid onplushbodies. Keep heavy tags onlycoral/purple, fixedpins onlymint/yellow.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-d6f254b3-e7e7-4faf-9f98-2a716d554721.png",
+  "layout": "single-row-bottom-tools",
+  "review": "pending"
+}

@@ -1,0 +1,12 @@
+{
+  "generator": "built-in image_gen.imagegen",
+  "useCase": "precise-object-edit",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-f94b5b48-05b0-412c-988f-c3bdebf88ad9.png",
+  "prompt": "Precise-object-edit of this exact game UI. Change ONLY the small icon above the bottom middle label 旋转. Replace the two-arrow circular refresh/sync symbol with the established game's ROTATE symbol: a small hollow square at lower left, with a single clockwise QUARTER-TURN curved arrow above it bending toward the right then downward, one arrowhead pointing DOWN at the right. Not a full-circle arrow, no two arrows, no refresh icon. Keep the new glyph muted low-opacity beige because the button is disabled in this initial empty-board state. Preserve exactly EVERYTHING else: canvas size/aspect, positions, colors, empty 4columns x3rows board, all text, plush shapes, UI controls, margins, backgrounds. Do not recolor or regenerate any other regions. Return the same complete screen.",
+  "referenceRoles": {
+    "target": "initial-small",
+    "style": "concepts/board.png retains approved screen layout; original single-ui.png and demo/journal-ui.js:board establish shared cabin-floor semantics",
+    "rotation": "demo/render.js:iconShape rotate; demo/journal-ui.js:controls and dock share one square-and-clockwise-turn glyph"
+  },
+  "deviceRun": false
+}

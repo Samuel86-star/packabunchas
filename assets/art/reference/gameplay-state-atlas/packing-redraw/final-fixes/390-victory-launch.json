@@ -1,0 +1,18 @@
+{
+  "id": "390-victory-launch",
+  "group": "packing",
+  "width": 390,
+  "height": 844,
+  "key": "victory-launch",
+  "state": "Level1success, twohorizontal softdominoes mintandyellowfill2x2cabin. HUD伙伴已登船,2/2, subtitle第一船，出发！. Samecreamtealshipnowgentlyliftingaboveclouds, hatchwindows showtwo cheerfulplush. Keepnavigation andsafezone,removeemptycandidatepouchandeditingfooterfortransientdeparturestate. Smallpapertext伙伴们，下一站见！ and single discreetlowerpill跳过动画. Craftstorybooksparkles sparingly,no noisyglow.",
+  "ref": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-840c007f-3ef3-4234-ac90-079ace1d51e6.png",
+  "dest": "docs/game-design/gameplay/packing/screens/screenshots/390-victory-launch.png",
+  "prompt": "Change ONLY the bottom controls of this departure animation frame: REMOVE the three round hammer,rotate,trash buttons. Replace them with ONE modest centered parchment pill labelled 跳过动画. Preserve everything else exactly including two plush dominoes,2/2,back/menu/capsule,ship,stars,text. No editing toolbar during departure animation. Same portrait dimensions.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-06769ad3-2545-4452-a8d7-22d821580a4a.png",
+  "layout": "single-row-bottom-tools",
+  "review": "pending",
+  "repair": "Exactly TWO companions, mint and yellow horizontal dominoes in a2x2cabin. REMOVE the duplicate little characters from both side portholes; restore blueglass portholes. Remove visible extra gridlines so central2x2gridonly. Keep otherart.",
+  "refs": [
+    "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-d12622f3-09a6-4997-b106-848e61f65541.png"
+  ]
+}

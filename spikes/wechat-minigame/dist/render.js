@@ -1,10 +1,10 @@
 // Generated from demo/render.js by build.mjs. Do not edit.
-const {resourceState,paintResourceLoading}=require('./resource-loading.js');
+const {createPackingView,packingLayout}=require('./packing-view.js');
+const {resourceState,paintResourceLoading,pageResourceIds}=require('./resource-loading.js');
 const {ROUTE_DEPARTURE_MS,journalPlayFrame,journalRouteCamera,journalRouteDepth,paintJournalRouteDust,journalSkyActive,paintJournalSky,journalFadeOpacity}=require('./journal-atmosphere.js');
 const {journalNavigationLayout,journalNavigationSecondary}=require('./journal-navigation.js');
 const {orient,validPlacement,cabinsFor}=require('./core.js');
 const {createJournalUI}=require('./journal-ui.js');
-const {seatGoalView,paintSeatStamp,paintSeatCorners}=require('./seat-ui.js');
 const {CAMPAIGN}=require('./levels.js');
 const {compilePath,replayPath,roundedRectPath}=require('./canvas-path.js');
 const {buttonMaterial,panelMaterial}=require('./linked-materials.js');
@@ -54,9 +54,9 @@ function makeRenderer(canvas,options={}){
   let c=canvas.getContext('2d');
   if(!c)throw new Error('A 2D canvas context is required');
   const viewportSource=options.viewport??(()=>({width:W,height:H,pixelRatio:globalThis.devicePixelRatio||1}));
-  let viewport,flow=true,artStatus={};
+  let viewport,flow=true,artStatus={},resourceLoader=null,preparingResources=false,requiredIds=null,demandSignature='',lastResourceUI=null;
   const art={};
-  let previousMode=null,fadeSurface=null,fadeCaptured=false,preparedFadeMode=null,journal=null,seatView=null;
+  let previousMode=null,fadeSurface=null,fadeCaptured=false,preparedFadeMode=null,journal=null,packingView=null;
   // Fixed geometry: no random allocations, new assets or cached dynamic paths during travel.
   // UI anchors use a flexible vertical rhythm. Puzzle cells and artwork keep
   // uniform proportions; their origins are laid out before drawing.
@@ -66,7 +66,7 @@ function makeRenderer(canvas,options={}){
     // background. Re-acquire it before the drawing state is reset, or every
     // later frame paints into a dead surface.
     const live=canvas.getContext('2d');
-    if(live&&live!==c){c=live;journal?.setContext?.(c);}
+    if(live&&live!==c){c=live;journal?.setContext?.(c);packingView?.setContext(c);}
     fadeCaptured=false;preparedFadeMode=null;if(fadeSurface){fadeSurface.width=1;fadeSurface.height=1;}
     const source=viewportSource()??{},width=Number(source.width)||W,height=Number(source.height)||H;
     const requestedPixelRatio=Number(source.pixelRatio),pixelRatio=Math.min(requestedPixelRatio>0?requestedPixelRatio:1,2);
@@ -79,8 +79,10 @@ function makeRenderer(canvas,options={}){
   }
   resize();
   const font=options.touchOnly?'sans-serif':'"PingFang SC","Microsoft YaHei",system-ui,sans-serif';
-  let journalFont=font;
-  journal=createJournalUI({context:c,art,catalog,createSurface:options.createSurface,viewport:()=>viewport,font:()=>journalFont,icon:iconShape,contour:cellContourCommands,timing:{fragmentReveal:FRAGMENT_REVEAL_MS,fragmentFlight:FRAGMENT_FLIGHT_MS}});
+  const fontFamily=family=>JSON.stringify(String(family).replace(/^(["'])(.*)\1$/, '$2'));
+  let journalFont=font,packingFont=fontFamily('Packing Journal'),displayFont=fontFamily('Storybook Display');
+  packingView=createPackingView({context:c,art,createSurface:options.createSurface,viewport:()=>viewport,font:()=>packingFont,displayFont:()=>displayFont+','+packingFont});
+  journal=createJournalUI({context:c,art,catalog,createSurface:options.createSurface,viewport:()=>viewport,font:()=>catalog.packingRuntime?journalFont+','+packingFont:journalFont,displayFont:()=>displayFont+','+journalFont,icon:iconShape,contour:cellContourCommands,timing:{fragmentReveal:FRAGMENT_REVEAL_MS,fragmentFlight:FRAGMENT_FLIGHT_MS}});
   function text(s,x,y,size=16,color=INK,weight=500,align='left',maxWidth=Infinity,centered=false,family=font){
     // Native Canvas font parsers need a simple weight and family; intermediate
     // CSS weights can leave the preceding (often 10px) font active on devices.
@@ -191,7 +193,7 @@ function makeRenderer(canvas,options={}){
     const oldFlow=flow,k=flow?Math.min(1,viewport.logicalHeight/H):1;c.save();c.translate(x,Y(y));c.scale(k,k);flow=false;c.globalAlpha=alpha;
     if(pop){c.translate(cw*u/2,ch*u/2);c.scale(1+pop,1-pop);c.translate(-cw*u/2,-ch*u/2);}
     const shape=cellContourCommands(cells,u);
-    journal.creature(piece,cells,shape,u,{selected,emphasized,happy,blink,seatGoal:seatView?.pieceId===piece.id,seatSatisfied:seatView?.satisfied});flow=oldFlow;c.restore();
+    journal.creature(piece,cells,shape,u,{selected,emphasized,happy,blink});flow=oldFlow;c.restore();
   }
   function iconShape(name,x,y,size,color){
     c.save();c.translate(x,Y(y));c.scale(size/20,size/20);c.strokeStyle=color;c.fillStyle=color;c.lineWidth=2.4;c.lineCap='round';c.lineJoin='round';c.beginPath();
@@ -229,9 +231,24 @@ function makeRenderer(canvas,options={}){
     fadeSurface.getContext('2d').drawImage(canvas,0,0,fadeSurface.width,fadeSurface.height);
     fadeCaptured=true;
   }
+  function prepareResources(ui){
+    lastResourceUI=ui;
+    if(!resourceLoader)return;
+    const ids=pageResourceIds(ui,catalog),signature=ids.join('|');
+    if(signature===demandSignature)return;
+    demandSignature=signature;requiredIds=ids;
+    journal.clearArtwork();packingView?.clear();
+    preparingResources=true;
+    try{resourceLoader.enter(ids.filter(id=>!['journal-font','packing-font','storybook-font'].includes(id)));}finally{preparingResources=false;}
+  }
   function draw(ui){
-    const loading=resourceState(artStatus);
+    if(ui.mode)prepareResources(ui);
+    const loading=resourceState(artStatus,requiredIds);
     if(loading.phase!=='ready'){fadeCaptured=false;preparedFadeMode=null;previousMode=null;return paintResourceLoading(c,canvas,viewport,art,loading,journalFont);}
+    if(catalog.packingRuntime&&['play','launch'].includes(ui.mode)){
+      c.save();const q=viewport.pixelRatio*viewport.scale;c.setTransform(q,0,0,q,viewport.pixelRatio*viewport.offsetX,viewport.pixelRatio*viewport.offsetY);
+      const result=packingView.draw(ui);c.restore();previousMode=ui.mode;return result;
+    }
     // Allocate during the camera push or late ascent, then snapshot before handoff.
     // This keeps allocation/canvas copying out of the cold first puzzle frame.
     const finishingLaunch=ui.mode==='launch'&&!ui.reduced&&!ui.modal&&ui.launchTime>=LAUNCH_MS-200;
@@ -245,7 +262,6 @@ function makeRenderer(canvas,options={}){
       if(fadeSurface){if(fadeSurface.width!==1)fadeSurface.width=1;if(fadeSurface.height!==1)fadeSurface.height=1;}
     }
     previousMode=ui.mode;
-    seatView=['play','launch'].includes(ui.mode)?seatGoalView(ui):null;
     flow=false;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,canvas.width,canvas.height);c.save();
     c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
     const route=ui.mode==='chapter'&&journal.ready(),routeGeometry=route?journal.routeGeometry(ui):null;
@@ -301,12 +317,11 @@ function makeRenderer(canvas,options={}){
     }else if(ui.mode==='preview-complete'){
       settingsCapsule();
       text('试玩完成',195,190,33,'#fff0c7',850,'center');
-      if(chapterFor(ui.level.id))asset('journal-postcard-'+chapterFor(ui.level.id).id,95,250,200,230);
-      else for(const [i,l]of (catalog.previewLevels??[]).entries())add({id:'prototype-'+l.id,label:`试玩第 ${l.id} 关`,x:65,y:275+i*70,w:260,h:54,kind:'postcard-main',action:'preview-level:'+l.id});
-      text(`第 ${ui.level.id} 关 · 满载出发`,195,530,24,chapterFor(ui.level.id)?'#fff0c7':'#513e30',750,'center',332);
-      text('试玩不会改变正式进度和收藏',195,570,14,chapterFor(ui.level.id)?'#cde8da':'#725c46',550,'center',332);
+      asset('journal-postcard-'+chapterFor(ui.level.id).id,95,250,200,230);
+      text(`第 ${ui.level.id} 关 · 满载出发`,195,530,24,'#fff0c7',750,'center',332);
+      text('试玩不会改变正式进度和收藏',195,570,14,'#cde8da',550,'center',332);
       if(ui.level.id<LEVELS.length)add({id:'preview-next',label:`试玩第 ${ui.level.id+1} 关`,x:45,y:635,w:300,h:60,kind:'postcard-main',action:'preview-level:'+(ui.level.id+1)});
-      collectionReturn('preview-exit',chapterFor(ui.level.id)?'返回试玩选关':'返回原页面','preview-exit');
+      collectionReturn('preview-exit','返回试玩选关','preview-exit');
     }else if(ui.mode==='play'||ui.mode==='launch'){
       const {level,a,geometry:g}=ui;
       flow=false;journal.playHeader(ui,add);flow=true;
@@ -395,7 +410,6 @@ function makeRenderer(canvas,options={}){
       if(preview){const p=level.pieces.find(p=>p.id===preview.id);if(p){creature(p,b.x+preview.pose.x*b.u,b.y+preview.pose.y*b.u,b.u,preview.pose.r,{alpha:.3,selected:preview.valid});const cells=orient(p.cells,preview.pose.r);c.save();c.translate(b.x+preview.pose.x*b.u,b.y+preview.pose.y*b.u);c.lineWidth=2.7;c.setLineDash([6,4]);c.strokeStyle=preview.valid?TEAL:'#c46562';strokeCommands(cellContourCommands(cells,b.u));c.restore();}}
       if(hintRemove){const p=g.pieces.find(p=>p.id===a.hint.id);c.save();c.translate(p.view.x,p.view.y);c.lineWidth=4;c.strokeStyle='#db7a60';c.setLineDash([6,4]);strokeCommands(cellContourCommands(p.oriented,b.u));c.restore();}
       catalog.feel?.paint(c,ui,b);catalog.ui?.board(c,ui,b);
-      paintSeatStamp(c,b,seatView);paintSeatCorners(c,b,seatView);
       }
       if(launching&&closed>0)cargoHatch(b,closed);
       c.restore();catalog.feel?.overlay(c,ui,b);flow=true;
@@ -432,7 +446,7 @@ function makeRenderer(canvas,options={}){
   }
   function screenToGame({x,y}){return {x:(x-viewport.offsetX)/viewport.scale,y:(y-viewport.offsetY)/viewport.scale};}
   function getViewport(){return {...viewport};}
-  return {destroy(){journal.clearArtwork();if(fadeSurface){fadeSurface.width=1;fadeSurface.height=1;}},draw,resize,screenToGame,getViewport,getRouteLayout:ui=>journal.ready()?journal.routeGeometry(ui):null,setJournalFont:family=>{journalFont=JSON.stringify(family);},setArtAsset:(id,image)=>{art[id]=image;journal.clearArtwork();},setArtStatus:state=>{artStatus={...state};},getArtStatus:()=>({...artStatus}),getResourceState:()=>resourceState(artStatus),getLayout:(level,a)=>catalog.ui?.layout(level,a,{...viewport,journal:true})??layout(level,a,viewport.logicalHeight)};
+  return {destroy(){resourceLoader?.destroy();for(const id of Object.keys(art))delete art[id];journal.clearArtwork();packingView?.clear();if(fadeSurface){fadeSurface.width=1;fadeSurface.height=1;}},draw,prepareResources,releaseResources(){demandSignature='';resourceLoader?.enter([]);journal.clearArtwork();packingView?.clear();if(fadeSurface){fadeSurface.width=1;fadeSurface.height=1;}},setResourceLoader:loader=>{resourceLoader=loader;demandSignature='';if(lastResourceUI)prepareResources(lastResourceUI);},resize,screenToGame,getViewport,getRouteLayout:ui=>journal.ready()?journal.routeGeometry(ui):null,getPackingMetrics:()=>packingView.getMetrics(),getHomeMetrics:()=>journal.getHomeMetrics(),setDisplayFont:family=>{displayFont=fontFamily(family);},setPackingFont:family=>{packingFont=fontFamily(family);},setJournalFont:family=>{journalFont=fontFamily(family);},setArtAsset:(id,image)=>{if(image)art[id]=image;else delete art[id];journal.clearArtwork();packingView?.clear();},setArtStatus:state=>{artStatus={...state};return !preparingResources;},getArtStatus:()=>({...artStatus}),getResourceState:()=>({...resourceState(artStatus,requiredIds),residentCount:Object.keys(art).length,decodedRGBABytes:Object.values(art).reduce((n,image)=>n+(image.width||0)*(image.height||0)*4,0)}),getLayout:(level,a,page=0)=>catalog.packingRuntime?packingLayout(level,a,viewport,page):catalog.ui?.layout(level,a,{...viewport,journal:true})??layout(level,a,viewport.logicalHeight)};
 }
 
 module.exports={W,FRIEND_CARD,LAUNCH_MS,ENTRY_MS,FRAGMENT_REVEAL_MS,FRAGMENT_FLIGHT_MS,FRAGMENT_TRANSFER_MS,CHAPTER_TRANSFER_MS,POSTCARD_REVEAL_MS,STAR_TRAVEL_MS,ROUTE_GUIDE_MS,cellContourCommands,layout,makeRenderer,H};

@@ -1,0 +1,12 @@
+{
+  "id": "320-play-save-blocked",
+  "group": "packing",
+  "width": 320,
+  "height": 568,
+  "key": "play-save-blocked",
+  "state": "Level1packing empty2x2grid, twohorizontalplushdomino mintandyellow waiting inpaperlinedpouch2位. HUD船舱拼装,0/2. Smallwarmparchmentwarning 保存暂不可用，请稍后重试, nofakeerroronpieces. Bottomsame3toolrow and distinct pill重试保存 below; secondarytext左上返回键 stillvisible andhonest noauto-saveclaim. Warm clear nonfrustratingstatus notcheapredbanner.",
+  "ref": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-a9a5730e-fdc1-4193-ad58-84301f9fa23c.png",
+  "dest": "docs/game-design/gameplay/packing/screens/screenshots/320-play-save-blocked.png",
+  "prompt": "Edit this exact screen into shorter320:568 portrait9:16, highresolution. Preserve all characters, geometry, counters, Chinese text and state. Keep topback thenmenu alignednativecapsule. Reduce whitespace, do notstretch orclip. Preserve single row of3tools immediately above bottomsafearea. No bottom返回航线 row. Enlarge actual cabin/pouch as space permits. Samewarmhandmadepaper,leather,felt art, notnewdesign.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-4c96ace0-0a5f-4e1b-8924-f2478d60b993.png"
+}

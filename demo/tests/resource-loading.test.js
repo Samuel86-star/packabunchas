@@ -9,7 +9,7 @@ import {PRODUCTION_CAMPAIGN as catalog} from '../production-campaign.js';
 import {freshSave} from '../storage.js';
 import {newAttempt} from '../core.js';
 import {harness,loadRendererArt,createFixture,click} from '../../spikes/wechat-minigame/tests/runtime-harness.mjs';
-const ready=()=>Object.fromEntries([...JOURNAL_ART_ASSETS.map(a=>[a.id,'ready']),['journal-font','ready']]);
+const ready=()=>Object.fromEntries([...JOURNAL_ART_ASSETS.map(a=>[a.id,'ready']),['journal-font','ready'],['packing-font','ready'],['storybook-font','ready']]);
 
 test('loading cannot falsely report ready before every required picture and font',()=>{
  assert.equal(resourceState({}).phase,'loading');
@@ -57,4 +57,20 @@ test('native first boot has only loading/retry controls until pictures complete,
   assert.equal(game.getState().resources.phase,'loading');h.images.at(-1).onload();h.flushFrame();
   assert.equal(game.getState().resources.phase,'ready');assert(game.getState().buttons.some(b=>b.id==='home-continue'));assert.deepEqual(game.getState().progress,before);
  }finally{game.destroy();}
+});
+
+test('browser image decoding gates readiness and an old decode cannot publish after leaving',async()=>{
+ const images=[],states=[],delivered=[],released=[];let finishDecode;
+ const loader=loadGameArt({assets:[{id:'a',file:'a.png'},{id:'b',file:'b.png'}],initialIds:[],createImage:()=>{const image={decode:()=>new Promise(resolve=>{finishDecode=resolve;})};images.push(image);return image;},resolve:f=>f,onAsset:(id,image)=>delivered.push([id,image]),onState:s=>states.push(s),releaseImage:image=>released.push(image)});
+ loader.enter(['a']);images[0].onload();await Promise.resolve();assert.equal(states.at(-1).a,'loading');
+ loader.enter(['b']);finishDecode();await Promise.resolve();await Promise.resolve();assert.equal(delivered.length,0);assert.deepEqual(released,[images[0]]);
+ loader.destroy();assert.equal(images[1].onload,null);
+});
+
+test('a late native image callback cannot resurrect a departed page, and shared current images are reused',()=>{
+ const images=[],delivered=[],released=[];
+ const loader=loadGameArt({assets:[{id:'a',file:'a.png'},{id:'b',file:'b.png'}],initialIds:[],createImage:()=>{const i={};images.push(i);return i;},resolve:f=>f,onAsset:(id,image)=>delivered.push([id,image]),releaseImage:i=>released.push(i)});
+ loader.enter(['a','b']);const stale=images[0].onload;images[1].onload();loader.enter(['b']);stale();
+ assert.deepEqual(delivered,[['b',images[1]]]);assert.deepEqual(released,[images[0]]);assert.equal(images.length,2);
+ loader.enter(['b']);assert.equal(images.length,2);loader.enter(['a','b']);assert.equal(images.length,3);loader.destroy();assert.equal(released.length,3);
 });

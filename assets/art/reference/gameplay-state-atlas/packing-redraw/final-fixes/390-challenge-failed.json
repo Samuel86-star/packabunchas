@@ -1,0 +1,19 @@
+{
+  "id": "390-challenge-failed",
+  "group": "packing",
+  "width": 390,
+  "height": 844,
+  "key": "challenge-failed",
+  "state": "Dimmed4x3 optionalchallenge screen, timer00:00. Friendlypremiumstandardmodal framedstitchedleatherwithwarmcreamparchment, title 稍作休息，再试一次. Smallencouragingmintplush, lines 这次时间到了 / 换个摆法，再试一次 / 重试不消耗旅途成果. Buttons重新挑战 . No red punishment, no currencies, character stillplumpfelt.",
+  "ref": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-2dcf388d-8cb1-4167-9f2f-dedc4d845343.png",
+  "dest": "docs/game-design/gameplay/packing/screens/screenshots/390-challenge-failed.png",
+  "prompt": "Reference1 is the exact single-cabin gameplay base. Reference2 ONLY provides the central retry modal design. Put that encouraging retry modal on Reference1, dim background, timer00:00 inside parchment HUD. Keep ONE cabin with4columns3rows, NOT two cabins. Preserve back/menu/capsule and single3toolrow footer. Make the retry CTA warm brown leather instead of teal. All other UI exactlyReference1. Fullscreen390:844.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-30864b8c-305e-4d34-aa7c-9f16e58c2343.png",
+  "layout": "single-row-bottom-tools",
+  "review": "pending",
+  "repair": "Restore the original SINGLE 4-column3-row cabin in dimmed background (notdual). Remove misplaced 00:00 from capsule; puttimer00:00 on parchmentHUDright. Keep encouragingmodal, add secondary small 再想一想 dismissal button INSIDE modal to allow return to board. No other changes.",
+  "refs": [
+    "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-2dcf388d-8cb1-4167-9f2f-dedc4d845343.png",
+    "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-17bd5115-f0e4-4d31-a2f0-5aa0fbaa510b.png"
+  ]
+}

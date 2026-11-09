@@ -1,0 +1,14 @@
+{
+  "tool": "image_gen.imagegen (built-in)",
+  "intent": "approved lobby component extraction; top-left approved packing hero variant",
+  "source": "/Users/maerun/.codex/generated_images/01a1af5e-c029-73e1-9b3d-1b4067b5a52b/exec-d7702c9f-04f9-4f05-84a5-edc0655bf9bb.png",
+  "prompt": "lobby-components.prompt.txt",
+  "sha256": "615d0ecd70e9d6a4fc8536f5bc4f98ec2dbc3c0b82bddd0e5cf80e33804faa35",
+  "width": 1024,
+  "height": 1536,
+  "references": [
+    "../../../../../docs/game-design/home/concepts/clean-lobby.png",
+    "../../../../../docs/game-design/home/concepts/gameplay-hero-variants.png"
+  ],
+  "note": "Blank atlas with alpha; source-space crop rectangles in demo/journal-home-view.js. Dynamic text and native capsule are never baked. Production interpretation, not pixel-identical source extraction."
+}

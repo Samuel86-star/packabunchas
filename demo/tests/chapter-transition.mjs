@@ -1,3 +1,4 @@
+import {waitForResources} from './resource-ready.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -15,16 +16,16 @@ try{
     await page.addInitScript(({key,save})=>{if(!sessionStorage.getItem('seeded')){localStorage.setItem(key,JSON.stringify(save));sessionStorage.setItem('seeded','1');}}, {key,save});
     page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
     await page.goto((process.env.GAME_URL??'http://127.0.0.1:8769')+'/'+(profile.native?'spikes/wechat-minigame/tests/browser-harness.html':'demo/'));
-    const ready=()=>page.waitForFunction(()=>!!window.render_game_to_text&&Object.values(JSON.parse(render_game_to_text()).art).every(s=>s==='ready'));await ready();
+    const ready=()=>waitForResources(page);await ready();
     const read=()=>page.evaluate(()=>JSON.parse(render_game_to_text()));
     const screen=(x,y)=>page.evaluate(({x,y,native})=>{if(native){const v=wechatViewport();return {x:v.offsetX+x*v.scale,y:v.offsetY+y*v.scale};}const b=document.querySelector('canvas').getBoundingClientRect();return {x:b.x+x*b.width/390,y:b.y+y*b.width/390};},{x,y,native:profile.native});
-    const tap=async name=>{await page.waitForFunction(name=>JSON.parse(render_game_to_text()).buttons.some(b=>b.id===name&&!b.disabled),name);const b=(await read()).buttons.find(b=>b.id===name),p=await screen(b.x+b.w/2,b.y+b.h/2);await page.touchscreen.tap(p.x,p.y);await page.waitForTimeout(35);};
+    const tap=async name=>{await waitForResources(page);await page.waitForFunction(name=>JSON.parse(render_game_to_text()).buttons.some(b=>b.id===name&&!b.disabled),name);const b=(await read()).buttons.find(b=>b.id===name),p=await screen(b.x+b.w/2,b.y+b.h/2);await page.touchscreen.tap(p.x,p.y);await waitForResources(page);await page.waitForTimeout(35);};
     const shot=async name=>{await page.screenshot({path:new URL(`${profile.name}-${name}.png`,out).pathname});await fs.writeFile(new URL(`${profile.name}-${name}.json`,out),JSON.stringify(await read(),null,2));};
     const cdp=await context.newCDPSession(page);
     await tap('home-continue');const s=await read(),p=s.pieces.find(p=>p.id===last.id),[cx,cy]=p.cells[0],b=s.level.geometry,pose=l.solution[last.id];
     const from=await screen(p.view.x+(cx+.5)*p.view.u,p.view.y+(cy+.5)*p.view.u),to=await screen(b.x+(pose.x+cx+.5)*b.u,b.y+(pose.y+cy+.5)*b.u+Math.min(24,b.u*.25));
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,...from}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{id:1,...to}]});
-    assert((await read()).preview.valid);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    assert((await read()).preview.valid);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await waitForResources(page);
     await page.evaluate(()=>{const s=JSON.parse(render_game_to_text());advanceTime(Math.max(0,2400-s.launchTime)+200);});await shot('fragment');assert.equal((await read()).mode,'reward');
     await page.evaluate(()=>advanceTime(Math.max(0,740-JSON.parse(render_game_to_text()).completionReward.elapsed)));await shot('flight');
     await page.evaluate(()=>advanceTime(Math.max(0,1100-JSON.parse(render_game_to_text()).completionReward.elapsed)));await shot('receipt');

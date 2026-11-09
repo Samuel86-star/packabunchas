@@ -1,3 +1,4 @@
+import {waitForResources} from './resource-ready.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -15,11 +16,11 @@ try{
   await page.addInitScript(({key,save})=>localStorage.setItem(key,JSON.stringify(save)),{key:native?'packabunchas.rescue.wechat.v1':catalog.saveKey??SAVE_KEY,save});
   page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   await page.goto(base+(native?'/spikes/wechat-minigame/tests/browser-harness.html':'/demo/'));
-  await page.waitForFunction(native=>window.render_game_to_text&&Object.values(JSON.parse(render_game_to_text()).art).every(v=>v==='ready')&&(!native||nativeMaterialsReady())&&JSON.parse(render_game_to_text()).buttons.some(b=>b.id==='home-continue'),native);
+  await page.waitForFunction(native=>window.render_game_to_text&&JSON.parse(render_game_to_text()).resources.phase==='ready'&&JSON.parse(render_game_to_text()).buttons.some(b=>b.id==='home-continue'),native);
   const read=()=>page.evaluate(()=>JSON.parse(render_game_to_text()));
   const vp=native?await page.evaluate(()=>wechatViewport()):(await read()).viewport,box=await page.locator('canvas').boundingBox();
   const screen=p=>({x:box.x+vp.offsetX+p.x*vp.scale,y:box.y+vp.offsetY+p.y*vp.scale});
-  const press=async id=>{const b=(await read()).buttons.find(b=>b.id===id);assert(b&&!b.disabled,tag+' '+id);const p=screen({x:b.x+b.w/2,y:b.y+b.h/2});await page.touchscreen.tap(p.x,p.y);await page.waitForTimeout(30);await page.evaluate(()=>advanceTime(0));};
+  const press=async id=>{await waitForResources(page);const b=(await read()).buttons.find(b=>b.id===id);assert(b&&!b.disabled,tag+' '+id);const p=screen({x:b.x+b.w/2,y:b.y+b.h/2});await page.touchscreen.tap(p.x,p.y);await waitForResources(page);await page.waitForTimeout(30);await page.evaluate(()=>advanceTime(0));};
   const touch=async(type,p)=>{await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:p?[{...screen(p),id:1}]:[]});await page.waitForTimeout(30);await page.evaluate(()=>advanceTime(0));};
   await press('home-continue');const initial=await read();assert.equal(initial.level.id,id,tag+' loads requested level');
   const tool=initial.buttons.find(b=>b.id==='hint');

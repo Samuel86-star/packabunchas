@@ -15,9 +15,9 @@ RRRR
 Each letter denotes a single continuous tetromino. Illustration is a generated interpretation, not a pixel-exact reuse of production assets.
 References in supplied order:
 /Users/maerun/Projects/maerun-games/packabunchas/assets/art/journal-source/marketing/packabunchas-app-icon-packed-source.png
-/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/screenshots/390-play-4.png
-/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/screenshots/390-friends.png
-/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/screenshots/390-postcard-1.png
+/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/gameplay/packing/screens/screenshots/390-play-4.png
+/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/systems/friends/screenshots/390-friends.png
+/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/systems/album/screenshots/390-postcard-1.png
 
 Generation prompt:
 Use case: logo-brand. Produce a substantially redesigned final square Packabunchas game app icon, optimized for final export at 144x144 pixels.

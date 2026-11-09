@@ -1,0 +1,14 @@
+{
+  "id": "390-victory-launch",
+  "group": "packing",
+  "width": 390,
+  "height": 844,
+  "key": "victory-launch",
+  "state": "Level1success, twohorizontal softdominoes mintandyellowfill2x2cabin. HUD伙伴已登船,2/2, subtitle第一船，出发！. Samecreamtealshipnowgentlyliftingaboveclouds, hatchwindows showtwo cheerfulplush. Keepnavigation andsafezone,removeemptycandidatepouchandeditingfooterfortransientdeparturestate. Smallpapertext伙伴们，下一站见！ and single discreetlowerpill跳过动画. Craftstorybooksparkles sparingly,no noisyglow.",
+  "ref": "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/gameplay/packing/ui-art/board.png",
+  "dest": "docs/game-design/gameplay/packing/screens/screenshots/390-victory-launch.png",
+  "prompt": "Edit this full-screen game art using the specified state, preserve premium handmade storybook art, same characters and ship. One full-screen image, aspect390:844. Level1success, twohorizontal softdominoes mintandyellowfill2x2cabin. HUD伙伴已登船,2/2, subtitle第一船，出发！. Samecreamtealshipnowgentlyliftingaboveclouds, hatchwindows showtwo cheerfulplush. Keepnavigation andsafezone,removeemptycandidatepouchandeditingfooterfortransientdeparturestate. Smallpapertext伙伴们，下一站见！ and single discreetlowerpill跳过动画. Craftstorybooksparkles sparingly,no noisyglow. Avoid any repeated navigation action. Follow given state, not genericboardinglayout.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-840c007f-3ef3-4234-ac90-079ace1d51e6.png",
+  "layout": "single-row-bottom-tools",
+  "review": "pending"
+}

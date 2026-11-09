@@ -19,6 +19,12 @@ const assets=[];
 for(const spec of JOURNAL_ART_ASSETS){
   const source=path.join(repository,spec.source),input=readFileSync(source),target=path.join(out,spec.file),scaled=target+'.scaled.png',encoded=target+'.tmp';
   let image=sharp(source);
+  if(spec.copySource){
+    const {width,height}=await image.metadata();
+    writeFileSync(encoded,input);
+    assets.push({id:spec.id,file:spec.file,source:path.relative(out,source),sourceWidth:spec.sourceWidth,sourceHeight:spec.sourceHeight,width,height,bytes:input.length,decodedRGBABytes:width*height*4,sourceSha256:hash(input),sha256:hash(input),copySource:true,nativePackage:spec.nativePackage,promptReferences:[path.relative(out,path.join(repository,spec.provenance))]});
+    continue;
+  }
   if(spec.keepRegions){
     const layers=[];
     for(const [left,top,width,height] of spec.keepRegions)layers.push({input:await sharp(source).extract({left,top,width,height}).png().toBuffer(),left,top});
@@ -43,7 +49,8 @@ for(const spec of JOURNAL_ART_ASSETS){
   assets.push({id:spec.id,file:spec.file,source:path.relative(out,source),samples:spec.samples,crop:spec.crop,keepRegions:spec.keepRegions,sourceWidth:spec.sourceWidth,sourceHeight:spec.sourceHeight,pngColors:spec.pngColors,jpegOptimized:spec.jpegOptimized,jpegQuality:spec.file.endsWith('.jpg')?(spec.jpegQuality??84):undefined,width,height,bytes:png.length,decodedRGBABytes:width*height*4,sourceSha256:hash(input),sha256:hash(png),promptReferences:promptCandidates.filter(file=>existsSync(path.join(repository,file))).map(file=>path.relative(out,path.join(repository,file)))});
 }
 const manifest={version:1,encoding:'sharp max edge per runtime specification; PNG components: pngquant 3.x quality 45–85, no error-diffusion dithering, speed 3; opaque artwork: JPEG quality per asset (default 84, portraits 84), 4:4:4 unless jpegOptimized (per-asset quality with 4:2:0); PNG palette per asset, default 256 colors; metadata stripped; original blank component regions retained',assets,totalBytes:assets.reduce((n,a)=>n+a.bytes,0),estimatedDecodedRGBABytes:assets.reduce((n,a)=>n+a.decodedRGBABytes,0)};
-assertJournalResourceBudget(manifest);
+const journey=assets.filter(a=>a.nativePackage==='journey-assets');
+assertJournalResourceBudget({packageBytes:manifest.totalBytes-journey.reduce((n,a)=>n+a.bytes,0),decodedRGBABytes:manifest.estimatedDecodedRGBABytes-journey.reduce((n,a)=>n+a.decodedRGBABytes,0)},{baseDecodedRGBABytes:journey.reduce((n,a)=>n+a.decodedRGBABytes,0)});
 for(const old of previous)if(!assets.some(item=>item.file===old.file)&&existsSync(path.join(out,old.file)))unlinkSync(path.join(out,old.file));
 for(const {file} of assets)renameSync(path.join(out,file+'.tmp'),path.join(out,file));
 writeFileSync(path.join(out,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');

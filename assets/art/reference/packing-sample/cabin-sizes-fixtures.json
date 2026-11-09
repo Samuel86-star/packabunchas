@@ -1,0 +1,6 @@
+{
+  "ref": "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/gameplay/packing/ui-art/details/cabin-sizes.png",
+  "prompt": "Precise local edit ONLY in bottom-right5x4ship grid. Preserve the other FIVE ships, labels, layout and exact allgridlines. Replace the FIVE cream flat unavailable tiles with clearly SOLID FIXED CARGO FIXTURES from our original game. Coordinates1based column,row: (5,1) single bronze-brown cargo box with crossed darkmetal straps, smallcentralbuckle, fourcornerfasteners, recessed darkmount and shortdepthshadow; (2,2) same fixedcargo box; bottomrow(3,4)+(4,4) one contiguous mutedteal rectangular equipment housing spanning EXACTLYtwo cells, inset darkvent grille with5verticalslots, bevel and fourfasteners; (5,4) one single bronze-brown strappedcargo box. These are built-in nonmovable ship equipment occupying5cells; retain15EMPTY TEAL legalcells. All fixtures fit INSIDE own blockedcells, leave narrow visiblegridmargin and do not coverneighbors. Warm handpainted matte material with dimensionalbevels, not glossy plastic. NO faces, NO padlocks, NO redX, NO warning glow, NO signs. Leave ALL other parts unchanged. Exact same canvas size.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-11075b81-c2f5-406e-b67f-909e9d4b2d96.png",
+  "ruleReference": "demo/render.js cargoFixtures"
+}

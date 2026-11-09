@@ -1,0 +1,15 @@
+{
+  "id": "390-challenge-failed",
+  "group": "packing",
+  "width": 390,
+  "height": 844,
+  "key": "challenge-failed",
+  "state": "Dimmed4x3 optionalchallenge screen, timer00:00. Friendlypremiumstandardmodal framedstitchedleatherwithwarmcreamparchment, title 稍作休息，再试一次. Smallencouragingmintplush, lines 这次时间到了 / 换个摆法，再试一次 / 重试不消耗旅途成果. Buttons重新挑战 . No red punishment, no currencies, character stillplumpfelt.",
+  "ref": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-ed4bf14d-7cc4-48b5-8a1e-a0164d839db7.png",
+  "dest": "docs/game-design/gameplay/packing/screens/screenshots/390-challenge-failed.png",
+  "prompt": "Precise local correction of this complete game screen. Keep the full image, exact art style, materials, content, proportions, and 390:844 portrait aspect. Restore the TOP NAVIGATION: a cream thin back arrow at far left, a cream three-line MENU immediately to its right, and the native WeChat capsule '••• | ○' at far right, with all centers on the SAME horizontal line and comfortable top margin. The capsule contains ONLY native dots and circle, never game data. Do not remove the menu. Bottom remains exactly ONE row of three tools, no bottom return button. Restore the original SINGLE 4-column3-row cabin in dimmed background (notdual). Remove misplaced 00:00 from capsule; puttimer00:00 on parchmentHUDright. Keep encouragingmodal, add secondary small 再想一想 dismissal button INSIDE modal to allow return to board. No other changes. Do not redesign anything else.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-17bd5115-f0e4-4d31-a2f0-5aa0fbaa510b.png",
+  "layout": "single-row-bottom-tools",
+  "review": "pending",
+  "repair": "Restore the original SINGLE 4-column3-row cabin in dimmed background (notdual). Remove misplaced 00:00 from capsule; puttimer00:00 on parchmentHUDright. Keep encouragingmodal, add secondary small 再想一想 dismissal button INSIDE modal to allow return to board. No other changes."
+}

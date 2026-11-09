@@ -1,0 +1,14 @@
+{
+  "id": "390-victory-handoff",
+  "group": "packing",
+  "width": 390,
+  "height": 844,
+  "key": "victory-handoff",
+  "state": "Route transition afterlevel1arrival. Sharedrouteartstyle, header firstchapterhandwritten星际航线. Singlelinearconstellationpath among3floatingislands, level1stamped已通关, nextlevel2centralandhighlighted, level3locked. Warmshortpaperlabel伙伴已送达 aboveislands,subtledeparturestartrail. Topbackthenmenu alignedWeChatcapsule, no bottomnavnoalbumnopartnerentry. Mainislandsfillfreedlowerarea. Shipandsoftplush matchpainting.",
+  "ref": "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/route/concepts/packing-selected.png",
+  "dest": "docs/game-design/gameplay/packing/screens/screenshots/390-victory-handoff.png",
+  "prompt": "Edit this full-screen game art using the specified state, preserve premium handmade storybook art, same characters and ship. One full-screen image, aspect390:844. Route transition afterlevel1arrival. Sharedrouteartstyle, header firstchapterhandwritten星际航线. Singlelinearconstellationpath among3floatingislands, level1stamped已通关, nextlevel2centralandhighlighted, level3locked. Warmshortpaperlabel伙伴已送达 aboveislands,subtledeparturestartrail. Topbackthenmenu alignedWeChatcapsule, no bottomnavnoalbumnopartnerentry. Mainislandsfillfreedlowerarea. Shipandsoftplush matchpainting. Avoid any repeated navigation action. Follow given state, not genericboardinglayout.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-5bf9eb11-b32c-4065-8a53-d5b16b8cb891.png",
+  "layout": "single-row-bottom-tools",
+  "review": "pending"
+}

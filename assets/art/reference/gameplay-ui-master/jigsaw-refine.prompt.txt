@@ -1,0 +1,5 @@
+Precise local edit of this Jigsaw mobile game UI mockup. Preserve the whole composition, all coordinates and dimensions, top header, banner, wide 3×4 board with top6 filled and bottom6 empty, scene identities, exactly3 candidate pieces, text and pagination, bottom three utilities and primary CTA. Change ONLY:
+1) Candidate tray INTERIOR behind the three loose pieces becomes light warm matte parchment like the HUD paper, with a restrained stitched brown leather perimeter and small copper rivets. Do not remove its shape or change height. Keep three pieces just as large and shadowed, no color/background change to scene art inside them. Pagination warm dark ink visible on parchment.
+2) "旋转" and "撤销" tool icon/text mildly muted, clearly readable but disabled, because no piece selected and no successful placement history; hint and "查看全图" remain active. Do not gray whole screen.
+3) Reduce any bright continuous glow along board edge, retain a thin matte copper rim and subtle shadow.
+No other changes. Keep warm hand-drawn high quality storybook style, no plastic sheen, no cropping, output full portrait UI.

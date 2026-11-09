@@ -1,3 +1,4 @@
+import {waitForResources} from './resource-ready.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -22,20 +23,20 @@ try{
     },{save,key});
     await page.goto('http://127.0.0.1:8765/'+(native?'spikes/wechat-minigame/tests/browser-harness.html':'demo/'));
     await page.waitForFunction(()=>!!window.render_game_to_text);
-    await page.waitForFunction(()=>Object.values(JSON.parse(render_game_to_text()).art).every(s=>s==='ready'));
+    await waitForResources(page);
     await page.waitForFunction(()=>JSON.parse(render_game_to_text()).buttons.some(b=>b.id==='home-friends'));
     const read=()=>page.evaluate(()=>JSON.parse(render_game_to_text()));
     const saved=()=>page.evaluate(key=>localStorage.getItem(key),key);
-    const tap=async(id,fx=.5,fy=.5)=>{
+    const tap=async(id,fx=.5,fy=.5)=>{await waitForResources(page);
       const p=await page.evaluate(({id,fx,fy,native})=>{
         const b=JSON.parse(render_game_to_text()).buttons.find(b=>b.id===id);if(!b)throw Error('Missing '+id);
         const x=b.x+b.w*fx,y=b.y+b.h*fy;
         if(native){const v=wechatViewport();return {x:v.offsetX+x*v.scale,y:v.offsetY+y*v.scale};}
         const c=document.querySelector('canvas').getBoundingClientRect();return {x:c.x+x*c.width/390,y:c.y+y*c.height/844};
-      },{id,fx,fy,native});await page.touchscreen.tap(p.x,p.y);await page.evaluate(()=>advanceTime(0));
+      },{id,fx,fy,native});await page.touchscreen.tap(p.x,p.y);await waitForResources(page);await page.evaluate(()=>advanceTime(0));
     };
     const selectFriend=async level=>{for(let i=0;i<4&&(await read()).journey.selectedFriendLevel!==level;i++){await tap((await read()).journey.selectedFriendLevel<level?'friend-next':'friend-prev');await page.evaluate(()=>advanceTime(240));}assert.equal((await read()).journey.selectedFriendLevel,level);};
-    const shot=async name=>page.screenshot({path:new URL(`${native?'native':'web'}-${name}.png`,out).pathname});
+    const shot=async name=>{await waitForResources(page);return page.screenshot({path:new URL(`${native?'native':'web'}-${name}.png`,out).pathname});};
     const before=await saved();
     await tap('home-friends');await selectFriend(owned?8:12);
     assert.equal((await read()).journey.selectedFriendLevel,owned?8:12);

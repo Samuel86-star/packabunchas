@@ -1,0 +1,15 @@
+{
+  "id": "390-challenge-time",
+  "group": "packing",
+  "width": 390,
+  "height": 844,
+  "key": "challenge-time",
+  "state": "Optional timedchallenge state, NOT mainline rule. HUDtitle自选限时挑战, subtitle把伙伴安顿进船舱, secondaryhourglass02:00. Ship4x3emptygrid;3plushcandidatesmintL4,yellowL4,purpleI4 upright. Creamlinedpouch3位. One smallpaperlabel 主线可慢慢想. Footer撤销/旋转 disabled,提示. No urgency/redglow.",
+  "ref": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-47c661c6-6985-46ac-a837-0ae1de6d7207.png",
+  "dest": "docs/game-design/gameplay/packing/screens/screenshots/390-challenge-time.png",
+  "prompt": "Precise local correction of this complete game screen. Keep the full image, exact art style, materials, content, proportions, and 390:844 portrait aspect. Restore the TOP NAVIGATION: a cream thin back arrow at far left, a cream three-line MENU immediately to its right, and the native WeChat capsule '••• | ○' at far right, with all centers on the SAME horizontal line and comfortable top margin. The capsule contains ONLY native dots and circle, never game data. Do not remove the menu. Bottom remains exactly ONE row of three tools, no bottom return button. Keep all game state and artwork unchanged. Do not redesign anything else.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-2dcf388d-8cb1-4167-9f2f-dedc4d845343.png",
+  "layout": "single-row-bottom-tools",
+  "review": "pending",
+  "repair": "Keep all game state and artwork unchanged."
+}

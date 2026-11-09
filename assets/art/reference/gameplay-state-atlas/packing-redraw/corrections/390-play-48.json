@@ -1,0 +1,15 @@
+{
+  "id": "390-play-48",
+  "group": "packing",
+  "width": 390,
+  "height": 844,
+  "key": "play-48",
+  "state": "Level48 dual cabin. HUD 48 · 船舱拼装 subtitle 两舱接力，让伙伴登船, 已登船 2 / 6. Replace center cabin aperture with TWO side by side 3x3 square cell cabins inside ONE coherent wider cream teal ship, narrow structural mullion. Mint fixed L triomino occupies globalcells (0,1),(1,1),(0,2) in left cabin; fixed yellow vertical domino at (3,1),(3,2) in right cabin. Fixed companions have tiny stitched pin tag. Remaining FOUR plush companions in creamy lined pouch: green T tetromino, coral L triomino heavy, blue I triomino, purple I triomino heavy. Each shape one soft connected creature, NO hard interior grid. Show small 重 fabric tag oncoral andpurple. Pouch label 候船口袋 · 4位. Under ship a discreet linked turning control 左舱 ↶ 联动转舱 ↷ 右舱. Footer 撤销 disabled,转舱,提示. Preserve comfortable padding and square geometric cells.",
+  "ref": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-bf195a7a-988d-47e3-adca-b61c46fb58f4.png",
+  "dest": "docs/game-design/gameplay/packing/screens/screenshots/390-play-48.png",
+  "prompt": "Precise local correction of this complete game screen. Keep the full image, exact art style, materials, content, proportions, and 390:844 portrait aspect. Restore the TOP NAVIGATION: a cream thin back arrow at far left, a cream three-line MENU immediately to its right, and the native WeChat capsule '••• | ○' at far right, with all centers on the SAME horizontal line and comfortable top margin. The capsule contains ONLY native dots and circle, never game data. Do not remove the menu. Bottom remains exactly ONE row of three tools, no bottom return button. The mint and yellow fixed seated pieces have small FIXED PIN icons, never 重 tags. Left mint shape is two cells across in the SECOND row, plus the LEFT cell of the BOTTOM row. Right yellow domino occupies LEFT COLUMN of the SECOND and BOTTOM rows. Both cabins are 3x3. Do not redesign anything else.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-584d7244-f605-47ab-b5c4-3710606e0c07.png",
+  "layout": "single-row-bottom-tools",
+  "review": "pending",
+  "repair": "The mint and yellow fixed seated pieces have small FIXED PIN icons, never 重 tags. Left mint shape is two cells across in the SECOND row, plus the LEFT cell of the BOTTOM row. Right yellow domino occupies LEFT COLUMN of the SECOND and BOTTOM rows. Both cabins are 3x3."
+}

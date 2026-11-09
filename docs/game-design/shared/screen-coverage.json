@@ -1,6 +1,6 @@
 {
   "scope": "当前认可 Demo 的真实运行状态；不保留原始设计稿覆盖分支。",
-  "capturedAt": "2026-11-07T12:46:41.165Z",
+  "capturedAt": "2026-11-09T04:58:30.406Z",
   "host": "built-wechat-canvas-in-chromium",
   "deviceRun": false,
   "pathBase": "..",

@@ -1,0 +1,29 @@
+{
+  "kind": "artwork-source-library",
+  "tool": "image_gen.imagegen (built-in)",
+  "prompts": "prompts.json",
+  "inventory": "replaced-inventory.json",
+  "generator": "demo/tests/gameplay-design-atlas.mjs",
+  "assetHashes": {
+    "assets/art/journal-source/play/handmade/watercolor-sky.png": "8d1eb4849c3f1e47c28fa1d713a1441b221ef132159aaef728411971fb2420d3",
+    "assets/art/reference/gameplay-state-atlas/journal.ttf": "ec152f388fc2f511a74310d07b204cc7d859bf3458e334313de60d95e5acd816",
+    "assets/art/reference/gameplay-state-atlas/ui-kit.png": "009eb4d0cf7fe83c75d65c686de9788537f6750bdee3c1df662dc0e4703b7a5d",
+    "assets/art/reference/gameplay-state-atlas/ship.png": "d6f208c0ef433496e73578e2c5f43249c36c23b7e768c6828f5dba71abbb02d6",
+    "assets/art/reference/gameplay-state-atlas/dual-ship.png": "e6fc800c29b3a4fabb17cc5c0efa738b50c343d708e30072f94d089736c06aac",
+    "assets/art/reference/gameplay-state-atlas/dual-ship-small.png": "3e2a9c1ec891f41211c97ef568bf44baa04bf7b7e15b55f4ef55738f995ee42e",
+    "assets/art/reference/gameplay-state-atlas/convoy-kit.png": "32b738344a00ec4e90604956947008856fecc596777f4517e2dc2a9411952a88",
+    "assets/art/reference/route-state-atlas/starport-convoy.png": "9f73eb18981c6210f8cbb80a55f7468608c4a5061ce9f650da52cde71b9abe6e",
+    "assets/art/reference/route-state-atlas/packing.png": "ccf485c064ef196619569028b3d6fadbf13c3e3e169f2a35af566d95d0c6fa62",
+    "assets/art/reference/route-state-atlas/bridge-workshop.png": "d573e3d13e9840b9799951164a05e623e796aaa9b744fd26e24130e1b0ce1e35",
+    "assets/art/reference/home-hero-variants/island-reference.png": "a25bef3db4633975912991a09c087993a8791267263ce88401640960bf9057e7"
+  },
+  "images": [],
+  "currentAtlases": [
+    "docs/game-design/gameplay/packing/ui-art/manifest.json",
+    "docs/game-design/gameplay/bridge-workshop/ui-art/manifest.json",
+    "docs/game-design/gameplay/star-letter-weaving/ui-art/manifest.json",
+    "docs/game-design/gameplay/star-chart-puzzle/ui-art/manifest.json",
+    "docs/game-design/gameplay/starport-convoy/ui-art/manifest.json"
+  ],
+  "outputStatus": "旧整屏派生交付已停用；redraw清单中的output仅为来源追溯，不是当前可用文件。"
+}

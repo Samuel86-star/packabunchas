@@ -24,7 +24,7 @@ export const LINKED_ART_FILES=Object.freeze([
 ]);
 export const LINKED_NATIVE_ART_FILES=Object.freeze([...LINKED_ART_FILES]);
 const specs=[...ART_ASSETS,{id:'icon',file:'icon.png'}];
-export const NATIVE_FONT_FILES=Object.freeze(['star-journal.ttf','OFL.txt']);
+export const NATIVE_FONT_FILES=Object.freeze(['star-journal.ttf','OFL.txt','packing-journal.ttf','storybook-display.ttf','storybook-OFL.txt']);
 export const NATIVE_ART_FILES=[...specs.filter(a=>a.id!=='hull').map(a=>a.id==='icon'?'xingji-pinke-icon.png':'art/p1/'+a.file),...MUSIC_FILES.map(file=>'audio/'+file)];
 
 export function inspectProductionFonts(directory){
@@ -36,7 +36,46 @@ export function inspectProductionFonts(directory){
     if(!item||data.length!==item.bytes||createHash('sha256').update(data).digest('hex')!==item.sha256)throw Error(`Font manifest stale or corrupt: ${file}`);
     bytes+=data.length;
   }
+  for(const family of manifest.additionalFamilies??[]){
+    const data=readFileSync(path.join(directory,family.file)),codepoints=fontCodepoints(data);
+    for(const cp of family.codepoints)if(!codepoints.has(cp))throw Error(`Font missing declared glyph: ${family.file} U+${cp.toString(16)}`);
+    if(family.glyphsFile){
+      const copy=readFileSync(path.resolve(directory,'../..',family.glyphsFile),'utf8').replace(/\n/g,'');
+      for(const char of copy)if(!codepoints.has(char.codePointAt(0)))throw Error(`Font missing display glyph: ${family.file} ${char}`);
+    }
+    for(const file of family.runtimeModules??[]){
+      const source=readFileSync(path.resolve(directory,'../..',file),'utf8');
+      for(const char of source)if(/[\u4e00-\u9fff]/u.test(char)&&!codepoints.has(char.codePointAt(0)))throw Error(`Font missing runtime glyph: ${family.file} ${file} ${char}`);
+    }
+  }
   return {bytes};
+}
+
+// Inspect the actual bundled OpenType cmap, not only its declared text list.
+// Our shipped BMP subsets use format 4; format 12 supports future Unicode groups.
+export function fontCodepoints(data){
+  let cmap=null;
+  for(let i=0;i<data.readUInt16BE(4);i++){const row=12+i*16;if(data.toString('ascii',row,row+4)==='cmap')cmap=data.readUInt32BE(row+8);}
+  if(cmap===null)throw Error('Font cmap missing');
+  const result=new Set();
+  for(let i=0;i<data.readUInt16BE(cmap+2);i++){
+    const row=cmap+4+i*8,platform=data.readUInt16BE(row),encoding=data.readUInt16BE(row+2);
+    if(platform!==0&&!(platform===3&&[1,10].includes(encoding)))continue;
+    const table=cmap+data.readUInt32BE(row+4),format=data.readUInt16BE(table);
+    if(format===4){
+      const count=data.readUInt16BE(table+6)/2,end=table+14,start=end+count*2+2,delta=start+count*2,range=delta+count*2;
+      for(let segment=0;segment<count;segment++)for(let cp=data.readUInt16BE(start+segment*2);cp<=data.readUInt16BE(end+segment*2)&&cp<0xffff;cp++){
+        const offset=data.readUInt16BE(range+segment*2),shift=data.readInt16BE(delta+segment*2);
+        let glyph=offset?data.readUInt16BE(range+segment*2+offset+(cp-data.readUInt16BE(start+segment*2))*2):(cp+shift)&0xffff;
+        if(offset&&glyph)glyph=(glyph+shift)&0xffff;
+        if(glyph)result.add(cp);
+      }
+    }else if(format===12){
+      for(let group=0;group<data.readUInt32BE(table+12);group++){const at=table+16+group*12,first=data.readUInt32BE(at),last=data.readUInt32BE(at+4),glyph=data.readUInt32BE(at+8);for(let cp=first;cp<=last;cp++)if(glyph+cp-first)result.add(cp);}
+    }
+  }
+  if(!result.size)throw Error('Font Unicode cmap is empty');
+  return result;
 }
 
 export function pngHasAlpha(data){
@@ -182,15 +221,16 @@ export function inspectProductionJournalArt(directory,{baseDecodedRGBABytes=0}={
   const manifest=JSON.parse(readFileSync(path.join(directory,'manifest.json'),'utf8'));
   const files=filesIn(directory).filter(file=>file!=='manifest.json');
   if(manifest.assets.length!==JOURNAL_ART_ASSETS.length||JOURNAL_ART_ASSETS.some(spec=>!manifest.assets.some(item=>item.id===spec.id&&item.file===spec.file))||files.length!==manifest.assets.length||files.some(file=>!manifest.assets.some(a=>a.file===file)))throw Error('Journal production files mismatch');
-  let imageBytes=0,decodedRGBABytes=0;
+  let imageBytes=0,decodedRGBABytes=0,journeyImageBytes=0,journeyDecodedRGBABytes=0;
   for(const item of manifest.assets){
     const data=readFileSync(path.join(directory,item.file)),source=readFileSync(path.resolve(directory,item.source)),dimensions=journalImageDimensions(data);
     if(source.readUInt32BE(16)!==item.sourceWidth||source.readUInt32BE(20)!==item.sourceHeight||dimensions.width!==item.width||dimensions.height!==item.height||data.length!==item.bytes||createHash('sha256').update(data).digest('hex')!==item.sha256||createHash('sha256').update(source).digest('hex')!==item.sourceSha256||item.width*item.height*4!==item.decodedRGBABytes)throw Error(`Journal asset manifest stale: ${item.file}`);
     if(!item.promptReferences?.length||item.promptReferences.some(file=>!existsSync(path.resolve(directory,file))))throw Error(`Journal prompt provenance missing: ${item.file}`);
-    imageBytes+=data.length;decodedRGBABytes+=item.decodedRGBABytes;
+    const spec=JOURNAL_ART_ASSETS.find(a=>a.id===item.id);if(item.nativePackage!==spec.nativePackage)throw Error(`Journal asset package mapping stale: ${item.file}`);
+    if(item.nativePackage==='journey-assets'){journeyImageBytes+=data.length;journeyDecodedRGBABytes+=item.decodedRGBABytes;}else{imageBytes+=data.length;decodedRGBABytes+=item.decodedRGBABytes;}
   }
-  if(imageBytes!==manifest.totalBytes||decodedRGBABytes!==manifest.estimatedDecodedRGBABytes)throw Error('Journal manifest totals mismatch');
-  assertJournalResourceBudget({imageBytes,decodedRGBABytes},{baseDecodedRGBABytes});return {imageBytes,decodedRGBABytes};
+  if(imageBytes+journeyImageBytes!==manifest.totalBytes||decodedRGBABytes+journeyDecodedRGBABytes!==manifest.estimatedDecodedRGBABytes)throw Error('Journal manifest totals mismatch');
+  assertJournalResourceBudget({imageBytes,decodedRGBABytes},{baseDecodedRGBABytes:baseDecodedRGBABytes+journeyDecodedRGBABytes});return {imageBytes,decodedRGBABytes,journeyImageBytes,journeyDecodedRGBABytes};
 }
 export function checkJournalNativeArtFiles(directory,files,{allowMissing=false}={}){
   const actual=filesIn(directory),extra=actual.filter(file=>!files.includes(file));

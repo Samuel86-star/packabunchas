@@ -1,0 +1,10 @@
+{
+  "source": "screenshots/390-friends.png",
+  "sha256": "56be0f52ce9d0da444cf5269e1cdb9f22d056abae239d4f90892ee4474703a20",
+  "capturedAt": "2026-11-09T04:58:30.406Z",
+  "viewport": [
+    390,
+    844
+  ],
+  "host": "built-wechat-canvas-in-chromium"
+}

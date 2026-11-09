@@ -1,0 +1,19 @@
+{
+  "generator": "built-in image_gen.imagegen",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-3517e3f5-8996-4f3d-806b-77aba6080e41.png",
+  "prompt": "Precise local typography edit of this exact 1086x1448 six-banner sheet. Change ONLY the vertical position of the CENTER title-plus-subtitle groups inside the six parchment banners. Treat each two-line text block as one rigid group. The visible ink bounding box of the WHOLE group must be vertically centered against the actual parchment face, excluding its drop shadow and outside numbered caption. Keep type sizes, interline spacing, left x-position, every Chinese glyph, right metrics, ships, parchment frames, labels, divider lines, background and image dimensions unchanged. Specific pixel shifts downward for center two-line groups (x290..660): row1 shift DOWN9px, row2 DOWN10px, row3 DOWN10px, row4 DOWN7px, row5 DOWN8px, row6 DOWN8px. Original text y-bounds are125..224,366..464,606..705,844..942,1070..1167,1290..1386. Desired centers approximately183.5,425.5,665.5,900,1126.5,1345.5. Equal visible blank gap above title and below subtitle within each banner. DO NOT change font weight or scale. Do not center each line separately, shift the entire pair together. Preserve all right-side numbers and icons exactly. Return same complete sheet with only these tiny local moves.",
+  "reference": "assets/art/reference/packing-sample/goal-states.json",
+  "deviceRun": false,
+  "review": {
+    "method": "Visible dark-ink bounds compared with parchment-face bounds; approximate raster measurement",
+    "centerOffsetsNativePixels": [
+      4.5,
+      2.5,
+      1.5,
+      2,
+      2.5,
+      1
+    ],
+    "note": "Generation is visually corrected, not a mathematical production-layout guarantee."
+  }
+}

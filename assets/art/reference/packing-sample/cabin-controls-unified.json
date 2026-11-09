@@ -1,0 +1,9 @@
+{
+  "generator": "built-in image_gen.imagegen",
+  "prompt": "Precise-object-edit. Image1 is the edit target FOUR-PANEL cabin control state sheet. Image2 is ONLY color reference for empty cells. Change ONLY the playable grid-floor colors in image1: all EIGHT 3x3 cabin floors (both left and right across all four panels) must be the SAME matte deep teal-green as image2. Replace yellow and pale blue floors with uniform deep teal, and change dark grid lines to thin ivory for readability. Preserve EXACTLY 3 columns x3 rows in each of the eight cabins. Preserve every other pixel/content as closely as possible: four ships, layout, Chinese labels, arrow directions and disable states, lock states and nameplate leather. Top left has no locks, top right both open, bottom left LEFT locked and LEFT arrow grey, bottom right RIGHT locked and RIGHT arrow grey. Do NOT grey or tint the floor of a locked cabin: it still accepts placements. No extra icons, text, obstacles, decorations, glow or new geometry. Return only the original four-panel sheet with unified floor colors, not reference2.",
+  "references": [
+    "assets/art/reference/packing-sample/cabin-controls-final.json",
+    "docs/game-design/gameplay/packing/ui-art/details/cabin-regions.png"
+  ],
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-f998dc21-7020-4392-a1ea-1d1f14d397f9.png"
+}

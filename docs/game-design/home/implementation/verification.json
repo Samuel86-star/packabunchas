@@ -1,8 +1,8 @@
 {
-  "capturedAt": "2026-11-07T15:10:09.646Z",
+  "capturedAt": "2026-11-09T04:57:42.215Z",
   "host": "built-wechat-canvas-in-chromium",
   "deviceRun": false,
-  "sourceRevision": "d71dff1d4dcb05400e09177d3318f45f3e218b4c",
+  "sourceRevision": "2f6e938e58cf46009033b806634fd65a8d05733d",
   "sourceHashes": {
     "demo/art-assets.js": "b8491d1c09545315046dfe2848d43818446bf82ca57b3e2c26fe804cc8b77ab4",
     "demo/audio.js": "eb40b7049335b8ae241aebf9bf5b70990557a0d66ba7be3b4100ff9ef73279a5",
@@ -107,8 +107,8 @@
     "spikes/wechat-minigame/journal-assets/assets/journal/buddy-25.jpg": "4e723a84f3e8a46ac224ebadd272c9d0c9046d2ebdaa8e1313fc663346c84657",
     "spikes/wechat-minigame/journal-assets/assets/journal/crumpled-paper.jpg": "3bb57e3d6da8bb62fa8188e947761efc6ed0344accc49af0ae28bbb90f552e4b",
     "spikes/wechat-minigame/journal-assets/assets/journal/friends-ui.png": "af4aa2f095a503bd2b2f084891ea8c35e38f6c0f8f6fecc9d4dffed093f5960b",
-    "spikes/wechat-minigame/journal-assets/assets/journal/home-icons.png": "9a7bfe6b77ca83911067684b3bbff4410a1464f365de959d7e23e84eccb45872",
-    "spikes/wechat-minigame/journal-assets/assets/journal/home-ui.png": "6686adbb982d542ad23953bcc7a99a3e42594a7bc75acbb4d9defc5120b63a34",
+    "spikes/wechat-minigame/journal-assets/assets/journal/home-icons.png": "7246107f9320b20ad1780509b8efe2f31106daa9a263fd0b69d7f65f142208c6",
+    "spikes/wechat-minigame/journal-assets/assets/journal/home-ui.png": "648f0ac07d08259ae663434d70bc00810e0ad2db99adc9f44f7040067e8ebf56",
     "spikes/wechat-minigame/journal-assets/assets/journal/pk-cabin-single.png": "2063924523f6f59c575ef2786c6ca4b60b900778523cb14a5fdd0e4dc0884426",
     "spikes/wechat-minigame/journal-assets/assets/journal/pk-cabin-wide.png": "4eba4ade64262f1d0ac7e184a01366f6c4378f463220a81539ef325947c596a4",
     "spikes/wechat-minigame/journal-assets/assets/journal/pk-cloth.png": "4f56ce960990d19c556ba92f71bb40e784ae9496082b2f63b91b759a40ed3b1e",
@@ -404,7 +404,7 @@
       "scenario": "new",
       "mode": "home",
       "modal": null,
-      "sha256": "504d0f169d787a6830cdb7e032ed0cf6e420280e2774c90452d1489024b7e615"
+      "sha256": "240eb9a87bb643ce27f32fb057c4625ff50efc86178be9a48672937c83ab323f"
     },
     {
       "file": "320-settings.png",
@@ -414,7 +414,7 @@
       "scenario": "new",
       "mode": "home",
       "modal": "menu",
-      "sha256": "4e3eadbe2d0a6b8827b495a4c830b7925b0400419bb8223cb8692f66f36a563f"
+      "sha256": "21ed2b21c22847b7f86488100a3be04a2387a652b859a9204c76473576834dd8"
     },
     {
       "file": "320-progress.png",
@@ -424,7 +424,7 @@
       "scenario": "progress",
       "mode": "home",
       "modal": null,
-      "sha256": "1384f472cc0b4b7a2071ee6a90acecc510400384c891245597373dd0ae74cd84"
+      "sha256": "deffe3b4b8626741dea9805e0dd1bbc0241d6543b52cdc7d991651d4a854da4e"
     },
     {
       "file": "320-chapter.png",
@@ -434,7 +434,7 @@
       "scenario": "chapter",
       "mode": "home",
       "modal": null,
-      "sha256": "acaf08210e88d74fbf01c3647d842dfeab25dddffee9bce5172b25344153c97e"
+      "sha256": "02b08693954cecfb246f089cdb24275b72823512271faca8b6ec87f60ee5f64e"
     },
     {
       "file": "320-complete.png",
@@ -444,7 +444,7 @@
       "scenario": "complete",
       "mode": "home",
       "modal": null,
-      "sha256": "a794b78db1af8e74f438dce044f9b8e8c96ae78b4ef0c86bd5ce0689a60e127e"
+      "sha256": "7945ab26d95fbe20f4ea003d6b270e93042eb6119fc9a54cea9ff4711dadd6e1"
     },
     {
       "file": "320-protected.png",
@@ -454,7 +454,7 @@
       "scenario": "protected",
       "mode": "home",
       "modal": null,
-      "sha256": "fd61b1fe3eee4fc31e011a9004ec94378e9109336f61b4604de24b206f5922e7"
+      "sha256": "27b229c024847f21d3dab1e5dbeca9538f71c154ce22194bb3982179ae85e742"
     },
     {
       "file": "320-warning.png",
@@ -464,7 +464,7 @@
       "scenario": "warning",
       "mode": "home",
       "modal": null,
-      "sha256": "776580b912a8d2e88d859556374549e678b62b80d9003794e6b3a3858966b434"
+      "sha256": "22a8511ae835fdeab59a829c19e22eac6f31df6ada444a4fcc185e40aaef2352"
     },
     {
       "file": "390-new.png",
@@ -474,7 +474,7 @@
       "scenario": "new",
       "mode": "home",
       "modal": null,
-      "sha256": "2991d9174ebc9f422640bb59f81f2360024ae04c1253522bbd451f5ff881a7a0"
+      "sha256": "e54ee735723cf26b708b49c23f72cb43de103d5c9f61846c3d25d5382b163868"
     },
     {
       "file": "390-settings.png",
@@ -484,7 +484,7 @@
       "scenario": "new",
       "mode": "home",
       "modal": "menu",
-      "sha256": "b754ea28ef9d4acf555695dc7a38dd15d08c20b4389dbd832a430de33a69235f"
+      "sha256": "da120e885f545e7014748efb01f97de931ff672bc3afcde4a1710d5e15584260"
     },
     {
       "file": "390-progress.png",
@@ -494,7 +494,7 @@
       "scenario": "progress",
       "mode": "home",
       "modal": null,
-      "sha256": "994882b3bcc878bb94184cc2a7009d64d3332f3f78da272c5842998a227d81e8"
+      "sha256": "1ab35a630a974c17225af9ee53b70d654d9fab42847fb216296202e837123a58"
     },
     {
       "file": "390-chapter.png",
@@ -504,7 +504,7 @@
       "scenario": "chapter",
       "mode": "home",
       "modal": null,
-      "sha256": "821d5ea9fecd00ed8db5c32feb123298edb3d4b593f41acd3e8c66572f854631"
+      "sha256": "2cf4ae431a68abd4b322509cb4fc32a811b2c566027403d0485bec5ef813e9c2"
     },
     {
       "file": "390-complete.png",
@@ -514,7 +514,7 @@
       "scenario": "complete",
       "mode": "home",
       "modal": null,
-      "sha256": "edd901a475910a4f8e3a096d80cb20b0ab6a93a3035d51f99d31f46ef872928a"
+      "sha256": "77a137e4f917a66b952cbbcf2897f0280f7d33ecece33b0ec12b652f4777f03f"
     },
     {
       "file": "390-protected.png",
@@ -524,7 +524,7 @@
       "scenario": "protected",
       "mode": "home",
       "modal": null,
-      "sha256": "f6a3db6dd4c124c71bf5ae3f78a98b494bee2759f73672b48a7161c2863bfc4b"
+      "sha256": "4f6933cf638e56508b49e7bc7e21b60580fce1fe18dde1c977e36df0ccfd2b13"
     },
     {
       "file": "390-warning.png",
@@ -534,7 +534,7 @@
       "scenario": "warning",
       "mode": "home",
       "modal": null,
-      "sha256": "6012687f1eb1c7e8803b88244b535db4eb48ac54d8085e3c64823fe5af3ce601"
+      "sha256": "e1176a41b0640f4b6efc0197e24be4c2f4faf17f0d720bf4011701fcfc2ad51d"
     },
     {
       "file": "430-new.png",
@@ -544,7 +544,7 @@
       "scenario": "new",
       "mode": "home",
       "modal": null,
-      "sha256": "06d867dec78cf2e4658516cde745e7855ca724316029f5e19282a39d1d01a477"
+      "sha256": "d46eafb318a4e5d23f9ea970d0f292c2318c5ea71c8454b73afb7bce9c7c8f1d"
     },
     {
       "file": "430-settings.png",
@@ -554,7 +554,7 @@
       "scenario": "new",
       "mode": "home",
       "modal": "menu",
-      "sha256": "274eeba618530549da1772d26f963fa0ad64af27ce7e85d262e6dbbe27140de6"
+      "sha256": "3d3a1f2d109a0c2207cd0f79afb7fba8df96d4cc415f860b4a30d5ff814282f4"
     },
     {
       "file": "430-progress.png",
@@ -564,7 +564,7 @@
       "scenario": "progress",
       "mode": "home",
       "modal": null,
-      "sha256": "9edb0b6a9d2922cbd30959286106a981b10574a4b27f4feb5b1e8b732d05eb8f"
+      "sha256": "9e24b113b3813600b045daf74be0b0050838fe963f22946b73139f9d866ab72a"
     },
     {
       "file": "430-chapter.png",
@@ -574,7 +574,7 @@
       "scenario": "chapter",
       "mode": "home",
       "modal": null,
-      "sha256": "6479fb5a3b1eeb0fbc619ea4e8291dd591750075a75db632a2684b371f7d04ef"
+      "sha256": "2d8e4e32f0094bf4ed20d0136c38eafc9b20844ebcb56d6e8d6faf62d6afda5d"
     },
     {
       "file": "430-complete.png",
@@ -584,7 +584,7 @@
       "scenario": "complete",
       "mode": "home",
       "modal": null,
-      "sha256": "d63c0039cd25257755d737a7a8cdafbe01841c11757728740dfb90bdf6f3ef5b"
+      "sha256": "a3e4ecc9354db31fd050c9da2759efe178fcfa588f23f3c628d9225a79487265"
     },
     {
       "file": "430-protected.png",
@@ -594,7 +594,7 @@
       "scenario": "protected",
       "mode": "home",
       "modal": null,
-      "sha256": "1987b09e0520bce3fc2671bb06f7f2116b78f5d32499cf1f97b66e2fb20f15aa"
+      "sha256": "0383358551cc615f6d0519035d20cec31ed4e0ce8c6a3fe9872025b69afbc0af"
     },
     {
       "file": "430-warning.png",
@@ -604,7 +604,7 @@
       "scenario": "warning",
       "mode": "home",
       "modal": null,
-      "sha256": "d3537d3abc20be3fee1bb534acaf4e8a97b3923d1963cc313f26f1cb29ffdc80"
+      "sha256": "86ea1bb0cadba00e65349e1a953bd4c3ba049f37566bb3f059629e159c40e378"
     }
   ],
   "errors": [],

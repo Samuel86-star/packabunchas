@@ -1,13 +1,15 @@
 import test from 'node:test';
+// Legacy source-catalog/UI contract; formal packing uses its own native tests.
+const legacyTest=(name,fn)=>test('[legacy source contract] '+name,fn);
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import {createFixture,click,touchPoint,saveForLevel,SAVE_KEY,root,requireFromTest} from './runtime-harness.mjs';
+import {createLegacyFixture,click,touchPoint,saveForLevel,SAVE_KEY,root,requireFromTest} from './runtime-harness.mjs';
 const {LEVELS}=requireFromTest(path.join(root,'dist/levels.js'));
 function fixture(saved=saveForLevel(LEVELS[1])){
-  const seed=new Map([[SAVE_KEY,JSON.stringify(saved)]]),f=createFixture({seed});click(f.h,f.game,'home-continue');return {...f,seed};
+  const seed=new Map([[SAVE_KEY,JSON.stringify(saved)]]),f=createLegacyFixture({seed});click(f.h,f.game,'home-continue');return {...f,seed};
 }
 
-test('dismissing the hint offer never consumes help or changes the ongoing rescue',()=>{
+legacyTest('dismissing the hint offer never consumes help or changes the ongoing rescue',()=>{
   const {h,game,seed}=fixture(),before=seed.get(SAVE_KEY);
   for(const id of ['modal-dismiss',...['top','bottom','left','right'].map(edge=>'modal-outside-'+edge)]){
     click(h,game,'hint');assert.equal(game.getState().modal,'hint');
@@ -27,7 +29,7 @@ test('dismissing the hint offer never consumes help or changes the ongoing rescu
   game.advanceTime(4000);assert.equal(h.frames.size,game.getState().ambient.active?1:0);game.destroy();
 });
 
-test('recovery hints explain moving a partner back and stop offering replay after that move',()=>{
+legacyTest('recovery hints explain moving a partner back and stop offering replay after that move',()=>{
   const saved=saveForLevel(LEVELS[7],{placements:{D:{x:0,y:2,r:1}}}),{h,game}=fixture(saved);
   const before=game.getState().pieces;
   click(h,game,'hint');click(h,game,'modal-use-hint');assert.equal(game.getState().hint.type,'remove');
@@ -41,7 +43,7 @@ test('recovery hints explain moving a partner back and stop offering replay afte
   assert(game.getState().buttons.some(b=>b.id==='modal-show-hint'),'undo makes the saved recovery instruction actionable again');game.destroy();
 });
 
-test('spent, completed and blocked hints keep the save and only offer actions that can work',()=>{
+legacyTest('spent, completed and blocked hints keep the save and only offer actions that can work',()=>{
   for(const state of ['spent','complete','blocked']){
     const level=LEVELS[1],saved=saveForLevel(level,{hintUsed:{'2:1':true}});
     if(state!=='spent'){

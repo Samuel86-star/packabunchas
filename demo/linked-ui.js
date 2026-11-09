@@ -123,7 +123,6 @@ export function linkedMessage(ui){
  }
  if(ui.level&&!ui.level.cabin&&ui.preview)return ui.preview.valid?'已对齐，松手放下':'这里放不下，松手回原位';
  if(ui.drag||ui.cabinMotion)return '';
- if(ui.level?.seatGoals?.length&&ui.guide?.text)return ui.guide.text;
  if(ui.level&&!ui.level.cabin&&ui.notice?.text)return ui.notice.text;
  if(ui.challenge?.kind==='moves')return '待命区旋转不扣步';
  if(ui.challenge?.kind==='time')return '设置与提示中暂停倒计时';

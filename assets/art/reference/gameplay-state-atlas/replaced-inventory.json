@@ -1,0 +1,529 @@
+{
+  "purpose": "Source evidence for replaced old state atlas; not current screenshots",
+  "images": [
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/320-challenge-auto.png",
+      "sha256": "cb18bfb6ca15419afba27b4a6317eb74a77f63a0a84f38dc934af4809dc1af59",
+      "pixelSize": [
+        640,
+        1136
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/320-challenge-failed.png",
+      "sha256": "5b6ecdee080673fd3c4021f9b2a55410f84feaaedf65c9729c6838bff39b310c",
+      "pixelSize": [
+        640,
+        1136
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/320-challenge-moves.png",
+      "sha256": "891275264ba2305c3a893c8855ccbd2fc88fa1a33da95d914653cd6b23495407",
+      "pixelSize": [
+        640,
+        1136
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/320-challenge-rules.png",
+      "sha256": "6d9cb90ec7051f7effcae5f1bc4f2e66507da714b76d2286751782615bd88105",
+      "pixelSize": [
+        640,
+        1136
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/320-challenge-time.png",
+      "sha256": "43e47875e3530ea0ff3f01f3728cb01ce2b91faebed73b65f715dce56b1caf5a",
+      "pixelSize": [
+        640,
+        1136
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/320-hint-4.png",
+      "sha256": "98f563d0f4e8301cb274b956feb5966a276c94894fea0e3d2d9c464b753538c9",
+      "pixelSize": [
+        640,
+        1136
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/320-hint-48.png",
+      "sha256": "97e934c3b48dc8df5f3a5dda3b872d8640a714d056f24956335c321b6f606e23",
+      "pixelSize": [
+        640,
+        1136
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/320-hint-52.png",
+      "sha256": "0e677966617f58aaf9e211e242c8497af236d7a4e3106c387d0647f4578c660e",
+      "pixelSize": [
+        640,
+        1136
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/320-play-4.png",
+      "sha256": "b9c30e19d36e0af245a7e8d9969fc62024e43725cbef8996877d0b44643238fd",
+      "pixelSize": [
+        640,
+        1136
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/320-play-48.png",
+      "sha256": "4f4a19d93da310958f84d47664f3844c233c57f1050bf64c3de1de0ec7076f92",
+      "pixelSize": [
+        640,
+        1136
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/320-play-idle-dual.png",
+      "sha256": "69fbc56c7b729394974c8e819256667229bf0218baef41a89e2eebbdda8d64a8",
+      "pixelSize": [
+        640,
+        1136
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/320-play-idle-single.png",
+      "sha256": "58739677c55424d2d1d940f5681f03d3b5f381ca88f90895fc4d3b24f20dbe0c",
+      "pixelSize": [
+        640,
+        1136
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/320-play-save-blocked.png",
+      "sha256": "82860407d66c2705b4fc1405a45eebc1a108bac1fdf1eea1f0c7e6c502aa5264",
+      "pixelSize": [
+        640,
+        1136
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/320-victory-handoff.png",
+      "sha256": "2fbf8dfbefe6752b48d634fd012f2e0ed8cc44d4b27b1bd974660db400430733",
+      "pixelSize": [
+        640,
+        1136
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/320-victory-launch.png",
+      "sha256": "b60ec701bdfdb8e31f14270ff0af1f9c3011e5b88d3ffced6a9a872dcaf67d6d",
+      "pixelSize": [
+        640,
+        1136
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/320-victory-route.png",
+      "sha256": "117aa222e2836c48436478252e9dddd79e67b10ad509a111e301ad630bb6fb49",
+      "pixelSize": [
+        640,
+        1136
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/390-challenge-auto.png",
+      "sha256": "e8e4cb7a9e9534ce53580b299014e0cf7e3c3d136d79965bf72128455b06ceca",
+      "pixelSize": [
+        780,
+        1688
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/390-challenge-failed.png",
+      "sha256": "79dc4f2f0d6a9655994482563679fcc9be55bdfa56e5acaa5175517623af39f6",
+      "pixelSize": [
+        780,
+        1688
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/390-challenge-moves.png",
+      "sha256": "4f0e0b92dce0525cd36a26d25cd748843f106ed680bbd8f901363c76c9130150",
+      "pixelSize": [
+        780,
+        1688
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/390-challenge-rules.png",
+      "sha256": "381c0e3456ddfc6caa53456bf080dd7734969ee296a44afae2536ec314c302b1",
+      "pixelSize": [
+        780,
+        1688
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/390-challenge-time.png",
+      "sha256": "dc8cb65e0c14fa485c52ca271442615a146fee5b1bff6809318c460d862c99bf",
+      "pixelSize": [
+        780,
+        1688
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/390-hint-4.png",
+      "sha256": "5abd3be9b92af2f8388c33b8326d85f1ced4c8afaffb1851892f1d1816a18811",
+      "pixelSize": [
+        780,
+        1688
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/390-hint-48.png",
+      "sha256": "8e6f26a1d0cf9cdc3638c08b2e8c3f5e9449c714e97333e27781d8ab4d1812bb",
+      "pixelSize": [
+        780,
+        1688
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/390-hint-52.png",
+      "sha256": "3c13fc3a65d9c8c87040e75896ba4d20e8b2cadca1ad61557b36921f89ab4c32",
+      "pixelSize": [
+        780,
+        1688
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/390-play-4.png",
+      "sha256": "2300a6ab8e49642d291fc67998cde008f405710194bc39fa9b7b9404b875d87e",
+      "pixelSize": [
+        780,
+        1688
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/390-play-48.png",
+      "sha256": "5c88f5c199de1cef99d0f63cfe2df2640db2a1cbe34fe93033d6d1fc321c2528",
+      "pixelSize": [
+        780,
+        1688
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/390-play-idle-dual.png",
+      "sha256": "a0deff473829c7e286c005de216113d6222aa0e857cb72a41f5fb22c44445518",
+      "pixelSize": [
+        780,
+        1688
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/390-play-idle-single.png",
+      "sha256": "c40f691839c696f6e4ed2a7ea2a7e034613364826098351b0072c783775216cb",
+      "pixelSize": [
+        780,
+        1688
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/390-play-save-blocked.png",
+      "sha256": "c3b535c4182c42116465972c14e7391aab1c75e2e080eae2f408bbdd56c7866d",
+      "pixelSize": [
+        780,
+        1688
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/390-victory-handoff.png",
+      "sha256": "e93ff2abb5076848af0df1536bf384e718b86b9310de7f32cd102eb42fc8d823",
+      "pixelSize": [
+        780,
+        1688
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/390-victory-launch.png",
+      "sha256": "3e93b00242423289343e1842ebbb871542e0cf2edc1aa2b15d22b7a887014ab8",
+      "pixelSize": [
+        780,
+        1688
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/screens/screenshots/390-victory-route.png",
+      "sha256": "300a9584d1b881d1312f6d6a0108648cec479a737b547d8afc05597c95601840",
+      "pixelSize": [
+        780,
+        1688
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/star-letter-weaving/screenshots/320-signal-bad-join.png",
+      "sha256": "88b8e36ae0be977aff80a87680017a22d2ceff2c368fdf027dece3265db4756b",
+      "pixelSize": [
+        592,
+        1524
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/star-letter-weaving/screenshots/320-signal-complete.png",
+      "sha256": "db762da365fa39d642a137c553cef3a255c56bc48a069fc518baa49d436e61c2",
+      "pixelSize": [
+        592,
+        1524
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/star-letter-weaving/screenshots/320-signal-initial.png",
+      "sha256": "c362e1c06fc912d34ed0d065c96632767fcfc1f4d5b8f9557de2eb96d73e9d9d",
+      "pixelSize": [
+        592,
+        1524
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/star-letter-weaving/screenshots/320-signal-page.png",
+      "sha256": "9ac2a44f849fd90d0153f80cabfc81e022aaac16d22236b41ffd9be2c5d5f493",
+      "pixelSize": [
+        640,
+        5542
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/star-letter-weaving/screenshots/320-signal-trap.png",
+      "sha256": "dc733b4fe2b3dbd76f46810747b940e42ac419eaef0a970e1ced75367e0c1154",
+      "pixelSize": [
+        592,
+        1524
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/star-letter-weaving/screenshots/390-signal-bad-join.png",
+      "sha256": "2ce87bc53941ba1b7ffb7b862cddfc777a328b556f1a07520c5bc9c34eef388c",
+      "pixelSize": [
+        716,
+        1842
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/star-letter-weaving/screenshots/390-signal-complete.png",
+      "sha256": "7eea6f3577121449acbfbb18de8e71c29dc0ce0f36bf77b5cbb4d64f50c72c92",
+      "pixelSize": [
+        716,
+        1842
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/star-letter-weaving/screenshots/390-signal-initial.png",
+      "sha256": "16fa6b72c8edca72937bdcc918faa07f80f18a89fc48bb5cd54a5be7859a0ce1",
+      "pixelSize": [
+        716,
+        1842
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/star-letter-weaving/screenshots/390-signal-page.png",
+      "sha256": "b0ce188b38b5cc4675c9faf1e3e9444bcb5c26bbbda71453080a8677318be396",
+      "pixelSize": [
+        780,
+        5860
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/star-letter-weaving/screenshots/390-signal-trap.png",
+      "sha256": "52c17ae460ae29f3501b8f9f41a73334fe8564e9545e214cf5ff6191da4059d4",
+      "pixelSize": [
+        716,
+        1842
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/starport-convoy/screenshots/1280-layout.png",
+      "sha256": "09c08f4a74d010da846bde41d80022cc3f50ab3d857d85ad3df37d116a9e42bb",
+      "pixelSize": [
+        1280,
+        900
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/starport-convoy/screenshots/320-finale.png",
+      "sha256": "83f30a90abdbc9fcbf9a3b8370ea0431ba2c149a708e9f5f21b459ab917a5efe",
+      "pixelSize": [
+        320,
+        568
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/starport-convoy/screenshots/320-home.png",
+      "sha256": "ada09f67c1a039c9b60f375d01d9f8619aa9b4af7eed63521d40536078fa97b8",
+      "pixelSize": [
+        320,
+        651
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/starport-convoy/screenshots/320-layout.png",
+      "sha256": "26ee809b392638142cf27592dba622bc5d0e207e94a8b52402bb5cde8f7df5b9",
+      "pixelSize": [
+        320,
+        568
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/starport-convoy/screenshots/320-overview.png",
+      "sha256": "f8ff94bb62aad28976a855330e68f22d7f5e88d505f798a17906236c1a954780",
+      "pixelSize": [
+        320,
+        568
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/starport-convoy/screenshots/320-panned.png",
+      "sha256": "4e90705b1063d56ec96fb9044171c9d8b72fd789a8b628eeb3a67cd2ac9cd080",
+      "pixelSize": [
+        320,
+        568
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/starport-convoy/screenshots/320-paused.png",
+      "sha256": "cf4d8f69f63544a2c3c7afc5b797128a7dc3c6906be27d186b477174cd1e3e53",
+      "pixelSize": [
+        320,
+        568
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/starport-convoy/screenshots/390-chapter-complete.png",
+      "sha256": "f70194e7a2d3ad36cf8ce43b0678c4fb01cbf48dffaf039618e0daf08e8446d9",
+      "pixelSize": [
+        390,
+        844
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/starport-convoy/screenshots/390-chapters.png",
+      "sha256": "3811ae186e3543dcb5828e97dd7b39786f2131470dcb0bbe5df481a6ad4e6924",
+      "pixelSize": [
+        390,
+        844
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/starport-convoy/screenshots/390-editing.png",
+      "sha256": "45016d97482b267cab7f18c7819e1d7dcf0cd3599dd38f9dc571caf7aa1300f4",
+      "pixelSize": [
+        390,
+        844
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/starport-convoy/screenshots/390-failure.png",
+      "sha256": "f1ef8272fbb53f06fc8c855867f7be075fd53b6bc9742db59e66efd12ede91ca",
+      "pixelSize": [
+        390,
+        844
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/starport-convoy/screenshots/390-finale.png",
+      "sha256": "2b476e815e579bb63ce3354b48f0bcbd2b213134712c1af35936ff3a971bac82",
+      "pixelSize": [
+        390,
+        844
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/starport-convoy/screenshots/390-home-progress.png",
+      "sha256": "ea92f842310118427795a6421840381fe5a4b123ba4bb1a43751c9f482211c9c",
+      "pixelSize": [
+        390,
+        844
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/starport-convoy/screenshots/390-home-stamp.png",
+      "sha256": "a35cb2a43ffc20b24e74a6b4661422228960008ca76f432d1c49449f7f0cc6b0",
+      "pixelSize": [
+        390,
+        844
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/starport-convoy/screenshots/390-home.png",
+      "sha256": "28176ebba853ce5818a97fdd04bcb10fd352958548506a4a6b36c97fac09b256",
+      "pixelSize": [
+        390,
+        844
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/starport-convoy/screenshots/390-layout.png",
+      "sha256": "b4282f4f5709adbffa84f6fe8d313af291617ee5475933008c09ff920a64ca71",
+      "pixelSize": [
+        390,
+        844
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/starport-convoy/screenshots/390-onboarding.png",
+      "sha256": "701b4743c882023b6cd3418f564bfa3d142a841f7eca2cdb255642553446cfeb",
+      "pixelSize": [
+        390,
+        844
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/starport-convoy/screenshots/390-rules.png",
+      "sha256": "cd2f142298fa73a7ff76aaebea957010e253833f2af032baa618d0afd51b3741",
+      "pixelSize": [
+        390,
+        844
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/starport-convoy/screenshots/390-settings.png",
+      "sha256": "d83b2bff2379040d795d555e2dee64ed3dd1491b6f9859b2510e50240156ab05",
+      "pixelSize": [
+        390,
+        844
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/starport-convoy/screenshots/390-success.png",
+      "sha256": "6a6d7e636df0192b7ccd24255634f3257c154f5746371fb2a93cbe3ed4238f9a",
+      "pixelSize": [
+        390,
+        844
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/starport-convoy/screenshots/430-finale.png",
+      "sha256": "51db28e54bce2819c6f6662a6012024546f7554b426aead63fbf903720c1ed03",
+      "pixelSize": [
+        430,
+        932
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/starport-convoy/screenshots/430-layout.png",
+      "sha256": "89a22db9da36d1b9df53a92d75668568e84f926fb533608b7ba72a8a1cd6d7a9",
+      "pixelSize": [
+        430,
+        932
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/starport-convoy/video/poster.png",
+      "sha256": "7ffa85488364b27cdd728004b5ba61f142fce4d8be77cdd84ddaecd5189648a3",
+      "pixelSize": [
+        720,
+        1556
+      ]
+    }
+  ],
+  "unchangedVideo": {
+    "file": "docs/game-design/gameplay/starport-convoy/video/gameplay-demo.mp4",
+    "sha256": "10ada5416c482779ddbfee03c878c8c3d0b1c1b5cec9d1a12033c2e122dc0b5c"
+  }
+}

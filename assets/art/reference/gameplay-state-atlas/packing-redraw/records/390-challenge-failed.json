@@ -1,0 +1,14 @@
+{
+  "id": "390-challenge-failed",
+  "group": "packing",
+  "width": 390,
+  "height": 844,
+  "key": "challenge-failed",
+  "state": "Dimmed4x3 optionalchallenge screen, timer00:00. Friendlypremiumstandardmodal framedstitchedleatherwithwarmcreamparchment, title 稍作休息，再试一次. Smallencouragingmintplush, lines 这次时间到了 / 换个摆法，再试一次 / 重试不消耗旅途成果. Buttons重新挑战 . No red punishment, no currencies, character stillplumpfelt.",
+  "ref": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-f32a05a6-11d0-4dc5-8ddf-7441c7f06dca.png",
+  "dest": "docs/game-design/gameplay/packing/screens/screenshots/390-challenge-failed.png",
+  "prompt": "Edit the supplied COMPLETE game screen using exactly this new approved functional layout: top-left back is the ONLY route exit; footer is SINGLE ROW ONLY with 撤销 / 旋转 (or 转舱 when dual) / 提示, anchored just above bottom safe margin. NEVER add a second footer row, return pill, navigation tab or replacement CTA; all saved space belongs to the enlarged playable ship cabin and taller cream-paper-lined companion pouch. Preserve the same art, warm watercolor starry background, cream/teal spaceship identity, thick soft felt bodies and readable warm handwritten lettering. Keep paper/leather/felt/metal distinct, matte and handcrafted, no flat vector substitutes or stretched material. All screen content comfortably visible; antenna must not touch HUD, at least one clear small gap. ONE full screen only. Aspect 390:844. Exact requested state: Dimmed4x3 optionalchallenge screen, timer00:00. Friendlypremiumstandardmodal framedstitchedleatherwithwarmcreamparchment, title 稍作休息，再试一次. Smallencouragingmintplush, lines 这次时间到了 / 换个摆法，再试一次 / 重试不消耗旅途成果. Buttons重新挑战 . No red punishment, no currencies, character stillplumpfelt. Tall390:844. If showing a modal keep it above dimmed board; modal actions may include exit but MAIN GAME footer must be single3toolrow withoutreturn. Counts inHUD describeactualplacedcompanions notgridcells. For dualboard exactly2 square3x3windows. Explicitpaperinstruction 填满两舱18格 forduals; NO12格 labelondual. Neveraddhard internal seam/grid onplushbodies. Keep heavy tags onlycoral/purple, fixedpins onlymint/yellow.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-ed4bf14d-7cc4-48b5-8a1e-a0164d839db7.png",
+  "layout": "single-row-bottom-tools",
+  "review": "pending"
+}

@@ -1,0 +1,5 @@
+{
+  "ref": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-b01bea57-e433-4f4e-83d0-b64747620759.png",
+  "prompt": "Change ONLY TWO button colors, leave ALL other pixels/content/layout unchanged. In bottom-left panel labelled锁住左舱, recolor ONLY leftmost circular rotationbutton to desaturated grey-beige disk and faded arrow, clearly DISABLED. In bottom-right panel labelled锁住右舱, recolor ONLY rightmost circular rotationbutton to desaturated grey-beige disk and faded arrow, clearly DISABLED. All other six rotation buttons remain teal ENABLED. Preserve every lock exactly, open locks remainopen closedlocksremainclosed. Preserve allgrids,labels,shipbodies,no new elements.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-65bd1d52-c835-4bac-8285-677b942a41bd.png"
+}

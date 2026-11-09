@@ -1,0 +1,6 @@
+{
+  "id": "cabin-sizes",
+  "ref": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-59998694-4ebd-4e08-b9bc-e8656aee8444.png",
+  "prompt": "Precise geometry correction on this six cabin sheet. Preserve6panels, same names/counts, shipidentity and irregularmask. Every cell must be SQUARE. Especially topmiddle2x3grid: it currently has wide rectangularcells; make its window narrow and tall, height EXACTLY1.5times itswidth and wrap ship around tallwindow. Top left2x2window square. Topright4x2window width exactly2timesheight. Bottomleft4x3window width4/3height. Bottommiddle4x4window square. Bottomright5x4window width5/4height. Redistribute spacing and adapt each hull outline to its window, NO stretching cells. Panelships may differ widths/heights; that's the purpose of the sheet. Countalllinescorrectly. No characters or newcontrols.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-5a4f5f82-1eb5-449f-b2fa-34670903e6d5.png"
+}

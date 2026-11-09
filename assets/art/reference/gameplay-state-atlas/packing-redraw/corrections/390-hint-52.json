@@ -1,0 +1,15 @@
+{
+  "id": "390-hint-52",
+  "group": "packing",
+  "width": 390,
+  "height": 844,
+  "key": "hint-52",
+  "state": "Level52 TWO sidebyside3x3 squarecabins insamecreamtealship. HUD52·船舱拼装,2/6. FixedmintLtriomino leftatglobal(1,1),(2,1),(1,2);yellowverticaldomino rightat(4,0),(4,1). Four candidatesgreenT,coralLheavy,blueI,purpleIheavy, each3or4cells andsoftcontinuousplush. Right cabinlockselector highlightedwithcopperpin, inlinepaperhint 换右舱固定，让左舱转动. Smallpapercontrols 左舱固定 / 换右舱固定. Footer撤销/转舱/提示. No modal.",
+  "ref": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-b8f928a2-fb34-438b-b45d-13b927887b29.png",
+  "dest": "docs/game-design/gameplay/packing/screens/screenshots/390-hint-52.png",
+  "prompt": "Precise local correction of this complete game screen. Keep the full image, exact art style, materials, content, proportions, and 390:844 portrait aspect. Restore the TOP NAVIGATION: a cream thin back arrow at far left, a cream three-line MENU immediately to its right, and the native WeChat capsule '••• | ○' at far right, with all centers on the SAME horizontal line and comfortable top margin. The capsule contains ONLY native dots and circle, never game data. Do not remove the menu. Bottom remains exactly ONE row of three tools, no bottom return button. HUD right text 已登船 2 / 6, title prefix52. Fixedmint L moves to LEFT cabin row2col2,row2col3,row3col2. Yellow domino moves to RIGHT cabin MIDDLE column topTWOcells. Keep lockright selector, fourcandidates. No English Level52. 重 tiny tags onlycoral/purple. Do not redesign anything else.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-67e07fb8-d692-4eae-ac9c-cc3d53959af2.png",
+  "layout": "single-row-bottom-tools",
+  "review": "pending",
+  "repair": "HUD right text 已登船 2 / 6, title prefix52. Fixedmint L moves to LEFT cabin row2col2,row2col3,row3col2. Yellow domino moves to RIGHT cabin MIDDLE column topTWOcells. Keep lockright selector, fourcandidates. No English Level52. 重 tiny tags onlycoral/purple."
+}

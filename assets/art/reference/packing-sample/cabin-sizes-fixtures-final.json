@@ -1,0 +1,5 @@
+{
+  "ref": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-11075b81-c2f5-406e-b67f-909e9d4b2d96.png",
+  "prompt": "Change ONLY the grid in the BOTTOM MIDDLE ship labelled4×4·16格. Correct it to exactly FOUR columns and FOUR rows (3internalvertical lines,3internalhorizontal lines),16squarecells. Preserve every other ship and all fixtures in bottomright exactly unchanged. Do not change bottomright cargo or vent, labels, layouts, colors or shapes.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-ad1cb85d-7ae9-4bdd-8b76-e76d2297da30.png"
+}

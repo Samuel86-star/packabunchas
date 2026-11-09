@@ -1,3 +1,4 @@
+import {waitForResources} from './resource-ready.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -6,7 +7,7 @@ try{
   for(const scenario of ['two-fingers','cancel','capture-loss','foreign-capture-loss','resize','blur']){
     const context=await browser.newContext({viewport:{width:320,height:568},hasTouch:true,isMobile:true}),page=await context.newPage();
     page.on('pageerror',e=>errors.push(String(e)));
-    await page.goto(process.env.DEMO_URL??'http://127.0.0.1:8765/demo/');await page.waitForFunction(()=>!!window.render_game_to_text);await page.locator('#control-home-continue').click();await page.waitForFunction(()=>Object.values(JSON.parse(window.render_game_to_text()).art).every(s=>s==='ready'));
+    await page.goto(process.env.DEMO_URL??'http://127.0.0.1:8765/demo/');await page.waitForFunction(()=>!!window.render_game_to_text);await page.locator('#control-home-continue').click();await waitForResources(page);
     const read=()=>page.evaluate(()=>JSON.parse(window.render_game_to_text()));
     await page.evaluate(()=>window.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')window.testTouchId=e.pointerId;},true));
     const cdp=await context.newCDPSession(page);
@@ -30,7 +31,7 @@ try{
     if(scenario!=='cancel')await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     const after=await read();assert.equal(after.drag,null);
     if(scenario==='foreign-capture-loss'){
-      assert.deepEqual(after.pieces[0].placed,{x:0,y:0,r:0});await page.locator('#control-undo').click();
+      assert.deepEqual(after.pieces[0].placed,{x:0,y:0,r:0});await page.locator('#control-undo').click();await waitForResources(page);
     }else{assert.equal(after.pieces[0].placed,null);assert.equal(after.undoCount,0);}
     // Every interruption must leave the next normal gesture usable.
     await begin();await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});

@@ -1,21 +1,26 @@
-// Final accepted runtime is the single visual source; no historical mockup gallery.
+// Root gallery shows the lobby and route; other systems have their own directories.
 import {readFile,writeFile} from 'node:fs/promises';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-import {GUIDE_SYSTEMS,escapeHtml as esc} from './current-guide-systems.mjs';
-const designs=GUIDE_SYSTEMS.map(s=>[s.id,s.title,s.cover]);
+import {GUIDE_SYSTEMS,escapeHtml as esc,guideImagePath} from './current-guide-systems.mjs';
 export function renderGuide(manifest){
- const {images,levels,chapters,friends,capturedAt}=manifest;
- if(!images?.length)throw Error('A valid current screenshot manifest is required');
- const currentCards=designs.map(([dir,title,scene])=>{const r=images.find(r=>r.file===`390-${scene}.png`);if(!r)throw Error('Missing current scene '+scene);return `<article class="design-card"><a class="design-art" href="screenshots/${r.file}" target="_blank" rel="noopener"><img src="screenshots/${r.file}" alt="${title}当前构建运行截图" width="390" height="844" loading="lazy"></a><div class="design-copy"><p class="art-caption">当前实装 · 浏览器适配层</p><h3>${title}</h3><p>空白材质与动态文字、计数、操作状态分别绘制。</p><a class="primary-link" href="screenshots/${r.file}">查看运行截图</a><div class="design-links"><a href="screens/${dir}/index.html">当前系统图册</a><a href="screens/${dir}/states-sheet.png">状态图</a><a href="screens/${dir}/sizes-sheet.png">尺寸图</a></div></div></article>`;}).join('');
- const all=images.map(r=>`<article class="design-card"><a class="design-art" href="screenshots/${esc(r.file)}" target="_blank" rel="noopener"><img src="screenshots/${esc(r.file)}" alt="${esc(r.title)} ${r.width}×${r.height}" width="${r.width}" height="${r.height}" loading="lazy"></a><div class="design-copy"><p class="art-caption">${r.width} × ${r.height} · 当前实装</p><h3>${esc(r.title)}</h3><p>${esc(r.scenario)}</p></div></article>`).join('');
- return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>星际拼客 · 最终界面图册</title><link rel="stylesheet" href="overview.css"></head><body>
-<a class="skip-link" href="#main">跳到内容</a><header class="site-header"><a class="brand" href="#top"><span aria-hidden="true">✦</span> 星际拼客</a><nav aria-label="页面导航"><a href="#current">当前实装</a><a href="#states">状态图册</a><a href="#project">项目说明</a></nav></header>
-<main id="main"><section class="intro" id="top"><div class="intro-copy"><h1>一趟星际旅程，<br>一本手作记录。</h1><p>把形状各异的伙伴安排进飞船，<br>在刚刚好的位置相遇，把沿途风景收藏。</p><a class="leather-link" href="../../demo/">开始体验当前游戏</a></div><aside class="project-note"><span class="seal">最终界面图册</span><h2>从出发，到满载而归</h2><p>暖纸、水彩、皮革与柔和星光。以当前认可的 Demo 为视觉标准，文字和玩法状态由游戏实时生成。</p><dl><div><dt>正式关卡</dt><dd>${levels} 关</dd></div><div><dt>星球章节</dt><dd>${chapters} 章</dd></div><div><dt>收藏伙伴</dt><dd>${friends} 位</dd></div></dl><a href="project-brief.md">项目介绍 · AI 快速理解</a></aside></section>
-<section id="current" class="section"><div class="section-heading"><div><h2>当前实装</h2><p>本地微信构建的真实 Canvas 画面。</p></div><span class="status-stamp">八个系统 · 同一最终版本</span></div><p class="section-note">采集时间：${esc(capturedAt)}。使用隔离存档，未读取真实玩家进度；浏览器适配层验证不等同于微信实体手机验证。封面、状态图与尺寸图均来自同一批真实截图，只保留当前版本。</p><div class="design-grid">${currentCards}</div></section>
-<section id="states" class="section"><div class="section-heading"><div><h2>当前状态与尺寸图册</h2><p>新玩家、部分收藏、完整收藏、提示、挑战和过场。</p></div><a class="text-link" href="screenshots.json">采集记录与校验值</a></div><details><summary>展开 ${images.length} 张实际运行截图</summary><div class="design-grid">${all}</div></details></section>
-<section id="project" class="section"><div class="section-heading"><h2>了解这款游戏</h2></div><div class="document-grid"><a href="project-brief.md"><h3>项目介绍</h3><p>定位、世界观、美术与开发边界。</p></a><a href="gameplay.md"><h3>游戏玩法</h3><p>拼装、联动船舱、重型伙伴与挑战规则。</p></a><a href="systems.md"><h3>系统说明</h3><p>航线、伙伴、收藏、设置与存档。</p></a></div></section></main><footer class="site-footer"><p>星际拼客 · 当前最终界面</p><div><a href="README.md">目录与维护方法</a><a href="../art-direction/README.md">美术规范</a><a href="#top">回到顶部</a></div></footer></body></html>\n`;
+ if(!manifest.images?.length)throw Error('A valid current screenshot manifest is required');
+ const cards=GUIDE_SYSTEMS.filter(s=>['home','route'].includes(s.id)).map(s=>{
+  if(s.id==='home')return `<article class="design-card"><a class="design-art" href="home/index.html"><img src="home/concepts/clean-lobby.png" alt="用户认可的大厅视觉母版" width="854" height="1842"></a><div class="design-copy"><p class="art-caption">用户已认可 · 母版与实装分开</p><h2>大厅</h2><p>无框星岛、当前关卡主按钮与次级奇遇预告。</p><div class="design-links"><a href="home/implementation/index.html">真实运行图册</a><a href="home/index.html">认可稿</a><a href="home/concepts/README.md">设计说明</a><a href="home/runtime/index.html">新视觉状态与尺寸</a></div></div></article>`;
+  return `<article class="design-card"><a class="design-art" href="route/index.html"><img src="route/cover.png" alt="关卡地图共用母版设计示意，尚未实装" width="390" height="844"></a><div class="design-copy"><p class="art-caption">共用母版 · 设计示意，尚未实装</p><h2>关卡地图</h2><p>固定背景、导航和节点槽位，只替换玩法岛屿与进度状态。</p><div class="design-links"><a href="route/index.html">完整图册</a><a href="route/states-sheet.png">状态图</a><a href="route/sizes-sheet.png">尺寸图</a><a href="route/gameplays-sheet.png">五类玩法</a></div></div></article>`;
+ }).join('');
+ const modes=[['packing','原有1–60关','船舱拼装、联动与锁定：正式60题已接生产界面与慢想规则。'],['bridge-workshop','陨石立交','双层空间拼搭：独立原型可玩，开局UI已确认。'],['star-letter-weaving','星讯编织','九选七、双接点配对：独立原型可玩，UI已确认。'],['star-chart-puzzle','拼合星图','图像拼图：已选定扩充方向，具体机制与接入待定。'],['starport-convoy','星港编队','铺轨与顺序归队：24关网页版本，正式主线接入待定。']];
+ const systems=GUIDE_SYSTEMS.filter(s=>!['home','route','play'].includes(s.id));
+ return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>星际拼客 · 大厅与关卡地图</title><link rel="stylesheet" href="shared/overview.css"></head><body>
+<header class="site-header"><a class="brand" href="#top">✦ 星际拼客</a><nav><a href="#main">大厅与地图</a><a href="#gameplay">玩法</a><a href="#systems">系统</a></nav></header>
+<main id="top"><section class="intro"><div class="intro-copy"><h1>一条旅程，<br>多种解谜。</h1><p>保留原有1–60关，扩充陨石立交、星讯编织、拼合星图和星港编队。</p><a class="leather-link" href="../../demo/">体验当前游戏</a></div><aside class="project-note"><h2>目录与运行状态</h2><p>这里是设计资料导航，不是新增游戏入口。四项扩充方向已经选定，不代表已并入正式主线，也不重新编号现有60关。</p><a href="README.md">目录说明与维护规则</a></aside></section>
+<section class="section" id="main"><div class="section-heading"><h2>大厅与关卡地图</h2></div><p class="section-note">运行图册采集时间：${esc(manifest.capturedAt)}。大厅拼装变体已接入，见<a href="home/implementation/index.html">真实运行图册</a>；关卡地图新稿尚未实装；船舱已接入生产界面，另见<a href="../review/gameplay/packing/runtime/index.html">三尺寸运行图册</a>。五组共用系统运行图册为本次采集，来自隔离存档的微信构建浏览器适配层，不等同于微信实机。</p><div class="design-grid">${cards}</div><p><a href="route/concepts/README.md">扩充玩法在航线中的示意</a></p></section>
+<section class="section" id="gameplay"><div class="section-heading"><h2>玩法资料</h2></div><div class="document-grid">${modes.map(([dir,title,note])=>`<a href="gameplay/${dir}/README.md"><h3>${title}</h3><p>${note}</p></a>`).join('')}</div></section>
+<section class="section" id="systems"><div class="section-heading"><h2>系统资料</h2></div><div class="document-grid">${systems.map(s=>`<a href="${s.directory}/index.html"><h3>${s.title}</h3><p>当前运行图册与说明</p></a>`).join('')}</div></section>
+</main><footer class="site-footer"><a href="product/README.md">产品约束</a><a href="shared/README.md">共用规范与采集</a><a href="research/README.md">研究与实验</a><a href="../art-direction/README.md">美术规范</a></footer></body></html>\n`;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
- const dir=fileURLToPath(new URL('../../docs/game-design/',import.meta.url)),manifest=JSON.parse(await readFile(dir+'screenshots.json','utf8'));
- await writeFile(dir+'index.html',renderGuide(manifest));console.log('Updated current overview; screenshot timestamps unchanged.');
+ const dir=fileURLToPath(new URL('../../docs/game-design/',import.meta.url));
+ const manifest=JSON.parse(await readFile(dir+'shared/screenshots.json','utf8'));
+ await writeFile(dir+'index.html',renderGuide(manifest));
+ console.log('Updated lobby/route documentation index; screenshot timestamps unchanged.');
 }

@@ -1,0 +1,15 @@
+{
+  "id": "320-play-48",
+  "group": "packing",
+  "width": 320,
+  "height": 568,
+  "key": "play-48",
+  "state": "Level48 dual cabin. HUD 48 · 船舱拼装 subtitle 两舱接力，让伙伴登船, 已登船 2 / 6. Replace center cabin aperture with TWO side by side 3x3 square cell cabins inside ONE coherent wider cream teal ship, narrow structural mullion. Mint fixed L triomino occupies globalcells (0,1),(1,1),(0,2) in left cabin; fixed yellow vertical domino at (3,1),(3,2) in right cabin. Fixed companions have tiny stitched pin tag. Remaining FOUR plush companions in creamy lined pouch: green T tetromino, coral L triomino heavy, blue I triomino, purple I triomino heavy. Each shape one soft connected creature, NO hard interior grid. Show small 重 fabric tag oncoral andpurple. Pouch label 候船口袋 · 4位. Under ship a discreet linked turning control 左舱 ↶ 联动转舱 ↷ 右舱. Footer 撤销 disabled,转舱,提示. Preserve comfortable padding and square geometric cells.",
+  "ref": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-161d6cdf-0350-4860-8f14-7ddb04a3a98d.png",
+  "dest": "docs/game-design/gameplay/packing/screens/screenshots/320-play-48.png",
+  "prompt": "Precise local correction of this complete game screen. Keep the full image, exact art style, materials, content, proportions, and 320:568 portrait aspect. Restore the TOP NAVIGATION: a cream thin back arrow at far left, a cream three-line MENU immediately to its right, and the native WeChat capsule '••• | ○' at far right, with all centers on the SAME horizontal line and comfortable top margin. The capsule contains ONLY native dots and circle, never game data. Do not remove the menu. Bottom remains exactly ONE row of three tools, no bottom return button. Keep exactly2cabinsof3x3. FixedmintL left row2col1,row2col2,row3col1 andyellowrightcol1rows2+3. Keep everythingelse. Do not redesign anything else.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-79a6971f-d3be-4234-854f-3e467b68012f.png",
+  "layout": "single-row-bottom-tools",
+  "review": "pending",
+  "repair": "Keep exactly2cabinsof3x3. FixedmintL left row2col1,row2col2,row3col1 andyellowrightcol1rows2+3. Keep everythingelse."
+}

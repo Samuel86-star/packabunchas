@@ -1,0 +1,14 @@
+{
+  "id": "320-hint-4",
+  "group": "packing",
+  "width": 320,
+  "height": 568,
+  "key": "hint-4",
+  "state": "Same initial board4x3 with3waitingplush; display premium standardized paper-and-leather modal OVER dimmed unchanged board, title 航行提示, small copperlantern, mintplush, lines 本关免费 · 1次 and 先观察角落留下的形状. Exactly two legible centered buttons 显示提示 and 暂时自己想. Modal cream paper innerpanel thin stitchedleather frame, warminkhierarchy, compactbalanced whitespace, no cheap generic rounded box. Do not putcompanioninsideboard before confirmation.",
+  "ref": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-3addc4ac-3b7d-4e0c-9665-c854be0cfd83.png",
+  "dest": "docs/game-design/gameplay/packing/screens/screenshots/320-hint-4.png",
+  "prompt": "Use case: ui-mockup. Edit this exact approved state into a shorter 320:568 portrait screen, high-resolution 9:16. Preserve the same ship, exact grid dimensions, plush shapes, colors, counters, text, overlay and state. Keep TOP LEFT back arrow then menu, aligned with TOP RIGHT native capsule. Reduce vertical whitespace to adapt, not by squeezing objects. Bottom leather controls contain exactly one row of three tools, anchored just above safe bottom. No bottom return row. Enlarge actual playable cabin and waiting pouch where space permits. Keep natural warm paper and tactile felt, readable Chinese, all elements fully visible. Do not introduce extra ship windows, characters, buttons or UI.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-5d40b940-ff68-40e0-bbc4-c478e8bcd8a2.png",
+  "layout": "single-row-bottom-tools",
+  "review": "pending"
+}

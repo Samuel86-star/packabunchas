@@ -1,0 +1,8 @@
+{
+  "id": "initial-small",
+  "refs": [
+    "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/gameplay/packing/ui-art/initial-small.png"
+  ],
+  "prompt": "Precise object edit. Keep this full portrait320:568 UI exactly unchanged except shorten or lower the decorative top antenna finial enough to leave a visible gap of approximately12px at320displaywidth beneath the top parchment header. No overlap or touching. Preserve exact4column3rowemptygrid,threeplushL/L/square in pouch,largecabin/pouch,topbackmenuandcapsule,onebottomrow撤销旋转提示 anchorednearbottom. No returnfooter. Same aspectratio,color,craft and legibleChinese. Do notaddUI orchangecounts.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-98c61b1c-940d-46d6-843c-91e5429bdcb3.png"
+}

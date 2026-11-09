@@ -1,0 +1,15 @@
+{
+  "id": "320-play-idle-dual",
+  "group": "packing",
+  "width": 320,
+  "height": 568,
+  "key": "play-idle-dual",
+  "state": "Same level48 dual-cabin initial state:2/6 seated, two3x3cabin apertures sidebyside in same wider ship. Fixed mint Ltriomino cells(0,1),(1,1),(0,2); fixed yellowverticaldomino global(3,1),(3,2). Fourpouchcompanions greenT4,coralL3heavy,blueI3,purpleI3heavy. One waitingplush gently blinks, nolayoutchange. Label候船口袋·4位,转舱+撤销+提示+返回航线.",
+  "ref": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-58901dd0-8829-4dad-8f8b-5d77562ba9c0.png",
+  "dest": "docs/game-design/gameplay/packing/screens/screenshots/320-play-idle-dual.png",
+  "prompt": "Precise local correction of this complete game screen. Keep the full image, exact art style, materials, content, proportions, and 320:568 portrait aspect. Restore the TOP NAVIGATION: a cream thin back arrow at far left, a cream three-line MENU immediately to its right, and the native WeChat capsule '••• | ○' at far right, with all centers on the SAME horizontal line and comfortable top margin. The capsule contains ONLY native dots and circle, never game data. Do not remove the menu. Bottom remains exactly ONE row of three tools, no bottom return button. Replace incorrect top-right已登船2/6 capsule content with nativeWeChat ... | ○. HUDcounterstays2/6. Keep3x3cabinseach; fixedmintleft row2col1,row2col2,row3col1,yellowrightcol1rows2+3. Nootherchange. Do not redesign anything else.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-4acecefd-3166-4ef0-b1ea-38d391b35969.png",
+  "layout": "single-row-bottom-tools",
+  "review": "pending",
+  "repair": "Replace incorrect top-right已登船2/6 capsule content with nativeWeChat ... | ○. HUDcounterstays2/6. Keep3x3cabinseach; fixedmintleft row2col1,row2col2,row3col1,yellowrightcol1rows2+3. Nootherchange."
+}

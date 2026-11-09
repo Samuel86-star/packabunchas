@@ -3,127 +3,207 @@
   "encoding": "sharp max edge per runtime specification; PNG components: pngquant 3.x quality 45–85, no error-diffusion dithering, speed 3; opaque artwork: JPEG quality per asset (default 84, portraits 84), 4:4:4 unless jpegOptimized (per-asset quality with 4:2:0); PNG palette per asset, default 256 colors; metadata stripped; original blank component regions retained",
   "assets": [
     {
+      "id": "pk-cabin-single",
+      "file": "pk-cabin-single.png",
+      "source": "../../../demo/assets/packing/cabin/single-shell.png",
+      "sourceWidth": 768,
+      "sourceHeight": 676,
+      "width": 768,
+      "height": 676,
+      "bytes": 214099,
+      "decodedRGBABytes": 2076672,
+      "sourceSha256": "2063924523f6f59c575ef2786c6ca4b60b900778523cb14a5fdd0e4dc0884426",
+      "sha256": "2063924523f6f59c575ef2786c6ca4b60b900778523cb14a5fdd0e4dc0884426",
+      "copySource": true,
+      "promptReferences": [
+        "../journal-source/play/packing/prompts.json"
+      ]
+    },
+    {
+      "id": "pk-cabin-wide",
+      "file": "pk-cabin-wide.png",
+      "source": "../../../demo/assets/packing/cabin/wide-shell.png",
+      "sourceWidth": 896,
+      "sourceHeight": 521,
+      "width": 896,
+      "height": 521,
+      "bytes": 222217,
+      "decodedRGBABytes": 1867264,
+      "sourceSha256": "4eba4ade64262f1d0ac7e184a01366f6c4378f463220a81539ef325947c596a4",
+      "sha256": "4eba4ade64262f1d0ac7e184a01366f6c4378f463220a81539ef325947c596a4",
+      "copySource": true,
+      "promptReferences": [
+        "../journal-source/play/packing/prompts.json"
+      ]
+    },
+    {
+      "id": "pk-paper-panel",
+      "file": "pk-paper-panel.png",
+      "source": "../../../demo/assets/packing/ui/paper-panel.png",
+      "sourceWidth": 600,
+      "sourceHeight": 125,
+      "width": 600,
+      "height": 125,
+      "bytes": 24900,
+      "decodedRGBABytes": 300000,
+      "sourceSha256": "00de8d62e39f4ff2f47b5341d9f3eabfd49ac6613b0a6a542690ee7f066cc1d9",
+      "sha256": "00de8d62e39f4ff2f47b5341d9f3eabfd49ac6613b0a6a542690ee7f066cc1d9",
+      "copySource": true,
+      "nativePackage": "journey-assets",
+      "promptReferences": [
+        "../journal-source/play/packing/ui-materials.source.json"
+      ]
+    },
+    {
+      "id": "pk-pocket-panel",
+      "file": "pk-pocket-panel.png",
+      "source": "../../../demo/assets/packing/ui/pocket-panel.png",
+      "sourceWidth": 640,
+      "sourceHeight": 309,
+      "width": 640,
+      "height": 309,
+      "bytes": 88980,
+      "decodedRGBABytes": 791040,
+      "sourceSha256": "30a59565d0b41dec819f0651fbc207031e6bc609048454bab79a9e2515b5d081",
+      "sha256": "30a59565d0b41dec819f0651fbc207031e6bc609048454bab79a9e2515b5d081",
+      "copySource": true,
+      "nativePackage": "journey-assets",
+      "promptReferences": [
+        "../journal-source/play/packing/ui-materials.source.json"
+      ]
+    },
+    {
+      "id": "pk-leather-button",
+      "file": "pk-leather-button.png",
+      "source": "../../../demo/assets/packing/ui/leather-button.png",
+      "sourceWidth": 512,
+      "sourceHeight": 340,
+      "width": 512,
+      "height": 340,
+      "bytes": 66062,
+      "decodedRGBABytes": 696320,
+      "sourceSha256": "0aeaaaff8340131a0f74b45f2870fab5943cf3161149089691cc88b6a98ebbb0",
+      "sha256": "0aeaaaff8340131a0f74b45f2870fab5943cf3161149089691cc88b6a98ebbb0",
+      "copySource": true,
+      "nativePackage": "journey-assets",
+      "promptReferences": [
+        "../journal-source/play/packing/ui-materials.source.json"
+      ]
+    },
+    {
+      "id": "pk-cloth",
+      "file": "pk-cloth.png",
+      "source": "../../../demo/assets/packing/partners/cloth.png",
+      "sourceWidth": 70,
+      "sourceHeight": 70,
+      "width": 70,
+      "height": 70,
+      "bytes": 1280,
+      "decodedRGBABytes": 19600,
+      "sourceSha256": "4f56ce960990d19c556ba92f71bb40e784ae9496082b2f63b91b759a40ed3b1e",
+      "sha256": "4f56ce960990d19c556ba92f71bb40e784ae9496082b2f63b91b759a40ed3b1e",
+      "copySource": true,
+      "promptReferences": [
+        "../reference/packing-sample/fixed-component-inputs.json"
+      ]
+    },
+    {
       "id": "journal-home-ui",
       "file": "home-ui.png",
-      "source": "../journal-source/home/handmade/ui-components.png",
+      "source": "../journal-source/home/handmade/lobby-material-components.png",
       "keepRegions": [
         [
-          130,
-          35,
-          680,
-          270
-        ],
-        [
-          66,
-          286,
-          814,
-          650
-        ],
-        [
-          60,
-          950,
-          825,
+          180,
+          14,
+          730,
           265
         ],
         [
-          26,
-          1225,
+          36,
+          282,
+          950,
+          637
+        ],
+        [
+          65,
+          926,
           890,
-          390
+          204
+        ],
+        [
+          162,
+          1138,
+          690,
+          204
+        ],
+        [
+          42,
+          1354,
+          938,
+          171
+        ],
+        [
+          48,
+          26,
+          116,
+          116
         ]
       ],
-      "sourceWidth": 941,
-      "sourceHeight": 1672,
-      "width": 540,
-      "height": 960,
-      "bytes": 224720,
-      "decodedRGBABytes": 2073600,
-      "sourceSha256": "1c225ea2ee5cbc40356981165e2f99168763cf8aced6121a90bc07c99bae52ea",
-      "sha256": "adbfb4368417e465c4efdb87997fc5c9569a4dff11517acb645262c48341e27a",
+      "sourceWidth": 1024,
+      "sourceHeight": 1536,
+      "pngColors": 128,
+      "width": 629,
+      "height": 944,
+      "bytes": 179841,
+      "decodedRGBABytes": 2375104,
+      "sourceSha256": "dc71bf0df3235455fc19e1bb243ff1d2dda6c2da30dd753c7b6248f9a8dbaa74",
+      "sha256": "648f0ac07d08259ae663434d70bc00810e0ad2db99adc9f44f7040067e8ebf56",
       "promptReferences": [
+        "../journal-source/home/handmade/lobby-material-components.source.json",
         "../journal-source/home/handmade/prompts.json"
       ]
     },
     {
-      "id": "journal-play-single",
-      "file": "play-single.png",
-      "source": "../journal-source/play/handmade/single-ui.png",
+      "id": "journal-home-icons",
+      "file": "home-icons.png",
+      "source": "../journal-source/home/handmade/approved-lobby-reference.png",
+      "crop": [
+        130,
+        1610,
+        590,
+        110
+      ],
       "keepRegions": [
         [
-          300,
-          65,
-          340,
-          90
+          130,
+          1610,
+          135,
+          110
         ],
         [
-          160,
-          435,
-          620,
-          370
+          350,
+          1610,
+          120,
+          110
         ],
         [
-          325,
-          872,
-          294,
-          56
-        ],
-        [
-          0,
-          988,
-          941,
-          417
-        ],
-        [
-          25,
-          1456,
-          293,
-          146
+          590,
+          1610,
+          125,
+          110
         ]
       ],
-      "sourceWidth": 941,
-      "sourceHeight": 1672,
-      "width": 576,
-      "height": 1024,
-      "bytes": 122487,
-      "decodedRGBABytes": 2359296,
-      "sourceSha256": "183badb5acb9ea1d36bd939222db6e5ac8398f60707c30f20bea80c68e46ee27",
-      "sha256": "a437c3431fb7d34e461d3fc7c1a67517499faabebf56df0d522405e5b1bc40d7",
+      "sourceWidth": 854,
+      "sourceHeight": 1842,
+      "width": 590,
+      "height": 110,
+      "bytes": 28016,
+      "decodedRGBABytes": 259600,
+      "sourceSha256": "e0e98f7d7680cc6e89ed64b71a8d3629b75719322ed42b4dc7aee434bb195c4b",
+      "sha256": "7246107f9320b20ad1780509b8efe2f31106daa9a263fd0b69d7f65f142208c6",
       "promptReferences": [
-        "../journal-source/play/prompts.json"
-      ]
-    },
-    {
-      "id": "journal-cabin-tall",
-      "file": "cabin-tall.png",
-      "source": "../journal-source/play/handmade/cabin-tall.png",
-      "sourceWidth": 1169,
-      "sourceHeight": 1345,
-      "width": 556,
-      "height": 640,
-      "bytes": 177164,
-      "decodedRGBABytes": 1423360,
-      "sourceSha256": "0d7b917be5350ce5a57b5870314d5ea2ef83048e2f4f8146a7e00347034ecc12",
-      "sha256": "d80b83c6ac10280c2c13026dd50bec0cce169d0f53f1a3df4d0af9cbf3ce4d9f",
-      "promptReferences": [
-        "../journal-source/play/handmade/cabin-tall.source.json",
-        "../journal-source/play/prompts.json"
-      ]
-    },
-    {
-      "id": "journal-cabin-complete",
-      "file": "cabin-complete.png",
-      "source": "../journal-source/play/handmade/cabin-complete.png",
-      "sourceWidth": 1536,
-      "sourceHeight": 1024,
-      "width": 768,
-      "height": 512,
-      "bytes": 178741,
-      "decodedRGBABytes": 1572864,
-      "sourceSha256": "f3402f3399a30ddff0be42b8bf79c67a9cd2fa27b1c00b6e9004e373f3de92bd",
-      "sha256": "972b513d553a159ebaf32d84b0197f9f9018358e13ffa9073335145cbff35e00",
-      "promptReferences": [
-        "../journal-source/play/handmade/cabin-complete.source.json",
-        "../journal-source/play/prompts.json"
+        "../journal-source/home/handmade/approved-lobby-reference.source.json",
+        "../journal-source/home/handmade/prompts.json"
       ]
     },
     {
@@ -620,6 +700,6 @@
       ]
     }
   ],
-  "totalBytes": 4120316,
-  "estimatedDecodedRGBABytes": 60541880
+  "totalBytes": 4242599,
+  "estimatedDecodedRGBABytes": 61498360
 }

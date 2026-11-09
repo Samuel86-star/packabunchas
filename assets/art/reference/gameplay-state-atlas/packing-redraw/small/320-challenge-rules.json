@@ -1,0 +1,12 @@
+{
+  "id": "320-challenge-rules",
+  "group": "packing",
+  "width": 320,
+  "height": 568,
+  "key": "challenge-rules",
+  "state": "Same 4x3 shipoptionalchallenge behinddimmedoverlay. Polishedstandard paperinner/leatheredge tutorialmodal title出发前的小贴士 with copperlanternillustration. Concise lines 自选限时挑战 · 120秒 / 把所有伙伴安顿进船舱 / 暂停时，计时也会暂停 / 主线仍可慢慢想. Buttons 开始尝试 and 返回航线. Legible Chinese; balancedshape matched originalfooterleather notgenericroundedbox.",
+  "ref": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-28b4c469-5e6c-43c7-9153-a9c5feaaa982.png",
+  "dest": "docs/game-design/gameplay/packing/screens/screenshots/320-challenge-rules.png",
+  "prompt": "Edit this exact screen into shorter320:568 portrait9:16, highresolution. Preserve all characters, geometry, counters, Chinese text and state. Keep topback thenmenu alignednativecapsule. Reduce whitespace, do notstretch orclip. Preserve single row of3tools immediately above bottomsafearea. No bottom返回航线 row. Enlarge actual cabin/pouch as space permits. Samewarmhandmadepaper,leather,felt art, notnewdesign.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-fc7f1f0e-d43f-4d2a-94b9-e43039b166dc.png"
+}

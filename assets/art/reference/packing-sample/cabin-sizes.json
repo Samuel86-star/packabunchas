@@ -1,0 +1,8 @@
+{
+  "id": "cabin-sizes",
+  "refs": [
+    "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/gameplay/packing/ui-art/board.png"
+  ],
+  "prompt": "Use case: infographic-diagram. Create a polished ART DIRECTION DETAIL SHEET, NOT phone screenshots. On calm warm offwhite parchment, six isolated ship-cabin front views in a clean3columns2rows arrangement. Reference image is the exact ship identity and art style: cream painted hull, teal roof, modest copper fittings, side portholes and ramp. Show ONLY the ship/cabin region, no HUD, no tools, no pouch, no characters. Softer matte highlights, clean understated paper. Each view adapts the shell proportions to its exact SQUARE-cell grid; do not stretch gridcells. Top row labels: '2×2 · 4格' shows2columns2rows; '2×3 · 6格' shows2columns3rows; '4×2 · 8格' shows4columns2rows. Bottom row: '4×3 · 12格' shows4columns3rows; '4×4 · 16格' shows4columns4rows; '5×4 · 不规则15格' shows5columns4rows with blocked cells rendered matte cream hull inserts. For last grid rows topdown, legalcells exactly11110 / 10111 / 11111 / 11000. Clear label above each ship, breathing room. Gridlines readable, no random extra lines. Landscape 3:2 highresolution. Consistent ship craft and scale, no glossy plastic, no ornate card borders. This is a component specification sheet, not6newUI screens.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-59998694-4ebd-4e08-b9bc-e8656aee8444.png"
+}

@@ -78,25 +78,8 @@ function validLayout(level,placements){
   }
   return true;
 }
-// Seats constrain the finished arrangement, never a legal intermediate move.
-function validSeatGoals(level){
-  if(level.seatGoals===undefined)return true;
-  if(!Array.isArray(level.seatGoals)||level.seatGoals.length>1)return false;
-  return level.seatGoals.every(goal=>goal&&typeof goal.pieceId==='string'&&
-    level.pieces.some(p=>p.id===goal.pieceId&&!p.locked)&&
-    Array.isArray(goal.cell)&&goal.cell.length===2&&goal.cell.every(Number.isInteger)&&
-    level.board.some(([x,y])=>x===goal.cell[0]&&y===goal.cell[1]));
-}
-function seatGoalsSatisfied(level,placements){
-  if(!validSeatGoals(level))return false;
-  return (level.seatGoals??[]).every(goal=>{
-    const piece=level.pieces.find(p=>p.id===goal.pieceId),pose=placements?.[goal.pieceId];
-    return !!pose&&occupied(piece,pose).some(([x,y])=>x===goal.cell[0]&&y===goal.cell[1]);
-  });
-}
-function complete(level,placements){return level.pieces.every(piece=>placements?.[piece.id])&&validLayout(level,placements)&&seatGoalsSatisfied(level,placements);}
+function complete(level,placements){return level.pieces.every(piece=>placements[piece.id])&&validLayout(level,placements);}
 function newAttempt(level){
-  if(!validSeatGoals(level))throw new Error('Invalid seat goals');
   return {levelId:level.id,version:level.version,placements:cloneData(level.initialPlacements??{}),rotations:Object.fromEntries(level.pieces.map(p=>[p.id,p.initialRotation])),history:[],assisted:false,hint:null,moves:0,...(level.cabin?{cabinTurns:cabinsFor(level).map(()=>0),heldCabin:level.initialHeldCabin??null}:{}),...(level.challenge?{challenge:{...level.challenge,used:0,elapsedMs:0,started:false}}:{})};
 }
 function cabinPose(piece,pose,cabin,turns=1){
@@ -184,63 +167,59 @@ function undo(a,level){
 }
 
 // Every legal placement of every piece on this board. The table depends only
-// on the level, so a search reuses it instead of re-enumerating the board on
+// on the level, indexed by covered cell so each branch visits only placements
+// that can fill its empty cell. Reuse it instead of re-enumerating the board on
 // every call. A hint search asks for it hundreds of times.
 const HINT_SEARCH_MS=400;
 const candidateTables=new WeakMap();
-function candidateTable(level,expired){
-  if(expired())return null;
+function* candidateTable(level,expired){
+  yield; if(expired())return null;
   const cached=candidateTables.get(level);
   if(cached)return cached;
-  const board=boardSet(level),candidates={};
+  const board=boardSet(level),byCell=new Map([...board].map(cell=>[cell,[]]));
   for(const p of level.pieces){
-    const seen=new Set();candidates[p.id]=[];
+    const seen=new Set();
     for(let r=0;r<4;r++){
       const cells=orient(p.cells,r),sig=cells.map(key).sort().join(';');if(seen.has(sig))continue;seen.add(sig);
       for(let y=0;y<level.height;y++)for(let x=0;x<level.width;x++){
-        if(expired())return null;
+        yield; if(expired())return null;
         const cellsAt=cells.map(([cx,cy])=>key([cx+x,cy+y]));
-        if(cellsAt.every(c=>board.has(c)))candidates[p.id].push({id:p.id,pose:{x,y,r},cells:cellsAt});
+        if(cellsAt.every(c=>board.has(c))){
+          const candidate={id:p.id,pose:{x,y,r},cells:cellsAt};
+          for(const cell of cellsAt)byCell.get(cell).push(candidate);
+        }
       }
     }
   }
-  if(expired())return null;
-  candidateTables.set(level,candidates);
-  return candidates;
+  yield; if(expired())return null;
+  candidateTables.set(level,byCell);
+  return byCell;
 }
 // Enumerate actual placements, then branch at the most constrained empty cell.
 // A budget exhaustion is distinct from unsolvable; callers must not consume a hint on it.
 // Cooperative deadline: checks cover setup, candidate enumeration and branching.
 // JS cannot preempt one primitive, GC or host scheduling; this is not a hard
 // wall-clock guarantee. deadline=0 explicitly disables the time limit for tools.
-function solve(level,fixed={},budget=150000,{deadline=0,now=Date.now}={}){
+const solveSteps=function*(level,fixed={},budget=150000,{deadline=0,now=Date.now}={}){
   const expired=()=>!!deadline&&now()>=deadline;
-  if(expired())return {status:'timeout',nodes:0};
-  if(!validSeatGoals(level)||!validLayout(level,fixed))return {status:'invalid',nodes:0};
+  yield; if(expired())return {status:'timeout',nodes:0};
+  if(!validLayout(level,fixed))return {status:'invalid',nodes:0};
   const board=boardSet(level);let nodes=0,exhausted=false;
-  const table=candidateTable(level,expired);
-  if(!table)return {status:'timeout',nodes:0};
-  const candidates={...table};
-  for(const goal of level.seatGoals??[]){
-    const cell=key(goal.cell);
-    // A fixed partial solution cannot be completed without moving a wrong-seat
-    // target. findHint/planLinked will then offer a legal recovery action.
-    if(fixed[goal.pieceId]&&!seatGoalsSatisfied(level,fixed))return {status:'unsolvable',nodes:0};
-    candidates[goal.pieceId]=table[goal.pieceId].filter(c=>c.cells.includes(cell));
-  }
+  const candidates=yield* candidateTable(level,expired);
+  if(!candidates)return {status:'timeout',nodes:0};
   const busy=new Set();for(const p of level.pieces)if(fixed[p.id])occupied(p,fixed[p.id]).forEach(c=>busy.add(key(c)));
   const remaining=level.pieces.filter(p=>!fixed[p.id]).map(p=>p.id);
-  function visit(ids,used,result){
+  function* visit(ids,used,result){
     if(++nodes>budget){exhausted=true;return null;}
-    if(expired()){exhausted=true;return null;}
+    yield; if(expired()){exhausted=true;return null;}
     if(!ids.length)return used.size===board.size?result:null;
-    let choices=null;
+    let choices=null;const remaining=new Set(ids);
     for(const cell of board){
       if(used.has(cell))continue;
       const possible=[];
-      for(const id of ids)for(const c of candidates[id]){
-        if(expired()){exhausted=true;return null;}
-        if(c.cells.includes(cell)&&c.cells.every(k=>!used.has(k)))possible.push(c);
+      for(const c of candidates.get(cell)){
+        yield; if(expired()){exhausted=true;return null;}
+        if(remaining.has(c.id)&&c.cells.every(k=>!used.has(k)))possible.push(c);
       }
       if(!possible.length)return null;
       if(!choices||possible.length<choices.length)choices=possible;
@@ -248,19 +227,19 @@ function solve(level,fixed={},budget=150000,{deadline=0,now=Date.now}={}){
     }
     for(const c of choices??[]){
       const next=new Set(used);c.cells.forEach(k=>next.add(k));
-      const found=visit(ids.filter(id=>id!==c.id),next,{...result,[c.id]:c.pose});
+      const found=yield* visit(ids.filter(id=>id!==c.id),next,{...result,[c.id]:c.pose});
       if(found)return found;if(exhausted)return null;
     }
     return null;
   }
-  const solution=visit(remaining,busy,cloneData(fixed));
-  if(expired()||exhausted)return {status:'timeout',nodes};
+  const solution=yield* visit(remaining,busy,cloneData(fixed));
+  yield; if(expired()||exhausted)return {status:'timeout',nodes};
   return {status:solution?'solved':'unsolvable',solution,nodes};
-}
-function findHint(level,placements,{budget=150000,now=Date.now,deadline=now()+HINT_SEARCH_MS}={}){
+};
+const findHintSteps=function*(level,placements,{budget=150000,now=Date.now,deadline=now()+HINT_SEARCH_MS}={}){
   const expired=()=>!!deadline&&now()>=deadline;
-  const result=solve(level,placements,budget,{deadline,now});
-  if(expired())return {status:'timeout'};
+  const result=yield* solveSteps(level,placements,budget,{deadline,now});
+  yield; if(expired())return {status:'timeout'};
   if(result.status==='timeout'||result.status==='invalid')return {status:result.status};
   if(result.status==='solved'){
     const id=level.pieces.find(p=>!placements[p.id])?.id;
@@ -269,15 +248,23 @@ function findHint(level,placements,{budget=150000,now=Date.now,deadline=now()+HI
   const ids=Object.keys(placements);
   // Find the smallest subset whose removal permits completion. Show one removal at a time.
   for(let count=1;count<=ids.length;count++)for(let mask=1;mask<(1<<ids.length);mask++){
-    if(expired())return {status:'timeout'};
+    yield; if(expired())return {status:'timeout'};
     const remove=ids.filter((_,i)=>mask&(1<<i));if(remove.length!==count)continue;
     const kept=Object.fromEntries(Object.entries(placements).filter(([id])=>!remove.includes(id)));
-    const candidate=solve(level,kept,budget,{deadline,now});
-    if(expired())return {status:'timeout'};
+    const candidate=yield* solveSteps(level,kept,budget,{deadline,now});
+    yield; if(expired())return {status:'timeout'};
     if(candidate.status==='timeout')return {status:'timeout'};
     if(candidate.status==='solved')return {status:'ready',type:'remove',id:remove[0]};
   }
   return {status:'unavailable'};
-}
+};
 
-module.exports={key,orient,occupied,clonePlacements,busyCells,validPlacement,snapPlacement,validLayout,validSeatGoals,seatGoalsSatisfied,complete,newAttempt,cabinPose,cabinsFor,validCabinState,cabinTurnStatus,turnCabin,holdCabin,challengeStatus,snapshot,move,rotate,undo,HINT_SEARCH_MS,solve,findHint};
+// The same search can be drained synchronously by authoring/legacy callers or
+// advanced a checkpoint at a time by the interactive packing scheduler.
+function finishSearch(search){
+  let result;do{result=search.next();}while(!result.done);return result.value;
+}
+function solve(level,fixed={},budget=150000,options={}){return finishSearch(solveSteps(level,fixed,budget,options));}
+function findHint(level,placements,options={}){return finishSearch(findHintSteps(level,placements,options));}
+
+module.exports={key,orient,occupied,clonePlacements,busyCells,validPlacement,snapPlacement,validLayout,complete,newAttempt,cabinPose,cabinsFor,validCabinState,cabinTurnStatus,turnCabin,holdCabin,challengeStatus,snapshot,move,rotate,undo,HINT_SEARCH_MS,solveSteps,findHintSteps,finishSearch,solve,findHint};

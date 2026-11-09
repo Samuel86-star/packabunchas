@@ -1,0 +1,15 @@
+{
+  "id": "390-hint-4",
+  "group": "packing",
+  "width": 390,
+  "height": 844,
+  "key": "hint-4",
+  "state": "Same initial board4x3 with3waitingplush; display premium standardized paper-and-leather modal OVER dimmed unchanged board, title 航行提示, small copperlantern, mintplush, lines 本关免费 · 1次 and 先观察角落留下的形状. Exactly two legible centered buttons 显示提示 and 暂时自己想. Modal cream paper innerpanel thin stitchedleather frame, warminkhierarchy, compactbalanced whitespace, no cheap generic rounded box. Do not putcompanioninsideboard before confirmation.",
+  "ref": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-24a39e4d-34b8-4729-bd7e-01d200dd9cf3.png",
+  "dest": "docs/game-design/gameplay/packing/screens/screenshots/390-hint-4.png",
+  "prompt": "Precise local correction of this complete game screen. Keep the full image, exact art style, materials, content, proportions, and 390:844 portrait aspect. Restore the TOP NAVIGATION: a cream thin back arrow at far left, a cream three-line MENU immediately to its right, and the native WeChat capsule '••• | ○' at far right, with all centers on the SAME horizontal line and comfortable top margin. The capsule contains ONLY native dots and circle, never game data. Do not remove the menu. Bottom remains exactly ONE row of three tools, no bottom return button. Keep all game state and artwork unchanged. Do not redesign anything else.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-3addc4ac-3b7d-4e0c-9665-c854be0cfd83.png",
+  "layout": "single-row-bottom-tools",
+  "review": "pending",
+  "repair": "Keep all game state and artwork unchanged."
+}

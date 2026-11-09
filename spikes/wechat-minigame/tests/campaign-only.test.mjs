@@ -15,7 +15,7 @@ test('retired experiments cannot override campaign continuation or rewrite their
   const seed=new Map([...retired,[SAVE_KEY,JSON.stringify(saved)]]),{h,game}=createFixture({seed});
   assert.equal(LEVELS.length,30);
   assert.deepEqual(game.getState().buttons.filter(b=>b.id.startsWith('home-')).map(b=>b.id),['home-continue','home-route','home-friends','home-album']);
-  assert.equal(game.getState().buttons.find(b=>b.id==='home-continue').label,'继续第 19 关');
+  assert.equal(game.getState().buttons.find(b=>b.id==='home-continue').label.split(' · ')[0],'继续第 19 关');
   click(h,game,'home-continue');
   assert.equal(game.getState().level.id,19);
   assert.deepEqual(game.getState().pieces.find(p=>p.id==='A').placed,saved.current.placements.A);

@@ -1,0 +1,62 @@
+{
+  "tool": "image_gen.imagegen (built-in)",
+  "use": "Documentation-only composited UI states, not production assets",
+  "font": {
+    "file": "journal.ttf",
+    "sourceSha256": "2d73eea94ad808999d90c0000c239a84a33b09d4bc6ab6c5b8bbf1eda8a7fc8b",
+    "license": "OFL.txt",
+    "subsetText": "demo/tests/gameplay-design-atlas.mjs"
+  },
+  "frames": [
+    {
+      "file": "ship.png",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-e2e0a638-3fd5-42bd-9dad-576dbb41498f.png",
+      "prompt": "prompts.json#ship",
+      "sha256": "d6f208c0ef433496e73578e2c5f43249c36c23b7e768c6828f5dba71abbb02d6",
+      "pixelSize": [
+        1374,
+        1145
+      ]
+    },
+    {
+      "file": "ui-kit.png",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-0673c4dd-8cbc-4eaf-9f44-3954f2f288da.png",
+      "prompt": "prompts.json#atlases/kit",
+      "sha256": "009eb4d0cf7fe83c75d65c686de9788537f6750bdee3c1df662dc0e4703b7a5d",
+      "pixelSize": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "file": "convoy-kit.png",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-0c1b63d1-1806-4fdd-9887-5a7658a0336a.png",
+      "prompt": "correction-prompts.json#alphaCorrection",
+      "sha256": "32b738344a00ec4e90604956947008856fecc596777f4517e2dc2a9411952a88",
+      "pixelSize": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "file": "dual-ship.png",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-6d36d7ba-de1c-44c5-8abb-c9c0ef25f805.png",
+      "prompt": "correction-prompts.json#dualSquareCorrection",
+      "sha256": "e6fc800c29b3a4fabb17cc5c0efa738b50c343d708e30072f94d089736c06aac",
+      "pixelSize": [
+        1363,
+        1154
+      ]
+    },
+    {
+      "file": "dual-ship-small.png",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-187191de-5b5c-4338-af0f-972a9823242a.png",
+      "prompt": "correction-prompts.json#dualCompact",
+      "sha256": "3e2a9c1ec891f41211c97ef568bf44baa04bf7b7e15b55f4ef55738f995ee42e",
+      "pixelSize": [
+        1638,
+        960
+      ]
+    }
+  ]
+}

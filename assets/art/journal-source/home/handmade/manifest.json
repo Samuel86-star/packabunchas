@@ -9,8 +9,44 @@
       "height": 1672,
       "bytes": 2124223,
       "sha256": "1c225ea2ee5cbc40356981165e2f99168763cf8aced6121a90bc07c99bae52ea",
-      "role": "source-artwork"
+      "role": "retained source for starport-convoy export; not current lobby"
+    },
+    {
+      "file": "lobby-components.png",
+      "width": 1024,
+      "height": 1536,
+      "bytes": 2719145,
+      "sha256": "615d0ecd70e9d6a4fc8536f5bc4f98ec2dbc3c0b82bddd0e5cf80e33804faa35",
+      "role": "retained source of the approved packing island, menu and packing teaser; current title/CTA/navigation exported from lobby-material-components.png",
+      "provenance": "lobby-components.source.json"
+    },
+    {
+      "file": "approved-lobby-reference.png",
+      "width": 854,
+      "height": 1842,
+      "bytes": 2504509,
+      "sha256": "e0e98f7d7680cc6e89ed64b71a8d3629b75719322ed42b4dc7aee434bb195c4b",
+      "role": "approved source; runtime keeps only three static navigation icon crops",
+      "provenance": "approved-lobby-reference.source.json"
+    },
+    {
+      "file": "lobby-materials.png",
+      "width": 1024,
+      "height": 1536,
+      "bytes": 1944895,
+      "sha256": "17ef7ea7aafc2b8b9567e9e3465e1fd9c968574e5aecb48496f3f2b878b873a7",
+      "role": "blank parchment/leather material extraction from the approved master; selected title, CTA and navigation layers",
+      "provenance": "lobby-material-components.source.json"
+    },
+    {
+      "file": "lobby-material-components.png",
+      "width": 1024,
+      "height": 1536,
+      "bytes": 2826933,
+      "sha256": "dc71bf0df3235455fc19e1bb243ff1d2dda6c2da30dd753c7b6248f9a8dbaa74",
+      "role": "current production atlas; original packing island/menu/teaser combined with selected blank materials",
+      "provenance": "lobby-material-components.source.json"
     }
   ],
-  "currentGallery": "../../../../../docs/game-design/screens/home/index.html"
+  "currentGallery": "../../../../../docs/game-design/home/implementation/index.html"
 }

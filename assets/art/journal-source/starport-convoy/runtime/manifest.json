@@ -12,6 +12,7 @@
       "sha256": "383b67ee78779d6835c8628987d1d5c93793fc47a5a64fb357e5e25bf18d83cf",
       "retiredIntermediate": {
         "path": "assets/art/journal-native/play-single.png",
+        "gitRevision": "2f6e938e58cf46009033b806634fd65a8d05733d",
         "sha256": "a437c3431fb7d34e461d3fc7c1a67517499faabebf56df0d522405e5b1bc40d7",
         "note": "Original input to the current unchanged WebP; reproducible from retained source with prepare recipe."
       },
@@ -131,6 +132,7 @@
       "sha256": "7d980d37f0f2ec3cb6e72661b5022d2768b24a9ae82d83d112e3a48b1664eb11",
       "retiredIntermediate": {
         "path": "assets/art/journal-native/cabin-complete.png",
+        "gitRevision": "2f6e938e58cf46009033b806634fd65a8d05733d",
         "sha256": "972b513d553a159ebaf32d84b0197f9f9018358e13ffa9073335145cbff35e00",
         "note": "Original input to the current unchanged WebP; reproducible from retained source with prepare recipe."
       },

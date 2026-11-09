@@ -1,0 +1,14 @@
+{
+  "id": "320-challenge-auto",
+  "group": "packing",
+  "width": 320,
+  "height": 568,
+  "key": "challenge-auto",
+  "state": "Optional timer running. HUD自选限时挑战, smallhourglass02:28. Level17 shipgrid4x4 with bottomleft2cells structurally blocked;14usablecells. Emptyboard. Pouch4companions mintL4,yellowL4,purpledomino2,coralZ4; no extra facialcells/nointernalhardgrids. Standard footer. Paperhint 拖入伙伴，填满14格. No alarm.",
+  "ref": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-a4b58a49-e49f-4296-897c-50ab5b9e774d.png",
+  "dest": "docs/game-design/gameplay/packing/screens/screenshots/320-challenge-auto.png",
+  "prompt": "Use case: ui-mockup. Edit this exact approved state into a shorter 320:568 portrait screen, high-resolution 9:16. Preserve the same ship, exact grid dimensions, plush shapes, colors, counters, text, overlay and state. Keep TOP LEFT back arrow then menu, aligned with TOP RIGHT native capsule. Reduce vertical whitespace to adapt, not by squeezing objects. Bottom leather controls contain exactly one row of three tools, anchored just above safe bottom. No bottom return row. Enlarge actual playable cabin and waiting pouch where space permits. Keep natural warm paper and tactile felt, readable Chinese, all elements fully visible. Do not introduce extra ship windows, characters, buttons or UI.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-c511ec41-2b7b-49e4-878c-64eaa8dd746f.png",
+  "layout": "single-row-bottom-tools",
+  "review": "pending"
+}

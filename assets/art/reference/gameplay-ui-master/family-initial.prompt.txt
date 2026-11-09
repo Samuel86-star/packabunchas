@@ -1,0 +1,21 @@
+Use case: ui-mockup. Create a wide, high-resolution art-director comparison sheet of FIVE COMPLETE MOBILE GAMEPLAY SCREENS side by side, all equal 390:844 portrait proportions and identical top and bottom component baselines. No device hardware. Minimal neutral paper gutters. 5 columns, one row. It is a coherent UI FAMILY, not five unrelated redesigns. Render at wide landscape resolution enough for readable Chinese.
+Input reference 1: STAR WEAVING approved MASTER for layout, material, typography, navbar, goal banner, tray, utilities and CTA. Keep this style faithfully.
+Reference2: PACKING interior shell and plush shape identities.
+Reference3: METEOR INTERCHANGE isometric volumes.
+Reference4: JIGSAW approved moon / observatory scene, wide board, same watercolor style.
+Reference5: CONVOY carts, rails, crate obstacles and exit.
+Screen order left to right: 船舱拼装 / 陨石立交 / 星讯编织 / 拼合星图 / 星港编队.
+ALL SCREENS locked shared structure:
+Top 0–9%: back chevron then ≡ menu at left, WeChat capsule ... | ○ right, exactly same y-center.
+9–18%: ONE warm parchment info banner, small gameplay thumbnail left, title and short instruction vertically centered, compact progress right. Do not add another title bar.
+19–61%: large central board/scene cleanly framed with single thin copper/parchment rim, no multi-layer heavy framing. Same left/right margins. Allow specific gameplay interior, do not homogenize game geometry.
+63–79%: same shallow candidate/secondary tray, warm parchment interior, restrained leather seam perimeter, tiny copper corner rivets, centered title tab; pagination within bottom of tray only when needed.
+81–96%: same leather action panel with utility buttons row and prominent wide inset leather CTA BELOW. Keep bottom margin and EXACT horizontal baseline same in all FIVE. Dark brown warm ink, cream button labels. No flat web wireframe buttons. Every panel respects screen edges with visible background breathing room.
+97–100%: bottom safe space.
+Details:
+1 PACKING: compact cream-and-teal spaceship cabin contains empty deep-teal 4 columns ×3 rows grid (same teal for all legal cells), no lock invented. Tray shows ONE green L plush, yellow L plush, purple square plush with clear stitched fabric faces, no internal grids. HUD "船舱拼装" / "已登船 0/3". Tray "候船口袋 · 3位". Tools "撤销 / 旋转 / 提示", disabled first two since no selection, CTA picture/zoom icon "查看船舱". It means zoom view, not submit.
+2 METEOR: isometric 3×3×2 spatial puzzle preview with clear upper bridge and lower channel in quiet teal area, preserve volume identity from reference. Three orange/green/purple block components in tray "待装构件 · 3件". HUD "陨石立交" "已安装 0/3". Tools "撤销 / 重置 / 提示". CTA "试跑".
+3 WEAVING: keep master four joined symbol paper cards A B C D, copper paired joining clamps, no redesign. Five candidate small cards E F G H I in tray. HUD "星讯编织" / "已接入 4/7". Tools "转向 / 撤销 / 提示". CTA "译读星讯".
+4 JIGSAW: broad 3columns×4rows puzzle board, top6 filled moon/starpath/observatory pieces, bottom6 empty parchment sockets, match reference4 beautiful picture and complementary puzzle edges. HUD "拼合星图" / "已拼合 6/12", secondary "第23关 · 第一张航图". Tray EXACTLY THREE large scene pieces in ONE ROW, title "待拼碎片 · 6片", internal "‹ 1/2 ›". Tools "旋转 / 撤销 / 提示". CTA "查看全图" with landscape icon. No fourth duplicate reference tool.
+5 CONVOY: recognizable grid with three adorable plush carts matching reference5, copper rails, wood crates never show error X on crates, warm exit portal. HUD "星港编队", tiny cart portrait target 2→3→1 and compact "0/3". Shared lower tray is informational "行车说明": illustrate continuous track-drawing hand gesture and note "按住拖动，连成轨道". DO NOT invent separate track inventory, rail-piece selection, or counted rail pieces. This informative tray uses same paper component rather than creating fake game rules. FOUR utility buttons "铺轨 / 拆除 / 撤销 / 提示" within shared row; CTA "试运行".
+Materials: restrained watercolor and paper, matte copper and leather, warm felt Art-Toy companions, readable dark ink, cream-white spaceship paint. Keep starry teal sky and warm watercolor clouds like master. Avoid shiny plastic, overly thick dark frames, neon outlines, busy speckle textures, tiny scattered labels. All five should visibly look like instances of ONE COMPONENT SYSTEM. UI-only visual proposal, no fabricated checks or debug overlays.

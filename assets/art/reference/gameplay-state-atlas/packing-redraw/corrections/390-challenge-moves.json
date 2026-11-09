@@ -1,0 +1,15 @@
+{
+  "id": "390-challenge-moves",
+  "group": "packing",
+  "width": 390,
+  "height": 844,
+  "key": "challenge-moves",
+  "state": "Optional movechallenge level11. HUD自选限步挑战, budget剩余6步. Shipempty4x3cells. FOURwaitingfeltcompanions mintverticaldomino2, yellow2x2square4, purpleLtriomino3, coralverticalItriomino3. Pouch候船口袋·4位. Paperhint先观察，再放置. Footer撤销/旋转disabled/提示 . Noindependentmodeentry.",
+  "ref": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-3a45bc53-49ef-430d-8b60-3fe8874969a3.png",
+  "dest": "docs/game-design/gameplay/packing/screens/screenshots/390-challenge-moves.png",
+  "prompt": "Precise local correction of this complete game screen. Keep the full image, exact art style, materials, content, proportions, and 390:844 portrait aspect. Restore the TOP NAVIGATION: a cream thin back arrow at far left, a cream three-line MENU immediately to its right, and the native WeChat capsule '••• | ○' at far right, with all centers on the SAME horizontal line and comfortable top margin. The capsule contains ONLY native dots and circle, never game data. Do not remove the menu. Bottom remains exactly ONE row of three tools, no bottom return button. Keep all game state and artwork unchanged. Do not redesign anything else.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-6dc63c52-7088-450c-a454-bb91ec5378ed.png",
+  "layout": "single-row-bottom-tools",
+  "review": "pending",
+  "repair": "Keep all game state and artwork unchanged."
+}

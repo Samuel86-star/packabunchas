@@ -16,7 +16,7 @@ test('plush faces stay centered on occupied fabric in every rotation, away from 
 
 test('buddy texture paints one body with no repeated cell boxes',()=>{
  const fills=[],boxes=[],ctx=new Proxy({},{get:(_,k)=>k==='createLinearGradient'?()=>({addColorStop(){}}):k==='fillRect'?(...a)=>fills.push(a):k==='strokeRect'?(...a)=>boxes.push(a):()=>{},set:()=>true});
- const art={'journal-home-ui':{},'journal-play-single':{},'journal-settings-panel':{}},cells=[[0,0],[0,1],[1,1]],u=40;
+ const art={'journal-home-ui':{},'journal-play-single':{},'journal-settings-panel':{},'journal-friends-ui':{},'journal-play-sky':{}},cells=[[0,0],[0,1],[1,1]],u=40;
  const ui=createJournalUI({context:ctx,art,catalog,viewport:()=>({scale:1}),font:()=>'',icon(){},contour:cellContourCommands,timing:{}});
  assert(ui.creature({id:'A'},cells,cellContourCommands(cells,u),u));
  assert.deepEqual(boxes,[],'no per-cell box outlines');assert.deepEqual(fills,[[0,0,80,80]],'single clipped fabric shading layer');
@@ -25,7 +25,7 @@ test('buddy texture paints one body with no repeated cell boxes',()=>{
 test('fabric is reused while expressions remain live, with bounded pixels and invalidation',()=>{
  const surfaces=[];let shades=0,eyes=0,blits=0;
  const mock=()=>new Proxy({},{get:(_,k)=>k==='createLinearGradient'?()=>{shades++;return {addColorStop(){}};}:k==='arc'?()=>eyes++:k==='drawImage'?()=>blits++:()=>{},set:()=>true});
- const art={'journal-home-ui':{},'journal-play-single':{},'journal-settings-panel':{}},cells=[[0,0],[0,1],[1,1]];
+ const art={'journal-home-ui':{},'journal-play-single':{},'journal-settings-panel':{},'journal-friends-ui':{},'journal-play-sky':{}},cells=[[0,0],[0,1],[1,1]];
  let scale=1;
  const ui=createJournalUI({context:mock(),art,catalog,viewport:()=>({scale,pixelRatio:2}),font:()=>'',icon(){},contour:cellContourCommands,timing:{},createSurface:()=>{const s={width:0,height:0,getContext:mock};surfaces.push(s);return s;}});
  const paint=(u=40,blink=0)=>ui.creature({id:'A'},cells,cellContourCommands(cells,u),u,{blink});
@@ -44,7 +44,7 @@ test('fabric is reused while expressions remain live, with bounded pixels and in
 test('collection scenes use the same approved watercolor sky as home and route',()=>{
  const draws=[],ctx=new Proxy({},{get:(_,k)=>k==='drawImage'?(...a)=>draws.push(a):()=>{},set:()=>true});
  const sky={width:720,height:1280},felt={width:720,height:1280};
- const art={'journal-home-ui':{},'journal-play-single':{},'journal-settings-panel':{},'journal-play-sky':sky,'journal-friends-felt':felt};
+ const art={'journal-home-ui':{},'journal-play-single':{},'journal-settings-panel':{},'journal-friends-ui':{},'journal-play-sky':{},'journal-play-sky':sky,'journal-friends-felt':felt};
  const ui=createJournalUI({context:ctx,art,catalog,viewport:()=>({scale:1}),font:()=>'',icon(){},contour:cellContourCommands,timing:{}});
  for(const mode of ['home','chapter','friends','album','postcard']){
   draws.length=0;assert(ui.background(mode,390,844));
@@ -57,7 +57,7 @@ test('tray idle moves only the artwork; selection, dragging and reduced motion k
  for(const [width,height] of [[320,568],[390,844]])for(const id of [3,4,48]){
   const scale=width/390,v={scale,width,logicalHeight:height/scale,offsetY:64,insetTop:64,navigation:{top:20,center:42,right:width-96},journal:true};
   const level=catalog.levels[id-1],a=newAttempt(level),geometry=linkedLayout(level,a,v),original=structuredClone(geometry);
-  const journal=createJournalUI({context:ctx,art:{'journal-home-ui':{},'journal-play-single':{},'journal-settings-panel':{}},catalog,viewport:()=>v,font:()=>'',icon(){},contour:cellContourCommands,timing:{}});
+  const journal=createJournalUI({context:ctx,art:{'journal-home-ui':{},'journal-play-single':{},'journal-settings-panel':{},'journal-friends-ui':{},'journal-play-sky':{}},catalog,viewport:()=>v,font:()=>'',icon(){},contour:cellContourCommands,timing:{}});
   const state={level,a,geometry,mode:'play',ambientTime:900,selected:null};
   const paint=patch=>{const draws=[],buttons=[];journal.dock({...state,...patch},()=>{},buttons,(p,x,y)=>draws.push({id:p.id,x,y}));return {draws,buttons};};
   const idle=paint({}),still=paint({reduced:true});

@@ -1,6 +1,6 @@
 # 微信小游戏工程
 
-从本目录导入微信开发者工具。当前共享玩法、系统和界面说明见 [game-design](../../docs/game-design/README.md)。本地构建不等于上传、提审或线上发布。2026-10-30 当前构建已通过开发者工具实际打包上传，版本1.0.1；用户已确认该体验版按钮顺序及跳转真机正常，用户于2026-10-30确认已提交1.0.1审核，尚未确认审核通过或发布，详见[上传验收](../../docs/review/release-readiness.md)。
+从本目录导入微信开发者工具。当前共享玩法、系统和界面说明见 [game-design](../../docs/game-design/README.md)。本地构建不等于上传、提审或线上发布。此前2026-10-30构建已通过开发者工具实际打包上传，版本1.0.1；用户已确认该体验版按钮顺序及跳转真机正常，用户于2026-10-30确认已提交1.0.1审核，尚未确认审核通过或发布，详见[上传验收](../../docs/review/release-readiness.md)。
 
 ## 构建与验证
 
@@ -34,4 +34,6 @@ node --test spikes/wechat-minigame/tests/*.test.mjs
 - 运行图尺寸、裁剪倍率、来源与哈希以各素材目录 `manifest.json` 为准，预算以 `assets/art/resource-budget.mjs` 和构建输出为准，不维护过往体积数字。
 - 加载底图与空白按钮随主包提供；正式界面通过 `journal-assets` 分包加载，共用材质通过 `linked-assets` 加载，`journey-assets` 仅保留字体及授权。资源超时或失败统一进入重试界面，不再显示旧版首页、伙伴或相册。运行时按实际图片宽高映射裁剪坐标，避免缩图取整造成边缘漂移。
 
-存档键沿用 `packabunchas.rescue.wechat.v1`，保留旧版导入兼容。本机 `project.private.config.json` 不提交。浏览器宿主验证不能替代微信实体手机检查；项目不保存开发者工具本机补丁、诊断或回退记录。
+正式 packing 当前使用 `packabunchas.packing.slow.v1`，从 `packabunchas.rescue.wechat.v1` 只读迁移，保留旧字节与成果，写入及读回确认后才显示完成；损坏记录阻止覆盖。旧单题导入仅在旧主档为空时适用。本机 `project.private.config.json` 不提交。浏览器宿主验证不能替代微信实体手机检查；项目不保存开发者工具本机补丁、诊断或回退记录。
+
+当前 packing 生产UI通过 `PACKING_CAMPAIGN → controller → packing-view/packing-draw` 接入，40个共享模块随构建导出；三级提示、原槽分页、舱角按下预览／松手提交使用同一规则内核。`journal-assets` 承载6张新图，`journey-assets` 加载实际 Packing Journal 字体与OFL。详见[本轮验收](../../docs/review/gameplay/packing/development-handoff.md)。本页此前1.0.1的上传与iPhone确认属于旧构建，不能代表本轮packing界面已经上传、提审或实体机验收。

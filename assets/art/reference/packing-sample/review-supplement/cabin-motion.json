@@ -1,0 +1,22 @@
+{
+  "tool": "deterministic HTML/SVG art composition",
+  "file": "docs/game-design/gameplay/packing/ui-art/details/cabin-motion.png",
+  "template": "demo/tools/packing-art-review/cabin-motion.html",
+  "exporter": "demo/tests/packing-review-atlas.mjs",
+  "components": "demo/tests/packing-art-components.mjs",
+  "sceneData": "assets/art/reference/packing-sample/review-supplement/scene-data.json",
+  "materialSources": [
+    "component-assets/cabin-shell.png",
+    "component-assets/content-plate.png",
+    "component-assets/partners.png"
+  ],
+  "sourceNotes": [
+    "Cabin material extraction: cabin-shell.json. Geometry and all states are deterministic.",
+    "Plush uses a face-free textile sample, actual polyomino contour and journalBuddyFace; no invented shape.",
+    "No image generation prompt applies to this entire current sheet."
+  ],
+  "deviceRun": false,
+  "status": "design-coverage-executed; pending-user-review",
+  "controlContract": "Locks only when Boolean(level.clutch); P36 linked rotation has no lock icon or hit target; P37 retains hold/switch/release.",
+  "scopedExport": "node demo/tests/packing-review-atlas.mjs --motion-only"
+}

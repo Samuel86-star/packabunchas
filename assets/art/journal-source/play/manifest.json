@@ -40,5 +40,10 @@
       "sourcePreserved": true
     }
   ],
-  "currentGallery": "../../../../docs/game-design/screens/play/index.html"
+  "currentGallery": "../../../../docs/game-design/gameplay/packing/ui-art/README.md",
+  "packingProduction": {
+    "manifest": "assets/art/journal-source/play/packing/manifest.json",
+    "delivery": "docs/game-design/gameplay/packing/ui-art/README.md",
+    "status": "resource-handoff; not-runtime-integrated"
+  }
 }

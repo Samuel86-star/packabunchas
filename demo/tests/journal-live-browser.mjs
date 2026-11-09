@@ -10,11 +10,11 @@ try{
   const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:2,isMobile:true,hasTouch:true}),page=await context.newPage(),tag=`${native?'wechat':'web'}-${width}x${height}`;
   page.on('pageerror',e=>errors.push(tag+': '+e));page.on('console',m=>{if(m.type()==='error')errors.push(tag+': '+m.text());});
   await page.goto(base+(native?'/spikes/wechat-minigame/tests/browser-harness.html':'/demo/'));
-  const ready=()=>page.waitForFunction(()=>window.render_game_to_text&&JSON.parse(render_game_to_text()).art['journal-home-ui']==='ready'&&Object.values(JSON.parse(render_game_to_text()).art).every(s=>s==='ready'));
+  const ready=()=>page.waitForFunction(()=>window.render_game_to_text&&JSON.parse(render_game_to_text()).resources.phase==='ready');
   const state=()=>page.evaluate(()=>JSON.parse(render_game_to_text()));
   await ready();await page.evaluate(()=>advanceTime(2000));
   const point=async q=>page.evaluate(({q,native})=>{if(native){const v=wechatViewport();return{x:v.offsetX+q.x*v.scale,y:v.offsetY+q.y*v.scale};}const c=document.querySelector('canvas').getBoundingClientRect();return{x:c.x+q.x*c.width/390,y:c.y+q.y*c.width/390};},{q,native});
-  const tap=async id=>{const b=(await state()).buttons.find(b=>b.id===id&&!b.disabled);assert(b,tag+' '+id);const p=await point({x:b.x+b.w/2,y:b.y+b.h/2});await page.touchscreen.tap(p.x,p.y);await page.evaluate(()=>advanceTime(0));};
+  const tap=async id=>{const b=(await state()).buttons.find(b=>b.id===id&&!b.disabled);assert(b,tag+' '+id);const p=await point({x:b.x+b.w/2,y:b.y+b.h/2});await page.touchscreen.tap(p.x,p.y);await page.evaluate(()=>advanceTime(0));await ready();};
   const shot=async name=>page.screenshot({path:`${out}/${tag}-${name}.png`});
   await shot('home');await tap('home-route');
   const saved=await page.evaluate(()=>JSON.stringify(localStorage)),route=(await state()).route;
@@ -60,7 +60,7 @@ try{
   await page.reload();await ready();await page.evaluate(()=>advanceTime(0));await tap('home-continue');assert((await state()).hintUsed,'reload preserves the same hint ledger');
   checks.push({tag,drag:true,undo:true,hint:true,restart:true,reload:true,routeSwipe:true,collectionPaging:true,collectionReturn:true,errors:0});await context.close();
  }
- const page=await browser.newPage({viewport:{width:390,height:844}});await page.goto(base+'/docs/game-design/index.html');await page.locator('#states details').evaluate(e=>e.open=true);await page.screenshot({path:out+'/overview-mobile.png',fullPage:false});
+ const page=await browser.newPage({viewport:{width:390,height:844}});await page.goto(base+'/docs/game-design/index.html');await page.locator('#main .design-card').first().waitFor();await page.screenshot({path:out+'/overview-mobile.png',fullPage:false});
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overview fits mobile');await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:out+'/overview-desktop.png',fullPage:false});
  const links=await page.locator('a[href]').evaluateAll(nodes=>nodes.map(n=>n.href).filter(h=>h.startsWith(location.origin)));for(const url of new Set(links)){const response=await page.request.get(url);assert(response.ok(),`broken overview link ${url}`);}
  assert.deepEqual(errors,[]);await fs.writeFile(out+'/report.json',JSON.stringify({checks,errors},null,2));console.log(JSON.stringify({passed:true,checks,errors}));

@@ -102,3 +102,18 @@ test('automatic route handoff cannot bypass the RAF storage boundary',()=>{
   h.advanceTimers(0);assert.deepEqual(writes,[false]);assert.equal(JSON.parse(stored).current.levelId,7);
  }finally{game.destroy();}
 });
+
+
+test('background and destroy flush committed challenge time even while destination resources are blocked',()=>{
+ for(const lifecycle of ['hide','destroy']){
+  const f=session(),{h,game,writes}=f;
+  try{
+   h.flushFrame();h.advanceTimers(0);writes.length=0;h.flushFrame(1200);
+   assert.equal(game.getState().challenge.remaining,118800);assert.equal(f.saved().current.challenge.elapsedMs,0);
+   f.block(true);h.flushFrame(0);assert.equal(game.getState().resources.phase,'loading');
+   if(lifecycle==='hide')game.setHidden(true);else game.destroy();
+   assert.equal(f.saved().current.challenge.elapsedMs,1200);assert.equal(writes.length,1);assert(writes.every(w=>!w.insideFrame));
+   h.advanceTimers(60000);assert.equal(writes.length,1);assert.equal(h.timers.size,0);
+  }finally{if(lifecycle!=='destroy')game.destroy();}
+ }
+});

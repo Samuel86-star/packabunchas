@@ -1,3 +1,4 @@
+import {waitForResources} from './resource-ready.mjs';
 import {chromium} from 'playwright';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -15,9 +16,9 @@ for(const [width,height]of [[320,480],[320,568],[375,667],[390,844],[430,932]]){
   const cleared=Object.fromEntries(catalog.levels.filter(l=>l.id<level.id).map(l=>[l.id,true]));
   const save={schema:1,cleared,independent:cleared,hintUsed:{},current:newAttempt(level),pendingResult:null,sound:false,reducedMotion:true};
   await page.evaluate(save=>sessionStorage.setItem('case-save',JSON.stringify(save)),save);await page.reload();
-  await page.waitForFunction(()=>window.render_game_to_text&&Object.values(JSON.parse(render_game_to_text()).art).every(v=>v==='ready')&&nativeMaterialsReady());
+  await waitForResources(page);
   const read=()=>page.evaluate(()=>JSON.parse(render_game_to_text())),vp=await page.evaluate(()=>wechatViewport());
-  const press=async id=>{const b=(await read()).buttons.find(b=>b.id===id);assert(b,id);await page.touchscreen.tap(vp.offsetX+(b.x+b.w/2)*vp.scale,vp.offsetY+(b.y+b.h/2)*vp.scale);await page.evaluate(()=>advanceTime(0));};
+  const press=async id=>{await waitForResources(page);const b=(await read()).buttons.find(b=>b.id===id);assert(b,id);await page.touchscreen.tap(vp.offsetX+(b.x+b.w/2)*vp.scale,vp.offsetY+(b.y+b.h/2)*vp.scale);await waitForResources(page);await page.evaluate(()=>advanceTime(0));};
   await page.waitForFunction(()=>JSON.parse(render_game_to_text()).buttons.some(b=>b.id==='home-continue'));await press('home-continue');let s=await read();assert.equal(s.level.id,level.id);assert.equal(s.mode,'play');
   const b=s.level.geometry,t=s.tray.interior;
   assert(b.u*vp.scale>=29,`${width}x${height} L${level.id} cells ${b.u*vp.scale}`);

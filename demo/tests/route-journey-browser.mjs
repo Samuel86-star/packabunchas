@@ -1,3 +1,4 @@
+import {waitForResources} from './resource-ready.mjs';
 // Real Canvas + touch verification for Web and built WeChat adapter, not a device run.
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
@@ -17,18 +18,18 @@ try{
   const save=freshSave(catalog);save.sound=false;save.reducedMotion=true;for(let id=1;id<=22;id++)save.cleared[id]=true;save.current=newAttempt(catalog.levels[22]);
   await page.addInitScript(({key,save})=>{if(window.name.startsWith('journey-seed:')){const next=JSON.parse(window.name.slice(13));localStorage.setItem(key,JSON.stringify(next));window.name='';}else if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(save));},{key,save});
   const url=base+(native?'/spikes/wechat-minigame/tests/browser-harness.html':'/demo/');
-  const ready=async()=>{await page.waitForFunction(()=>window.render_game_to_text&&Object.keys(JSON.parse(render_game_to_text()).art).length>=21&&Object.values(JSON.parse(render_game_to_text()).art).every(x=>x==='ready'));await page.evaluate(()=>advanceTime(3000));};
+  const ready=async()=>{await waitForResources(page);await page.evaluate(()=>advanceTime(3000));};
   await page.goto(url);await ready();
   const read=()=>page.evaluate(()=>JSON.parse(render_game_to_text()));
   const stored=()=>page.evaluate(key=>localStorage.getItem(key),key);
-  const tap=async id=>{
+  const tap=async id=>{await waitForResources(page);
    await page.waitForFunction(id=>JSON.parse(render_game_to_text()).buttons.some(b=>b.id===id&&!b.disabled),id);
-   if(native){const pt=await page.evaluate(id=>{const b=JSON.parse(render_game_to_text()).buttons.find(b=>b.id===id),v=wechatViewport();return {x:v.offsetX+(b.x+b.w/2)*v.scale,y:v.offsetY+(b.y+b.h/2)*v.scale};},id);await page.touchscreen.tap(pt.x,pt.y);}
-   else await page.locator(`[data-control="${id}"]`).tap();
+   if(native){const pt=await page.evaluate(id=>{const b=JSON.parse(render_game_to_text()).buttons.find(b=>b.id===id),v=wechatViewport();return {x:v.offsetX+(b.x+b.w/2)*v.scale,y:v.offsetY+(b.y+b.h/2)*v.scale};},id);await page.touchscreen.tap(pt.x,pt.y);await waitForResources(page);}
+   else await page.locator(`[data-control="${id}"]`).tap();await waitForResources(page);
    await page.evaluate(()=>advanceTime(1));
   };
   const browseChapter=async id=>{let current=(await read()).journey.chapterId;while(current!==id){current+=Math.sign(id-current);await tap('chapter-'+current);}};
-  const shot=name=>page.screenshot({path:`${out}/${tag}-${name}.png`});
+  const shot=async name=>{await waitForResources(page);return page.screenshot({path:`${out}/${tag}-${name}.png`});};
   const before=await stored();
   await shot('home');assert.deepEqual((await read()).buttons.filter(b=>b.id.startsWith('home-')).map(b=>b.id),['home-continue','home-route','home-friends','home-album']);
   await tap('home-route');await browseChapter(6);assert.equal((await read()).journey.chapterId,6);assert((await read()).buttons.find(b=>b.id==='level-51').disabled);await shot('future-chapter');

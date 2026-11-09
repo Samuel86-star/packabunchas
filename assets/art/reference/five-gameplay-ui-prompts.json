@@ -1,0 +1,44 @@
+{
+  "generator": "built-in imagegen",
+  "reference": "route-state-atlas/prompts.json",
+  "homePromptFile": "lobby-spacing-polish.prompt.txt",
+  "maps": [
+    {
+      "key": "packing",
+      "title": "船舱拼装",
+      "promptFile": "route-state-atlas/prompts.json",
+      "asset": "route-state-atlas/packing.png",
+      "composition": "demo/tests/route-design-atlas.mjs"
+    },
+    {
+      "key": "bridge-workshop",
+      "title": "陨石立交",
+      "finalEdit": "Use case: precise-object-edit. Edit this exact tall phone UI. Remove ONLY the tiny cream-and-teal two-chimney tugboat behind the large central cuboid bridge (near x77%, y40%). Replace its footprint with a small subdued sage shrub blending into existing island. Preserve all other pixels/composition as closely as possible: same canvas853x1844, top return then menu, capsule, text, three islands, bridge blocks, plush, dotted path and 出发 button. No boat replacement, no new objects. Matte hand-painted watercolor. No footer or additional controls.",
+      "promptFile": "route-state-atlas/prompts.json",
+      "asset": "route-state-atlas/bridge-workshop.png",
+      "composition": "demo/tests/route-design-atlas.mjs"
+    },
+    {
+      "key": "star-letter-weaving",
+      "title": "星讯编织",
+      "promptFile": "route-state-atlas/prompts.json",
+      "asset": "route-state-atlas/star-letter-weaving.png",
+      "composition": "demo/tests/route-design-atlas.mjs"
+    },
+    {
+      "key": "star-chart-puzzle",
+      "title": "拼合星图",
+      "promptFile": "route-state-atlas/prompts.json",
+      "asset": "route-state-atlas/star-chart-puzzle.png",
+      "composition": "demo/tests/route-design-atlas.mjs"
+    },
+    {
+      "key": "starport-convoy",
+      "title": "星港编队",
+      "promptFile": "route-state-atlas/prompts.json",
+      "asset": "route-state-atlas/starport-convoy.png",
+      "composition": "demo/tests/route-design-atlas.mjs"
+    }
+  ],
+  "scope": "当前地图使用imagegen图层与固定母版合成；不再按玩法重新生成整屏。"
+}

@@ -1,3 +1,4 @@
+import {waitForResources} from './resource-ready.mjs';
 import {returnHome} from './browser-navigation.mjs';
 // Actual glyphs, touch targets and collection states; visual judgement stays separate.
 import {chromium} from 'playwright';
@@ -22,9 +23,9 @@ try{for(const [width,height,status,bottom,left] of [[320,480,20,0,154],[320,568,
    };
   },{device,save});
   await page.goto((process.env.GAME_URL??'http://127.0.0.1:8769')+'/spikes/wechat-minigame/tests/browser-harness.html');
-  await page.waitForFunction(()=>window.render_game_to_text&&nativeMaterialsReady()&&Object.values(JSON.parse(render_game_to_text()).art).every(v=>v==='ready'));
+  await waitForResources(page);
   const state=()=>page.evaluate(()=>JSON.parse(render_game_to_text()));
-  const tap=async id=>{const p=await page.evaluate(id=>{const s=JSON.parse(render_game_to_text()),b=s.buttons.find(b=>b.id===id&&!b.disabled);if(!b)throw Error(`Missing ${id}`);const v=wechatViewport();return{x:v.offsetX+(b.x+b.w/2)*v.scale,y:v.offsetY+(b.y+b.h/2)*v.scale};},id);await page.touchscreen.tap(p.x,p.y);await page.evaluate(()=>advanceTime(400));};
+  const tap=async id=>{await waitForResources(page);const p=await page.evaluate(id=>{const s=JSON.parse(render_game_to_text()),b=s.buttons.find(b=>b.id===id&&!b.disabled);if(!b)throw Error(`Missing ${id}`);const v=wechatViewport();return{x:v.offsetX+(b.x+b.w/2)*v.scale,y:v.offsetY+(b.y+b.h/2)*v.scale};},id);await page.touchscreen.tap(p.x,p.y);await waitForResources(page);await page.evaluate(()=>advanceTime(400));};
   const browseChapter=async id=>{let current=(await state()).journey.chapterId;while(current!==id){current+=Math.sign(id-current);await tap('chapter-'+current);}};
   const check=async name=>{
    const texts=await page.evaluate(()=>window.__text),s=await state(),v=await page.evaluate(()=>wechatViewport());
@@ -36,11 +37,11 @@ try{for(const [width,height,status,bottom,left] of [[320,480,20,0,154],[320,568,
    const bs=s.buttons.filter(b=>!['menu','page-home'].includes(b.id));
    for(const b of bs)assert(b.w*v.scale>=43.9&&b.h*v.scale>=43.9&&v.offsetY+(b.y+b.h)*v.scale<=height-bottom+.1,`${tag} ${name}: safe 44px control ${b.id}`);
    if(s.mode==='album')for(const a of bs)for(const b of bs)if(a!==b)assert(!(Math.min(a.x+a.w,b.x+b.w)>Math.max(a.x,b.x)+.1&&Math.min(a.y+a.h,b.y+b.h)>Math.max(a.y,b.y)+.1),`${tag} touching entries ${a.id}/${b.id}`);
-   await page.screenshot({path:`${out}/${tag}-${name}.png`});report.push({tag,name,passed:true});
+   await waitForResources(page);await page.screenshot({path:`${out}/${tag}-${name}.png`});report.push({tag,name,passed:true});
   };
   await tap('home-album');await check('album-1');assert((await state()).buttons.some(b=>b.id==='album-return'&&!b.disabled),'album keeps its bottom exit');await tap('album-return');assert.equal((await state()).mode,'chapter','home album exit returns to the route');await tap('page-home');await tap('home-album');
   await tap('album-card-1');assert.equal((await state()).journey.chapters[0].fragments.count,earned===0?0:earned===5?1:4);
-  await page.screenshot({path:`${out}/${tag}-postcard.png`});await tap('scene-back');await tap('album-next');await check('album-2');await tap('page-home');
+  await waitForResources(page);await page.screenshot({path:`${out}/${tag}-postcard.png`});await tap('scene-back');await tap('album-next');await check('album-2');await tap('page-home');
   await tap('home-route');await browseChapter(1);await check('route-1');
   // Challenge captions travel with their island while browsing the long route.
   for(const [id,label] of [[7,'120 秒'],[11,'6 步']]){
@@ -64,7 +65,7 @@ try{for(const [width,height,status,bottom,left] of [[320,480,20,0,154],[320,568,
   }
   // Open a concrete level even for a completed journey, then test source returns.
   await tap('menu');await returnHome(page);await tap('home-route');await browseChapter(1);for(let step=0;step<30&&!(await state()).buttons.some(b=>b.id==='level-1');step++){assert(!(await state()).buttons.find(b=>b.id==='route-down').disabled,'level 1 reachable by scrolling');await tap('route-down');}assert((await state()).buttons.some(b=>b.id==='level-1'),'level 1 appears within bounded route browsing');await tap('level-1');await tap('menu');
-  await page.screenshot({path:`${out}/${tag}-settings.png`});await tap('modal-dismiss');await tap('back');
+  await waitForResources(page);await page.screenshot({path:`${out}/${tag}-settings.png`});await tap('modal-dismiss');await tap('back');
   await tap('postcard');await check('postcard-context');
   await tap('scene-back');assert.equal((await state()).mode,'chapter');
   const persisted=await page.evaluate(()=>JSON.parse(localStorage.getItem('packabunchas.rescue.wechat.v1')));assert.deepEqual(persisted.cleared,save.cleared);

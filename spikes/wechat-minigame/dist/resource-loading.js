@@ -1,15 +1,16 @@
 // Generated from demo/resource-loading.js by build.mjs. Do not edit.
 const {JOURNAL_ART_ASSETS}=require('./journal-art.js');
+const {PACKING_ART_ASSETS}=require('./packing-art.js');
 const {roundedRectPath}=require('./canvas-path.js');
 
 // Bootstrap art is in the main package, independent of every UI subpackage.
 // Progress counts completed required resources; it is never a pretend timer.
-const REQUIRED=[...JOURNAL_ART_ASSETS.map(a=>a.id),'journal-font'];
-function resourceState(status){
- const required=[...REQUIRED,...Object.keys(status).filter(id=>!REQUIRED.includes(id))];
+const REQUIRED=[...JOURNAL_ART_ASSETS.map(a=>a.id),'journal-font','packing-font','storybook-font'];
+function resourceState(status,ids=null){
+ const required=ids??[...REQUIRED,...Object.keys(status).filter(id=>!REQUIRED.includes(id))];
  const ready=required.filter(id=>status[id]==='ready').length;
  const failed=required.filter(id=>status[id]==='failed');
- return {phase:failed.length?'failed':ready===required.length?'ready':'loading',ready,total:required.length,progress:ready/required.length,failed};
+ return {phase:failed.length?'failed':ready===required.length?'ready':'loading',ready,total:required.length,progress:required.length?ready/required.length:1,failed};
 }
 function paintResourceLoading(ctx,canvas,viewport,art,state,font){
  const {width,height,pixelRatio}=viewport;
@@ -64,4 +65,58 @@ function paintResourceLoading(ctx,canvas,viewport,art,state,font){
  ctx.setTransform(1,0,0,1,0,0);return buttons;
 }
 
-module.exports={resourceState,paintResourceLoading};
+
+// Every visible layer is declared here, including swipe neighbors and overlays.
+// This list changes only at scene boundaries, not with animation frame time.
+function pageResourceIds(ui,catalog){
+ const ids=new Set(['loading-plate','loading-button','journal-font','journal-play-sky','journal-friends-ui']);
+ const add=(...names)=>names.forEach(id=>ids.add(id));
+ const buddy=n=>{if(catalog.friends.some(f=>f.level===n))add('journal-buddy-'+String(n).padStart(2,'0'));};
+ const postcard=n=>{if(catalog.chapters.some(c=>c.id===n))add('journal-postcard-'+n);};
+ const mode=ui.mode??'home';
+ if(mode==='home'||mode==='travel')add('journal-home-ui');
+ if(mode==='home')add('journal-home-icons','storybook-font');
+ if(['home','chapter','preview-route'].includes(mode))add('pk-paper-panel');
+ if(['play','launch'].includes(mode)){
+  add(...PACKING_ART_ASSETS.map(asset=>asset.id),'packing-font','storybook-font','journal-crumpled-paper','journal-washes');
+ }
+ if(mode==='launch')add('boarding-console');
+ if(['chapter','preview-route'].includes(mode)){
+  add('journal-route-ui','journal-route-islands','journal-settings-panel');
+  const chapter=catalog.chapters.find(c=>c.id===ui.chapterId);
+  if(chapter&&catalog.chapterLevels(chapter).length===6)add('journal-route-ring');
+ }
+ if(mode==='friends'){
+  add('journal-crumpled-paper');
+  const index=Math.max(0,catalog.friends.findIndex(f=>f.level===ui.selectedFriendLevel));
+  catalog.friends.slice(Math.max(0,index-1),index+2).forEach(f=>buddy(f.level));
+  buddy(ui.friendTransition?.fromLevel);
+ }
+ if(mode==='album'){
+  add('journal-crumpled-paper','journal-album-paper');
+  const all=catalog.chapters.filter(c=>c.postcardAvailable),page=Math.max(0,Math.min(Math.ceil(all.length/3)-1,ui.albumPage??0));
+  all.slice(page*3,page*3+3).forEach(c=>postcard(c.id));
+ }
+ if(mode==='postcard'){add('journal-crumpled-paper','journal-album-paper');postcard(ui.postcardId);}
+ if(mode==='arrival'){add('journal-settings-panel');buddy(ui.arrivalLevel);}
+ if(mode==='result'){
+  add('journal-settings-panel');const result=ui.save?.pendingResult??{levelId:ui.level?.id};
+  if(result.first&&catalog.friends.some(f=>f.level===result.levelId))buddy(result.levelId);
+  else postcard(catalog.chapterFor(result.levelId)?.id);
+ }
+ if(mode==='preview-complete')postcard(catalog.chapterFor(ui.level?.id)?.id);
+ if(mode==='travel'||mode==='reward'||ui.saveWarning)add('journal-settings-panel');
+ if(ui.saveWarning)add('packing-font');
+ if(ui.completionReward?.kind==='fragment-transfer'){
+  add('journal-settings-panel');postcard(catalog.chapterFor(ui.completionReward.levelId)?.id);
+ }
+ if(ui.modal){
+  add('journal-settings-panel');
+  if(ui.modal==='menu')add('journal-settings-ui');
+  if(ui.modal==='challenge-failed')buddy(4);
+  if(['hint','hint-used','rules'].includes(ui.modal))add('journal-washes');
+ }
+ return [...ids].sort();
+}
+
+module.exports={resourceState,paintResourceLoading,pageResourceIds};

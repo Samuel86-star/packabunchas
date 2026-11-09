@@ -1,0 +1,15 @@
+{
+  "id": "390-challenge-auto",
+  "group": "packing",
+  "width": 390,
+  "height": 844,
+  "key": "challenge-auto",
+  "state": "Optional timer running. HUD自选限时挑战, smallhourglass02:28. Level17 shipgrid4x4 with bottomleft2cells structurally blocked;14usablecells. Emptyboard. Pouch4companions mintL4,yellowL4,purpledomino2,coralZ4; no extra facialcells/nointernalhardgrids. Standard footer. Paperhint 拖入伙伴，填满14格. No alarm.",
+  "ref": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-de80a03e-2335-47f2-b3ea-156e48a0554e.png",
+  "dest": "docs/game-design/gameplay/packing/screens/screenshots/390-challenge-auto.png",
+  "prompt": "Precise local correction of this complete game screen. Keep the full image, exact art style, materials, content, proportions, and 390:844 portrait aspect. Restore the TOP NAVIGATION: a cream thin back arrow at far left, a cream three-line MENU immediately to its right, and the native WeChat capsule '••• | ○' at far right, with all centers on the SAME horizontal line and comfortable top margin. The capsule contains ONLY native dots and circle, never game data. Do not remove the menu. Bottom remains exactly ONE row of three tools, no bottom return button. Keep all game state and artwork unchanged. Do not redesign anything else.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-a4b58a49-e49f-4296-897c-50ab5b9e774d.png",
+  "layout": "single-row-bottom-tools",
+  "review": "pending",
+  "repair": "Keep all game state and artwork unchanged."
+}

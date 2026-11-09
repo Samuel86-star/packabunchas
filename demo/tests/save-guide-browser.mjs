@@ -1,3 +1,4 @@
+import {waitForResources} from './resource-ready.mjs';
 // Real native storage failures, with isolated records and the built Canvas UI.
 import path from 'node:path';
 import assert from 'node:assert/strict';
@@ -14,9 +15,9 @@ export async function captureSaveGuide(browser,base,output){
     window.requestAnimationFrame=()=>1;window.cancelAnimationFrame=()=>{};
    });
    await page.goto(base+'/spikes/wechat-minigame/tests/browser-harness.html');
-   await page.waitForFunction(()=>{if(!window.render_game_to_text)return false;advanceTime(0);return JSON.parse(render_game_to_text()).resources.phase==='ready';},null,{polling:100});
+   await waitForResources(page);
    const state=()=>page.evaluate(()=>JSON.parse(render_game_to_text()));
-   const tap=async id=>{const p=await page.evaluate(id=>{const b=JSON.parse(render_game_to_text()).buttons.find(b=>b.id===id&&!b.disabled),v=wechatViewport();return {x:v.offsetX+(b.x+b.w/2)*v.scale,y:v.offsetY+(b.y+b.h/2)*v.scale};},id);await page.touchscreen.tap(p.x,p.y);await page.evaluate(()=>advanceTime(0));};
+   const tap=async id=>{const p=await page.evaluate(id=>{const b=JSON.parse(render_game_to_text()).buttons.find(b=>b.id===id&&!b.disabled),v=wechatViewport();return {x:v.offsetX+(b.x+b.w/2)*v.scale,y:v.offsetY+(b.y+b.h/2)*v.scale};},id);await page.touchscreen.tap(p.x,p.y);await page.evaluate(()=>advanceTime(0));await waitForResources(page);};
    const capture=async(name,title)=>{const file=`${width}-${name}.png`;await page.screenshot({path:path.join(output,file)});records.push({file,title,width,height,scenario:'隔离损坏存档；仅备份写入失败，主存档保持原文',mode:(await state()).mode});};
    assert.match((await state()).saveWarning,/未另存/);
    await capture('home-save-protected','首页 · 原始记录保护');

@@ -1,3 +1,4 @@
+import {waitForResources} from './resource-ready.mjs';
 import {returnHome} from './browser-navigation.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
@@ -21,20 +22,20 @@ try{
     },{save,key:native?'packabunchas.rescue.wechat.v1':SAVE_KEY});
     await page.goto('http://127.0.0.1:8765/'+(native?'spikes/wechat-minigame/tests/browser-harness.html':'demo/'));
     await page.waitForFunction(()=>!!window.render_game_to_text);
-    await page.waitForFunction(()=>Object.values(JSON.parse(render_game_to_text()).art).every(v=>v==='ready'));
+    await waitForResources(page);
     const read=()=>page.evaluate(()=>JSON.parse(render_game_to_text()));
-    const tap=async id=>{
+    const tap=async id=>{await waitForResources(page);
       const p=await page.evaluate(({id,native})=>{
         const b=JSON.parse(render_game_to_text()).buttons.find(b=>b.id===id);if(!b)throw new Error('Missing '+id);
         const x=b.x+b.w/2,y=b.y+b.h/2;
         if(native){const v=wechatViewport();return {x:v.offsetX+x*v.scale,y:v.offsetY+y*v.scale};}
         const c=document.querySelector('canvas').getBoundingClientRect();return {x:c.x+x*c.width/390,y:c.y+y*c.height/844};
-      },{id,native});await page.touchscreen.tap(p.x,p.y);await page.evaluate(()=>advanceTime(0));
+      },{id,native});await page.touchscreen.tap(p.x,p.y);await waitForResources(page);await page.evaluate(()=>advanceTime(0));
     };
     await tap('home-route');const route=await read();
     assert.equal(route.buttons.find(b=>b.id===`level-${id}`).label,`第 ${String(id).padStart(2,'0')} 关 · 继续`);
     assert(!route.buttons.some(b=>['back','continue','level-19'].includes(b.id)));
-    await page.screenshot({path:new URL(`${native?'native':'web'}-${id}.png`,out).pathname});
+    await waitForResources(page);await page.screenshot({path:new URL(`${native?'native':'web'}-${id}.png`,out).pathname});
     const paints=await page.evaluate(()=>paints);await page.waitForTimeout(350);assert.equal(await page.evaluate(()=>paints),paints);
     if(id===8){await tap('level-9');assert.equal((await read()).mode,'chapter');await tap('chapter-2');assert.equal((await read()).journey.chapterId,1);}
     else{

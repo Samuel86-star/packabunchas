@@ -1,0 +1,9 @@
+{
+  "generator": "built-in image_gen.imagegen",
+  "prompt": "Use case: precise-object-edit. Image 1 is the edit target: two ship cabin diagrams. Image 2 is ONLY the established COLOR reference for empty playable grid cells. Edit image 1 in place, preserving its two ships, composition, Chinese labels, exact grid counts and copper frames. CRITICAL: every empty playable cell in BOTH ships must have the SAME deep muted teal-green matte floor color as the empty cells in image 2. Remove ALL olive/yellow-green floors outside the rotation frames and ALL pale cyan floors inside them; recolor BOTH to a unified deep teal matching image 2. Every cell is playable: left ship 5 columns x3 rows, central3x3 rotation frame with one fixed playable column on each side; right ship7 columns x3 rows, left3x3 rotation frame at columns2-4, right2x2 at columns6-7 rows1-2, all remaining cells also same playable teal. The copper perimeter frames ALONE distinguish rotating regions; no tinted regional fill, no darker fixed-cell shading, no obstacles added, no locks on the grid. Preserve ivory thin grid lines. Also correct the rightmost idle rotation button to the SAME clockwise arrow glyph as the other two buttons. Keep existing nameplate unlock icons. Matte hand-painted journal finish, restrained copper highlights; no new glows or decorations. Output the same wide two-panel sheet only, not a collage with reference2.",
+  "references": [
+    "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-3221fe50-6640-4622-b4ff-b2fc3e29501c.png",
+    "docs/game-design/gameplay/packing/ui-art/details/cabin-sizes.png"
+  ],
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-638273e0-121e-48c2-b5f2-e40e30e95a5d.png"
+}

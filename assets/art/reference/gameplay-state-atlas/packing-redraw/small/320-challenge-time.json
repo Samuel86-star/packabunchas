@@ -1,0 +1,14 @@
+{
+  "id": "320-challenge-time",
+  "group": "packing",
+  "width": 320,
+  "height": 568,
+  "key": "challenge-time",
+  "state": "Optional timedchallenge state, NOT mainline rule. HUDtitle自选限时挑战, subtitle把伙伴安顿进船舱, secondaryhourglass02:00. Ship4x3emptygrid;3plushcandidatesmintL4,yellowL4,purpleI4 upright. Creamlinedpouch3位. One smallpaperlabel 主线可慢慢想. Footer撤销/旋转 disabled,提示. No urgency/redglow.",
+  "ref": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-2dcf388d-8cb1-4167-9f2f-dedc4d845343.png",
+  "dest": "docs/game-design/gameplay/packing/screens/screenshots/320-challenge-time.png",
+  "prompt": "Use case: ui-mockup. Edit this exact approved state into a shorter 320:568 portrait screen, high-resolution 9:16. Preserve the same ship, exact grid dimensions, plush shapes, colors, counters, text, overlay and state. Keep TOP LEFT back arrow then menu, aligned with TOP RIGHT native capsule. Reduce vertical whitespace to adapt, not by squeezing objects. Bottom leather controls contain exactly one row of three tools, anchored just above safe bottom. No bottom return row. Enlarge actual playable cabin and waiting pouch where space permits. Keep natural warm paper and tactile felt, readable Chinese, all elements fully visible. Do not introduce extra ship windows, characters, buttons or UI.",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-c335a748-10bb-4f74-a780-db12ea6ec86c.png",
+  "layout": "single-row-bottom-tools",
+  "review": "pending"
+}
