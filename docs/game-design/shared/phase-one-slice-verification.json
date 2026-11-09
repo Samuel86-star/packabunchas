@@ -1,0 +1,43 @@
+{
+  "source": "current browser build; isolated localStorage; no native-device claim",
+  "deployment": "standalone package under URL subdirectory",
+  "requestedFiles": 40,
+  "networkErrors": [],
+  "viewports": [
+    "390x844",
+    "320x568",
+    "430x932"
+  ],
+  "reports": [
+    {
+      "name": "five-kind-real-input-journey",
+      "passed": true
+    },
+    {
+      "name": "unvisited-gameplay-modules-deferred",
+      "passed": true
+    },
+    {
+      "name": "15-page-roundtrips-bounded-owned-images",
+      "routeBytes": 4114208,
+      "passed": true
+    },
+    {
+      "name": "five-kind-help-readonly-focus-trap-restart-cancel-background-confirm-reload-ledger",
+      "passed": true
+    },
+    {
+      "name": "320-568-and-430-932-layout",
+      "passed": true
+    },
+    {
+      "name": "resource-failure-retry-injected-background-and-real-touch-cancel",
+      "passed": true
+    },
+    {
+      "name": "blocked-save-copy-preserves-original-and-pending-result",
+      "passed": true
+    }
+  ],
+  "pageErrors": []
+}

@@ -1,0 +1,520 @@
+{
+  "kind": "historical-packing-production-art-review",
+  "sourceReportSha256": "209fb4c2407c04b2321cc788932bb288155240e69ff6a2642b830ce3227240c2",
+  "scope": "PR-01 and PR-02 production preview review before formal runtime integration. Paths in checkedHashes identify the original checked snapshot.",
+  "issueClosure": {
+    "authority": "user",
+    "statement": "PR-01、PR-02均可关闭",
+    "scope": [
+      "PR-01",
+      "PR-02"
+    ],
+    "developmentStartedByThisUpdate": false,
+    "broaderArtApprovalImplied": false
+  },
+  "visualInspection": {
+    "nativeSizeInspected": [
+      {
+        "case": "selected",
+        "size": [
+          390,
+          844
+        ],
+        "temporaryRenderSha256": "cb603bff2f90e551c71d17ea2c5162a614bd879a12d80d550a63611bcfd758c5"
+      },
+      {
+        "case": "selected",
+        "size": [
+          320,
+          568
+        ],
+        "temporaryRenderSha256": "740f00360ee2e62385ff250cb89fc8cd284aaeee8cbff47873e5a8c003fbd75d"
+      },
+      {
+        "case": "selected",
+        "size": [
+          430,
+          932
+        ],
+        "temporaryRenderSha256": "05248063c2b4ffc185f4e84e7ed7494ad4878c78c391be220f04e4919838bf87"
+      },
+      {
+        "case": "rotation-blocked",
+        "size": [
+          390,
+          844
+        ],
+        "temporaryRenderSha256": "fef583a43cfa386d89aee6ebf0644010d4bbb2f5ca4bf56598304ddb4149b7a6"
+      },
+      {
+        "case": "rotation-blocked",
+        "size": [
+          320,
+          568
+        ],
+        "temporaryRenderSha256": "d0d55e75d21f06c0f46194f3056a41b7077647da2ce47dfbbc4f0e2ca3652dbb"
+      },
+      {
+        "case": "rotation-blocked",
+        "size": [
+          430,
+          932
+        ],
+        "temporaryRenderSha256": "e40baf7120b6a82305d0aba40412e6a653418aeedd2bea21b66b760c9160ee35"
+      },
+      {
+        "case": "rotation-unblocked",
+        "size": [
+          390,
+          844
+        ],
+        "temporaryRenderSha256": "cb3478fbaa4bcbe541f1e6b598ded2b4c69ff1296358c557f4442fa309058f52"
+      },
+      {
+        "case": "rotation-unblocked",
+        "size": [
+          320,
+          568
+        ],
+        "temporaryRenderSha256": "12a1e4bbf4c5bf937720ab69c0e9c81c2c87921c08fe38f3cc235012c2ad4091"
+      },
+      {
+        "case": "rotation-unblocked",
+        "size": [
+          430,
+          932
+        ],
+        "temporaryRenderSha256": "42e9b2ab78e070632bd9253fcb8f35254b98405a3ac46092eb8616f8af8854d2"
+      },
+      {
+        "case": "rotation-after",
+        "size": [
+          390,
+          844
+        ],
+        "temporaryRenderSha256": "7d0c401e95c4816d28a511e82f5b71398bc9b1ad45b6c6bbb8b3de9037249e8d"
+      },
+      {
+        "case": "rotation-after",
+        "size": [
+          320,
+          568
+        ],
+        "temporaryRenderSha256": "cd726915ab591d2badcf9f903cef315594458e2154bd9e6ac4e16926566503cb"
+      },
+      {
+        "case": "rotation-after",
+        "size": [
+          430,
+          932
+        ],
+        "temporaryRenderSha256": "2dd34ebd368adbf087bf8fa77c6a3d5e101adda2e11b219305cfeba99da7c3e9"
+      },
+      {
+        "case": "fixed",
+        "size": [
+          390,
+          844
+        ],
+        "temporaryRenderSha256": "77a145d8d2557a90cb0c6fe307c6beef2c98fc9797e7115d1adef8b01efbb4da"
+      },
+      {
+        "case": "fixed",
+        "size": [
+          320,
+          568
+        ],
+        "temporaryRenderSha256": "4dac98f4dcea0009826c37c2580d83b46202d717b20493afc0200569be0c28c6"
+      },
+      {
+        "case": "fixed",
+        "size": [
+          430,
+          932
+        ],
+        "temporaryRenderSha256": "2f5a812ad6f7ab609834576c38abb7b305c17a724c699a775713590cea633884"
+      },
+      {
+        "case": "heavy",
+        "size": [
+          390,
+          844
+        ],
+        "temporaryRenderSha256": "0b9ee09c3c4432febc62a6963c059d53dd8dcc123cfb82c9fed5032817ad78c1"
+      },
+      {
+        "case": "heavy",
+        "size": [
+          320,
+          568
+        ],
+        "temporaryRenderSha256": "6d7d9a4b479881d7b4fd4e78a8cb5d18002e685e65747c6c00c2ec5d6845e321"
+      },
+      {
+        "case": "heavy",
+        "size": [
+          430,
+          932
+        ],
+        "temporaryRenderSha256": "77d4b4d3a15b3d95d4c2ab2ee3dc784a8ae2ca69e756a47fd661b9f81adbd641"
+      },
+      {
+        "case": "drag-paging",
+        "size": [
+          390,
+          844
+        ],
+        "temporaryRenderSha256": "047b378a7bb12e62ceefba06296c440d6bf0251a0fdd832194304af4ac9f45e9"
+      },
+      {
+        "case": "drag-paging",
+        "size": [
+          320,
+          568
+        ],
+        "temporaryRenderSha256": "99ebec6e60d7b8cc03b133cb021b74b459f9281f7d136cf4b5f8fc32f2de4096"
+      },
+      {
+        "case": "drag-paging",
+        "size": [
+          430,
+          932
+        ],
+        "temporaryRenderSha256": "085287475cd180dea2ffb31fb3b6b789d6d6500643ba35ab3b013d71747905a4"
+      },
+      {
+        "case": "hint-observe",
+        "size": [
+          390,
+          844
+        ],
+        "temporaryRenderSha256": "d107e5ea86a7c936c14908e0924ee7a6f1fe0c6826883c61014cf264f17f00b9"
+      },
+      {
+        "case": "hint-observe",
+        "size": [
+          320,
+          568
+        ],
+        "temporaryRenderSha256": "d0b2984278c3cc16738622dd940b709bd57074734aa1197e964e61643f10a8d1"
+      },
+      {
+        "case": "hint-observe",
+        "size": [
+          430,
+          932
+        ],
+        "temporaryRenderSha256": "416abeb4f7d5a4890bef0d28371f300ba8d64bf3c93820923325ae93cd467e78"
+      },
+      {
+        "case": "hint-relation",
+        "size": [
+          390,
+          844
+        ],
+        "temporaryRenderSha256": "e737f2d6b0bd0ae9c0fcade1e254f1eae5f2529c902ddf84e7a21f8dfa25ee09"
+      },
+      {
+        "case": "hint-relation",
+        "size": [
+          320,
+          568
+        ],
+        "temporaryRenderSha256": "1661fff98ca29556c91b23dfea7cff35e4a26bde2e315814061b9d9964d40f51"
+      },
+      {
+        "case": "hint-relation",
+        "size": [
+          430,
+          932
+        ],
+        "temporaryRenderSha256": "6cd80139d605c12f0035cb2eea64488a9ade8dd8845e1169d95693ebf0acf084"
+      },
+      {
+        "case": "hint-placement",
+        "size": [
+          390,
+          844
+        ],
+        "temporaryRenderSha256": "ebccde79159c9379535dffe0a8d9d7b6cd904d20d411c8a26f193b2d79b6deaf"
+      },
+      {
+        "case": "hint-placement",
+        "size": [
+          320,
+          568
+        ],
+        "temporaryRenderSha256": "b5572fe6152d29ff8292e9cdfecf6fb71c3c79c2afbb8ef8df0906735aa54fd6"
+      },
+      {
+        "case": "hint-placement",
+        "size": [
+          430,
+          932
+        ],
+        "temporaryRenderSha256": "5f9a6b0ca3c521556cfbbb79b578e7153ce9fe566be5e8ea4ee25455c2017d39"
+      },
+      {
+        "case": "hint-folded",
+        "size": [
+          390,
+          844
+        ],
+        "temporaryRenderSha256": "a6ca7a5a3493bd82af4cbf186e4310f3281017b03c9e8bbfecf00903bd336a3f"
+      },
+      {
+        "case": "hint-folded",
+        "size": [
+          320,
+          568
+        ],
+        "temporaryRenderSha256": "2223f2adb88fb6e0ce3fa444f9b4170fa43ffec9f20fd7e4b7fb54ced6c6346a"
+      },
+      {
+        "case": "hint-folded",
+        "size": [
+          430,
+          932
+        ],
+        "temporaryRenderSha256": "6ab429610268e0e2b98e67884cde402591a5a97444360af96bda42a6ea11d9f0"
+      },
+      {
+        "case": "hint-lock",
+        "size": [
+          390,
+          844
+        ],
+        "temporaryRenderSha256": "3afa1a46cf449b4404e5ad1bb1cff310899fff685908b098e31ec6ba75522f77"
+      },
+      {
+        "case": "hint-lock",
+        "size": [
+          320,
+          568
+        ],
+        "temporaryRenderSha256": "459a4ddb7caeee38c8fa7861f9835699954907deb16219c87806a2d02327da40"
+      },
+      {
+        "case": "hint-lock",
+        "size": [
+          430,
+          932
+        ],
+        "temporaryRenderSha256": "458c2f0ec26fa1e838d1812bdad579e71a05bd3ec1265cf6e7651507f30e436c"
+      },
+      {
+        "case": "hint-lock-folded",
+        "size": [
+          390,
+          844
+        ],
+        "temporaryRenderSha256": "ab3ce0f5b8d5023af7ce6cd16648d4f257762ed277b477fdd01845112a90e3fc"
+      },
+      {
+        "case": "hint-lock-folded",
+        "size": [
+          320,
+          568
+        ],
+        "temporaryRenderSha256": "6c67e8d980592734c22ad3e4629c39bb9c1d557f995b04bb9757acce5b14d8cc"
+      },
+      {
+        "case": "hint-lock-folded",
+        "size": [
+          430,
+          932
+        ],
+        "temporaryRenderSha256": "04162f988873b68e979bca7791f36ff5eab27558a7e8d8c9475a4ad9c697d678"
+      },
+      {
+        "case": "hint-cleared",
+        "size": [
+          390,
+          844
+        ],
+        "temporaryRenderSha256": "eda9dbfc6770bd1610cfff361bb8c73b4ef25671aa01bef8e7f24f863953f645"
+      },
+      {
+        "case": "hint-cleared",
+        "size": [
+          320,
+          568
+        ],
+        "temporaryRenderSha256": "249e889f78bff1214ed35e73da59b126cceb4fb5dcaa8345e24a39ba74b0ca90"
+      },
+      {
+        "case": "hint-cleared",
+        "size": [
+          430,
+          932
+        ],
+        "temporaryRenderSha256": "7f0d8cf0d5cf8036680f9d7f9e6043137ea708fb996bb6a048bba7f268bbe98e"
+      },
+      {
+        "case": "hint-placement-cleared",
+        "size": [
+          390,
+          844
+        ],
+        "temporaryRenderSha256": "e8553a6e6decb3e616d829c2bfa71851303de5723512edc7bf59cc7d7e1f9fdd"
+      },
+      {
+        "case": "hint-placement-cleared",
+        "size": [
+          320,
+          568
+        ],
+        "temporaryRenderSha256": "8802e48643ce8800b6a325ed4e90bae2ab3f4e1e8ca3e78a16cb97e95be7f538"
+      },
+      {
+        "case": "hint-placement-cleared",
+        "size": [
+          430,
+          932
+        ],
+        "temporaryRenderSha256": "e0a7a688b3da89e78e8aa3a0874c73003464be8500a56608d33f8b2fb9102141"
+      },
+      {
+        "case": "teaching",
+        "size": [
+          390,
+          844
+        ],
+        "temporaryRenderSha256": "3c6dde4989a20f0f2d62374731e7493fc4ebfb47c3ea0f8d50baa9c11509db0b"
+      },
+      {
+        "case": "teaching",
+        "size": [
+          320,
+          568
+        ],
+        "temporaryRenderSha256": "71e29ce9521683ccb01539f8825bed4755688a0ae3a4767d18c8e09f443bf581"
+      },
+      {
+        "case": "teaching",
+        "size": [
+          430,
+          932
+        ],
+        "temporaryRenderSha256": "09b409f36e052b11a44dbfe25a58b50d3d02db4c0e8d1cd25630e4c32a2429fa"
+      },
+      {
+        "case": "teaching-folded",
+        "size": [
+          390,
+          844
+        ],
+        "temporaryRenderSha256": "9b406683ddbd0290bec023f17aa6ad2bcfe509b82a5717ec821c9662d230a526"
+      },
+      {
+        "case": "teaching-folded",
+        "size": [
+          320,
+          568
+        ],
+        "temporaryRenderSha256": "8174e34d734d39c5af59709384fa8f1075d7f042ab437c44ef217580e901562c"
+      },
+      {
+        "case": "teaching-folded",
+        "size": [
+          430,
+          932
+        ],
+        "temporaryRenderSha256": "22272d5ae4efe5c38d7c8bdf1835d4090a1fb3ead7b4cb5466de2c9b71a21eb5"
+      },
+      {
+        "case": "teaching-menu",
+        "size": [
+          390,
+          844
+        ],
+        "temporaryRenderSha256": "0f9fbc14e331a688fd2744bc32f4a26f20460f632e13281e8b7e3020845880dd"
+      },
+      {
+        "case": "teaching-menu",
+        "size": [
+          320,
+          568
+        ],
+        "temporaryRenderSha256": "9496a4d76d3133da170b59b2e8526f8660605ea94159cc6b914b6d512d3d0c33"
+      },
+      {
+        "case": "teaching-menu",
+        "size": [
+          430,
+          932
+        ],
+        "temporaryRenderSha256": "e3e7b91941cb5a5c6ee2ffa533d23e6e16187dab9138f5008186261dfeea739d"
+      },
+      {
+        "case": "teaching-revisit",
+        "size": [
+          390,
+          844
+        ],
+        "temporaryRenderSha256": "3c6dde4989a20f0f2d62374731e7493fc4ebfb47c3ea0f8d50baa9c11509db0b"
+      },
+      {
+        "case": "teaching-revisit",
+        "size": [
+          320,
+          568
+        ],
+        "temporaryRenderSha256": "71e29ce9521683ccb01539f8825bed4755688a0ae3a4767d18c8e09f443bf581"
+      },
+      {
+        "case": "teaching-revisit",
+        "size": [
+          430,
+          932
+        ],
+        "temporaryRenderSha256": "09b409f36e052b11a44dbfe25a58b50d3d02db4c0e8d1cd25630e4c32a2429fa"
+      }
+    ],
+    "scope": "57 final full-frame renders inspected at native pixel dimensions, arranged side-by-side for three sizes without rescaling; all 19 affected states. Temporary native files can be regenerated by exporter; no duplicate maintained screenshot gallery. Six final contact sheets regenerated, not claimed individually inspected at native resolution.",
+    "observations": [
+      "Nearby paper rotation remains visible in blocked state and enabled after clearing blocker; no covered board cells, cabin controls, pagination or native reserved zone.",
+      "Ordinary/fixed/heavy/dragging visibility and bottom rotation state visually distinguishable.",
+      "Expanded observe/relation show next-layer labels; legal-step/lock/tutorial show collapse; all fit small screen note area.",
+      "Folded placement and lock targets stay visible; changed placement/lock state clears stale target.",
+      "Tutorial collapse and in-scene menu revisit visible at all three sizes; no layout region resizing."
+    ],
+    "fixedFindings": [
+      "New next-layer/changed-scene copy initially lacked 层/求; font regenerated and final glyph checks passed.",
+      "Blocked nearby paper opacity raised to retain visible disabled boundary."
+    ],
+    "limitations": "Visual executor check only; not independent review closure, user art approval, device test or pixel-perfect master equivalence."
+  },
+  "checkedHashes": {
+    "assets/art/build-packing.mjs": "21d1edfac5a049c8e309058e41c2efdad0cc3784097405847e080413872f9e8e",
+    "demo/tests/packing-production-resources.mjs": "c13591edf831dd1018a5a0052aca4d6dcd7f5c6a3d717e88f8a0acd6801abf07",
+    "demo/tests/packing-production-preview.mjs": "bf96d608ef9745b021ac228f3a81dbb19a6ef510180e45c32185d6d6143432cf",
+    "assets/art/journal-source/play/packing/draw.mjs": "5c43976d805f157c46f5d72b54fcb3d3e47ee1d9945849b7889d8be9fdb1c0c9",
+    "assets/art/journal-source/play/packing/drawing-contract.json": "43cf072f32458dc9504febf3f09777ec15de0dcbd80e77e0f8d00d95fc225ef8",
+    "demo/assets/packing/manifest.json": "9bc8a118a69ba6513be675f51e565d36dfc5ff199ba3b1a65e0cdc7209a25e32",
+    "docs/game-design/gameplay/packing/production/preview/app.mjs": "925e53889ae9f8ef821bca9bb02c6e12980d61582a38bc04e51e3e5124dbd036",
+    "docs/game-design/gameplay/packing/production/preview/scenes.json": "bf5601518437e68b662b42827456348c6a72c5d98a5b033d03d6920bddb04cb3",
+    "assets/art/journal-source/play/packing/resource-spec.json": "3aa9fad9573f59f277a4fda0696fb1e911c046e4d4012b821f412cddad0f7595",
+    "assets/art/journal-source/play/packing/typography/build-font.py": "3b10c241ac94bd9cf9bf861ff22565150871d34dfa0f7b39fd0d3f059c34d4f1",
+    "assets/art/journal-source/play/packing/typography/source.json": "1e57baa9e8f4461ac2989173812d63b34dc349b5d7a4ed637ad925f3f201846b",
+    "docs/game-design/gameplay/packing/production/README.md": "07c66a1f7f266f6e398e87161660742f43f268c7e8d5e1488685ece2a04bec7d",
+    "docs/review/gameplay/packing/production-handoff.md": "5e0e9f7f20daed46f7b4539ad430fd6a7e24068d042252c3af02759c4a6190ca",
+    "docs/review/gameplay/packing/production-recheck.md": "535164d788e742bf388994262df9e34e664d042d26eae77a0043d52febbcb497",
+    "docs/game-design/gameplay/packing/production/preview/index.html": "0134bfd9847b2ee10b2ea6cfb7f53ec8d42dc89a934bd9e31bb654cb4e4ae593",
+    "docs/game-design/gameplay/packing/production/preview/validation.json": "4a9800f7de2f41e2739ebd6fba6381763958e72c773eeef955fe2ca180fbb46a",
+    "docs/game-design/gameplay/packing/production/resource-validation.json": "bc4b9ea57475a48c54fc6f3df77aae727bd6b80e02b70478e30e8bea9418073d",
+    "docs/game-design/gameplay/packing/production/preview/matrix-390-1.png": "d98359baa8264c06f7b5beccd0cf0b675b938307f52be2f1828a76ee07b57940",
+    "docs/game-design/gameplay/packing/production/preview/matrix-390-2.png": "e9020be94bf110b2484b82369e2ab43bb663044d77720d3694c47359bb70c3ae",
+    "docs/game-design/gameplay/packing/production/preview/matrix-430-1.png": "2e4b1b040b74b8c9720a7b6e28930048262010612b1f87e30276b7e5ba59d7f1",
+    "docs/game-design/gameplay/packing/production/preview/matrix-320-1.png": "72b0e1b7ab993f71545b7b45b6c876900663c7d7e023f05cb528e7f269d9c913",
+    "docs/game-design/gameplay/packing/production/preview/matrix-430-2.png": "ca2400cdf3f64e90bbc9a3cc130d867356a4894c0e18268846bce8f81c7da65d",
+    "docs/game-design/gameplay/packing/production/preview/matrix-320-2.png": "a8b99e4ab9b5c75d695ddc605314732e67f0753c2a5f955b3918e36b1000e6c2",
+    "demo/assets/packing/cabin/single-shell.png": "2063924523f6f59c575ef2786c6ca4b60b900778523cb14a5fdd0e4dc0884426",
+    "demo/assets/packing/cabin/wide-shell.png": "4eba4ade64262f1d0ac7e184a01366f6c4378f463220a81539ef325947c596a4",
+    "demo/assets/packing/ui/paper-panel.png": "c17196b66752c7af8c2da3e825301753a55b3cb9cc4e2d1addce465d0d6dc7e3",
+    "demo/assets/packing/ui/pocket-panel.png": "a438c081554783b5750c9ad57e73ff4d1b3a038d0e1a77453e5b04e28503b1c1",
+    "demo/assets/packing/ui/leather-button.png": "6467ba017d09a81dad7126ba41e8823c127ff5c5c2b2672e98a8f84c34fc7e67",
+    "demo/assets/packing/partners/cloth.png": "4f56ce960990d19c556ba92f71bb40e784ae9496082b2f63b91b759a40ed3b1e",
+    "demo/assets/packing/ui/packing-journal.ttf": "22f803e6cbfbb55af537d13e72fb9fb7012201679472fb07b5440d1f426646fd"
+  }
+}

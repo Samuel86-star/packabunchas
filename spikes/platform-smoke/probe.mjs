@@ -1,0 +1,6 @@
+import {execFileSync} from 'node:child_process';import {existsSync,readdirSync} from 'node:fs';import os from 'node:os';import path from 'node:path';
+const command=(bin,args)=>{try{return {ok:true,detail:execFileSync(bin,args,{encoding:'utf8',stdio:['ignore','pipe','pipe'],timeout:5000}).trim()};}catch(error){return {ok:false,detail:String(error.stderr??error.message).trim().split('\n').slice(0,2).join(' ')};}};
+const available=bin=>command('/bin/zsh',['-c',`command -v ${bin}`]).ok;
+const sdkRoots=[process.env.ANDROID_HOME,process.env.ANDROID_SDK_ROOT,path.join(os.homedir(),'Library/Android/sdk'),'/opt/android-sdk'].filter(Boolean);
+const appNames=['/Applications',path.join(os.homedir(),'Applications')].flatMap(dir=>existsSync(dir)?readdirSync(dir):[]);
+console.log(JSON.stringify({node:process.version,java:command('java',['-version']).ok,android:{adb:available('adb'),sdkmanager:available('sdkmanager'),gradle:available('gradle'),sdkRootPresent:sdkRoots.some(existsSync)},ios:{developerDirectory:command('xcode-select',['-p']),xcode:command('xcodebuild',['-version']),simulator:command('xcrun',['--find','simctl'])},douyin:{ideAppFound:appNames.some(name=>/douyin|bytedance|字节|抖音/i.test(name)),cli:available('tt-ide')},scope:'Read-only availability probe. No certificate, account, token or signing data inspected.'},null,2));

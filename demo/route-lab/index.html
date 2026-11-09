@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>顺路接送 · 星际拼客玩法试玩</title><link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Journal;src:url('../../assets/fonts/star-journal.ttf');font-display:swap}
+*{box-sizing:border-box}body{margin:0;background:#173f47;min-height:100dvh;display:grid;place-items:center;font-family:Journal,serif}
+#stage{position:relative;width:min(100vw,calc(100dvh * 420 / 820),480px);aspect-ratio:420/820;box-shadow:0 12px 55px #0005}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.control{position:absolute;min-height:44px;border:0;border-radius:16px;background:transparent;color:transparent;cursor:pointer;font:inherit;touch-action:manipulation}
+.control:focus-visible{outline:3px solid #fff0b1}.control:disabled{cursor:default}
+.a11y{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+<main id="stage" aria-label="顺路接送：让这站的安排，也能接上下一站的伙伴">
+<canvas width="840" height="1640" aria-label="四乘四船舱；拖动伙伴或先选伙伴再点空格"></canvas>
+<div id="controls"></div><p id="spoken" class="a11y" aria-live="polite"></p></main>
+<script type="module" src="./play.js"></script></html>

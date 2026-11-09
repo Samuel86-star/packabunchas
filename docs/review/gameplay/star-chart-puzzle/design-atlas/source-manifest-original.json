@@ -1,0 +1,135 @@
+{
+  "kind": "design-representative-sources",
+  "notProductionPack": true,
+  "approval": "Awaiting user art review; execution authorization is not art approval.",
+  "generator": "built-in imagegen; prompts in generation-prompts.json",
+  "files": [
+    {
+      "file": "assets/art/journal-source/play/star-chart-puzzle/j01.png",
+      "bytes": 2958131,
+      "sha256": "430c6da3e8c194c4d6116fcdc888e112318433ce817ad9c66ae61b4bd2130540",
+      "width": 1024,
+      "height": 1536
+    },
+    {
+      "file": "assets/art/journal-source/play/star-chart-puzzle/j03.png",
+      "bytes": 3254605,
+      "sha256": "f0c816fba414cd40e4d69915dc81c541048226e439b580b85d892edb40180a0f",
+      "width": 1254,
+      "height": 1254
+    },
+    {
+      "file": "assets/art/journal-source/play/star-chart-puzzle/j04.png",
+      "bytes": 3062914,
+      "sha256": "a44f09c53ab32c24c185af1293581954a62a64e2ff7dc27efa75723c17ea9e62",
+      "width": 1086,
+      "height": 1448
+    },
+    {
+      "file": "assets/art/journal-source/play/star-chart-puzzle/j07.png",
+      "bytes": 3058434,
+      "sha256": "09837a5488eb25f564c2d6a3aa5036624dc9e2432f332cc3bcf559a3605b141f",
+      "width": 1086,
+      "height": 1448
+    },
+    {
+      "file": "assets/art/journal-source/play/star-chart-puzzle/j21.png",
+      "bytes": 3435952,
+      "sha256": "dedfd325d8053c8600de2550d365bbc84e1b1b9c6259eebb31176ec1887c5522",
+      "width": 1122,
+      "height": 1402
+    },
+    {
+      "file": "assets/art/journal-source/play/star-chart-puzzle/ui-reference.png",
+      "bytes": 2712646,
+      "sha256": "0c704275a8cba65fa40486c5275434a682829ba8e99b8eea3a0f749cb3a1a6f5",
+      "width": 852,
+      "height": 1846
+    },
+    {
+      "file": "assets/art/journal-source/play/star-chart-puzzle/generation-prompts.json",
+      "bytes": 9470,
+      "sha256": "284f59a5ca358915e6116445699ff2154e67f296f5a80c5e37a15526c89013cd"
+    },
+    {
+      "file": "assets/art/journal-source/play/star-chart-puzzle/cut-config.json",
+      "bytes": 46906,
+      "sha256": "3ecd380545a93b2736045f886a0cb93d2dddf1cc0e937aa2306213df7e7b8d3e"
+    },
+    {
+      "file": "assets/art/journal-source/play/star-chart-puzzle/design-data.mjs",
+      "bytes": 25149,
+      "sha256": "2ffadbde5974c79081a11250efd8c486128038f1621be0243dc671eb7e57dd21"
+    },
+    {
+      "file": "assets/art/journal-source/play/star-chart-puzzle/design-validation.mjs",
+      "bytes": 17246,
+      "sha256": "5e894ae1f756c4fb34bd901080eacfb4bcc4bb2668298280ddfa6eee1f069b7d"
+    },
+    {
+      "file": "assets/art/journal-source/play/star-chart-puzzle/render.mjs",
+      "bytes": 19156,
+      "sha256": "cc37cf85b258c7e7dfc97c752d917003baebaba918777bd53180efa990805d95"
+    },
+    {
+      "file": "assets/art/journal-source/play/star-chart-puzzle/ui/journal.ttf",
+      "bytes": 178440,
+      "sha256": "734be94f80af159ee965da7f99c0da62eb4ba4bb02c0be9f868cc85795cba584"
+    },
+    {
+      "file": "assets/art/journal-source/play/star-chart-puzzle/ui/font-source.json",
+      "bytes": 5420,
+      "sha256": "1031dc54300ca1b59823ec74b47551009d6d7159965a33063937b1688c91f6a5"
+    },
+    {
+      "file": "assets/art/journal-source/play/star-chart-puzzle/prepare-font.py",
+      "bytes": 1548,
+      "sha256": "15bf269feb18253553e5e6fa1b887d5291e472cedc6a7e023eb17fee3686284a"
+    },
+    {
+      "file": "assets/art/journal-source/play/star-chart-puzzle/sync-design.mjs",
+      "bytes": 5714,
+      "sha256": "80036c1e2f56b4bbfb708d0a89f77c0b733b185d764ae55be7aa39f3d5cde425"
+    }
+  ],
+  "reused": [
+    {
+      "file": "assets/art/journal-source/play/handmade/watercolor-sky.png",
+      "bytes": 2876010,
+      "sha256": "8d1eb4849c3f1e47c28fa1d713a1441b221ef132159aaef728411971fb2420d3",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "file": "demo/assets/packing/ui/paper-panel.png",
+      "bytes": 15104,
+      "sha256": "c17196b66752c7af8c2da3e825301753a55b3cb9cc4e2d1addce465d0d6dc7e3",
+      "width": 340,
+      "height": 90
+    },
+    {
+      "file": "demo/assets/packing/ui/pocket-panel.png",
+      "bytes": 83091,
+      "sha256": "a438c081554783b5750c9ad57e73ff4d1b3a038d0e1a77453e5b04e28503b1c1",
+      "width": 625,
+      "height": 277
+    },
+    {
+      "file": "demo/assets/packing/ui/leather-button.png",
+      "bytes": 10020,
+      "sha256": "6467ba017d09a81dad7126ba41e8823c127ff5c5c2b2672e98a8f84c34fc7e67",
+      "width": 192,
+      "height": 96
+    },
+    {
+      "file": "assets/art/journal-source/play/packing/draw.mjs",
+      "bytes": 27232,
+      "sha256": "5c43976d805f157c46f5d72b54fcb3d3e47ee1d9945849b7889d8be9fdb1c0c9"
+    },
+    {
+      "file": "assets/fonts/OFL.txt",
+      "bytes": 5171,
+      "sha256": "1a25e35da1031c6c3436fde545bb9cb5aca954e9873afe510c834b8b79bd21a0"
+    }
+  ]
+}

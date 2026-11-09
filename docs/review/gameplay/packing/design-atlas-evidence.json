@@ -1,0 +1,2156 @@
+{
+  "kind": "historical-packing-design-atlas",
+  "scope": "原设计模板与双尺寸检查，记录旧图册路径和原哈希。封面已去重，状态与尺寸总图可用原模板按需生成。",
+  "originalManifest": {
+    "kind": "design-document-sample",
+    "deviceRun": false,
+    "approval": "主图布局与固定区域按用户指定母版复用；新增局部状态待确认，非运行截图",
+    "source": "assets/art/reference/packing-sample/manifest.json",
+    "artifacts": [
+      {
+        "file": "docs/game-design/gameplay/packing/screens/cover.png",
+        "width": 853,
+        "height": 1844,
+        "sha256": "facde0a0485a7a2a436d5a11aa12f7e2635d6ecef7b769136973fecb4bd4934b",
+        "deviceRun": false,
+        "role": "concept-copy",
+        "source": "../ui-art/board.png",
+        "bytes": 2262074
+      },
+      {
+        "file": "docs/game-design/gameplay/packing/screens/states-sheet.png",
+        "width": 1240,
+        "height": 27213,
+        "sha256": "01626f0b404b1b29c889bbe7c15b478293956c7e9559a465e378f2d05ceade78",
+        "deviceRun": false,
+        "role": "regional-state-specification",
+        "source": "states-sheet.html",
+        "inputs": [
+          "../ui-art/details/goal-states.png",
+          "../ui-art/details/pocket-states.png",
+          "../ui-art/details/cabin-sizes.png",
+          "../ui-art/details/cabin-controls.png",
+          "../ui-art/details/cabin-regions.png",
+          "../ui-art/details/partner-actions.png",
+          "../ui-art/details/placement-flow.png",
+          "../ui-art/details/cabin-motion.png",
+          "../ui-art/details/guidance.png",
+          "../ui-art/details/completion-flow.png",
+          "../ui-art/details/system-overlays.png"
+        ]
+      },
+      {
+        "file": "docs/game-design/gameplay/packing/screens/sizes-sheet.png",
+        "width": 1240,
+        "height": 4098,
+        "sha256": "885031d4432a05134d494c2f56492bd564125f7664572dafad9a9dfaa73c04f5",
+        "deviceRun": false,
+        "role": "same-state-size-comparison",
+        "source": "sizes-sheet.html",
+        "inputs": [
+          "../ui-art/initial-small.png",
+          "../ui-art/board.png",
+          "layout-check.html"
+        ],
+        "designTargets": [
+          [
+            320,
+            568
+          ],
+          [
+            390,
+            844
+          ]
+        ]
+      }
+    ],
+    "coverMatchesConcept": true,
+    "stateCoverage": [
+      "2×2",
+      "2×3",
+      "4×2",
+      "4×3",
+      "4×4",
+      "5×4不规则15格",
+      "独立双舱",
+      "联动解锁",
+      "锁左舱",
+      "锁右舱",
+      "切换锁与恢复联动说明",
+      "5×3中央转区",
+      "7×3非对称转区：可放置底色统一",
+      "目标栏七态：含全局三位数关号",
+      "候船口袋十五态：P05两条未满载情境、P33重型原槽／选中"
+    ],
+    "review": [
+      "保留认可母版与原舱面设计",
+      "36个规则状态及完整动作前缀校核",
+      "四张局部操作图以同一真实场景与材质合成",
+      "目标栏七态、口袋十五态固定区域",
+      "六幅复杂美术尺寸稿含320主动展开提示，另有两幅菜单组合"
+    ],
+    "limits": [
+      "设计覆盖由art-fix-checklist.md逐项记录；不等同用户认可或实装。",
+      "未执行真实游戏输入、动画、设备安全区、微信实机或真人测试。"
+    ],
+    "fixedComponentValidation": "assets/art/reference/packing-sample/component-validation.json",
+    "implementationReview": "docs/review/gameplay/packing/art-fix-checklist.md",
+    "layoutValidation": "assets/art/reference/packing-sample/review-supplement/layout-validation.json",
+    "master": "../ui-art/board.png",
+    "masterSha256": "facde0a0485a7a2a436d5a11aa12f7e2635d6ecef7b769136973fecb4bd4934b",
+    "coverSynchronized": true,
+    "stateAndSizeSheetsCurrentForMaster": false,
+    "currentConceptManifest": "../ui-art/manifest.json",
+    "migrationNote": "本轮只同步ui-art及cover；状态与尺寸总图尚未重导，旧视觉检查不能证明新母版。"
+  },
+  "originalCover": {
+    "file": "docs/game-design/gameplay/packing/screens/cover.png",
+    "width": 853,
+    "height": 1844,
+    "sha256": "facde0a0485a7a2a436d5a11aa12f7e2635d6ecef7b769136973fecb4bd4934b",
+    "deviceRun": false,
+    "role": "concept-copy",
+    "source": "../ui-art/board.png",
+    "bytes": 2262074,
+    "userArtApproval": false,
+    "generator": "byte-copy of current imagegen concept"
+  },
+  "reports": {
+    "component-validation.json": {
+      "kind": "design-document-geometry-check",
+      "deviceRun": false,
+      "sourceSha256": "b0111ae00d6ee9db8e4c139ab71e660cdb14f6c5972aa7a26439091a2c6cccb1",
+      "measuredComponents": {
+        "goal": {
+          "count": 7,
+          "width": 800,
+          "height": 153
+        },
+        "pocket": {
+          "count": 15,
+          "width": 806,
+          "height": 436
+        }
+      },
+      "reinsertComparison": [
+        {
+          "case": "opening",
+          "changedPixelsOutsideContentWindows": 0
+        },
+        {
+          "case": "capacity",
+          "changedPixelsOutsideContentWindows": 0
+        },
+        {
+          "case": "empty",
+          "changedPixelsOutsideContentWindows": 0
+        }
+      ],
+      "unchanged": [
+        "concepts/board.png",
+        "screens/cover.png",
+        "concepts/initial-small.png",
+        "concepts/details/cabin-sizes.png",
+        "concepts/details/cabin-controls.png",
+        "concepts/details/cabin-regions.png",
+        "concepts/details/placement-flow.png",
+        "concepts/details/completion-flow.png"
+      ],
+      "limits": [
+        "Reinsert is a fixed component check, not a playable whole-game state.",
+        "Responsive art uses separate fixed per-size geometry; no runtime/device claim."
+      ]
+    },
+    "review-supplement/pk04-validation.json": {
+      "kind": "art-document-control-check",
+      "deviceRun": false,
+      "runtimeInputVerified": false,
+      "ruleStates": 36,
+      "validatedPrefixes": 95,
+      "lockRule": "Boolean(level.clutch); gears alone never supplies locking",
+      "checks": [
+        {
+          "key": "linked-before",
+          "locks": 0,
+          "turns": 2,
+          "labels": 2,
+          "closed": 0
+        },
+        {
+          "key": "linked-preview",
+          "locks": 0,
+          "turns": 2,
+          "labels": 2,
+          "closed": 0
+        },
+        {
+          "key": "linked-after",
+          "locks": 0,
+          "turns": 2,
+          "labels": 2,
+          "closed": 0
+        },
+        {
+          "key": "linked-cancel",
+          "locks": 0,
+          "turns": 2,
+          "labels": 2,
+          "closed": 0
+        },
+        {
+          "key": "held-before",
+          "locks": 2,
+          "turns": 2,
+          "labels": 0,
+          "closed": 1
+        },
+        {
+          "key": "held-after",
+          "locks": 2,
+          "turns": 2,
+          "labels": 0,
+          "closed": 1
+        },
+        {
+          "key": "switch-hold",
+          "locks": 2,
+          "turns": 2,
+          "labels": 0,
+          "closed": 1
+        },
+        {
+          "key": "release-hold",
+          "locks": 2,
+          "turns": 2,
+          "labels": 0,
+          "closed": 0
+        },
+        {
+          "key": "blocked",
+          "locks": 0,
+          "turns": 1,
+          "labels": 1,
+          "closed": 0
+        },
+        {
+          "key": "blocked",
+          "locks": 0,
+          "turns": 1,
+          "labels": 1,
+          "closed": 0
+        },
+        {
+          "key": "unblocked",
+          "locks": 0,
+          "turns": 1,
+          "labels": 1,
+          "closed": 0
+        },
+        {
+          "key": "unblocked-preview",
+          "locks": 0,
+          "turns": 1,
+          "labels": 1,
+          "closed": 0
+        }
+      ],
+      "repeatedExportIdentical": true,
+      "artifacts": [
+        {
+          "file": "docs/game-design/gameplay/packing/screens/states-sheet.png",
+          "sha256": "01626f0b404b1b29c889bbe7c15b478293956c7e9559a465e378f2d05ceade78"
+        },
+        {
+          "file": "docs/game-design/gameplay/packing/ui-art/details/cabin-motion.png",
+          "sha256": "9311f5b56018300b465426830129dd43f7713868d3c98dfceb1b71f8b659fda8"
+        }
+      ],
+      "unaffectedPNGsVerified": 17,
+      "sceneGeometryActionsHistoryUnchanged": true,
+      "protectedSourceHashes": {
+        "demo/core.js": "b52c2a08482b661e5e760e61af916cc96d2d34b587c9baccc7effa8e61ec9f89",
+        "demo/linked-campaign-data.js": "4e138eb1cc0e33cac61e0da245798d663be472824f0d595fa7821e470accfc88"
+      },
+      "visualInspection": {
+        "localPNG": "12 frames opened at native row resolution; P36 has names/turn buttons only, P37 lock states retained",
+        "totalPNG": "opened final states-sheet.png and checked embedded motion region against HTML",
+        "scope": "only PK-04 corrected; other seven items not redone",
+        "userApproved": false
+      },
+      "documentCheck": {
+        "localMarkdownTargetsChecked": 73,
+        "missing": [],
+        "testCommands": {
+          "node --test demo/tests/packing-lock-controls.test.mjs": "3 passed",
+          "node --test --test-name-pattern=\"packing sample\" demo/tests/current-guide-paths.test.js": "1 passed"
+        },
+        "note": "Initial ad hoc link checker misread query strings as filenames; URL path parsing corrected and all targets rechecked."
+      }
+    },
+    "review-supplement/visual-validation.json": {
+      "kind": "executor-art-document-inspection",
+      "deviceRun": false,
+      "userApproved": false,
+      "reviewed": [
+        {
+          "file": "docs/game-design/gameplay/packing/ui-art/details/partner-actions.png",
+          "sha256": "26a3fd22f927e8862026ba54c1b573e5493bff095eecf059c7688a0f2c27df3d",
+          "visualReview": "8 local states",
+          "HTML": "partner-actions.html"
+        },
+        {
+          "file": "docs/game-design/gameplay/packing/ui-art/details/cabin-motion.png",
+          "sha256": "9311f5b56018300b465426830129dd43f7713868d3c98dfceb1b71f8b659fda8",
+          "visualReview": "PK-04 correction: final PNG opened, native row inspection and matching HTML; P36 four frames without locks, P37 locks preserved",
+          "HTML": "cabin-motion.html"
+        },
+        {
+          "file": "docs/game-design/gameplay/packing/ui-art/details/guidance.png",
+          "sha256": "8434d9ab24edf00b2fec02f4e299254dc354b62e9ce8ff59c70d540765c9a3e8",
+          "visualReview": "11 local states",
+          "HTML": "guidance.html"
+        },
+        {
+          "file": "docs/game-design/gameplay/packing/ui-art/details/system-overlays.png",
+          "sha256": "175bfd3fd13c35a929d4de7ac43b20c7d18c48c32bc460e0ecf7e45d3118ed5c",
+          "visualReview": "11 locals + 2 menu combinations",
+          "HTML": "system-overlays.html"
+        },
+        {
+          "file": "docs/game-design/gameplay/packing/ui-art/details/goal-states.png",
+          "sha256": "f657f7c0a881fa3d26b96b59187b128ef07e05c8013aa124b5774e12674e65cb",
+          "visualReview": "7 components",
+          "HTML": "component-states.html"
+        },
+        {
+          "file": "docs/game-design/gameplay/packing/ui-art/details/pocket-states.png",
+          "sha256": "21e5431e8c31b052647cc0fb360850fb1a365d3743b566232d5ed54996362805",
+          "visualReview": "15 components",
+          "HTML": "component-states.html"
+        },
+        {
+          "file": "docs/game-design/gameplay/packing/screens/states-sheet.png",
+          "sha256": "01626f0b404b1b29c889bbe7c15b478293956c7e9559a465e378f2d05ceade78",
+          "visualReview": "PK-04 correction: final PNG opened, native row inspection and matching HTML; P36 four frames without locks, P37 locks preserved",
+          "HTML": "states-sheet.html"
+        },
+        {
+          "file": "docs/game-design/gameplay/packing/screens/sizes-sheet.png",
+          "sha256": "885031d4432a05134d494c2f56492bd564125f7664572dafad9a9dfaa73c04f5",
+          "visualReview": "PNG opened; native regional inspection plus matching HTML",
+          "HTML": "sizes-sheet.html"
+        }
+      ],
+      "sizeCoverage": [
+        "P35 390×844 / 320×568, initial page1",
+        "P39 390×844 / 320×568, help actively expanded",
+        "P51 390×844 / 320×568, initial page2 heavy F",
+        "P51 current noninitial menu 390×844 / 320×568"
+      ],
+      "limits": [
+        "Static design inspection, not actual gameplay input, animation, storage-failure injection, WeChat device or user test."
+      ],
+      "pk04Followup": "pk04-validation.json"
+    },
+    "review-supplement/layout-validation.json": {
+      "kind": "art-document-layout-check",
+      "deviceRun": false,
+      "checks": [
+        {
+          "scene": "four-pocket",
+          "width": 390,
+          "height": 844,
+          "buttons": [
+            {
+              "label": "返回航线",
+              "rect": {
+                "x": 16,
+                "y": 16,
+                "width": 44,
+                "height": 44,
+                "top": 16,
+                "right": 60,
+                "bottom": 60,
+                "left": 16
+              }
+            },
+            {
+              "label": "局内菜单",
+              "rect": {
+                "x": 68,
+                "y": 16,
+                "width": 44,
+                "height": 44,
+                "top": 16,
+                "right": 112,
+                "bottom": 60,
+                "left": 68
+              }
+            },
+            {
+              "label": "左舱旋转",
+              "rect": {
+                "x": 26.625,
+                "y": 196,
+                "width": 44,
+                "height": 44,
+                "top": 196,
+                "right": 70.625,
+                "bottom": 240,
+                "left": 26.625
+              }
+            },
+            {
+              "label": "右舱旋转",
+              "rect": {
+                "x": 271.375,
+                "y": 196,
+                "width": 44,
+                "height": 44,
+                "top": 196,
+                "right": 315.375,
+                "bottom": 240,
+                "left": 271.375
+              }
+            },
+            {
+              "label": "上一页",
+              "rect": {
+                "x": 44.625,
+                "y": 688.28125,
+                "width": 44,
+                "height": 44,
+                "top": 688.28125,
+                "right": 88.625,
+                "bottom": 732.28125,
+                "left": 44.625
+              }
+            },
+            {
+              "label": "下一页",
+              "rect": {
+                "x": 301.375,
+                "y": 688.28125,
+                "width": 44,
+                "height": 44,
+                "top": 688.28125,
+                "right": 345.375,
+                "bottom": 732.28125,
+                "left": 301.375
+              }
+            },
+            {
+              "label": "撤销",
+              "rect": {
+                "x": 26,
+                "y": 771,
+                "width": 107.328125,
+                "height": 48,
+                "top": 771,
+                "right": 133.328125,
+                "bottom": 819,
+                "left": 26
+              }
+            },
+            {
+              "label": "旋转",
+              "rect": {
+                "x": 141.328125,
+                "y": 771,
+                "width": 107.34375,
+                "height": 48,
+                "top": 771,
+                "right": 248.671875,
+                "bottom": 819,
+                "left": 141.328125
+              }
+            },
+            {
+              "label": "提示",
+              "rect": {
+                "x": 256.671875,
+                "y": 771,
+                "width": 107.328125,
+                "height": 48,
+                "top": 771,
+                "right": 364,
+                "bottom": 819,
+                "left": 256.671875
+              }
+            }
+          ],
+          "gaps": [],
+          "fixed": {
+            ".hud": {
+              "x": 16,
+              "y": 76,
+              "width": 358,
+              "height": 70,
+              "top": 76,
+              "right": 374,
+              "bottom": 146,
+              "left": 16
+            },
+            ".dock": {
+              "x": 16,
+              "y": 550,
+              "width": 358,
+              "height": 196,
+              "top": 550,
+              "right": 374,
+              "bottom": 746,
+              "left": 16
+            },
+            ".tools": {
+              "x": 16,
+              "y": 762,
+              "width": 358,
+              "height": 66,
+              "top": 762,
+              "right": 374,
+              "bottom": 828,
+              "left": 16
+            }
+          },
+          "markers": [
+            {
+              "text": "固",
+              "pixels": 11.606313344594595
+            },
+            {
+              "text": "固",
+              "pixels": 11.606313344594595
+            }
+          ],
+          "tagFaceOverlap": [],
+          "artState": {
+            "placed": [
+              [
+                "A",
+                "1,1;2,1;2,0"
+              ],
+              [
+                "B",
+                "3,1;4,1"
+              ]
+            ],
+            "page": "",
+            "count": "2/6",
+            "hint": "先看转动范围，再安排伙伴"
+          },
+          "boardBottom": 341.96875,
+          "hintTop": 448,
+          "tooSmall": [],
+          "outside": [],
+          "overflow": false,
+          "hintExpanded": false
+        },
+        {
+          "scene": "four-pocket",
+          "width": 320,
+          "height": 568,
+          "buttons": [
+            {
+              "label": "返回航线",
+              "rect": {
+                "x": 12,
+                "y": 6,
+                "width": 44,
+                "height": 44,
+                "top": 6,
+                "right": 56,
+                "bottom": 50,
+                "left": 12
+              }
+            },
+            {
+              "label": "局内菜单",
+              "rect": {
+                "x": 64,
+                "y": 6,
+                "width": 44,
+                "height": 44,
+                "top": 6,
+                "right": 108,
+                "bottom": 50,
+                "left": 64
+              }
+            },
+            {
+              "label": "左舱旋转",
+              "rect": {
+                "x": 20.15625,
+                "y": 126,
+                "width": 44,
+                "height": 44,
+                "top": 126,
+                "right": 64.15625,
+                "bottom": 170,
+                "left": 20.15625
+              }
+            },
+            {
+              "label": "右舱旋转",
+              "rect": {
+                "x": 207.84375,
+                "y": 126,
+                "width": 44,
+                "height": 44,
+                "top": 126,
+                "right": 251.84375,
+                "bottom": 170,
+                "left": 207.84375
+              }
+            },
+            {
+              "label": "上一页",
+              "rect": {
+                "x": 35.671875,
+                "y": 452.609375,
+                "width": 44,
+                "height": 44,
+                "top": 452.609375,
+                "right": 79.671875,
+                "bottom": 496.609375,
+                "left": 35.671875
+              }
+            },
+            {
+              "label": "下一页",
+              "rect": {
+                "x": 240.328125,
+                "y": 452.609375,
+                "width": 44,
+                "height": 44,
+                "top": 452.609375,
+                "right": 284.328125,
+                "bottom": 496.609375,
+                "left": 240.328125
+              }
+            },
+            {
+              "label": "撤销",
+              "rect": {
+                "x": 18,
+                "y": 513,
+                "width": 89.328125,
+                "height": 44,
+                "top": 513,
+                "right": 107.328125,
+                "bottom": 557,
+                "left": 18
+              }
+            },
+            {
+              "label": "旋转",
+              "rect": {
+                "x": 115.328125,
+                "y": 513,
+                "width": 89.34375,
+                "height": 44,
+                "top": 513,
+                "right": 204.671875,
+                "bottom": 557,
+                "left": 115.328125
+              }
+            },
+            {
+              "label": "提示",
+              "rect": {
+                "x": 212.671875,
+                "y": 513,
+                "width": 89.328125,
+                "height": 44,
+                "top": 513,
+                "right": 302,
+                "bottom": 557,
+                "left": 212.671875
+              }
+            }
+          ],
+          "gaps": [],
+          "fixed": {
+            ".hud": {
+              "x": 12,
+              "y": 58,
+              "width": 296,
+              "height": 60,
+              "top": 58,
+              "right": 308,
+              "bottom": 118,
+              "left": 12
+            },
+            ".dock": {
+              "x": 12,
+              "y": 367,
+              "width": 296,
+              "height": 135,
+              "top": 367,
+              "right": 308,
+              "bottom": 502,
+              "left": 12
+            },
+            ".tools": {
+              "x": 12,
+              "y": 510,
+              "width": 296,
+              "height": 50,
+              "top": 510,
+              "right": 308,
+              "bottom": 560,
+              "left": 12
+            }
+          },
+          "markers": [
+            {
+              "text": "固",
+              "pixels": 9.639463682432432
+            },
+            {
+              "text": "固",
+              "pixels": 9.639463682432432
+            }
+          ],
+          "tagFaceOverlap": [],
+          "artState": {
+            "placed": [
+              [
+                "A",
+                "1,1;2,1;2,0"
+              ],
+              [
+                "B",
+                "3,1;4,1"
+              ]
+            ],
+            "page": "",
+            "count": "2/6",
+            "hint": "先看转动范围，再安排伙伴"
+          },
+          "boardBottom": 247.234375,
+          "hintTop": 307,
+          "tooSmall": [],
+          "outside": [],
+          "overflow": false,
+          "hintExpanded": false
+        },
+        {
+          "scene": "asymmetric",
+          "width": 390,
+          "height": 844,
+          "buttons": [
+            {
+              "label": "返回航线",
+              "rect": {
+                "x": 16,
+                "y": 16,
+                "width": 44,
+                "height": 44,
+                "top": 16,
+                "right": 60,
+                "bottom": 60,
+                "left": 16
+              }
+            },
+            {
+              "label": "局内菜单",
+              "rect": {
+                "x": 68,
+                "y": 16,
+                "width": 44,
+                "height": 44,
+                "top": 16,
+                "right": 112,
+                "bottom": 60,
+                "left": 68
+              }
+            },
+            {
+              "label": "左舱旋转",
+              "rect": {
+                "x": 26.625,
+                "y": 196,
+                "width": 44,
+                "height": 44,
+                "top": 196,
+                "right": 70.625,
+                "bottom": 240,
+                "left": 26.625
+              }
+            },
+            {
+              "label": "左舱固定",
+              "rect": {
+                "x": 78.625,
+                "y": 196,
+                "width": 68,
+                "height": 44,
+                "top": 196,
+                "right": 146.625,
+                "bottom": 240,
+                "left": 78.625
+              }
+            },
+            {
+              "label": "右舱旋转",
+              "rect": {
+                "x": 243.375,
+                "y": 196,
+                "width": 44,
+                "height": 44,
+                "top": 196,
+                "right": 287.375,
+                "bottom": 240,
+                "left": 243.375
+              }
+            },
+            {
+              "label": "右舱固定",
+              "rect": {
+                "x": 295.375,
+                "y": 196,
+                "width": 68,
+                "height": 44,
+                "top": 196,
+                "right": 363.375,
+                "bottom": 240,
+                "left": 295.375
+              }
+            },
+            {
+              "label": "收起说明",
+              "rect": {
+                "x": 318,
+                "y": 458,
+                "width": 44,
+                "height": 44,
+                "top": 458,
+                "right": 362,
+                "bottom": 502,
+                "left": 318
+              }
+            },
+            {
+              "label": "上一页",
+              "rect": {
+                "x": 44.625,
+                "y": 688.28125,
+                "width": 44,
+                "height": 44,
+                "top": 688.28125,
+                "right": 88.625,
+                "bottom": 732.28125,
+                "left": 44.625
+              }
+            },
+            {
+              "label": "下一页",
+              "rect": {
+                "x": 301.375,
+                "y": 688.28125,
+                "width": 44,
+                "height": 44,
+                "top": 688.28125,
+                "right": 345.375,
+                "bottom": 732.28125,
+                "left": 301.375
+              }
+            },
+            {
+              "label": "撤销",
+              "rect": {
+                "x": 26,
+                "y": 771,
+                "width": 107.328125,
+                "height": 48,
+                "top": 771,
+                "right": 133.328125,
+                "bottom": 819,
+                "left": 26
+              }
+            },
+            {
+              "label": "旋转",
+              "rect": {
+                "x": 141.328125,
+                "y": 771,
+                "width": 107.34375,
+                "height": 48,
+                "top": 771,
+                "right": 248.671875,
+                "bottom": 819,
+                "left": 141.328125
+              }
+            },
+            {
+              "label": "提示",
+              "rect": {
+                "x": 256.671875,
+                "y": 771,
+                "width": 107.328125,
+                "height": 48,
+                "top": 771,
+                "right": 364,
+                "bottom": 819,
+                "left": 256.671875
+              }
+            }
+          ],
+          "gaps": [],
+          "fixed": {
+            ".hud": {
+              "x": 16,
+              "y": 76,
+              "width": 358,
+              "height": 70,
+              "top": 76,
+              "right": 374,
+              "bottom": 146,
+              "left": 16
+            },
+            ".dock": {
+              "x": 16,
+              "y": 550,
+              "width": 358,
+              "height": 196,
+              "top": 550,
+              "right": 374,
+              "bottom": 746,
+              "left": 16
+            },
+            ".tools": {
+              "x": 16,
+              "y": 762,
+              "width": 358,
+              "height": 66,
+              "top": 762,
+              "right": 374,
+              "bottom": 828,
+              "left": 16
+            }
+          },
+          "markers": [
+            {
+              "text": "固",
+              "pixels": 11.606468023255815
+            },
+            {
+              "text": "固",
+              "pixels": 11.606468023255815
+            },
+            {
+              "text": "重",
+              "pixels": 11.606468023255815
+            },
+            {
+              "text": "固",
+              "pixels": 11.606468023255815
+            }
+          ],
+          "tagFaceOverlap": [],
+          "artState": {
+            "placed": [
+              [
+                "A",
+                "3,0;2,0;2,1"
+              ],
+              [
+                "B",
+                "1,1;1,2"
+              ],
+              [
+                "D",
+                "2,2;3,2;3,1"
+              ],
+              [
+                "F",
+                "5,1;5,0"
+              ]
+            ],
+            "page": "",
+            "count": "4/7",
+            "hint": "铜框外仍可放置，但不随船舱转动。"
+          },
+          "boardBottom": 341.96875,
+          "hintTop": 448,
+          "tooSmall": [],
+          "outside": [],
+          "overflow": false,
+          "hintExpanded": true
+        },
+        {
+          "scene": "asymmetric",
+          "width": 320,
+          "height": 568,
+          "buttons": [
+            {
+              "label": "返回航线",
+              "rect": {
+                "x": 12,
+                "y": 6,
+                "width": 44,
+                "height": 44,
+                "top": 6,
+                "right": 56,
+                "bottom": 50,
+                "left": 12
+              }
+            },
+            {
+              "label": "局内菜单",
+              "rect": {
+                "x": 64,
+                "y": 6,
+                "width": 44,
+                "height": 44,
+                "top": 6,
+                "right": 108,
+                "bottom": 50,
+                "left": 64
+              }
+            },
+            {
+              "label": "左舱旋转",
+              "rect": {
+                "x": 20.15625,
+                "y": 126,
+                "width": 44,
+                "height": 44,
+                "top": 126,
+                "right": 64.15625,
+                "bottom": 170,
+                "left": 20.15625
+              }
+            },
+            {
+              "label": "左舱固定",
+              "rect": {
+                "x": 72.15625,
+                "y": 126,
+                "width": 68,
+                "height": 44,
+                "top": 126,
+                "right": 140.15625,
+                "bottom": 170,
+                "left": 72.15625
+              }
+            },
+            {
+              "label": "右舱旋转",
+              "rect": {
+                "x": 179.84375,
+                "y": 126,
+                "width": 44,
+                "height": 44,
+                "top": 126,
+                "right": 223.84375,
+                "bottom": 170,
+                "left": 179.84375
+              }
+            },
+            {
+              "label": "右舱固定",
+              "rect": {
+                "x": 231.84375,
+                "y": 126,
+                "width": 68,
+                "height": 44,
+                "top": 126,
+                "right": 299.84375,
+                "bottom": 170,
+                "left": 231.84375
+              }
+            },
+            {
+              "label": "收起说明",
+              "rect": {
+                "x": 255,
+                "y": 312,
+                "width": 44,
+                "height": 44,
+                "top": 312,
+                "right": 299,
+                "bottom": 356,
+                "left": 255
+              }
+            },
+            {
+              "label": "上一页",
+              "rect": {
+                "x": 35.671875,
+                "y": 452.609375,
+                "width": 44,
+                "height": 44,
+                "top": 452.609375,
+                "right": 79.671875,
+                "bottom": 496.609375,
+                "left": 35.671875
+              }
+            },
+            {
+              "label": "下一页",
+              "rect": {
+                "x": 240.328125,
+                "y": 452.609375,
+                "width": 44,
+                "height": 44,
+                "top": 452.609375,
+                "right": 284.328125,
+                "bottom": 496.609375,
+                "left": 240.328125
+              }
+            },
+            {
+              "label": "撤销",
+              "rect": {
+                "x": 18,
+                "y": 513,
+                "width": 89.328125,
+                "height": 44,
+                "top": 513,
+                "right": 107.328125,
+                "bottom": 557,
+                "left": 18
+              }
+            },
+            {
+              "label": "旋转",
+              "rect": {
+                "x": 115.328125,
+                "y": 513,
+                "width": 89.34375,
+                "height": 44,
+                "top": 513,
+                "right": 204.671875,
+                "bottom": 557,
+                "left": 115.328125
+              }
+            },
+            {
+              "label": "提示",
+              "rect": {
+                "x": 212.671875,
+                "y": 513,
+                "width": 89.328125,
+                "height": 44,
+                "top": 513,
+                "right": 302,
+                "bottom": 557,
+                "left": 212.671875
+              }
+            }
+          ],
+          "gaps": [],
+          "fixed": {
+            ".hud": {
+              "x": 12,
+              "y": 58,
+              "width": 296,
+              "height": 60,
+              "top": 58,
+              "right": 308,
+              "bottom": 118,
+              "left": 12
+            },
+            ".dock": {
+              "x": 12,
+              "y": 367,
+              "width": 296,
+              "height": 135,
+              "top": 367,
+              "right": 308,
+              "bottom": 502,
+              "left": 12
+            },
+            ".tools": {
+              "x": 12,
+              "y": 510,
+              "width": 296,
+              "height": 50,
+              "top": 510,
+              "right": 308,
+              "bottom": 560,
+              "left": 12
+            }
+          },
+          "markers": [
+            {
+              "text": "固",
+              "pixels": 9.640170784883722
+            },
+            {
+              "text": "固",
+              "pixels": 9.640170784883722
+            },
+            {
+              "text": "重",
+              "pixels": 9.640170784883722
+            },
+            {
+              "text": "固",
+              "pixels": 9.640170784883722
+            }
+          ],
+          "tagFaceOverlap": [],
+          "artState": {
+            "placed": [
+              [
+                "A",
+                "3,0;2,0;2,1"
+              ],
+              [
+                "B",
+                "1,1;1,2"
+              ],
+              [
+                "D",
+                "2,2;3,2;3,1"
+              ],
+              [
+                "F",
+                "5,1;5,0"
+              ]
+            ],
+            "page": "",
+            "count": "4/7",
+            "hint": "铜框外仍可放置，但不随船舱转动。"
+          },
+          "boardBottom": 247.234375,
+          "hintTop": 307,
+          "tooSmall": [],
+          "outside": [],
+          "overflow": false,
+          "hintExpanded": true
+        },
+        {
+          "scene": "heavy-dual",
+          "width": 390,
+          "height": 844,
+          "buttons": [
+            {
+              "label": "返回航线",
+              "rect": {
+                "x": 16,
+                "y": 16,
+                "width": 44,
+                "height": 44,
+                "top": 16,
+                "right": 60,
+                "bottom": 60,
+                "left": 16
+              }
+            },
+            {
+              "label": "局内菜单",
+              "rect": {
+                "x": 68,
+                "y": 16,
+                "width": 44,
+                "height": 44,
+                "top": 16,
+                "right": 112,
+                "bottom": 60,
+                "left": 68
+              }
+            },
+            {
+              "label": "左舱旋转",
+              "rect": {
+                "x": 26.625,
+                "y": 196,
+                "width": 44,
+                "height": 44,
+                "top": 196,
+                "right": 70.625,
+                "bottom": 240,
+                "left": 26.625
+              }
+            },
+            {
+              "label": "左舱解除固定",
+              "rect": {
+                "x": 78.625,
+                "y": 196,
+                "width": 68,
+                "height": 44,
+                "top": 196,
+                "right": 146.625,
+                "bottom": 240,
+                "left": 78.625
+              }
+            },
+            {
+              "label": "右舱旋转",
+              "rect": {
+                "x": 243.375,
+                "y": 196,
+                "width": 44,
+                "height": 44,
+                "top": 196,
+                "right": 287.375,
+                "bottom": 240,
+                "left": 243.375
+              }
+            },
+            {
+              "label": "右舱固定",
+              "rect": {
+                "x": 295.375,
+                "y": 196,
+                "width": 68,
+                "height": 44,
+                "top": 196,
+                "right": 363.375,
+                "bottom": 240,
+                "left": 295.375
+              }
+            },
+            {
+              "label": "上一页",
+              "rect": {
+                "x": 44.625,
+                "y": 688.28125,
+                "width": 44,
+                "height": 44,
+                "top": 688.28125,
+                "right": 88.625,
+                "bottom": 732.28125,
+                "left": 44.625
+              }
+            },
+            {
+              "label": "下一页",
+              "rect": {
+                "x": 301.375,
+                "y": 688.28125,
+                "width": 44,
+                "height": 44,
+                "top": 688.28125,
+                "right": 345.375,
+                "bottom": 732.28125,
+                "left": 301.375
+              }
+            },
+            {
+              "label": "撤销",
+              "rect": {
+                "x": 26,
+                "y": 771,
+                "width": 107.328125,
+                "height": 48,
+                "top": 771,
+                "right": 133.328125,
+                "bottom": 819,
+                "left": 26
+              }
+            },
+            {
+              "label": "旋转",
+              "rect": {
+                "x": 141.328125,
+                "y": 771,
+                "width": 107.34375,
+                "height": 48,
+                "top": 771,
+                "right": 248.671875,
+                "bottom": 819,
+                "left": 141.328125
+              }
+            },
+            {
+              "label": "提示",
+              "rect": {
+                "x": 256.671875,
+                "y": 771,
+                "width": 107.328125,
+                "height": 48,
+                "top": 771,
+                "right": 364,
+                "bottom": 819,
+                "left": 256.671875
+              }
+            }
+          ],
+          "gaps": [],
+          "fixed": {
+            ".hud": {
+              "x": 16,
+              "y": 76,
+              "width": 358,
+              "height": 70,
+              "top": 76,
+              "right": 374,
+              "bottom": 146,
+              "left": 16
+            },
+            ".dock": {
+              "x": 16,
+              "y": 550,
+              "width": 358,
+              "height": 196,
+              "top": 550,
+              "right": 374,
+              "bottom": 746,
+              "left": 16
+            },
+            ".tools": {
+              "x": 16,
+              "y": 762,
+              "width": 358,
+              "height": 66,
+              "top": 762,
+              "right": 374,
+              "bottom": 828,
+              "left": 16
+            }
+          },
+          "markers": [
+            {
+              "text": "固",
+              "pixels": 11.606313344594595
+            },
+            {
+              "text": "固",
+              "pixels": 11.606313344594595
+            },
+            {
+              "text": "重",
+              "pixels": 11.606313344594595
+            },
+            {
+              "text": "重",
+              "pixels": 11.142680921052632
+            }
+          ],
+          "tagFaceOverlap": [],
+          "artState": {
+            "placed": [
+              [
+                "A",
+                "0,0;0,1;1,1"
+              ],
+              [
+                "B",
+                "3,0;4,0"
+              ],
+              [
+                "D",
+                "4,2;4,1;3,1"
+              ]
+            ],
+            "page": "",
+            "count": "3/6",
+            "hint": "先看转动范围，再安排伙伴"
+          },
+          "boardBottom": 341.96875,
+          "hintTop": 448,
+          "tooSmall": [],
+          "outside": [],
+          "overflow": false,
+          "hintExpanded": false
+        },
+        {
+          "scene": "heavy-dual",
+          "width": 320,
+          "height": 568,
+          "buttons": [
+            {
+              "label": "返回航线",
+              "rect": {
+                "x": 12,
+                "y": 6,
+                "width": 44,
+                "height": 44,
+                "top": 6,
+                "right": 56,
+                "bottom": 50,
+                "left": 12
+              }
+            },
+            {
+              "label": "局内菜单",
+              "rect": {
+                "x": 64,
+                "y": 6,
+                "width": 44,
+                "height": 44,
+                "top": 6,
+                "right": 108,
+                "bottom": 50,
+                "left": 64
+              }
+            },
+            {
+              "label": "左舱旋转",
+              "rect": {
+                "x": 20.15625,
+                "y": 126,
+                "width": 44,
+                "height": 44,
+                "top": 126,
+                "right": 64.15625,
+                "bottom": 170,
+                "left": 20.15625
+              }
+            },
+            {
+              "label": "左舱解除固定",
+              "rect": {
+                "x": 72.15625,
+                "y": 126,
+                "width": 68,
+                "height": 44,
+                "top": 126,
+                "right": 140.15625,
+                "bottom": 170,
+                "left": 72.15625
+              }
+            },
+            {
+              "label": "右舱旋转",
+              "rect": {
+                "x": 179.84375,
+                "y": 126,
+                "width": 44,
+                "height": 44,
+                "top": 126,
+                "right": 223.84375,
+                "bottom": 170,
+                "left": 179.84375
+              }
+            },
+            {
+              "label": "右舱固定",
+              "rect": {
+                "x": 231.84375,
+                "y": 126,
+                "width": 68,
+                "height": 44,
+                "top": 126,
+                "right": 299.84375,
+                "bottom": 170,
+                "left": 231.84375
+              }
+            },
+            {
+              "label": "上一页",
+              "rect": {
+                "x": 35.671875,
+                "y": 452.609375,
+                "width": 44,
+                "height": 44,
+                "top": 452.609375,
+                "right": 79.671875,
+                "bottom": 496.609375,
+                "left": 35.671875
+              }
+            },
+            {
+              "label": "下一页",
+              "rect": {
+                "x": 240.328125,
+                "y": 452.609375,
+                "width": 44,
+                "height": 44,
+                "top": 452.609375,
+                "right": 284.328125,
+                "bottom": 496.609375,
+                "left": 240.328125
+              }
+            },
+            {
+              "label": "撤销",
+              "rect": {
+                "x": 18,
+                "y": 513,
+                "width": 89.328125,
+                "height": 44,
+                "top": 513,
+                "right": 107.328125,
+                "bottom": 557,
+                "left": 18
+              }
+            },
+            {
+              "label": "旋转",
+              "rect": {
+                "x": 115.328125,
+                "y": 513,
+                "width": 89.34375,
+                "height": 44,
+                "top": 513,
+                "right": 204.671875,
+                "bottom": 557,
+                "left": 115.328125
+              }
+            },
+            {
+              "label": "提示",
+              "rect": {
+                "x": 212.671875,
+                "y": 513,
+                "width": 89.328125,
+                "height": 44,
+                "top": 513,
+                "right": 302,
+                "bottom": 557,
+                "left": 212.671875
+              }
+            }
+          ],
+          "gaps": [],
+          "fixed": {
+            ".hud": {
+              "x": 12,
+              "y": 58,
+              "width": 296,
+              "height": 60,
+              "top": 58,
+              "right": 308,
+              "bottom": 118,
+              "left": 12
+            },
+            ".dock": {
+              "x": 12,
+              "y": 367,
+              "width": 296,
+              "height": 135,
+              "top": 367,
+              "right": 308,
+              "bottom": 502,
+              "left": 12
+            },
+            ".tools": {
+              "x": 12,
+              "y": 510,
+              "width": 296,
+              "height": 50,
+              "top": 510,
+              "right": 308,
+              "bottom": 560,
+              "left": 12
+            }
+          },
+          "markers": [
+            {
+              "text": "固",
+              "pixels": 9.639463682432432
+            },
+            {
+              "text": "固",
+              "pixels": 9.639463682432432
+            },
+            {
+              "text": "重",
+              "pixels": 9.639463682432432
+            },
+            {
+              "text": "重",
+              "pixels": 10.54913489221196
+            }
+          ],
+          "tagFaceOverlap": [],
+          "artState": {
+            "placed": [
+              [
+                "A",
+                "0,0;0,1;1,1"
+              ],
+              [
+                "B",
+                "3,0;4,0"
+              ],
+              [
+                "D",
+                "4,2;4,1;3,1"
+              ]
+            ],
+            "page": "",
+            "count": "3/6",
+            "hint": "先看转动范围，再安排伙伴"
+          },
+          "boardBottom": 247.234375,
+          "hintTop": 307,
+          "tooSmall": [],
+          "outside": [],
+          "overflow": false,
+          "hintExpanded": false
+        },
+        {
+          "scene": "system-menu",
+          "width": 390,
+          "height": 844,
+          "buttons": [
+            {
+              "label": "关闭面板",
+              "rect": {
+                "x": 302,
+                "y": 285.75,
+                "width": 44,
+                "height": 44,
+                "top": 285.75,
+                "right": 346,
+                "bottom": 329.75,
+                "left": 302
+              }
+            },
+            {
+              "label": "继续游戏",
+              "rect": {
+                "x": 49,
+                "y": 351.25,
+                "width": 292,
+                "height": 44,
+                "top": 351.25,
+                "right": 341,
+                "bottom": 395.25,
+                "left": 49
+              }
+            },
+            {
+              "label": "玩法说明",
+              "rect": {
+                "x": 49,
+                "y": 403.25,
+                "width": 292,
+                "height": 44,
+                "top": 403.25,
+                "right": 341,
+                "bottom": 447.25,
+                "left": 49
+              }
+            },
+            {
+              "label": "航行设置",
+              "rect": {
+                "x": 49,
+                "y": 455.25,
+                "width": 292,
+                "height": 44,
+                "top": 455.25,
+                "right": 341,
+                "bottom": 499.25,
+                "left": 49
+              }
+            },
+            {
+              "label": "重玩本关",
+              "rect": {
+                "x": 49,
+                "y": 507.25,
+                "width": 292,
+                "height": 44,
+                "top": 507.25,
+                "right": 341,
+                "bottom": 551.25,
+                "left": 49
+              }
+            }
+          ],
+          "gaps": [],
+          "fixed": {
+            ".hud": {
+              "x": 16,
+              "y": 76,
+              "width": 358,
+              "height": 70,
+              "top": 76,
+              "right": 374,
+              "bottom": 146,
+              "left": 16
+            },
+            ".dock": {
+              "x": 16,
+              "y": 550,
+              "width": 358,
+              "height": 196,
+              "top": 550,
+              "right": 374,
+              "bottom": 746,
+              "left": 16
+            },
+            ".tools": {
+              "x": 16,
+              "y": 762,
+              "width": 358,
+              "height": 66,
+              "top": 762,
+              "right": 374,
+              "bottom": 828,
+              "left": 16
+            }
+          },
+          "markers": [
+            {
+              "text": "固",
+              "pixels": 11.606313344594595
+            },
+            {
+              "text": "固",
+              "pixels": 11.606313344594595
+            },
+            {
+              "text": "重",
+              "pixels": 11.606313344594595
+            }
+          ],
+          "tagFaceOverlap": [],
+          "artState": {
+            "placed": [
+              [
+                "A",
+                "0,0;0,1;1,1"
+              ],
+              [
+                "B",
+                "5,0;5,1"
+              ],
+              [
+                "D",
+                "3,1;4,1;4,0"
+              ]
+            ],
+            "page": "",
+            "count": "3/6",
+            "hint": "先看转动范围，再安排伙伴"
+          },
+          "boardBottom": 341.96875,
+          "hintTop": 448,
+          "tooSmall": [],
+          "outside": [],
+          "overflow": false,
+          "hintExpanded": false
+        },
+        {
+          "scene": "system-menu",
+          "width": 320,
+          "height": 568,
+          "buttons": [
+            {
+              "label": "关闭面板",
+              "rect": {
+                "x": 242,
+                "y": 155.25,
+                "width": 44,
+                "height": 44,
+                "top": 155.25,
+                "right": 286,
+                "bottom": 199.25,
+                "left": 242
+              }
+            },
+            {
+              "label": "继续游戏",
+              "rect": {
+                "x": 37,
+                "y": 209.75,
+                "width": 246,
+                "height": 44,
+                "top": 209.75,
+                "right": 283,
+                "bottom": 253.75,
+                "left": 37
+              }
+            },
+            {
+              "label": "玩法说明",
+              "rect": {
+                "x": 37,
+                "y": 261.75,
+                "width": 246,
+                "height": 44,
+                "top": 261.75,
+                "right": 283,
+                "bottom": 305.75,
+                "left": 37
+              }
+            },
+            {
+              "label": "航行设置",
+              "rect": {
+                "x": 37,
+                "y": 313.75,
+                "width": 246,
+                "height": 44,
+                "top": 313.75,
+                "right": 283,
+                "bottom": 357.75,
+                "left": 37
+              }
+            },
+            {
+              "label": "重玩本关",
+              "rect": {
+                "x": 37,
+                "y": 365.75,
+                "width": 246,
+                "height": 44,
+                "top": 365.75,
+                "right": 283,
+                "bottom": 409.75,
+                "left": 37
+              }
+            }
+          ],
+          "gaps": [],
+          "fixed": {
+            ".hud": {
+              "x": 12,
+              "y": 58,
+              "width": 296,
+              "height": 60,
+              "top": 58,
+              "right": 308,
+              "bottom": 118,
+              "left": 12
+            },
+            ".dock": {
+              "x": 12,
+              "y": 367,
+              "width": 296,
+              "height": 135,
+              "top": 367,
+              "right": 308,
+              "bottom": 502,
+              "left": 12
+            },
+            ".tools": {
+              "x": 12,
+              "y": 510,
+              "width": 296,
+              "height": 50,
+              "top": 510,
+              "right": 308,
+              "bottom": 560,
+              "left": 12
+            }
+          },
+          "markers": [
+            {
+              "text": "固",
+              "pixels": 9.639463682432432
+            },
+            {
+              "text": "固",
+              "pixels": 9.639463682432432
+            },
+            {
+              "text": "重",
+              "pixels": 9.639463682432432
+            }
+          ],
+          "tagFaceOverlap": [],
+          "artState": {
+            "placed": [
+              [
+                "A",
+                "0,0;0,1;1,1"
+              ],
+              [
+                "B",
+                "5,0;5,1"
+              ],
+              [
+                "D",
+                "3,1;4,1;4,0"
+              ]
+            ],
+            "page": "",
+            "count": "3/6",
+            "hint": "先看转动范围，再安排伙伴"
+          },
+          "boardBottom": 247.234375,
+          "hintTop": 307,
+          "tooSmall": [],
+          "outside": [],
+          "overflow": false,
+          "hintExpanded": false
+        }
+      ],
+      "errors": []
+    },
+    "review-supplement/size-export-regions.json": {
+      "file": "docs/game-design/gameplay/packing/screens/sizes-sheet.png",
+      "regions": [
+        {
+          "scene": "four-pocket",
+          "width": 390,
+          "rect": {
+            "x": 240,
+            "y": 1125.09375,
+            "width": 390,
+            "height": 844,
+            "top": 1125.09375,
+            "right": 630,
+            "bottom": 1969.09375,
+            "left": 240
+          }
+        },
+        {
+          "scene": "four-pocket",
+          "width": 320,
+          "rect": {
+            "x": 680,
+            "y": 1401.09375,
+            "width": 320,
+            "height": 568,
+            "top": 1401.09375,
+            "right": 1000,
+            "bottom": 1969.09375,
+            "left": 680
+          }
+        },
+        {
+          "scene": "asymmetric",
+          "width": 390,
+          "rect": {
+            "x": 240,
+            "y": 2100.59375,
+            "width": 390,
+            "height": 844,
+            "top": 2100.59375,
+            "right": 630,
+            "bottom": 2944.59375,
+            "left": 240
+          }
+        },
+        {
+          "scene": "asymmetric",
+          "width": 320,
+          "rect": {
+            "x": 680,
+            "y": 2376.59375,
+            "width": 320,
+            "height": 568,
+            "top": 2376.59375,
+            "right": 1000,
+            "bottom": 2944.59375,
+            "left": 680
+          }
+        },
+        {
+          "scene": "heavy-dual",
+          "width": 390,
+          "rect": {
+            "x": 240,
+            "y": 3076.09375,
+            "width": 390,
+            "height": 844,
+            "top": 3076.09375,
+            "right": 630,
+            "bottom": 3920.09375,
+            "left": 240
+          }
+        },
+        {
+          "scene": "heavy-dual",
+          "width": 320,
+          "rect": {
+            "x": 680,
+            "y": 3352.09375,
+            "width": 320,
+            "height": 568,
+            "top": 3352.09375,
+            "right": 1000,
+            "bottom": 3920.09375,
+            "left": 680
+          }
+        }
+      ],
+      "exportMethod": "inline DOM over local HTTP; images and fonts awaited, no iframe"
+    },
+    "review-supplement/png-validation.json": {
+      "kind": "final-PNG-versus-rendered-HTML",
+      "file": "docs/game-design/gameplay/packing/screens/sizes-sheet.png",
+      "sha256": "885031d4432a05134d494c2f56492bd564125f7664572dafad9a9dfaa73c04f5",
+      "comparison": "Each exported phone region against independently opened layout-check HTML; permits <=1px raster alignment shift. Read-only pixels, not image edits.",
+      "comparisons": [
+        {
+          "scene": "four-pocket",
+          "width": 390,
+          "offset": [
+            0,
+            0
+          ],
+          "meanChannelDifference": 0.11817758334346012,
+          "pixelStdDev": [
+            85.49988507983821,
+            61.86410383183921,
+            51.79849349346091
+          ]
+        },
+        {
+          "scene": "four-pocket",
+          "width": 320,
+          "offset": [
+            0,
+            0
+          ],
+          "meanChannelDifference": 0.5963504988262911,
+          "pixelStdDev": [
+            84.91760235330176,
+            61.548412523148485,
+            52.22884210723968
+          ]
+        },
+        {
+          "scene": "asymmetric",
+          "width": 390,
+          "offset": [
+            0,
+            0
+          ],
+          "meanChannelDifference": 0.8057165714748654,
+          "pixelStdDev": [
+            84.2182514104133,
+            61.3026531760522,
+            51.8658486382803
+          ]
+        },
+        {
+          "scene": "asymmetric",
+          "width": 320,
+          "offset": [
+            0,
+            0
+          ],
+          "meanChannelDifference": 1.920162118544601,
+          "pixelStdDev": [
+            82.93201269835626,
+            60.53972334300506,
+            51.91841132966897
+          ]
+        },
+        {
+          "scene": "heavy-dual",
+          "width": 390,
+          "offset": [
+            0,
+            0
+          ],
+          "meanChannelDifference": 0.092274273909345,
+          "pixelStdDev": [
+            84.841423118482,
+            62.22489474135258,
+            51.98701495686172
+          ]
+        },
+        {
+          "scene": "heavy-dual",
+          "width": 320,
+          "offset": [
+            0,
+            0
+          ],
+          "meanChannelDifference": 0.5596757629107981,
+          "pixelStdDev": [
+            83.30913132139479,
+            61.674593143216825,
+            52.6073340801704
+          ]
+        }
+      ],
+      "deviceRun": false
+    }
+  }
+}

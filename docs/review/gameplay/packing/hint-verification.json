@@ -1,0 +1,2536 @@
+{
+  "checkedAt": "2026-11-07T10:42:09.010807+00:00",
+  "scope": "packing hint resumable search; physical device not tested",
+  "sourceHashes": {
+    "core.js": "edf749f2d0d6ffd3fb5c02a758ee7f6d8c66ec361aff0978ad332e906b9ec362",
+    "linked-hint.js": "5b437e5aed59574a0d425ac6ffa46a3bea48cb0d01f1e6ff48d4bef88e48a13a",
+    "packing-guidance.js": "931d68bf9e88f303d3b1a792cbf75ba78c3f23dd8d7435499bac696bd5029d50",
+    "controller.js": "9f7baa8f692113a67f31ab79d1832efa89bbd373dd0bc16c90dc458b3101fd77"
+  },
+  "commands": [
+    "node demo/tests/packing-hint-performance.mjs",
+    "node --experimental-loader /tmp/convoy-loader.mjs demo/tests/packing-hint-browser.mjs",
+    "node --test --test-concurrency=2 demo/tests/*.test.js demo/tests/*.test.mjs",
+    "node --test spikes/wechat-minigame/tests/*.test.mjs"
+  ],
+  "limits": {
+    "sliceTargetMs": 4,
+    "activeBudgetMs": 400,
+    "wallBudgetMs": 2000,
+    "cooperative": true
+  },
+  "baseline": {
+    "method": "fresh Node process per level with former 12ms total task limit; failed path requests required untimed rescue only to continue measuring",
+    "initialTimeoutIds": [
+      40,
+      43,
+      44,
+      46,
+      47,
+      48,
+      50,
+      52,
+      53,
+      54,
+      56,
+      57,
+      59,
+      60
+    ],
+    "pathRequests": 113,
+    "pathTimeouts": 20,
+    "normalMotionBeforePause": {
+      "id": 59,
+      "width": 390,
+      "cpuThrottle": 4,
+      "status": "timeout",
+      "wallMs": 2002.3,
+      "note": "Resumable solver before ambient pause; same default-motion configuration returns ready in 644.6 ms after pause. Single-run observations, not a general speedup guarantee."
+    }
+  },
+  "node": {
+    "host": "Node, fresh process per puzzle/scenario; real performance.now clock; no solver prewarm; not a phone or browser benchmark",
+    "summary": {
+      "requests": 285,
+      "timeouts": 0,
+      "failures": [],
+      "wallMs": {
+        "p95": 34.166458,
+        "max": 131.923208
+      },
+      "maxSegmentMs": 5.515917000000002
+    },
+    "scenarios": [
+      {
+        "id": 1,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 2.009332999999998,
+        "maxSegmentMs": 0.5580420000000004
+      },
+      {
+        "id": 2,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 1.918291999999994,
+        "maxSegmentMs": 0.5301249999999982
+      },
+      {
+        "id": 3,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 2.0888750000000016,
+        "maxSegmentMs": 0.6232499999999987
+      },
+      {
+        "id": 4,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 2.323749999999997,
+        "maxSegmentMs": 0.8417499999999976
+      },
+      {
+        "id": 5,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 2.3682090000000002,
+        "maxSegmentMs": 0.910459000000003
+      },
+      {
+        "id": 6,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 2.4998330000000024,
+        "maxSegmentMs": 1.1183750000000003
+      },
+      {
+        "id": 7,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 2.212417000000002,
+        "maxSegmentMs": 0.7787919999999957
+      },
+      {
+        "id": 8,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 2.5619999999999976,
+        "maxSegmentMs": 1.1126659999999973
+      },
+      {
+        "id": 9,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 2.458959,
+        "maxSegmentMs": 0.9969999999999999
+      },
+      {
+        "id": 10,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 2.5252499999999998,
+        "maxSegmentMs": 1.078209000000001
+      },
+      {
+        "id": 11,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 1.1317909999999998,
+        "maxSegmentMs": 0.8822919999999996
+      },
+      {
+        "id": 12,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 2.582500000000003,
+        "maxSegmentMs": 1.1352500000000063
+      },
+      {
+        "id": 13,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 2.2019170000000017,
+        "maxSegmentMs": 0.752042000000003
+      },
+      {
+        "id": 14,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 2.3749169999999964,
+        "maxSegmentMs": 0.9176670000000016
+      },
+      {
+        "id": 15,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 2.562374999999996,
+        "maxSegmentMs": 1.1457499999999996
+      },
+      {
+        "id": 16,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 2.4847079999999977,
+        "maxSegmentMs": 1.0242919999999955
+      },
+      {
+        "id": 17,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 2.9431669999999954,
+        "maxSegmentMs": 1.461666000000001
+      },
+      {
+        "id": 18,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 2.8525419999999997,
+        "maxSegmentMs": 1.4526249999999976
+      },
+      {
+        "id": 19,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 2.3723329999999976,
+        "maxSegmentMs": 0.9628750000000039
+      },
+      {
+        "id": 20,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 2.406166000000006,
+        "maxSegmentMs": 1.0060000000000002
+      },
+      {
+        "id": 21,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 2.4598749999999967,
+        "maxSegmentMs": 0.999291999999997
+      },
+      {
+        "id": 22,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 2.301667000000002,
+        "maxSegmentMs": 0.8269999999999982
+      },
+      {
+        "id": 23,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 2.5430000000000064,
+        "maxSegmentMs": 1.0959999999999965
+      },
+      {
+        "id": 24,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 2.526041999999997,
+        "maxSegmentMs": 1.0640829999999966
+      },
+      {
+        "id": 25,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 2.4639590000000027,
+        "maxSegmentMs": 1.0068750000000009
+      },
+      {
+        "id": 26,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 2.565832999999998,
+        "maxSegmentMs": 1.1444580000000002
+      },
+      {
+        "id": 27,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 2.6032499999999956,
+        "maxSegmentMs": 1.1960830000000016
+      },
+      {
+        "id": 28,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 2.3299590000000023,
+        "maxSegmentMs": 0.8904999999999959
+      },
+      {
+        "id": 29,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 2.4040000000000035,
+        "maxSegmentMs": 1.0067079999999962
+      },
+      {
+        "id": 30,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 2.605125000000001,
+        "maxSegmentMs": 1.2051659999999984
+      },
+      {
+        "id": 31,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 4.027291000000005,
+        "maxSegmentMs": 2.5833749999999966
+      },
+      {
+        "id": 32,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 4.072874999999996,
+        "maxSegmentMs": 2.4293750000000003
+      },
+      {
+        "id": 33,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 3.752999999999993,
+        "maxSegmentMs": 2.350665999999997
+      },
+      {
+        "id": 34,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 3.990541999999998,
+        "maxSegmentMs": 2.487040999999998
+      },
+      {
+        "id": 35,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 4.4907499999999985,
+        "maxSegmentMs": 2.9720000000000013
+      },
+      {
+        "id": 36,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 3.6682500000000005,
+        "maxSegmentMs": 2.215665999999999
+      },
+      {
+        "id": 37,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 5.500708000000003,
+        "maxSegmentMs": 4.040792000000003
+      },
+      {
+        "id": 38,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 6.8538329999999945,
+        "maxSegmentMs": 4.013915999999995
+      },
+      {
+        "id": 39,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 10.343542,
+        "maxSegmentMs": 4.034624999999998
+      },
+      {
+        "id": 40,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 26.365875000000003,
+        "maxSegmentMs": 4.019874999999999
+      },
+      {
+        "id": 41,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 14.854667,
+        "maxSegmentMs": 4.025416999999997
+      },
+      {
+        "id": 42,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 4.246915999999999,
+        "maxSegmentMs": 2.8217499999999944
+      },
+      {
+        "id": 43,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 18.995582999999996,
+        "maxSegmentMs": 4.012416999999999
+      },
+      {
+        "id": 44,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 22.922999999999995,
+        "maxSegmentMs": 4.009834000000012
+      },
+      {
+        "id": 45,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 4.757666999999998,
+        "maxSegmentMs": 3.351332999999997
+      },
+      {
+        "id": 46,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 20.242583000000003,
+        "maxSegmentMs": 4.015917000000002
+      },
+      {
+        "id": 47,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 35.606583,
+        "maxSegmentMs": 4.069417000000001
+      },
+      {
+        "id": 48,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 21.578083999999997,
+        "maxSegmentMs": 4.011832999999996
+      },
+      {
+        "id": 49,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 10.110334000000002,
+        "maxSegmentMs": 4.038542
+      },
+      {
+        "id": 50,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 59.677084,
+        "maxSegmentMs": 4.101542000000009
+      },
+      {
+        "id": 51,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 6.950500000000005,
+        "maxSegmentMs": 4.081334000000005
+      },
+      {
+        "id": 52,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 20.664666999999994,
+        "maxSegmentMs": 4.018040999999997
+      },
+      {
+        "id": 53,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 22.948000000000008,
+        "maxSegmentMs": 4.012041999999994
+      },
+      {
+        "id": 54,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 48.754459,
+        "maxSegmentMs": 4.018000000000001
+      },
+      {
+        "id": 55,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 5.008915999999999,
+        "maxSegmentMs": 3.584165999999996
+      },
+      {
+        "id": 56,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 26.656750000000002,
+        "maxSegmentMs": 4.109000000000002
+      },
+      {
+        "id": 57,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 45.637625,
+        "maxSegmentMs": 4.011625000000009
+      },
+      {
+        "id": 58,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 14.262750000000004,
+        "maxSegmentMs": 4.006875000000001
+      },
+      {
+        "id": 59,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 131.923208,
+        "maxSegmentMs": 4.118707999999998
+      },
+      {
+        "id": 60,
+        "scenario": "initial",
+        "complete": false,
+        "requests": 1,
+        "ready": 1,
+        "maxWallMs": 24.427625,
+        "maxSegmentMs": 4.019832999999998
+      },
+      {
+        "id": 40,
+        "scenario": "path",
+        "complete": true,
+        "requests": 17,
+        "ready": 17,
+        "maxWallMs": 23.548250000000003,
+        "maxSegmentMs": 4.2286670000000015
+      },
+      {
+        "id": 44,
+        "scenario": "path",
+        "complete": true,
+        "requests": 10,
+        "ready": 10,
+        "maxWallMs": 23.657334,
+        "maxSegmentMs": 4.007041999999998
+      },
+      {
+        "id": 47,
+        "scenario": "path",
+        "complete": true,
+        "requests": 10,
+        "ready": 10,
+        "maxWallMs": 35.943625000000004,
+        "maxSegmentMs": 4.016874999999999
+      },
+      {
+        "id": 50,
+        "scenario": "path",
+        "complete": true,
+        "requests": 11,
+        "ready": 11,
+        "maxWallMs": 49.899167,
+        "maxSegmentMs": 4.052583999999996
+      },
+      {
+        "id": 53,
+        "scenario": "path",
+        "complete": true,
+        "requests": 11,
+        "ready": 11,
+        "maxWallMs": 23.512916999999995,
+        "maxSegmentMs": 4.090250000000005
+      },
+      {
+        "id": 54,
+        "scenario": "path",
+        "complete": true,
+        "requests": 10,
+        "ready": 10,
+        "maxWallMs": 46.058,
+        "maxSegmentMs": 4.426582999999994
+      },
+      {
+        "id": 56,
+        "scenario": "path",
+        "complete": true,
+        "requests": 11,
+        "ready": 11,
+        "maxWallMs": 22.743042000000003,
+        "maxSegmentMs": 4.1280419999999935
+      },
+      {
+        "id": 57,
+        "scenario": "path",
+        "complete": true,
+        "requests": 11,
+        "ready": 11,
+        "maxWallMs": 38.818625000000004,
+        "maxSegmentMs": 4.020415999999997
+      },
+      {
+        "id": 59,
+        "scenario": "path",
+        "complete": true,
+        "requests": 12,
+        "ready": 12,
+        "maxWallMs": 128.457542,
+        "maxSegmentMs": 4.052917000000008
+      },
+      {
+        "id": 60,
+        "scenario": "path",
+        "complete": true,
+        "requests": 10,
+        "ready": 10,
+        "maxWallMs": 19.824999999999996,
+        "maxSegmentMs": 4.164541999999997
+      },
+      {
+        "id": 40,
+        "scenario": "disturbed",
+        "complete": true,
+        "requests": 15,
+        "ready": 15,
+        "maxWallMs": 16.007416000000006,
+        "maxSegmentMs": 4.140459
+      },
+      {
+        "id": 44,
+        "scenario": "disturbed",
+        "complete": true,
+        "requests": 12,
+        "ready": 12,
+        "maxWallMs": 14.028749999999995,
+        "maxSegmentMs": 4.091708000000004
+      },
+      {
+        "id": 47,
+        "scenario": "disturbed",
+        "complete": true,
+        "requests": 10,
+        "ready": 10,
+        "maxWallMs": 20.279958999999998,
+        "maxSegmentMs": 4.015833999999998
+      },
+      {
+        "id": 50,
+        "scenario": "disturbed",
+        "complete": true,
+        "requests": 12,
+        "ready": 12,
+        "maxWallMs": 49.253333999999995,
+        "maxSegmentMs": 4.162458000000015
+      },
+      {
+        "id": 53,
+        "scenario": "disturbed",
+        "complete": true,
+        "requests": 9,
+        "ready": 9,
+        "maxWallMs": 34.166458,
+        "maxSegmentMs": 4.033708000000004
+      },
+      {
+        "id": 54,
+        "scenario": "disturbed",
+        "complete": true,
+        "requests": 11,
+        "ready": 11,
+        "maxWallMs": 65.420167,
+        "maxSegmentMs": 4.034791999999996
+      },
+      {
+        "id": 56,
+        "scenario": "disturbed",
+        "complete": true,
+        "requests": 9,
+        "ready": 9,
+        "maxWallMs": 14.718083,
+        "maxSegmentMs": 4.013000000000005
+      },
+      {
+        "id": 57,
+        "scenario": "disturbed",
+        "complete": true,
+        "requests": 11,
+        "ready": 11,
+        "maxWallMs": 45.071,
+        "maxSegmentMs": 4.131375000000006
+      },
+      {
+        "id": 59,
+        "scenario": "disturbed",
+        "complete": true,
+        "requests": 11,
+        "ready": 11,
+        "maxWallMs": 119.22749999999999,
+        "maxSegmentMs": 5.515917000000002
+      },
+      {
+        "id": 60,
+        "scenario": "disturbed",
+        "complete": true,
+        "requests": 12,
+        "ready": 12,
+        "maxWallMs": 18.093167,
+        "maxSegmentMs": 4.271625
+      }
+    ]
+  },
+  "browser": {
+    "host": "Headless Chromium 4x CPU; fresh browser context/module caches for each case; 390x844 and 320x568; reduced motion ON for 21 isolated hint requests and 6 cancellations, OFF for ten focus puzzles at 390x844 plus P59 at 320x568; not physical WeChat",
+    "measurement": "wall from real third-layer DOM click until observable result, heartbeat timer gap, timer callback plus first microtask continuation; longtask is host browser diagnostic and not exclusive solver attribution",
+    "cases": [
+      {
+        "id": 40,
+        "scenario": "initial",
+        "reducedMotion": true,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        },
+        "wallMs": 145.5,
+        "maxTimerTurnMs": 4.5,
+        "maxHeartbeatGapMs": 20.90000009536743,
+        "heartbeats": 23,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "cabin",
+          "index": 0
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "placement",
+          "target": {
+            "type": "cabin",
+            "index": 0
+          },
+          "text": "按住左舱转钮预览，在按钮内松手转一次。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        }
+      },
+      {
+        "id": 44,
+        "scenario": "initial",
+        "reducedMotion": true,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        },
+        "wallMs": 110,
+        "maxTimerTurnMs": 4.799999713897705,
+        "maxHeartbeatGapMs": 19.100000381469727,
+        "heartbeats": 19,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "cabin",
+          "index": 1
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "placement",
+          "target": {
+            "type": "cabin",
+            "index": 1
+          },
+          "text": "按住右舱转钮预览，在按钮内松手转一次。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        }
+      },
+      {
+        "id": 47,
+        "scenario": "initial",
+        "reducedMotion": true,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        },
+        "wallMs": 167.7000002861023,
+        "maxTimerTurnMs": 4.800000190734863,
+        "maxHeartbeatGapMs": 20.5,
+        "heartbeats": 28,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "lock",
+          "index": 0
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "lock",
+          "target": {
+            "type": "lock",
+            "index": 0
+          },
+          "text": "点左舱锁扣，固定这一侧。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        }
+      },
+      {
+        "id": 50,
+        "scenario": "initial",
+        "reducedMotion": true,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        },
+        "wallMs": 247.59999990463257,
+        "maxTimerTurnMs": 4.800000190734863,
+        "maxHeartbeatGapMs": 18.699999809265137,
+        "heartbeats": 46,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "return",
+          "id": "C"
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "placement",
+          "target": {
+            "type": "return",
+            "id": "C"
+          },
+          "text": "把描边伙伴拖回口袋，先腾出空间。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        }
+      },
+      {
+        "id": 53,
+        "scenario": "initial",
+        "reducedMotion": true,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        },
+        "wallMs": 101.90000009536743,
+        "maxTimerTurnMs": 4.800000190734863,
+        "maxHeartbeatGapMs": 19.09999990463257,
+        "heartbeats": 16,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "lock",
+          "index": 1
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "lock",
+          "target": {
+            "type": "lock",
+            "index": 1
+          },
+          "text": "点右舱锁扣，解除固定。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        }
+      },
+      {
+        "id": 54,
+        "scenario": "initial",
+        "reducedMotion": true,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        },
+        "wallMs": 222,
+        "maxTimerTurnMs": 4.800000190734863,
+        "maxHeartbeatGapMs": 17.5,
+        "heartbeats": 41,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "placement",
+          "id": "A",
+          "pose": {
+            "x": 4,
+            "y": 0,
+            "r": 2
+          }
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "placement",
+          "target": {
+            "type": "placement",
+            "id": "A",
+            "pose": {
+              "x": 4,
+              "y": 0,
+              "r": 2
+            }
+          },
+          "text": "把描边伙伴拖到虚线空位。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        }
+      },
+      {
+        "id": 56,
+        "scenario": "initial",
+        "reducedMotion": true,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        },
+        "wallMs": 133,
+        "maxTimerTurnMs": 5.699999809265137,
+        "maxHeartbeatGapMs": 19.300000190734863,
+        "heartbeats": 19,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "return",
+          "id": "E"
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "placement",
+          "target": {
+            "type": "return",
+            "id": "E"
+          },
+          "text": "把描边伙伴拖回口袋，先腾出空间。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        }
+      },
+      {
+        "id": 57,
+        "scenario": "initial",
+        "reducedMotion": true,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        },
+        "wallMs": 200.19999980926514,
+        "maxTimerTurnMs": 4.800000190734863,
+        "maxHeartbeatGapMs": 19.199999809265137,
+        "heartbeats": 37,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "return",
+          "id": "D"
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "placement",
+          "target": {
+            "type": "return",
+            "id": "D"
+          },
+          "text": "把描边伙伴拖回口袋，先腾出空间。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        }
+      },
+      {
+        "id": 59,
+        "scenario": "initial",
+        "reducedMotion": true,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        },
+        "wallMs": 617.5999999046326,
+        "maxTimerTurnMs": 5,
+        "maxHeartbeatGapMs": 19.199999809265137,
+        "heartbeats": 126,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "placement",
+          "id": "A",
+          "pose": {
+            "x": 3,
+            "y": 0,
+            "r": 1
+          }
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "placement",
+          "target": {
+            "type": "placement",
+            "id": "A",
+            "pose": {
+              "x": 3,
+              "y": 0,
+              "r": 1
+            }
+          },
+          "text": "把描边伙伴拖到虚线空位。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        }
+      },
+      {
+        "id": 60,
+        "scenario": "initial",
+        "reducedMotion": true,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        },
+        "wallMs": 111.69999980926514,
+        "maxTimerTurnMs": 4.599999904632568,
+        "maxHeartbeatGapMs": 20.09999990463257,
+        "heartbeats": 18,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "cabin",
+          "index": 0
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "placement",
+          "target": {
+            "type": "cabin",
+            "index": 0
+          },
+          "text": "按住左舱转钮预览，在按钮内松手转一次。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        }
+      },
+      {
+        "id": 40,
+        "scenario": "disturbed",
+        "reducedMotion": true,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        },
+        "wallMs": 93.80000019073486,
+        "maxTimerTurnMs": 4.900000095367432,
+        "maxHeartbeatGapMs": 20.200000286102295,
+        "heartbeats": 14,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "cabin",
+          "index": 0
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "placement",
+          "target": {
+            "type": "cabin",
+            "index": 0
+          },
+          "text": "按住左舱转钮预览，在按钮内松手转一次。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        }
+      },
+      {
+        "id": 44,
+        "scenario": "disturbed",
+        "reducedMotion": true,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        },
+        "wallMs": 71.2999997138977,
+        "maxTimerTurnMs": 4.900000095367432,
+        "maxHeartbeatGapMs": 20.699999809265137,
+        "heartbeats": 9,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "cabin",
+          "index": 0
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "placement",
+          "target": {
+            "type": "cabin",
+            "index": 0
+          },
+          "text": "按住左舱转钮预览，在按钮内松手转一次。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        }
+      },
+      {
+        "id": 47,
+        "scenario": "disturbed",
+        "reducedMotion": true,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        },
+        "wallMs": 106.7999997138977,
+        "maxTimerTurnMs": 4.400000095367432,
+        "maxHeartbeatGapMs": 20.40000009536743,
+        "heartbeats": 19,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "lock",
+          "index": 0
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "lock",
+          "target": {
+            "type": "lock",
+            "index": 0
+          },
+          "text": "点左舱锁扣，换成这一侧固定。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        }
+      },
+      {
+        "id": 50,
+        "scenario": "disturbed",
+        "reducedMotion": true,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        },
+        "wallMs": 247.2999997138977,
+        "maxTimerTurnMs": 4.799999713897705,
+        "maxHeartbeatGapMs": 17.299999713897705,
+        "heartbeats": 45,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "return",
+          "id": "C"
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "placement",
+          "target": {
+            "type": "return",
+            "id": "C"
+          },
+          "text": "把描边伙伴拖回口袋，先腾出空间。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        }
+      },
+      {
+        "id": 53,
+        "scenario": "disturbed",
+        "reducedMotion": true,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        },
+        "wallMs": 182.09999990463257,
+        "maxTimerTurnMs": 4.700000286102295,
+        "maxHeartbeatGapMs": 18.899999618530273,
+        "heartbeats": 31,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "placement",
+          "id": "D",
+          "pose": {
+            "x": 1,
+            "y": 1,
+            "r": 3
+          }
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "placement",
+          "target": {
+            "type": "placement",
+            "id": "D",
+            "pose": {
+              "x": 1,
+              "y": 1,
+              "r": 3
+            }
+          },
+          "text": "把描边伙伴拖到虚线空位。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        }
+      },
+      {
+        "id": 54,
+        "scenario": "disturbed",
+        "reducedMotion": true,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        },
+        "wallMs": 348.5,
+        "maxTimerTurnMs": 4.700000286102295,
+        "maxHeartbeatGapMs": 17.5,
+        "heartbeats": 71,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "return",
+          "id": "C"
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "placement",
+          "target": {
+            "type": "return",
+            "id": "C"
+          },
+          "text": "把描边伙伴拖回口袋，先腾出空间。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        }
+      },
+      {
+        "id": 56,
+        "scenario": "disturbed",
+        "reducedMotion": true,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        },
+        "wallMs": 68.40000009536743,
+        "maxTimerTurnMs": 4.799999713897705,
+        "maxHeartbeatGapMs": 19.90000009536743,
+        "heartbeats": 9,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "return",
+          "id": "E"
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "placement",
+          "target": {
+            "type": "return",
+            "id": "E"
+          },
+          "text": "把描边伙伴拖回口袋，先腾出空间。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        }
+      },
+      {
+        "id": 57,
+        "scenario": "disturbed",
+        "reducedMotion": true,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        },
+        "wallMs": 210.5,
+        "maxTimerTurnMs": 4.599999904632568,
+        "maxHeartbeatGapMs": 15,
+        "heartbeats": 40,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "return",
+          "id": "D"
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "placement",
+          "target": {
+            "type": "return",
+            "id": "D"
+          },
+          "text": "把描边伙伴拖回口袋，先腾出空间。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        }
+      },
+      {
+        "id": 59,
+        "scenario": "disturbed",
+        "reducedMotion": true,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        },
+        "wallMs": 596,
+        "maxTimerTurnMs": 4.900000095367432,
+        "maxHeartbeatGapMs": 17.699999809265137,
+        "heartbeats": 120,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "placement",
+          "id": "A",
+          "pose": {
+            "x": 3,
+            "y": 0,
+            "r": 1
+          }
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "placement",
+          "target": {
+            "type": "placement",
+            "id": "A",
+            "pose": {
+              "x": 3,
+              "y": 0,
+              "r": 1
+            }
+          },
+          "text": "把描边伙伴拖到虚线空位。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        }
+      },
+      {
+        "id": 60,
+        "scenario": "disturbed",
+        "reducedMotion": true,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        },
+        "wallMs": 101.5,
+        "maxTimerTurnMs": 4.800000190734863,
+        "maxHeartbeatGapMs": 20.09999990463257,
+        "heartbeats": 12,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "lock",
+          "index": 0
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "lock",
+          "target": {
+            "type": "lock",
+            "index": 0
+          },
+          "text": "点左舱锁扣，固定这一侧。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        }
+      },
+      {
+        "id": 59,
+        "scenario": "cancel-hint-collapse-0ms",
+        "reducedMotion": true,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        },
+        "wallMs": 15.5,
+        "maxTimerTurnMs": 0,
+        "maxHeartbeatGapMs": 15.5,
+        "heartbeats": 0,
+        "loadingAtCancel": true,
+        "loadingCancelledAfterMs": 3,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": null,
+        "assisted": false,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "relation",
+          "title": "关系",
+          "text": "跨边伙伴挡住转舱；可回袋或撤销重排。",
+          "expanded": false,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        }
+      },
+      {
+        "id": 59,
+        "scenario": "cancel-menu-0ms",
+        "reducedMotion": true,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        },
+        "wallMs": 13.899999618530273,
+        "maxTimerTurnMs": 0.6000003814697266,
+        "maxHeartbeatGapMs": 13.899999618530273,
+        "heartbeats": 0,
+        "loadingAtCancel": true,
+        "loadingCancelledAfterMs": 2.6999998092651367,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": null,
+        "assisted": false,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "relation",
+          "title": "关系",
+          "text": "跨边伙伴挡住转舱；可回袋或撤销重排。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": "menu",
+        "revision": 1,
+        "ambient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        }
+      },
+      {
+        "id": 59,
+        "scenario": "cancel-undo-0ms",
+        "reducedMotion": true,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        },
+        "wallMs": 15.599999904632568,
+        "maxTimerTurnMs": 0,
+        "maxHeartbeatGapMs": 15.599999904632568,
+        "heartbeats": 0,
+        "loadingAtCancel": true,
+        "loadingCancelledAfterMs": 1,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": null,
+        "assisted": false,
+        "notice": "已撤回一步，可以重新安排",
+        "guidance": null,
+        "modal": null,
+        "revision": 2,
+        "ambient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        }
+      },
+      {
+        "id": 59,
+        "scenario": "cancel-hint-collapse-8ms",
+        "reducedMotion": true,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        },
+        "wallMs": 22,
+        "maxTimerTurnMs": 4.400000095367432,
+        "maxHeartbeatGapMs": 19.59999990463257,
+        "heartbeats": 1,
+        "loadingAtCancel": true,
+        "loadingCancelledAfterMs": 21.199999809265137,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": null,
+        "assisted": false,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "relation",
+          "title": "关系",
+          "text": "跨边伙伴挡住转舱；可回袋或撤销重排。",
+          "expanded": false,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        }
+      },
+      {
+        "id": 59,
+        "scenario": "cancel-menu-8ms",
+        "reducedMotion": true,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        },
+        "wallMs": 29.800000190734863,
+        "maxTimerTurnMs": 4,
+        "maxHeartbeatGapMs": 20.800000190734863,
+        "heartbeats": 1,
+        "loadingAtCancel": true,
+        "loadingCancelledAfterMs": 22.300000190734863,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": null,
+        "assisted": false,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "relation",
+          "title": "关系",
+          "text": "跨边伙伴挡住转舱；可回袋或撤销重排。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": "menu",
+        "revision": 1,
+        "ambient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        }
+      },
+      {
+        "id": 59,
+        "scenario": "cancel-undo-8ms",
+        "reducedMotion": true,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        },
+        "wallMs": 35,
+        "maxTimerTurnMs": 4.300000190734863,
+        "maxHeartbeatGapMs": 19.199999809265137,
+        "heartbeats": 2,
+        "loadingAtCancel": true,
+        "loadingCancelledAfterMs": 21.5,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": null,
+        "assisted": false,
+        "notice": "已撤回一步，可以重新安排",
+        "guidance": null,
+        "modal": null,
+        "revision": 2,
+        "ambient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        }
+      },
+      {
+        "id": 59,
+        "scenario": "small",
+        "reducedMotion": true,
+        "width": 320,
+        "height": 568,
+        "requestAmbient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        },
+        "wallMs": 617.9000000953674,
+        "maxTimerTurnMs": 4.699999809265137,
+        "maxHeartbeatGapMs": 16.5,
+        "heartbeats": 125,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "placement",
+          "id": "A",
+          "pose": {
+            "x": 3,
+            "y": 0,
+            "r": 1
+          }
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "placement",
+          "target": {
+            "type": "placement",
+            "id": "A",
+            "pose": {
+              "x": 3,
+              "y": 0,
+              "r": 1
+            }
+          },
+          "text": "把描边伙伴拖到虚线空位。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": false,
+          "time": 0,
+          "reduced": true
+        }
+      },
+      {
+        "id": 40,
+        "scenario": "normal-motion",
+        "reducedMotion": false,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 537.6979998092651,
+          "reduced": false
+        },
+        "wallMs": 130.5,
+        "maxTimerTurnMs": 4.5,
+        "maxHeartbeatGapMs": 21.399999618530273,
+        "heartbeats": 22,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "cabin",
+          "index": 0
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "placement",
+          "target": {
+            "type": "cabin",
+            "index": 0
+          },
+          "text": "按住左舱转钮预览，在按钮内松手转一次。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": true,
+          "time": 537.6979998092651,
+          "reduced": false
+        }
+      },
+      {
+        "id": 44,
+        "scenario": "normal-motion",
+        "reducedMotion": false,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 474.40000009536743,
+          "reduced": false
+        },
+        "wallMs": 120.90000009536743,
+        "maxTimerTurnMs": 4.599999904632568,
+        "maxHeartbeatGapMs": 23.5,
+        "heartbeats": 16,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "cabin",
+          "index": 1
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "placement",
+          "target": {
+            "type": "cabin",
+            "index": 1
+          },
+          "text": "按住右舱转钮预览，在按钮内松手转一次。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": true,
+          "time": 471.2000002861023,
+          "reduced": false
+        }
+      },
+      {
+        "id": 47,
+        "scenario": "normal-motion",
+        "reducedMotion": false,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 561.8999994277954,
+          "reduced": false
+        },
+        "wallMs": 163.5,
+        "maxTimerTurnMs": 4.5,
+        "maxHeartbeatGapMs": 19.90000009536743,
+        "heartbeats": 27,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "lock",
+          "index": 0
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "lock",
+          "target": {
+            "type": "lock",
+            "index": 0
+          },
+          "text": "点左舱锁扣，固定这一侧。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": true,
+          "time": 561.8999994277954,
+          "reduced": false
+        }
+      },
+      {
+        "id": 50,
+        "scenario": "normal-motion",
+        "reducedMotion": false,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 522.9999998092651,
+          "reduced": false
+        },
+        "wallMs": 257.7000002861023,
+        "maxTimerTurnMs": 4.700000286102295,
+        "maxHeartbeatGapMs": 21.800000190734863,
+        "heartbeats": 50,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "return",
+          "id": "C"
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "placement",
+          "target": {
+            "type": "return",
+            "id": "C"
+          },
+          "text": "把描边伙伴拖回口袋，先腾出空间。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": true,
+          "time": 522.9999998092651,
+          "reduced": false
+        }
+      },
+      {
+        "id": 53,
+        "scenario": "normal-motion",
+        "reducedMotion": false,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 527.0000004768372,
+          "reduced": false
+        },
+        "wallMs": 116.2999997138977,
+        "maxTimerTurnMs": 4.599999904632568,
+        "maxHeartbeatGapMs": 16.799999713897705,
+        "heartbeats": 17,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "lock",
+          "index": 1
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "lock",
+          "target": {
+            "type": "lock",
+            "index": 1
+          },
+          "text": "点右舱锁扣，解除固定。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": true,
+          "time": 527.0000004768372,
+          "reduced": false
+        }
+      },
+      {
+        "id": 54,
+        "scenario": "normal-motion",
+        "reducedMotion": false,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 555.6999994277954,
+          "reduced": false
+        },
+        "wallMs": 215.60000038146973,
+        "maxTimerTurnMs": 4.599999904632568,
+        "maxHeartbeatGapMs": 18.90000009536743,
+        "heartbeats": 39,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "placement",
+          "id": "A",
+          "pose": {
+            "x": 4,
+            "y": 0,
+            "r": 2
+          }
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "placement",
+          "target": {
+            "type": "placement",
+            "id": "A",
+            "pose": {
+              "x": 4,
+              "y": 0,
+              "r": 2
+            }
+          },
+          "text": "把描边伙伴拖到虚线空位。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": true,
+          "time": 555.6999994277954,
+          "reduced": false
+        }
+      },
+      {
+        "id": 56,
+        "scenario": "normal-motion",
+        "reducedMotion": false,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 505.29800019073485,
+          "reduced": false
+        },
+        "wallMs": 119,
+        "maxTimerTurnMs": 4.599999904632568,
+        "maxHeartbeatGapMs": 22.100000381469727,
+        "heartbeats": 20,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "return",
+          "id": "E"
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "placement",
+          "target": {
+            "type": "return",
+            "id": "E"
+          },
+          "text": "把描边伙伴拖回口袋，先腾出空间。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": true,
+          "time": 505.29800019073485,
+          "reduced": false
+        }
+      },
+      {
+        "id": 57,
+        "scenario": "normal-motion",
+        "reducedMotion": false,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 656.5999998092651,
+          "reduced": false
+        },
+        "wallMs": 220.80000019073486,
+        "maxTimerTurnMs": 4.600000381469727,
+        "maxHeartbeatGapMs": 16.5,
+        "heartbeats": 42,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "return",
+          "id": "D"
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "placement",
+          "target": {
+            "type": "return",
+            "id": "D"
+          },
+          "text": "把描边伙伴拖回口袋，先腾出空间。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": true,
+          "time": 656.5999998092651,
+          "reduced": false
+        }
+      },
+      {
+        "id": 59,
+        "scenario": "normal-motion",
+        "reducedMotion": false,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 489.19999971389774,
+          "reduced": false
+        },
+        "wallMs": 644.5999999046326,
+        "maxTimerTurnMs": 4.700000286102295,
+        "maxHeartbeatGapMs": 21.5,
+        "heartbeats": 132,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "placement",
+          "id": "A",
+          "pose": {
+            "x": 3,
+            "y": 0,
+            "r": 1
+          }
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "placement",
+          "target": {
+            "type": "placement",
+            "id": "A",
+            "pose": {
+              "x": 3,
+              "y": 0,
+              "r": 1
+            }
+          },
+          "text": "把描边伙伴拖到虚线空位。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": true,
+          "time": 489.19999971389774,
+          "reduced": false
+        }
+      },
+      {
+        "id": 60,
+        "scenario": "normal-motion",
+        "reducedMotion": false,
+        "width": 390,
+        "height": 844,
+        "requestAmbient": {
+          "active": false,
+          "time": 564.1999996185302,
+          "reduced": false
+        },
+        "wallMs": 109.80000019073486,
+        "maxTimerTurnMs": 4.200000286102295,
+        "maxHeartbeatGapMs": 17.09999990463257,
+        "heartbeats": 19,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "cabin",
+          "index": 0
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "placement",
+          "target": {
+            "type": "cabin",
+            "index": 0
+          },
+          "text": "按住左舱转钮预览，在按钮内松手转一次。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": true,
+          "time": 564.1999996185302,
+          "reduced": false
+        }
+      },
+      {
+        "id": 59,
+        "scenario": "normal-motion",
+        "reducedMotion": false,
+        "width": 320,
+        "height": 568,
+        "requestAmbient": {
+          "active": false,
+          "time": 395.99999933242805,
+          "reduced": false
+        },
+        "wallMs": 610.9000000953674,
+        "maxTimerTurnMs": 4.799999713897705,
+        "maxHeartbeatGapMs": 18.699999809265137,
+        "heartbeats": 126,
+        "loadingCancelledAfterMs": null,
+        "longTaskSupported": true,
+        "longTasks": [],
+        "target": {
+          "type": "placement",
+          "id": "A",
+          "pose": {
+            "x": 3,
+            "y": 0,
+            "r": 1
+          }
+        },
+        "assisted": true,
+        "notice": null,
+        "guidance": {
+          "kind": "hint",
+          "layer": "placement",
+          "target": {
+            "type": "placement",
+            "id": "A",
+            "pose": {
+              "x": 3,
+              "y": 0,
+              "r": 1
+            }
+          },
+          "text": "把描边伙伴拖到虚线空位。",
+          "expanded": true,
+          "revision": 1
+        },
+        "modal": null,
+        "revision": 1,
+        "ambient": {
+          "active": true,
+          "time": 395.99999933242805,
+          "reduced": false
+        }
+      }
+    ],
+    "summary": {
+      "requests": 32,
+      "ready": 32,
+      "cancellations": 6,
+      "reducedMotion": {
+        "requests": 21,
+        "ready": 21,
+        "wallMs": {
+          "p95": 617.5999999046326,
+          "max": 617.9000000953674
+        },
+        "maxTimerTurnMs": 5.699999809265137,
+        "maxHeartbeatGapMs": 20.90000009536743,
+        "longTasks": []
+      },
+      "normalMotion": {
+        "requests": 11,
+        "ready": 11,
+        "wallMs": {
+          "p95": null,
+          "max": 644.5999999046326
+        },
+        "maxTimerTurnMs": 4.799999713897705,
+        "maxHeartbeatGapMs": 23.5,
+        "longTasks": []
+      },
+      "errors": []
+    }
+  },
+  "regression": {
+    "demo": {
+      "tests": 962,
+      "pass": 960,
+      "fail": 2,
+      "skipped": 0,
+      "unrelatedFailures": [
+        "demo/tests/current-guide-paths.test.js:42 — star-chart-puzzle/traditional.png differs from provenance SHA; this task did not edit that image or manifest",
+        "demo/tests/current-guide-paths.test.js:109 — star-chart-puzzle screens manifest.state differs from spec.state; not changed by hint work"
+      ]
+    },
+    "wechatHost": {
+      "tests": 165,
+      "pass": 165,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "renderPerformance": {
+    "host": "headless Chromium, 390x844, requested DPR3 capped2, CPU throttle 4x; not a physical device",
+    "frames": 178,
+    "frameCostMs": {
+      "p50": 1.5,
+      "p95": 2.299999713897705,
+      "max": 7.099999904632568
+    },
+    "frameIntervalMs": {
+      "p50": 50,
+      "p95": 50.100000000000364,
+      "max": 66.69999999999982
+    },
+    "turns": 8,
+    "assetRequestsDuringTurns": 0,
+    "residentImages": 12,
+    "decodedRGBABytes": 21878140,
+    "canvasPixels": 1316640,
+    "modalStopped": true,
+    "reducedStopped": true,
+    "backgroundStoppedAndReleased": true,
+    "errors": []
+  },
+  "notVerified": [
+    "Physical WeChat devices and weak-device scheduling",
+    "Arbitrary untested states beyond tested legal perturbations",
+    "Overall 60fps under 4x CPU: current frame interval P95 remains 50.1ms"
+  ]
+}

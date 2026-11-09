@@ -1,0 +1,46 @@
+{
+  "source": "Current browser development entry, isolated test/practice localStorage; main 16 progression uses real mouse/button inputs. No native-device or final-art approval claim.",
+  "viewports": [
+    "320x568",
+    "390x844",
+    "430x932"
+  ],
+  "sourceHashScope": "Repository runtime files; packaged byte equivalence requires the separate package checks.",
+  "sourceHashes": {
+    "slice.js": "07bf9725bc3363d7666596aac5239a97b2dfd251b6d234e7740a308b4afab2d0",
+    "slice-view.js": "f0ebd41801720af47f64d44bcfd83671860683140a3f44fbd206a47c4ac1e02d",
+    "slice-input.js": "6355dc41ef66415a3938c3e5a97f8915133bcdb8d5416a9ea33fa59c4d6a3114",
+    "opening.js": "f3e8211a647cb52b0d969d52bd77eb0f044025171bf51b375d5c47d74d2c34bc",
+    "games.js": "3f36ed4066457fcd1a3efc15d4a05810b4b1e5c4bc61748b05d3ed769165457e",
+    "journey.js": "816627aca7082dc70b1828445eb9f7fbddb37ba7ec19dd56aef6afbd4a8dc69f",
+    "jigsaw-levels.js": "9a1ba576d686cc811f3d9d6b9a06f503a776cd150ef87f3503688df730fccb43",
+    "bridge-levels.js": "91ffab18faf56e35f2971f04cba656b4ec46bdbf8f4ab9bc0c02ae97c2126ee0",
+    "signal-levels.js": "b777a364bb1d95855df845d8a946cc14db582c9908cdce7d111a054463609972",
+    "rules-help.js": "92b5056207a5120092d373049bd15961a94db030094d453360d08b578790a089",
+    "slice.css": "bd56867d55ececc875486edce8bbe899eec7586693f24837f513843588e101b6",
+    "index.html": "e3b4278ff0d44cc2e16bccdea9f76daa7ef5c4fb39ebb240e5c22ca64a665591",
+    "opening.html": "a06dc58f9af6b4dd9529f2f601116a02b7120b41d4d62c727f2cfc147c17083e"
+  },
+  "deployment": "standalone package under URL subdirectory",
+  "requestedFiles": 40,
+  "networkErrors": [],
+  "reports": [
+    {
+      "name": "16-real-input-sequential-unlocks-result-resume-old-save-isolation",
+      "passed": true
+    },
+    {
+      "name": "preview-cancel-undo-fixed-heavy-lostcapture-trial-camera-signal-side-rotation",
+      "passed": true
+    },
+    {
+      "name": "320x568-390x844-430x932-larger-boards-and-real-jigsaw-pagination",
+      "passed": true
+    },
+    {
+      "name": "additional-first-chapter-candidate-practice-real-input",
+      "passed": true
+    }
+  ],
+  "pageErrors": []
+}

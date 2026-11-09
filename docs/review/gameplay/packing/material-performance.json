@@ -1,0 +1,62 @@
+{
+  "scope": "current packing short-pile material renderer, compact layout, Noto Serif SC display face and bounded static-body cache",
+  "physicalDevice": false,
+  "sourceHashes": {
+    "demo/packing-plush.js": "0619e11c75e9507cbc933678dcf6de1cbf3f669b194151e10b9efbaad37aeb01",
+    "demo/packing-draw.js": "3726a3d91f5e7a611b1d1d1fd592f1ae779d047d925ded0d45996939b51f540c",
+    "demo/packing-view.js": "02b7b35f1ab6bec677fea0a322e7e8f6679c2a56ba889f2d294c7eb7ee529e07",
+    "demo/render.js": "abcdf238cee6ff535b59791c5029d81cb6d707fc0707d66281b35697d1144c7a",
+    "demo/journal-art.js": "86dbc43614c756d977bdd4169881747770ec6a41714e156c15186d9ef015766a",
+    "demo/packing-art.js": "cb909b727116289351484129b180bac02a09616997f621460a100f6ee1bc99a5",
+    "assets/art/journal-native/manifest.json": "0122baa978f6c1886fc823196e18175cd8d2aeffffa05f89d79b2b36e7651bdb",
+    "assets/fonts/manifest.json": "dfb32ff00647cf4199a56e46d0011543e6d01ca014b74282a8fe4ffa4ceb98d1"
+  },
+  "normal": {
+    "host": "headless Chromium, 390x844, requested DPR3 capped2, CPU throttle 1x; not a physical device",
+    "frames": 377,
+    "frameCostMs": {
+      "p50": 0.20000028610229492,
+      "p95": 0.40000009536743164,
+      "max": 2.6999998092651367
+    },
+    "frameIntervalMs": {
+      "p50": 16.699999999999818,
+      "p95": 16.700000000000728,
+      "max": 16.800000000000182
+    },
+    "turns": 8,
+    "assetRequestsDuringTurns": 0,
+    "residentImages": 12,
+    "decodedRGBABytes": 22776872,
+    "canvasPixels": 1316640,
+    "modalStopped": true,
+    "reducedStopped": true,
+    "backgroundStoppedAndReleased": true,
+    "errors": []
+  },
+  "cpu4x": {
+    "host": "headless Chromium, 390x844, requested DPR3 capped2, CPU throttle 4x; not a physical device",
+    "frames": 188,
+    "frameCostMs": {
+      "p50": 1.0999999046325684,
+      "p95": 1.9000000953674316,
+      "max": 10.700000286102295
+    },
+    "frameIntervalMs": {
+      "p50": 49.899999999999636,
+      "p95": 50.09999999999991,
+      "max": 50.100000000000364
+    },
+    "turns": 8,
+    "assetRequestsDuringTurns": 0,
+    "residentImages": 12,
+    "decodedRGBABytes": 22776872,
+    "canvasPixels": 1316640,
+    "modalStopped": true,
+    "reducedStopped": true,
+    "backgroundStoppedAndReleased": true,
+    "errors": []
+  },
+  "staticBodyCacheLimitBytes": 2097152,
+  "interpretation": "Normal Chromium frame interval p95 16.7ms; CPU4x p95 50.1ms. These are browser observations, not a physical-phone 60fps claim. Image decode bytes exclude the separately bounded static-body canvas cache and host overhead."
+}
