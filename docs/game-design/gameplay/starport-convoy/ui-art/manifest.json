@@ -1,0 +1,325 @@
+{
+  "classification": "current-common-ui-design-concepts-not-runtime",
+  "generator": "built-in imagegen; preserved rule-state details are separately classified",
+  "referenceImage": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-a947bbe5-bce5-419d-8c24-0cdcaf175dcb.png",
+  "scope": "当前设计母版及仍有独立用途的局部／容量参考；非运行截图",
+  "limits": [
+    "未修改游戏代码、真实运行截图、规则或关卡编排。",
+    "生成稿的精确坐标、触区、字形和题面几何须在分层制作与实装时校验。",
+    "纸卡与拼图的320小屏图为容量方案；不是已通过的触控适配。"
+  ],
+  "frames": [
+    {
+      "title": "星港编队",
+      "status": "current-common-ui-concept-replacement",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-4a69af65-a7e3-4dde-a7c5-bcecde98c48b.png",
+      "width": 852,
+      "height": 1846,
+      "sha256": "a22e13d2a14a56a24de11e82fb6bc2b05e074c07d4d1879ddd8a00fb1cd21842",
+      "targetViewport": [
+        390,
+        844
+      ],
+      "kind": "imagegen-concept",
+      "deviceRun": false,
+      "file": "board.png",
+      "bytes": 2326007,
+      "generator": "built-in imagegen",
+      "userArtApproval": false,
+      "reviewScope": "用户授权更新到共用组件方案；本批图片尚未逐张最终认可",
+      "inputReferences": [
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/convoy.png",
+          "bytes": 2546471,
+          "sha256": "f0c0ade826b90239ca3f43cd2c035f4652e3b3a763465e6b65bb455cf97b4c34",
+          "width": 852,
+          "height": 1846
+        },
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/weaving.png",
+          "bytes": 2333177,
+          "sha256": "d3cc78f8dd53f2807b72f3ed347fdef35165bf579009e25d677d4acca14cb83d",
+          "width": 853,
+          "height": 1844
+        },
+        {
+          "file": "docs/game-design/shared/gameplay-ui-master/five-gameplay-sheet.png",
+          "bytes": 2358643,
+          "sha256": "7470077cad3f08d136f1f835a176d98c0f7061cd074409b198ccd7ae56d3a4cf",
+          "width": 1897,
+          "height": 829
+        }
+      ],
+      "promptEntry": "convoy-board",
+      "currentRefinement": "../../../../../assets/art/reference/gameplay-ui-master/concept-prompts.json",
+      "nativeViewportVerified": false
+    },
+    {
+      "id": "board-timer",
+      "title": "局内计时HUD",
+      "file": "board-timer.png",
+      "width": 852,
+      "height": 1846,
+      "sha256": "30adae65270ba4f7236cafb34f98a200b2f7bb616938abb2abefaa65123f6edb",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-165d4fa6-7855-4826-a6f6-71c417810e9a.png",
+      "designSummary": "共用外壳，HUD次级指标替换为参考剩余01:42；自选挑战参考，非主线强制计时。",
+      "bytes": 2134220,
+      "status": "current-common-ui-concept-replacement",
+      "kind": "imagegen-concept",
+      "deviceRun": false,
+      "generator": "built-in imagegen",
+      "userArtApproval": false,
+      "reviewScope": "用户授权更新到共用组件方案；本批图片尚未逐张最终认可",
+      "inputReferences": [
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/input-5c234b448e46.png",
+          "bytes": 1984558,
+          "sha256": "5c234b448e4613780929dc627e9845885326c8be8d69228b4b0da37389d70966",
+          "width": 852,
+          "height": 1846
+        },
+        {
+          "bytes": 2326007,
+          "sha256": "a22e13d2a14a56a24de11e82fb6bc2b05e074c07d4d1879ddd8a00fb1cd21842",
+          "file": "docs/game-design/gameplay/starport-convoy/ui-art/board.png"
+        }
+      ],
+      "promptEntry": "convoy-timer",
+      "currentRefinement": "../../../../../assets/art/reference/gameplay-ui-master/concept-prompts.json",
+      "targetViewport": [
+        390,
+        844
+      ],
+      "nativeViewportVerified": false
+    },
+    {
+      "id": "level-map",
+      "title": "线性关卡星图",
+      "file": "../../../../../assets/art/reference/route-refinement/references/convoy-level-map.png",
+      "width": 852,
+      "height": 1846,
+      "sha256": "dcd9295e59819620adad0753d3d0db9021a4b2596ef0273cbed34ec2abf11273",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-b8033508-acba-4094-8273-15aab2ad47a5.png",
+      "designSummary": "仅保留1–60关单路径的架构参考；旧整页布局不作为当前航线基准，见 route/concepts。"
+    },
+    {
+      "id": "victory",
+      "title": "胜利结算",
+      "file": "victory.png",
+      "width": 852,
+      "height": 1846,
+      "sha256": "ff24a7d7040e3d2c4fa78da30db3e23ac92a801e4a2b57a6f06bd85db8bba6f4",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-e805c0c5-2a4d-479d-9448-b52bddb58f52.png",
+      "designSummary": "共用外壳与胜利纸卡；3/3、14格、0次提示为示例；下一关由玩家主动选择。",
+      "bytes": 2003989,
+      "status": "current-common-ui-concept-replacement",
+      "kind": "imagegen-concept",
+      "deviceRun": false,
+      "generator": "built-in imagegen",
+      "userArtApproval": false,
+      "reviewScope": "用户授权更新到共用组件方案；本批图片尚未逐张最终认可",
+      "inputReferences": [
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/input-a25cd8e22759.png",
+          "bytes": 2073065,
+          "sha256": "a25cd8e22759e476ded9587a210b7e60e27856e4e7fd10ac59bee583bb8b6e2b",
+          "width": 852,
+          "height": 1846
+        },
+        {
+          "bytes": 2326007,
+          "sha256": "a22e13d2a14a56a24de11e82fb6bc2b05e074c07d4d1879ddd8a00fb1cd21842",
+          "file": "docs/game-design/gameplay/starport-convoy/ui-art/board.png"
+        },
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/input-0e4433223f83.png",
+          "bytes": 2034022,
+          "sha256": "0e4433223f8312488dd925c24ec860fc0125e7a386fff83af538fe5fcfd936d9",
+          "width": 852,
+          "height": 1846
+        },
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/input-14d8c8d688da.png",
+          "bytes": 2128209,
+          "sha256": "14d8c8d688da40dc954ae9e9ceb6a86b91727d3d0738eda7fd6c99102d4d6021",
+          "width": 852,
+          "height": 1846
+        }
+      ],
+      "promptEntry": "convoy-victory",
+      "currentRefinement": "../../../../../assets/art/reference/gameplay-ui-master/concept-prompts.json",
+      "targetViewport": [
+        390,
+        844
+      ],
+      "nativeViewportVerified": false
+    },
+    {
+      "id": "pause",
+      "title": "暂停与设置",
+      "file": "pause.png",
+      "width": 852,
+      "height": 1846,
+      "sha256": "67d0a042b876662377d3984afd81a77f3c5842687ec5d0cb3dd07c4e4ca2e895",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-d2b7c6e6-b9c8-4763-8386-8d82b0de9b9b.png",
+      "designSummary": "音乐音效、继续、重开、说明及返回；保留路线。",
+      "bytes": 1990598,
+      "status": "current-common-ui-concept-replacement",
+      "kind": "imagegen-concept",
+      "deviceRun": false,
+      "generator": "built-in imagegen",
+      "userArtApproval": false,
+      "reviewScope": "用户授权更新到共用组件方案；本批图片尚未逐张最终认可",
+      "inputReferences": [
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/input-280b2b4cbd91.png",
+          "bytes": 2083403,
+          "sha256": "280b2b4cbd91f29a15ad1bea687bf6478bfaa9c550300925e0996790fe12b520",
+          "width": 852,
+          "height": 1846
+        },
+        {
+          "bytes": 2326007,
+          "sha256": "a22e13d2a14a56a24de11e82fb6bc2b05e074c07d4d1879ddd8a00fb1cd21842",
+          "file": "docs/game-design/gameplay/starport-convoy/ui-art/board.png"
+        }
+      ],
+      "promptEntry": "convoy-pause",
+      "currentRefinement": "../../../../../assets/art/reference/gameplay-ui-master/concept-prompts.json",
+      "targetViewport": [
+        390,
+        844
+      ],
+      "nativeViewportVerified": false
+    },
+    {
+      "id": "retry",
+      "title": "失败重试",
+      "file": "retry.png",
+      "width": 852,
+      "height": 1846,
+      "sha256": "85ebf8493e518e789b9a3343d425a6d3622e517514a4dcab977cefd698d8e260",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-7b971338-420f-425d-ac5f-943052a287a7.png",
+      "designSummary": "连接失败原因、返回编辑、撤销与重跑；不引入步数耗尽机制。",
+      "bytes": 2140461,
+      "status": "current-common-ui-concept-replacement",
+      "kind": "imagegen-concept",
+      "deviceRun": false,
+      "generator": "built-in imagegen",
+      "userArtApproval": false,
+      "reviewScope": "用户授权更新到共用组件方案；本批图片尚未逐张最终认可",
+      "inputReferences": [
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/input-1320cff6a80a.png",
+          "bytes": 2033811,
+          "sha256": "1320cff6a80aea829ec35cecea3bda85d257999ce51e0eb8e68d0474ccb2f3a8",
+          "width": 852,
+          "height": 1846
+        },
+        {
+          "bytes": 2326007,
+          "sha256": "a22e13d2a14a56a24de11e82fb6bc2b05e074c07d4d1879ddd8a00fb1cd21842",
+          "file": "docs/game-design/gameplay/starport-convoy/ui-art/board.png"
+        }
+      ],
+      "promptEntry": "convoy-retry",
+      "currentRefinement": "../../../../../assets/art/reference/gameplay-ui-master/concept-prompts.json",
+      "targetViewport": [
+        390,
+        844
+      ],
+      "nativeViewportVerified": false
+    },
+    {
+      "id": "tutorial",
+      "title": "标准规则教学",
+      "file": "tutorial.png",
+      "width": 852,
+      "height": 1846,
+      "sha256": "d86d4ec698548c51c810e592fc291f9cafb31c6e2da124126a8fb1c9223a67f0",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-4dbef1fb-dadc-43dc-bbd1-7ae206a51be4.png",
+      "designSummary": "共用外壳与两车0/2教学；保留开始铺轨、稍后再看与关闭，不声明新全局题号。",
+      "bytes": 2273087,
+      "status": "current-common-ui-concept-replacement",
+      "kind": "imagegen-concept",
+      "deviceRun": false,
+      "generator": "built-in imagegen",
+      "userArtApproval": false,
+      "reviewScope": "用户授权更新到共用组件方案；本批图片尚未逐张最终认可",
+      "inputReferences": [
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/input-8ba392778849.png",
+          "bytes": 2182017,
+          "sha256": "8ba3927788495a86b43c02e2af97c24cc57236c2e96e28f835c4399a9f3714ef",
+          "width": 852,
+          "height": 1846
+        },
+        {
+          "bytes": 2326007,
+          "sha256": "a22e13d2a14a56a24de11e82fb6bc2b05e074c07d4d1879ddd8a00fb1cd21842",
+          "file": "docs/game-design/gameplay/starport-convoy/ui-art/board.png"
+        }
+      ],
+      "promptEntry": "convoy-tutorial",
+      "currentRefinement": "../../../../../assets/art/reference/gameplay-ui-master/concept-prompts.json",
+      "targetViewport": [
+        390,
+        844
+      ],
+      "nativeViewportVerified": false
+    },
+    {
+      "id": "hint",
+      "title": "分层提示",
+      "file": "hint.png",
+      "width": 935,
+      "height": 1683,
+      "sha256": "634198b3623a97012db878cec5d8d13d79229b2b8a0fe9cb096363ead3ac9b82",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-91f3dd3c-5ee1-4af6-9dda-e5c8533bf72c.png",
+      "designSummary": "铜灯纸卡、汇合关系示意与自愿展开下一层提示。",
+      "bytes": 2262856,
+      "status": "current-common-ui-concept-replacement",
+      "kind": "imagegen-concept",
+      "deviceRun": false,
+      "generator": "built-in imagegen",
+      "userArtApproval": false,
+      "reviewScope": "用户授权更新到共用组件方案；本批图片尚未逐张最终认可",
+      "inputReferences": [
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/input-23f8ec60998e.png",
+          "bytes": 2165045,
+          "sha256": "23f8ec60998e78c5fe9778874350836d362a8b59e9c86fe5bbe0ea4d9d30703d",
+          "width": 852,
+          "height": 1846
+        },
+        {
+          "bytes": 2326007,
+          "sha256": "a22e13d2a14a56a24de11e82fb6bc2b05e074c07d4d1879ddd8a00fb1cd21842",
+          "file": "docs/game-design/gameplay/starport-convoy/ui-art/board.png"
+        }
+      ],
+      "promptEntry": "convoy-hint",
+      "currentRefinement": "../../../../../assets/art/reference/gameplay-ui-master/concept-prompts.json",
+      "targetViewport": [
+        390,
+        844
+      ],
+      "nativeViewportVerified": false
+    }
+  ],
+  "designRules": [
+    "五玩法融入一期150关单路径，不新增专属大厅、挑战中心或玩法导航。",
+    "系统浮层复用标准容器；局内保留工具与试运行动作。",
+    "计时图仅是自选挑战参考，不属于当前24关或一期主线强制规则。",
+    "图中关号与统计为设计示例，实际编排以一期路线表为准。"
+  ],
+  "currentRefinement": "../../../../../assets/art/reference/gameplay-ui-master/concept-prompts.json",
+  "reviewScope": "保留已有基准的来源与认可范围；整理不扩大认可，不代表全状态或实装验收。",
+  "currentAtlas": "../../../../../demo/tools/gameplay-art-review/starport-convoy/index.html",
+  "userArtApproval": false,
+  "deviceRun": false,
+  "approval": "共用组件方案与查看型主动作已明确；用户授权更新文件，不等于本批图片逐张最终美术认可",
+  "currentMasterSystem": "../../../shared/gameplay-ui-master/README.md",
+  "currentDelivery": "../../../../../assets/art/reference/gameplay-ui-master/concept-update-manifest.json",
+  "atlasMigrationStatus": "cover-synchronized; existing-state-and-size-sheets-not-reexported"
+}

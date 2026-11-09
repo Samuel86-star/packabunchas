@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#284b48" />
+    <meta
+      name="description"
+      content="铺一条路，让伙伴按约定的次序会合。24道温暖星港谜题，随时停下，随时继续。"
+    />
+    <title>星港编队 · 一起出发</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <svg
+      class="icon-library"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <defs>
+        <symbol id="i-settings" viewBox="0 0 24 24">
+          <path
+            d="m9 3-1 3-3 1 1 3-2 2 2 2-1 3 3 1 1 3h6l1-3 3-1-1-3 2-2-2-2 1-3-3-1-1-3Z"
+          />
+          <circle cx="12" cy="12" r="3" />
+        </symbol>
+        <symbol id="i-book" viewBox="0 0 24 24">
+          <path
+            d="M12 5C8 2 4 3 2 4v15c4-2 7-1 10 1 3-2 6-3 10-1V4c-4-2-7-1-10 1Zm0 0v15M5 8h4m-4 4h4m6-4h4m-4 4h4"
+          />
+        </symbol>
+        <symbol id="i-map" viewBox="0 0 24 24">
+          <path d="m3 4 6 2 6-2 6 2v14l-6-2-6 2-6-2Zm6 2v14m6-16v14" />
+        </symbol>
+        <symbol id="i-track" viewBox="0 0 24 24">
+          <path
+            d="M3 19c11 0 7-14 18-14M3 15c7 0 4-14 18-14M4 14v6m4-9 4 3m-1-8 5 3m1-8 2 5"
+          />
+        </symbol>
+        <symbol id="i-erase" viewBox="0 0 24 24">
+          <path d="m3 14 10-11 8 7-10 11H9Zm5-5 8 7m-5 5h11" />
+        </symbol>
+        <symbol id="i-undo" viewBox="0 0 24 24">
+          <path d="m8 3-6 6 6 6M2 9h11a7 7 0 0 1 0 14" />
+        </symbol>
+        <symbol id="i-hint" viewBox="0 0 24 24">
+          <path
+            d="M9 17c0-4-5-5-4-10C6 0 18 0 19 7c1 5-4 6-4 10Zm0 3h6m-5 3h4"
+          />
+        </symbol>
+      </defs>
+    </svg>
+    <div id="boot-status" class="boot paper" role="status">
+      正在打开星港手帐…<button
+        id="boot-retry"
+        type="button"
+        hidden
+        onclick="location.reload()"
+      >
+        重新打开
+      </button>
+    </div>
+    <noscript
+      ><p class="paper boot">
+        星港编队需要启用 JavaScript 才能铺轨和运行。
+      </p></noscript
+    >
+    <section id="home" class="screen" hidden aria-label="星港首页">
+      <nav class="nav">
+        <button
+          id="home-settings"
+          class="round"
+          type="button"
+          aria-label="设置"
+        >
+          <svg><use href="#i-settings" /></svg></button
+        ><button
+          id="home-rules"
+          class="round"
+          type="button"
+          aria-label="玩法说明"
+        >
+          <svg><use href="#i-book" /></svg>
+        </button>
+      </nav>
+      <header class="home-title">
+        <p>星际拼客 · 航站手帐</p>
+        <h1>星港编队</h1>
+        <span>铺一条路，让伙伴一起出发</span>
+      </header>
+      <canvas
+        id="harbor"
+        width="680"
+        height="520"
+        aria-label="三艘伙伴小艇停靠在暖色星港"
+      ></canvas>
+      <section class="home-card paper">
+        <span class="eyebrow" id="home-chapter"></span>
+        <p id="home-summary"></p>
+        <div id="home-stamps" class="stamps" aria-label="章节完成记录"></div>
+        <p class="muted" id="home-progress"></p>
+      </section>
+      <button id="home-continue" class="primary" type="button">
+        开始第一趟航行
+      </button>
+      <button id="home-chapters" class="secondary" type="button">
+        翻开航站手帐
+      </button>
+      <p id="home-save-status" class="save-status" aria-live="polite"></p>
+      <p class="home-note">
+        没有倒计时，走错也没关系。<br />离开时，铺好的路线会留在这里。
+      </p>
+    </section>
+    <main id="game" class="screen" hidden>
+      <section id="goal-header" class="goal paper" aria-label="归队目标">
+        <div class="goal-row">
+          <span class="target-sequence"
+            >归队顺序 <strong id="goal-order"></strong></span
+          ><span id="budget"></span>
+        </div>
+        <div class="arrival-row">
+          <canvas
+            id="arrival-strip"
+            width="312"
+            height="76"
+            aria-label="归队队列，浅色小艇等待到达"
+          ></canvas
+          ><span id="arrival-count"></span>
+        </div>
+      </section>
+      <div id="game-content" class="game-content">
+        <div class="mission-heading">
+          <nav class="nav" aria-label="游戏导航">
+            <button
+              id="settings-open"
+              class="round"
+              type="button"
+              aria-label="设置"
+            >
+              <svg><use href="#i-settings" /></svg></button
+            ><button
+              id="rules-open"
+              class="round"
+              type="button"
+              aria-label="玩法说明"
+            >
+              <svg><use href="#i-book" /></svg></button
+            ><button
+              id="levels-open"
+              class="round"
+              type="button"
+              aria-label="选择关卡"
+            >
+              <svg><use href="#i-map" /></svg>
+            </button>
+          </nav>
+          <header class="heading paper">
+            <span class="eyebrow" id="chapter-name"></span>
+            <h1 id="level-title"></h1>
+          </header>
+        </div>
+
+        <div class="view-tools" id="view-tools" hidden>
+          <span id="view-label"></span
+          ><button id="view-toggle" class="small-button" type="button">
+            放大铺轨
+          </button>
+        </div>
+        <div id="board-wrap" class="board-wrap">
+          <canvas
+            id="board"
+            tabindex="0"
+            aria-label="星港轨道棋盘；可用方向键选格，空格连接或拆除"
+          ></canvas>
+        </div>
+        <p class="scroll-note" id="board-note"></p>
+        <p class="level-brief" id="level-brief"></p>
+        <section class="status paper" aria-live="polite" aria-atomic="true">
+          <strong id="status"></strong><span id="status-detail"></span>
+        </section>
+        <section id="coach" class="paper coach" hidden>
+          <span class="eyebrow" id="coach-step">第一趟航行</span>
+          <p id="coach-text"></p>
+          <button
+            id="coach-close"
+            type="button"
+            class="close"
+            aria-label="收起操作引导"
+          >
+            ×
+          </button>
+        </section>
+        <section id="hint-panel" class="paper hint-panel" hidden>
+          <button
+            id="hint-close"
+            type="button"
+            class="close"
+            aria-label="关闭提示"
+          >
+            ×</button
+          ><strong id="hint-title">旅途提示</strong>
+          <p id="hint-text"></p>
+          <button id="hint-more" class="small-button" type="button">
+            再给一点提示
+          </button>
+        </section>
+        <section id="victory" class="paper victory" hidden>
+          <span class="seal" id="victory-seal">顺利归队</span>
+          <h2 id="victory-title"></h2>
+          <p id="victory-detail"></p>
+          <p class="muted" id="victory-chapter"></p>
+          <div class="dialog-actions">
+            <button id="next" type="button" class="primary">继续下一关</button
+            ><button id="replay" type="button">回看路线</button
+            ><button id="victory-levels" type="button">回到星港</button>
+          </div>
+        </section>
+      </div>
+      <footer id="control-deck" class="control-deck" aria-label="游戏操作">
+        <div class="control-row">
+          <div class="toolbox" aria-label="编辑工具">
+            <button id="tool-draw" type="button" aria-pressed="true">
+              <svg><use href="#i-track" /></svg>铺轨</button
+            ><button id="tool-erase" type="button" aria-pressed="false">
+              <svg><use href="#i-erase" /></svg>拆除</button
+            ><button id="undo" type="button">
+              <svg><use href="#i-undo" /></svg>撤销</button
+            ><button id="hint" type="button">
+              <svg><use href="#i-hint" /></svg>提示
+            </button>
+          </div>
+          <div class="run-controls">
+            <button id="run" class="primary" type="button">试运行</button
+            ><button id="step" type="button" hidden>单步</button
+            ><button id="edit" type="button" hidden>改路线</button>
+          </div>
+        </div>
+        <p id="save-status" class="save-status" aria-live="polite"></p>
+        <button id="save-repair" type="button" hidden>修复存档</button
+        ><a id="exit" class="exit" href="?chapters">‹　返回航站手帐</a>
+      </footer>
+    </main>
+    <dialog id="level-dialog">
+      <div class="dialog-paper chapter-book">
+        <button
+          id="level-close"
+          class="close"
+          type="button"
+          aria-label="关闭手帐"
+        >
+          ×</button
+        ><span class="eyebrow">你的星港旅程</span>
+        <h2>航站手帐</h2>
+        <p class="book-intro">
+          每一站，学会一种新的会合方式。<br />可以按顺序出发，也可以挑一站试试。
+        </p>
+        <div id="level-list" class="level-list"></div>
+        <button id="book-home" class="exit" type="button">‹　返回星港</button>
+      </div>
+    </dialog>
+    <dialog id="rules-dialog">
+      <div class="dialog-paper rules-paper">
+        <button
+          id="rules-close"
+          class="close"
+          type="button"
+          aria-label="关闭玩法说明"
+        >
+          ×</button
+        ><span class="eyebrow">航行备忘</span>
+        <h2>铺好路，一起走</h2>
+        <ol class="rules-list">
+          <li>
+            <strong>沿格子铺轨</strong>
+            <p>
+              从艇旁拖过相邻格，松手铺下一笔。也能先点起点，再逐格点相邻格。走错可以免费拆除或撤销。
+            </p>
+          </li>
+          <li>
+            <strong>接通以后，还要安排先后</strong>
+            <p>
+              小艇同时出发，每拍一格。绕路能让一艘艇晚一点到；前后跟随可以，同拍碰面或对向换位会停下。
+            </p>
+          </li>
+          <li>
+            <strong>会合只发生在汇口</strong>
+            <p>
+              铜色固定轨不能拆，汇口按箭头通行。普通格最多两个端口，不能临时接成岔路。
+            </p>
+          </li>
+          <li>
+            <strong>带伙伴按约定归队</strong>
+            <p>
+              看题面上的编号顺序。有轨道额度时，起点与出口也算新轨，固定旧轨不占额度。
+            </p>
+          </li>
+        </ol>
+        <p class="muted">
+          电脑也可用方向键选格，空格连接或拆除，Ctrl / ⌘ + Z 撤销。
+        </p>
+        <button id="rules-done" class="primary" type="button">
+          知道了，去试试
+        </button>
+      </div>
+    </dialog>
+    <dialog id="settings-dialog">
+      <div class="dialog-paper settings-paper">
+        <button
+          id="settings-close"
+          class="close"
+          type="button"
+          aria-label="关闭设置"
+        >
+          ×
+        </button>
+        <h2>让旅途舒服一点</h2>
+        <div class="setting-row">
+          <span>轻柔音效</span
+          ><button id="setting-sound" type="button" aria-pressed="true">
+            开
+          </button>
+        </div>
+        <div class="setting-row">
+          <span>港湾音乐</span
+          ><button id="setting-music" type="button" aria-pressed="false">
+            关
+          </button>
+        </div>
+        <div class="setting-row">
+          <span>轻动效</span
+          ><button id="setting-motion" type="button" aria-pressed="false">
+            关
+          </button>
+        </div>
+        <p class="muted" id="preferences-status"></p>
+        <button id="restart" type="button">重玩本关</button>
+        <div id="restart-confirm" hidden>
+          <p>清除本关路线，重新开始？</p>
+          <div class="dialog-actions">
+            <button id="restart-yes" type="button">重新开始</button
+            ><button id="restart-no" type="button">保留路线</button>
+          </div>
+        </div>
+        <p class="settings-footnote">
+          进度保存在当前浏览器。<br />清除网站数据会同时清除这份旅程。
+        </p>
+      </div>
+    </dialog>
+    <script type="module" src="boot.js"></script>
+  </body>
+</html>
