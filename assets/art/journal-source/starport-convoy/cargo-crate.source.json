@@ -1,0 +1,6 @@
+{
+  "asset": "cargo-crate.png",
+  "tool": "OpenAI built-in image_gen, transparent background",
+  "references": ["assets/art/journal-source/starport-convoy/boat-hull.png"],
+  "prompt": "Create one isolated production game sprite: a single square wooden cargo crate viewed exactly straight from above, no perspective or tilt. It must fit entirely in one square game cell and read clearly at 44 pixels. Match the reference's richly detailed warm handmade watercolor and paper-fiber finish, with soft contact shadow. Warm aged wood, dark brown outer frame, two clear wooden braces forming an X, and small brass rivets. Moderate texture, simple strong silhouette. Fill most of the image with the crate while preserving its complete edges and a narrow transparent margin. Truly transparent background. No text, symbols, labels, characters, extra objects, grid, floor, scenery, or perspective projection."
+}

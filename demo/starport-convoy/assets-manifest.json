@@ -1,0 +1,33 @@
+{
+  "background": {
+    "path": "../../assets/art/journal-native/play-sky.jpg",
+    "source": "Existing production export of the approved watercolor-sky.png; original art is unchanged.",
+    "sourcePath": "../../assets/art/journal-source/play/handmade/watercolor-sky.png",
+    "manifest": "../../assets/art/journal-native/manifest.json",
+    "sourceSha256": "8d1eb4849c3f1e47c28fa1d713a1441b221ef132159aaef728411971fb2420d3"
+  },
+  "font": {
+    "path": "../../assets/fonts/starport-convoy/starport-journal.ttf",
+    "source": "Independent OFL subset covering all current game Chinese text; main-game font is unchanged.",
+    "manifest": "../../assets/fonts/starport-convoy/manifest.json"
+  },
+  "board": "Real-time rails, grid, labels and partners over the original production cabin frame and floor; no gameplay screenshot is used.",
+  "paper": {
+    "path": "../../assets/art/journal-native/crumpled-paper.jpg",
+    "source": "Existing production paper texture, used without modifying source."
+  },
+  "audio": {
+    "source": "Original procedural WebAudio sine tones and sparse chord; no third-party audio assets.",
+    "implementation": "audio.js"
+  },
+  "illustration": {
+    "source": "Approved 1–60 game production atlases. New empty boat hull and wooden cargo crate generated with image_gen; prompts and references retained alongside sources. All state text and numbers remain live.",
+    "implementation": "art.js and renderer.js",
+    "runtimeManifest": "../../assets/art/journal-source/starport-convoy/runtime/manifest.json",
+    "sourceRecords": [
+      "../../assets/art/journal-source/starport-convoy/boat-hull.source.json",
+      "../../assets/art/journal-source/starport-convoy/cargo-crate.source.json"
+    ],
+    "export": "demo/tools/build-starport-convoy-art.mjs; WebP quality 0.92, original PNG sources unchanged"
+  }
+}

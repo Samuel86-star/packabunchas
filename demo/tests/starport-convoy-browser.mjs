@@ -1,0 +1,59 @@
+import {runtimeCaptureDirectory} from './runtime-capture-output.mjs';
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {LEVELS} from '../starport-convoy/levels.js';
+import {applyStroke,initialTracks} from '../starport-convoy/model.js';
+const browser=await chromium.launch({headless:true});
+const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
+const errors=[];page.on('pageerror',e=>errors.push(e.message));
+const base=process.env.CONVOY_URL||'http://127.0.0.1:8777/demo/starport-convoy/';
+const output=await runtimeCaptureDirectory('convoy');
+const state=()=>page.evaluate(()=>JSON.parse(window.render_game_to_text()));
+const open=async(id,test='browser')=>{await page.goto(`${base}?test=${test}&level=${id}`);await page.waitForFunction(()=>window.render_game_to_text && document.getElementById('boot-status').hidden);await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(320);};
+// Scroll the board to each target cell before sending input; a seven-column
+// board can be wider than the viewport in full-size editing mode.
+const center=async([x,y])=>{
+ await page.evaluate(([x,y])=>{
+  const s=JSON.parse(window.render_game_to_text()),wrap=document.getElementById('board-wrap');
+  const rect=wrap.getBoundingClientRect(),px=s.canvasRect.x+s.layout.ox+(x+.5)*s.layout.cell;
+  const margin=s.layout.cell/2;
+  if(px-margin<rect.left)wrap.scrollLeft-=rect.left-(px-margin);
+  else if(px+margin>rect.right)wrap.scrollLeft+=px+margin-rect.right;
+  const py=s.canvasRect.y+s.layout.oy+(y+.5)*s.layout.cell,area=document.getElementById('game-content'),bounds=area.getBoundingClientRect();
+  if(py-margin<bounds.top)area.scrollTop-=bounds.top-(py-margin);
+  else if(py+margin>bounds.bottom)area.scrollTop+=py+margin-bounds.bottom;
+ },[x,y]);
+ const s=await state();return {x:s.canvasRect.x+s.layout.ox+(x+.5)*s.layout.cell,y:s.canvasRect.y+s.layout.oy+(y+.5)*s.layout.cell};
+};
+const ensureEdit=async()=>{if((await state()).overview)await page.locator('#view-toggle').click();};
+async function stroke(path){await ensureEdit();const start=await center(path[0]);await page.mouse.move(start.x,start.y);await page.mouse.down();for(const c of path.slice(1)){const p=await center(c);await page.mouse.move(p.x,p.y);}await page.mouse.up();}
+async function shot(name){await page.evaluate(()=>{scrollTo(0,0);if(JSON.parse(render_game_to_text()).mode!=='success')document.getElementById('game-content').scrollTop=0;});await page.screenshot({path:new URL(name,output).pathname,fullPage:true});}
+try{
+ await open(1);await page.evaluate(()=>{for(const k of Object.keys(localStorage))if(k.startsWith('packabunchas-starport-convoy:1:test:'))localStorage.removeItem(k)});await open(1);
+ const first=await state();await stroke([[1,2],[1,3]]);assert.equal((await state()).history,1);await page.locator('#undo').click();assert.deepEqual((await state()).tracks,first.tracks);
+ // Release, capture loss and background cancellation do not persist a preview.
+ for(const event of ['pointercancel','lostpointercapture','blur']){const p=await center([1,2]),q=await center([1,3]);await page.mouse.move(p.x,p.y);await page.mouse.down();await page.mouse.move(q.x,q.y);await page.evaluate(event=>{if(event==='blur')window.dispatchEvent(new Event('blur'));else document.getElementById('board').dispatchEvent(new PointerEvent(event,{pointerId:1,bubbles:true}));},event);await page.mouse.up();assert.deepEqual((await state()).tracks,first.tracks,event);assert.equal((await state()).gesture,null);}
+ await stroke([[1,2],[2,2]]);assert.deepEqual((await state()).tracks,first.tracks,'obstacle rejects whole stroke');
+ // Some input sequences deliver their final position only on pointerup.
+ {const p=await center([1,2]),q=await center([1,3]);await page.mouse.move(p.x,p.y);await page.mouse.down();await page.evaluate(q=>document.getElementById('board').dispatchEvent(new PointerEvent('pointerup',{pointerId:1,clientX:q.x,clientY:q.y,bubbles:true})),q);await page.mouse.up();assert.equal((await state()).tracks['1,3'],1);assert.equal((await state()).history,1);await page.locator('#undo').click();assert.deepEqual((await state()).tracks,first.tracks);}
+ // Every witness is entered using real pointer drags, never by injecting editor state.
+ for(const level of LEVELS){await open(level.id);if(level.w===7){assert.equal((await state()).overview,false,`level ${level.id} is directly editable at 390px`);assert.equal((await state()).layout.cell,49);}let expected=initialTracks(level);for(const path of level.solution){await stroke(path);const r=applyStroke(level,expected,path);assert.equal(r.ok,true);expected=r.tracks;}assert.deepEqual((await state()).tracks,expected,`level ${level.id} input`);if(level.id===2)await shot('390-editing.png');if(level.id===24)await shot('390-finale.png');await page.locator('#run').click();await page.evaluate(()=>window.advanceTime(550*100));const s=await state();assert.equal(s.mode,'success',`level ${level.id}: ${JSON.stringify(s.error)}`);assert.deepEqual(s.frame.arrivals,level.order);assert.equal(s.completed.filter(id=>id===level.id).length,1);if(level.id===24)await shot('390-success.png');console.log(`UI level ${level.id} passed`);}
+ // A failed direct route shows its cause and returns to exactly the committed layout.
+ await open(2,'failure');for(const p of LEVELS[1].counterexamples[0].paths)await stroke(p);const before=(await state()).tracks;await page.locator('#run').click();await page.evaluate(()=>window.advanceTime(20000));assert.equal((await state()).error.code,'order');await shot('390-failure.png');await page.locator('#edit').click();assert.deepEqual((await state()).tracks,before);await page.reload();await page.waitForFunction(()=>window.render_game_to_text && document.getElementById('boot-status').hidden);assert.deepEqual((await state()).tracks,before);assert.equal((await state()).mode,'editing');
+ // Pause, step and background do not run ahead or duplicate completion.
+ await open(2,'browser');await page.locator('#run').click();await page.evaluate(()=>window.dispatchEvent(new Event('blur')));assert.equal((await state()).mode,'paused');const tick=(await state()).frame.tick;await page.evaluate(()=>window.advanceTime(10000));assert.equal((await state()).frame.tick,tick);await page.locator('#step').click();assert.equal((await state()).frame.tick,tick+1);await page.locator('#edit').click();await page.locator('#hint').click();assert.equal(await page.locator('#hint-text').textContent(),LEVELS[1].hints[0]);await page.locator('#hint').click();assert.equal(await page.locator('#hint-text').textContent(),LEVELS[1].hints[1]);await page.locator('#hint-close').click();await page.locator('#levels-open').click();assert.equal(await page.locator('#level-list button').count(),24);await shot('390-chapters.png');await page.locator('#level-close').click();
+ // Reset is confirmed; decline does not alter routes. Erase then undo restores every port.
+ await page.locator('#settings-open').click();await page.locator('#restart').click();await page.locator('#restart-no').click();await page.locator('#settings-close').click();const intact=(await state()).tracks;await ensureEdit();await page.locator('#tool-erase').click();await stroke([[6,0]]);assert.notDeepEqual((await state()).tracks,intact);await page.locator('#undo').click();assert.deepEqual((await state()).tracks,intact);await page.locator('#settings-open').click();await page.locator('#restart').click();await page.locator('#restart-yes').click();assert.deepEqual((await state()).tracks,initialTracks(LEVELS[1]));
+ // Tap adjacency is equivalent to drawing; rapid undo returns to the exact initial map.
+ await open(1,'taps');await page.locator('#tool-draw').click();for(const c of LEVELS[0].solution[0]){const p=await center(c);await page.mouse.click(p.x,p.y);}assert.equal((await state()).history,5);await page.locator('#run').click();await page.evaluate(()=>window.advanceTime(10000));assert.equal((await state()).mode,'success');await page.locator('#replay').click();await page.evaluate(()=>{for(let n=0;n<20;n++)document.getElementById('undo').click()});assert.deepEqual((await state()).tracks,initialTracks(LEVELS[0]));assert.equal((await state()).history,0);
+ await page.locator('#exit').click();assert.equal(await page.locator('#level-dialog').isVisible(),true);await page.locator('#level-close').click();
+ // Narrow viewport preserves cells, controls, page containment and an accessible bottom exit.
+ await page.setViewportSize({width:320,height:568});await open(24,'narrow');const narrow=await state();assert.equal(narrow.overview,true);await shot('320-overview.png');await page.locator('#view-toggle').click();assert.ok((await state()).layout.cell>=44);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);const sizes=await page.locator('button:visible').evaluateAll(bs=>bs.map(b=>({id:b.id,w:b.getBoundingClientRect().width,h:b.getBoundingClientRect().height})));assert.ok(sizes.every(s=>s.w>=44&&s.h>=44),JSON.stringify(sizes));await shot('320-finale.png');await page.locator('#exit').scrollIntoViewIfNeeded();assert.equal(await page.locator('#exit').isVisible(),true);
+ // Synthetic touch contacts through the browser input stack: two fingers pan and cancel paint.
+ await page.locator('#board').scrollIntoViewIfNeeded();const cdp=await page.context().newCDPSession(page);const p=await center([3,2]);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:p.x,y:p.y,id:1}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:p.x,y:p.y,id:1},{x:p.x+40,y:p.y+10,id:2}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:p.x-45,y:p.y,id:1},{x:p.x-5,y:p.y+10,id:2}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});assert.ok(await page.locator('#board-wrap').evaluate(e=>e.scrollLeft)>0);assert.equal((await state()).history,0);assert.equal((await state()).gesture,null);await shot('320-panned.png');
+ // Removing a third finger rebases the pan centroid; the next one-pixel move cannot jump.
+ await page.locator('#board-wrap').evaluate(e=>e.scrollLeft=0);const anchor=await center([3,2]);let contacts=[{x:anchor.x-40,y:anchor.y,id:1},{x:anchor.x,y:anchor.y+10,id:2},{x:anchor.x+70,y:anchor.y,id:3}];await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:contacts});contacts=contacts.map(p=>({...p,x:p.x-20}));await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:contacts});contacts=contacts.slice(0,2);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:contacts});const panBefore=await page.locator('#board-wrap').evaluate(e=>e.scrollLeft);contacts=contacts.map(p=>({...p,x:p.x-1}));await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:contacts});const panAfter=await page.locator('#board-wrap').evaluate(e=>e.scrollLeft);assert.ok(Math.abs(panAfter-panBefore)<=2,`${panBefore} -> ${panAfter}`);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});assert.equal((await state()).history,0);
+ // Corrupt data is retained until explicit repair; no production save is touched.
+ const key='packabunchas-starport-convoy:1:test:corrupt';await page.evaluate(key=>localStorage.setItem(key,'{bad'),key);await open(1,'corrupt');assert.match((await state()).saveIssue,/无法读取/);await stroke([[1,2],[1,3]]);await page.waitForTimeout(220);assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),'{bad');await page.locator('#save-repair').click();await page.locator('#restart-yes').click();assert.equal((await state()).saveIssue,'');assert.equal(JSON.parse(await page.evaluate(k=>localStorage.getItem(k),key)).version,1);
+ assert.deepEqual(errors,[]);console.log('All browser interactions passed; mobile screenshots refreshed.');
+}finally{await browser.close();}

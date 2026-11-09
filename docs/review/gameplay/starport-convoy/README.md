@@ -1,0 +1,5 @@
+# 星港编队 · 原型验收
+
+[研发接入](../../../dev/gameplay/starport-convoy/README.md) · [旧设计图册哈希](design-atlas-evidence.json) · [共用开场与专项验收](../../../game-design/gameplay/opening-development.md)
+
+[24 关通关见证、反例及有限采样](level-quality.md)。浏览器交互与发布脚本默认输出到临时目录。微信真机、无讲解首局和公网发布各自独立验收。
