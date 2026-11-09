@@ -1,6 +1,6 @@
 {
   "scope": "complete-runtime",
-  "capturedAt": "2026-11-07T13:02:07.902Z",
+  "capturedAt": "2026-11-09T04:58:28.193Z",
   "host": "built-wechat-canvas-in-chromium",
   "deviceRun": false,
   "source": "formal packing controller with isolated saved rule states; actual pointer/touch for state transitions",
@@ -5785,74 +5785,5 @@
   "networkErrors": [],
   "passed": true,
   "failure": null,
-  "visualReview": {
-    "reference": "docs/game-design/gameplay/packing/ui-art/board.png",
-    "reviewedImages": [
-      "390-basic.png",
-      "320-basic.png",
-      "390-heavy-selected.png",
-      "320-selected.png",
-      "320-page2.png",
-      "390-menu.png",
-      "320-menu.png",
-      "390-inspection.png",
-      "320-inspection.png",
-      "390-asymmetric-expanded.png",
-      "320-asymmetric-expanded.png"
-    ],
-    "findings": [
-      "标题、纸签、动作字采用Noto Serif SC 600实际轮廓，按实际字形双轴居中；查看和菜单标题没有离开纸签。",
-      "伙伴增加固定短绒纤维与明暗缝线，边缘柔和；固定／重型标记仍落在实体内，内部不出现硬网格。",
-      "320的P04完整船壳宽231.76px、格子34.16px；单页口袋单位21.33px，增大主体且保留三工具和查看动作。",
-      "分页保留真实细长伙伴的占格比例、固定原槽与44px翻页触区；展开说明、选中状态、菜单和查看未遮盖其所属动作。"
-    ],
-    "method": "Opened actual final-build PNG files at standard and compact dimensions and compared with the approved master; functional checks and user art approval are separate.",
-    "deviceRun": false,
-    "userArtApproval": false,
-    "referenceSha256": "facde0a0485a7a2a436d5a11aa12f7e2635d6ecef7b769136973fecb4bd4934b",
-    "reviewedImageHashes": {
-      "390-basic.png": "81dfde869c84a3897e7c8f02285055001e2581bc72e1935cebec0b5b848697cb",
-      "320-basic.png": "fc4c862fbaf1845feb5e9e251d5bc6133e263926a852793a029903e52388dd6a",
-      "390-heavy-selected.png": "031b43d53d720b32f63b4f19a22840cc82e696ca6c42017dc9a7412489eeed19",
-      "320-selected.png": "f56e2f3962a3b809d97dc86773be8aa7ffc42f269faf17e5ee03cfcdd0844702",
-      "320-page2.png": "db8e335863ff5f2f216d67fdfbe619d55d54a6e8885dea288328450a3b7bbe97",
-      "390-menu.png": "9be96265042ac8508194a800a6a2901be9b2c641d97bb724049e2b777f1c6629",
-      "320-menu.png": "39d51f064d4c8081d63ae4bd2377b1cd884c9aa04bd7715438bf3633a6d32076",
-      "390-inspection.png": "3bde38b422d0afb02e4d5e0ce15a7bce317400d1fd52f302a8117fafe88c3549",
-      "320-inspection.png": "ae4437bae2aa732953fb865ab5871fb7f4a146229f790f3743ba1c5c1e5b7868",
-      "390-asymmetric-expanded.png": "dadcd3a5de023a9f79338fb8a20a958b10c1ae8ef78775d5b950833aaf512bc7",
-      "320-asymmetric-expanded.png": "5be78cd8527298fa0f0dde51c02f97266e652f881eecb1f8b477b67d93834bba"
-    },
-    "remainingLimits": [
-      "生成母版没有可验证的字体源信息；当前按字形特征匹配，不声明同款或100%逐像素等同。",
-      "纹理来自可复用材质和确定性绘制，不是将整屏母版覆盖在交互上。",
-      "微信实体手机和用户最终美术认可尚未完成。"
-    ]
-  },
-  "regression": {
-    "fullDemo": {
-      "command": "node --test --test-concurrency=2 demo/tests/*.test.js",
-      "tests": 1002,
-      "passed": 1002,
-      "failed": 0,
-      "skipped": 0
-    },
-    "native": {
-      "command": "node --test --test-concurrency=2 spikes/wechat-minigame/tests/*.test.mjs",
-      "tests": 168,
-      "passed": 168,
-      "failed": 0,
-      "skipped": 0
-    },
-    "productionResources": {
-      "passed": true,
-      "resources": 33
-    },
-    "atlasMetadata": {
-      "passed": true,
-      "pngFilesUnchanged": 153,
-      "fix": "Three regional scale atlases retain their existing assertions; star chart uses its independent native-layout contract, production state/sizeMode, and actual artifact hashes."
-    }
-  },
-  "finalHashesRechecked": true
+  "visualReview": "pending human/model inspection of actual files; functional capture alone is not aesthetic acceptance"
 }

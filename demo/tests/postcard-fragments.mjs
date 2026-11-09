@@ -1,3 +1,4 @@
+import {waitForResources} from './resource-ready.mjs';
 import {returnHome} from './browser-navigation.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
@@ -17,17 +18,17 @@ try{
     await page.addInitScript(({key,save})=>{if(!sessionStorage.getItem('seeded')){localStorage.setItem(key,JSON.stringify(save));sessionStorage.setItem('seeded','1');}window.paints=0;const clear=CanvasRenderingContext2D.prototype.clearRect;CanvasRenderingContext2D.prototype.clearRect=function(...args){paints++;return clear.apply(this,args);};},{key,save});
     page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
     await page.goto((process.env.GAME_URL??'http://127.0.0.1:8769')+'/'+(profile.native?'spikes/wechat-minigame/tests/browser-harness.html':'demo/'));
-    const ready=()=>page.waitForFunction(()=>!!window.render_game_to_text&&Object.values(JSON.parse(render_game_to_text()).art).every(s=>s==='ready'));
+    const ready=()=>waitForResources(page);
     await ready();
     const read=()=>page.evaluate(()=>JSON.parse(render_game_to_text()));
     const screen=(x,y)=>page.evaluate(({x,y,native})=>{if(native){const v=wechatViewport();return {x:v.offsetX+x*v.scale,y:v.offsetY+y*v.scale};}const b=document.querySelector('canvas').getBoundingClientRect();return {x:b.x+x*b.width/390,y:b.y+y*b.height/844};},{x,y,native:profile.native});
-    const tap=async name=>{await page.waitForFunction(name=>JSON.parse(render_game_to_text()).buttons.some(b=>b.id===name&&!b.disabled),name);const b=(await read()).buttons.find(b=>b.id===name),p=await screen(b.x+b.w/2,b.y+b.h/2);await page.touchscreen.tap(p.x,p.y);await page.waitForTimeout(35);};
-    const shot=async name=>page.screenshot({path:new URL(`${profile.name}-${id}-${name}.png`,out).pathname});
+    const tap=async name=>{await waitForResources(page);await page.waitForFunction(name=>JSON.parse(render_game_to_text()).buttons.some(b=>b.id===name&&!b.disabled),name);const b=(await read()).buttons.find(b=>b.id===name),p=await screen(b.x+b.w/2,b.y+b.h/2);await page.touchscreen.tap(p.x,p.y);await waitForResources(page);await page.waitForTimeout(35);};
+    const shot=async name=>{await waitForResources(page);return page.screenshot({path:new URL(`${profile.name}-${id}-${name}.png`,out).pathname});};
     await tap('home-continue');const s=await read(),p=s.pieces.find(p=>p.id===last.id),[cx,cy]=p.cells[0],b=s.level.geometry,pose=l.solution[last.id];
     const a=await screen(p.view.x+(cx+.5)*p.view.u,p.view.y+(cy+.5)*p.view.u),z=await screen(b.x+(pose.x+cx+.5)*b.u,b.y+(pose.y+cy+.5)*b.u+Math.min(24,b.u*.25));
     const cdp=await context.newCDPSession(page);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,...a}]});
     for(let step=1;step<=5;step++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{id:1,x:a.x+(z.x-a.x)*step/5,y:a.y+(z.y-a.y)*step/5}]});
-    await page.waitForTimeout(50);assert((await read()).preview?.valid);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(35);
+    await page.waitForTimeout(50);assert((await read()).preview?.valid);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await waitForResources(page);await page.waitForTimeout(35);
     let openedDock=false;
     if(id===12){
       await page.evaluate(()=>advanceTime(5400));await shot('reward');assert.equal((await read()).mode,'postcard');assert((await read()).postcardCelebration);await tap('journey-next');await page.evaluate(()=>advanceTime(1320));assert.equal((await read()).mode,'chapter');await tap('level-13');

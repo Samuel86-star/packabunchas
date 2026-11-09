@@ -1,3 +1,4 @@
+import {waitForResources} from './resource-ready.mjs';
 // Actual browser touch input; the WeChat host exercises the built adapter, not a phone SDK.
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
@@ -17,24 +18,24 @@ try{
     page.on('pageerror',e=>errors.push(`${profile.name}: ${e}`));
     page.on('console',m=>{if(m.type()==='error')errors.push(`${profile.name}: ${m.text()}`);});
     await page.goto('http://127.0.0.1:8765/'+(profile.native?'spikes/wechat-minigame/tests/browser-harness.html':'demo/'));
-    const ready=async()=>{await page.waitForFunction(()=>!!window.render_game_to_text&&Object.values(JSON.parse(render_game_to_text()).art).every(s=>s==='ready'));};
+    const ready=async()=>{await waitForResources(page);};
     await ready();
     const read=()=>page.evaluate(()=>JSON.parse(render_game_to_text()));
     const screen=async(x,y)=>page.evaluate(({x,y,native})=>{
       if(native){const v=wechatViewport();return {x:v.offsetX+x*v.scale,y:v.offsetY+y*v.scale};}
       const c=document.querySelector('canvas').getBoundingClientRect();return {x:c.x+x*c.width/390,y:c.y+y*c.height/844};
     },{x,y,native:profile.native});
-    const click=async id=>{
+    const click=async id=>{await waitForResources(page);
       await page.waitForFunction(id=>JSON.parse(render_game_to_text()).buttons.some(b=>b.id===id&&!b.disabled),id);
       const b=(await read()).buttons.find(b=>b.id===id),p=await screen(b.x+b.w/2,b.y+b.h/2);
-      await page.touchscreen.tap(p.x,p.y);await page.waitForTimeout(35);
+      await page.touchscreen.tap(p.x,p.y);await waitForResources(page);await page.waitForTimeout(35);
     };
-    const shot=async name=>{await page.evaluate(()=>advanceTime(400));await page.screenshot({path:new URL(`${profile.name}-${name}.png`,out).pathname});};
+    const shot=async name=>{await page.evaluate(()=>advanceTime(400));await waitForResources(page);await page.screenshot({path:new URL(`${profile.name}-${name}.png`,out).pathname});};
     const cdp=await context.newCDPSession(page);
     async function place(id,pose){
       let s=await read(),p=s.pieces.find(p=>p.id===id),[cx,cy]=p.cells[0];
       const tap=await screen(p.view.x+(cx+.5)*p.view.u,p.view.y+(cy+.5)*p.view.u);
-      await page.touchscreen.tap(tap.x,tap.y);await page.waitForTimeout(35);
+      await page.touchscreen.tap(tap.x,tap.y);await waitForResources(page);await page.waitForTimeout(35);
       for(let turns=0;(await read()).pieces.find(p=>p.id===id).rotation!==pose.r;turns++){assert(turns<4);await click('rotate');}
       s=await read();p=s.pieces.find(p=>p.id===id);[cx,cy]=p.cells[0];const b=s.level.geometry;
       const start=await screen(p.view.x+(cx+.5)*p.view.u,p.view.y+(cy+.5)*p.view.u);
@@ -42,7 +43,7 @@ try{
       await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,...start}]});
       for(let i=1;i<=5;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{id:1,x:start.x+(end.x-start.x)*i/5,y:start.y+(end.y-start.y)*i/5}]});
       await page.waitForTimeout(50);assert((await read()).preview?.valid,`${profile.name} ${s.level.id}/${id} preview`);
-      await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(35);
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await waitForResources(page);await page.waitForTimeout(35);
       assert.deepEqual((await read()).pieces.find(p=>p.id===id).placed,pose);
     }
     await click('home-continue');let hull9,hullPixels9;

@@ -1,14 +1,16 @@
 import test from 'node:test';
+// Legacy source-catalog/UI contract; formal packing uses its own native tests.
+const legacyTest=(name,fn)=>test('[legacy source contract] '+name,fn);
 import assert from 'node:assert/strict';
 import {PRODUCTION_CAMPAIGN as catalog} from '../../../demo/production-campaign.js';
 import {newAttempt} from '../../../demo/core.js';
 import {freshSave} from '../../../demo/storage.js';
-import {createFixture,click,touchPoint,SAVE_KEY} from './runtime-harness.mjs';
+import {createLegacyFixture,click,touchPoint,SAVE_KEY} from './runtime-harness.mjs';
 
-test('native waiting crew keep their local key through four rotations on all 60 levels and small screens',()=>{
+legacyTest('native waiting crew keep their local key through four rotations on all 60 levels and small screens',()=>{
  for(const [width,height]of [[320,480],[320,568],[375,667],[390,844]])for(const level of catalog.levels){
   const save=freshSave(catalog);save.current=newAttempt(level);save.sound=false;save.reducedMotion=true;for(let id=1;id<level.id;id++)save.cleared[id]=true;
-  const {h,game}=createFixture({seed:new Map([[SAVE_KEY,JSON.stringify(save)]]),windowInfo:{windowWidth:width,windowHeight:height,pixelRatio:2,safeArea:{top:20,bottom:height,left:0,right:width}},menuButton:{top:24,bottom:56}});
+  const {h,game}=createLegacyFixture({seed:new Map([[SAVE_KEY,JSON.stringify(save)]]),windowInfo:{windowWidth:width,windowHeight:height,pixelRatio:2,safeArea:{top:20,bottom:height,left:0,right:width}},menuButton:{top:24,bottom:56}});
   try{
    click(h,game,'home-continue');
    for(const p of game.getState().pieces.filter(p=>!p.placed&&!p.locked&&!p.heavy)){

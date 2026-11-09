@@ -1,3 +1,4 @@
+import {waitForResources} from './resource-ready.mjs';
 // Real built Canvas rendering and touch checks, with explicit system-capsule fixtures.
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
@@ -24,13 +25,13 @@ try{for(const [width,height,status,top,left,bottom] of devices){
   };
  },{device,save});
  await page.goto((process.env.GAME_URL??'http://127.0.0.1:8769')+'/spikes/wechat-minigame/tests/browser-harness.html');
- await page.waitForFunction(()=>window.render_game_to_text&&nativeMaterialsReady()&&Object.values(JSON.parse(render_game_to_text()).art).every(v=>v==='ready'));
+ await waitForResources(page);
  // Test-only system chrome: visibly mark the real exclusion rectangle and consume taps.
  await page.evaluate(({left,top,width})=>{const capsule=document.createElement('div');capsule.textContent='••• │ ◉';capsule.id='test-system-capsule';Object.assign(capsule.style,{position:'fixed',left:left+'px',top:top+'px',width:width+'px',height:'32px',border:'1px solid #8aa7ad',borderRadius:'18px',background:'#052332',color:'white',font:'bold 16px/30px sans-serif',textAlign:'center',boxSizing:'border-box'});document.body.append(capsule);},{left,top,width:width-8-left});
  const state=()=>page.evaluate(()=>JSON.parse(render_game_to_text()));
  const rect=async id=>page.evaluate(id=>{const b=JSON.parse(render_game_to_text()).buttons.find(b=>b.id===id),v=wechatViewport();return {x:v.offsetX+b.x*v.scale,y:v.offsetY+b.y*v.scale,w:b.w*v.scale,h:b.h*v.scale,s:v.scale};},id);
- const tap=async(id,fx=.5,fy=.5)=>{const b=await rect(id);await page.touchscreen.tap(b.x+Math.max(1,Math.min(b.w-1,b.w*fx)),b.y+Math.max(1,Math.min(b.h-1,b.h*fy)));await page.evaluate(()=>advanceTime(1));};
- const shot=async name=>{await page.evaluate(()=>advanceTime(400));await page.screenshot({path:`${output}/${tag}-${name}.png`});};
+ const tap=async(id,fx=.5,fy=.5)=>{await waitForResources(page);const b=await rect(id);await page.touchscreen.tap(b.x+Math.max(1,Math.min(b.w-1,b.w*fx)),b.y+Math.max(1,Math.min(b.h-1,b.h*fy)));await waitForResources(page);await page.evaluate(()=>advanceTime(1));};
+ const shot=async name=>{await page.evaluate(()=>advanceTime(400));await waitForResources(page);await page.screenshot({path:`${output}/${tag}-${name}.png`});};
  const aligned=async(id,label,{home=false,toggle=false}={})=>{
   const b=await rect(id),text=await page.evaluate(label=>window.__paintText.findLast(t=>t.label===label),label);assert(text,`${tag} painted ${label}`);
   assert(text.fontPx>=13.9,`${tag} ${label} legible font ${text.fontPx}`);

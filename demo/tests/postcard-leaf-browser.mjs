@@ -1,3 +1,4 @@
+import {waitForResources} from './resource-ready.mjs';
 // Inspect actual Canvas glyphs and earned artwork, with isolated natural-progress saves.
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
@@ -26,9 +27,9 @@ try{for(const [width,height,status,bottom,left] of [[320,480,20,0,154],[320,568,
    };
   },{save,device});
   await page.goto((process.env.GAME_URL??'http://127.0.0.1:8767')+'/spikes/wechat-minigame/tests/browser-harness.html');
-  await page.waitForFunction(()=>window.render_game_to_text&&nativeMaterialsReady()&&Object.values(JSON.parse(render_game_to_text()).art).every(s=>s==='ready'));
+  await waitForResources(page);
   const state=()=>page.evaluate(()=>JSON.parse(render_game_to_text()));
-  const tap=async id=>{const p=await page.evaluate(id=>{const b=JSON.parse(render_game_to_text()).buttons.find(b=>b.id===id&&!b.disabled),v=wechatViewport();if(!b)throw Error(`Missing ${id}`);return{x:v.offsetX+(b.x+b.w/2)*v.scale,y:v.offsetY+(b.y+b.h/2)*v.scale};},id);await page.touchscreen.tap(p.x,p.y);await page.evaluate(()=>advanceTime(400));};
+  const tap=async id=>{await waitForResources(page);const p=await page.evaluate(id=>{const b=JSON.parse(render_game_to_text()).buttons.find(b=>b.id===id&&!b.disabled),v=wechatViewport();if(!b)throw Error(`Missing ${id}`);return{x:v.offsetX+(b.x+b.w/2)*v.scale,y:v.offsetY+(b.y+b.h/2)*v.scale};},id);await page.touchscreen.tap(p.x,p.y);await waitForResources(page);await page.evaluate(()=>advanceTime(400));};
   const browseChapter=async id=>{let current=(await state()).journey.chapterId;while(current!==id){current+=Math.sign(id-current);await tap('chapter-'+current);}};
   const before=await page.evaluate(()=>localStorage.getItem('packabunchas.rescue.wechat.v1'));
   await tap('home-album');if(ch.id>3)await tap('album-next');await tap('album-card-'+ch.id);
@@ -44,7 +45,7 @@ try{for(const [width,height,status,bottom,left] of [[320,480,20,0,154],[320,568,
   const back=s.buttons.find(b=>b.id==='scene-back');assert(back.w*v.scale>=44&&back.h*v.scale>=43.9);assert(v.offsetY+(back.y+back.h)*v.scale<=height-bottom);
   if(count<4)assert(texts.some(t=>t.label===`下一块 · 完成第 ${ch.milestones[count]} 关`));
   else for(const caption of ch.caption)assert(texts.some(t=>t.label===caption));
-  await page.screenshot({path:`${out}/${tag}.png`});
+  await waitForResources(page);await page.screenshot({path:`${out}/${tag}.png`});
   assert.equal(await page.evaluate(()=>localStorage.getItem('packabunchas.rescue.wechat.v1')),before,`${tag}: opening the print leaves the save intact`);
   await tap('menu');await tap('modal-dismiss');await tap('scene-back');s=await state();assert.equal(s.mode,'album');assert.equal(s.albumPage,ch.id>3?1:0);
   await tap('page-home');await tap('home-route');await browseChapter(ch.id);await tap('postcard');await tap('scene-back');assert.equal((await state()).mode,'chapter');assert.equal((await state()).journey.chapterId,ch.id);

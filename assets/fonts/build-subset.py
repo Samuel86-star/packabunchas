@@ -29,14 +29,20 @@ codepoints = sorted(font.getBestCmap())
 assert all(ord(char) in codepoints for char in glyphs), 'Missing journal glyphs'
 target = root / 'star-journal.ttf'
 font.save(target)
+previous = json.loads((root / 'manifest.json').read_text())
 manifest = {
     'family': 'Star Journal', 'file': target.name,
     'source': 'https://raw.githubusercontent.com/lxgw/LxgwWenKai/main/fonts/TTF/LXGWWenKai-Regular.ttf',
     'sourceSha256': hashlib.sha256(source.read_bytes()).hexdigest(),
     'license': 'OFL-1.1', 'codepoints': codepoints,
-    'assets': [{'file': file.name, 'bytes': len(file.read_bytes()),
+    'additionalFamilies': [f for f in previous.get('additionalFamilies', []) if f['family'] != 'Packing Journal'],
+    'assets': [a for a in previous['assets'] if a['file'] not in ['star-journal.ttf', 'packing-journal.ttf', 'OFL.txt']] + [{'file': file.name, 'bytes': len(file.read_bytes()),
                 'sha256': hashlib.sha256(file.read_bytes()).hexdigest()}
                for file in [target, root / 'OFL.txt']],
 }
 (root / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
 print(f'{len(codepoints)} glyphs, {target.stat().st_size} bytes')
+
+# Keep both shipped faces and their accounting in a common-font rebuild.
+import subprocess
+subprocess.run([sys.executable, str(root / 'build-packing-subset.py'), str(source)], check=True)

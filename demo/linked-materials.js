@@ -4,6 +4,8 @@ import {loadCrewSample,crewSampleReady} from './crew-l-sample.js';
 import {loadFamilyMaterials,familyMaterialsReady} from './crew-family-materials.js';
 import {roundedRectPath} from './canvas-path.js';
 const materials={};
+// Production journal pages retain only the material they actually draw.
+export function setLinkedMaterial(id,image){if(image)materials[id]=image;else delete materials[id];}
 export function loadLinkedMaterials(redraw,createImage=()=>new Image(),resolve=file=>new URL(file,import.meta.url).href){
  const crew=loadCrewSample(redraw,createImage,resolve),family=loadFamilyMaterials(redraw,createImage,resolve);
  const owned=[];

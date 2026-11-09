@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import {returnHome,createFixture,click,selectFriend,touchPoint,saveForLevel,SAVE_KEY,root,requireFromTest} from './runtime-harness.mjs';
+import {returnHome,createFixture,click,selectFriend,touchPoint,saveForLevel,SAVE_KEY,PACKING_SAVE_KEY,root,requireFromTest} from './runtime-harness.mjs';
 const {LEVELS}=requireFromTest(path.join(root,'dist/levels.js'));
 function fixture(id=18){
   const saved=saveForLevel(LEVELS[id-1],{placements:{A:LEVELS[id-1].solution.A},hintUsed:{[`${id}:1`]:true}});
@@ -53,7 +53,7 @@ test('first postcard collection returns through the route and later album browsi
   saved.cleared[12]=true;saved.pendingResult={levelId:12,first:true,independent:true};
   const seed=new Map([[SAVE_KEY,JSON.stringify(saved)]]),{h,game}=createFixture({seed});
   click(h,game,'menu');returnHome(h,game);click(h,game,'home-album');click(h,game,'album-card-1');click(h,game,'scene-back');
-  assert.deepEqual(JSON.parse(seed.get(SAVE_KEY)).pendingResult,{...saved.pendingResult,stage:'route'});game.destroy();
+  assert.deepEqual(JSON.parse(seed.get(PACKING_SAVE_KEY)).pendingResult,{...saved.pendingResult,stage:'route'});game.destroy();
   const f=createFixture({seed});assert.equal(f.game.getState().mode,'chapter');
   assert(!f.game.getState().buttons.some(b=>b.id==='journey-next'));click(f.h,f.game,'level-13');assert.equal(f.game.getState().mode,'play');assert.equal(f.game.getState().level.id,13);f.game.destroy();
 });
@@ -86,7 +86,7 @@ test('horizontal card swipes navigate once; taps, vertical motion, cancel and mu
   click(h,game,'menu');down();move(left);up(left);assert.equal(game.getState().journey.selectedFriendLevel,8);click(h,game,'modal-dismiss');
   down();move(left);h.trigger('Hide');h.trigger('Show');up(left);assert.equal(game.getState().journey.selectedFriendLevel,8);
   assert.deepEqual(game.getState().progress.cleared,[]);assert.deepEqual(game.getState().journey.friends,[]);
-  assert.deepEqual(JSON.parse(seed.get(SAVE_KEY)),{...JSON.parse(before),music:false,unreadFriends:{},learned:{}});game.destroy();
+  assert.equal(seed.get(SAVE_KEY),before,'migration never writes the original namespace');const current=JSON.parse(seed.get(PACKING_SAVE_KEY));assert.equal(current.music,false);assert.deepEqual(current.unreadFriends,{});assert.deepEqual(current.learned,{});game.destroy();
 });
 
 test('entering the journal from later stars selects a real first page and the first swipe advances it',()=>{

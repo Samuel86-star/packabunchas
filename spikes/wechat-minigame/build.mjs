@@ -7,7 +7,7 @@ import {inspectProductionJournalArt,assertJournalResourceBudget,checkJournalNati
 import {inspectProductionFonts,NATIVE_FONT_FILES} from '../../assets/art/resource-budget.mjs';
 import {inspectProductionArt,inspectProductionLinkedArt,inspectProductionMusic,assertResourceBudget,assertLinkedResourceBudget,assertJourneyResourceBudget,checkNativeArtFiles,checkLinkedNativeArtFiles,LINKED_NATIVE_ART_FILES} from '../../assets/art/resource-budget.mjs';
 const root=path.dirname(fileURLToPath(import.meta.url)),demo=path.resolve(root,'../../demo'),dist=path.join(root,'dist');
-const modules=['core','seat-ui','levels','storage','canvas-path','art-assets','resource-loading','journal-art','journal-atmosphere','journal-ui','journal-navigation','journal-collections','music','sound','audio','render','controller',
+const modules=['image-resources','core','levels','storage','canvas-path','art-assets','resource-loading','packing-art','packing-plush','packing-draw','packing-view','packing-guidance','packing-campaign','packing-storage','journal-art','journal-atmosphere','journal-home','journal-home-view','journal-ui','journal-navigation','journal-collections','music','sound','audio','render','controller',
   'production-campaign','linked-campaign-data','relay-campaign-data','transfer-campaign-data','linked-ui','linked-guide','linked-hint','linked-feel',
   'linked-dock','linked-materials','linked-creature','linked-clutch','linked-hint-ui',
   'crew-l-sample','crew-family-materials','crew-family-data','crew-surface'];
@@ -15,9 +15,10 @@ const artDirectory=path.resolve(root,'../../assets/art/p1'),artStats=inspectProd
 const linkedArtDirectory=path.resolve(root,'../../assets/art/linked-native'),linkedArtStats=inspectProductionLinkedArt(linkedArtDirectory,{baseDecodedRGBABytes:artStats.decodedRGBABytes});
 const journeyArtStats={imageBytes:0,decodedRGBABytes:0};
 const journalArtDirectory=path.resolve(root,'../../assets/art/journal-native'),journalArtStats=inspectProductionJournalArt(journalArtDirectory,{baseDecodedRGBABytes:artStats.decodedRGBABytes+linkedArtStats.decodedRGBABytes+journeyArtStats.decodedRGBABytes});
-const journalFiles=JOURNAL_ART_ASSETS.map(asset=>asset.file);
+const journalFiles=JOURNAL_ART_ASSETS.filter(asset=>asset.nativePackage!=='journey-assets').map(asset=>asset.file),journeyMaterialFiles=JOURNAL_ART_ASSETS.filter(asset=>asset.nativePackage==='journey-assets').map(asset=>asset.file);
+journeyArtStats.imageBytes=journalArtStats.journeyImageBytes;journeyArtStats.decodedRGBABytes=journalArtStats.journeyDecodedRGBABytes;
 // Explicitly retired generated files from the previous journal export only.
-const retiredJournalFiles=['friends-felt.jpg','home-sky.jpg','route-sky.jpg','postcard-1.png','postcard-2.png','postcard-3.png','postcard-4.png','postcard-5.png','postcard-6.png','buddy-04.png','buddy-08.png','buddy-12.png','buddy-16.png','buddy-19.png','buddy-25.png','play-dual.png','route-planet.png','album-button.png','settings-paper.png','home-sky.png','play-sky.png','friends-felt.png','route-sky.png','album-paper.png'];
+const retiredJournalFiles=['play-single.png','cabin-tall.png','cabin-complete.png','friends-felt.jpg','home-sky.jpg','route-sky.jpg','postcard-1.png','postcard-2.png','postcard-3.png','postcard-4.png','postcard-5.png','postcard-6.png','buddy-04.png','buddy-08.png','buddy-12.png','buddy-16.png','buddy-19.png','buddy-25.png','play-dual.png','route-planet.png','album-button.png','settings-paper.png','home-sky.png','play-sky.png','friends-felt.png','route-sky.png','album-paper.png'];
 const mainImageBytes=artStats.imageBytes;
 const audioDirectory=path.resolve(root,'../../assets/audio'),audioStats=inspectProductionMusic(audioDirectory);
 const license=readFileSync(path.resolve(root,'../../LICENSE'));
@@ -25,7 +26,7 @@ const fontDirectory=path.resolve(root,'../../assets/fonts'),fontStats=inspectPro
 // Fail before changing generated output; never silently delete unknown files.
 checkNativeArtFiles(path.join(root,'assets'),{allowMissing:true,allowMovedHull:true,allowMovedFonts:true});
 checkLinkedNativeArtFiles(path.join(root,'linked-assets/assets'),{allowMissing:true});
-checkJournalNativeArtFiles(path.join(root,'journal-assets/assets/journal'),[...journalFiles,...retiredJournalFiles],{allowMissing:true});
+checkJournalNativeArtFiles(path.join(root,'journal-assets/assets/journal'),[...journalFiles,...journeyMaterialFiles,...retiredJournalFiles],{allowMissing:true});
 // These shared modules use only named relative imports and declaration exports.
 // Fail on unsupported syntax rather than silently shipping a partial conversion.
 const outputs=modules.map(name=>{
@@ -76,11 +77,15 @@ writeFileSync(path.join(root,'journey-assets/game.js'),journeyEntry);
 assertJourneyResourceBudget({packageBytes:journeyArtStats.imageBytes+fontStats.bytes+Buffer.byteLength(journeyEntry),decodedRGBABytes:journeyArtStats.decodedRGBABytes},{baseDecodedRGBABytes:artStats.decodedRGBABytes+linkedArtStats.decodedRGBABytes});
 mkdirSync(path.join(root,'journal-assets/assets/journal'),{recursive:true});
 for(const file of retiredJournalFiles){const old=path.join(root,'journal-assets/assets/journal',file);if(existsSync(old))unlinkSync(old);}
+mkdirSync(path.join(root,'journey-assets/assets/journal'),{recursive:true});
+checkJournalNativeArtFiles(path.join(root,'journey-assets/assets/journal'),journeyMaterialFiles,{allowMissing:true});
+for(const file of journeyMaterialFiles){copyFileSync(path.join(journalArtDirectory,file),path.join(root,'journey-assets/assets/journal',file));const old=path.join(root,'journal-assets/assets/journal',file);if(existsSync(old))unlinkSync(old);}
 for(const file of journalFiles)copyFileSync(path.join(journalArtDirectory,file),path.join(root,'journal-assets/assets/journal',file));
 const journalEntry='// Resource-only handmade journal UI subpackage.\n';
 writeFileSync(path.join(root,'journal-assets/game.js'),journalEntry);
 assertJournalResourceBudget({packageBytes:journalArtStats.imageBytes+Buffer.byteLength(journalEntry),decodedRGBABytes:journalArtStats.decodedRGBABytes},{baseDecodedRGBABytes:artStats.decodedRGBABytes+linkedArtStats.decodedRGBABytes+journeyArtStats.decodedRGBABytes});
 checkJournalNativeArtFiles(path.join(root,'journal-assets/assets/journal'),journalFiles);
+checkJournalNativeArtFiles(path.join(root,'journey-assets/assets/journal'),journeyMaterialFiles);
 console.log(`Journal budget OK: images ${journalArtStats.imageBytes} B, journal RGBA ${(journalArtStats.decodedRGBABytes/1024**2).toFixed(2)} MiB, all UI RGBA ${((artStats.decodedRGBABytes+linkedArtStats.decodedRGBABytes+journeyArtStats.decodedRGBABytes+journalArtStats.decodedRGBABytes)/1024**2).toFixed(2)} MiB.`);
 checkNativeArtFiles(path.join(root,'assets'));
 checkLinkedNativeArtFiles(path.join(root,'linked-assets/assets'));

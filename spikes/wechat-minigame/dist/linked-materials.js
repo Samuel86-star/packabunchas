@@ -5,6 +5,8 @@ const {loadCrewSample,crewSampleReady}=require('./crew-l-sample.js');
 const {loadFamilyMaterials,familyMaterialsReady}=require('./crew-family-materials.js');
 const {roundedRectPath}=require('./canvas-path.js');
 const materials={};
+// Production journal pages retain only the material they actually draw.
+function setLinkedMaterial(id,image){if(image)materials[id]=image;else delete materials[id];}
 function loadLinkedMaterials(redraw,createImage=()=>new Image(),resolve=file=>file){
  const crew=loadCrewSample(redraw,createImage,resolve),family=loadFamilyMaterials(redraw,createImage,resolve);
  const owned=[];
@@ -132,4 +134,4 @@ function navigationMaterial(c,x,y,w,h,{tone='ivory',round=false}={}){
  c.restore();return true;
 }
 
-module.exports={loadLinkedMaterials,materialsReady,hullShellFor,sliceImage,machineMaterial,buttonMaterial,glassMaterial,panelMaterial,paintLinkedHull,navigationMaterial};
+module.exports={setLinkedMaterial,loadLinkedMaterials,materialsReady,hullShellFor,sliceImage,machineMaterial,buttonMaterial,glassMaterial,panelMaterial,paintLinkedHull,navigationMaterial};

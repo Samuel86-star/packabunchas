@@ -1,16 +1,18 @@
 import test from 'node:test';
+// Legacy source-catalog/UI contract; formal packing uses its own native tests.
+const legacyTest=(name,fn)=>test('[legacy source contract] '+name,fn);
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import {createFixture,click,dragPiece,touchPoint,saveForLevel,SAVE_KEY,root,requireFromTest} from './runtime-harness.mjs';
+import {createLegacyFixture,click,dragPiece,touchPoint,saveForLevel,SAVE_KEY,root,requireFromTest} from './runtime-harness.mjs';
 const {LEVELS}=requireFromTest(path.join(root,'dist/levels.js'));
 function departure({reduced=false,replay=false,id=12}={}){
   const l=LEVELS[id-1],last=l.pieces.at(-1),placements=structuredClone(l.solution);delete placements[last.id];
   const save=saveForLevel(l,{placements});save.reducedMotion=reduced;save.current.rotations[last.id]=0;if(replay)save.cleared[id]=true;
-  const seed=new Map([[SAVE_KEY,JSON.stringify(save)]]),f=createFixture({seed});click(f.h,f.game,'home-continue');
+  const seed=new Map([[SAVE_KEY,JSON.stringify(save)]]),f=createLegacyFixture({seed});click(f.h,f.game,'home-continue');
   dragPiece(f.h,f.game,last.id,l.solution[last.id],{advanceMs:0});return {...f,seed};
 }
 
-test('last fragment docks before the postcard unfolds, then travel arrives at an interactive Echo route',()=>{
+legacyTest('last fragment docks before the postcard unfolds, then travel arrives at an interactive Echo route',()=>{
   const f=departure(),{h,game,seed}=f;
   game.advanceTime(2399);assert.equal(game.getState().mode,'launch');game.advanceTime(1);
   assert.equal(game.getState().mode,'reward');assert.equal(game.getState().completionReward.count,4);
@@ -27,7 +29,7 @@ test('last fragment docks before the postcard unfolds, then travel arrives at an
   assert.equal(JSON.parse(seed.get(SAVE_KEY)).pendingResult,null);game.destroy();
 });
 
-test('every animation boundary keeps one RAF chain; guide is finite and route revisits stay still',()=>{
+legacyTest('every animation boundary keeps one RAF chain; guide is finite and route revisits stay still',()=>{
   const f=departure();for(let i=0;i<355;i++){f.h.flushFrame(16);assert(f.h.frames.size<=1);}
   assert.equal(f.game.getState().mode,'postcard');assert.equal(f.h.frames.size,f.game.getState().ambient.active?1:0);click(f.h,f.game,'journey-next');
   for(let i=0;i<280;i++){f.h.flushFrame(16);assert(f.h.frames.size<=1);}
@@ -35,7 +37,7 @@ test('every animation boundary keeps one RAF chain; guide is finite and route re
   click(f.h,f.game,'chapter-1');click(f.h,f.game,'chapter-2');assert.equal(f.game.getState().chapterTransition,null);assert.equal(f.h.frames.size,f.game.getState().ambient.active?1:0);f.game.destroy();
 });
 
-test('settings pause reveal and travel; any route touch dismisses the guide without blocking level selection',()=>{
+legacyTest('settings pause reveal and travel; any route touch dismisses the guide without blocking level selection',()=>{
   const f=departure();f.game.advanceTime(3900);click(f.h,f.game,'menu');const elapsed=f.game.getState().chapterTransition.elapsed;
   f.game.advanceTime(5000);assert.equal(f.game.getState().chapterTransition.elapsed,elapsed);click(f.h,f.game,'modal-dismiss');f.game.advanceTime(720);
   click(f.h,f.game,'journey-next');assert(!f.game.getState().buttons.some(b=>b.id==='menu'),'travel has only its skip control');
@@ -44,17 +46,17 @@ test('settings pause reveal and travel; any route touch dismisses the guide with
   f.game.advanceTime(2900);assert.equal(f.game.getState().chapterTransition,null);click(f.h,f.game,'level-13');assert.equal(f.game.getState().level.id,13);f.game.destroy();
 });
 
-test('background and reload at collection, reveal, travel and arrival retain the reward without replay',()=>{
+legacyTest('background and reload at collection, reveal, travel and arrival retain the reward without replay',()=>{
   for(const stage of ['receipt','postcard','travel','route']){
     const f=departure();f.game.advanceTime(3400);
     if(stage!=='receipt'){f.game.advanceTime(1080);if(['travel','route'].includes(stage))click(f.h,f.game,'journey-next');if(stage==='route')f.game.advanceTime(1320);}
     f.h.trigger('Hide');assert.equal(f.h.frames.size,f.game.getState().ambient.active?1:0);f.game.destroy();
-    const restored=createFixture({seed:f.seed});assert.equal(restored.game.getState().mode,['travel','route'].includes(stage)?'chapter':'postcard');
+    const restored=createLegacyFixture({seed:f.seed});assert.equal(restored.game.getState().mode,['travel','route'].includes(stage)?'chapter':'postcard');
     assert.equal(restored.game.getState().chapterTransition,null);assert.equal(restored.game.getState().completionReward,null);assert.equal(restored.game.getState().journey.chapters[0].fragments.count,4);assert.equal(restored.h.frames.size,restored.game.getState().ambient.active?1:0);restored.game.destroy();
   }
 });
 
-test('reduced motion and replay avoid cinematic loops; new companion badge is consumed by viewing the roster',()=>{
+legacyTest('reduced motion and replay avoid cinematic loops; new companion badge is consumed by viewing the roster',()=>{
   const f=departure({reduced:true});f.game.advanceTime(2400);assert.equal(f.game.getState().mode,'postcard');assert.equal(f.game.getState().chapterTransition,null);
   click(f.h,f.game,'journey-next');assert.equal(f.game.getState().mode,'chapter');assert.equal(f.h.frames.size,f.game.getState().ambient.active?1:0);
   assert(f.game.getState().journey.friends.find(f=>f.level===12).unread);click(f.h,f.game,'friends');
@@ -64,7 +66,7 @@ test('reduced motion and replay avoid cinematic loops; new companion badge is co
 });
 
 
-test('Echo ending docks its own fourth piece, unfolds its postcard, then guides level 25 on Star Ring',()=>{
+legacyTest('Echo ending docks its own fourth piece, unfolds its postcard, then guides level 25 on Star Ring',()=>{
   const f=departure({id:24});f.game.advanceTime(2400);assert.equal(f.game.getState().mode,'reward');
   assert.equal(f.game.getState().completionReward.levelId,24);assert.equal(f.game.getState().completionReward.count,4);
   f.game.advanceTime(1359);assert.equal(f.game.getState().mode,'reward');f.game.advanceTime(1);assert.equal(f.game.getState().journey.postcardId,2);
@@ -76,14 +78,14 @@ test('Echo ending docks its own fourth piece, unfolds its postcard, then guides 
   assert(f.game.getState().buttons.filter(b=>b.id.startsWith('level-')).length>0);
   click(f.h,f.game,'level-25');assert.equal(f.game.getState().level.id,25);assert.equal(JSON.parse(f.seed.get(SAVE_KEY)).pendingResult,null);f.game.destroy();
 });
-test('Echo collection and travel recover at each checkpoint without animation replay or duplicate awards',()=>{
+legacyTest('Echo collection and travel recover at each checkpoint without animation replay or duplicate awards',()=>{
   for(const stage of ['launch','receipt','postcard','travel','route']){
     const f=departure({id:24});
     if(stage!=='launch')f.game.advanceTime(3400);
     if(['postcard','travel','route'].includes(stage))f.game.advanceTime(1080);
     if(['travel','route'].includes(stage))click(f.h,f.game,'journey-next');
     if(stage==='route')f.game.advanceTime(1320);
-    f.h.trigger('Hide');f.game.destroy();const g=createFixture({seed:f.seed});
+    f.h.trigger('Hide');f.game.destroy();const g=createLegacyFixture({seed:f.seed});
     assert.equal(g.game.getState().mode,['travel','route'].includes(stage)?'chapter':'postcard');
     assert.equal(g.game.getState().journey.chapters[1].fragments.count,4);assert.equal(g.game.getState().completionReward,null);assert.equal(g.game.getState().chapterTransition,null);assert.equal(g.h.frames.size,g.game.getState().ambient.active?1:0);g.game.destroy();
   }

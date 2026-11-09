@@ -1,4 +1,4 @@
-import {HINT_SEARCH_MS,snapshot,occupied,key,cabinsFor,validCabinState,validSeatGoals,validLayout,validPlacement,busyCells,cabinTurnStatus,turnCabin,holdCabin,move,solve,complete,orient} from './core.js';
+import {HINT_SEARCH_MS,snapshot,occupied,key,cabinsFor,validCabinState,validLayout,validPlacement,busyCells,cabinTurnStatus,turnCabin,holdCabin,move,solveSteps,finishSearch,complete,orient} from './core.js';
 
 // Search every heavy partner jointly: loading one must not strand another.
 // Ordinary crew may return to the tray; replay the path on the full board below.
@@ -24,10 +24,26 @@ export function applyLinkedStep(level,a,step){
  if(step.type==='remove')return move(level,a,step.id,null);
  return false;
 }
-function mechanismPath(level,a,limit,deadline,now,expired){
- if(expired())return {status:'timeout'};
+function* mechanismPath(level,a,limit,deadline,now,expired){
+ yield; if(expired())return {status:'timeout'};
  const heavy=level.pieces.filter(p=>p.heavy),start=copy(a);
  start.placements=Object.fromEntries(Object.entries(start.placements).filter(([id])=>level.pieces.some(p=>p.id===id&&(p.locked||p.heavy))));
+ // Geometry is independent of search state. Enumerate each heavy orientation
+ // once, then test occupancy only; do not allocate/rotate/stringify its cells
+ // again for every candidate in every breadth-first state.
+ const heavyPoses=new Map();
+ for(const p of heavy){
+  const rotations=[];
+  for(let r=0;r<4;r++){
+   const poses=[];rotations.push(poses);
+   for(let y=0;y<level.height;y++)for(let x=0;x<level.width;x++){
+    yield; if(expired())return {status:'timeout'};
+    const pose={x,y,r};
+    if(validPlacement(level,{},p.id,pose))poses.push({pose,cells:occupied(p,pose).map(key)});
+   }
+  }
+  heavyPoses.set(p.id,rotations);
+ }
  // Symmetric shapes have equivalent orientations; keep the actual pose in the
  // queued state so the returned steps still obey the heavy-rotation contract.
  const forms=Object.fromEntries(heavy.map(p=>{const keys=Array.from({length:4},(_,r)=>orient(p.cells,r).map(key).sort().join(';'));return [p.id,keys.map(k=>keys.indexOf(k))];}));
@@ -45,15 +61,15 @@ function mechanismPath(level,a,limit,deadline,now,expired){
  const signature=s=>keyOf(s,null,null);
  const queue=[{a:start,parent:-1,step:null}],seen=new Set([signature(start)]),cache=goals.get(level)??new Map();goals.set(level,cache);
  for(let n=0;n<queue.length&&n<limit;n++){
-  if(expired())return {status:'timeout'};
+  yield; if(expired())return {status:'timeout'};
   const state=queue[n].a;
   if(heavy.every(p=>state.placements[p.id])){
    const goalKey=JSON.stringify([state.cabinTurns,heavy.map(p=>state.placements[p.id])]);
    let result=cache.get(goalKey);
-   if(!result){result=solve(level,state.placements,150000,{deadline,now});if(result.status!=='timeout')cache.set(goalKey,result);}
-   if(expired()||result.status==='timeout')return {status:'timeout'};
+   if(!result){result=yield* solveSteps(level,state.placements,150000,{deadline,now});if(result.status!=='timeout')cache.set(goalKey,result);}
+   yield; if(expired()||result.status==='timeout')return {status:'timeout'};
    if(result.status==='solved'){
-    const steps=[];for(let i=n;queue[i].parent>=0;i=queue[i].parent){if(expired())return {status:'timeout'};steps.unshift(queue[i].step);}
+    const steps=[];for(let i=n;queue[i].parent>=0;i=queue[i].parent){yield; if(expired())return {status:'timeout'};steps.unshift(queue[i].step);}
     return {status:'ready',steps,solution:result.solution,nodes:n+1};
    }
   }
@@ -61,19 +77,19 @@ function mechanismPath(level,a,limit,deadline,now,expired){
    const next=copy(state);if(!applyLinkedStep(level,next,step))return;
    const k=signature(next);if(seen.has(k))return;seen.add(k);queue.push({a:next,parent:n,step});
   };
-  for(let i=0;i<cabinsFor(level).length;i++){if(expired())return {status:'timeout'};add({type:'turn',index:i});}
-  if(level.clutch)for(let i=0;i<cabinsFor(level).length;i++){if(expired())return {status:'timeout'};add({type:'hold',index:i});}
+  for(let i=0;i<cabinsFor(level).length;i++){yield; if(expired())return {status:'timeout'};add({type:'turn',index:i});}
+  if(level.clutch)for(let i=0;i<cabinsFor(level).length;i++){yield; if(expired())return {status:'timeout'};add({type:'hold',index:i});}
   for(const p of heavy){
    if(p.locked)continue;
    // Every candidate of this state shares one busy-cell set, and a candidate
    // that repeats the current pose is a self loop. Both were rebuilt for every
    // pose before, which made the search quadratic in board size.
    const busy=busyCells(level,state.placements,p.id),current=state.placements[p.id],r=state.rotations[p.id];
-   for(let y=0;y<level.height;y++)for(let x=0;x<level.width;x++){
-    if(expired())return {status:'timeout'};
+   for(const {pose,cells} of heavyPoses.get(p.id)[r]){
+    yield; if(expired())return {status:'timeout'};
+    const {x,y}=pose;
     if(current&&current.x===x&&current.y===y&&current.r===r)continue;
-    const pose={x,y,r};
-    if(!validPlacement(level,state.placements,p.id,pose,busy))continue;
+    if(cells.some(cell=>busy.has(cell)))continue;
     const k=keyOf(state,p.id,pose);
     if(seen.has(k))continue;
     const next=copy(state);next.placements[p.id]={x,y,r};next.rotations[p.id]=r;
@@ -88,44 +104,45 @@ function blockers(level,a,id,pose){
  const target=new Set(occupied(level.pieces.find(p=>p.id===id),pose).map(key));
  return level.pieces.filter(p=>p.id!==id&&a.placements[p.id]&&occupied(p,a.placements[p.id]).some(c=>target.has(key(c)))).map(p=>p.id);
 }
-function closestFinish(level,a,fallback,deadline,now,expired){
+function* closestFinish(level,a,fallback,deadline,now,expired){
  const normal=level.pieces.filter(p=>!p.locked&&!p.heavy&&a.placements[p.id]).map(p=>p.id);
  for(let count=0;count<=normal.length;count++)for(let mask=0;mask<1<<normal.length;mask++){
-  if(expired())return null;
+  yield; if(expired())return null;
   const removed=normal.filter((_,i)=>mask&(1<<i));if(removed.length!==count)continue;
-  const fixed=Object.fromEntries(Object.entries(a.placements).filter(([id])=>!removed.includes(id))),result=solve(level,fixed,150000,{deadline,now});
-  if(expired()||result.status==='timeout')return null;
+  const fixed=Object.fromEntries(Object.entries(a.placements).filter(([id])=>!removed.includes(id))),result=yield* solveSteps(level,fixed,150000,{deadline,now});
+  yield; if(expired()||result.status==='timeout')return null;
   if(result.status==='solved')return result.solution;
  }
  return fallback;
 }
-export function planLinked(level,a,{limit=6000,now=Date.now,deadline=now()+SEARCH_MS}={}){
+export const planLinkedSteps=function*(level,a,{limit=6000,now=Date.now,deadline=now()+SEARCH_MS}={}){
  const expired=()=>!!deadline&&now()>=deadline;
- if(expired())return {status:'timeout'};
- if(!validSeatGoals(level)||!validLayout(level,a.placements)||!validCabinState(level,a))return {status:'invalid'};
- const done=complete(level,a.placements);if(expired())return {status:'timeout'};
+ yield; if(expired())return {status:'timeout'};
+ if(!validLayout(level,a.placements)||!validCabinState(level,a))return {status:'invalid'};
+ const done=complete(level,a.placements);yield; if(expired())return {status:'timeout'};
  if(done)return {status:'complete',steps:[]};
- const route=mechanismPath(level,a,limit,deadline,now,expired);if(route.status!=='ready')return route;
+ const route=yield* mechanismPath(level,a,limit,deadline,now,expired);if(route.status!=='ready')return route;
  const real=copy(a),steps=[];
  const commit=step=>{if(!applyLinkedStep(level,real,step))throw Error('Invalid linked hint step');real.history=[];steps.push(step);};
  const clear=ids=>{for(const id of ids){if(level.pieces.find(p=>p.id===id).locked)throw Error('Hint tried to remove resident crew');commit({type:'remove',id});}};
  for(const step of route.steps){
-  if(expired())return {status:'timeout'};
+  yield; if(expired())return {status:'timeout'};
   if(step.type==='turn')clear(cabinTurnStatus(level,real,step.index).blocked);
   if(step.type==='place')clear(blockers(level,real,step.id,step.pose));
   commit(step);
  }
- const solution=closestFinish(level,real,route.solution,deadline,now,expired);
- if(!solution||expired())return {status:'timeout'};
+ const solution=yield* closestFinish(level,real,route.solution,deadline,now,expired);
+ yield; if(!solution||expired())return {status:'timeout'};
  for(const p of level.pieces)if(real.placements[p.id]&&!same(real.placements[p.id],solution[p.id])){
-  if(expired())return {status:'timeout'};
+  yield; if(expired())return {status:'timeout'};
   if(p.locked||p.heavy)throw Error('Hint changed a mechanical goal');commit({type:'remove',id:p.id});
  }
- for(const p of level.pieces)if(!real.placements[p.id]){if(expired())return {status:'timeout'};commit({type:'place',id:p.id,pose:solution[p.id]});}
+ for(const p of level.pieces)if(!real.placements[p.id]){yield; if(expired())return {status:'timeout'};commit({type:'place',id:p.id,pose:solution[p.id]});}
  if(!complete(level,real.placements))throw Error('Incomplete linked hint path');
- if(expired())return {status:'timeout'};
+ yield; if(expired())return {status:'timeout'};
  return {status:'ready',steps,nodes:route.nodes};
-}
+};
+export function planLinked(level,a,options={}){return finishSearch(planLinkedSteps(level,a,options));}
 export function describeLinkedHint(level,a,step){
  const side=cabinsFor(level).length===1?'船舱':step.index?'右舱':'左舱';
  const heavy=level.pieces.filter(p=>p.heavy);

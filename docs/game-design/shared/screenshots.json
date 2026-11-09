@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-11-07T12:46:41.165Z",
+  "capturedAt": "2026-11-09T04:58:30.406Z",
   "host": "built-wechat-canvas-in-chromium",
   "deviceRun": false,
   "levels": 60,
@@ -14,7 +14,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "home",
-      "sha256": "6ec09fe5216ac285323d7ab3d2fb7be211c1be45bef2c749f3fed21503c00eae"
+      "sha256": "8e8a0b2a26f34c111e938434959797c94e82188ea3f537d5e4f405b1d59a3c7c"
     },
     {
       "file": "390-settings-play.png",
@@ -23,7 +23,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "play",
-      "sha256": "befeb478de31ded7908626bddfef2d0fb7ce70931882f1995dd5e908192ff5d6"
+      "sha256": "b4ae0ccaebbb418586dd5e9bf8f067fcc708fb1143d6f0968737a90b2cdcecb8"
     },
     {
       "file": "390-rules.png",
@@ -32,7 +32,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "play",
-      "sha256": "64eca904a4a8de044207fe0f29efef288896c3a944b562878c8e534cc0318b72"
+      "sha256": "38424627ca0e14997c87ea058acabb1c659b0330fb2e0ad27a295a3a8c0bd46d"
     },
     {
       "file": "390-restart.png",
@@ -41,7 +41,7 @@
       "height": 844,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "play",
-      "sha256": "d1611a65ae6a33fc73abeff9ed5728f1794746fd0f7080745fdd65567f941c25"
+      "sha256": "2942c0a569d262c8fcd380be60913e7fcfb953d000747dfa84b218c125868daf"
     },
     {
       "file": "390-album-1.png",
@@ -185,7 +185,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "home",
-      "sha256": "fce1f5dfed707fa5feaca20fd1e5f9689598b5e92a526ef059922e4f30b7a6b8"
+      "sha256": "6cb08275c965c31d6f7653270f80ecf08115b856fb082c4aa3bf8d9face1f80c"
     },
     {
       "file": "320-settings-play.png",
@@ -194,7 +194,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "play",
-      "sha256": "7a8560c4a111b0184c0da3a570739e39f98c3fb7929417b4827a9eaba809dfd3"
+      "sha256": "fe734769450436a5f2e11344b4a99dde18df03803c2714a90df5f34b06f470b2"
     },
     {
       "file": "320-rules.png",
@@ -203,7 +203,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "play",
-      "sha256": "0b1f866f158fe97fa2a80f87208de9db935d09dfd4e5696c944fc569a1fc2cc9"
+      "sha256": "b097caa3d0d9ebc733858ab70322e174dc0234b0c90a7914759610f67349f1a5"
     },
     {
       "file": "320-restart.png",
@@ -212,7 +212,7 @@
       "height": 568,
       "scenario": "全部关卡完成的隔离存档；关卡画面为重玩",
       "mode": "play",
-      "sha256": "73608ef9dfbed93e0e1394d9cfc29dfc3c6e74d5174061a6c0810638d32c6eef"
+      "sha256": "7e7280d3b05be10863f59ee0d2713fc76802bc23b30e881dfde51bcd2a459e07"
     },
     {
       "file": "320-album-1.png",

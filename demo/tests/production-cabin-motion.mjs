@@ -1,3 +1,4 @@
+import {waitForResources} from './resource-ready.mjs';
 import {chromium} from 'playwright';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -21,15 +22,15 @@ try{
   assert(witness);const cleared=Object.fromEntries(catalog.levels.filter(l=>l.id<id).map(l=>[l.id,true]));
   const save={schema:1,current:witness.a,cleared,independent:cleared,hintUsed:{},pendingResult:null,sound:false,reducedMotion:false};
   await page.evaluate(save=>sessionStorage.setItem('case-save',JSON.stringify(save)),save);await page.reload();
-  await page.waitForFunction(()=>window.render_game_to_text&&Object.values(JSON.parse(render_game_to_text()).art).every(v=>v==='ready')&&nativeMaterialsReady());
+  await waitForResources(page);
   const read=()=>page.evaluate(()=>JSON.parse(render_game_to_text())),vp=await page.evaluate(()=>wechatViewport());
-  async function press(id){const s=await read(),b=s.buttons.find(b=>b.id===id);assert(b,id);await page.touchscreen.tap(vp.offsetX+(b.x+b.w/2)*vp.scale,vp.offsetY+(b.y+b.h/2)*vp.scale);}
+  async function press(id){await waitForResources(page);const s=await read(),b=s.buttons.find(b=>b.id===id);assert(b,id);await page.touchscreen.tap(vp.offsetX+(b.x+b.w/2)*vp.scale,vp.offsetY+(b.y+b.h/2)*vp.scale);await waitForResources(page);}
   await page.waitForFunction(()=>JSON.parse(render_game_to_text()).buttons.some(b=>b.id==='home-continue'));
-  await press('home-continue');await page.screenshot({path:`${out}/L${id}-before.png`});
+  await press('home-continue');await waitForResources(page);await page.screenshot({path:`${out}/L${id}-before.png`});
   await press(witness.step.index?'turn-cabin-1':'turn-cabin');await page.evaluate(()=>advanceTime(160));
   const s=await read();assert(s.cabinMotion,`L${id} has a real animated turn`);assert.deepEqual(s.cabinMotion.groups,witness.status.groups);
-  await page.screenshot({path:`${out}/L${id}-turn.png`});await page.evaluate(()=>advanceTime(600));assert.equal((await read()).cabinMotion,null);
-  await page.screenshot({path:`${out}/L${id}-after.png`});checks.push({level:id,groups:witness.status.groups});
+  await waitForResources(page);await page.screenshot({path:`${out}/L${id}-turn.png`});await page.evaluate(()=>advanceTime(600));assert.equal((await read()).cabinMotion,null);
+  await waitForResources(page);await page.screenshot({path:`${out}/L${id}-after.png`});checks.push({level:id,groups:witness.status.groups});
  }
  await context.close();assert.deepEqual(errors,[]);await fs.writeFile(`${out}/report.json`,JSON.stringify({passed:true,checks,errors},null,2));console.log(JSON.stringify({passed:true,cases:checks.length,errors}));
 }finally{await browser.close();}

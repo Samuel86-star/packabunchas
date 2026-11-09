@@ -1,0 +1,10 @@
+# 产品约束与方向
+
+[返回设计目录](../README.md)
+
+- [锁定产品宣言](brainstorm/product-manifesto.md)：最高产品约束；本次仅迁移路径及修复引用，不修改战略正文。
+- [项目介绍](project-brief.md)：当前正式版本介绍。
+- [产品与投资提案](investment-proposal.md)：保留提案身份，不视为已实现。
+- [动态航线及其他设计探索](brainstorm/README.md)：此前方案与验证材料，不自动纳入本次交付。
+
+用户已确认：五类玩法合计150关，保留现有60道船舱题并交错编排；拼合星图采用传统凹凸散片。[一期总策划](../gameplay/phase-one-150.md)与[逐关航线](../gameplay/phase-one-route.md)是当前内容规划入口。具体规则、视觉与运行状态仍以[玩法目录](../gameplay/README.md)区分；规划未接入正式关卡，产品宣言保持锁定。

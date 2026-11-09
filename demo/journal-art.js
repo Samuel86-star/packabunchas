@@ -1,13 +1,13 @@
 import {loadGameArt} from './art-assets.js';
+import {PACKING_ART_ASSETS} from './packing-art.js';
 
 // Blank material layers only; live labels, numbers, icons and puzzle states are painted separately.
 // keepRegions removes unused atlas artwork without changing crop coordinates.
 // Source dimensions are retained so approved mockup crop coordinates survive packaging.
 export const JOURNAL_ART_ASSETS=Object.freeze([
-  {id:'journal-home-ui',file:'home-ui.png',source:'assets/art/journal-source/home/handmade/ui-components.png',sourceWidth:941,sourceHeight:1672,keepRegions:[[130, 35, 680, 270], [66, 286, 814, 650], [60, 950, 825, 265], [26, 1225, 890, 390]],maxEdge:960},
-  {id:'journal-play-single',file:'play-single.png',source:'assets/art/journal-source/play/handmade/single-ui.png',sourceWidth:941,sourceHeight:1672,keepRegions:[[300, 65, 340, 90], [160, 435, 620, 370], [325, 872, 294, 56], [0, 988, 941, 417], [25, 1456, 293, 146]],maxEdge:1024},
-  {id:'journal-cabin-tall',file:'cabin-tall.png',source:'assets/art/journal-source/play/handmade/cabin-tall.png',sourceWidth:1169,sourceHeight:1345,maxEdge:640},
-  {id:'journal-cabin-complete',file:'cabin-complete.png',source:'assets/art/journal-source/play/handmade/cabin-complete.png',sourceWidth:1536,sourceHeight:1024,maxEdge:768},
+  ...PACKING_ART_ASSETS,
+  {id:'journal-home-ui',file:'home-ui.png',source:'assets/art/journal-source/home/handmade/lobby-material-components.png',sourceWidth:1024,sourceHeight:1536,keepRegions:[[180,14,730,265],[36,282,950,637],[65,926,890,204],[162,1138,690,204],[42,1354,938,171],[48,26,116,116]],maxEdge:944,pngColors:128},
+  {id:'journal-home-icons',file:'home-icons.png',source:'assets/art/journal-source/home/handmade/approved-lobby-reference.png',sourceWidth:854,sourceHeight:1842,keepRegions:[[130,1610,135,110],[350,1610,120,110],[590,1610,125,110]],crop:[130,1610,590,110],maxEdge:590},
   {id:'journal-play-sky',file:'play-sky.jpg',source:'assets/art/journal-source/play/handmade/watercolor-sky.png',sourceWidth:941,sourceHeight:1672,maxEdge:1280,jpegQuality:72,jpegOptimized:true},
   {id:'journal-friends-ui',file:'friends-ui.png',source:'assets/art/journal-source/friends/handmade/journal-components.png',sourceWidth:941,sourceHeight:1672,maxEdge:1672},
   {id:'journal-crumpled-paper',file:'crumpled-paper.jpg',source:'assets/art/journal-source/friends/handmade/crumpled-paper.png',sourceWidth:1024,sourceHeight:1536,maxEdge:1024,jpegQuality:75,jpegOptimized:true},

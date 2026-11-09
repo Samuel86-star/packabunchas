@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createFixture,click,SAVE_KEY} from './runtime-harness.mjs';
+import {createFixture,click,SAVE_KEY,PACKING_SAVE_KEY} from './runtime-harness.mjs';
 
 test('native music and effects switches are independent, crossfade on play and respect lifecycle',()=>{
  const {h,game}=createFixture();assert.equal(h.musicPlayers.length,0);
  click(h,game,'menu');const home=h.musicPlayers[0];h.advanceTimers(1400);assert.equal(home.volume,.28);
- click(h,game,'modal-sound');assert.equal(JSON.parse(h.storage.get(SAVE_KEY)).sound,false);assert.equal(home.plays,1);
- click(h,game,'modal-music');assert.equal(home.volume,0);assert.equal(JSON.parse(h.storage.get(SAVE_KEY)).music,false);
- h.trigger('Hide');h.trigger('Show');assert.equal(home.plays,1);
+ click(h,game,'modal-sound');assert.equal(JSON.parse(h.storage.get(PACKING_SAVE_KEY)).sound,false);assert.equal(home.plays,1);
+ click(h,game,'modal-music');assert.equal(home.volume,0);assert.equal(JSON.parse(h.storage.get(PACKING_SAVE_KEY)).music,false);
+ h.trigger('Hide');h.trigger('Show');h.flushFrame(0);assert.equal(home.plays,1);
  click(h,game,'modal-music');assert.equal(home.plays,2);
  click(h,game,'modal-dismiss');click(h,game,'home-continue');assert.equal(h.musicPlayers.length,2);
  const play=h.musicPlayers[1];assert.equal(play.src,'assets/audio/quiet-orbit.mp3');h.advanceTimers(700);assert(play.volume>0);h.advanceTimers(700);assert.equal(home.volume,0);
@@ -17,7 +17,7 @@ test('native music and effects switches are independent, crossfade on play and r
 test('returning muted player stays silent; effects alone do not enable music and preferences reload',()=>{
  const seed=new Map([[SAVE_KEY,JSON.stringify({schema:1,sound:false})]]),{h,game}=createFixture({seed});
  click(h,game,'menu');assert.equal(h.musicPlayers.length,0);
- click(h,game,'modal-sound');assert.equal(h.musicPlayers.length,0);assert.equal(JSON.parse(seed.get(SAVE_KEY)).music,false);
+ click(h,game,'modal-sound');assert.equal(h.musicPlayers.length,0);assert.equal(JSON.parse(seed.get(PACKING_SAVE_KEY)).music,false);
  click(h,game,'modal-music');assert.equal(h.musicPlayers.length,1);game.destroy();
  const f=createFixture({seed});click(f.h,f.game,'menu');assert.equal(f.h.musicPlayers.length,1);f.game.destroy();
 });
@@ -54,10 +54,10 @@ test('native handoff detects a silent frozen playhead without touching saved mus
  };
  click(h,game,'home-continue');
  const p=h.musicPlayers.find(p=>p.src.endsWith('quiet-orbit.mp3'));p.currentTime=1.4111;
- h.advanceTimers(1400);const plays=p.plays,save=h.storage.get(SAVE_KEY);
+ h.advanceTimers(1400);const plays=p.plays,save=h.storage.get(PACKING_SAVE_KEY);
  assert(!p.paused);assert.equal(p.volume,.28*.78);
  h.advanceTimers(2000);assert.equal(p.plays,plays+1);assert(!p.paused);
- assert.equal(h.storage.get(SAVE_KEY),save,'automatic recovery must not toggle saved preferences');
+ assert.equal(h.storage.get(PACKING_SAVE_KEY),save,'automatic recovery must not toggle saved preferences');
  h.advanceTimers(10000);assert.equal(p.plays,plays+1,'only one handoff check');
  game.destroy();assert.equal(h.timers.size,0);assert.equal(p.events.timeupdate,undefined);
 });

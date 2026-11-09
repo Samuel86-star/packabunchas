@@ -2,11 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {JOURNAL_ART_ASSETS,loadJournalArt,journalPostcardCrop} from '../journal-art.js';
+import {HOME_ART_RECTS} from '../journal-home-view.js';
 import {inspectProductionJournalArt,assertJournalResourceBudget,JOURNAL_RESOURCE_BUDGET} from '../../assets/art/resource-budget.mjs';
 
 test('journal production sources are dedicated blank components and provenance matches',()=>{
   assert.equal(new Set(JOURNAL_ART_ASSETS.map(a=>a.id)).size,JOURNAL_ART_ASSETS.length);
-  assert.ok(JOURNAL_ART_ASSETS.every(a=>a.id.startsWith('journal-')&&(a.id==='journal-washes'||!/approved|background-home|concept/.test(a.source))));
+  assert.ok(JOURNAL_ART_ASSETS.every(a=>(a.id.startsWith('journal-')||a.id.startsWith('pk-'))&&(['journal-washes','journal-home-icons'].includes(a.id)||!/approved|background-home|concept/.test(a.source))));
+  const icons=JOURNAL_ART_ASSETS.find(a=>a.id==='journal-home-icons');
+  assert.deepEqual(icons.keepRegions,[[130,1610,135,110],[350,1610,120,110],[590,1610,125,110]],'only the three static icon regions survive; baked labels and controls are excluded');
+  assert.deepEqual(icons.crop,[130,1610,590,110]);
   for(const a of JOURNAL_ART_ASSETS){const data=readFileSync(new URL('../../'+a.source,import.meta.url));assert.equal(data.readUInt32BE(16),a.sourceWidth);assert.equal(data.readUInt32BE(20),a.sourceHeight);}
   const stats=inspectProductionJournalArt(new URL('../../assets/art/journal-native',import.meta.url).pathname);
   assert.ok(stats.imageBytes<JOURNAL_RESOURCE_BUDGET.packageBytes);
@@ -17,7 +21,7 @@ test('journal production sources are dedicated blank components and provenance m
 });
 test('primary action material crops survive production atlas masking',()=>{
   for(const [id,rectangle] of [
-    ['journal-home-ui',[60,950,825,265]],
+    ['journal-home-ui',HOME_ART_RECTS.primary],
     ['journal-settings-ui',[8,1016,927,190]],
     ['journal-settings-ui',[8,1403,927,207]],
   ]){
@@ -41,6 +45,11 @@ test('journal budget rejects combined memory overflow without changing legacy bu
 
 test('literal renderer crop rectangles stay inside the retained atlas regions',()=>{
   let checked=0;
+  const home=JOURNAL_ART_ASSETS.find(a=>a.id==='journal-home-ui');
+  for(const rectangle of Object.values(HOME_ART_RECTS)){
+    const [x,y,w,h]=rectangle;checked++;
+    assert(home.keepRegions.some(([sx,sy,sw,sh])=>x>=sx&&y>=sy&&x+w<=sx+sw&&y+h<=sy+sh),'modular home sprite remains inside its exported source mask');
+  }
   const numbers=source=>/^[\d.,\s]+$/.test(source)?source.split(',').map(Number):null;
   for(const file of ['journal-ui.js','journal-collections.js']){
     const source=readFileSync(new URL('../'+file,import.meta.url),'utf8');

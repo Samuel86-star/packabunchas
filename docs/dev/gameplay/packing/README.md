@@ -1,7 +1,5 @@
 # 船舱拼装 · 研发接入
 
-> 本文记录原工作区的后续船舱研发构建。独立生产预览和资源清单随资料恢复。正式微信／网页运行代码仍以 `74f972c` 为基线。
-
 [玩法与设计](../../../game-design/gameplay/packing/README.md) · [美术交付](../../../game-design/gameplay/packing/ui-art/README.md) · [正式研发验收](../../../review/gameplay/packing/development-handoff.md)
 
 现行微信与浏览器共用同一套局面投影和绘制。产品规则和交互规格维护在[玩法总 PRD](../../../game-design/gameplay/packing/planning/PRD.md)。正式构建截图、状态记录和哈希见[研发运行图册](../../../review/gameplay/packing/runtime/index.html)。

@@ -60,6 +60,18 @@
       {
         "type": "file",
         "value": "journey-assets/assets/fonts/star-journal.ttf"
+      },
+      {
+        "type": "file",
+        "value": "journey-assets/assets/fonts/packing-journal.ttf"
+      },
+      {
+        "type": "file",
+        "value": "journey-assets/assets/fonts/storybook-display.ttf"
+      },
+      {
+        "type": "file",
+        "value": "journey-assets/assets/fonts/storybook-OFL.txt"
       }
     ]
   },

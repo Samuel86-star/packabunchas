@@ -1,0 +1,10 @@
+{
+  "kind": "composed-design",
+  "source": "screenshots/390-route-status.png",
+  "sha256": "235c21e8266603db5bf5aa145efacc956f55cb76db365c9fe8d76c5dac368ff7",
+  "viewport": [
+    390,
+    844
+  ],
+  "deviceRun": false
+}

@@ -1,19 +1,13 @@
-import {PRODUCTION_CAMPAIGN} from './production-campaign.js';
+import {PACKING_CAMPAIGN} from './packing-campaign.js';
 import {createGame} from './controller.js';
 import {makeRenderer,W,H} from './render.js';
-import {loadGameArt} from './art-assets.js';
-import {loadJournalArt} from './journal-art.js';
+import {ART_ASSETS,loadGameArt} from './art-assets.js';
+import {JOURNAL_ART_ASSETS} from './journal-art.js';
+import {setLinkedMaterial} from './linked-materials.js';
 import {createGameAudio} from './audio.js';
-let catalog=PRODUCTION_CAMPAIGN;
+const catalog=PACKING_CAMPAIGN;
 // Reuse the preview boundary; URL flags cannot enable mutating release APIs.
 const debugAllowed=['localhost','127.0.0.1'].includes(location.hostname);
-// Only this explicit local prototype URL loads unpublished content. Save data
-// and the formal 60-level catalog retain their existing scope.
-const prototypeId=Number(new URLSearchParams(location.search).get('prototype'));
-if(debugAllowed&&[62,65,66].includes(prototypeId)){
-  const {SEAT_PROTOTYPES}=await import('./seat-prototype-data.js?v=seat-yield-20261030a');
-  catalog={...PRODUCTION_CAMPAIGN,previewLevels:SEAT_PROTOTYPES,previewStart:prototypeId};
-}
 
 const canvas=document.querySelector('canvas'),controls=document.querySelector('#controls'),announcer=document.querySelector('#announce');
 if(catalog?.ui)document.body.classList.add('production-game');
@@ -23,7 +17,7 @@ const renderer=makeRenderer(canvas,{createSurface:()=>document.createElement('ca
 const controlBoxes=new WeakMap();
 let capturedRoute=null,routeControls=false;
 let storage;try{storage=window.localStorage;}catch{storage={getItem(){throw Error('Storage unavailable');},setItem(){throw Error('Storage unavailable');}};}
-let artLoader,journalArtLoader,linkedLoader,controlDrag=null,artStatus={};
+let artLoader,controlDrag=null,artStatus={};
 const music=createGameAudio({createAudio:()=>new Audio(),createContext:()=>new (window.AudioContext||window.webkitAudioContext)(),resolve:file=>new URL('../assets/audio/'+file,import.meta.url).href,onError:()=>console.warn('声音暂不可用，游戏可继续')});
 music.setHidden(document.hidden);
 // Scrolling only changes rectangles: retain DOM nodes and their event handlers.
@@ -52,8 +46,13 @@ function syncControls(specs,action){
   controlContentSignature=contentSignature;
   const focused=document.activeElement?.dataset?.control;
   controls.replaceChildren(...specs.map(s=>{
-    const b=document.createElement('button');b.type='button';b.className='game-control'+(s.piece?' piece-control':'');b.dataset.control=s.id;b.dataset.action=s.action;b.id='control-'+s.id;b.setAttribute('aria-label',s.label);b.textContent=s.label;b.disabled=!!s.disabled;
+    const b=document.createElement('button');b.type='button';b.className='game-control'+(s.piece?' piece-control':'');b.dataset.control=s.id;b.dataset.action=s.action;b.id='control-'+s.id;b.setAttribute('aria-label',s.label);b.textContent=s.label;b.disabled=!!s.disabled&&!s.action?.startsWith('turn-cabin:');b.setAttribute('aria-disabled',String(!!s.disabled));
     placeControl(b,s,vp);
+    if(s.action?.startsWith('turn-cabin:'))b.addEventListener('pointerdown',e=>{
+      if(e.button!==0)return;e.preventDefault();e.stopPropagation();music.activate();
+      if(!e.isPrimary){controlDrag=null;game.pointerCancel();return;}
+      controlDrag={id:e.pointerId,cabin:true};game.controlDown({id:e.pointerId,point:point(e)});canvas.setPointerCapture(e.pointerId);
+    });
     if(s.dragThrough){
       if(s.disabled)b.style.pointerEvents='none';
       else b.addEventListener('pointerdown',e=>{
@@ -61,7 +60,7 @@ function syncControls(specs,action){
         e.preventDefault();e.stopPropagation();music.activate();
         if(!e.isPrimary){controlDrag=null;game.pointerCancel();return;}
         const p=point(e),state=game.getState();
-        const overCrew=state.pieces.some(q=>!q.locked&&q.cells.some(([x,y])=>p.x>=q.view.x+x*q.view.u&&p.x<=q.view.x+(x+1)*q.view.u&&p.y>=q.view.y+y*q.view.u&&p.y<=q.view.y+(y+1)*q.view.u));
+        const overCrew=state.pieces.some(q=>q.visible!==false&&!q.locked&&q.cells.some(([x,y])=>p.x>=q.view.x+x*q.view.u&&p.x<=q.view.x+(x+1)*q.view.u&&p.y>=q.view.y+y*q.view.u&&p.y<=q.view.y+(y+1)*q.view.u));
         controlDrag=s.id==='rotate-nearby'&&overCrew?null:{id:e.pointerId,start:p,moved:false,action:s.action};
         if(overCrew||s.routeNode)game.pointerDown({id:e.pointerId,point:p,touch:e.pointerType==='touch',button:0});
         // Capture on canvas so drag, resize and cancellation cannot produce a
@@ -71,17 +70,17 @@ function syncControls(specs,action){
     }
     if(s.backdrop){b.classList.add('modal-backdrop');b.tabIndex=-1;b.setAttribute('aria-hidden','true');}
     if(s.kind==='setting-toggle'){b.setAttribute('role','switch');b.setAttribute('aria-checked',String(!!s.on));}
-    b.addEventListener('click',e=>{if(s.dragThrough&&e.detail!==0)return;music.activate();action(s.action);});return b;
+    b.addEventListener('click',e=>{if((s.dragThrough||s.action?.startsWith('turn-cabin:'))&&e.detail!==0)return;if(s.disabled)return;music.activate();action(s.action);});return b;
   }));
   if(focused)controls.querySelector(`[data-control="${focused}"]`)?.focus({preventScroll:true});
 }
 
 const game=createGame({renderer,storage,catalog,platform:{
-  reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,previewAllowed:debugAllowed,sound:music.play,setAudioPreferences:music.setPreferences,setAudioScene:music.setScene,syncControls,retryArt:()=>{artLoader?.retry();linkedLoader?.retry?.();journalArtLoader?.retry();if(artStatus['journal-font']==='failed')loadJournalFont();},
+  reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,previewAllowed:debugAllowed,sound:music.play,setAudioPreferences:music.setPreferences,setAudioScene:music.setScene,syncControls,retryArt:()=>{artLoader?.retry();if(artStatus['journal-font']==='failed')loadJournalFont();if(artStatus['packing-font']==='failed')loadPackingFont();if(artStatus['storybook-font']==='failed')loadDisplayFont();},
   announce:text=>announcer.textContent=text,focus:()=>canvas.focus({preventScroll:true}),
   capture:id=>{if(routeControls)capturedRoute=id;canvas.setPointerCapture(id);},release:id=>{if(capturedRoute===id)capturedRoute=null;if(canvas.hasPointerCapture?.(id))canvas.releasePointerCapture(id);},
 }});
-const reportArt=state=>{artStatus={...artStatus,...state};renderer.setArtStatus(artStatus);game.redraw();};
+const reportArt=state=>{artStatus={...artStatus,...state};if(renderer.setArtStatus(artStatus)!==false)game.redraw();};
 async function loadJournalFont(){
   reportArt({'journal-font':'loading'});
   let timeout;
@@ -90,22 +89,34 @@ async function loadJournalFont(){
     await Promise.race([face.load(),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('Font timeout')),15000);})]);document.fonts.add(face);renderer.setJournalFont(face.family);reportArt({'journal-font':'ready'});
   }catch{reportArt({'journal-font':'failed'});}finally{clearTimeout(timeout);}
 }
-loadJournalFont();
-artLoader=loadGameArt({createImage:()=>new Image(),resolve:file=>new URL('../assets/art/p1/'+file,import.meta.url).href,
-  onAsset:(id,image)=>renderer.setArtAsset(id,image),onState:reportArt});
-journalArtLoader=loadJournalArt({createImage:()=>new Image(),resolve:file=>new URL('../assets/art/journal-native/'+file,import.meta.url).href,
-  onAsset:(id,image)=>renderer.setArtAsset(id,image),onState:reportArt});
-linkedLoader=catalog?.ui?.load?.(state=>state?reportArt(state):game.redraw());
+async function loadPackingFont(){
+  reportArt({'packing-font':'loading'});let timeout;
+  try{const face=new FontFace('Packing Journal',`url(${new URL('../assets/fonts/packing-journal.ttf',import.meta.url).href})`);
+    await Promise.race([face.load(),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('Font timeout')),15000);})]);document.fonts.add(face);renderer.setPackingFont(face.family);reportArt({'packing-font':'ready'});
+  }catch{reportArt({'packing-font':'failed'});}finally{clearTimeout(timeout);}
+}
+async function loadDisplayFont(){
+  reportArt({'storybook-font':'loading'});let timeout;
+  try{const face=new FontFace('Storybook Display',`url(${new URL('../assets/fonts/storybook-display.ttf',import.meta.url).href})`);
+    await Promise.race([face.load(),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('Font timeout')),15000);})]);document.fonts.add(face);renderer.setDisplayFont(face.family);reportArt({'storybook-font':'ready'});
+  }catch{reportArt({'storybook-font':'failed'});}finally{clearTimeout(timeout);}
+}
+loadJournalFont();loadPackingFont();loadDisplayFont();
+artLoader=loadGameArt({createImage:()=>new Image(),initialIds:[],
+  assets:[...ART_ASSETS,...JOURNAL_ART_ASSETS,{id:'boarding-console',file:'boarding-console.png'}],
+  resolve:(file,id)=>new URL(id==='boarding-console'?'../assets/art/linked-native/linked-materials/'+file:(id.startsWith('journal-')||id.startsWith('pk-'))?'../assets/art/journal-native/'+file:'../assets/art/p1/'+file,import.meta.url).href,
+  onAsset:(id,image)=>{renderer.setArtAsset(id,image);if(id==='boarding-console')setLinkedMaterial(id,image);},onState:reportArt});
+renderer.setResourceLoader(artLoader);
 function point(e){const b=canvasBounds;if(catalog?.ui)return renderer.screenToGame({x:e.clientX-b.left,y:e.clientY-b.top});return {x:(e.clientX-b.left)/b.width*W,y:(e.clientY-b.top)/b.height*H};}
-canvas.addEventListener('pointerdown',e=>{if(controlDrag&&controlDrag.id!==e.pointerId)controlDrag=null;music.activate();if(e.pointerType==='touch')e.preventDefault();game.pointerDown({id:e.pointerId,point:point(e),touch:e.pointerType==='touch',button:e.button});});
-window.addEventListener('pointermove',e=>{const p=point(e);if(controlDrag?.id===e.pointerId&&Math.hypot(p.x-controlDrag.start.x,p.y-controlDrag.start.y)>=5)controlDrag.moved=true;if(e.buttons)e.preventDefault();game.pointerMove({id:e.pointerId,point:p,buttons:e.buttons});});
-window.addEventListener('pointerup',e=>{const pending=controlDrag?.id===e.pointerId?controlDrag:null,p=point(e);controlDrag=null;game.pointerUp({id:e.pointerId,point:p});if(pending&&!pending.moved&&Math.hypot(p.x-pending.start.x,p.y-pending.start.y)<5)game.action(pending.action);});
+canvas.addEventListener('pointerdown',e=>{if(!e.isPrimary||controlDrag&&controlDrag.id!==e.pointerId){controlDrag=null;game.pointerCancel();return;}music.activate();if(e.pointerType==='touch')e.preventDefault();game.pointerDown({id:e.pointerId,point:point(e),touch:e.pointerType==='touch',button:e.button});});
+window.addEventListener('pointermove',e=>{const p=point(e);if(controlDrag?.cabin&&controlDrag.id===e.pointerId){game.controlMove({id:e.pointerId,point:p});return;}if(controlDrag?.id===e.pointerId&&Math.hypot(p.x-controlDrag.start.x,p.y-controlDrag.start.y)>=5)controlDrag.moved=true;if(e.buttons)e.preventDefault();game.pointerMove({id:e.pointerId,point:p,buttons:e.buttons});});
+window.addEventListener('pointerup',e=>{const pending=controlDrag?.id===e.pointerId?controlDrag:null,p=point(e);controlDrag=null;if(pending?.cabin){game.controlUp({id:e.pointerId,point:p});return;}game.pointerUp({id:e.pointerId,point:p});if(pending&&!pending.moved&&Math.hypot(p.x-pending.start.x,p.y-pending.start.y)<5)game.action(pending.action);});
 window.addEventListener('mouseup',e=>{if(e.button===0)game.mouseUp(point(e));});
 window.addEventListener('pointercancel',e=>{controlDrag=null;game.pointerCancel(e.pointerId);});
-canvas.addEventListener('lostpointercapture',e=>{if(controlDrag?.id===e.pointerId)controlDrag=null;if(capturedRoute===e.pointerId)capturedRoute=null;game.lostCapture(e.pointerId,{buttons:e.buttons,point:point(e)});});
+canvas.addEventListener('lostpointercapture',e=>{if(controlDrag?.id===e.pointerId)controlDrag=null;if(capturedRoute===e.pointerId)capturedRoute=null;game.lostCapture(e.pointerId);});
 window.addEventListener('blur',()=>{controlDrag=null;music.setInterrupted(true);game.setHidden(true);});
 window.addEventListener('focus',()=>{music.setInterrupted(false);game.setHidden(document.hidden);});
-window.addEventListener('pagehide',()=>{controlDrag=null;music.setHidden(true);game.setHidden(true);});
+window.addEventListener('pagehide',()=>{controlDrag=null;music.setHidden(true);game.setHidden(true);renderer.releaseResources();});
 window.addEventListener('pageshow',()=>{music.setHidden(document.hidden);game.setHidden(document.hidden);});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)controlDrag=null;music.setHidden(document.hidden);game.setHidden(document.hidden);});
 function resizeCanvas(){canvasBounds=canvas.getBoundingClientRect();controlDrag=null;controlSignature='';game.resize();}
@@ -125,8 +136,3 @@ window.addEventListener('keydown',e=>{
 });
 if(debugAllowed)window.advanceTime=game.advanceTime;
 window.render_game_to_text=()=>JSON.stringify({...game.getState(),viewport:renderer.getViewport()});
-
-if(debugAllowed&&catalog.previewStart&&new URLSearchParams(location.search).get('inputTrace')==='1'){
- const {installInputTrace}=await import('./tests/input-trace.js?v=capture-release-20261030b');
- installInputTrace({game,canvas,point,renderer});
-}

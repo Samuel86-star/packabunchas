@@ -1,3 +1,4 @@
+import {waitForResources} from './resource-ready.mjs';
 // Visual evidence is reviewed separately; these checks cover layout and behaviour.
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
@@ -24,11 +25,11 @@ try{for(const [width,height,status,bottom,left] of [[320,480,20,0,224],[320,568,
    };
   },{save,device});
   await page.goto((process.env.GAME_URL??'http://127.0.0.1:8767')+'/spikes/wechat-minigame/tests/browser-harness.html');
-  await page.waitForFunction(()=>window.render_game_to_text&&nativeMaterialsReady()&&Object.values(JSON.parse(render_game_to_text()).art).every(status=>status==='ready'));
+  await waitForResources(page);
   const state=()=>page.evaluate(()=>JSON.parse(render_game_to_text()));
-  const tap=async id=>{const p=await page.evaluate(id=>{const b=JSON.parse(render_game_to_text()).buttons.find(b=>b.id===id&&!b.disabled);if(!b)throw Error(`Missing ${id}`);const v=wechatViewport();return{x:v.offsetX+(b.x+b.w/2)*v.scale,y:v.offsetY+(b.y+b.h/2)*v.scale};},id);await page.touchscreen.tap(p.x,p.y);await page.evaluate(()=>advanceTime(400));};
+  const tap=async id=>{await waitForResources(page);const p=await page.evaluate(id=>{const b=JSON.parse(render_game_to_text()).buttons.find(b=>b.id===id&&!b.disabled);if(!b)throw Error(`Missing ${id}`);const v=wechatViewport();return{x:v.offsetX+(b.x+b.w/2)*v.scale,y:v.offsetY+(b.y+b.h/2)*v.scale};},id);await page.touchscreen.tap(p.x,p.y);await waitForResources(page);await page.evaluate(()=>advanceTime(400));};
   await tap('home-friends');assert.equal((await state()).buttons.some(b=>b.id==='return'),false);
-  await page.screenshot({path:`${output}/${tag}-home-entry.png`});await tap('page-home');
+  await waitForResources(page);await page.screenshot({path:`${output}/${tag}-home-entry.png`});await tap('page-home');
   await tap('home-album');assert.equal((await state()).buttons.some(b=>b.id==='album-return'),false);await tap('page-home');
   await tap('home-route');const chapter=(await state()).journey.chapterId;await tap('friends');
   while((await state()).buttons.some(b=>b.id==='friend-prev'&&!b.disabled))await tap('friend-prev');
@@ -50,7 +51,7 @@ try{for(const [width,height,status,bottom,left] of [[320,480,20,0,224],[320,568,
    assert.equal(texts.some(t=>t.label.startsWith('FRIEND')||t.label==='已相遇'),false,'no repeated standalone collection labels');
    assert.equal(texts.filter(t=>t.label==='尚未相遇').length,earned?0:1,'one future-portrait stamp only');
    assert.equal(s.buttons.some(b=>b.id==='memory-16'),earned&&friend.level===16);
-   await page.screenshot({path:`${output}/${tag}-${friend.level}.png`});
+   await waitForResources(page);await page.screenshot({path:`${output}/${tag}-${friend.level}.png`});
    if(earned&&friend.level===16){await tap('memory-16');assert.equal((await state()).mode,'arrival');await tap('journey-next');assert.equal((await state()).journey.selectedFriendLevel,16);}
    if(i<catalog.friends.length-1)await tap('friend-next');
   }

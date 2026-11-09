@@ -1,16 +1,18 @@
 import test from 'node:test';
+// Legacy source-catalog/UI contract; formal packing uses its own native tests.
+const legacyTest=(name,fn)=>test('[legacy source contract] '+name,fn);
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import path from 'node:path';
-import {harness,loadRendererArt,createFixture,click,saveForLevel,SAVE_KEY,root,requireFromTest} from './runtime-harness.mjs';
+import {harness,loadRendererArt,createLegacyFixture,click,saveForLevel,SAVE_KEY,root,requireFromTest} from './runtime-harness.mjs';
 import {runStep} from './linked-touch-helpers.mjs';
 const {PRODUCTION_CAMPAIGN:catalog}=requireFromTest(path.join(root,'dist/production-campaign.js'));
 const {newAttempt}=requireFromTest(path.join(root,'dist/core.js'));
 const {applyLinkedStep}=requireFromTest(path.join(root,'dist/linked-hint.js'));
 const candidates=JSON.parse(readFileSync(new URL('../../../demo/tests/fixtures/levels-41-50.json',import.meta.url))).candidates;
-test('native touches complete all new levels through reference and current-state hints',()=>{
+legacyTest('native touches complete all new levels through reference and current-state hints',()=>{
  for(const hints of [false,true]){
-  const save=saveForLevel(catalog.levels[40]);save.reducedMotion=false;const seed=new Map([[SAVE_KEY,JSON.stringify(save)]]),{h,game}=createFixture({seed});click(h,game,'home-continue');
+  const save=saveForLevel(catalog.levels[40]);save.reducedMotion=false;const seed=new Map([[SAVE_KEY,JSON.stringify(save)]]),{h,game}=createLegacyFixture({seed});click(h,game,'home-continue');
   for(const candidate of candidates){
    assert.equal(game.getState().level.id,candidate.id);let n=0;
    while(game.getState().mode==='play'&&n<50){
@@ -31,14 +33,14 @@ test('native touches complete all new levels through reference and current-state
   const saved=JSON.parse(seed.get(SAVE_KEY));assert.equal(saved.current.levelId,51);assert.equal(saved.pendingResult,null);game.destroy();
  }
 });
-test('old 40-level completion, pending departure and mid-level replay preserve their proper destinations',()=>{
+legacyTest('old 40-level completion, pending departure and mid-level replay preserve their proper destinations',()=>{
  const level40=catalog.levels[39];const old=JSON.parse(readFileSync(new URL('../../../demo/tests/fixtures/levels-31-40.json',import.meta.url))).candidates.at(-1);
  for(const variant of ['completed','pending','replay']){
   const save=saveForLevel(level40);save.reducedMotion=false;save.cleared[40]=true;save.independent[40]=true;save.hintUsed['37:1']=true;save.learned={turn:true,heavy:true,hold:true};save.current=null;
   if(variant==='pending'){save.current=newAttempt(level40);for(const step of old.referenceSteps)assert(applyLinkedStep(level40,save.current,step));save.pendingResult={levelId:40,first:true,independent:true};}
   if(variant==='replay')save.current=newAttempt(level40);
-  const seed=new Map([[SAVE_KEY,JSON.stringify(save)]]),{h,game}=createFixture({seed});
-  if(game.getState().mode==='home'){assert.equal(game.getState().buttons.find(b=>b.id==='home-continue').label,`继续第 ${variant==='replay'?40:41} 关`);click(h,game,'home-continue');}
+  const seed=new Map([[SAVE_KEY,JSON.stringify(save)]]),{h,game}=createLegacyFixture({seed});
+  if(game.getState().mode==='home'){assert.equal(game.getState().buttons.find(b=>b.id==='home-continue').label.split(' · ')[0],`继续第 ${variant==='replay'?40:41} 关`);click(h,game,'home-continue');}
   if(variant==='pending'){
    assert.equal(game.getState().mode,'postcard');assert.equal(game.getState().journey.postcardId,4);click(h,game,'journey-next');assert.equal(game.getState().mode,'travel');
    game.advanceTime(1320);assert.equal(game.getState().mode,'chapter');click(h,game,'level-41');
@@ -48,7 +50,7 @@ test('old 40-level completion, pending departure and mid-level replay preserve t
  }
 });
 
-test('production cabin artwork keeps both riders visible during rotation and shows their heavy badges',()=>{
+legacyTest('production cabin artwork keeps both riders visible during rotation and shows their heavy badges',()=>{
  const {makeRenderer}=requireFromTest(path.join(root,'dist/render.js')),{createGame}=requireFromTest(path.join(root,'dist/controller.js'));
  const h=harness(),painted=[],skin={...catalog,ui:{...catalog.ui,creature:(...args)=>{painted.push({id:args[1].id,u:args[4]});return catalog.ui.creature(...args);}}};
  const save=saveForLevel(catalog.levels[41]);save.reducedMotion=false;

@@ -7,9 +7,10 @@ import {newAttempt} from '../core.js';
 
 // Each shell has its own source canvas, so the fake reports the real size.
 const shellFake=()=>({set src(value){
+ if(!value)return;
  const name=/(hull-wide-short|hull-wide)\.png/.exec(value);
  const size=name&&name[1]==='hull-wide-short'?[1284,1225]:[1341,1173];
- this.width=size[0];this.height=size[1];this.onload();}});
+ this.width=size[0];this.height=size[1];this.onload?.();}});
 
 // Source points that must keep a uniform scale: the dome, the star badges on
 // the side fins, the ramp and the two engine housings.
@@ -37,7 +38,7 @@ test('ship emblems, engines and ramp retain their proportions on every campaign 
 });
 
 test('journey fly-by renders a complete hull when only its cargo aperture is supplied',()=>{
- const loader=loadLinkedMaterials(()=>{},()=>({width:1341,height:1173,set src(value){this.onload();}}));
+ const loader=loadLinkedMaterials(()=>{},()=>({width:1341,height:1173,set src(value){this.onload?.();}}));
  const draws=[],b={x:127,y:68,w:136,h:128};
  assert(paintLinkedHull({drawImage:(_, ...a)=>draws.push(a)},null,b));
  assert(draws.length>10,'both shoulders, crown, ramp and side rails remain visible');
@@ -47,7 +48,7 @@ test('journey fly-by renders a complete hull when only its cargo aperture is sup
 });
 
 test('shared enamel and glass retain positive corners on compact buttons and tall dialogs',()=>{
- loadLinkedMaterials(()=>{},()=>({width:1536,height:1024,set src(value){this.onload();}}));
+ loadLinkedMaterials(()=>{},()=>({width:1536,height:1024,set src(value){this.onload?.();}}));
  for(const paint of [buttonMaterial,glassMaterial,panelMaterial,navigationMaterial])for(const [w,h]of [[30,26],[44,44],[102,44],[300,60],[340,400],[167,100]]){
   const draws=[],c=new Proxy({drawImage:(_, ...a)=>draws.push(a)},{get:(o,k)=>o[k]??(()=>{})});
   assert(paint(c,0,0,w,h));

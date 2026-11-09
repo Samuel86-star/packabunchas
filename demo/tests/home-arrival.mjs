@@ -1,3 +1,4 @@
+import {waitForResources} from './resource-ready.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -10,11 +11,11 @@ try{
  // Hold RAF only in this isolated visual fixture to inspect exact intermediate frames.
  await page.addInitScript(()=>{let id=0;window.requestAnimationFrame=()=>++id;window.cancelAnimationFrame=()=>{};});
  await page.goto(base+'/spikes/wechat-minigame/tests/browser-harness.html');
- await page.waitForFunction(()=>window.render_game_to_text&&Object.values(JSON.parse(window.render_game_to_text()).art).every(s=>s==='ready'),null,{polling:50});
+ await waitForResources(page);
  for(const [name,step,progress]of [['start',0,0],['approach',180,.1875],['settle',340,520/960],['home',440,null]]){
   await page.evaluate(ms=>window.advanceTime(ms),step);
   const state=await page.evaluate(()=>JSON.parse(window.render_game_to_text()));
-  assert.equal(state.homeArrival?.progress??null,progress);await page.screenshot({path:out+'/'+name+'.png'});
+  assert.equal(state.homeArrival?.progress??null,progress);await waitForResources(page);await page.screenshot({path:out+'/'+name+'.png'});
   results.push({frame:name,progress:state.homeArrival?.progress??null});
  }
  await ctx.close();
@@ -28,11 +29,11 @@ try{
   if(scenario==='idle')await p.waitForFunction(()=>!!JSON.parse(window.render_game_to_text()).homeArrival);
   if(scenario==='early-start'){
    await p.waitForFunction(()=>!!JSON.parse(window.render_game_to_text()).homeArrival);
-   await p.locator('#control-home-continue').click();
+   await p.locator('#control-home-continue').click();await waitForResources(p);
    const s=await p.evaluate(()=>JSON.parse(window.render_game_to_text()));assert.equal(s.mode,'play');assert.equal(s.homeArrival,null);
   }else{
    if(scenario==='reduced')assert.equal(await p.evaluate(()=>JSON.parse(window.render_game_to_text()).homeArrival),null);
-   await p.waitForFunction(()=>!JSON.parse(window.render_game_to_text()).homeArrival&&Object.values(JSON.parse(window.render_game_to_text()).art).every(s=>s==='ready'));
+   await p.waitForFunction(()=>!JSON.parse(window.render_game_to_text()).homeArrival&&JSON.parse(window.render_game_to_text()).resources.phase==='ready');
    await p.waitForTimeout(80);const paints=await p.evaluate(()=>window.paints);await p.waitForTimeout(300);const after=await p.evaluate(()=>({paints:window.paints,ambient:JSON.parse(render_game_to_text()).ambient}));
    assert.equal(after.ambient.active,scenario!=='reduced');
    if(scenario==='reduced')assert.equal(after.paints,paints,'reduced-motion home stops painting');

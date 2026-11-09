@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import {createFixture,harness,click,touchPoint} from './runtime-harness.mjs';
 
 // Model a host replacing the surface while hidden. This is not a device test.
-test('show rebinds a replaced context, rebuilds lamp gradients and preserves input/state',()=>{
+test('show rebinds a replaced context, rebuilds cloth patterns and preserves input/state',()=>{
  const {h,game}=createFixture();
  try{
   click(h,game,'home-continue');
   for(let i=0;i<100;i++)h.flushFrame();
   assert.equal(game.getState().mode,'play');
-  const unitLamps=c=>c.calls.filter(call=>call[0]==='createLinearGradient'&&call.slice(1).join(',')==='0,0,0,0,0,1').length;
-  assert.equal(unitLamps(h.context),2,'lamp gradients warmed on original context');
+  const patterns=c=>c.calls.filter(call=>call[0]==='createPattern').length;
+  assert.equal(patterns(h.context),1,'cloth patterns warmed on original context');
   for(let cycle=0;cycle<3;cycle++){
    const before=game.getState(),old=h.canvas.getContext('2d');
    h.trigger('Hide');
@@ -21,7 +21,7 @@ test('show rebinds a replaced context, rebuilds lamp gradients and preserves inp
    h.trigger('Show');h.flushFrame();
    assert.equal(old.calls.length,oldCalls,'dead context is never painted again');
    assert(replacement.calls.some(call=>call[0]==='drawImage'),'new context paints art');
-   assert.equal(unitLamps(replacement),2,'context-owned lamp gradients rebuilt');
+   assert.equal(patterns(replacement),1,'context-owned cloth patterns rebuilt');
    assert.deepEqual(game.getState().pieces,before.pieces);
    assert.deepEqual([...h.storage],stored,'restore does not change save');
    const piece=game.getState().pieces.find(p=>!p.locked&&!p.placed),[x,y]=piece.cells[0];

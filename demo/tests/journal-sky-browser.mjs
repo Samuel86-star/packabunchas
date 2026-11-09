@@ -1,3 +1,4 @@
+import {waitForResources} from './resource-ready.mjs';
 // Inspect current native-adapter frames with an isolated save and deterministic clock.
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
@@ -15,8 +16,8 @@ try{
   const save=freshSave(catalog);save.sound=false;save.reducedMotion=false;save.current=newAttempt(catalog.levels[id-1]);for(let n=1;n<id;n++)save.cleared[n]=true;
   await page.addInitScript(save=>{localStorage.setItem('packabunchas.rescue.wechat.v1',JSON.stringify(save));window.__testNativeRAF=requestAnimationFrame.bind(window);window.__testNativeCancelRAF=cancelAnimationFrame.bind(window);window.__testRunRAF=false;window.requestAnimationFrame=fn=>window.__testRunRAF?window.__testNativeRAF(fn):1;window.cancelAnimationFrame=id=>{if(window.__testRunRAF)window.__testNativeCancelRAF(id);};},save);
   await page.goto(base+'/spikes/wechat-minigame/tests/browser-harness.html');
-  await page.waitForFunction(()=>{if(!window.render_game_to_text)return false;advanceTime(0);return nativeMaterialsReady()&&Object.values(JSON.parse(render_game_to_text()).art).every(v=>v==='ready');},null,{polling:100});
-  const tap=async id=>{const p=await page.evaluate(id=>{const b=JSON.parse(render_game_to_text()).buttons.find(b=>b.id===id);if(!b)throw Error('Missing '+id);const v=wechatViewport();return{x:v.offsetX+(b.x+b.w/2)*v.scale,y:v.offsetY+(b.y+b.h/2)*v.scale};},id);await page.mouse.click(p.x,p.y);await page.evaluate(()=>advanceTime(0));};
+  await waitForResources(page);
+  const tap=async id=>{await waitForResources(page);const p=await page.evaluate(id=>{const b=JSON.parse(render_game_to_text()).buttons.find(b=>b.id===id);if(!b)throw Error('Missing '+id);const v=wechatViewport();return{x:v.offsetX+(b.x+b.w/2)*v.scale,y:v.offsetY+(b.y+b.h/2)*v.scale};},id);await page.mouse.click(p.x,p.y);await waitForResources(page);await page.evaluate(()=>advanceTime(0));};
   await tap('home-continue');await page.evaluate(()=>advanceTime(2000));
   const before=await page.screenshot({path:`${out}/${width}-sky-before.png`});
   await page.evaluate(()=>advanceTime(1100));

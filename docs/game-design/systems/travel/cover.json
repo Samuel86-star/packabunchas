@@ -1,0 +1,10 @@
+{
+  "source": "screenshots/390-travel.png",
+  "sha256": "607880b683b5ff4432901cad2f6d427e7929e79492ca50f18a7c7a90addd78d1",
+  "capturedAt": "2026-11-09T04:58:30.406Z",
+  "viewport": [
+    390,
+    844
+  ],
+  "host": "built-wechat-canvas-in-chromium"
+}

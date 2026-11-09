@@ -1,0 +1,10 @@
+{
+  "source": "screenshots/390-album-partial.png",
+  "sha256": "00d6855a00781e52cfee4bf4f12d397eff140fb7e661ed8f4bdfffe8be8bb67c",
+  "capturedAt": "2026-11-09T04:58:30.406Z",
+  "viewport": [
+    390,
+    844
+  ],
+  "host": "built-wechat-canvas-in-chromium"
+}

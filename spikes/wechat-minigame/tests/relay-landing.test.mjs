@@ -1,19 +1,23 @@
 import test from 'node:test';
+// Legacy source-catalog/UI contract; formal packing uses its own native tests.
+const legacyTest=(name,fn)=>test('[legacy source contract] '+name,fn);
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import {createFixture,click,dragPiece,touchPoint,saveForLevel,SAVE_KEY,root,requireFromTest} from './runtime-harness.mjs';
+import {createLegacyFixture,click,dragPiece,touchPoint,saveForLevel,SAVE_KEY,root,requireFromTest} from './runtime-harness.mjs';
 const {PRODUCTION_CAMPAIGN:catalog}=requireFromTest(path.join(root,'dist/production-campaign.js'));
 const {newAttempt}=requireFromTest(path.join(root,'dist/core.js'));
 const {nextLinkedHint,applyLinkedStep}=requireFromTest(path.join(root,'dist/linked-hint.js'));
 function session(id,n,{sound=true,feedback=true,reduced=false}={}){
  const level=catalog.levels.find(l=>l.id===id),save=saveForLevel(level);save.current=newAttempt(level);
- for(let i=0;i<n;i++)assert(applyLinkedStep(level,save.current,nextLinkedHint(level,save.current)));
+ // Fixture construction checks rule reachability, not the host's wall-clock
+ // search budget; UI hint requests below still use the runtime clock.
+ for(let i=0;i<n;i++)assert(applyLinkedStep(level,save.current,nextLinkedHint(level,save.current,{now:()=>0})));
  Object.assign(save,{sound,feedback,reducedMotion:reduced});
- const f=createFixture({seed:new Map([[SAVE_KEY,JSON.stringify(save)]])});click(f.h,f.game,'home-continue');click(f.h,f.game,'hint');return f;
+ const f=createLegacyFixture({seed:new Map([[SAVE_KEY,JSON.stringify(save)]])});click(f.h,f.game,'home-continue');click(f.h,f.game,'hint');return f;
 }
 function drop(f){f.h.advanceTimers(150);const step=f.game.getState().hint;assert.equal(step.type,'place');const p=dragPiece(f.h,f.game,step.id,step.pose,{advanceMs:0});assert(p.valid);return f.game.getState().landing;}
 const labels=h=>h.context.calls.filter(c=>c[0]==='fillText').map(c=>c[1]);
-test('48 transfer and 50 staggered boarding acknowledge actual landings immediately, then yield to the next hint',()=>{
+legacyTest('48 transfer and 50 staggered boarding acknowledge actual landings immediately, then yield to the next hint',()=>{
  for(const [id,n,kind,text,count]of [[48,3,'transfer','✓ 已换到右舱',2],[50,2,'boarding','✓ 第1位重型已登船',1],[50,4,'boarding','✓ 两位重型已登船',2]]){
   const f=session(id,n);try{
    const audio=f.h.audioStarts,landing=drop(f);assert.equal(landing.milestone.kind,kind);assert.equal(landing.milestone.count,count);
@@ -25,7 +29,7 @@ test('48 transfer and 50 staggered boarding acknowledge actual landings immediat
   }finally{f.game.destroy();}
  }
 });
-test('landing feedback is transient, respects native sound/motion preferences and never returns after undo or background',()=>{
+legacyTest('landing feedback is transient, respects native sound/motion preferences and never returns after undo or background',()=>{
  for(const options of [{},{sound:false},{reduced:true}]){
   const f=session(50,2,options);try{
    const audio=f.h.audioStarts,landing=drop(f);assert.equal(!!landing.milestone,options.feedback!==false);
@@ -36,7 +40,7 @@ test('landing feedback is transient, respects native sound/motion preferences an
   }finally{f.game.destroy();}
  }
 });
-test('cancelled and rejected gestures cannot earn a landing confirmation; full departure keeps priority',()=>{
+legacyTest('cancelled and rejected gestures cannot earn a landing confirmation; full departure keeps priority',()=>{
  const f=session(48,3);try{
   const before=f.game.getState();
   assert(!dragPiece(f.h,f.game,'D',{x:99,y:99,r:2},{advanceMs:0})?.valid);

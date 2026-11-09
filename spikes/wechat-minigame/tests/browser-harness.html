@@ -1,6 +1,6 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><link rel="icon" href="../assets/xingji-pinke-icon.png"><meta name="viewport" content="width=device-width,initial-scale=1"><title>微信适配层 · 浏览器验证（非微信实机）</title><style>html,body{margin:0;overflow:hidden;background:#d6e9ed}canvas{display:block;width:100vw;height:100vh;touch-action:none}</style><canvas id="canvas"></canvas><script type="module">
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>微信适配层 · 浏览器验证（非微信实机）</title><style>html,body{margin:0;overflow:hidden;background:#d6e9ed}canvas{display:block;width:100vw;height:100vh;touch-action:none}</style><canvas id="canvas"></canvas><script type="module">
 // Test-only host: exercise the built CJS WeChat adapter with an actual Canvas.
-const sources={},cache={},names=['core','seat-ui','levels','storage','canvas-path','art-assets','resource-loading','journal-art','journal-atmosphere','journal-ui','journal-navigation','journal-collections','music','sound','audio','render','controller',
+const sources={},cache={},names=['image-resources','packing-art','packing-plush','packing-draw','packing-view','packing-guidance','packing-campaign','packing-storage','core','levels','storage','canvas-path','art-assets','resource-loading','journal-art','journal-atmosphere','journal-home','journal-home-view','journal-ui','journal-navigation','journal-collections','music','sound','audio','render','controller',
   'production-campaign','linked-campaign-data','relay-campaign-data','transfer-campaign-data','linked-ui','linked-guide','linked-hint','linked-feel',
   'linked-dock','linked-materials','linked-creature','linked-clutch','linked-hint-ui',
   'crew-l-sample','crew-family-materials','crew-family-data','crew-surface'];
@@ -9,11 +9,16 @@ function load(name){if(cache[name])return cache[name].exports;const module={expo
 const listeners={},canvas=document.querySelector('canvas');
 // wx.loadFont is synchronous; preload the actual packaged font before booting
 // this asynchronous browser host, rather than silently testing a fallback face.
-const journalFont=new FontFace('StarJournal',`url(${new URL('../journey-assets/assets/fonts/star-journal.ttf',location.href).href})`);
-await journalFont.load();document.fonts.add(journalFont);
+const fontFamilies=new Map();
+for(const [family,file]of [['Star Journal','star-journal.ttf'],['Packing Journal','packing-journal.ttf'],['Storybook Display','storybook-display.ttf']]){
+ const nativePath='journey-assets/assets/fonts/'+file;
+ const face=new FontFace(family,`url(${new URL('../'+nativePath,location.href).href})`);
+ await face.load();document.fonts.add(face);fontFamilies.set(nativePath,face.family);
+}
+window.wechatFontFamilies=Object.fromEntries(fontFamilies);
 const testDevice=window.__wechatTestDevice;
 const wx={loadSubpackage:({success})=>success(),getAccountInfoSync:()=>({miniProgram:{envVersion:'develop'}}),getWindowInfo:()=>testDevice?.windowInfo??({windowWidth:innerWidth,windowHeight:innerHeight,pixelRatio:devicePixelRatio,safeArea:{top:innerHeight<740?20:44,left:0,right:innerWidth,bottom:innerHeight-(innerHeight<740?0:21)}}),getMenuButtonBoundingClientRect:()=>testDevice?.menuButton??({left:innerWidth-96,right:innerWidth-8,top:innerHeight<740?24:44,bottom:innerHeight<740?56:76}),getStorageSync:key=>localStorage.getItem(key)??'',setStorageSync:(key,value)=>localStorage.setItem(key,value),createWebAudioContext:()=>new AudioContext()};
-wx.loadFont=()=>journalFont.family;
+wx.loadFont=file=>fontFamilies.get(file)??null;
 wx.getDeviceInfo=()=>testDevice?.deviceInfo;
 wx.createInnerAudioContext=()=>{
   const audio=new Audio(),src=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'src');
@@ -23,19 +28,13 @@ wx.createInnerAudioContext=()=>{
 wx.createCanvas=()=>document.createElement('canvas');
 wx.createImage=()=>{
   const image=new Image(),src=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
-  Object.defineProperty(image,'src',{get(){return src.get.call(image);},set(value){src.set.call(image,new URL('../'+value,location.href).href);}});
+  Object.defineProperty(image,'src',{get(){return src.get.call(image);},set(value){if(value)src.set.call(image,new URL('../'+value,location.href).href);else image.removeAttribute('src');}});
   return image;
 };
 for(const name of ['TouchStart','TouchMove','TouchEnd','TouchCancel','Hide','Show','WindowResize','AudioInterruptionBegin','AudioInterruptionEnd']){wx['on'+name]=fn=>listeners[name]=fn;wx['off'+name]=()=>delete listeners[name];}
 const pointers=new Map();
 for(const [event,name]of [['pointerdown','TouchStart'],['pointermove','TouchMove'],['pointerup','TouchEnd'],['pointercancel','TouchCancel']])canvas.addEventListener(event,e=>{e.preventDefault();if(event==='pointerdown')canvas.setPointerCapture(e.pointerId);if(event==='pointermove'&&!pointers.has(e.pointerId))return;const touch={identifier:e.pointerId,clientX:e.clientX,clientY:e.clientY};if(event==='pointerup'||event==='pointercancel')pointers.delete(e.pointerId);else pointers.set(e.pointerId,touch);listeners[name]?.({changedTouches:[touch],touches:[...pointers.values()]});});
 window.addEventListener('resize',()=>listeners.WindowResize?.());window.addEventListener('pagehide',()=>listeners.Hide?.());
-// Test host only: unpublished recipes never enter the native release bundle.
-const prototypeId=Number(new URLSearchParams(location.search).get('prototype'));
-if(['localhost','127.0.0.1'].includes(location.hostname)&&[62,65,66].includes(prototypeId)){
- const {SEAT_PROTOTYPES}=await import('../../../demo/seat-prototype-data.js');
- Object.assign(load('dist/production-campaign.js').PRODUCTION_CAMPAIGN,{previewLevels:SEAT_PROTOTYPES,previewStart:prototypeId});
-}
 const game=load('runtime.js').createWechatGame({wx,canvas,requestFrame:requestAnimationFrame,cancelFrame:cancelAnimationFrame});
 window.render_game_to_text=()=>JSON.stringify(game.getState());window.advanceTime=game.advanceTime;window.wechatViewport=game.getViewport;window.nativeMaterialsReady=load('dist/linked-materials.js').materialsReady;
 </script></html>

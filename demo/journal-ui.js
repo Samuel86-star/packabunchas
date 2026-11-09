@@ -1,13 +1,14 @@
-import {journalPlayFrame,journalBuddyBlink,journalBuddyFloat,journalHomeFrame,journalRouteCamera,journalRouteNodeFrame,journalRouteDepth,journalRouteFlow,journalDepartureFrame,journalPaperBreath,journalSkyActive} from './journal-atmosphere.js';
+import {createHomeLobbyView,HOME_ART_RECTS} from './journal-home-view.js';
+import {journalBuddyBlink,journalBuddyFloat,journalRouteCamera,journalRouteNodeFrame,journalRouteDepth,journalRouteFlow,journalDepartureFrame,journalPaperBreath,journalSkyActive} from './journal-atmosphere.js';
 import {journalNavigationLayout,journalNavigationSecondary} from './journal-navigation.js';
 import {journalPostcardCrop} from './journal-art.js';
+import {PACKING_DRAWING_SPECS} from './packing-art.js';
 import {roundedRectPath,replayPath} from './canvas-path.js';
 import {continuationLevel,unlocked} from './storage.js';
 import {validPlacement,cabinsFor} from './core.js';
 import {cabinControlGeometry,controlIcon} from './linked-clutch.js';
 import {nearbyRotation} from './linked-dock.js';
 import {paintJournalCollection} from './journal-collections.js';
-import {paintSeatTag} from './seat-ui.js';
 
 const INK='#5b402c',MUTED='#806448',CREAM='#f9e5bf';
 const ISLANDS=[[20,40,514,472,286,365],[540,40,480,472,769,365],[1024,60,512,452,1279,365],[20,520,514,484,286,839],[540,540,490,464,769,839],[1040,530,490,474,1280,834]];
@@ -22,36 +23,16 @@ export function journalBuddyFace(cells){
  return {x:nearest[0]+.5,y:nearest[1]+.5};
 }
 
-// Width follows the visible screen, including short viewports with a narrower
-// logical canvas. Reflow panel interiors before reducing the decorative hero.
-export function journalHomeLayout(v,contentTop=0){
- const u=1/v.scale,H=v.logicalHeight,screenW=(v.width??390*v.scale)-(v.insetLeft??0)-(v.insetRight??0);
- const width=Math.min(354,screenW*354/390)*u,top=contentTop+12*u,bottom=12*u;
- let titleW=width*270/354,shipW=width*326/354;
- let titleH=titleW*270/680,shipH=shipW*650/814;
- let buttonH=width*265/825,navH=width*430/890;
- const gap=4*u,chapterH=18*u,infoH=24*u,navGap=8*u;
- let excess=Math.max(0,top+titleH+gap+shipH+chapterH+buttonH+infoH+navGap+navH+bottom-H);
- const minNavH=Math.min(132*u,Math.max(112*u,width*.30)),minButtonH=Math.max(56*u,width*.19);
- const navReduction=Math.min(excess,Math.max(0,navH-minNavH));navH-=navReduction;excess-=navReduction;
- const buttonReduction=Math.min(excess,Math.max(0,buttonH-minButtonH));buttonH-=buttonReduction;excess-=buttonReduction;
- // Very short phones retain full-width controls. Only the title/ship pair
- // uses the remaining illustration space, preserving both authored ratios.
- const heroScale=Math.min(1,Math.max(0,(titleH+shipH-excess)/(titleH+shipH)));
- titleW*=heroScale;titleH*=heroScale;shipW*=heroScale;shipH*=heroScale;
- const shipY=top+titleH+gap,buttonY=shipY+shipH+chapterH,navY=buttonY+buttonH+infoH+navGap;
- return {top,titleW,titleH,shipW,shipH,shipY,buttonY,buttonH,width,navY,navH};
-}
-
 // Material coordinates stay in authored space. Only quiet strips stretch;
 // lettering, live counters, character footprints and hit areas never do.
-export function createJournalUI({context:ctx,art,catalog,viewport,font,icon,contour,timing,createSurface}){
+export function createJournalUI({context:ctx,art,catalog,viewport,font,displayFont=font,icon,contour,timing,createSurface}){
  const p={ctx,art,catalog,icon};
- let paperBreath=0,homeMotion=journalHomeFrame(0,false),fabricCacheReady=true;
+ let paperBreath=0,fabricCacheReady=true;
+ const homeView=createHomeLobbyView({context:ctx,art,catalog,viewport,font,displayFont});
  // Cache only costly static pigments/frost. Labels and acquired-state stamps
  // remain live. LRU pixel accounting bounds this cache to 2 MiB RGBA.
  const artworkCache=new Map(),artworkLimit=2*1024*1024;let artworkBytes=0;
- function clearArtwork(){for(const item of artworkCache.values()){item.surface.width=1;item.surface.height=1;}artworkCache.clear();artworkBytes=0;}
+ function clearArtwork(){homeView.clear();for(const item of artworkCache.values()){item.surface.width=1;item.surface.height=1;}artworkCache.clear();artworkBytes=0;}
  function cachedArtwork(key,x,y,w,h,paint,allowFill=true){
   if(!createSurface){paint(ctx);return;}
   const v=viewport(),scale=v.scale*v.pixelRatio,pw=Math.ceil(w*scale),ph=Math.ceil(h*scale),bytes=pw*ph*4;
@@ -69,7 +50,8 @@ export function createJournalUI({context:ctx,art,catalog,viewport,font,icon,cont
   ctx.drawImage(item.surface,x,y,w,h);
  }
  p.cachedArtwork=cachedArtwork;
- const ready=()=>!!art['journal-home-ui']&&!!art['journal-play-single']&&!!art['journal-settings-panel'];
+ // Scene-specific readiness is enforced by the renderer before painting.
+ const ready=()=>!!art['journal-friends-ui']&&!!art['journal-play-sky'];
  function image(id,source,x,y,w,h,fit='stretch',size=[941,1672]){
   const a=art[id];if(!a||w<=0||h<=0)return false;
   const [sx,sy,sw,sh]=source??[0,0,a.width,a.height],kx=source?a.width/size[0]:1,ky=source?a.height/size[1]:1;
@@ -106,7 +88,7 @@ export function createJournalUI({context:ctx,art,catalog,viewport,font,icon,cont
  }
  function notePaper(x,y,w,h){
   const cap=Math.min(12/viewport().scale,w/4);
-  slice('journal-play-single',[300,340,600,640],[65,155],[x,x+cap,x+w-cap,x+w],[y,y+h]);
+  slice('pk-paper-panel',[0,30,570,600],[0,125],[x,x+cap,x+w-cap,x+w],[y,y+h],[600,125]);
  }
  // A loose paper card: use only the quiet fiber crop, never binding or covers.
  function leaf(x,y,w,h,style='plain'){
@@ -193,20 +175,7 @@ export function createJournalUI({context:ctx,art,catalog,viewport,font,icon,cont
    label(b.on?'开':'关',x+w-tw*(b.on?.72:.30),y+h/2,12*u,b.on?CREAM:MUTED);ctx.restore();return true;
   }
   const secondary=['light','setting-link','journal-link','setting-nav'].includes(kind)&&b.action!=='restart';
-  if(kind==='home-primary'){
-   const f=homeMotion;
-   if(f&&!b.pressed){ctx.translate(x+w/2,y+h/2);ctx.scale(f.scale,f.scale);ctx.translate(-x-w/2,-y-h/2);}
-   // Stretch only the quiet leather center; rounded ends and rivets stay round.
-   const cap=h*165/265;
-   slice('journal-home-ui',[60,225,720,885],[950,1215],[x,x+cap,x+w-cap,x+w],[y,y+h]);
-   if(f?.gleam>0){
-    ctx.save();ctx.beginPath();roundedRectPath(ctx,x+5*u,y+5*u,w-10*u,h-10*u,(h-10*u)/2);ctx.clip();
-    const cx=x-w*.3+f.sweep*w*1.6,band=w*.18,shine=ctx.createLinearGradient(cx-band,y,cx+band,y+h);
-    shine.addColorStop(0,'#ffe9aa00');shine.addColorStop(.5,'#ffe9aa');shine.addColorStop(1,'#ffe9aa00');
-    ctx.globalAlpha*=f.gleam;ctx.fillStyle=shine;ctx.fillRect(x,y,w,h);ctx.restore();
-   }
-  }
-  else if(kind==='tool'||kind==='tool-main')slice('journal-play-single',[25,80,263,318],[1456,1602],[x,x+18*u,x+w-18*u,x+w],[y,y+h]);
+  if(kind==='tool'||kind==='tool-main')slice('pk-leather-button',[0,30,170,200],[240,339],[x,x+18*u,x+w-18*u,x+w],[y,y+h],[512,340]);
   else if(kind==='setting-link'||kind==='setting-primary'){
    const sy=kind==='setting-primary'?1403:1016,sh=kind==='setting-primary'?207:190,cap=Math.min(24*u,w/4);
    image('journal-settings-ui',[10,sy,100,sh],x,y,cap,h);
@@ -242,62 +211,7 @@ export function createJournalUI({context:ctx,art,catalog,viewport,font,icon,cont
   image(id,null,0,0,w,h,'cover');return true;
  }
  function stamp(s,x,y,w,size=15,paper=false){ctx.save();ctx.translate(x,y);ctx.rotate(-.045);if(paper)rect(-w/2-3,-size*.9-3,w+6,size*1.8+6,'#f3dfb8',1);ctx.strokeStyle='#a16c50';ctx.lineWidth=1;ctx.strokeRect(-w/2,-size*.9,w,size*1.8);label(s,0,0,size,'#a16c50','center',w-12);ctx.restore();}
- function home(ui,add){
-  const v=viewport(),u=1/v.scale,g=journalHomeLayout(v,nav(ui,add));
-  const {top,titleW:tw,titleH:th,shipY:sy,shipW:sw,shipH:sh,width:bw,buttonY:by,buttonH:bh,navY:ny,navH:nh}=g;
-  const compact=bw/u<260,titleSize=Math.min(38*u,tw*.14),entrySize=Math.min(18*u,bw*.059);
-  clippedImage('journal-home-ui',[130,35,680,270],195-tw/2,top,tw,th,[[0,35],[5,23],[35,15],[42,0],[55,0],[63,17],[96,27],[99,41],[97,90],[93,99],[73,91],[52,86],[32,90],[6,99],[2,87]]);
-  label('星际拼客',195,top+th*.56,titleSize,INK,'center',tw*.74);
-  const motion=homeMotion=journalHomeFrame(ui.ambientTime??ui.time,journalSkyActive(ui.mode,ui.reduced,ui.modal));
-  ctx.save();ctx.translate(0,motion.shipY*u);
-  clippedImage('journal-home-ui',[66,286,814,650],195-sw/2,sy,sw,sh,[[0,4],[39,4],[41,0],[59,0],[61,4],[100,4],[100,100],[0,100]]);
-  if(motion.glow){
-   const hx=195+sw*.17,hy=sy+sh*.46,rx=sw*.075,ry=sh*.15;
-   ctx.save();ctx.save();ctx.translate(hx,hy);ctx.scale(rx,ry);ctx.beginPath();ctx.arc(0,0,1,0,Math.PI*2);ctx.restore();ctx.clip();
-   const light=ctx.createRadialGradient(hx,hy,0,hx,hy,ry);
-   light.addColorStop(0,'#ffd384');light.addColorStop(1,'#ffd38400');
-   ctx.globalAlpha=motion.glow;ctx.fillStyle=light;ctx.fillRect(hx-rx,hy-ry,rx*2,ry*2);
-   ctx.fillStyle='#ffe6a3';for(const d of motion.dust){ctx.globalAlpha=d.alpha;ctx.beginPath();ctx.arc(hx+d.x*rx,hy+d.y*ry,.8*u,0,Math.PI*2);ctx.fill();}ctx.restore();
-  }
-  const target=continuationLevel(ui.save,catalog),ch=catalog.chapterFor(target??unlocked(ui.save,catalog)),levels=catalog.chapterLevels(ch),done=levels.filter(l=>ui.save.cleared[l.id]).length;
-  // Completed progress belongs to the save, not the next action (which may be a replay).
-  let completedLevel=0;
-  for(const level of catalog.levels){if(!ui.save.cleared[level.id])break;completedLevel=level.id;}
-  const status=completedLevel?`已完成第 ${String(completedLevel).padStart(2,'0')} 关`:'旅途即将启程';
-  const plaqueCenter=sy+sh*.888,lineGap=Math.max(9*u,sh*.06);
-  label(status,195,plaqueCenter-lineGap/2,Math.max(10*u,Math.min(14*u,sw*.045)),INK,'center',sw*.60);
-  label(`当前航站 · ${ch.name}`,195,plaqueCenter+lineGap/2,Math.max(8*u,Math.min(10*u,sw*.033)),MUTED,'center',sw*.60);
-  if(done===levels.length)stamp(target===null?'满载而归':'本站完成',195+sw*.23,sy+sh*.20,sw*.31,Math.min(13*u,sw*.045),true);
-  ctx.restore();
-  add({id:'home-continue',label:target===null?'回看救援旅途':ui.hasStarted?`继续第 ${String(target).padStart(2,'0')} 关`:'开始救援',x:195-bw/2,y:by,w:bw,h:bh,kind:'home-primary',action:'continue',fontSize:Math.min(25,bw/u*.076)});
-  const next=catalog.levels.find(l=>l.id===target),challenge=next?.challenge;
-  const note=next?`${challenge?`${challenge.limit}${challenge.kind==='time'?'秒':'步'}挑战 · `:''}${next.pieces.length} 位伙伴 · 填满 ${next.board.length} 格`:'六站回忆，满载而归';
-  if(ui.saveWarning)notePaper(195-bw/2,by+bh,bw,24*u);
-  label(ui.saveWarning||note,195,by+bh+11*u,10*u,ui.saveWarning?'#944e39':MUTED,'center',bw-16*u);
-  // Rebuild the paper panel around independent square icon crops. Compressing
-  // the whole atlas would squash the circular badges on wide, short screens.
-  const nx=195-bw/2,edge=30*u;
-  slice('journal-home-ui',[26,126,816,916],[1225,1325,1515,1615],[nx,nx+edge,nx+bw-edge,nx+bw],[ny,ny+edge,ny+nh-edge,ny+nh]);
-  // Cover the atlas's baked icons before laying out circular badges separately.
-  ctx.save();ctx.beginPath();roundedRectPath(ctx,nx+11*u,ny+11*u,bw-22*u,nh-22*u,12*u);ctx.clip();
-  image('journal-home-ui',[280,155,360,90],nx,ny,bw,nh,'cover');ctx.restore();
-  for(const px of [nx+16*u,nx+bw-16*u])for(const py of [ny+15*u,ny+nh-18*u]){
-   ctx.save();ctx.beginPath();ctx.arc(px,py,5*u,0,Math.PI*2);ctx.clip();image('journal-home-ui',[60,1255,40,40],px-6*u,py-6*u,12*u,12*u);ctx.restore();
-  }
-  const iconSize=Math.min(bw*.27,nh-50*u),iconY=ny+(nh-iconSize-38*u)/2;
-  const met=catalog.friends.filter(f=>ui.save.cleared[f.level]).length,fragments=catalog.chapters.reduce((n,ch)=>n+(catalog.postcardProgress(ui.save,ch.id)?.count??0),0);
-  for(const [i,[name,id,action,note]]of [['航线','home-route','chapter',compact?`${catalog.chapters.length}章·${catalog.levels.length}关`:`${catalog.chapters.length} 章 · ${catalog.levels.length} 关`],['伙伴','home-friends','friends',compact?`${met}/${catalog.friends.length}位`:`已相遇 ${met} / ${catalog.friends.length} 位`],['相册','home-album','album',compact?`${fragments}/24块`:`已收集 ${fragments} / 24 块`]].entries()){
-   const x=195-bw/2+bw*(.05+i*.315),w=bw*.27;
-   const cx=x+w/2;
-   ctx.save();ctx.translate(0,motion.icons[i]*u);ctx.beginPath();ctx.arc(cx,iconY+iconSize/2,iconSize*.49,0,Math.PI*2);ctx.clip();
-   image('journal-home-ui',[[83,1273,232,232],[356,1273,232,232],[632,1273,232,232]][i],cx-iconSize/2,iconY,iconSize,iconSize);ctx.restore();
-   if(i<2){ctx.save();ctx.strokeStyle='#aa825845';ctx.lineWidth=u;ctx.beginPath();ctx.moveTo(x+w+bw*.0225,ny+20*u);ctx.lineTo(x+w+bw*.0225,ny+nh-20*u);ctx.stroke();ctx.restore();}
-   add({id,label:name,x,y:ny+4*u,w,h:nh-8*u,kind:'hit-only',action});
-   label(name,cx,iconY+iconSize+11*u,Math.max(13*u,entrySize),INK,'center',w);
-   label(note,cx,iconY+iconSize+27*u,10*u,MUTED,'center',w-4*u);
-   if(i===1&&catalog.friends.some(f=>ui.save.unreadFriends?.[f.level])){ctx.save();ctx.fillStyle='#bd7251';ctx.beginPath();ctx.arc(cx+iconSize*.45,iconY+3*u,3*u,0,Math.PI*2);ctx.fill();ctx.restore();}
-  }
- }
+ function home(ui,add){return homeView.draw(ui,add);}
  // Scrolling is session-only. The same bounds drive painting and pointer input.
  function routeGeometry(ui){
   const v=viewport(),u=1/v.scale,H=v.logicalHeight,ch=catalog.chapters.find(ch=>ch.id===ui.chapterId),ls=catalog.chapterLevels(ch),ring=ls.length===6;
@@ -464,7 +378,7 @@ export function createJournalUI({context:ctx,art,catalog,viewport,font,icon,cont
   const v=viewport(),u=1/v.scale,H=v.logicalHeight,ch=catalog.chapters.find(ch=>ch.id===ui.chapterId+1)??catalog.chapters[catalog.chapters.length-1];
   const t=Math.min(1,(ui.chapterTransition?.elapsed??0)/1320);panel(40,H*.12,310,110*u);label('正在驶向下一站',195,H*.12+32*u,18*u);label(ch.name,195,H*.12+76*u,31*u);
   ctx.save();ctx.setLineDash([4*u,8*u]);ctx.strokeStyle='#e5c58b';ctx.lineWidth=2*u;ctx.beginPath();ctx.moveTo(45,H*.81);ctx.bezierCurveTo(270,H*.75,110,H*.5,345,H*.36);ctx.stroke();ctx.restore();
-  const y=H*(.53-.08*t),w=294;image('journal-home-ui',[66,286,814,650],195-w/2,y-w*.4,w,w*.798,'contain');
+  const y=H*(.53-.08*t),w=294;image('journal-home-ui',HOME_ART_RECTS.hero,195-w/2,y-w*.4,w,w*.67,'contain',[1024,1536]);
   label(catalog.chapters.find(ch=>ch.id===ui.chapterId)?.name??'',65,H*.84,15*u,CREAM);
   add({id:'skip-travel',label:'跳过动画',x:115,y:H-75*u,w:160,h:44*u,action:'skip-travel',kind:'postcard-link'});
  }
@@ -521,69 +435,26 @@ export function createJournalUI({context:ctx,art,catalog,viewport,font,icon,cont
   if(ui.saveWarning&&ui.mode!=='home'){const u=1/p.v.scale,lines=ui.saveWarning.match(/.{1,14}/g)??[];panel(156,8*u,218,44*u);lines.slice(0,2).forEach((line,i)=>label(line,265,(lines.length>1?21+i*17:30)*u,11*u,'#944e39','center',200));}
   return true;
  }
+ // Legacy/non-packing renderer callers share the production layers too.
+ // Fit the real board inside the authored aperture without stretching the ship.
  function hull(b){
   if(!ready())return false;
-  if(!art['journal-cabin-complete'])return false;
-  if(b.hullTall&&art['journal-cabin-tall']){
-   const q=b.hullScale*.8,left=b.x-280*q,right=b.x+b.w+279*q;
-   const strip=(xs,sy,sh,y,h)=>{
-    let x=left;const widths=xs.slice(1).map((n,i)=>n-xs[i]),spare=right-left-(widths[0]+widths[2]+widths[4])*q;
-    widths.forEach((sw,i)=>{const w=i%2?spare/2:sw*q;image('journal-cabin-tall',[xs[i],sy,sw,sh],x,y,w+.15,h+.15,'stretch',[1169,1345]);x+=w;});
-   };
-   strip([0,280,490,680,890,1169],0,444,b.y-444*q,444*q);
-   strip([0,280,425,745,890,1169],998,347,b.y+b.h,347*q);
-   for(const [sx,sw,x]of [[0,280,left],[890,279,b.x+b.w]])image('journal-cabin-tall',[sx,444,sw,554],x,b.y,sw*q+.15,b.h+.15,'stretch',[1169,1345]);
-   return true;
-  }
-  // Source opening is [384,348]..[1152,752]. Preserve both complete side
-  // silhouettes and stretch only the central bands around the live grid.
-  const q=b.hullScale*.6,left=b.x-384*q,right=b.x+b.w+384*q;
-  const strip=(xs,sy,sh,y,h)=>{
-   let x=left;const widths=xs.slice(1).map((n,i)=>n-xs[i]);
-   const spare=right-left-(widths[0]+widths[2]+widths[4])*q;
-   widths.forEach((sw,i)=>{const w=i%2?spare/2:sw*q;image('journal-cabin-complete',[xs[i],sy,sw,sh],x,y,w+.15,h+.15,'stretch',[1536,1024]);x+=w;});
-  };
-  strip([0,384,650,886,1152,1536],0,348,b.y-348*q,348*q);
-  strip([0,384,580,956,1152,1536],752,272,b.y+b.h,272*q);
-  // Keep the portholes and lower machinery at their authored aspect ratio.
-  // Only the quiet shoulder and lower wall bands absorb extra height.
-  for(const [sx,x]of [[0,left],[1152,b.x+b.w]])slice('journal-cabin-complete',[sx,sx+384],[348,400,728,752],[x,x+384*q],[b.y,b.y+(b.h-328*q)/2,b.y+(b.h+328*q)/2,b.y+b.h],[1536,1024]);
-  return true;
+  const id=b.w/b.h>=1.6?'pk-cabin-wide':'pk-cabin-single',spec=PACKING_DRAWING_SPECS.resources.find(a=>a.id===id);
+  if(!art[id])return false;
+  const a=spec.spec.aperture,q=Math.max(b.w/(spec.width*a.width),b.h/(spec.height*a.height));
+  const w=spec.width*q,h=spec.height*q;
+  return image(id,null,b.x+b.w/2-(a.x+a.width/2)*w,b.y+b.h/2-(a.y+a.height/2)*h,w,h);
  }
- // Light masks follow the same source slices as the complete hull; never
- // tint the puzzle cells or move the cabin's structural edges.
- // The two lamp gradients are unit radius and never change, so they are built
- // once and reused. Rebuilding them every frame allocated eight gradient
- // shaders per frame and forced a driver flush on each composite switch.
- let glowDim=null,glowPigment=null;
- function cabinGlow(b,ui){
-  if(ui.mode!=='play'||!journalSkyActive(ui.mode,ui.reduced,ui.modal)||ui.drag||ui.cabinMotion)return;
-  const light=journalPlayFrame(ui.ambientTime??ui.time,true).light;
-  const tall=b.hullTall&&!!art['journal-cabin-tall'],q=b.hullScale*(tall?.8:.6),left=b.x-(tall?280:384)*q;
-  if(!glowDim){
-   glowDim=ctx.createRadialGradient(0,0,0,0,0,1);glowDim.addColorStop(0,'#80603a');glowDim.addColorStop(.55,'#80603acc');glowDim.addColorStop(1,'#80603a00');
-   glowPigment=ctx.createRadialGradient(0,0,0,0,0,1);glowPigment.addColorStop(0,'#ffe2a0');glowPigment.addColorStop(.45,'#f6cb7c99');glowPigment.addColorStop(1,'#f6cb7c00');
-  }
-  const glow=(x,y,rx,ry,strength)=>{
-   ctx.save();ctx.translate(x,y);ctx.scale(rx,ry);
-   // Modulate the printed lamp itself: a glow laid over an already bright
-   // source hardly changes its appearance. Feather both passes at the edge.
-   ctx.save();ctx.globalCompositeOperation='multiply';ctx.globalAlpha*=.48*(1-light)*strength;ctx.fillStyle=glowDim;
-   ctx.beginPath();ctx.arc(0,0,1,0,Math.PI*2);ctx.fill();ctx.restore();
-   ctx.globalCompositeOperation='screen';ctx.globalAlpha*=(.08+.5*light)*strength;ctx.fillStyle=glowPigment;ctx.beginPath();ctx.arc(0,0,1,0,Math.PI*2);ctx.fill();ctx.restore();
-  };
-  for(const x of [left+(tall?158:268)*q,b.x+b.w+(tall?123:114)*q])glow(x,b.y-(tall?87:60)*q,32*q,42*q,1);
-  for(const x of [b.x+b.w*.12,b.x+b.w*.88])glow(x,b.y-(tall?34:32)*q,50*q,13*q,1);
-  const wy=tall?b.y+(652-444)/554*b.h:b.y+b.h/2-72*q;
-  for(const x of [left+(tall?101:188)*q,b.x+b.w+(tall?172:194)*q])glow(x,wy,(tall?38:42)*q,(tall?67:62)*q,.65);
- }
+ // The new shell owns its painted lamps. The retired shell's light masks do
+ // not match this geometry; no extra mask is painted over the real board.
+ function cabinGlow(){}
  function board(ui){
   if(!ready())return false;const b=ui.geometry.board;
-  image('journal-play-single',[160,435,620,370],b.x,b.y,b.w,b.h);
+  rect(b.x,b.y,b.w,b.h,'#245e59',1);
   for(const [x,y]of ui.level.board)rect(b.x+x*b.u+.7,b.y+y*b.u+.7,b.u-1.4,b.u-1.4,'#f3e5b807',1,'#9bada16b');
   return true;
  }
- function creature(piece,cells,shape,u,{selected=false,emphasized=false,happy=false,blink=0,seatGoal=false,seatSatisfied=false}={}){
+ function creature(piece,cells,shape,u,{selected=false,emphasized=false,happy=false,blink=0}={}){
   if(!ready())return false;
   const w=(Math.max(...cells.map(c=>c[0]))+1)*u,h=(Math.max(...cells.map(c=>c[1]))+1)*u;
   const pigments={A:'#a9c3a0',B:'#e6c986',C:'#c3b2c8',D:'#dea98d',E:'#a6c4cb',F:'#c3b2c8',G:'#dfb4ac'};
@@ -611,17 +482,16 @@ export function createJournalUI({context:ctx,art,catalog,viewport,font,icon,cont
   ctx.save();ctx.fillStyle='#384534';for(const dx of [-.12,.12])oval(cx+dx*u,cy-.05*u,.044*u,Math.max(.009,.059*(1-blink))*u);
   ctx.fillStyle='#d88b80a6';for(const dx of [-.23,.23])oval(cx+dx*u,cy+.09*u,.075*u,.046*u);
   ctx.strokeStyle='#43503a';ctx.lineWidth=Math.max(1,u*.026);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cx-.08*u,cy+.08*u);ctx.quadraticCurveTo(cx,cy+(happy?.24:.19)*u,cx+.08*u,cy+.08*u);ctx.stroke();ctx.restore();
-  if(seatGoal)paintSeatTag(ctx,cells,u,seatSatisfied,viewport().scale);
   if(piece.locked){const anchor=cells.reduce((a,b)=>a[1]>b[1]||a[1]===b[1]&&a[0]>b[0]?a:b);rect((anchor[0]+.74)*u,(anchor[1]+.74)*u,u*.20,u*.20,'#8f7756',3);label('定',(anchor[0]+.84)*u,(anchor[1]+.84)*u,u*.13,CREAM);}return true;
  }
  function playHeader(ui,add){
   const v=viewport(),u=1/v.scale,ch=catalog.chapterFor(ui.level.id),y=nav(ui,add)+12*u,d=44*u;
   const w=Math.min(260*u,390-48*u),x=(390-w)/2;
-  image('journal-play-single',[300,65,340,90],x,y,w,d);
+  notePaper(x,y,w,d);
   if(ui.drag&&(ui.a.hint??ui.guide?.hint)?.status==='ready'){
    label(catalog.ui.message(ui).replace(/^下一步：/,''),195,y+d*.58,12*u,INK,'center',w-18*u);return;
   }
-  label(`${ch?.name??'试玩'} · ${String(ui.level.id).padStart(2,'0')}`,195,y+d*.43,17*u,INK,'center',w-8);
+  label(`${ch.name} · ${String(ui.level.id).padStart(2,'0')}`,195,y+d*.43,17*u,INK,'center',w-8);
   const compactChallenge=!!ui.challenge&&v.logicalHeight/u<500;
   if(!compactChallenge)label(ui.level.title??ui.level.tag??'',195,y+d*.76,10*u,MUTED,'center',w-10);
   if(ui.challenge){const r=ui.challenge,timed=r.kind==='time',sec=Math.ceil(r.remaining/1000),s=timed?`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`:`剩余步数 ${r.remaining}`,yy=y+d+8*u;
@@ -648,12 +518,12 @@ export function createJournalUI({context:ctx,art,catalog,viewport,font,icon,cont
  }
  function dock(ui,add,buttons,paintCreature){
   const v=viewport(),u=1/v.scale,g=ui.geometry,b=g.trayBounds,q=Math.min(.4,b.w/941),top=b.y;
-  slice('journal-play-single',[0,160,781,941],[988,1090,1310,1405],[b.x,b.x+160*q,b.x+b.w-160*q,b.x+b.w],[top,top+102*q,top+b.h-95*q,top+b.h]);
+  slice('pk-pocket-panel',[0,32,593,625],[0,44,249,277],[b.x,b.x+32*q,b.x+b.w-32*q,b.x+b.w],[top,top+44*q,top+b.h-28*q,top+b.h],[625,277]);
   label('候船口袋',b.x+b.w/2,top+58*q,16*u,INK,'center',b.w*.44);
   const aboard=Object.keys(ui.a.placements).length;
   const counterY=g.board.y+g.board.h+(g.board.journal?(g.board.hullTall?126:74)*g.board.hullScale:16*u);
   const counterW=Math.min(124*u,g.board.w*.8),counterH=counterW*56/294;
-  image('journal-play-single',[325,872,294,56],195-counterW/2,counterY-counterH/2,counterW,counterH);
+  notePaper(195-counterW/2,counterY-counterH/2,counterW,counterH);
   label(`已登船 ${aboard} / ${ui.level.pieces.length}`,195,counterY,11*u,INK,'center',counterW-12*u);
   const msg=ui.saveWarning||catalog.ui?.message?.(ui)||`把伙伴拖进船舱，填满 ${ui.level.board.length} 个格子`;
   const noteW=Math.min(b.w-12*u,320*u),noteY=top-33*u;
@@ -732,8 +602,7 @@ export function createJournalUI({context:ctx,art,catalog,viewport,font,icon,cont
   let lines=restart?['清空本关摆放，保留救援进度。','已经使用的免费提示不会刷新。']:resume?[`第 ${ui.level.id} 关 · 已登船 ${Object.keys(ui.a.placements).length} / ${ui.level.pieces.length}`,'已保存摆放，回来就能接着想。']:['拖进船舱，填满标出的空位。','选中伙伴，旋转方向；放错可撤销。','让每位伙伴登船，满载出发。'];
   if(rules&&ui.challenge){const r=ui.challenge;title=r.kind==='time'?'倒计时挑战':'限步挑战';lines=r.kind==='time'?[`${r.limit} 秒内安排所有伙伴登船。`,'画面显示后自动开始计时。','设置、提示、后台和离开时暂停。','重开恢复时间。']:[`${r.limit} 步内安排所有伙伴登船。`,'登船、调整、移回和撤销摆放各用1步。','待命旋转、选中和无效落点不扣步。','最后一步填满船舱，仍算成功。'];}
   if(rules&&ui.level.cabin){title='联动船舱';lines=[ui.level.lesson,'常驻伙伴随舱转动，不能单独拖动。',...(ui.level.pieces.some(p=>p.heavy)?['重型伙伴可拖动，要借船舱调头。']:[]),...(ui.level.gears?['齿轮联动时，两舱同时反向旋转。']:[]),...(ui.level.clutch?['固定一舱，另一舱独立转；再点松开。']:[]),'跨舱伙伴会挡住转动，先移开。'];}
-  if(rules&&ui.level.seatGoals?.length){title=ui.level.cabin?'联动与专属座位':'专属座位';const seatLines=['信封布签伙伴，对应同款信封座位。','伙伴任意一格盖住座位，就算已就座。',...(ui.level.cabin?['座位留在原处，不随船舱转动。']:[]),'其他伙伴可暂坐；选中目标可找座位。','全员登船且坐对专属座位，才能出发。'];lines=ui.level.cabin?[...lines,...seatLines]:seatLines;}
-  const basic=rules&&!ui.challenge&&!ui.level.cabin&&!ui.level.seatGoals?.length;
+  const basic=rules&&!ui.challenge&&!ui.level.cabin;
   const step=basic?(small?80:116)*u:35*u,actions=rules?1:2,hh=82*u+lines.length*step+actions*52*u+20*u,y=drawPanel(hh,title);
   lines.forEach((s,i)=>{const yy=y+78*u+i*step;if(basic){panel(45,yy,300,step-10*u,'photo');tutorialPicture(i,54,yy+12*u,70*u,step-32*u);const copy=[['拖进船舱','填满标出的空位'],['旋转方向','放错了可以撤销'],['伙伴全部登船','满载出发！']][i];label(String(i+1).padStart(2,'0'),236,yy+18*u,11*u,MUTED);label(copy[0],236,yy+step*.46,16*u,INK,'center',176);label(copy[1],236,yy+step*.73,13*u,MUTED,'center',176);}else label(s,195,yy+12*u,13*u,MUTED,'center',300);});
   let at=y+78*u+lines.length*step;const specs=rules?[[ui.level.cabin?'开始安排':'知道了','close']]:restart?[['继续现在的摆放','close'],['确认重新开始','restart']]:[['继续这一船','close'],['重新开始本关','restart-confirm']];
@@ -742,6 +611,6 @@ export function createJournalUI({context:ctx,art,catalog,viewport,font,icon,cont
  Object.assign(p,{image,label,panel,leaf,nav});
  // A native host may hand back a fresh 2D context after a background cycle.
  // Every cached shader belongs to the old context and must be rebuilt.
- function setContext(next){if(!next||next===ctx)return;ctx=next;p.ctx=next;glowDim=null;glowPigment=null;}
- return {clearArtwork,ready,background,button,screen,modal,hull,cabinGlow,board,creature,playHeader,controls,dock,label,panel,notePaper,image,routeGeometry,reward,setContext};
+ function setContext(next){if(!next||next===ctx)return;ctx=next;p.ctx=next;homeView.setContext(next);}
+ return {clearArtwork,getHomeMetrics:homeView.getMetrics,ready,background,button,screen,modal,hull,cabinGlow,board,creature,playHeader,controls,dock,label,panel,notePaper,image,routeGeometry,reward,setContext};
 }

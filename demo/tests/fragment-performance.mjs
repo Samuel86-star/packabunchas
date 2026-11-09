@@ -1,3 +1,4 @@
+import {waitForResources} from './resource-ready.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -34,9 +35,9 @@ try{
     },save);
     page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
     await page.goto('http://127.0.0.1:8765/spikes/wechat-minigame/tests/browser-harness.html');
-    await page.waitForFunction(()=>!!window.render_game_to_text&&Object.values(JSON.parse(render_game_to_text()).art).every(s=>s==='ready'));
+    await waitForResources(page,{flush:false});
     const point=async id=>page.evaluate(id=>{const s=JSON.parse(render_game_to_text()),b=s.buttons.find(b=>b.id===id),v=wechatViewport();return {x:v.offsetX+(b.x+b.w/2)*v.scale,y:v.offsetY+(b.y+b.h/2)*v.scale};},id);
-    let pt=await point('home-continue');await page.touchscreen.tap(pt.x,pt.y);await page.waitForFunction(()=>JSON.parse(render_game_to_text()).mode==='play');
+    let pt=await point('home-continue');await page.touchscreen.tap(pt.x,pt.y);await waitForResources(page,{flush:false});await page.waitForFunction(()=>JSON.parse(render_game_to_text()).mode==='play');
     const coords=await page.evaluate(({id,pose})=>{const s=JSON.parse(render_game_to_text()),p=s.pieces.find(p=>p.id===id),b=s.level.geometry,v=wechatViewport(),[cx,cy]=p.cells[0],screen=(x,y)=>({x:v.offsetX+x*v.scale,y:v.offsetY+y*v.scale});return {from:screen(p.view.x+(cx+.5)*p.view.u,p.view.y+(cy+.5)*p.view.u),to:screen(b.x+(pose.x+cx+.5)*b.u,b.y+(pose.y+cy+.5)*b.u+Math.min(24,b.u*.25))};},{id:last.id,pose:l.solution[last.id]});
     const cdp=await context.newCDPSession(page);
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,...coords.from}]});

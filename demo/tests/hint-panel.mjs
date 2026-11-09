@@ -1,3 +1,4 @@
+import {waitForResources} from './resource-ready.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -16,19 +17,19 @@ try{
     await page.addInitScript(({key,save})=>{if(!sessionStorage.getItem('hint-panel-seed')){localStorage.setItem(key,JSON.stringify(save));sessionStorage.setItem('hint-panel-seed','1');}},{key,save});
     page.on('pageerror',e=>errors.push(name+': '+e));page.on('console',m=>{if(m.type()==='error')errors.push(name+': '+m.text());});
     await page.goto('http://127.0.0.1:8765/'+(profile.native?'spikes/wechat-minigame/tests/browser-harness.html':'demo/'));
-    const ready=()=>page.waitForFunction(()=>!!window.render_game_to_text&&Object.values(JSON.parse(render_game_to_text()).art).every(v=>v==='ready'));
+    const ready=()=>waitForResources(page);
     await ready();
     const read=()=>page.evaluate(()=>JSON.parse(render_game_to_text()));
     const pos=(x,y)=>page.evaluate(({x,y,native})=>{
       if(native){const v=wechatViewport();return {x:v.offsetX+x*v.scale,y:v.offsetY+y*v.scale};}
       const b=document.querySelector('canvas').getBoundingClientRect();return {x:b.x+x*b.width/390,y:b.y+y*b.height/844};
     },{x,y,native:profile.native});
-    const tap=async id=>{
+    const tap=async id=>{await waitForResources(page);
       await page.waitForFunction(id=>JSON.parse(render_game_to_text()).buttons.some(b=>b.id===id&&!b.disabled),id);
       const b=(await read()).buttons.find(b=>b.id===id),p=await pos(b.x+b.w/2,b.y+b.h/2);
-      await page.touchscreen.tap(p.x,p.y);await page.evaluate(()=>advanceTime(0));
+      await page.touchscreen.tap(p.x,p.y);await waitForResources(page);await page.evaluate(()=>advanceTime(0));
     };
-    const shot=async suffix=>page.screenshot({path:new URL(`${name}-${suffix}.png`,out).pathname});
+    const shot=async suffix=>{await waitForResources(page);return page.screenshot({path:new URL(`${name}-${suffix}.png`,out).pathname});};
     await tap('home-continue');const before=await read();await tap('hint');await shot('offer');
     assert.deepEqual((await read()).buttons.filter(b=>!b.id.startsWith('modal-outside')).map(b=>b.id),['modal-dismiss','modal-use-hint']);
     await tap('modal-outside-bottom');assert.equal((await read()).modal,null);assert(!(await read()).hintUsed);

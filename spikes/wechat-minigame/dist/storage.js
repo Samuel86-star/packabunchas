@@ -9,6 +9,7 @@ function unlocked(save,catalog=CAMPAIGN){const LEVELS=catalog.levels;let n=1;whi
 // Home's label and action must name the same playable destination, not a saved result scene.
 function continuationLevel(save,catalog=CAMPAIGN){
   const LEVELS=catalog.levels;
+  if(catalog.packingRuntime&&save.current&&save.packing?.awaitingCompletion===save.current.levelId)return save.current.levelId;
   if(save.current&&!complete(LEVELS.find(l=>l.id===save.current.levelId),save.current.placements))return save.current.levelId;
   if(LEVELS.every(level=>save.cleared[level.id]))return null;
   const next=(save.pendingResult?.levelId??0)+1;
