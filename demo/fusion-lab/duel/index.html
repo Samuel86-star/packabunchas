@@ -1,0 +1,11 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>真人拼装对局 · 星际任务册</title><link rel="icon" href="data:,"><link rel="stylesheet" href="../style.css"><style>label{display:block;text-align:center;margin:10px auto}input{display:block;margin:8px auto;padding:12px;max-width:200px;background:#f7e9cf;border:1px solid #9f7951;border-radius:10px;font:18px Journal,serif;color:#503b2d;text-align:center}.room-code{font-size:24px;letter-spacing:4px;text-align:center}.intro{margin-top:12px}#invite{overflow-wrap:anywhere;font-size:12px}#compare canvas{width:calc(100% - 20px)}.note{font-size:12px;text-align:center}#timer{text-align:center}</style></head><body><main>
+<header><a href="http://127.0.0.1:8777/demo/fusion-lab/?id=program#title">← 回任务册</a><h1>真人拼装对局</h1></header>
+<section class="paper intro"><p>两个人，同一题，同一块组。双方准备后共同开局；先完成者赢得本轮，另一方可以继续慢想。</p><p class="note">此处不会生成假对手。邀请另一位玩家在独立窗口加入。</p></section>
+<section class="paper" id="lobby"><button id="create">创建双人房间</button><label>已有房间号<input id="code" maxlength="6" autocomplete="off" placeholder="六位房间号"></label><button id="join">加入房间</button><p class="note">本地试玩服务；页面刷新可恢复席位，服务重启后房间结束。</p></section>
+<section class="paper" id="room" hidden><p class="room-code" id="room-code"></p><a id="invite" target="_blank" rel="noopener">打开邀请入口 ↗</a><p id="presence"></p><p id="timer"></p><button id="ready">准备开局</button></section>
+<p id="message" class="paper message" role="status">创建或加入房间，等待另一位真实玩家。</p>
+<canvas id="board" width="720" height="1200" hidden aria-label="我的真实拼装棋盘"></canvas>
+<section id="actions" class="controls" hidden><button id="rotate">↻ 转90°</button><button id="flip">↔ 翻面</button><button id="return">回到材料台</button><button id="undo">↶ 撤销摆放</button></section>
+<section id="compare" class="paper" hidden><p>本轮结束 · 对方的实际摆法</p><canvas id="other" width="600" height="400"></canvas></section>
+<footer><button id="leave" hidden>离开房间</button><a href="http://127.0.0.1:8777/demo/fusion-lab/?id=probes#title" class="exit">返回任务册</a><small>免费恢复 · 无广告 · 不影响主线</small></footer>
+</main><script type="module" src="client.js"></script></body></html>

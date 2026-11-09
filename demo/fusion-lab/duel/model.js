@@ -1,0 +1,8 @@
+import {game as race,BOARDS,shape} from '../race.js';
+export {BOARDS,shape};
+export function createBoard(round=0){const seed={...race.create(),phase:'between',round:round-1};return {round,pieces:race.reduce(seed,{type:'start',now:0}).state.pieces,history:[]};}
+export function filled(s){const occupied=new Set(),mask=new Set(BOARDS[s.round].map(String));for(const p of s.pieces){if(p.x===null)return false;for(const [x,y]of shape(p)){const k=[x+p.x,y+p.y].join(',');if(!mask.has(k)||occupied.has(k))return false;occupied.add(k);}}return occupied.size===mask.size;}
+export function reduce(s,a){if(a?.type==='undo')return s.history.length?{...s,pieces:s.history.at(-1),history:s.history.slice(0,-1)}:s;const p=s.pieces.find(p=>p.id===a?.id);if(!p)return s;let next={...p};if(a.type==='place'){if(!Number.isInteger(a.x)||!Number.isInteger(a.y))return s;next.x=a.x;next.y=a.y;}else if(a.type==='rotate')next.r=(p.r+1)%4;else if(a.type==='flip')next.flip=!p.flip;else if(a.type==='return'){next.x=null;next.y=null;}else return s;
+ if(next.x!==null){const mask=new Set(BOARDS[s.round].map(String)),taken=new Set(s.pieces.filter(q=>q.id!==p.id&&q.x!==null).flatMap(q=>shape(q).map(([x,y])=>[x+q.x,y+q.y].join(','))));if(shape(next).some(([x,y])=>!mask.has([x+next.x,y+next.y].join(','))||taken.has([x+next.x,y+next.y].join(','))))return s;}
+ if(JSON.stringify(next)===JSON.stringify(p))return s;return {...s,pieces:s.pieces.map(q=>q.id===p.id?next:q),history:[...s.history,structuredClone(s.pieces)].slice(-250)};}
+export function publicBoard(s){return {round:s.round,pieces:structuredClone(s.pieces),undo:s.history.length};}
