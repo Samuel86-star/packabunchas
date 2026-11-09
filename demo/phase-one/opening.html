@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>星际拼客 · 开场十六站</title><link rel="stylesheet" href="./slice.css"></head>
+<body data-route="opening">
+<div id="sky" aria-hidden="true"></div>
+<main>
+<header><nav id="session-nav" aria-label="本关帮助与设置" hidden><button id="settings">设置</button><button id="help">玩法说明</button></nav><p class="eyebrow">星际拼客 · 开场十六站</p><h1 id="title">准备出发</h1><p id="goal">正在打开旅途手记…</p></header>
+<p id="notice" role="status" aria-live="polite" hidden></p>
+<div id="content">
+<section id="route" aria-label="开发航线" hidden></section>
+<section id="play" hidden><canvas id="board" width="720" height="780" aria-label="游戏棋盘" tabindex="0"></canvas><p id="board-note"></p></section>
+<section id="result" class="paper" hidden><span class="stamp">已完成</span><h2 id="result-title"></h2><p id="result-detail"></p><button id="acknowledge">收好成果，返回航线</button></section>
+<section id="loading" class="paper"><p id="loading-text">正在准备这一站…</p><button id="retry-load" hidden>重新准备</button></section>
+</div>
+<nav id="tools" aria-label="局内操作" hidden></nav>
+<footer><button id="exit" hidden>← 保存并返回航线</button><button id="retry-save" hidden>重试保存</button><button id="save-copy" hidden>另存当前试航</button><small id="scope">开发切片 · 开场16关开发切片 · 非正式主线</small></footer>
+</main>
+<dialog id="panel" aria-labelledby="panel-title"><h2 id="panel-title"></h2><div id="panel-body" tabindex="0" role="region" aria-label="说明内容"></div><div id="panel-actions"></div></dialog>
+<script type="module" src="./slice.js"></script>
+</body></html>

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>星际任务册 · 玩法试玩</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<header><a class="back" href="../../docs/game-design/research/proposals/ten-game-integration.html">← 回到提案</a><p class="eyebrow">星际拼客 · 独立玩法实验</p><h1>星际任务册</h1><p>同一个星际世界，不同的思考方式。</p></header>
+<p class="nav-label">三道基础体验</p><nav aria-label="基础任务"><button data-game="warehouse">暖炉仓</button><button data-game="window">星图窗</button><button data-game="breakfast">早餐角</button></nav>
+<p class="nav-label">新增深化任务</p><nav aria-label="深化任务"><button data-game="supply">远航补给</button><button data-game="workshop">星图工坊</button><button data-game="salvage">遗迹拆解</button></nav>
+<p class="nav-label">独立新玩法</p><nav aria-label="新玩法"><button data-game="synthesis">星尘合成</button><button data-game="imaging">影像复原</button><button data-game="stockroom">航站收纳</button></nav>
+<p class="nav-label">继续探索</p><nav aria-label="继续探索"><button data-game="repair">星际修复</button><button data-game="relic">古物解环</button><button data-game="race">星港拼装赛</button></nav>
+<p class="nav-label">动作编排与创作</p><nav aria-label="动作编排与创作"><button data-game="gravity">引力搬运</button><button data-game="phase">相位通行</button><button data-game="forge">出题工坊</button></nav>
+<p class="nav-label">联动与周转</p><nav aria-label="联动与周转"><button data-game="probes">双探针</button><button data-game="picking">拣货站</button><button data-game="program">程序台</button></nav>
+<p class="nav-label">生活与对局</p><nav aria-label="生活与对局"><button data-game="habitat">伙伴共居</button><a href="http://127.0.0.1:8778/demo/fusion-lab/duel/">真人对局 ↗</a></nav>
+<p class="nav-label">连通与探索</p><nav aria-label="连通与探索"><button data-game="hexnet">生态连网</button><button data-game="atlas">影像寻迹</button><button data-game="optics">七巧折光</button></nav>
+<p class="nav-label">共建与装配</p><nav aria-label="共建与装配"><a href="http://127.0.0.1:8779/demo/fusion-lab/coop/">双人共建 ↗</a><button data-game="assembly">环链装配</button></nav>
+<p class="nav-label">选卡与立体建造</p><nav aria-label="选卡与立体建造"><button data-game="signal">星讯编织</button><button data-game="bridge">陨石立交</button></nav>
+<section class="paper intro"><small id="kicker"></small><h2 id="title"></h2><p id="goal"></p><details id="help"><summary>怎样操作</summary><ul id="instructions"></ul></details></section>
+<p class="paper"><a class="exit" href="../bridge-workshop/">陨石立交 · 正式风格可玩切片 →</a></p>
+<p id="status" class="ribbon"></p>
+<canvas width="720" height="1120" tabindex="0" aria-label="可操作的拼图空间"></canvas>
+<p id="message" class="paper message" role="status" aria-live="polite"></p>
+<section id="finish" class="paper" hidden><strong>这一程，完成了。</strong><p id="finish-copy"></p><button id="next">试试另一道任务 →</button></section>
+<section id="controls" class="controls" aria-label="选中物件的操作"></section>
+<section id="quick-controls" class="controls" aria-label="物件快捷操作" hidden></section>
+<section class="controls recovery"><button id="undo">↶ 撤销一步</button><button id="hint">提示</button><button id="restart">重新开始本题</button><button id="rules">查看操作说明</button></section>
+<section class="paper" id="reset-confirm" hidden><p>重新开始会清除本题的试摆。其他任务保留。</p><div class="controls"><button id="reset-yes">确认重来</button><button id="reset-no">继续当前局面</button></div></section>
+<footer><a class="exit" href="../../docs/game-design/research/proposals/ten-game-integration.html">保存并返回提案</a><small id="save-status">独立试玩进度 · 免费撤销 · 无计时</small><button id="save-clear" hidden>清除损坏的存档并重新开始</button><a class="text-link" href="../../docs/game-design/research/experiments/fusion-lab.md">规则保留与验证说明</a></footer>
+</main><script type="module" src="play.js"></script></body></html>

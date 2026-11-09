@@ -7,3 +7,7 @@ __pycache__/
 
 # Disposable browser validation outputs; current screenshots live in docs/game-design.
 /demo/validation/
+
+# Generated, isolated WeChat preview and its local IDE settings.
+/spikes/wechat-signal/preview/
+/spikes/wechat-signal/preview.building/
