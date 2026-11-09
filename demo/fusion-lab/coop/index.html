@@ -1,0 +1,11 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>双人共建站 · 星际任务册</title><link rel="icon" href="data:,"><link rel="stylesheet" href="../style.css"><style>label{display:block;text-align:center;margin:10px auto}input{display:block;margin:8px auto;padding:12px;max-width:200px;background:#f7e9cf;border:1px solid #9f7951;border-radius:10px;font:18px Journal,serif;color:#503b2d;text-align:center}.room-code{font-size:24px;letter-spacing:4px;text-align:center}.intro{margin-top:12px}.note{font-size:12px;text-align:center}#invite{overflow-wrap:anywhere;font-size:12px}#consent{text-align:center;margin-bottom:10px}#consent button{margin:8px auto}</style></head><body><main>
+<header><a href="http://127.0.0.1:8777/demo/fusion-lab/?id=hexnet#title">← 回任务册</a><h1>双人共建站</h1></header>
+<section class="paper intro"><p>两位真人，共享四块材料。甲是方台，乙是长廊；双方都拼好才完成。</p><p class="note">自己的台可重新拆开。先取回模块，再放公共托盘交给伙伴；没有计时或个人胜负。</p></section>
+<section class="paper" id="lobby"><button id="create">创建共建房间</button><label>已有房间号<input id="code" maxlength="6" autocomplete="off" placeholder="六位房间号"></label><button id="join">加入共建</button><p class="note">邀请另一位玩家在本机独立窗口加入；刷新可继续，服务重启后房间失效。</p></section>
+<section id="room" class="paper" hidden><p class="room-code" id="room-code"></p><a id="invite" target="_blank" rel="noopener">邀请另一位伙伴</a><p id="presence"></p><p id="status"></p></section>
+<p id="message" class="paper message" role="status">创建房间或输入房间号，等待真实伙伴。</p>
+<canvas id="board" width="720" height="1440" hidden aria-label="双方拼装台与共享材料"></canvas>
+<section id="actions" class="controls" hidden><button id="rotate">↻ 转90°</button><button id="flip">↔ 翻面</button><button id="return">从自己台取回</button><button id="offer">放公共托盘</button><button id="claim">从公共托盘领取</button><button id="request">我需要这个模块</button><button id="undo">申请撤销最后一步</button><button id="reset">申请共同重开</button></section>
+<section id="consent" class="paper" hidden><p id="proposal"></p><button id="accept">同意</button><button id="cancel">取消这次申请</button></section>
+<footer><button id="leave" hidden>结束共建房间</button><a href="http://127.0.0.1:8777/demo/fusion-lab/?id=assembly#title" class="exit">返回任务册</a><small>免费恢复 · 无广告 · 不影响主线</small></footer>
+</main><script type="module" src="client.js"></script></body></html>
