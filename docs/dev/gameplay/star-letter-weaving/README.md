@@ -22,4 +22,4 @@
 
 ## 设计预览
 
-[母版取景与缩放工具](../../../../demo/tools/gameplay-art-review/star-letter-weaving/index.html)使用共用导图规格。运行 `node demo/tests/gameplay-design-atlas.mjs` 将三组图册导到临时目录。维护工具页时可用 `--html-only` 刷新 HTML。
+[母版取景与缩放工具](../../../../demo/tools/gameplay-art-review/star-letter-weaving/index.html)使用共用导图规格。运行 `node demo/tests/gameplay-design-atlas.mjs --game=star-letter-weaving` 将星讯图册导到临时目录。维护工具页时可用 `--html-only` 刷新 HTML。

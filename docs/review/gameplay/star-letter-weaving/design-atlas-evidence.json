@@ -1,0 +1,74 @@
+{
+  "kind": "historical-design-atlas",
+  "originalManifest": {
+    "kind": "design-document-sample",
+    "deviceRun": false,
+    "master": "../ui-art/board.png",
+    "masterSha256": "f1aa6d8153f0f847db0ffb93caecb694281e56a2d9bdc4d7c41673c9380abd95",
+    "state": "已接入4/7，待选5张",
+    "generator": "demo/tests/gameplay-design-atlas.mjs",
+    "spec": "spec.json",
+    "approval": "继承已有基准和明确修正；整理不扩大认可范围，也不代表变体或实装通过",
+    "artifacts": [
+      {
+        "file": "cover.png",
+        "sha256": "f1aa6d8153f0f847db0ffb93caecb694281e56a2d9bdc4d7c41673c9380abd95",
+        "width": 853,
+        "height": 1844,
+        "role": "concept-copy",
+        "source": "../ui-art/board.png",
+        "deviceRun": false,
+        "bytes": 2178534
+      },
+      {
+        "file": "states-sheet.png",
+        "sha256": "7ae109655f75ac968057f504de3e8dbfcb18a189bdbe6804419fc07d6f9b80d0",
+        "width": 1120,
+        "height": 2022,
+        "role": "regional-state-rules",
+        "source": "states-sheet.html",
+        "deviceRun": false
+      },
+      {
+        "file": "sizes-sheet.png",
+        "sha256": "75ccb4d7eb3a5b8a695d6269225ab4055175405b1f5ba78b54701e78d92fc9d6",
+        "width": 1120,
+        "height": 1501,
+        "role": "same-state-scale-check",
+        "source": "sizes-sheet.html",
+        "deviceRun": false
+      }
+    ],
+    "limits": [
+      "缺4/7同状态的小屏独立重排稿；现有小屏图只说明九卡容量。",
+      "合法／错误接缝和成功状态目前以变化规则说明，不把一张母版重复标成多个状态。"
+    ],
+    "sizeMode": "same-master-scale-check",
+    "targets": [
+      [
+        390,
+        844
+      ],
+      [
+        320,
+        568
+      ]
+    ],
+    "coverSynchronized": true,
+    "stateAndSizeSheetsCurrentForMaster": false,
+    "currentConceptManifest": "../ui-art/manifest.json",
+    "migrationNote": "本轮只同步ui-art及cover；状态与尺寸总图尚未重导，旧视觉检查不能证明新母版。"
+  },
+  "originalCover": {
+    "file": "cover.png",
+    "sha256": "f1aa6d8153f0f847db0ffb93caecb694281e56a2d9bdc4d7c41673c9380abd95",
+    "width": 853,
+    "height": 1844,
+    "role": "concept-copy",
+    "source": "../ui-art/board.png",
+    "deviceRun": false,
+    "bytes": 2178534,
+    "userArtApproval": false,
+    "generator": "byte-copy of current imagegen concept"
+  }
+}

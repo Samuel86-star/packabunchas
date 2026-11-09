@@ -1,0 +1,194 @@
+{
+  "scope": "Update five gameplay concept screens in place; no runtime changes",
+  "jobs": [
+    {
+      "id": "packing-board",
+      "target": "docs/game-design/gameplay/packing/ui-art/board.png",
+      "generated": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-61f0c6a3-c21b-49ab-a188-8e82cacde09c.png",
+      "prompt": "Use case: ui-mockup, precise reference-based edit. Output ONE full-size portrait mobile GAMEPLAY SCREEN, tall width:height=390:844 (approximately 1024×2216), no device frame or comparison sheet. Image1 is edit target, image2 is the approved Star-Weaving shared layout anchor, image3 is the new shared five-gameplay design family. Keep original gameplay identity and geometry; implement the matching column of image3 at full standalone quality, NOT a crop/enlargement of the sheet.\nShared layout: back chevron + menu left and native capsule right aligned at same Y center (about5% screen height); single compact parchment goal banner about9–18%; generous central gameplay region19–61%; light matte parchment candidate tray with thin stitched leather border and rivets63–79%; shared leather bottom action panel81–96% with utilities in ONE row then full inset-width primary CTA below. Leave safe space at bottom and visible margins left/right. Frame widths align across regions, with no heavy nested borders. Warm watercolor/hand-drawn matte materials, readable Chinese, sparse copper highlights, no neon or plastic. Preserve original background transition, character shapes and actual tools. Do not add new menus or currencies.\nPACKING: cream/teal spaceship cutaway with EXACTLY4columns and3rows of uniformly deep teal empty legal cells (12total), preserve full shell, star badge, landing ramp, no invented locks. Large felt green L, yellow reversed L and purple square companions in lower tray; each has one centered cute face, no internal body grid. Show title \"船舱拼装\", goal \"把伙伴安顿进船舱\", progress \"已登船 0 / 3\". Small paper instruction \"拖入伙伴，填满12格\". Tray \"候船口袋 · 3位\"; single page, no need visible useless paging arrows. Bottom utilities \"撤销\" \"旋转\" \"提示\", first two muted because no selection/history. Rotation icon small square with clockwise arrow, hint copper lantern. New enabled CTA magnifier icon \"查看船舱\". It's zoom-view, never submit or check. Fit shared layout by reducing shell decorative crown/empty gaps, DO NOT squeeze grid or companions. Keep all12cells square, meaningful hand-painted shell and large companions.",
+      "references": [
+        "/Users/maerun/Projects/maerun-games/packabunchas/assets/art/reference/gameplay-ui-master/references/packing.png",
+        "/Users/maerun/Projects/maerun-games/packabunchas/assets/art/reference/gameplay-ui-master/references/weaving.png",
+        "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/shared/gameplay-ui-master/five-gameplay-sheet.png"
+      ],
+      "generator": "built-in imagegen",
+      "artReview": "replacement-authorized-not-final-user-art-approval"
+    },
+    {
+      "id": "packing-small",
+      "target": "docs/game-design/gameplay/packing/ui-art/initial-small.png",
+      "generated": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-cb1dcb32-5482-462f-9a4a-400a55e25db4.png",
+      "prompt": "Precise local edit of this packing smallscreenUI, keep every object, text, grid, title, character, coordinate and overallcanvasunchanged. Change ONLY the bottomfooter BACKPLATE: the utilities \"撤销 / 旋转 / 提示\" row and the lower \"查看船舱\" CTA must be INSIDE ONE shared continuous leather panel with one outerstitchedperimeter, matching the commonStar-Weavingtwo-tierfooter. Currentlytheyare two detachedroundedcontainers with a pale gap. Remove that palegap and merge their outerbackground into one unifiedleathercontainer, keep inner individual utilitybuttons and largeinsetCTA shapes, labels and disabledstates, keep generousinnergap. Do not addheight or move thepocket, do notsquashpieces, do notcreateasecondouterframe. Retainwarmmattepaperandallotherpixelstructureascloselyaspossible. Outputfullsingleportraitsameaspectasinput.",
+      "references": [
+        "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-3a9eebb3-fdff-41f2-9651-9d296a29ac52.png"
+      ],
+      "initialPrompt": "Usecase ui-mockup. Edit image1 smallscreen packing, reference2 newstandardpacking master. Fullportrait320:568proportions, highresolution960×1704. Preserve same0/3empty4columns×3rows teal cabin and3plush identities greenL yellowL purplesquare. Apply reference2 exactcommon hierarchy and add same utilityrow plus wideleatherCTA \"查看船舱\" below. Navigation/back/menu/capsule samecenter; compactpaperHUD \"船舱拼装\" \"把伙伴安顿进船舱\" \"已登船 0 / 3\". Fit by simplifying cabin crown/ramp ornament andreducing verticalgaps, notsquashingcells orfaces. Maximizegridsize with12clearcells, warmcream/teal shell. Keep \"拖入伙伴，填满12格\". Fixedparchmentpocket \"候船口袋 · 3位\" with3largefeltpieces one row. Bottomrow \"撤销 / 旋转 / 提示\", firsttwo mutedreadabledisabled; squarewithclockwisearrowrotatespartner, lanternhint. CTA enabled magnifier \"查看船舱\". No返回, nocheck, nochangecompletion. Small-screen compactlayout withadequatefontandtouchspace, no extraemptybars, no plasticglows. ONE fullsinglepage, notsheet.",
+      "initialReferences": [
+        "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/gameplay/packing/ui-art/initial-small.png",
+        "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-61f0c6a3-c21b-49ab-a188-8e82cacde09c.png"
+      ],
+      "generator": "built-in imagegen",
+      "artReview": "replacement-authorized-not-final-user-art-approval"
+    },
+    {
+      "id": "weaving-board",
+      "target": "docs/game-design/gameplay/star-letter-weaving/ui-art/board.png",
+      "generated": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-9028ee61-c2a9-47c6-ae6c-cb07b428bcc2.png",
+      "prompt": "Use case: ui-mockup, precise reference-based edit. Output ONE full-size portrait mobile GAMEPLAY SCREEN, tall width:height=390:844 (approximately 1024×2216), no device frame or comparison sheet. Image1 is edit target, image2 is the approved Star-Weaving shared layout anchor, image3 is the new shared five-gameplay design family. Keep original gameplay identity and geometry; implement the matching column of image3 at full standalone quality, NOT a crop/enlargement of the sheet.\nShared layout: back chevron + menu left and native capsule right aligned at same Y center (about5% screen height); single compact parchment goal banner about9–18%; generous central gameplay region19–61%; light matte parchment candidate tray with thin stitched leather border and rivets63–79%; shared leather bottom action panel81–96% with utilities in ONE row then full inset-width primary CTA below. Leave safe space at bottom and visible margins left/right. Frame widths align across regions, with no heavy nested borders. Warm watercolor/hand-drawn matte materials, readable Chinese, sparse copper highlights, no neon or plastic. Preserve original background transition, character shapes and actual tools. Do not add new menus or currencies.\nSTAR WEAVING: preserve exact A B C D connected paper-card arrangement, all6symbols on each card and paired copper clamps from image1. Do not reinvent symbols or connectivity. Title \"星讯编织台\", subtitle \"九选七，接成一份星讯\", progress \"已接入 4 / 7\". Board big and spacious, matte parchment field, instruction \"三条接缝已匹配\" and \"拖空白处，移动纸面\". Tray \"待选纸卡 · 5张\" shows5distinct E F G H I cards exactly as image1; update tray interior to light matte parchment rather than solid dark brown, maintain each card identity and dark readable symbols. Tools \"转向\" \"撤销\" \"提示\"; CTA \"译读星讯\". No unnecessary fourth tool or return CTA. Limit changes primarily to common tray material and shared baselines; preserve approved main illustration geometry.",
+      "references": [
+        "/Users/maerun/Projects/maerun-games/packabunchas/assets/art/reference/gameplay-ui-master/references/weaving.png",
+        "/Users/maerun/Projects/maerun-games/packabunchas/assets/art/reference/gameplay-ui-master/references/weaving.png",
+        "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/shared/gameplay-ui-master/five-gameplay-sheet.png"
+      ],
+      "generator": "built-in imagegen",
+      "artReview": "replacement-authorized-not-final-user-art-approval"
+    },
+    {
+      "id": "weaving-small",
+      "target": "docs/game-design/gameplay/star-letter-weaving/ui-art/initial-small.png",
+      "generated": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-e13ea4b6-8ffd-4006-a625-11e36ce4dde3.png",
+      "prompt": "Usecase precise-object-edit / ui-mockup. Keep image1 SMALLSCREENstarweaving initial0/7 and itscomplete320:568portraitcomposition, nochangegamegeometryorcontent. Reference2 isupdatedstandardsharedmaterial. Change candidate trayinner frombrown tolightwarm parchment, slim stitchedleatheredge/coppercornerrivets, samepaperasreference2. Preserve3cards A B C, each6symbolscellsexactfromimage1, \"待选纸卡 · 9张\", internalpagination1/3. Prevdisabled nextenabled. Keepemptyboard with \"拖入第一张纸卡\" and \"两格相接，符号分别相同\". Top< and≡ alignnativecapsulecenter. HUD \"星讯编织台\", \"九选七，接成一份星讯\", \"已接入 0 / 7\". Bottom3tools转向/撤销/提示 sameleathercraftasreference2, firsttwodisabledhintenabled; broadCTA \"译读星讯\" disabledinsufficientcards. No fourthtool, nobottomreturn. Keep readableChinese, generouscardart, removeglossyhighlights. OutputONE fullportrait960×1704-ish, no multiplepanels.",
+      "references": [
+        "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/gameplay/star-letter-weaving/ui-art/initial-small.png",
+        "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-9028ee61-c2a9-47c6-ae6c-cb07b428bcc2.png"
+      ],
+      "generator": "built-in imagegen",
+      "artReview": "replacement-authorized-not-final-user-art-approval"
+    },
+    {
+      "id": "bridge-board",
+      "target": "docs/game-design/gameplay/bridge-workshop/ui-art/initial.png",
+      "generated": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-143299a6-7c72-4b80-a525-bb4830cf0427.png",
+      "prompt": "Use case: ui-mockup, precise reference-based edit. Output ONE full-size portrait mobile GAMEPLAY SCREEN, tall width:height=390:844 (approximately 1024×2216), no device frame or comparison sheet. Image1 is edit target, image2 is the approved Star-Weaving shared layout anchor, image3 is the new shared five-gameplay design family. Keep original gameplay identity and geometry; implement the matching column of image3 at full standalone quality, NOT a crop/enlargement of the sheet.\nShared layout: back chevron + menu left and native capsule right aligned at same Y center (about5% screen height); single compact parchment goal banner about9–18%; generous central gameplay region19–61%; light matte parchment candidate tray with thin stitched leather border and rivets63–79%; shared leather bottom action panel81–96% with utilities in ONE row then full inset-width primary CTA below. Leave safe space at bottom and visible margins left/right. Frame widths align across regions, with no heavy nested borders. Warm watercolor/hand-drawn matte materials, readable Chinese, sparse copper highlights, no neon or plastic. Preserve original background transition, character shapes and actual tools. Do not add new menus or currencies.\nMETEOR INTERCHANGE: title \"陨石立交\", subtitle \"上层铺桥 · 下层留空\", progress \"已安装 0 / 3\". Preserve image1's isometric3×3floor and upper bridge wireframe with empty space, EXACTLY3construction pieces A B C from input, no new blocks. Floor neutral parchment, functional field calm deep teal; subtle arrows for upper crossing and lower channel. Right controls \"观察\" with \"整体 / 上层 / 下层\", separate \"落层\" with \"下 / 上\". Do not conflate camera observation and placement layer. Instruction \"拖入构件 · 轻点转向\", \"双指翻转 · 拖空白转视角\". Tray light warm parchment, \"待装构件 · 3件\" shows orangeA, greenB, purpleC with original block counts/orientations. Tools \"撤销 / 重置 / 提示\"; undo disabled. Large CTA \"试跑\". No extra rotate toolbar button because gesture does rotation; no duplicate return. Preserve full-sized broad interaction region and visible component labels.",
+      "references": [
+        "/Users/maerun/Projects/maerun-games/packabunchas/assets/art/reference/gameplay-ui-master/references/bridge.png",
+        "/Users/maerun/Projects/maerun-games/packabunchas/assets/art/reference/gameplay-ui-master/references/weaving.png",
+        "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/shared/gameplay-ui-master/five-gameplay-sheet.png"
+      ],
+      "generator": "built-in imagegen",
+      "artReview": "replacement-authorized-not-final-user-art-approval"
+    },
+    {
+      "id": "jigsaw-board",
+      "target": "docs/game-design/gameplay/star-chart-puzzle/ui-art/traditional.png",
+      "generated": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-1b4f4f40-9343-48a5-9e71-cf95c56ff15c.png",
+      "prompt": "Usecase ui-mockup. Reference1 is approved shared layout MASTER at853×1844; reference2 is NEWjigsaw artwork/style to transfer. Create ONEtallportraitJigsaw UI, EXACT SAMEportraitaspect853:1844 asref1 (about1024×2216), notshorter9:16. Preserve reference2 broadboard/scene/3candidates/style, fit into reference1 exacttopHUD,tray,bottomtool+CTApositions. Back< menu≡ capsule sameYcenter. SinglepaperHUD y175–330 of1844 withsmallthumbnail,lefttitlegroup \"第23关 · 第一张航图\" and \"拼合星图\", right \"已拼合 6 / 12\". Mainboard y350–1135, broad800wide, EXACT3columns×4rows12slots: top2rows6filled moonstarpathobservatory, bottom2rows6emptycream. No extrarow/seam. Avoidnarrowportraitboard. Candidate trayy1165–1465exactly3separatebigpieces fromref2 (ship, landscape, lighthouse) ONErow, lightparchmentinside/slimstitchedleatheredges; label待拼碎片·6片, internal‹1/2›. Bottompanely1490–1765likeweaving:utilityrow旋转/撤销/提示 withfirsttwodisabled, CTA \"查看全图\" largebelow enabled. No fourthreference tool, noreturnbutton. Sharedmattewatercolorpaper, finecopperedge,noplastichighlight. Keepalltextreadableandallpiecesunstretched. OutputsinglefullUI, nocomparisonsheet. Preserve reference2 visualidentity whilemaking fullportraitlayoutmatchreference1.",
+      "references": [
+        "/Users/maerun/Projects/maerun-games/packabunchas/assets/art/reference/gameplay-ui-master/references/weaving.png",
+        "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/shared/gameplay-ui-master/jigsaw-preview.png"
+      ],
+      "generator": "built-in imagegen",
+      "artReview": "replacement-authorized-not-final-user-art-approval"
+    },
+    {
+      "id": "jigsaw-small",
+      "target": "docs/game-design/gameplay/star-chart-puzzle/ui-art/capacity-small.png",
+      "generated": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-1b2bb785-b9b4-4728-ba6a-85402ac607d6.png",
+      "prompt": "Use case: ui-mockup, update small-screen Jigsaw concept. ONE full portrait UI, width:height=320:568, high resolution 960×1704, not a multi-panel sheet. Reference1 new approved-direction Jigsaw defines tactile artwork, warm paper, copper, three tools plus \"查看全图\" CTA. Reference2 old320capacity image is ONLY semantic reference, do NOT copy its narrow miniature board/tiny typography. Reference3 is actual J21 source painting for candidate scene identities.\nSmall-screen J21 initial state: \"第142关 · 完整的旅程\" in compact goal banner and \"已拼合 0 / 20\". 20 slots: EXACTLY4columns×5rows, ALL empty warm parchment. No placed pieces. At top < then ≡ left center aligned with ...○capsule right. One compact banner, no extra header row.\nBoard must be generous width (~90% screen), square-cell4×5 jigsaw if possible, thin copper border, no thick unused boxes, no microscopic narrow portrait board. Whole board approximately y17%–61% with proper complementary puzzle seams. Count4columns5rows before output. 3 vertical interlocking seams,4 horizontal interlocking seams.\nCandidate tray roughly64–79%, parchment inner and stitched brown perimeter, label \"待拼碎片 · 20片\", ONE ROW exactly3substantial puzzlepieces; internal pagination \"‹ 1 / 7 ›\", firstarrowdisabled,lastarrowactive. Candidate identity/order from true J21 data left→right: r1c2 from source4×5cut=secondrow thirdcolumn scenery abovebridge, initial90°CW; r0c0=top-leftmoon, initial180°; r3c3=fourthrow fourthcolumn rightshorepier/boat, initial270°CW. Maintain appropriate recognizable scene fragments and orientation fromsource3, no inventednewpicture. No answer-slot highlight orselection.\nBottom81–96% shared leather utilityrow \"旋转 / 撤销 / 提示\" with firsttwodisabled readable, hintenabled. ProminentwideinsetCTA \"查看全图\", nofourthreference button, no返回航线 inplay. Use readabletype~16px equivalent, title~20px, nottiny webfont. Reducedornamentandpaperpaddingforsmallscreen, notverticalsquashing. Maintain fulloriginalclean fairy-tale stylewithno plasticlights. This is visualconcept notdeterministicstate-proof.",
+      "references": [
+        "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/shared/gameplay-ui-master/jigsaw-preview.png",
+        "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/gameplay/star-chart-puzzle/ui-art/capacity-small.png",
+        "/Users/maerun/Projects/maerun-games/packabunchas/assets/art/journal-source/play/star-chart-puzzle/j21.png"
+      ],
+      "generator": "built-in imagegen",
+      "artReview": "replacement-authorized-not-final-user-art-approval"
+    },
+    {
+      "id": "convoy-board",
+      "target": "docs/game-design/gameplay/starport-convoy/ui-art/board.png",
+      "generated": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-4a69af65-a7e3-4dde-a7c5-bcecde98c48b.png",
+      "prompt": "Use case ui-mockup: update STARPORT CONVOY full mobile game screen. Output ONE tall portrait, width:height390:844 (about1024×2216). Reference1 old convoy is edit target for gameplay objects; reference2 approved weaving determines exact shared container proportions; reference3 five-column new design is common shell direction, use its fifth column as layout reference, NOT crop or upscale.\nNavigation back < and menu ≡ at left, native capsule right same Ycenter. Goal one compact parchment banner9–18%height \"星港编队\", miniature matching plush carts2→3→1, right \"已归队 0 / 3\" and smaller \"轨道 0 / 17\". No separate titlebar.\nCentral19–61%: roomy clean deep-teal7columns×7rows grid within thin copper/organic paper outer frame, square cells and visible margins. Preserve original arrangement fromref1: coral2cart upperleft, purple3cartright, mint1cart lowerleft; fourwoodcrates, fixedcopperrails, bottomwarmexit. Carts wooden/copper wheeled, well-defined plush bodies. Keep original rail geometry, do NOT fabricate tilecount or movingcarts. Cratesstatic NEVER redX. If keeping invalid preview, mark only the edited tracktile leftofcrate, no markoncrate.\nSecondary tray63–79%: same light parchment/copper rivet/thin stitched leather container asfamily, title \"行车说明\". ONE restrained hand-drawn hand draggingalongpath → coppercurve illustration and text \"按住拖动，连成轨道\". It is informational, NO railinventory, NO draggable railbuttons, no pagination ononepage.\nActionpanel81–96%:fourtools \"铺轨\" \"拆除\" \"撤销\" \"提示\" onecleanrow, selected铺轨cream withquietborder notneonglow; railicon same actualcopperrail style. LargeinsetleatherCTA \"试运行\" below samebaselineasweaving. Bottomsafearea.\nWarm mattewatercolorjournal, paperfiberfine, no glossyorangerims, highcontrastreadableink, givethe7×7boardmaximumspacewithinsharedregion. Preserve gameplayassetidentity, do not replace with plastic bathtubs. Render fullfinishedsingle UI.",
+      "references": [
+        "/Users/maerun/Projects/maerun-games/packabunchas/assets/art/reference/gameplay-ui-master/references/convoy.png",
+        "/Users/maerun/Projects/maerun-games/packabunchas/assets/art/reference/gameplay-ui-master/references/weaving.png",
+        "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/shared/gameplay-ui-master/five-gameplay-sheet.png"
+      ],
+      "generator": "built-in imagegen",
+      "artReview": "replacement-authorized-not-final-user-art-approval"
+    },
+    {
+      "id": "convoy-timer",
+      "target": "docs/game-design/gameplay/starport-convoy/ui-art/board-timer.png",
+      "generated": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-165d4fa6-7855-4826-a6f6-71c417810e9a.png",
+      "prompt": "Use case: ui-mockup precise local edit. ONE tall portrait853:1844 screen. Reference1 existing state is modal/state CONTENT authority, reference2 UPDATED main board is background/layout authority. Preserve every existing action and text unless specified; unify shell usingref2, do NOT invent a new scene. This is OPTIONAL timing challenge reference. Keep reference2 entirenewboard layout, explanation tray andfooter. Change ONLY the secondaryHUDmetric \"轨道 0 / 17\" to smallsandglass and \"参考剩余 01:42\". Retain已归队0/3, order2→3→1, all3cartidentities andboardcoordinates. Title \"星港编队\" notinternallevelnumber. Do NOT addnewmodeentryorredtimerbanner. Not a mainlinehardtimer. Nooverlay. Copyreference1hourglass aestheticbutrestrainhighlights.",
+      "references": [
+        "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/gameplay/starport-convoy/ui-art/board-timer.png",
+        "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-4a69af65-a7e3-4dde-a7c5-bcecde98c48b.png"
+      ],
+      "generator": "built-in imagegen",
+      "artReview": "replacement-authorized-not-final-user-art-approval"
+    },
+    {
+      "id": "convoy-pause",
+      "target": "docs/game-design/gameplay/starport-convoy/ui-art/pause.png",
+      "generated": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-d2b7c6e6-b9c8-4763-8386-8d82b0de9b9b.png",
+      "prompt": "Use case: ui-mockup precise local edit. ONE tall portrait853:1844 screen. Reference1 existing state is modal/state CONTENT authority, reference2 UPDATED main board is background/layout authority. Preserve every existing action and text unless specified; unify shell usingref2, do NOT invent a new scene. Preserve exact pausecard fromreference1 includinggreen1cartandtitle \"歇一会儿\", \"路线已保留\", toggles音乐开/音效开, \"继续旅程\", \"重新开始\", \"玩法说明\", \"返回星图\", top-rightcloseX. Keep textlegibleandcontainerstyle. Adaptbehindit toreference2newboardANDpaper行车说明trayANDcommonbottomCTA. Dimunderlay, keepcapsulesafe. Modal maycoverboardandtray butnevermoremodalbuttons/noadditionalnavigation. Nochangebuttonsemantics. Mattepaper/copper, reducedshinyorangeedges.",
+      "references": [
+        "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/gameplay/starport-convoy/ui-art/pause.png",
+        "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-4a69af65-a7e3-4dde-a7c5-bcecde98c48b.png"
+      ],
+      "generator": "built-in imagegen",
+      "artReview": "replacement-authorized-not-final-user-art-approval"
+    },
+    {
+      "id": "convoy-hint",
+      "target": "docs/game-design/gameplay/starport-convoy/ui-art/hint.png",
+      "generated": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-91f3dd3c-5ee1-4af6-9dda-e5c8533bf72c.png",
+      "prompt": "Use case: ui-mockup precise local edit. ONE tall portrait853:1844 screen. Reference1 existing state is modal/state CONTENT authority, reference2 UPDATED main board is background/layout authority. Preserve every existing action and text unless specified; unify shell usingref2, do NOT invent a new scene. Preserve reference1 hintmodal composition with lantern, \"旅途提示\", \"观察 · 1 / 3\", two carts2and1 convergingtowardexit, targetorder2→1, text \"先看看，两辆车在哪里汇合。它们会不会同时到达？\", buttons \"回去想想\" and \"再给一点提示\", \"提示不会替你铺轨\", closeX. No automaticanswer ornewbutton. Replacebackgroundwithreference2 newsharedboard/header/explanationtray/footer anddim. Hintdiagram is two-cartillustration, backgroundstillthreecarts0/3. Keepallmodaltextreadable, notclipped. Matchmattepaper/slimleatherbronzecomponentnotglossy.",
+      "references": [
+        "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/gameplay/starport-convoy/ui-art/hint.png",
+        "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-4a69af65-a7e3-4dde-a7c5-bcecde98c48b.png"
+      ],
+      "generator": "built-in imagegen",
+      "artReview": "replacement-authorized-not-final-user-art-approval"
+    },
+    {
+      "id": "convoy-retry",
+      "target": "docs/game-design/gameplay/starport-convoy/ui-art/retry.png",
+      "generated": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-7b971338-420f-425d-ac5f-943052a287a7.png",
+      "prompt": "Usecase ui-mockup precise local edit. ONEfulltallportrait853:1844, no comparisonsheet. Reference1 is currentstate/content authority. Reference2 is updatedcommonlayout/background authority. Update only shellmatchingnewcommonstyle, retainoriginalmodal content/action semantics and visualidentities. Preserve retrycard title \"换条路线试试\", subtitle \"轨道还在，调整后就能再出发\", encouragingcoral2cart; brokenrailillustration and \"这里的轨道还没接通\" / \"补齐连接，再试运行\". Buttons \"返回编辑\", \"撤销上一笔\", \"重新试跑\", \"返回星图\" allpreserved. No out-of-moves, lives, pay, punishments. Use reference2updatedsharedboardbackgroundincludingnewpaper行车说明tray and bottomfourtoolsplus试运行. Dimbackgroundundercenteredpaper/leathermodal. Retainmoderatecalmcontrast andnativecapsulesafezone, no glossyplastic shine.",
+      "references": [
+        "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/gameplay/starport-convoy/ui-art/retry.png",
+        "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-4a69af65-a7e3-4dde-a7c5-bcecde98c48b.png"
+      ],
+      "generator": "built-in imagegen",
+      "artReview": "replacement-authorized-not-final-user-art-approval"
+    },
+    {
+      "id": "convoy-tutorial",
+      "target": "docs/game-design/gameplay/starport-convoy/ui-art/tutorial.png",
+      "generated": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-4dbef1fb-dadc-43dc-bbd1-7ae206a51be4.png",
+      "prompt": "Usecase ui-mockup precise local edit. ONEfulltallportrait853:1844, no comparisonsheet. Reference1 is currentstate/content authority. Reference2 is updatedcommonlayout/background authority. Update only shellmatchingnewcommonstyle, retainoriginalmodal content/action semantics and visualidentities. Preserve tutorialmodalfromreference1: title \"出发前的小贴士\", subtitle \"两位伙伴，一起出发\" (omit oldsample15关 toavoidglobalmappingclaims), closeX, 3rows of originaldiagrams and text: \"同时出发\" / \"点试运行，两辆车一起前进。\"; \"错开汇口\" / \"安排路线，避免同拍相遇。\"; \"按序归队\" / \"先送2号，再送1号；走错可撤销。\". Primary \"开始铺轨\", secondary \"稍后再看\". Preservecoral2andmint1cartteachingidentities. BACKGROUND usesnewsharedlayoutofreference2 but matchingTWO-carttutorialstate: HUD0/2, target2→1, only2cartsintheboard,no thirdpurplecart. Explanationtrayandfooterexactlynewsharedcomponent, dimmedunderlay. Do notinventseparategameplayentry. Keep alltextanddiagramlegibleinsidepaper/leathercard, mattehandmadefinish.",
+      "references": [
+        "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/gameplay/starport-convoy/ui-art/tutorial.png",
+        "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-4a69af65-a7e3-4dde-a7c5-bcecde98c48b.png"
+      ],
+      "generator": "built-in imagegen",
+      "artReview": "replacement-authorized-not-final-user-art-approval"
+    },
+    {
+      "id": "convoy-victory",
+      "target": "docs/game-design/gameplay/starport-convoy/ui-art/victory.png",
+      "generated": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-e805c0c5-2a4d-479d-9448-b52bddb58f52.png",
+      "prompt": "Use case compositing, tiny local correction only. Reference1 victoryscreen is target; reference2 mainboard provides the correct footer component.\nKeep victory modal absolutely unchanged. Remove the stray small \"行车说明\" label hanging BELOW the victorymodal aroundy1450; it should be hiddenbehindmodal, notattached totraybottom.\nReplace reference1 entirefooter rectangle (roughlyx25–827,y1490–1775 on852×1846screen) with the SAME styled footer from reference2: FOUR individually framed roundedutilitybuttons铺轨/拆除/撤销/提示 plus ONE clearly framed roundedlong试运行button below, insideone outerleatherpanel. Keepbackgrounddim overlayconsistent. Currenttargetlostinnerbuttonframes; RESTORE them exactlylike reference2. No extra tray/label/panel. No otherchanges, no newtext, noresize, outputfullsameportrait.",
+      "references": [
+        "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-718d491c-d4cb-46c3-9808-237e74f1cbd7.png",
+        "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-4a69af65-a7e3-4dde-a7c5-bcecde98c48b.png"
+      ],
+      "initialPrompt": "Usecase ui-mockup precise local edit. ONEfulltallportrait853:1844, no comparisonsheet. Reference1 is currentstate/content authority. Reference2 is updatedcommonlayout/background authority. Update only shellmatchingnewcommonstyle, retainoriginalmodal content/action semantics and visualidentities. Preserve reference1 victorycard: \"顺利归队\", singleclothstar NOT3starrating, sentence \"这一趟，大家都到齐了\", celebratingcarts2coral3purple1mint, stats \"伙伴归队 3 / 3\", \"本次铺轨 14格\", \"提示使用 0次\"; primary \"下一关\", secondary \"返回星图\". Noautomaticnextlevel, no rewardcurrency. Newreference2sharedboardbackgrounddim, HUDprogress3/3rail14/17, neutral 星港编队title; no fictitious changedlevelnumber. Underlaycommon行车说明tray andfourtools+试运行 recognizablypreserved underdim, disabledbehindmodal. Preservewarmart-toyfacialidentitiesandmodalreadability.",
+      "initialReferences": [
+        "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/gameplay/starport-convoy/ui-art/victory.png",
+        "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-4a69af65-a7e3-4dde-a7c5-bcecde98c48b.png"
+      ],
+      "priorRefinement": {
+        "prompt": "Precise correction of reference1 victory popup. It accidentally duplicates the background \"行车说明\" tray. Reference2 is the exact intended background geometry.\nKeep victory modal and its entire content/title/stats/buttons unchanged. Replace ONLY dim background below and around it with reference2 geometry:\nThere is EXACTLY ONE 行车说明 tray, at y1230–1465 in 1846pxscreen, mostly occluded by victorymodal endingabout1420. It is fine that its title/hand illustration are hidden behindmodal; do NOT create a second visible explanation tray under the modal.\nDelete the extra full explanation tray currently aroundy1470–1600 completely. The utilities+试运行 footer must return to y1490–1775 exactly like reference2, leaving bottomsafearea. Fourtools铺轨/拆除/撤销/提示 andONE试运行CTA. Do NOT addpaddingcard or repeatedhand/rail illustration.\nHUD keep3/3,14/17 andwinningstate. Otherbackdrop/scene unchanged, samefullportrait853:1844, mattepaperandsoftcopper. One foreground victorypanel; one partlyhiddenbackgroundtray; one bottomfooter.",
+        "refs": [
+          "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-5c1eaebb-82d9-4802-842d-a3fbccefff2a.png",
+          "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-4a69af65-a7e3-4dde-a7c5-bcecde98c48b.png"
+        ]
+      },
+      "generator": "built-in imagegen",
+      "artReview": "replacement-authorized-not-final-user-art-approval"
+    }
+  ]
+}

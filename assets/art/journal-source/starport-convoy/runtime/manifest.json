@@ -1,0 +1,184 @@
+{
+  "method": "Chromium Canvas export, WebP quality 0.92; source art unchanged",
+  "assets": [
+    {
+      "name": "play-single",
+      "path": "assets/art/journal-source/play/handmade/single-ui.png",
+      "file": "play-single.webp",
+      "width": 576,
+      "height": 1024,
+      "bytes": 92034,
+      "sourceSha256": "183badb5acb9ea1d36bd939222db6e5ac8398f60707c30f20bea80c68e46ee27",
+      "sha256": "383b67ee78779d6835c8628987d1d5c93793fc47a5a64fb357e5e25bf18d83cf",
+      "retiredIntermediate": {
+        "path": "assets/art/journal-native/play-single.png",
+        "sha256": "a437c3431fb7d34e461d3fc7c1a67517499faabebf56df0d522405e5b1bc40d7",
+        "note": "Original input to the current unchanged WebP; reproducible from retained source with prepare recipe."
+      },
+      "prepare": {
+        "width": 941,
+        "height": 1672,
+        "maxEdge": 1024,
+        "keepRegions": [
+          [
+            300,
+            65,
+            340,
+            90
+          ],
+          [
+            160,
+            435,
+            620,
+            370
+          ],
+          [
+            325,
+            872,
+            294,
+            56
+          ],
+          [
+            0,
+            988,
+            941,
+            417
+          ],
+          [
+            25,
+            1456,
+            293,
+            146
+          ]
+        ]
+      }
+    },
+    {
+      "name": "home-ui",
+      "path": "assets/art/journal-source/home/handmade/ui-components.png",
+      "file": "home-ui.webp",
+      "width": 540,
+      "height": 960,
+      "bytes": 202310,
+      "sourceSha256": "1c225ea2ee5cbc40356981165e2f99168763cf8aced6121a90bc07c99bae52ea",
+      "sha256": "90284483a4974c763716fe780f74fa2b42000b10eb6bacc1dc81b45ebdc777d1",
+      "prepare": {
+        "width": 941,
+        "height": 1672,
+        "maxEdge": 960,
+        "keepRegions": [
+          [
+            130,
+            35,
+            680,
+            270
+          ],
+          [
+            66,
+            286,
+            814,
+            650
+          ],
+          [
+            60,
+            950,
+            825,
+            265
+          ],
+          [
+            26,
+            1225,
+            890,
+            390
+          ]
+        ]
+      }
+    },
+    {
+      "name": "friends-ui",
+      "path": "assets/art/journal-native/friends-ui.png",
+      "crop": [
+        232,
+        1374,
+        112,
+        112
+      ],
+      "width": 112,
+      "file": "friends-ui.webp",
+      "height": 112,
+      "bytes": 7200,
+      "sourceSha256": "af4aa2f095a503bd2b2f084891ea8c35e38f6c0f8f6fecc9d4dffed093f5960b",
+      "sha256": "eab297af33b51c2478c8fcbf14e020392b612bbabed31d7c00c7d8c8163b5d1d"
+    },
+    {
+      "name": "settings-panel",
+      "path": "assets/art/journal-native/settings-panel.png",
+      "file": "settings-panel.webp",
+      "width": 577,
+      "height": 1024,
+      "bytes": 103552,
+      "sourceSha256": "4a1c07968cd46d521bd5655eb355289afd131f79467ed81a204e7cd1a2bf0e5b",
+      "sha256": "fcf1b7552855a74b196d3b028a6965b384cc099104ef8c117a654a8cefc57990"
+    },
+    {
+      "name": "cabin-complete",
+      "path": "assets/art/journal-source/play/handmade/cabin-complete.png",
+      "file": "cabin-complete.webp",
+      "width": 768,
+      "height": 512,
+      "bytes": 121316,
+      "sourceSha256": "f3402f3399a30ddff0be42b8bf79c67a9cd2fa27b1c00b6e9004e373f3de92bd",
+      "sha256": "7d980d37f0f2ec3cb6e72661b5022d2768b24a9ae82d83d112e3a48b1664eb11",
+      "retiredIntermediate": {
+        "path": "assets/art/journal-native/cabin-complete.png",
+        "sha256": "972b513d553a159ebaf32d84b0197f9f9018358e13ffa9073335145cbff35e00",
+        "note": "Original input to the current unchanged WebP; reproducible from retained source with prepare recipe."
+      },
+      "prepare": {
+        "maxEdge": 768
+      }
+    },
+    {
+      "name": "washes",
+      "path": "assets/art/journal-native/washes.png",
+      "file": "washes.webp",
+      "width": 390,
+      "height": 65,
+      "bytes": 3858,
+      "sourceSha256": "184723943fab7709222d051dff090661e6fbcf9e52e6d3672a7a91493106dc04",
+      "sha256": "ef62eabbff025413bf85cc9f0348fe0fb1969800fb0b1e1bae3d5d4be20623ea"
+    },
+    {
+      "name": "boat-hull",
+      "path": "assets/art/journal-source/starport-convoy/boat-hull.png",
+      "crop": [
+        69,
+        144,
+        1342,
+        790
+      ],
+      "width": 256,
+      "file": "boat-hull.webp",
+      "height": 151,
+      "bytes": 20796,
+      "sourceSha256": "0432d5267e85674a16cb1326fef487b529f667e93eb045371e841dcf9581f2b3",
+      "sha256": "a4bac66b84dea776e8689fcc707aa28de67456222ba17c34d88a7d9419bc0bea"
+    },
+    {
+      "name": "cargo-crate",
+      "path": "assets/art/journal-source/starport-convoy/cargo-crate.png",
+      "crop": [
+        105,
+        94,
+        1044,
+        1083
+      ],
+      "width": 192,
+      "file": "cargo-crate.webp",
+      "height": 199,
+      "bytes": 25894,
+      "sourceSha256": "53cdea932ceb2c236ff14c051b0bdffc89d4edfd23d532b473f3685d5396eebc",
+      "sha256": "0414c5bc2525f02699f68c6a41ef0bafba545e2190857eac8e42e1df98e882b3"
+    }
+  ]
+}

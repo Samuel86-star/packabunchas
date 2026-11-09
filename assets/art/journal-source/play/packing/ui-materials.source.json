@@ -1,0 +1,12 @@
+{
+  "tool": "built-in image_gen.imagegen",
+  "intent": "extract blank materials from approved packing master; no gameplay or layout redesign",
+  "source": "docs/game-design/gameplay/packing/ui-art/board.png",
+  "sourceSha256": "facde0a0485a7a2a436d5a11aa12f7e2635d6ecef7b769136973fecb4bd4934b",
+  "generatedFile": "/Users/maerun/.codex/generated_images/01a1af5e-c029-73e1-9b3d-1b4067b5a52b/exec-07b79de1-b599-4f91-8dfd-48246c36e0ac.png",
+  "file": "ui-materials.png",
+  "sha256": "b3ba1c3e99ada1b87d0e95925c6c9c84a2a813a6f39f71c198944725e6a1b4d7",
+  "prompt": "ui-materials.prompt.txt",
+  "export": "build-materials.mjs",
+  "alpha": true
+}

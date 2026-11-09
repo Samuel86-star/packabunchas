@@ -1,0 +1,578 @@
+{
+  "kind": "current-concepts-imagegen-delivery",
+  "generator": "built-in imagegen",
+  "promptFile": "assets/art/reference/gameplay-ui-master/concept-prompts.json",
+  "replacedConceptImages": [
+    {
+      "id": "packing-board",
+      "target": "docs/game-design/gameplay/packing/ui-art/board.png",
+      "priorSha256": "b0111ae00d6ee9db8e4c139ab71e660cdb14f6c5972aa7a26439091a2c6cccb1",
+      "generator": "built-in imagegen",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-61f0c6a3-c21b-49ab-a188-8e82cacde09c.png",
+      "promptEntry": "packing-board",
+      "inputs": [
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/packing.png",
+          "bytes": 2223923,
+          "sha256": "b0111ae00d6ee9db8e4c139ab71e660cdb14f6c5972aa7a26439091a2c6cccb1",
+          "width": 853,
+          "height": 1844
+        },
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/weaving.png",
+          "bytes": 2333177,
+          "sha256": "d3cc78f8dd53f2807b72f3ed347fdef35165bf579009e25d677d4acca14cb83d",
+          "width": 853,
+          "height": 1844
+        },
+        {
+          "file": "docs/game-design/shared/gameplay-ui-master/five-gameplay-sheet.png",
+          "bytes": 2358643,
+          "sha256": "7470077cad3f08d136f1f835a176d98c0f7061cd074409b198ccd7ae56d3a4cf",
+          "width": 1897,
+          "height": 829
+        }
+      ],
+      "output": {
+        "file": "docs/game-design/gameplay/packing/ui-art/board.png",
+        "bytes": 2262074,
+        "sha256": "facde0a0485a7a2a436d5a11aa12f7e2635d6ecef7b769136973fecb4bd4934b",
+        "width": 853,
+        "height": 1844
+      }
+    },
+    {
+      "id": "packing-small",
+      "target": "docs/game-design/gameplay/packing/ui-art/initial-small.png",
+      "priorSha256": "17c407fb06ebf3cf7cb9f631c7db9f4650966ea010063c79b883040c9944336b",
+      "generator": "built-in imagegen",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-cb1dcb32-5482-462f-9a4a-400a55e25db4.png",
+      "promptEntry": "packing-small",
+      "inputs": [
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/input-16ce5b46c69a.png",
+          "bytes": 2325861,
+          "sha256": "16ce5b46c69a1f89d1d6dd20ccee1721bd3fa2dc2039c0bd221bbef3020e29d7",
+          "width": 972,
+          "height": 1618
+        },
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/input-17c407fb06eb.png",
+          "bytes": 2083841,
+          "sha256": "17c407fb06ebf3cf7cb9f631c7db9f4650966ea010063c79b883040c9944336b",
+          "width": 941,
+          "height": 1672
+        },
+        {
+          "bytes": 2262074,
+          "sha256": "facde0a0485a7a2a436d5a11aa12f7e2635d6ecef7b769136973fecb4bd4934b",
+          "file": "docs/game-design/gameplay/packing/ui-art/board.png"
+        }
+      ],
+      "output": {
+        "file": "docs/game-design/gameplay/packing/ui-art/initial-small.png",
+        "bytes": 2162120,
+        "sha256": "f2b22be3f7911d91561daf73a8ef6338ad7126e2a21221556d63b4d5980069d8",
+        "width": 972,
+        "height": 1618
+      }
+    },
+    {
+      "id": "weaving-board",
+      "target": "docs/game-design/gameplay/star-letter-weaving/ui-art/board.png",
+      "priorSha256": "d3cc78f8dd53f2807b72f3ed347fdef35165bf579009e25d677d4acca14cb83d",
+      "generator": "built-in imagegen",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-9028ee61-c2a9-47c6-ae6c-cb07b428bcc2.png",
+      "promptEntry": "weaving-board",
+      "inputs": [
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/weaving.png",
+          "bytes": 2333177,
+          "sha256": "d3cc78f8dd53f2807b72f3ed347fdef35165bf579009e25d677d4acca14cb83d",
+          "width": 853,
+          "height": 1844
+        },
+        {
+          "file": "docs/game-design/shared/gameplay-ui-master/five-gameplay-sheet.png",
+          "bytes": 2358643,
+          "sha256": "7470077cad3f08d136f1f835a176d98c0f7061cd074409b198ccd7ae56d3a4cf",
+          "width": 1897,
+          "height": 829
+        }
+      ],
+      "output": {
+        "file": "docs/game-design/gameplay/star-letter-weaving/ui-art/board.png",
+        "bytes": 2178534,
+        "sha256": "f1aa6d8153f0f847db0ffb93caecb694281e56a2d9bdc4d7c41673c9380abd95",
+        "width": 853,
+        "height": 1844
+      }
+    },
+    {
+      "id": "weaving-small",
+      "target": "docs/game-design/gameplay/star-letter-weaving/ui-art/initial-small.png",
+      "priorSha256": "8e3e0ccf4698711f0f2b813be511fdcea90223ad01ca5a22ca0b3780d5d3e955",
+      "generator": "built-in imagegen",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-e13ea4b6-8ffd-4006-a625-11e36ce4dde3.png",
+      "promptEntry": "weaving-small",
+      "inputs": [
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/input-8e3e0ccf4698.png",
+          "bytes": 2097981,
+          "sha256": "8e3e0ccf4698711f0f2b813be511fdcea90223ad01ca5a22ca0b3780d5d3e955",
+          "width": 941,
+          "height": 1672
+        },
+        {
+          "bytes": 2178534,
+          "sha256": "f1aa6d8153f0f847db0ffb93caecb694281e56a2d9bdc4d7c41673c9380abd95",
+          "file": "docs/game-design/gameplay/star-letter-weaving/ui-art/board.png"
+        }
+      ],
+      "output": {
+        "file": "docs/game-design/gameplay/star-letter-weaving/ui-art/initial-small.png",
+        "bytes": 1999718,
+        "sha256": "270e05dff89c4ac3ab21af56836976762d23be3422ebe86dfb5dc8bbc683a4d9",
+        "width": 941,
+        "height": 1671
+      }
+    },
+    {
+      "id": "bridge-board",
+      "target": "docs/game-design/gameplay/bridge-workshop/ui-art/initial.png",
+      "priorSha256": "63d6aaa632264c2f82e27121d61d20cba75d631c3436301f2a13705c419f7796",
+      "generator": "built-in imagegen",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-143299a6-7c72-4b80-a525-bb4830cf0427.png",
+      "promptEntry": "bridge-board",
+      "inputs": [
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/bridge.png",
+          "bytes": 2464184,
+          "sha256": "63d6aaa632264c2f82e27121d61d20cba75d631c3436301f2a13705c419f7796",
+          "width": 853,
+          "height": 1844
+        },
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/weaving.png",
+          "bytes": 2333177,
+          "sha256": "d3cc78f8dd53f2807b72f3ed347fdef35165bf579009e25d677d4acca14cb83d",
+          "width": 853,
+          "height": 1844
+        },
+        {
+          "file": "docs/game-design/shared/gameplay-ui-master/five-gameplay-sheet.png",
+          "bytes": 2358643,
+          "sha256": "7470077cad3f08d136f1f835a176d98c0f7061cd074409b198ccd7ae56d3a4cf",
+          "width": 1897,
+          "height": 829
+        }
+      ],
+      "output": {
+        "file": "docs/game-design/gameplay/bridge-workshop/ui-art/initial.png",
+        "bytes": 2260103,
+        "sha256": "f18532075686055efee5516425635b1191e724a071a00c84d08fea764212f537",
+        "width": 853,
+        "height": 1844
+      }
+    },
+    {
+      "id": "jigsaw-board",
+      "target": "docs/game-design/gameplay/star-chart-puzzle/ui-art/traditional.png",
+      "priorSha256": "52ce6fa1e1a7e3813dbc76595884b88765c9127ce7c6dd467d8ca97d5a7dea41",
+      "generator": "built-in imagegen",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-1b4f4f40-9343-48a5-9e71-cf95c56ff15c.png",
+      "promptEntry": "jigsaw-board",
+      "inputs": [
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/weaving.png",
+          "bytes": 2333177,
+          "sha256": "d3cc78f8dd53f2807b72f3ed347fdef35165bf579009e25d677d4acca14cb83d",
+          "width": 853,
+          "height": 1844
+        },
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/input-86e2d8f99c77.png",
+          "bytes": 2399904,
+          "sha256": "86e2d8f99c77bc2a68200e73479f5448c4fd9e28e9cb7fa161ed10234d9ebaf1",
+          "width": 934,
+          "height": 1685
+        }
+      ],
+      "output": {
+        "file": "docs/game-design/gameplay/star-chart-puzzle/ui-art/traditional.png",
+        "bytes": 2323606,
+        "sha256": "46093df853440d9be4236324b411dcc6341c9991a3b7473a2d5531d00827bbee",
+        "width": 853,
+        "height": 1844
+      }
+    },
+    {
+      "id": "jigsaw-small",
+      "target": "docs/game-design/gameplay/star-chart-puzzle/ui-art/capacity-small.png",
+      "priorSha256": "15b3d2a97aae0dc0d1530bd442b52ba3a88373100e208c97f483a473c907cac8",
+      "generator": "built-in imagegen",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-1b2bb785-b9b4-4728-ba6a-85402ac607d6.png",
+      "promptEntry": "jigsaw-small",
+      "inputs": [
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/input-86e2d8f99c77.png",
+          "bytes": 2399904,
+          "sha256": "86e2d8f99c77bc2a68200e73479f5448c4fd9e28e9cb7fa161ed10234d9ebaf1",
+          "width": 934,
+          "height": 1685
+        },
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/input-15b3d2a97aae.png",
+          "bytes": 369960,
+          "sha256": "15b3d2a97aae0dc0d1530bd442b52ba3a88373100e208c97f483a473c907cac8",
+          "width": 320,
+          "height": 568
+        },
+        {
+          "file": "assets/art/journal-source/play/star-chart-puzzle/j21.png",
+          "bytes": 3435952,
+          "sha256": "dedfd325d8053c8600de2550d365bbc84e1b1b9c6259eebb31176ec1887c5522",
+          "width": 1122,
+          "height": 1402
+        }
+      ],
+      "output": {
+        "file": "docs/game-design/gameplay/star-chart-puzzle/ui-art/capacity-small.png",
+        "bytes": 2258803,
+        "sha256": "9fcda8ec91f6611dcc2a6920b4474ced154f53fb6403e334983c4a547fe89000",
+        "width": 972,
+        "height": 1618
+      }
+    },
+    {
+      "id": "convoy-board",
+      "target": "docs/game-design/gameplay/starport-convoy/ui-art/board.png",
+      "priorSha256": "f0c0ade826b90239ca3f43cd2c035f4652e3b3a763465e6b65bb455cf97b4c34",
+      "generator": "built-in imagegen",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-4a69af65-a7e3-4dde-a7c5-bcecde98c48b.png",
+      "promptEntry": "convoy-board",
+      "inputs": [
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/convoy.png",
+          "bytes": 2546471,
+          "sha256": "f0c0ade826b90239ca3f43cd2c035f4652e3b3a763465e6b65bb455cf97b4c34",
+          "width": 852,
+          "height": 1846
+        },
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/weaving.png",
+          "bytes": 2333177,
+          "sha256": "d3cc78f8dd53f2807b72f3ed347fdef35165bf579009e25d677d4acca14cb83d",
+          "width": 853,
+          "height": 1844
+        },
+        {
+          "file": "docs/game-design/shared/gameplay-ui-master/five-gameplay-sheet.png",
+          "bytes": 2358643,
+          "sha256": "7470077cad3f08d136f1f835a176d98c0f7061cd074409b198ccd7ae56d3a4cf",
+          "width": 1897,
+          "height": 829
+        }
+      ],
+      "output": {
+        "file": "docs/game-design/gameplay/starport-convoy/ui-art/board.png",
+        "bytes": 2326007,
+        "sha256": "a22e13d2a14a56a24de11e82fb6bc2b05e074c07d4d1879ddd8a00fb1cd21842",
+        "width": 852,
+        "height": 1846
+      }
+    },
+    {
+      "id": "convoy-timer",
+      "target": "docs/game-design/gameplay/starport-convoy/ui-art/board-timer.png",
+      "priorSha256": "5c234b448e4613780929dc627e9845885326c8be8d69228b4b0da37389d70966",
+      "generator": "built-in imagegen",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-165d4fa6-7855-4826-a6f6-71c417810e9a.png",
+      "promptEntry": "convoy-timer",
+      "inputs": [
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/input-5c234b448e46.png",
+          "bytes": 1984558,
+          "sha256": "5c234b448e4613780929dc627e9845885326c8be8d69228b4b0da37389d70966",
+          "width": 852,
+          "height": 1846
+        },
+        {
+          "bytes": 2326007,
+          "sha256": "a22e13d2a14a56a24de11e82fb6bc2b05e074c07d4d1879ddd8a00fb1cd21842",
+          "file": "docs/game-design/gameplay/starport-convoy/ui-art/board.png"
+        }
+      ],
+      "output": {
+        "file": "docs/game-design/gameplay/starport-convoy/ui-art/board-timer.png",
+        "bytes": 2134220,
+        "sha256": "30adae65270ba4f7236cafb34f98a200b2f7bb616938abb2abefaa65123f6edb",
+        "width": 852,
+        "height": 1846
+      }
+    },
+    {
+      "id": "convoy-pause",
+      "target": "docs/game-design/gameplay/starport-convoy/ui-art/pause.png",
+      "priorSha256": "280b2b4cbd91f29a15ad1bea687bf6478bfaa9c550300925e0996790fe12b520",
+      "generator": "built-in imagegen",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-d2b7c6e6-b9c8-4763-8386-8d82b0de9b9b.png",
+      "promptEntry": "convoy-pause",
+      "inputs": [
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/input-280b2b4cbd91.png",
+          "bytes": 2083403,
+          "sha256": "280b2b4cbd91f29a15ad1bea687bf6478bfaa9c550300925e0996790fe12b520",
+          "width": 852,
+          "height": 1846
+        },
+        {
+          "bytes": 2326007,
+          "sha256": "a22e13d2a14a56a24de11e82fb6bc2b05e074c07d4d1879ddd8a00fb1cd21842",
+          "file": "docs/game-design/gameplay/starport-convoy/ui-art/board.png"
+        }
+      ],
+      "output": {
+        "file": "docs/game-design/gameplay/starport-convoy/ui-art/pause.png",
+        "bytes": 1990598,
+        "sha256": "67d0a042b876662377d3984afd81a77f3c5842687ec5d0cb3dd07c4e4ca2e895",
+        "width": 852,
+        "height": 1846
+      }
+    },
+    {
+      "id": "convoy-hint",
+      "target": "docs/game-design/gameplay/starport-convoy/ui-art/hint.png",
+      "priorSha256": "23f8ec60998e78c5fe9778874350836d362a8b59e9c86fe5bbe0ea4d9d30703d",
+      "generator": "built-in imagegen",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-91f3dd3c-5ee1-4af6-9dda-e5c8533bf72c.png",
+      "promptEntry": "convoy-hint",
+      "inputs": [
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/input-23f8ec60998e.png",
+          "bytes": 2165045,
+          "sha256": "23f8ec60998e78c5fe9778874350836d362a8b59e9c86fe5bbe0ea4d9d30703d",
+          "width": 852,
+          "height": 1846
+        },
+        {
+          "bytes": 2326007,
+          "sha256": "a22e13d2a14a56a24de11e82fb6bc2b05e074c07d4d1879ddd8a00fb1cd21842",
+          "file": "docs/game-design/gameplay/starport-convoy/ui-art/board.png"
+        }
+      ],
+      "output": {
+        "file": "docs/game-design/gameplay/starport-convoy/ui-art/hint.png",
+        "bytes": 2262856,
+        "sha256": "634198b3623a97012db878cec5d8d13d79229b2b8a0fe9cb096363ead3ac9b82",
+        "width": 935,
+        "height": 1683
+      }
+    },
+    {
+      "id": "convoy-retry",
+      "target": "docs/game-design/gameplay/starport-convoy/ui-art/retry.png",
+      "priorSha256": "1320cff6a80aea829ec35cecea3bda85d257999ce51e0eb8e68d0474ccb2f3a8",
+      "generator": "built-in imagegen",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-7b971338-420f-425d-ac5f-943052a287a7.png",
+      "promptEntry": "convoy-retry",
+      "inputs": [
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/input-1320cff6a80a.png",
+          "bytes": 2033811,
+          "sha256": "1320cff6a80aea829ec35cecea3bda85d257999ce51e0eb8e68d0474ccb2f3a8",
+          "width": 852,
+          "height": 1846
+        },
+        {
+          "bytes": 2326007,
+          "sha256": "a22e13d2a14a56a24de11e82fb6bc2b05e074c07d4d1879ddd8a00fb1cd21842",
+          "file": "docs/game-design/gameplay/starport-convoy/ui-art/board.png"
+        }
+      ],
+      "output": {
+        "file": "docs/game-design/gameplay/starport-convoy/ui-art/retry.png",
+        "bytes": 2140461,
+        "sha256": "85ebf8493e518e789b9a3343d425a6d3622e517514a4dcab977cefd698d8e260",
+        "width": 852,
+        "height": 1846
+      }
+    },
+    {
+      "id": "convoy-tutorial",
+      "target": "docs/game-design/gameplay/starport-convoy/ui-art/tutorial.png",
+      "priorSha256": "8ba3927788495a86b43c02e2af97c24cc57236c2e96e28f835c4399a9f3714ef",
+      "generator": "built-in imagegen",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-4dbef1fb-dadc-43dc-bbd1-7ae206a51be4.png",
+      "promptEntry": "convoy-tutorial",
+      "inputs": [
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/input-8ba392778849.png",
+          "bytes": 2182017,
+          "sha256": "8ba3927788495a86b43c02e2af97c24cc57236c2e96e28f835c4399a9f3714ef",
+          "width": 852,
+          "height": 1846
+        },
+        {
+          "bytes": 2326007,
+          "sha256": "a22e13d2a14a56a24de11e82fb6bc2b05e074c07d4d1879ddd8a00fb1cd21842",
+          "file": "docs/game-design/gameplay/starport-convoy/ui-art/board.png"
+        }
+      ],
+      "output": {
+        "file": "docs/game-design/gameplay/starport-convoy/ui-art/tutorial.png",
+        "bytes": 2273087,
+        "sha256": "d86d4ec698548c51c810e592fc291f9cafb31c6e2da124126a8fb1c9223a67f0",
+        "width": 852,
+        "height": 1846
+      }
+    },
+    {
+      "id": "convoy-victory",
+      "target": "docs/game-design/gameplay/starport-convoy/ui-art/victory.png",
+      "priorSha256": "0e4433223f8312488dd925c24ec860fc0125e7a386fff83af538fe5fcfd936d9",
+      "generator": "built-in imagegen",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-e805c0c5-2a4d-479d-9448-b52bddb58f52.png",
+      "promptEntry": "convoy-victory",
+      "inputs": [
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/input-a25cd8e22759.png",
+          "bytes": 2073065,
+          "sha256": "a25cd8e22759e476ded9587a210b7e60e27856e4e7fd10ac59bee583bb8b6e2b",
+          "width": 852,
+          "height": 1846
+        },
+        {
+          "bytes": 2326007,
+          "sha256": "a22e13d2a14a56a24de11e82fb6bc2b05e074c07d4d1879ddd8a00fb1cd21842",
+          "file": "docs/game-design/gameplay/starport-convoy/ui-art/board.png"
+        },
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/input-0e4433223f83.png",
+          "bytes": 2034022,
+          "sha256": "0e4433223f8312488dd925c24ec860fc0125e7a386fff83af538fe5fcfd936d9",
+          "width": 852,
+          "height": 1846
+        },
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/input-14d8c8d688da.png",
+          "bytes": 2128209,
+          "sha256": "14d8c8d688da40dc954ae9e9ceb6a86b91727d3d0738eda7fd6c99102d4d6021",
+          "width": 852,
+          "height": 1846
+        }
+      ],
+      "output": {
+        "file": "docs/game-design/gameplay/starport-convoy/ui-art/victory.png",
+        "bytes": 2003989,
+        "sha256": "ff24a7d7040e3d2c4fa78da30db3e23ac92a801e4a2b57a6f06bd85db8bba6f4",
+        "width": 852,
+        "height": 1846
+      }
+    }
+  ],
+  "preservedRuleDetails": [
+    {
+      "file": "docs/game-design/gameplay/packing/ui-art/details/cabin-motion.png",
+      "bytes": 2952494,
+      "sha256": "9311f5b56018300b465426830129dd43f7713868d3c98dfceb1b71f8b659fda8",
+      "width": 1240,
+      "height": 3548
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/ui-art/details/completion-flow.png",
+      "bytes": 2581840,
+      "sha256": "e75950e3ed6a593c25db1cdbcb597fcc69915e5a8af12ef5daaa7d14fc07805e",
+      "width": 1774,
+      "height": 887
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/ui-art/details/guidance.png",
+      "bytes": 3419877,
+      "sha256": "8434d9ab24edf00b2fec02f4e299254dc354b62e9ce8ff59c70d540765c9a3e8",
+      "width": 1240,
+      "height": 4148
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/ui-art/details/cabin-sizes.png",
+      "bytes": 1991655,
+      "sha256": "59a94c4594d322fbd0f0f2d778cd6246ba7111deac912177a0d91bd1293b4102",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/ui-art/details/partner-actions.png",
+      "bytes": 2583737,
+      "sha256": "26a3fd22f927e8862026ba54c1b573e5493bff095eecf059c7688a0f2c27df3d",
+      "width": 1240,
+      "height": 2856
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/ui-art/details/cabin-regions.png",
+      "bytes": 2322608,
+      "sha256": "c946ba7970cc1b295af6b7b72dfa225b262eada469ea91c32e0e50489bac2588",
+      "width": 1774,
+      "height": 887
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/ui-art/details/pocket-states.png",
+      "bytes": 2021503,
+      "sha256": "21e5431e8c31b052647cc0fb360850fb1a365d3743b566232d5ed54996362805",
+      "width": 1240,
+      "height": 2878
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/ui-art/details/placement-flow.png",
+      "bytes": 2954997,
+      "sha256": "bcf20bd9ad1e845b67456ab05ef3deef79f585789aa8bb61b95ecb0674050039",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/ui-art/details/system-overlays.png",
+      "bytes": 4548391,
+      "sha256": "175bfd3fd13c35a929d4de7ac43b20c7d18c48c32bc460e0ecf7e45d3118ed5c",
+      "width": 1240,
+      "height": 5599
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/ui-art/details/cabin-controls.png",
+      "bytes": 2202038,
+      "sha256": "c7a1a59e295e2c37f6ad90960a86b5c927fbe8c262b6129c296a306f2bfe451d",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/ui-art/details/goal-states.png",
+      "bytes": 1305266,
+      "sha256": "f657f7c0a881fa3d26b96b59187b128ef07e05c8013aa124b5774e12674e65cb",
+      "width": 1240,
+      "height": 1758
+    }
+  ],
+  "covers": [],
+  "verification": {
+    "pngDecode": true,
+    "coverMatchesConcept": true,
+    "packingRuleDetailHashesUnchanged": true,
+    "observedGeneratedImages": 14,
+    "runtimeModified": false,
+    "nativeThreeSizeValidation": false,
+    "userFinalArtApproval": false,
+    "scope": "生成图逐张视觉自检与文件/清单检查；不代表精确拼片几何、生产切分、真实触控或设备性能。",
+    "finalPngFilesDecodedAndHashed": 38,
+    "currentConceptAndGalleryLinks": "passed",
+    "exporterSyntax": "node --check passed for star-chart-design-atlas.mjs and sync-design.mjs",
+    "scopedDiffWhitespace": "git diff --check passed",
+    "galleryBrowserLoad": "not completed: bundled Chromium executable absent; installed Chrome headless exited SIGABRT in sandbox",
+    "finalPublishedPngReopened": [
+      "packing/ui-art/board.png",
+      "star-chart-puzzle/ui-art/traditional.png"
+    ]
+  },
+  "remaining": [
+    "现存状态总图与尺寸总图未迁移到共用外壳；已在各图册标注。",
+    "生成式拼片尚未绑定真实裁片；概念图不代替同源数据证明。",
+    "小屏为构图示意，非320×568原尺寸触区验证。"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "assets": [
+    {
+      "id": "pk-cabin-single",
+      "file": "pk-cabin-single.png",
+      "source": "pk-cabin-single.png",
+      "sourceWidth": 768,
+      "sourceHeight": 676,
+      "width": 768,
+      "height": 676,
+      "bytes": 214099,
+      "decodedRGBABytes": 2076672,
+      "sourceSha256": "2063924523f6f59c575ef2786c6ca4b60b900778523cb14a5fdd0e4dc0884426",
+      "sha256": "2063924523f6f59c575ef2786c6ca4b60b900778523cb14a5fdd0e4dc0884426",
+      "copySource": true,
+      "promptReferences": [
+        "../journal-source/play/packing/prompts.json"
+      ]
+    }
+  ]
+}

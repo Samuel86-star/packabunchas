@@ -1,0 +1,197 @@
+{
+  "kind": "imagegen-full-screen-design",
+  "deviceRun": false,
+  "approval": "已重绘并自检，待用户评审；不是游戏实装",
+  "visualStatus": "redrawn-self-reviewed-pending-user-review",
+  "generator": "built-in image_gen.imagegen",
+  "source": "assets/art/reference/gameplay-state-atlas/signal-redraw/prompts.json",
+  "images": [
+    {
+      "file": "320-signal-bad-join.png",
+      "title": "三格错误接缝",
+      "kind": "imagegen-full-screen-design",
+      "deviceRun": false,
+      "designTarget": {
+        "width": 320,
+        "height": 568
+      },
+      "width": 941,
+      "height": 1672,
+      "nativeWidth": 941,
+      "nativeHeight": 1672,
+      "sha256": "11ea9b408d7ca732c7d48a99de6d73a5f1e9168e8240f9e4a7f3b21bd5218169",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1b173-35fe-72e2-be17-3eebc6665224/exec-75ec258c-b257-4411-a358-84fed9d4dc9a.png",
+      "review": "self-reviewed-pending-user-review",
+      "promptFile": "assets/art/reference/gameplay-state-atlas/signal-redraw/prompts.json"
+    },
+    {
+      "file": "320-signal-complete.png",
+      "title": "七卡完成",
+      "kind": "imagegen-full-screen-design",
+      "deviceRun": false,
+      "designTarget": {
+        "width": 320,
+        "height": 568
+      },
+      "width": 941,
+      "height": 1671,
+      "nativeWidth": 941,
+      "nativeHeight": 1671,
+      "sha256": "7d09dc55398895d40402d37c74beadb2b4634e1468ba3a75babf11b8e2716345",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1b173-35fe-72e2-be17-3eebc6665224/exec-018d1c5e-0af9-4094-b0af-9f239b5ece92.png",
+      "review": "self-reviewed-pending-user-review",
+      "promptFile": "assets/art/reference/gameplay-state-atlas/signal-redraw/prompts.json"
+    },
+    {
+      "file": "320-signal-initial.png",
+      "title": "九卡开局",
+      "kind": "imagegen-full-screen-design",
+      "deviceRun": false,
+      "designTarget": {
+        "width": 320,
+        "height": 568
+      },
+      "width": 941,
+      "height": 1671,
+      "nativeWidth": 941,
+      "nativeHeight": 1671,
+      "sha256": "386e4b55971f23cc67b8c6ca35b669af438efd0e863eda8c505a8e1db7a700ed",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1b173-35fe-72e2-be17-3eebc6665224/exec-f387bf5b-1651-4127-a1bf-5d8288aff085.png",
+      "review": "self-reviewed-pending-user-review",
+      "promptFile": "assets/art/reference/gameplay-state-atlas/signal-redraw/prompts.json"
+    },
+    {
+      "file": "320-signal-page.png",
+      "title": "成功弹窗",
+      "kind": "imagegen-full-screen-design",
+      "deviceRun": false,
+      "designTarget": {
+        "width": 320,
+        "height": 568
+      },
+      "width": 935,
+      "height": 1682,
+      "nativeWidth": 935,
+      "nativeHeight": 1682,
+      "sha256": "d624504cae568bc81338a4dd6b90dd7e533ad0a34d6b8f3505c98aa45d6abde1",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1b173-35fe-72e2-be17-3eebc6665224/exec-fe3be2bd-c2bd-4d56-8c36-17b29bec67aa.png",
+      "review": "self-reviewed-pending-user-review",
+      "promptFile": "assets/art/reference/gameplay-state-atlas/signal-redraw/prompts.json"
+    },
+    {
+      "file": "320-signal-trap.png",
+      "title": "六卡连通但未完成",
+      "kind": "imagegen-full-screen-design",
+      "deviceRun": false,
+      "designTarget": {
+        "width": 320,
+        "height": 568
+      },
+      "width": 941,
+      "height": 1672,
+      "nativeWidth": 941,
+      "nativeHeight": 1672,
+      "sha256": "604689edcbae1149a1b5b51265add239eb16ac2d75caf021346fdaa71c7152f6",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1b173-35fe-72e2-be17-3eebc6665224/exec-56e606d8-5075-4b8a-85b8-2657258fed20.png",
+      "review": "self-reviewed-pending-user-review",
+      "promptFile": "assets/art/reference/gameplay-state-atlas/signal-redraw/prompts.json"
+    },
+    {
+      "file": "390-signal-bad-join.png",
+      "title": "三格错误接缝",
+      "kind": "imagegen-full-screen-design",
+      "deviceRun": false,
+      "designTarget": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 853,
+      "height": 1844,
+      "nativeWidth": 853,
+      "nativeHeight": 1844,
+      "sha256": "0bfa5b6a9d6bf7b56acdbe3b3fd5486e9311c4efdfd91b4778378ee6fd4e39a4",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1b173-35fe-72e2-be17-3eebc6665224/exec-c40df3b5-b173-485d-95fa-d83718f315bc.png",
+      "review": "self-reviewed-pending-user-review",
+      "promptFile": "assets/art/reference/gameplay-state-atlas/signal-redraw/prompts.json"
+    },
+    {
+      "file": "390-signal-complete.png",
+      "title": "七卡完成",
+      "kind": "imagegen-full-screen-design",
+      "deviceRun": false,
+      "designTarget": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 853,
+      "height": 1844,
+      "nativeWidth": 853,
+      "nativeHeight": 1844,
+      "sha256": "0f646586247cd4b8a1b6126fda41563f1edfc3ce7940384ef67f16b132635fe1",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1b173-35fe-72e2-be17-3eebc6665224/exec-166861d2-edd1-4a02-98f9-438c219ef2d6.png",
+      "review": "self-reviewed-pending-user-review",
+      "promptFile": "assets/art/reference/gameplay-state-atlas/signal-redraw/prompts.json"
+    },
+    {
+      "file": "390-signal-initial.png",
+      "title": "九卡开局",
+      "kind": "imagegen-full-screen-design",
+      "deviceRun": false,
+      "designTarget": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 853,
+      "height": 1844,
+      "nativeWidth": 853,
+      "nativeHeight": 1844,
+      "sha256": "a0dfff4ecb889cee2b2c71177e5984790872c472810aa3c2588c96a2f61c84e4",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1b173-35fe-72e2-be17-3eebc6665224/exec-c1bf0cb1-6196-4a83-9d86-73ad0a54b2e2.png",
+      "review": "self-reviewed-pending-user-review",
+      "promptFile": "assets/art/reference/gameplay-state-atlas/signal-redraw/prompts.json"
+    },
+    {
+      "file": "390-signal-page.png",
+      "title": "成功弹窗",
+      "kind": "imagegen-full-screen-design",
+      "deviceRun": false,
+      "designTarget": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 853,
+      "height": 1844,
+      "nativeWidth": 853,
+      "nativeHeight": 1844,
+      "sha256": "5454562a1e6c630073188bfa5735134e8ef28837e77ff6b98fe663cd466e0135",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1b173-35fe-72e2-be17-3eebc6665224/exec-69c0490f-e754-47bd-b47e-f340779d1488.png",
+      "review": "self-reviewed-pending-user-review",
+      "promptFile": "assets/art/reference/gameplay-state-atlas/signal-redraw/prompts.json"
+    },
+    {
+      "file": "390-signal-trap.png",
+      "title": "六卡连通但未完成",
+      "kind": "imagegen-full-screen-design",
+      "deviceRun": false,
+      "designTarget": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 853,
+      "height": 1844,
+      "nativeWidth": 853,
+      "nativeHeight": 1844,
+      "sha256": "955983a80f8a843f1323dfd54367d66128b0f78661a84383ff07ea40e48393d8",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1b173-35fe-72e2-be17-3eebc6665224/exec-7cc4f684-0192-44bc-8ab3-9cf62216c165.png",
+      "review": "self-reviewed-pending-user-review",
+      "promptFile": "assets/art/reference/gameplay-state-atlas/signal-redraw/prompts.json"
+    }
+  ],
+  "limits": [
+    "独立整屏 imagegen 编辑；未运行旧 SVG/HTML 图层重建生成器，未修改游戏实现。",
+    "文件名前缀是设计目标；width/height 为原生输出像素，非 DPR2 或真实运行尺寸。未缩放、裁切或拉伸文件。",
+    "已逐张查看卡片数、主要文案、接缝、容器边界与操作区；非数学级布局、触区、逐像素背景或字体保证。",
+    "微信实体机、动效、性能、交互未验证。用户尚未批准本轮重绘。",
+    "390开局转向按钮禁用对比偏弱，后续实装需按真实选择状态明确禁用。"
+  ]
+}
