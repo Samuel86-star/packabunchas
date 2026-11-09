@@ -1,0 +1,5858 @@
+{
+  "scope": "complete-runtime",
+  "capturedAt": "2026-11-07T13:02:07.902Z",
+  "host": "built-wechat-canvas-in-chromium",
+  "deviceRun": false,
+  "source": "formal packing controller with isolated saved rule states; actual pointer/touch for state transitions",
+  "sourceRules": "packing-slow:1",
+  "verifiedBuild": {
+    "spikes/wechat-minigame/dist/art-assets.js": "a750a7db627d99f23a172263386be8c134b0457798fb83751107fb3837412dc9",
+    "spikes/wechat-minigame/dist/audio.js": "59417adb2c76a6b2dbca0bbd0a3f45984e083f01dba9972374da9e0910c53509",
+    "spikes/wechat-minigame/dist/canvas-path.js": "2040a46d6ce136d0454cca68179bbcacc6301b2a55a6697ccdb11b4121050d44",
+    "spikes/wechat-minigame/dist/controller.js": "ee342efe3df9a62a65d5fa9cd76ada0da958d14292f4b5586c4c6ff518ddc4c3",
+    "spikes/wechat-minigame/dist/core.js": "8e8f568e8ecf5083fb5ee63bd4bf7156edbf1cb2a7d8e1336bdc2dd0e8b7f381",
+    "spikes/wechat-minigame/dist/crew-family-data.js": "1f6fd98ae808b0894e1feb2979883951e85720d5b933f6586b858dd36cc60344",
+    "spikes/wechat-minigame/dist/crew-family-materials.js": "1122a1aa752e15a33e70f62b742ebc8efc1b9d19c0c7218f9be2eb81fda7d47c",
+    "spikes/wechat-minigame/dist/crew-l-sample.js": "717288efd41f3b840d7e72115560d5a2ec320945ab15d8f0b91ce2e356baa0bc",
+    "spikes/wechat-minigame/dist/crew-surface.js": "aa4c0b33851a22c4060471f79612a4fadb87a6d80f5422536f6fd4fd9c0c049b",
+    "spikes/wechat-minigame/dist/image-resources.js": "5246fd8acc6f2cf7b197c74f831530e1de6d2557a4c0223e0c63cddd6ef9d39f",
+    "spikes/wechat-minigame/dist/journal-art.js": "5fa5b554d9adc55b2d4478a1cd9b3956baf62b28fc3eecfed2f59a74f13a6783",
+    "spikes/wechat-minigame/dist/journal-atmosphere.js": "5463ebfa23b5feea40b90f677b63ab1dd8b0fbc0c0d040da3022eddd88aab03f",
+    "spikes/wechat-minigame/dist/journal-collections.js": "82c328003cbc5350c00119dae29e2688b26f7701b8281232b6802a1f0b112f11",
+    "spikes/wechat-minigame/dist/journal-home-view.js": "cff6674aa5df0a5c1ea57631380891a9436983f0caf7c28f270ad8d2bf5d83b8",
+    "spikes/wechat-minigame/dist/journal-home.js": "ec09afb38515e776bb5a30b595e15e28540d4d55dd144eea10945c9800af4c90",
+    "spikes/wechat-minigame/dist/journal-navigation.js": "2184a5640e7d1e05ce30a5234aa8a39b91f8680723de8bfeb67294a128d0f2b7",
+    "spikes/wechat-minigame/dist/journal-ui.js": "1c0a4b7cdbfe4751377bab8352a57cddb34539f771ad738b153f9b5e0a393387",
+    "spikes/wechat-minigame/dist/levels.js": "a46c729224e88ca20a2d061e71720da21cc363e71a510319dfc3668c1104c6dd",
+    "spikes/wechat-minigame/dist/linked-campaign-data.js": "4003d270f08e2ed82a7b19e4c3b621651acd2b058621287a37c5f06d99cf671e",
+    "spikes/wechat-minigame/dist/linked-clutch.js": "77a19b932254b81ad9328cf80118b9429a9dea6217ecfcf17cf0501e709358c9",
+    "spikes/wechat-minigame/dist/linked-creature.js": "d4aecd359d1184b71ca47ff59943ddfc8afd828897e664f1ff0dbbb1328b85ad",
+    "spikes/wechat-minigame/dist/linked-dock.js": "3105e928184be9bd9dc3e0077069570670d751c364802c76901cfb6a72828c1e",
+    "spikes/wechat-minigame/dist/linked-feel.js": "6dc7e9d74fe1daae8c7f2d0ccb9c01a170ce7e7e0a25429486ead43aeab53d3f",
+    "spikes/wechat-minigame/dist/linked-guide.js": "5e9b99751aec80b6a3324bc210963bb936c3296c99df701be8e366ae474a0701",
+    "spikes/wechat-minigame/dist/linked-hint-ui.js": "2e9ecede883a3ec2290a6805644b310c421928157238911c5244f8940bdc4e0d",
+    "spikes/wechat-minigame/dist/linked-hint.js": "e11eb259920d13ec9a91f8edaea61afbfcaa7cd3753cfa60b3f437ecd0adb1d2",
+    "spikes/wechat-minigame/dist/linked-materials.js": "c88d7fd650552c377839aee22b5b7e72f42c3d47262f995e176e147009160581",
+    "spikes/wechat-minigame/dist/linked-ui.js": "2d165e16a7f8549efe7ebcbe1ec4b7fbfeaee37fc2eac31ee0a1f6f4cb318412",
+    "spikes/wechat-minigame/dist/music.js": "febc263d18a386507c63c13df2a3360f2f1338c50a3958d0811e758436ca662e",
+    "spikes/wechat-minigame/dist/packing-art.js": "993fc446dee210d4ec95123bd1fa876835259c4e210035baab11dbc33b886593",
+    "spikes/wechat-minigame/dist/packing-campaign.js": "f2fd3d5d728db3e4cdfe4e970bb791603d9f00a70c159fb54b0bcdaedf0ae4d8",
+    "spikes/wechat-minigame/dist/packing-draw.js": "94e48531b619cff9583044d4eb5a558029a3966d7da33fffdebaeab3328374d8",
+    "spikes/wechat-minigame/dist/packing-guidance.js": "1120f84d6874dcea2a5d485e224c850f4e7d5977203b68d2f3b971db10b1db60",
+    "spikes/wechat-minigame/dist/packing-plush.js": "66a794a40ec700b20be3900e27a2d632aadf67c56490310af3eca1fa99359a65",
+    "spikes/wechat-minigame/dist/packing-storage.js": "ea1c0bb443e5099191a7a584f2d4dfc869d8f0c3bf32bbec919910f889ae1d66",
+    "spikes/wechat-minigame/dist/packing-view.js": "89bc86e054cf7a08e770bf5a041b02e81f5e91a0df65bebd5554d40c4d0c67d6",
+    "spikes/wechat-minigame/dist/production-campaign.js": "227d1a40482717fd33f217ab911b5362bbb8e49f375928ee1e0cdcd357cbc59b",
+    "spikes/wechat-minigame/dist/relay-campaign-data.js": "1d4be4466b1639572dd17598e45b579c014528877a0452ee976f43ae8f3b736c",
+    "spikes/wechat-minigame/dist/render.js": "d921933a7140f223ccaabfc0b3dd012f39d08da6cf583667450cb7e11be5e4b8",
+    "spikes/wechat-minigame/dist/resource-loading.js": "01d9df38af84f3059ee76f4fd4e700e56bbff70603aee762c0416f0096adb3b7",
+    "spikes/wechat-minigame/dist/sound.js": "7be329c02a6222852edc5500eccc364f7784ff16181e9623e527b240138b50cb",
+    "spikes/wechat-minigame/dist/storage.js": "1cfc168f6ba2313a2d63bea4da75341848d8485e64c5fb8132eb180a6d907e83",
+    "spikes/wechat-minigame/dist/transfer-campaign-data.js": "d8de9c0d218aa3eb293d3f5a1f103e19bdbc15bc3c1efb131780f1bdf9633c4f",
+    "spikes/wechat-minigame/game.json": "aa6949dd455cf0051f2faa78a10ebcdcf4285fcdf8af0fe821f15f70ab7c6984",
+    "spikes/wechat-minigame/journal-assets/assets/journal/album-paper.jpg": "7894f932c134a2d7e52d5c172491b40e47138485a79ba00a16f99fb590dc9f20",
+    "spikes/wechat-minigame/journal-assets/assets/journal/buddy-04.jpg": "d3586de2fc6c58a5b6ff74bd4d1bcad1d532e1c1ff769ade1ea3943deac44ed8",
+    "spikes/wechat-minigame/journal-assets/assets/journal/buddy-08.jpg": "bdcfc88ae9e5dac3caa6f7c9ce7c17b49d4d91f36ca6c43c6d8b5d697a8553dc",
+    "spikes/wechat-minigame/journal-assets/assets/journal/buddy-12.jpg": "81f32f21bd60ba3903bb04366c714cda3f22751c614c6d7a53853bb77fafa92c",
+    "spikes/wechat-minigame/journal-assets/assets/journal/buddy-16.jpg": "0aa556357a596f0491be919c022c6d90b7093f1bbd8fec4f3ff77159c0674430",
+    "spikes/wechat-minigame/journal-assets/assets/journal/buddy-19.jpg": "e1abf796f057ce8998eefdc2e296390955e0d86e7b3b62186b6db1f8df626405",
+    "spikes/wechat-minigame/journal-assets/assets/journal/buddy-25.jpg": "4e723a84f3e8a46ac224ebadd272c9d0c9046d2ebdaa8e1313fc663346c84657",
+    "spikes/wechat-minigame/journal-assets/assets/journal/crumpled-paper.jpg": "3bb57e3d6da8bb62fa8188e947761efc6ed0344accc49af0ae28bbb90f552e4b",
+    "spikes/wechat-minigame/journal-assets/assets/journal/friends-ui.png": "af4aa2f095a503bd2b2f084891ea8c35e38f6c0f8f6fecc9d4dffed093f5960b",
+    "spikes/wechat-minigame/journal-assets/assets/journal/home-icons.png": "7246107f9320b20ad1780509b8efe2f31106daa9a263fd0b69d7f65f142208c6",
+    "spikes/wechat-minigame/journal-assets/assets/journal/home-ui.png": "648f0ac07d08259ae663434d70bc00810e0ad2db99adc9f44f7040067e8ebf56",
+    "spikes/wechat-minigame/journal-assets/assets/journal/pk-cabin-single.png": "2063924523f6f59c575ef2786c6ca4b60b900778523cb14a5fdd0e4dc0884426",
+    "spikes/wechat-minigame/journal-assets/assets/journal/pk-cabin-wide.png": "4eba4ade64262f1d0ac7e184a01366f6c4378f463220a81539ef325947c596a4",
+    "spikes/wechat-minigame/journal-assets/assets/journal/pk-cloth.png": "4f56ce960990d19c556ba92f71bb40e784ae9496082b2f63b91b759a40ed3b1e",
+    "spikes/wechat-minigame/journal-assets/assets/journal/play-sky.jpg": "d2698bfcbb81b9982f9adcd2e86aa7ec0290231ea52aa29c0ca18161881e7b37",
+    "spikes/wechat-minigame/journal-assets/assets/journal/postcard-1.jpg": "fd333a63a92965bfc04753ace134043b1e3324e6b95f3f5c20cc88948541ae7b",
+    "spikes/wechat-minigame/journal-assets/assets/journal/postcard-2.jpg": "55b31fc2555a1db463e4c89ea7a35c52aea301ad62c7945ab86ad414bf9f4e5c",
+    "spikes/wechat-minigame/journal-assets/assets/journal/postcard-3.jpg": "dd98b21c56eabde08ffde3d174cedc2bdbf34e74041b6f567d1b60fd0e9eb35b",
+    "spikes/wechat-minigame/journal-assets/assets/journal/postcard-4.jpg": "1a7b6b6058e63812384fec4428ed20b8b680725bfb914b0caeca9147fdd39829",
+    "spikes/wechat-minigame/journal-assets/assets/journal/postcard-5.jpg": "650b29e643eddbc80e0b575fb5ca33e7e53f5088455bfceaff4f94cb365b90a5",
+    "spikes/wechat-minigame/journal-assets/assets/journal/postcard-6.jpg": "7e2c0f71f4907563d221795150c8a0e51ab9cba80aacf3c9c1fd04dc62579aaa",
+    "spikes/wechat-minigame/journal-assets/assets/journal/route-islands.png": "3b99bab1c4c8062388bb75c68811f99503339dc2b64364679d37b2d3fbb6adc7",
+    "spikes/wechat-minigame/journal-assets/assets/journal/route-ring.png": "f0815d1e9745efa94cdbbcd081c97a3bf729ab02753a5c2b43782129548b327b",
+    "spikes/wechat-minigame/journal-assets/assets/journal/route-ui.png": "47bb71bf4e8bad95e5dc5e6c01d02ff0ecf1f2c19dd47008b1a73fc1d73409a8",
+    "spikes/wechat-minigame/journal-assets/assets/journal/settings-panel.png": "4a1c07968cd46d521bd5655eb355289afd131f79467ed81a204e7cd1a2bf0e5b",
+    "spikes/wechat-minigame/journal-assets/assets/journal/settings-ui.png": "5308326b90deccb489549b581d611c46f47f5f91d0dec0aef35fecbcd6bbe215",
+    "spikes/wechat-minigame/journal-assets/assets/journal/washes.png": "184723943fab7709222d051dff090661e6fbcf9e52e6d3672a7a91493106dc04",
+    "spikes/wechat-minigame/journey-assets/assets/fonts/OFL.txt": "1a25e35da1031c6c3436fde545bb9cb5aca954e9873afe510c834b8b79bd21a0",
+    "spikes/wechat-minigame/journey-assets/assets/fonts/packing-journal.ttf": "1947c0c8c6698efc96918f3c502a4b285482b4a2ad3c69878e14d68ed22d5a89",
+    "spikes/wechat-minigame/journey-assets/assets/fonts/star-journal.ttf": "d4a096f0f4f8199002ffc9a5c0f421edc68944b469118bb9475eda6bf4a9853b",
+    "spikes/wechat-minigame/journey-assets/assets/fonts/storybook-OFL.txt": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
+    "spikes/wechat-minigame/journey-assets/assets/fonts/storybook-display.ttf": "bc77fc44aa2befb9ba60868a1e3f253772d5f3236b94d265e9b9a24d5c40fa43",
+    "spikes/wechat-minigame/journey-assets/assets/journal/pk-leather-button.png": "0aeaaaff8340131a0f74b45f2870fab5943cf3161149089691cc88b6a98ebbb0",
+    "spikes/wechat-minigame/journey-assets/assets/journal/pk-paper-panel.png": "00de8d62e39f4ff2f47b5341d9f3eabfd49ac6613b0a6a542690ee7f066cc1d9",
+    "spikes/wechat-minigame/journey-assets/assets/journal/pk-pocket-panel.png": "30a59565d0b41dec819f0651fbc207031e6bc609048454bab79a9e2515b5d081",
+    "spikes/wechat-minigame/runtime.js": "f057fc07536063b0bb8971b44bbe42e2edd474293c06cb5da0a63a729676d175",
+    "spikes/wechat-minigame/tests/browser-harness.html": "2ee0eeb52355460fbf204fb4192508135d3393bf9ee3a40183fdfeba25438860"
+  },
+  "sizes": [
+    [
+      390,
+      844
+    ],
+    [
+      320,
+      568
+    ],
+    [
+      430,
+      932
+    ]
+  ],
+  "checks": [
+    {
+      "sourceId": "packing:01",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:02",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:03",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:04",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:05",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:06",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:07",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:08",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:09",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:10",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:11",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:12",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:13",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:14",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:15",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:16",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:17",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:18",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:19",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:20",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:21",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:22",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:23",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:24",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:25",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:26",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:27",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:28",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:29",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:30",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:31",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:32",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:33",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:34",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:35",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:36",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:37",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:38",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:39",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:40",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:41",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:42",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:43",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:44",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:45",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:46",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:47",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:48",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:49",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:50",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:51",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:52",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:53",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:54",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:55",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:56",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:57",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:58",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:59",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "12px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:60",
+      "width": 390,
+      "height": 844,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20px \"Storybook Display\", \"Star Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:01",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:02",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:03",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:04",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:05",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:06",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:07",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:08",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:09",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:10",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:11",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:12",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:13",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:14",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:15",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:16",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:17",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:18",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:19",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:20",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:21",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:22",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:23",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:24",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:25",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:26",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:27",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:28",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:29",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:30",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:31",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:32",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:33",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:34",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:35",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:36",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:37",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:38",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:39",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:40",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:41",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:42",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:43",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:44",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:45",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:46",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:47",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:48",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:49",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:50",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:51",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:52",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:53",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:54",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:55",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:56",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:57",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:58",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:59",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "14.625px \"Star Journal\", \"Packing Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:60",
+      "width": 320,
+      "height": 568,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "20.7188px \"Storybook Display\", \"Star Journal\"",
+        "17px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:01",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:02",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:03",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:04",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:05",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:06",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:07",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:08",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:09",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:10",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:11",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:12",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:13",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:14",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:15",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:16",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:17",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:18",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:19",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:20",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:21",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:22",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:23",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:24",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:25",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:26",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:27",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:28",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:29",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:30",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:31",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:32",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:33",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:34",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:35",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:36",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:37",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:38",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:39",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:40",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:41",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:42",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:43",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:44",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:45",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:46",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:47",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:48",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:49",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:50",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:51",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:52",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:53",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:54",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:55",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:56",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:57",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:58",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:59",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "10.8837px \"Star Journal\", \"Packing Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    },
+    {
+      "sourceId": "packing:60",
+      "width": 430,
+      "height": 932,
+      "mask": true,
+      "initialPlacements": true,
+      "squareCells": true,
+      "controls": true,
+      "slow": true,
+      "fonts": [
+        "18.1395px \"Storybook Display\", \"Star Journal\"",
+        "23px \"Storybook Display\", \"Packing Journal\", serif"
+      ]
+    }
+  ],
+  "guidanceChecks": [
+    {
+      "width": 390,
+      "sourceNo": 1,
+      "kind": "review",
+      "text": "拖伙伴填满船舱；可撤销，也可拖回口袋重排。",
+      "texts": [
+        {
+          "lines": [
+            "拖伙伴填满船舱；可撤销，也可拖回口",
+            "袋重排。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 268,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 1,
+      "kind": "observe",
+      "text": "还有2位候船、4格空缺；比较形状与朝向。",
+      "texts": [
+        {
+          "lines": [
+            "还有2位候船、4格空缺；比较",
+            "形状与朝向。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 208,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 1,
+      "kind": "relation",
+      "text": "落点放得下，也要给其余伙伴留出相连空位。",
+      "texts": [
+        {
+          "lines": [
+            "落点放得下，也要给其余伙伴",
+            "留出相连空位。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 208,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 2,
+      "kind": "review",
+      "text": "选伙伴再点旋转；可撤销，也可拖回口袋再转。",
+      "texts": [
+        {
+          "lines": [
+            "选伙伴再点旋转；可撤销，也可拖回口",
+            "袋再转。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 268,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 2,
+      "kind": "observe",
+      "text": "还有2位候船、6格空缺；比较形状与朝向。",
+      "texts": [
+        {
+          "lines": [
+            "还有2位候船、6格空缺；比较",
+            "形状与朝向。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 208,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 2,
+      "kind": "relation",
+      "text": "落点放得下，也要给其余伙伴留出相连空位。",
+      "texts": [
+        {
+          "lines": [
+            "落点放得下，也要给其余伙伴",
+            "留出相连空位。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 208,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 31,
+      "kind": "review",
+      "text": "固定伙伴不能单独拖动，但随舱转；试转可撤销，观察空缺。",
+      "texts": [
+        {
+          "lines": [
+            "固定伙伴不能单独拖动，但随舱转；试",
+            "转可撤销，观察空缺。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 268,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 31,
+      "kind": "observe",
+      "text": "看看舱内空缺与候船伙伴的形状。",
+      "texts": [
+        {
+          "lines": [
+            "看看舱内空缺与候",
+            "船伙伴的形状。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 208,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 31,
+      "kind": "relation",
+      "text": "整舱改变伙伴与空缺；固定伙伴也随舱转。",
+      "texts": [
+        {
+          "lines": [
+            "整舱改变伙伴与空缺；固定伙",
+            "伴也随舱转。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 208,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 32,
+      "kind": "review",
+      "text": "普通伙伴也随舱移动；转动前，看看伙伴和空缺会去哪。",
+      "texts": [
+        {
+          "lines": [
+            "普通伙伴也随舱移动；转动前，看看伙",
+            "伴和空缺会去哪。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 268,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 32,
+      "kind": "observe",
+      "text": "看看舱内空缺与候船伙伴的形状。",
+      "texts": [
+        {
+          "lines": [
+            "看看舱内空缺与候",
+            "船伙伴的形状。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 208,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 32,
+      "kind": "relation",
+      "text": "整舱改变伙伴与空缺；固定伙伴也随舱转。",
+      "texts": [
+        {
+          "lines": [
+            "整舱改变伙伴与空缺；固定伙",
+            "伴也随舱转。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 208,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 33,
+      "kind": "review",
+      "text": "重型可移动、回袋，不能普通旋转；装进舱里借舱调头。",
+      "texts": [
+        {
+          "lines": [
+            "重型可移动、回袋，不能普通旋转；装",
+            "进舱里借舱调头。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 268,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 33,
+      "kind": "observe",
+      "text": "有重型伙伴候船；比较朝向与舱内空位。",
+      "texts": [
+        {
+          "lines": [
+            "有重型伙伴候船；比较朝向与",
+            "舱内空位。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 208,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 33,
+      "kind": "relation",
+      "text": "重型不能单转；完整入舱后借舱调头。",
+      "texts": [
+        {
+          "lines": [
+            "重型不能单转；完整入舱后借",
+            "舱调头。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 208,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 34,
+      "kind": "review",
+      "text": "先观察装载口；移开可动伙伴，让重型完整进入转舱。",
+      "texts": [
+        {
+          "lines": [
+            "先观察装载口；移开可动伙伴，让重型",
+            "完整进入转舱。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 268,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 34,
+      "kind": "observe",
+      "text": "有伙伴跨在舱边；看看它占住哪两侧。",
+      "texts": [
+        {
+          "lines": [
+            "有伙伴跨在舱边；看看它占住",
+            "哪两侧。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 208,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 34,
+      "kind": "relation",
+      "text": "跨边伙伴挡住转舱；可回袋或撤销重排。",
+      "texts": [
+        {
+          "lines": [
+            "跨边伙伴挡住转舱；可回袋或",
+            "撤销重排。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 208,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 35,
+      "kind": "review",
+      "text": "左右舱独立转动；各自比较伙伴和空缺，再安排登船。",
+      "texts": [
+        {
+          "lines": [
+            "左右舱独立转动；各自比较伙伴和空",
+            "缺，再安排登船。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 268,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 35,
+      "kind": "observe",
+      "text": "看看舱内空缺与候船伙伴的形状。",
+      "texts": [
+        {
+          "lines": [
+            "看看舱内空缺与候",
+            "船伙伴的形状。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 208,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 35,
+      "kind": "relation",
+      "text": "两舱独立转动；固定伙伴随所属舱转。",
+      "texts": [
+        {
+          "lines": [
+            "两舱独立转动；固定伙伴随所",
+            "属舱转。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 208,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 36,
+      "kind": "review",
+      "text": "点侧顺时针，另一侧反向转；两边一起预测，这题没有锁。",
+      "texts": [
+        {
+          "lines": [
+            "点侧顺时针，另一侧反向转；两边一起",
+            "预测，这题没有锁。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 268,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 36,
+      "kind": "observe",
+      "text": "比较两舱的伙伴与空缺，预测转后位置。",
+      "texts": [
+        {
+          "lines": [
+            "比较两舱的伙伴与空缺，预测",
+            "转后位置。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 208,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 36,
+      "kind": "relation",
+      "text": "点侧顺转、另一侧反转；两舱始终联动。",
+      "texts": [
+        {
+          "lines": [
+            "点侧顺转、另一侧反转；两舱",
+            "始终联动。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 208,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 37,
+      "kind": "review",
+      "text": "锁住一舱，另一舱独立转；固定侧仍允许可动伙伴进出。",
+      "texts": [
+        {
+          "lines": [
+            "锁住一舱，另一舱独立转；固定侧仍允",
+            "许可动伙伴进出。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 268,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 37,
+      "kind": "observe",
+      "text": "比较两舱的伙伴与空缺，预测转后位置。",
+      "texts": [
+        {
+          "lines": [
+            "比较两舱的伙伴与空缺，预测",
+            "转后位置。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 208,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 37,
+      "kind": "relation",
+      "text": "点侧顺转、另一侧反转；锁住一侧可单转。",
+      "texts": [
+        {
+          "lines": [
+            "点侧顺转、另一侧反转；锁住",
+            "一侧可单转。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 208,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 39,
+      "kind": "review",
+      "text": "两舱反向联动；锁住一侧可单转，重型借舱调头。",
+      "texts": [
+        {
+          "lines": [
+            "两舱反向联动；锁住一侧可单转，重型",
+            "借舱调头。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 268,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 39,
+      "kind": "observe",
+      "text": "比较两舱的伙伴与空缺，预测转后位置。",
+      "texts": [
+        {
+          "lines": [
+            "比较两舱的伙伴与空缺，预测",
+            "转后位置。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 208,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 39,
+      "kind": "relation",
+      "text": "点侧顺转、另一侧反转；锁住一侧可单转。",
+      "texts": [
+        {
+          "lines": [
+            "点侧顺转、另一侧反转；锁住",
+            "一侧可单转。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 208,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 41,
+      "kind": "review",
+      "text": "两舱反向联动；锁住一侧便可单转，伙伴仍能进出固定侧。",
+      "texts": [
+        {
+          "lines": [
+            "两舱反向联动；锁住一侧便可单转，伙",
+            "伴仍能进出固定侧。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 268,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 41,
+      "kind": "observe",
+      "text": "有重型伙伴候船；比较朝向与舱内空位。",
+      "texts": [
+        {
+          "lines": [
+            "有重型伙伴候船；比较朝向与",
+            "舱内空位。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 208,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "sourceNo": 41,
+      "kind": "relation",
+      "text": "重型不能单转；完整入舱后借舱调头。",
+      "texts": [
+        {
+          "lines": [
+            "重型不能单转；完整入舱后借",
+            "舱调头。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 489,
+            "w": 208,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 1,
+      "kind": "review",
+      "text": "拖伙伴填满船舱；可撤销，也可拖回口袋重排。",
+      "texts": [
+        {
+          "lines": [
+            "拖伙伴填满船舱；可撤销，也可拖回口",
+            "袋重排。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 206,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 1,
+      "kind": "observe",
+      "text": "还有2位候船、4格空缺；比较形状与朝向。",
+      "texts": [
+        {
+          "lines": [
+            "还有2位候船、4格空缺；",
+            "比较形状与朝向。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 146,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 1,
+      "kind": "relation",
+      "text": "落点放得下，也要给其余伙伴留出相连空位。",
+      "texts": [
+        {
+          "lines": [
+            "落点放得下，也要给其余伙",
+            "伴留出相连空位。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 146,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 2,
+      "kind": "review",
+      "text": "选伙伴再点旋转；可撤销，也可拖回口袋再转。",
+      "texts": [
+        {
+          "lines": [
+            "选伙伴再点旋转；可撤销，也可拖回口",
+            "袋再转。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 206,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 2,
+      "kind": "observe",
+      "text": "还有2位候船、6格空缺；比较形状与朝向。",
+      "texts": [
+        {
+          "lines": [
+            "还有2位候船、6格空缺；",
+            "比较形状与朝向。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 146,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 2,
+      "kind": "relation",
+      "text": "落点放得下，也要给其余伙伴留出相连空位。",
+      "texts": [
+        {
+          "lines": [
+            "落点放得下，也要给其余伙",
+            "伴留出相连空位。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 146,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 31,
+      "kind": "review",
+      "text": "固定伙伴不能单独拖动，但随舱转；试转可撤销，观察空缺。",
+      "texts": [
+        {
+          "lines": [
+            "固定伙伴不能单独拖动，但随舱转；试",
+            "转可撤销，观察空缺。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 206,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 31,
+      "kind": "observe",
+      "text": "看看舱内空缺与候船伙伴的形状。",
+      "texts": [
+        {
+          "lines": [
+            "看看舱内空缺与候",
+            "船伙伴的形状。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 146,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 31,
+      "kind": "relation",
+      "text": "整舱改变伙伴与空缺；固定伙伴也随舱转。",
+      "texts": [
+        {
+          "lines": [
+            "整舱改变伙伴与空缺；固定",
+            "伙伴也随舱转。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 146,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 32,
+      "kind": "review",
+      "text": "普通伙伴也随舱移动；转动前，看看伙伴和空缺会去哪。",
+      "texts": [
+        {
+          "lines": [
+            "普通伙伴也随舱移动；转动前，看看伙",
+            "伴和空缺会去哪。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 206,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 32,
+      "kind": "observe",
+      "text": "看看舱内空缺与候船伙伴的形状。",
+      "texts": [
+        {
+          "lines": [
+            "看看舱内空缺与候",
+            "船伙伴的形状。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 146,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 32,
+      "kind": "relation",
+      "text": "整舱改变伙伴与空缺；固定伙伴也随舱转。",
+      "texts": [
+        {
+          "lines": [
+            "整舱改变伙伴与空缺；固定",
+            "伙伴也随舱转。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 146,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 33,
+      "kind": "review",
+      "text": "重型可移动、回袋，不能普通旋转；装进舱里借舱调头。",
+      "texts": [
+        {
+          "lines": [
+            "重型可移动、回袋，不能普通旋转；装",
+            "进舱里借舱调头。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 206,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 33,
+      "kind": "observe",
+      "text": "有重型伙伴候船；比较朝向与舱内空位。",
+      "texts": [
+        {
+          "lines": [
+            "有重型伙伴候船；比较朝向",
+            "与舱内空位。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 146,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 33,
+      "kind": "relation",
+      "text": "重型不能单转；完整入舱后借舱调头。",
+      "texts": [
+        {
+          "lines": [
+            "重型不能单转；完整入舱后",
+            "借舱调头。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 146,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 34,
+      "kind": "review",
+      "text": "先观察装载口；移开可动伙伴，让重型完整进入转舱。",
+      "texts": [
+        {
+          "lines": [
+            "先观察装载口；移开可动伙伴，让重型",
+            "完整进入转舱。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 206,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 34,
+      "kind": "observe",
+      "text": "有伙伴跨在舱边；看看它占住哪两侧。",
+      "texts": [
+        {
+          "lines": [
+            "有伙伴跨在舱边；看看它占",
+            "住哪两侧。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 146,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 34,
+      "kind": "relation",
+      "text": "跨边伙伴挡住转舱；可回袋或撤销重排。",
+      "texts": [
+        {
+          "lines": [
+            "跨边伙伴挡住转舱；可回袋",
+            "或撤销重排。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 146,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 35,
+      "kind": "review",
+      "text": "左右舱独立转动；各自比较伙伴和空缺，再安排登船。",
+      "texts": [
+        {
+          "lines": [
+            "左右舱独立转动；各自比较伙伴和空",
+            "缺，再安排登船。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 206,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 35,
+      "kind": "observe",
+      "text": "看看舱内空缺与候船伙伴的形状。",
+      "texts": [
+        {
+          "lines": [
+            "看看舱内空缺与候",
+            "船伙伴的形状。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 146,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 35,
+      "kind": "relation",
+      "text": "两舱独立转动；固定伙伴随所属舱转。",
+      "texts": [
+        {
+          "lines": [
+            "两舱独立转动；固定伙伴随",
+            "所属舱转。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 146,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 36,
+      "kind": "review",
+      "text": "点侧顺时针，另一侧反向转；两边一起预测，这题没有锁。",
+      "texts": [
+        {
+          "lines": [
+            "点侧顺时针，另一侧反向转；两边一起",
+            "预测，这题没有锁。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 206,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 36,
+      "kind": "observe",
+      "text": "比较两舱的伙伴与空缺，预测转后位置。",
+      "texts": [
+        {
+          "lines": [
+            "比较两舱的伙伴与空缺，预",
+            "测转后位置。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 146,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 36,
+      "kind": "relation",
+      "text": "点侧顺转、另一侧反转；两舱始终联动。",
+      "texts": [
+        {
+          "lines": [
+            "点侧顺转、另一侧反转；两",
+            "舱始终联动。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 146,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 37,
+      "kind": "review",
+      "text": "锁住一舱，另一舱独立转；固定侧仍允许可动伙伴进出。",
+      "texts": [
+        {
+          "lines": [
+            "锁住一舱，另一舱独立转；固定侧仍允",
+            "许可动伙伴进出。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 206,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 37,
+      "kind": "observe",
+      "text": "比较两舱的伙伴与空缺，预测转后位置。",
+      "texts": [
+        {
+          "lines": [
+            "比较两舱的伙伴与空缺，预",
+            "测转后位置。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 146,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 37,
+      "kind": "relation",
+      "text": "点侧顺转、另一侧反转；锁住一侧可单转。",
+      "texts": [
+        {
+          "lines": [
+            "点侧顺转、另一侧反转；锁",
+            "住一侧可单转。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 146,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 39,
+      "kind": "review",
+      "text": "两舱反向联动；锁住一侧可单转，重型借舱调头。",
+      "texts": [
+        {
+          "lines": [
+            "两舱反向联动；锁住一侧可单转，重型",
+            "借舱调头。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 206,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 39,
+      "kind": "observe",
+      "text": "比较两舱的伙伴与空缺，预测转后位置。",
+      "texts": [
+        {
+          "lines": [
+            "比较两舱的伙伴与空缺，预",
+            "测转后位置。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 146,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 39,
+      "kind": "relation",
+      "text": "点侧顺转、另一侧反转；锁住一侧可单转。",
+      "texts": [
+        {
+          "lines": [
+            "点侧顺转、另一侧反转；锁",
+            "住一侧可单转。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 146,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 41,
+      "kind": "review",
+      "text": "两舱反向联动；锁住一侧便可单转，伙伴仍能进出固定侧。",
+      "texts": [
+        {
+          "lines": [
+            "两舱反向联动；锁住一侧便可单转，伙",
+            "伴仍能进出固定侧。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 206,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 41,
+      "kind": "observe",
+      "text": "有重型伙伴候船；比较朝向与舱内空位。",
+      "texts": [
+        {
+          "lines": [
+            "有重型伙伴候船；比较朝向",
+            "与舱内空位。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 146,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "sourceNo": 41,
+      "kind": "relation",
+      "text": "重型不能单转；完整入舱后借舱调头。",
+      "texts": [
+        {
+          "lines": [
+            "重型不能单转；完整入舱后",
+            "借舱调头。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 25,
+            "y": 328,
+            "w": 146,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 1,
+      "kind": "review",
+      "text": "拖伙伴填满船舱；可撤销，也可拖回口袋重排。",
+      "texts": [
+        {
+          "lines": [
+            "拖伙伴填满船舱；可撤",
+            "销，也可拖回口袋重排。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 308,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 1,
+      "kind": "observe",
+      "text": "还有2位候船、4格空缺；比较形状与朝向。",
+      "texts": [
+        {
+          "lines": [
+            "还有2位候船、4格空",
+            "缺；比较形状与朝向。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 248,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 1,
+      "kind": "relation",
+      "text": "落点放得下，也要给其余伙伴留出相连空位。",
+      "texts": [
+        {
+          "lines": [
+            "落点放得下，也要给其余伙伴留出相",
+            "连空位。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 248,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 2,
+      "kind": "review",
+      "text": "选伙伴再点旋转；可撤销，也可拖回口袋再转。",
+      "texts": [
+        {
+          "lines": [
+            "选伙伴再点旋转；可撤",
+            "销，也可拖回口袋再转。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 308,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 2,
+      "kind": "observe",
+      "text": "还有2位候船、6格空缺；比较形状与朝向。",
+      "texts": [
+        {
+          "lines": [
+            "还有2位候船、6格空",
+            "缺；比较形状与朝向。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 248,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 2,
+      "kind": "relation",
+      "text": "落点放得下，也要给其余伙伴留出相连空位。",
+      "texts": [
+        {
+          "lines": [
+            "落点放得下，也要给其余伙伴留出相",
+            "连空位。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 248,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 31,
+      "kind": "review",
+      "text": "固定伙伴不能单独拖动，但随舱转；试转可撤销，观察空缺。",
+      "texts": [
+        {
+          "lines": [
+            "固定伙伴不能单独拖动，但随舱转；试转可撤",
+            "销，观察空缺。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 308,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 31,
+      "kind": "observe",
+      "text": "看看舱内空缺与候船伙伴的形状。",
+      "texts": [
+        {
+          "lines": [
+            "看看舱内空缺与候船伙伴的形状。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 248,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 31,
+      "kind": "relation",
+      "text": "整舱改变伙伴与空缺；固定伙伴也随舱转。",
+      "texts": [
+        {
+          "lines": [
+            "整舱改变伙伴与空缺；",
+            "固定伙伴也随舱转。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 248,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 32,
+      "kind": "review",
+      "text": "普通伙伴也随舱移动；转动前，看看伙伴和空缺会去哪。",
+      "texts": [
+        {
+          "lines": [
+            "普通伙伴也随舱移动；转动前，看看伙伴和空",
+            "缺会去哪。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 308,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 32,
+      "kind": "observe",
+      "text": "看看舱内空缺与候船伙伴的形状。",
+      "texts": [
+        {
+          "lines": [
+            "看看舱内空缺与候船伙伴的形状。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 248,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 32,
+      "kind": "relation",
+      "text": "整舱改变伙伴与空缺；固定伙伴也随舱转。",
+      "texts": [
+        {
+          "lines": [
+            "整舱改变伙伴与空缺；",
+            "固定伙伴也随舱转。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 248,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 33,
+      "kind": "review",
+      "text": "重型可移动、回袋，不能普通旋转；装进舱里借舱调头。",
+      "texts": [
+        {
+          "lines": [
+            "重型可移动、回袋，不能普通旋转；装进舱里",
+            "借舱调头。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 308,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 33,
+      "kind": "observe",
+      "text": "有重型伙伴候船；比较朝向与舱内空位。",
+      "texts": [
+        {
+          "lines": [
+            "有重型伙伴候船；比",
+            "较朝向与舱内空位。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 248,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 33,
+      "kind": "relation",
+      "text": "重型不能单转；完整入舱后借舱调头。",
+      "texts": [
+        {
+          "lines": [
+            "重型不能单转；完整",
+            "入舱后借舱调头。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 248,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 34,
+      "kind": "review",
+      "text": "先观察装载口；移开可动伙伴，让重型完整进入转舱。",
+      "texts": [
+        {
+          "lines": [
+            "先观察装载口；移开可动伙伴，让重型完整进",
+            "入转舱。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 308,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 34,
+      "kind": "observe",
+      "text": "有伙伴跨在舱边；看看它占住哪两侧。",
+      "texts": [
+        {
+          "lines": [
+            "有伙伴跨在舱边；看",
+            "看它占住哪两侧。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 248,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 34,
+      "kind": "relation",
+      "text": "跨边伙伴挡住转舱；可回袋或撤销重排。",
+      "texts": [
+        {
+          "lines": [
+            "跨边伙伴挡住转舱；",
+            "可回袋或撤销重排。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 248,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 35,
+      "kind": "review",
+      "text": "左右舱独立转动；各自比较伙伴和空缺，再安排登船。",
+      "texts": [
+        {
+          "lines": [
+            "左右舱独立转动；各自比较伙伴和空缺，再安",
+            "排登船。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 308,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 35,
+      "kind": "observe",
+      "text": "看看舱内空缺与候船伙伴的形状。",
+      "texts": [
+        {
+          "lines": [
+            "看看舱内空缺与候船伙伴的形状。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 248,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 35,
+      "kind": "relation",
+      "text": "两舱独立转动；固定伙伴随所属舱转。",
+      "texts": [
+        {
+          "lines": [
+            "两舱独立转动；固定",
+            "伙伴随所属舱转。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 248,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 36,
+      "kind": "review",
+      "text": "点侧顺时针，另一侧反向转；两边一起预测，这题没有锁。",
+      "texts": [
+        {
+          "lines": [
+            "点侧顺时针，另一侧反向转；两边一起预测，",
+            "这题没有锁。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 308,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 36,
+      "kind": "observe",
+      "text": "比较两舱的伙伴与空缺，预测转后位置。",
+      "texts": [
+        {
+          "lines": [
+            "比较两舱的伙伴与空",
+            "缺，预测转后位置。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 248,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 36,
+      "kind": "relation",
+      "text": "点侧顺转、另一侧反转；两舱始终联动。",
+      "texts": [
+        {
+          "lines": [
+            "点侧顺转、另一侧反",
+            "转；两舱始终联动。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 248,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 37,
+      "kind": "review",
+      "text": "锁住一舱，另一舱独立转；固定侧仍允许可动伙伴进出。",
+      "texts": [
+        {
+          "lines": [
+            "锁住一舱，另一舱独立转；固定侧仍允许可动",
+            "伙伴进出。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 308,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 37,
+      "kind": "observe",
+      "text": "比较两舱的伙伴与空缺，预测转后位置。",
+      "texts": [
+        {
+          "lines": [
+            "比较两舱的伙伴与空",
+            "缺，预测转后位置。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 248,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 37,
+      "kind": "relation",
+      "text": "点侧顺转、另一侧反转；锁住一侧可单转。",
+      "texts": [
+        {
+          "lines": [
+            "点侧顺转、另一侧反",
+            "转；锁住一侧可单转。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 248,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 39,
+      "kind": "review",
+      "text": "两舱反向联动；锁住一侧可单转，重型借舱调头。",
+      "texts": [
+        {
+          "lines": [
+            "两舱反向联动；锁住一侧",
+            "可单转，重型借舱调头。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 308,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 39,
+      "kind": "observe",
+      "text": "比较两舱的伙伴与空缺，预测转后位置。",
+      "texts": [
+        {
+          "lines": [
+            "比较两舱的伙伴与空",
+            "缺，预测转后位置。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 248,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 39,
+      "kind": "relation",
+      "text": "点侧顺转、另一侧反转；锁住一侧可单转。",
+      "texts": [
+        {
+          "lines": [
+            "点侧顺转、另一侧反",
+            "转；锁住一侧可单转。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 248,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 41,
+      "kind": "review",
+      "text": "两舱反向联动；锁住一侧便可单转，伙伴仍能进出固定侧。",
+      "texts": [
+        {
+          "lines": [
+            "两舱反向联动；锁住一侧便可单转，伙伴仍能",
+            "进出固定侧。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 308,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 41,
+      "kind": "observe",
+      "text": "有重型伙伴候船；比较朝向与舱内空位。",
+      "texts": [
+        {
+          "lines": [
+            "有重型伙伴候船；比",
+            "较朝向与舱内空位。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 248,
+            "h": 40
+          }
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "sourceNo": 41,
+      "kind": "relation",
+      "text": "重型不能单转；完整入舱后借舱调头。",
+      "texts": [
+        {
+          "lines": [
+            "重型不能单转；完整",
+            "入舱后借舱调头。"
+          ],
+          "overflow": false,
+          "rect": {
+            "x": 29,
+            "y": 577,
+            "w": 248,
+            "h": 40
+          }
+        }
+      ]
+    }
+  ],
+  "images": [
+    {
+      "file": "390-opening.png",
+      "title": "基础开局",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "3b2fd787d5ee6d34c8122d46c771060b601692d42d7a696b80a449c0802b3520"
+    },
+    {
+      "file": "390-basic.png",
+      "title": "P04基础拼装",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:04",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "81dfde869c84a3897e7c8f02285055001e2581bc72e1935cebec0b5b848697cb"
+    },
+    {
+      "file": "390-fixed.png",
+      "title": "固定伙伴与单舱",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:31",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "22a5443125ad0865ec7594e5aeee461903f02eb9784c0e5f4ce28a7b8b3bbf49"
+    },
+    {
+      "file": "390-heavy.png",
+      "title": "重型伙伴",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:33",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "5d7a280df676d0653e36df928e98fe366b7f717de32a2758c78dcb149169dd81"
+    },
+    {
+      "file": "390-independent.png",
+      "title": "P35独立双舱",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:35",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "c66243a39d60b62ff409c93d5256fa21b5fd0fd2fc38c5ca0b773b55c70c8208"
+    },
+    {
+      "file": "390-linked.png",
+      "title": "P36反向联动，无锁",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:36",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "67f7abf742cd109570192589aef4f76b2682b4922f8dbebaad824895b1cb5339"
+    },
+    {
+      "file": "390-clutch.png",
+      "title": "P37锁控",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:37",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "a07afec147e26332e5312ddd62a0906e4dd8b19b23f3a7692b49c2f0ecd904f4"
+    },
+    {
+      "file": "390-asymmetric.png",
+      "title": "P39异尺寸舱",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:39",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "3f2d064c5404328234ecb03e09799db63278be89ce35ed83a643569ab68cf022"
+    },
+    {
+      "file": "390-held.png",
+      "title": "P51初始固定侧",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:51",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "3e2863de029dab6f2ce28d54cfc05946362976d81fc5f5e6d54f0c530cf06988"
+    },
+    {
+      "file": "390-inspection.png",
+      "title": "只读放大查看完整船舱",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:04",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "3bde38b422d0afb02e4d5e0ce15a7bce317400d1fd52f302a8117fafe88c3549"
+    },
+    {
+      "file": "390-asymmetric-expanded.png",
+      "title": "P39异尺寸舱与展开说明",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:39",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "dadcd3a5de023a9f79338fb8a20a958b10c1ae8ef78775d5b950833aaf512bc7"
+    },
+    {
+      "file": "390-heavy-selected.png",
+      "title": "重型伙伴选中与旋转禁用",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:33",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "031b43d53d720b32f63b4f19a22840cc82e696ca6c42017dc9a7412489eeed19"
+    },
+    {
+      "file": "390-teaching.png",
+      "title": "首次教学",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "d94728cb479c3d741f4f7426d6c0f7d1cb7bed665c87a9c0f94689e584b6fb61"
+    },
+    {
+      "file": "390-selected.png",
+      "title": "普通伙伴选中",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "364442481eddd9a7fea5b5d5aed46758e3fde163174b69c8135cc29e187ab46e"
+    },
+    {
+      "file": "390-menu.png",
+      "title": "局内菜单",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "9be96265042ac8508194a800a6a2901be9b2c641d97bb724049e2b777f1c6629"
+    },
+    {
+      "file": "390-settings.png",
+      "title": "偏好设置",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "a285d6651ae209390dd273a70561e3047c45a79aa9d161cf541fbd8ce6638e68"
+    },
+    {
+      "file": "390-restart.png",
+      "title": "重开确认",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "54f9e7ca1e698c603fdc3ca2486ee3be62cee7ac06ed93c870f84efee56273a5"
+    },
+    {
+      "file": "390-observe.png",
+      "title": "提示一：观察",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "7d0cb2c1ec69b56b3b5384cd5430ef16f379a370c87b012f8747a74214d71fe7"
+    },
+    {
+      "file": "390-relation.png",
+      "title": "提示二：关系",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "193b2e921c6dacbca6daa5e7b25d252e675aa723778cc2579814c8fefa316783"
+    },
+    {
+      "file": "390-placement.png",
+      "title": "提示三：合法一步",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "471d89a6d45928fc75f9432fcc6920bc9b4cf85fae90acbdabe131ca412de9f4"
+    },
+    {
+      "file": "390-folded.png",
+      "title": "提示收起，目标保留",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "f534b048f7af10125be7752cc16f34b0dd0b38a8199577aa0a4d68f8fa446b21"
+    },
+    {
+      "file": "390-resumed-hint.png",
+      "title": "P59可恢复搜索后的合法一步",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:59",
+      "mode": "play",
+      "scenario": "P59真实第三层请求；可恢复搜索完成后显示合法动作，未预热求解器或注入答案",
+      "sha256": "fccbc688f4b0dec487e9e1f40fcbdb69966dcdeff24534277d90afd2e95c6a16"
+    },
+    {
+      "file": "390-page2.png",
+      "title": "固定原槽第二页",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:35",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "018611de77c93bb7b8e01e677dca42b36de51f4df4b8a8982a510ee5dddc5864"
+    },
+    {
+      "file": "390-preview.png",
+      "title": "按住舱角的真实预览",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:37",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "c8f3a9bfbeb8d35e5d27d430ef1a90b05f9f60b7c5ff34f5c322b5fce2682fd0"
+    },
+    {
+      "file": "390-locked.png",
+      "title": "左舱已固定",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:37",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "0926804f14b8d036796d075e947d0f52b5512c2314032186fa828aa1570458f7"
+    },
+    {
+      "file": "390-blocked.png",
+      "title": "普通旋转受阻",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:05",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "bc56cd357e2fab2363810c078e9a7c50aa9b4592b12694ea8cd661dd21f322df"
+    },
+    {
+      "file": "390-recovered.png",
+      "title": "移开阻挡，旋转恢复",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:05",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "1ec43e1ec55d6b57a921f7788a6235e2667377b8032f634bef0281b885571af9"
+    },
+    {
+      "file": "390-unsaved.png",
+      "title": "未保存与短反馈并存",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "add6c0bf76c1c59a5a90acc6661ca04e01c1ffbfb0a0ef99933c24f94e209f1d"
+    },
+    {
+      "file": "390-closing.png",
+      "title": "自动完成后的合舱",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:01",
+      "mode": "launch",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "ea869406c5a6f7aa5bd9534f90dbf85b502d88c1e8984d01a0c2a2233a0a4ea6"
+    },
+    {
+      "file": "390-departing.png",
+      "title": "整船起飞",
+      "width": 390,
+      "height": 844,
+      "sourceId": "packing:01",
+      "mode": "launch",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "5362a90dfcff7d1bff9ecab23b34cd641a11d72470b158b2345f8acc68eb6308"
+    },
+    {
+      "file": "320-opening.png",
+      "title": "基础开局",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "000c2353546793e9a218e38550347febed2ebd9225a1cd2123cea5ce1abf9e56"
+    },
+    {
+      "file": "320-basic.png",
+      "title": "P04基础拼装",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:04",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "fc4c862fbaf1845feb5e9e251d5bc6133e263926a852793a029903e52388dd6a"
+    },
+    {
+      "file": "320-fixed.png",
+      "title": "固定伙伴与单舱",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:31",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "10214513be1e4b50208abb4a9672d9f582ff6f6d5a9d81787084d5ebf0eda936"
+    },
+    {
+      "file": "320-heavy.png",
+      "title": "重型伙伴",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:33",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "fd3eb38ac8fa789efbf4986b52a75eb3032759660e073c58e03855aa2e01cc54"
+    },
+    {
+      "file": "320-independent.png",
+      "title": "P35独立双舱",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:35",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "add4a3fb2a1ea25595ae8c0bedf902f2fe89244bcdf384072309bc452a6560bb"
+    },
+    {
+      "file": "320-linked.png",
+      "title": "P36反向联动，无锁",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:36",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "c81eb71fc9cba3ce54af55ff01c566068b5765985d9b508618c2ff9ac53ec543"
+    },
+    {
+      "file": "320-clutch.png",
+      "title": "P37锁控",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:37",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "ce8a09d49417e75b6c4af692f0b15ca82d7c60a19b089bb0ce74d41a12a8ad48"
+    },
+    {
+      "file": "320-asymmetric.png",
+      "title": "P39异尺寸舱",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:39",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "e973d22090427ada95095b021e39d62871fa6e05b3b9394c96b2ac61532285c2"
+    },
+    {
+      "file": "320-held.png",
+      "title": "P51初始固定侧",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:51",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "8a32da56498bc17bc0138e9d774c7dea77c18c0c763e68d889553811ee904011"
+    },
+    {
+      "file": "320-inspection.png",
+      "title": "只读放大查看完整船舱",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:04",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "ae4437bae2aa732953fb865ab5871fb7f4a146229f790f3743ba1c5c1e5b7868"
+    },
+    {
+      "file": "320-asymmetric-expanded.png",
+      "title": "P39异尺寸舱与展开说明",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:39",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "5be78cd8527298fa0f0dde51c02f97266e652f881eecb1f8b477b67d93834bba"
+    },
+    {
+      "file": "320-heavy-selected.png",
+      "title": "重型伙伴选中与旋转禁用",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:33",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "63deac8808713a15b64ca02af9af29e4e68faa00f4fc69c5712f28f6ada776bb"
+    },
+    {
+      "file": "320-teaching.png",
+      "title": "首次教学",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "8299174a1efe9206e85d747f6d1a3ebb506b98b3be442b4a67f49c3f20c097f3"
+    },
+    {
+      "file": "320-selected.png",
+      "title": "普通伙伴选中",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "f56e2f3962a3b809d97dc86773be8aa7ffc42f269faf17e5ee03cfcdd0844702"
+    },
+    {
+      "file": "320-menu.png",
+      "title": "局内菜单",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "39d51f064d4c8081d63ae4bd2377b1cd884c9aa04bd7715438bf3633a6d32076"
+    },
+    {
+      "file": "320-settings.png",
+      "title": "偏好设置",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "0a2b900cb97a199b8e1bcc1d3f65d846b5fd13dc3693b363b1028fda35ebc3ca"
+    },
+    {
+      "file": "320-restart.png",
+      "title": "重开确认",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "fdac620049d4d9f12b262e6370cfeed4c2bac90cb2f69b9519b94f47ecf40aa3"
+    },
+    {
+      "file": "320-observe.png",
+      "title": "提示一：观察",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "4ae09ae9e50a1a4276c1759415264c8788332ef437ca82b28f3fd2f9ac95d769"
+    },
+    {
+      "file": "320-relation.png",
+      "title": "提示二：关系",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "b52227ff4e24357f704af9a2e3d41800a2fbfc0f64f827b5c46d3d43d368d547"
+    },
+    {
+      "file": "320-placement.png",
+      "title": "提示三：合法一步",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "9470de62a165dc8ca4d95dbba183b5bb41b61ea5c23901d5cf8048a18d83fc57"
+    },
+    {
+      "file": "320-folded.png",
+      "title": "提示收起，目标保留",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "40b6a64ce732f7424218272380e4e3599eb5c1a42378526ac14efd97b1e24bd4"
+    },
+    {
+      "file": "320-resumed-hint.png",
+      "title": "P59可恢复搜索后的合法一步",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:59",
+      "mode": "play",
+      "scenario": "P59真实第三层请求；可恢复搜索完成后显示合法动作，未预热求解器或注入答案",
+      "sha256": "02549eaa9a72f13cbfc76626d8d784e61e26d6027bb61ad0a7eb159989c262a3"
+    },
+    {
+      "file": "320-page2.png",
+      "title": "固定原槽第二页",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:35",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "db8e335863ff5f2f216d67fdfbe619d55d54a6e8885dea288328450a3b7bbe97"
+    },
+    {
+      "file": "320-preview.png",
+      "title": "按住舱角的真实预览",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:37",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "147a3b55b37534d690e132ca107153b8fad6c74581cb1304dfec32bb03b02a51"
+    },
+    {
+      "file": "320-locked.png",
+      "title": "左舱已固定",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:37",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "e976d9dcabc02bca08a1a2cd5eed2197b9f241665c34be92814d9f76197f40d7"
+    },
+    {
+      "file": "320-blocked.png",
+      "title": "普通旋转受阻",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:05",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "01fff22d634b361d3e950e9994749aee2c7ccb17c5b1abd2b2c2c36348a52f87"
+    },
+    {
+      "file": "320-recovered.png",
+      "title": "移开阻挡，旋转恢复",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:05",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "d0250619062826bd4f939950193a917456955411bf2a45fc5fb038931075ea4b"
+    },
+    {
+      "file": "320-unsaved.png",
+      "title": "未保存与短反馈并存",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "2abf9cf82724e31a79274b3b7c42cd6a909ed942a094a4c56b9a5fc6b190d097"
+    },
+    {
+      "file": "320-closing.png",
+      "title": "自动完成后的合舱",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:01",
+      "mode": "launch",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "95c8274aca89042874523cf048be87aec847847f6af635d014a5e692b1e0e5f9"
+    },
+    {
+      "file": "320-departing.png",
+      "title": "整船起飞",
+      "width": 320,
+      "height": 568,
+      "sourceId": "packing:01",
+      "mode": "launch",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "2a4c9482ddde8eebe465e47e5c1ea9c73ed3cc8030a05994f1495e2a8af51243"
+    },
+    {
+      "file": "430-opening.png",
+      "title": "基础开局",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "615ba3667d42a3dcfea0425d8a0c04c54c91d6cd0dfa5d4eb9490fa5715edd4e"
+    },
+    {
+      "file": "430-basic.png",
+      "title": "P04基础拼装",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:04",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "fe7c83b7cea4995c13fa5d324f50354c23f0f19158b129ade2607dc9f38b4672"
+    },
+    {
+      "file": "430-fixed.png",
+      "title": "固定伙伴与单舱",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:31",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "be952a61899c6e36b51307e3a027044b9a567976e8f352c8f836d2f7db5054cb"
+    },
+    {
+      "file": "430-heavy.png",
+      "title": "重型伙伴",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:33",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "6018caf60ea2af77f3456871831f5ce96717f2619e2102223018b3edc4c3b4ba"
+    },
+    {
+      "file": "430-independent.png",
+      "title": "P35独立双舱",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:35",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "614c90ab867d9909d6ef7a6377c4bb2f903d66b04c43748b81f1787e4fdbb9f7"
+    },
+    {
+      "file": "430-linked.png",
+      "title": "P36反向联动，无锁",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:36",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "f7b7dbaec3e7824d3419e2ec4fd897373fceeb52c16d0871d248a274ac2dcdda"
+    },
+    {
+      "file": "430-clutch.png",
+      "title": "P37锁控",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:37",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "df411d3476b510172433dc562c3a359b941b381401acd9a6210250e734f799b7"
+    },
+    {
+      "file": "430-asymmetric.png",
+      "title": "P39异尺寸舱",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:39",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "9ea595dcfe58cd417b14dd3487578409d2d350a46e5c1db26817852d863a9e11"
+    },
+    {
+      "file": "430-held.png",
+      "title": "P51初始固定侧",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:51",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "1d465221f5b4730dcee1bf0e983ac6e07cf7efd7d4cf842999b67029906a1e11"
+    },
+    {
+      "file": "430-inspection.png",
+      "title": "只读放大查看完整船舱",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:04",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "0136c3eca5e22cd037a2b523dc05b7b359f1d58b9e88e8e433706453c816c7e7"
+    },
+    {
+      "file": "430-asymmetric-expanded.png",
+      "title": "P39异尺寸舱与展开说明",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:39",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "1930816f4fc99c9ac9eca01776782aa3138fdb7e8bb5e215e707febca2565683"
+    },
+    {
+      "file": "430-heavy-selected.png",
+      "title": "重型伙伴选中与旋转禁用",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:33",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "ba1253dd981a0a26fcaaacb09f036337a6fd064205ae7972bd8d3927a7c79b5b"
+    },
+    {
+      "file": "430-teaching.png",
+      "title": "首次教学",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "fb7f5ebacba89cfb79f3e7e41ba6cadb68bf0fa134df3ef84d9f05d84a7fdb13"
+    },
+    {
+      "file": "430-selected.png",
+      "title": "普通伙伴选中",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "20194554264b425125f2aaf79e5f7b947aa0963254b14e726d375278c3eeaa10"
+    },
+    {
+      "file": "430-menu.png",
+      "title": "局内菜单",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "2ab1933b42c992964aaaf9fb165d494b21448012429026b2c9d4fa56cfaef2c1"
+    },
+    {
+      "file": "430-settings.png",
+      "title": "偏好设置",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "e166b9f97464d8980b5d78c00b427c0bac6de634e73a8b9111afaf5782785464"
+    },
+    {
+      "file": "430-restart.png",
+      "title": "重开确认",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "c045759c2c167451262f02db77146c071fea8503e09f608a239489de897fa41d"
+    },
+    {
+      "file": "430-observe.png",
+      "title": "提示一：观察",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "31b7133d6bcf469200296e65eadf57884719e95c9a4ce8e165539b92cf02e466"
+    },
+    {
+      "file": "430-relation.png",
+      "title": "提示二：关系",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "5d2fb239fe88f01fbfd045f8287a31032ea1f9e37fe0de73642de3f85d91f0d8"
+    },
+    {
+      "file": "430-placement.png",
+      "title": "提示三：合法一步",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "ced7b97091eaaec8fe0f746d811935370097c0ed952fe8f95ab93c2ca35ae7ff"
+    },
+    {
+      "file": "430-folded.png",
+      "title": "提示收起，目标保留",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "d481a92233271d8e51c628918b8978395bf70183db19dfa4a88b7a52fc5a0c19"
+    },
+    {
+      "file": "430-resumed-hint.png",
+      "title": "P59可恢复搜索后的合法一步",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:59",
+      "mode": "play",
+      "scenario": "P59真实第三层请求；可恢复搜索完成后显示合法动作，未预热求解器或注入答案",
+      "sha256": "b21d2014f0e40245ee72107e693e6475ba3b3cc9de15f2a86f280ddc0df27b8b"
+    },
+    {
+      "file": "430-page2.png",
+      "title": "固定原槽第二页",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:35",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "017d508b038b887dac07525a586609b0ea3997e482164a38ba9a0afc107f365b"
+    },
+    {
+      "file": "430-preview.png",
+      "title": "按住舱角的真实预览",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:37",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "3227d490ccd2d0f987eb9b07716460be9bd90b67832bb09de7790b70c790f7f3"
+    },
+    {
+      "file": "430-locked.png",
+      "title": "左舱已固定",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:37",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "d39617d4267682a779ceb5f897f4356f4578d2788c8015e86974a4236b934311"
+    },
+    {
+      "file": "430-blocked.png",
+      "title": "普通旋转受阻",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:05",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "9f5e4e96168d73916281da9a21c55c134e21f134f1061bf918ca489921670f10"
+    },
+    {
+      "file": "430-recovered.png",
+      "title": "移开阻挡，旋转恢复",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:05",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "c50395364400b81031cf66da8f4823415173eae321d3ee3290e9903a05840e65"
+    },
+    {
+      "file": "430-unsaved.png",
+      "title": "未保存与短反馈并存",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:01",
+      "mode": "play",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "fa022d446a196b9ae7113b591864cb6bc667990a4a26467818aba5114a2e1862"
+    },
+    {
+      "file": "430-closing.png",
+      "title": "自动完成后的合舱",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:01",
+      "mode": "launch",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "3719cb2daab76a97538a1ddc4950571511cf9d891a064d96b7e76986c6cba207"
+    },
+    {
+      "file": "430-departing.png",
+      "title": "整船起飞",
+      "width": 430,
+      "height": 932,
+      "sourceId": "packing:01",
+      "mode": "launch",
+      "scenario": "正式入口读取隔离存档；后续通过真实pointer/touch操作",
+      "sha256": "835144eed136da47a2d0e335b7b475a742403c6fd1fb1285e886170a30f05cba"
+    }
+  ],
+  "errors": [],
+  "networkErrors": [],
+  "passed": true,
+  "failure": null,
+  "visualReview": {
+    "reference": "docs/game-design/gameplay/packing/ui-art/board.png",
+    "reviewedImages": [
+      "390-basic.png",
+      "320-basic.png",
+      "390-heavy-selected.png",
+      "320-selected.png",
+      "320-page2.png",
+      "390-menu.png",
+      "320-menu.png",
+      "390-inspection.png",
+      "320-inspection.png",
+      "390-asymmetric-expanded.png",
+      "320-asymmetric-expanded.png"
+    ],
+    "findings": [
+      "标题、纸签、动作字采用Noto Serif SC 600实际轮廓，按实际字形双轴居中；查看和菜单标题没有离开纸签。",
+      "伙伴增加固定短绒纤维与明暗缝线，边缘柔和；固定／重型标记仍落在实体内，内部不出现硬网格。",
+      "320的P04完整船壳宽231.76px、格子34.16px；单页口袋单位21.33px，增大主体且保留三工具和查看动作。",
+      "分页保留真实细长伙伴的占格比例、固定原槽与44px翻页触区；展开说明、选中状态、菜单和查看未遮盖其所属动作。"
+    ],
+    "method": "Opened actual final-build PNG files at standard and compact dimensions and compared with the approved master; functional checks and user art approval are separate.",
+    "deviceRun": false,
+    "userArtApproval": false,
+    "referenceSha256": "facde0a0485a7a2a436d5a11aa12f7e2635d6ecef7b769136973fecb4bd4934b",
+    "reviewedImageHashes": {
+      "390-basic.png": "81dfde869c84a3897e7c8f02285055001e2581bc72e1935cebec0b5b848697cb",
+      "320-basic.png": "fc4c862fbaf1845feb5e9e251d5bc6133e263926a852793a029903e52388dd6a",
+      "390-heavy-selected.png": "031b43d53d720b32f63b4f19a22840cc82e696ca6c42017dc9a7412489eeed19",
+      "320-selected.png": "f56e2f3962a3b809d97dc86773be8aa7ffc42f269faf17e5ee03cfcdd0844702",
+      "320-page2.png": "db8e335863ff5f2f216d67fdfbe619d55d54a6e8885dea288328450a3b7bbe97",
+      "390-menu.png": "9be96265042ac8508194a800a6a2901be9b2c641d97bb724049e2b777f1c6629",
+      "320-menu.png": "39d51f064d4c8081d63ae4bd2377b1cd884c9aa04bd7715438bf3633a6d32076",
+      "390-inspection.png": "3bde38b422d0afb02e4d5e0ce15a7bce317400d1fd52f302a8117fafe88c3549",
+      "320-inspection.png": "ae4437bae2aa732953fb865ab5871fb7f4a146229f790f3743ba1c5c1e5b7868",
+      "390-asymmetric-expanded.png": "dadcd3a5de023a9f79338fb8a20a958b10c1ae8ef78775d5b950833aaf512bc7",
+      "320-asymmetric-expanded.png": "5be78cd8527298fa0f0dde51c02f97266e652f881eecb1f8b477b67d93834bba"
+    },
+    "remainingLimits": [
+      "生成母版没有可验证的字体源信息；当前按字形特征匹配，不声明同款或100%逐像素等同。",
+      "纹理来自可复用材质和确定性绘制，不是将整屏母版覆盖在交互上。",
+      "微信实体手机和用户最终美术认可尚未完成。"
+    ]
+  },
+  "regression": {
+    "fullDemo": {
+      "command": "node --test --test-concurrency=2 demo/tests/*.test.js",
+      "tests": 1002,
+      "passed": 1002,
+      "failed": 0,
+      "skipped": 0
+    },
+    "native": {
+      "command": "node --test --test-concurrency=2 spikes/wechat-minigame/tests/*.test.mjs",
+      "tests": 168,
+      "passed": 168,
+      "failed": 0,
+      "skipped": 0
+    },
+    "productionResources": {
+      "passed": true,
+      "resources": 33
+    },
+    "atlasMetadata": {
+      "passed": true,
+      "pngFilesUnchanged": 153,
+      "fix": "Three regional scale atlases retain their existing assertions; star chart uses its independent native-layout contract, production state/sizeMode, and actual artifact hashes."
+    }
+  },
+  "finalHashesRechecked": true
+}

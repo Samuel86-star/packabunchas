@@ -1,0 +1,57 @@
+{
+  "board": {
+    "width": 853,
+    "height": 1844
+  },
+  "regions": {
+    "goal": {
+      "x": 26,
+      "y": 155,
+      "w": 800,
+      "h": 153
+    },
+    "pocket": {
+      "x": 24,
+      "y": 1146,
+      "w": 806,
+      "h": 436
+    }
+  },
+  "edits": {
+    "goal": [
+      [
+        219,
+        173,
+        382,
+        112
+      ],
+      [
+        637,
+        178,
+        174,
+        108
+      ]
+    ],
+    "pocket": [
+      [
+        264,
+        1168,
+        322,
+        45
+      ],
+      [
+        52,
+        1232,
+        746,
+        301
+      ]
+    ]
+  },
+  "goalCount": 7,
+  "pocketCount": 15,
+  "source": "docs/game-design/gameplay/packing/ui-art/board.png",
+  "sourceSha256": "b0111ae00d6ee9db8e4c139ab71e660cdb14f6c5972aa7a26439091a2c6cccb1",
+  "coordinateConvention": "Native board pixels. Content only; no container size changes.",
+  "layout": "demo/tools/packing-art-review/component-states.html",
+  "deviceRun": false
+}

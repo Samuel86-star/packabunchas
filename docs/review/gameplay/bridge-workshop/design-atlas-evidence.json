@@ -1,0 +1,74 @@
+{
+  "kind": "historical-design-atlas",
+  "originalManifest": {
+    "kind": "design-document-sample",
+    "deviceRun": false,
+    "master": "../ui-art/initial.png",
+    "masterSha256": "f18532075686055efee5516425635b1191e724a071a00c84d08fea764212f537",
+    "state": "三件开局，已安装0/3",
+    "generator": "demo/tests/gameplay-design-atlas.mjs",
+    "spec": "spec.json",
+    "approval": "继承已有基准和明确修正；整理不扩大认可范围，也不代表变体或实装通过",
+    "artifacts": [
+      {
+        "file": "cover.png",
+        "sha256": "f18532075686055efee5516425635b1191e724a071a00c84d08fea764212f537",
+        "width": 853,
+        "height": 1844,
+        "role": "concept-copy",
+        "source": "../ui-art/initial.png",
+        "deviceRun": false,
+        "bytes": 2260103
+      },
+      {
+        "file": "states-sheet.png",
+        "sha256": "3ca954dd57f100abc0b7e085144841f7f883a41f7623c6b8df7c04d99fc407c7",
+        "width": 1120,
+        "height": 1968,
+        "role": "regional-state-rules",
+        "source": "states-sheet.html",
+        "deviceRun": false
+      },
+      {
+        "file": "sizes-sheet.png",
+        "sha256": "1123a5982086bf4c3eb98f19d1a88cb0549f387f4331c7686053fc6fa45a5076",
+        "width": 1120,
+        "height": 1501,
+        "role": "same-state-scale-check",
+        "source": "sizes-sheet.html",
+        "deviceRun": false
+      }
+    ],
+    "limits": [
+      "缺同状态320×568独立重排稿及触区验证。",
+      "幽影、错误、剖层、安装完成等仅有局部规则说明，未生成新的状态变体图。"
+    ],
+    "sizeMode": "same-master-scale-check",
+    "targets": [
+      [
+        390,
+        844
+      ],
+      [
+        320,
+        568
+      ]
+    ],
+    "coverSynchronized": true,
+    "stateAndSizeSheetsCurrentForMaster": false,
+    "currentConceptManifest": "../ui-art/manifest.json",
+    "migrationNote": "本轮只同步ui-art及cover；状态与尺寸总图尚未重导，旧视觉检查不能证明新母版。"
+  },
+  "originalCover": {
+    "file": "cover.png",
+    "sha256": "f18532075686055efee5516425635b1191e724a071a00c84d08fea764212f537",
+    "width": 853,
+    "height": 1844,
+    "role": "concept-copy",
+    "source": "../ui-art/initial.png",
+    "deviceRun": false,
+    "bytes": 2260103,
+    "userArtApproval": false,
+    "generator": "byte-copy of current imagegen concept"
+  }
+}

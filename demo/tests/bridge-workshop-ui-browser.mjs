@@ -1,0 +1,10 @@
+import {chromium} from 'playwright';import assert from 'node:assert/strict';
+const browser=await chromium.launch({headless:true}),errors=[],base=process.env.GAME_URL||'http://127.0.0.1:8777';
+try{for(const width of [1100,390,320]){const context=await browser.newContext({viewport:{width,height:width===320?568:900}}),page=await context.newPage();page.on('pageerror',e=>errors.push(String(e)));
+ await page.goto(base+'/demo/tools/bridge-workshop-preview/index.html');const handle=await page.locator('iframe').elementHandle(),frame=await handle.contentFrame();await frame.waitForFunction(()=>window.render_game_to_text&&JSON.parse(render_game_to_text()).regions.length);
+ const state=()=>frame.evaluate(()=>JSON.parse(render_game_to_text()));const q=await state();assert.equal(q.inspection.count,0);assert.deepEqual(q.textIssues,[]);assert(!q.regions.some(r=>/rotate|axes|confirm|select-|mode-/.test(r.id)));
+ await page.locator('iframe').scrollIntoViewIfNeeded();const box=await frame.locator('canvas').boundingBox(),r=q.regions.find(r=>r.id==='piece-A');await page.mouse.move(box.x+r.x+r.w/2,box.y+r.y+r.h/2);await page.mouse.down();assert.equal((await state()).drag.id,'A');await page.mouse.move(box.x+q.grid.ox,box.y+q.grid.oy);assert.equal((await state()).candidate.valid,false);await page.mouse.up();await frame.evaluate(()=>advanceTime(400));assert.equal((await state()).inspection.count,0);
+ const storage=await frame.evaluate(()=>({real:localStorage.getItem('star-bridge-workshop'),preview:localStorage.getItem('star-bridge-workshop-preview')}));assert.equal(storage.real,null);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await page.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(i=>{i.loading='eager';return i.decode();})));await page.screenshot({path:`/tmp/bridge-current-ui-${width}.png`,fullPage:true});await context.close();}
+ assert.deepEqual(errors,[]);console.log('PASS current UI page: live iframe, isolated storage, real press/drag/reject, images and responsive layout at 1100/390/320.');
+}finally{await browser.close();}

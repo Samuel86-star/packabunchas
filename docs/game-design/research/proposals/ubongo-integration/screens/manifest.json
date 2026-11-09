@@ -1,0 +1,180 @@
+{
+  "classification": "Original UI design proposals, not formal game runtime screenshots",
+  "renderer": "docs/game-design/research/proposals/ubongo-integration/design.js",
+  "geometrySources": [
+    "demo/fusion-lab/signal.js",
+    "demo/fusion-lab/bridge.js"
+  ],
+  "sources": [
+    "assets/art/journal-source/play/handmade/watercolor-sky.png",
+    "assets/art/journal-native/crumpled-paper.jpg",
+    "assets/art/journal-native/play-single.png",
+    "assets/art/journal-native/friends-ui.png",
+    "assets/art/journal-native/route-islands.png",
+    "assets/fonts/star-journal.ttf"
+  ],
+  "artMethod": "Existing approved material crops and deterministic Canvas geometry; no newly generated raster art",
+  "limits": [
+    "No new playable integration",
+    "No real iPhone/WeChat validation",
+    "Bridge island illustration temporarily reuses windmill island",
+    "Vehicles and letters are proposed feedback, not implemented game animations"
+  ],
+  "validation": {
+    "browserErrors": [],
+    "ruleStates": "passed",
+    "galleryWidths": [
+      1120,
+      390,
+      320
+    ],
+    "touchTargets": "proposed hit areas >=44px and inside canvas",
+    "playerStorage": "not written",
+    "visualReview": "manual review required separately"
+  },
+  "frames": [
+    {
+      "id": "route",
+      "file": "route.png",
+      "width": 390,
+      "height": 844,
+      "scale": 2,
+      "sha256": "355b7164d0a961f61bd8d77bfe1766de23488e353acb4437330e73d6740e28bf"
+    },
+    {
+      "id": "signal-initial",
+      "file": "signal-initial.png",
+      "width": 390,
+      "height": 844,
+      "scale": 2,
+      "sha256": "00a2fe91516f19abbe0a4c2aca02b94c650b8c2fe1c8b0ea5cc4489384746131",
+      "ruleState": {
+        "count": 0,
+        "geometry": true,
+        "complete": false
+      }
+    },
+    {
+      "id": "signal-select",
+      "file": "signal-select.png",
+      "width": 390,
+      "height": 844,
+      "scale": 2,
+      "sha256": "fd4720314132dae389dce2c3e018ab4e2c56a662f777e64d7b6618144042aba0",
+      "ruleState": {
+        "count": 1,
+        "geometry": true,
+        "complete": false
+      }
+    },
+    {
+      "id": "signal-error",
+      "file": "signal-error.png",
+      "width": 390,
+      "height": 844,
+      "scale": 2,
+      "sha256": "7133058bdbf277179db0b72865c9e280acf9dc2d0e3fc0a897088278a36832f6",
+      "ruleState": {
+        "count": 2,
+        "geometry": true,
+        "complete": false
+      }
+    },
+    {
+      "id": "signal-complete",
+      "file": "signal-complete.png",
+      "width": 390,
+      "height": 844,
+      "scale": 2,
+      "sha256": "61da65ad10d7cb482d417a32f86bce2ecde243644472c3946f38298f3a2140d1",
+      "ruleState": {
+        "count": 7,
+        "geometry": true,
+        "complete": true
+      }
+    },
+    {
+      "id": "bridge-initial",
+      "file": "bridge-initial.png",
+      "width": 390,
+      "height": 844,
+      "scale": 2,
+      "sha256": "bf9ac8c4c0a1fce4426a32268013d788be46cc0c3bd395303d318d01c5658d27",
+      "ruleState": {
+        "count": 0,
+        "geometry": true,
+        "complete": false,
+        "volume": 0
+      }
+    },
+    {
+      "id": "bridge-rotate",
+      "file": "bridge-rotate.png",
+      "width": 390,
+      "height": 844,
+      "scale": 2,
+      "sha256": "5e4d62512f5efa867e88a85dc827df95c1b1a6f72a9585f1cd3002bb19ac91d7",
+      "ruleState": {
+        "count": 0,
+        "geometry": true,
+        "complete": false,
+        "volume": 0
+      }
+    },
+    {
+      "id": "bridge-error",
+      "file": "bridge-error.png",
+      "width": 390,
+      "height": 844,
+      "scale": 2,
+      "sha256": "2c2b4d581063b44e783849531276116613ab09a88c1a78055ef94164a9efd472",
+      "ruleState": {
+        "count": 3,
+        "geometry": true,
+        "complete": false,
+        "volume": 15
+      }
+    },
+    {
+      "id": "bridge-complete",
+      "file": "bridge-complete.png",
+      "width": 390,
+      "height": 844,
+      "scale": 2,
+      "sha256": "a6bce58fc56cb7e940ab0c42480e968a74addfc3f03c2d8edba8dc71f0a8a48d",
+      "ruleState": {
+        "count": 3,
+        "geometry": true,
+        "complete": true,
+        "volume": 15
+      }
+    },
+    {
+      "id": "signal-small",
+      "file": "signal-small.png",
+      "width": 320,
+      "height": 568,
+      "scale": 2,
+      "sha256": "74913b35fdb4f23b9257a17c181c95adefdfd990047b8e05770aef31ffd88f39",
+      "ruleState": {
+        "count": 1,
+        "geometry": true,
+        "complete": false
+      }
+    },
+    {
+      "id": "bridge-small",
+      "file": "bridge-small.png",
+      "width": 320,
+      "height": 568,
+      "scale": 2,
+      "sha256": "581626bf2060bd6a2c1e187f1cdaf7a6c871b0c51ac082f917a6086cad058199",
+      "ruleState": {
+        "count": 0,
+        "geometry": true,
+        "complete": false,
+        "volume": 0
+      }
+    }
+  ]
+}

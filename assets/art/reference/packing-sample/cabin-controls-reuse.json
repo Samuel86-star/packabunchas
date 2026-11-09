@@ -1,0 +1,12 @@
+{
+  "generator": "built-in image_gen.imagegen",
+  "useCase": "precise-object-edit",
+  "source": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-fa9185aa-b283-48c1-b5bb-dda0955fca94.png",
+  "prompt": "Precise-object-edit. Image1 is the edit target; image2 is ONLY color/material reference for its playable cabin floor. Preserve image1's complete original composition, exact grids, geometry, panels, labels, mechanisms, fixtures and text. Change ONLY the empty playable floor pigments to match image2's muted slightly gray BLUE-TEAL floor, subtle textile/paper grain. Current floors are too emerald green and saturated; use the SAME muted dark blue-teal as image2's large main grid. Every playable cell in all panels shares this one material, inside/outside turn frames, left/right, locked/unlocked; no yellow, light blue, emerald-green region coding. Retain grid lines and thin ivory strokes. Also replace ONLY the glyph inside EVERY existing round rotation disc with the SAME established rotation glyph: small hollow square at lower-left, with ONE clockwise quarter-turn curved arrow above the square, bending right then downward with its single arrowhead pointing DOWN on the right. Not full circular arrows. Preserve active ivory and disabled muted-beige states exactly. Four panels each have two3x3 cabins: first independent no locks; second both unlocked; third LEFT lock closed, LEFT turn grey; fourth RIGHT lock closed, RIGHT turn grey. Do not alter those locks or nameplates, never darken or tint locked floors.Do not modify ships, palette outside floors, panel sizing or background. Return only edited image1, no reference collage. Maintain identical canvas aspect ratio.",
+  "referenceRoles": {
+    "target": "cabin-controls",
+    "style": "concepts/board.png retains approved screen layout; original single-ui.png and demo/journal-ui.js:board establish shared cabin-floor semantics",
+    "rotation": "demo/render.js:iconShape rotate; demo/journal-ui.js:controls and dock share one square-and-clockwise-turn glyph"
+  },
+  "deviceRun": false
+}

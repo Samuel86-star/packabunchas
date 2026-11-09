@@ -1,0 +1,122 @@
+<div id="pinke-design-lab">
+  <style>
+    #pinke-design-lab {display:grid;gap:calc(var(--font-size-base)*.8);color:var(--foreground)}
+    #pinke-design-lab .choices {display:flex;flex-wrap:wrap;gap:8px}
+    #pinke-design-lab button {min-height:44px}
+    #pinke-design-lab .board {display:block;max-width:360px;width:calc(100% - 24px);margin:0 auto;overflow:visible}
+    #pinke-design-lab .board text {fill:var(--foreground);font-family:inherit;font-size:16px;font-weight:500;text-anchor:middle;dominant-baseline:central}
+    #pinke-design-lab .grid {fill:var(--muted);stroke:var(--border);stroke-width:1}
+    #pinke-design-lab .piece {stroke:var(--foreground);stroke-opacity:.3;stroke-width:1.5;stroke-linejoin:round}
+    #pinke-design-lab .text-small {color:var(--muted-foreground)}
+    #pinke-design-lab .detail {min-height:3em}
+  </style>
+  <div class="choices" aria-label="示意玩法">
+    <button class="btn" data-mode="route" aria-pressed="true">顺路接送</button>
+    <button class="btn" data-mode="turn" aria-pressed="false">借船转身</button>
+  </div>
+  <h3 data-title>长途伙伴，坐在哪一排？</h3>
+  <div data-rule class="text-small"></div>
+  <div class="choices" data-branches aria-label="选择初始摆法">
+    <button class="btn" data-branch="edge" aria-pressed="true">P 坐最上排</button>
+    <button class="btn" data-branch="middle" aria-pressed="false">P 坐第二排</button>
+  </div>
+  <div data-stage class="tabular-nums"></div>
+  <svg class="board" viewBox="0 0 280 288" role="img" aria-label="提案规则的逐步棋格示意"></svg>
+  <div data-waiting class="text-small"></div>
+  <div data-detail class="detail" aria-live="polite"></div>
+  <div class="choices">
+    <button class="btn" data-prev>上一步</button>
+    <button class="btn btn-primary" data-next>下一步</button>
+    <button class="btn" data-play aria-pressed="false">播放步骤</button>
+  </div>
+  <div class="text-small">规则示意 · 未接入游戏 · 字母代指伙伴；不是正式游戏界面</div>
+  <script type="application/json" id="pinke-design-data">
+  {
+    "route": {
+      "edge": [
+        {"board":["PPPP","YYYY","CCDD","CCDD"],"stage":"本站 · 两种摆法都能出发","detail":"先看行程：下一站 Y、C 下船，U、V 两位四格 L 上船。","waiting":"留到终点：P、D｜下一站下船：Y、C"},
+        {"board":["PPPP","....","..DD","..DD"],"stage":"下一站 · Y、C 已下船","detail":"空出的 8 格连成一片。P、D 保持原位。","waiting":"候船：U、V，各为一位四格 L，可在登船前旋转"},
+        {"board":["PPPP","UVVV","UVDD","UUDD"],"stage":"下一站 · U、V 都能登船","detail":"两位 L 恰好嵌合。你在上一站安排的位置，现在派上了用场。","waiting":"全部 16 格已占满；没有挪动留船伙伴"},
+        {"board":["....","....","....","...."],"stage":"终点 · 全员送达","detail":"完成的是整段旅程，而不只是第一站装满。","waiting":"P、D、U、V 均已到达自己的目的站"}
+      ],
+      "middle": [
+        {"board":["YYYY","PPPP","CCDD","CCDD"],"stage":"本站 · 两种摆法都能出发","detail":"这里没有立即报错。问题出在下一站将留下什么形状。","waiting":"留到终点：P、D｜下一站下船：Y、C"},
+        {"board":["....","PPPP","..DD","..DD"],"stage":"下一站 · 同样空出 8 格","detail":"P 把空位隔成四格直条和四格方块，任何一块都放不下一位 L。","waiting":"U、V 仍在候船；可免费回到上一站换摆法"},
+        {"board":["YYYY","PPPP","CCDD","CCDD"],"stage":"免费回退 · 修订上一站安排","detail":"回退恢复完整名单与布局。改选“P 坐最上排”，再推演一次。","waiting":"没有生命、货币或伙伴关系损失"}
+      ]
+    },
+    "turn": [
+      {"board":["...","...","...","#.."],"stage":"观察 · 长条最终需要竖着","detail":"H 是三格重型长条，不能单独旋转。上方 3×3 是转舱。","waiting":"候船：H 横向三格条，C、D 各为 2×2 方块"},
+      {"board":["HHH","...","...","#.."],"stage":"第一步 · H 先登船","detail":"先坐顶排只是临时位置；候船区的伙伴不会随船转。","waiting":"候船：C、D；H 已进入转舱"},
+      {"board":["..H","..H","..H","#.."],"stage":"第二步 · 整舱顺时针转 90°","detail":"H 随船从顶排转到右列。它没有执行单体旋转。","waiting":"底部两格不属于转舱，不随转动改变"},
+      {"board":["H..","H..","H..","#.."],"stage":"第三步 · 把竖着的 H 移到左边","detail":"朝向已经解决；接下来为两位方块留出完整区域。","waiting":"候船：C、D"},
+      {"board":["HCC","HCC","H..","#.."],"stage":"第四步 · C 登船","detail":"C 占右上 2×2，右下仍留着一个 2×2 空位。","waiting":"候船：D"},
+      {"board":["HCC","HCC","HDD","#DD"],"stage":"第五步 · D 登船，全员送达","detail":"先去临时位置，借船改变朝向，再抵达终局。","waiting":"3＋4＋4＝11 格；这是一条合法路线，未声明最优"}
+    ]
+  }
+  </script>
+  <script>
+  (() => {
+    const root=document.getElementById('pinke-design-lab');
+    const data=JSON.parse(root.querySelector('#pinke-design-data').textContent);
+    let mode='route',branch='edge',step=0,timer=null;
+    const $=s=>root.querySelector(s);
+    const seq=()=>mode==='turn'?data.turn:data.route[branch];
+    function stop(){if(timer)clearInterval(timer);timer=null;$('[data-play]').textContent='播放步骤';$('[data-play]').setAttribute('aria-pressed','false');}
+    function save(){window.openai?.setWidgetState?.({modelContent:{proposal:mode,layout:branch,step},privateContent:null})?.catch(()=>{});}
+    function render(){
+      const list=seq();step=Math.min(Math.max(0,step),list.length-1);const s=list[step];
+      $('[data-title]').textContent=mode==='route'?'长途伙伴，坐在哪一排？':'它不能自己转，船能不能帮忙？';
+      $('[data-rule]').textContent=mode==='route'?'提案规则：出发后，留船者的位置保留到目的站；可免费回退。':'已有规则的新教学题：重型不能单独转；上方 3×3 可整体转动。';
+      $('[data-branches]').hidden=mode!=='route';
+      $('[data-branches]').style.display=mode==='route'?'flex':'none';
+      root.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+      root.querySelectorAll('[data-branch]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.branch===branch)));
+      $('[data-stage]').textContent=`${step+1} / ${list.length} · ${s.stage}`;
+      $('[data-detail]').textContent=s.detail;$('[data-waiting]').textContent=s.waiting;
+      $('[data-prev]').disabled=step===0;$('[data-next]').disabled=step===list.length-1;
+      const c=58,x0=mode==='turn'?53:24,y0=20;
+      let out='<title>'+s.stage+'</title><desc>'+s.detail+'</desc>';
+      const groups={};
+      s.board.forEach((row,y)=>[...row].forEach((id,x)=>{
+        if(id==='#')return;
+        out+=`<rect class="grid" x="${x0+x*c}" y="${y0+y*c}" width="${c}" height="${c}" rx="3"/>`;
+        if(id!=='.')(groups[id]??=[]).push([x,y]);
+      }));
+      const series={P:1,Y:2,C:3,D:4,U:5,V:6,H:1};
+      Object.entries(groups).forEach(([id,cells])=>{
+        const has=(x,y)=>cells.some(v=>v[0]===x&&v[1]===y);
+        let path='';
+        for(const [x,y] of cells){
+          const px=x0+x*c,py=y0+y*c;
+          if(!has(x,y-1))path+=`M${px},${py}h${c}`;
+          if(!has(x+1,y))path+=`M${px+c},${py}v${c}`;
+          if(!has(x,y+1))path+=`M${px+c},${py+c}h${-c}`;
+          if(!has(x-1,y))path+=`M${px},${py+c}v${-c}`;
+          out+=`<rect x="${px}" y="${py}" width="${c+.2}" height="${c+.2}" fill="var(--viz-series-${series[id]})" fill-opacity=".3"/>`;
+        }
+        out+=`<path class="piece" d="${path}" fill="none"/>`;
+        const center=cells[Math.floor((cells.length-1)/2)];
+        out+=`<text x="${x0+(center[0]+.5)*c}" y="${y0+(center[1]+.5)*c}">${id}</text>`;
+      });
+      if(mode==='turn')out+=`<rect x="${x0-4}" y="${y0-4}" width="${c*3+8}" height="${c*3+8}" rx="5" fill="none" stroke="var(--foreground)" stroke-width="2"/><text x="140" y="274">上方粗框：可转动船舱</text>`;
+      else out+='<text x="140" y="274">4 × 4 船舱 · 每位伙伴轮廓固定</text>';
+      $('.board').innerHTML=out;
+    }
+    root.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{stop();mode=b.dataset.mode;step=0;render();save();}));
+    root.querySelectorAll('[data-branch]').forEach(b=>b.addEventListener('click',()=>{stop();branch=b.dataset.branch;step=0;render();save();}));
+    $('[data-next]').addEventListener('click',()=>{stop();step++;render();save();});
+    $('[data-prev]').addEventListener('click',()=>{stop();step--;render();save();});
+    $('[data-play]').addEventListener('click',()=>{
+      if(timer){stop();return;}
+      if(step===seq().length-1)step=0;render();
+      $('[data-play]').textContent='暂停';$('[data-play]').setAttribute('aria-pressed','true');
+      timer=setInterval(()=>{step++;render();if(step>=seq().length-1){stop();save();}},2200);
+    });
+    function restore(s){if(!s)return;const nextMode=s.proposal==='turn'?'turn':'route',nextBranch=s.layout==='middle'?'middle':'edge',nextStep=Number.isInteger(s.step)?s.step:0;if(nextMode===mode&&nextBranch===branch&&nextStep===step)return;stop();mode=nextMode;branch=nextBranch;step=nextStep;render();}
+    render();restore(window.openai?.widgetState?.modelContent);
+    window.addEventListener('openai:set_globals',e=>restore(e.detail?.globals?.widgetState?.modelContent));
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+  })();
+  </script>
+</div>

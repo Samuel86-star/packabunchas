@@ -1,0 +1,72 @@
+Use case: infographic-diagram. Create a precise Chinese product-design storyboard for cozy handmade space puzzle Packabunchas. Landscape large image, 8 equal panels in TWO ROWS OF FOUR, reading order top row 1,2,3,4 then bottom row 5,6,7,8. This is a paper gameplay diagram, not a production phone UI. Warm parchment, fine warm brown ink, minimal watercolor edges, creamy spaceship cabin frame, plush embroidered pieces. Mathematical grid accuracy takes priority over decoration. No perspective distortion.
+
+Title: “A · 先让自己退开，才能给伙伴让路”
+Rule strip clearly readable: “本站：绿色下船｜紫色、奶油色留船，可移动”
+Second rule strip: “只平移，不旋转；不能提起跨过伙伴；随时撤销”
+Each panel MUST have exactly the SAME 4 by 4 square grid, same size and identical EXIT. The bottom boundary has an OPEN doorway spanning columns 2 and 3 ONLY. Column 1 and column 4 bottom edges are solid dark brown wall segments. Left, right, top borders all walls. Show a wide pale ramp directly below columns 2-3, label “出口”. No bars crossing the open part. Label grid columns 1 2 3 4 above each. No airlock or mechanical obstacles inside.
+Characters: G one green solid square 2x2 (4 cells), P one lavender horizontal domino 1 high x2 wide (2 cells), C one cream/apricot vertical domino 2 high x1 wide (2 cells). Same exact shape, size, orientation and face throughout. NEVER rotate, stretch or shrink any character. Each has ONE face on its filled body. Draw grid lines in empty spaces only. Cells occupied by same character join seamlessly. Small subtle G P C labels on bodies support reading.
+Matrices below are EXACT final states per panel, each row top to bottom, columns left to right. Period = EMPTY dark desaturated blue cell. No other characters/objects may occupy any grid cell.
+
+PANEL 1 heading “1 · 直接向下？不通”
+.GGC
+.GGC
+.PP.
+....
+A short green down arrow STOPPING at lavender, with tiny muted coral collision mark, never through it. Caption “紫色挡住出口；右侧也被占住”.
+
+PANEL 2 heading “2 · 绿色先向左”
+GG.C
+GG.C
+.PP.
+....
+Small green LEFT arrow above board, not inside cells. Caption “先偏离出口，给右边腾位”.
+
+PANEL 3 heading “3 · 紫色右移一格”
+GG.C
+GG.C
+..PP
+....
+Lavender RIGHT arrow below heading. Caption “仍不能上移：奶油色挡着”.
+
+PANEL 4 heading “4 · 绿色下移两格”
+...C
+...C
+GGPP
+GG..
+Green DOWN arrow in margin. Caption “停在左下，把上方让出来”.
+Green remains INSIDE grid, occupying rows3,4 columns1,2. It does NOT exit, because column1 bottom is wall.
+
+PANEL 5 heading “5 · 奶油色移到最左”
+C...
+C...
+GGPP
+GG..
+Cream LEFT arrow above. Caption “上方空了，奶油色才能横穿”.
+C has shifted LEFT THREE CELLS through the empty upper rows, retains vertical2 shape.
+
+PANEL 6 heading “6 · 紫色上移两格”
+C.PP
+C...
+GG..
+GG..
+Lavender UP arrow in margin. Caption “紫色退到上方，通道打开”.
+P is still horizontal2 in row1 columns3,4. C is vertical2 col1 rows1,2. G still lowerleft square.
+
+PANEL 7 heading “7 · 绿色右移一格”
+C.PP
+C...
+.GG.
+.GG.
+Green RIGHT arrow in margin. Caption “现在才对准两格宽舱门”.
+
+PANEL 8 heading “8 · 绿色完整离船”
+C.PP
+C...
+....
+....
+Show GREEN SAME 2x2 square character fully OUTSIDE below ramp, with enough vertical space and no cropping, a gentle smile. C and P unchanged inside. Caption “绿色到站，两位伙伴继续旅程”.
+Do not show G shrunk or as a single cell outside; body size same as grid 2x2. Ensure panel height allows exterior body; all panels may have same generous bottom margin.
+
+Bottom footer, readable: “区别：从找合法落点，转为安排连续通路。仍属滑块解谜，并非全新品类。”
+Small footer: “纸面候选 · 一条可行路线 · 未证明最优 · 非实装”
+Avoid glossy plastic, neon, timed scoring, stars, m* certification, arbitrary checkpoints, extra characters, extra moves, hidden gates. No misleading green check marks on partial states. This diagram must let the viewer verify EACH grid transition.

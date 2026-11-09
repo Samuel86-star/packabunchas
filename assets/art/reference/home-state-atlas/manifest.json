@@ -1,0 +1,203 @@
+{
+  "kind": "generated-design",
+  "generatedOn": "2026-11-06",
+  "tool": "image_gen.imagegen (built-in)",
+  "base": "docs/game-design/home/concepts/clean-lobby.png",
+  "baseSha256": "e0e98f7d7680cc6e89ed64b71a8d3629b75719322ed42b4dc7aee434bb195c4b",
+  "approval": "Base approved; derived state and size mockups newly generated, not individually user-approved.",
+  "prompts": "prompts.json",
+  "frames": [
+    {
+      "file": "390-home-progress.png",
+      "scene": "home-progress",
+      "title": "旅途中",
+      "viewport": [
+        390,
+        844
+      ],
+      "pixelSize": [
+        854,
+        1842
+      ],
+      "sha256": "48e1eb29590a2b0c44598ac42c5cffe8148287293f7188df18d39b0c299d65ce",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-172ce79b-fa6a-4edb-abdf-b390f18c0cc8.png",
+      "promptKey": "390-home-progress"
+    },
+    {
+      "file": "320-home.png",
+      "scene": "home",
+      "title": "初次进入",
+      "viewport": [
+        320,
+        568
+      ],
+      "pixelSize": [
+        935,
+        1682
+      ],
+      "sha256": "fa9d1801c7c6b5d1d203ab277ef00d720877960b39479540e2e32c34d63a1fe9",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-93097057-c4ff-44e1-b043-deb37891dbd2.png",
+      "promptKey": "320-home"
+    },
+    {
+      "file": "320-home-living.png",
+      "scene": "home-living",
+      "title": "待机氛围",
+      "viewport": [
+        320,
+        568
+      ],
+      "pixelSize": [
+        935,
+        1681
+      ],
+      "sha256": "67c46e5ac817688844cc03c9d0c8f343b77e762ab9a94109903dea502186bfd3",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-1fe58168-3ef3-49ed-b5bf-691ac773a23e.png",
+      "promptKey": "320-home-living"
+    },
+    {
+      "file": "390-home-chapter.png",
+      "scene": "home-chapter",
+      "title": "跨章继续",
+      "viewport": [
+        390,
+        844
+      ],
+      "pixelSize": [
+        854,
+        1842
+      ],
+      "sha256": "d146a67e54c798e45362db8d4da9e8f865181b4d1779621f1f2f14a06d6bdd3e",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-de4449f1-7c77-4df4-ad85-1275fd5496f0.png",
+      "promptKey": "390-home-chapter"
+    },
+    {
+      "file": "390-home-complete.png",
+      "scene": "home-complete",
+      "title": "全部通关",
+      "viewport": [
+        390,
+        844
+      ],
+      "pixelSize": [
+        854,
+        1842
+      ],
+      "sha256": "02a568f1d48b619c5d644953574b4f0e2eaa6b1c204d7ae7f85a5d3d3fb227f4",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-ffc5a4da-64e9-4c0b-bd5a-eafe8f53c87b.png",
+      "promptKey": "390-home-complete"
+    },
+    {
+      "file": "390-home-save-protected.png",
+      "scene": "home-save-protected",
+      "title": "存档保护",
+      "viewport": [
+        390,
+        844
+      ],
+      "pixelSize": [
+        854,
+        1842
+      ],
+      "sha256": "928d49c677e230da1997711a868b82d812384cb045fa54d7dece5c5c3dcbdd73",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-77229afd-9b2a-435d-9369-db7646f55311.png",
+      "promptKey": "390-home-save-protected"
+    },
+    {
+      "file": "390-home.png",
+      "scene": "home",
+      "title": "初次进入",
+      "viewport": [
+        390,
+        844
+      ],
+      "pixelSize": [
+        854,
+        1842
+      ],
+      "sha256": "ab382cd306096588e88c4bad639411eae4864ab01a5e21c895646ed48bc9d5de",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-591751b9-1cd4-4868-a085-7707e3faeee0.png",
+      "promptKey": "390-home"
+    },
+    {
+      "file": "390-home-living.png",
+      "scene": "home-living",
+      "title": "待机氛围",
+      "viewport": [
+        390,
+        844
+      ],
+      "pixelSize": [
+        854,
+        1842
+      ],
+      "sha256": "e542f976566e9630bffee24aadc875aabc8f9ab64e7fe84dd4a75d8cb251f31f",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-eb514d1c-283b-4475-a497-a9d35aa69d9a.png",
+      "promptKey": "390-home-living"
+    },
+    {
+      "file": "320-home-progress.png",
+      "scene": "home-progress",
+      "title": "旅途中",
+      "viewport": [
+        320,
+        568
+      ],
+      "pixelSize": [
+        941,
+        1672
+      ],
+      "sha256": "4dddac510bb9173d5eb7987d9721b65c0322970e64cb9323aebf800bfbe2bee0",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-ba264c63-b3e1-4ac1-ad05-2b1f8762e77f.png",
+      "promptKey": "320-home-progress"
+    },
+    {
+      "file": "320-home-chapter.png",
+      "scene": "home-chapter",
+      "title": "跨章继续",
+      "viewport": [
+        320,
+        568
+      ],
+      "pixelSize": [
+        941,
+        1672
+      ],
+      "sha256": "9eb946ccdf14461c7f1308a295e156a782be0fe883d661b359ce2c0a5f48335b",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-aacd2ff6-a79a-4e0a-bb5d-6375b6b886f7.png",
+      "promptKey": "320-home-chapter"
+    },
+    {
+      "file": "320-home-complete.png",
+      "scene": "home-complete",
+      "title": "全部通关",
+      "viewport": [
+        320,
+        568
+      ],
+      "pixelSize": [
+        941,
+        1672
+      ],
+      "sha256": "8dec38ed053a2100515819307d0aaab896231a3302ab18a0c2051297fdeeb749",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-d0a45b61-a30e-4280-9019-8d46ddca195e.png",
+      "promptKey": "320-home-complete"
+    },
+    {
+      "file": "320-home-save-protected.png",
+      "scene": "home-save-protected",
+      "title": "存档保护",
+      "viewport": [
+        320,
+        568
+      ],
+      "pixelSize": [
+        941,
+        1672
+      ],
+      "sha256": "2e738e58ea2fecd38240e83735f0575b243e461e6acd7ec29c736142ef5acf20",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-61383c14-5f5d-480d-ab04-85fee55ece7e.png",
+      "promptKey": "320-home-save-protected"
+    }
+  ]
+}

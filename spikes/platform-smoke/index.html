@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Canvas platform smoke</title>
+<style>body{margin:0;background:#263b43;display:flex;justify-content:center}canvas{margin:16px;width:min(320px,calc(100vw - 32px));height:auto;aspect-ratio:2/3;touch-action:none}</style>
+<canvas aria-label="Canvas host smoke"></canvas><script type="module">
+import {startSmoke} from './smoke.mjs';import {webHost} from './web-host.mjs';
+window.platformSmoke=startSmoke(webHost(window,document.querySelector('canvas')));
+</script></html>

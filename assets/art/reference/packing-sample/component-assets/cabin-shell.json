@@ -1,0 +1,10 @@
+{
+  "prompt": "Use case: background-extraction / precise-object-edit. Reference is the approved cabin-controls sheet. Extract ONLY the upper-left cream-painted retro star ship cabin as ONE standalone reusable transparent RGBA asset. Preserve its full silhouette, side lamps, cream and teal wooden-painted hull, little legs and central landing ramp, cozy matte watercolor textures and copper rim. Remove both top round turn buttons and both left/right nameplates, replacing their places seamlessly with the existing cream painted hull. Remove the central vertical copper divider and ALL floor grid lines. The interior must be a single uniform dark deep-teal empty rectangular felt floor with width:height exactly 2:1. Keep the interior large, at least 72% of total ship width. Entire outer ship silhouette including legs/ramp visible, tight transparent margin. NO surrounding paper, no text, no icons, no numbers, no separate panels, no glow haze, no new ornaments. ONE clean complete wide cabin empty asset, suitable for deterministic UI controls and grid layered on top.",
+  "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-3b1daeef-f18d-493a-9bbc-9b52c08e6706.png",
+  "tool": "built-in image_gen",
+  "file": "assets/art/reference/packing-sample/component-assets/cabin-shell.png",
+  "reference": "docs/game-design/gameplay/packing/ui-art/details/cabin-controls.png",
+  "usage": "Material-only blank shell. Aperture remains wide; exact square-cell board is centered within it, without stretching the shell or deriving geometry from the raster.",
+  "deviceRun": false,
+  "status": "new material extraction pending user review"
+}

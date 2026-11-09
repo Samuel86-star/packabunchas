@@ -1,0 +1,47 @@
+{
+  "j01": {
+    "prompt": "Use case illustration-story. Create a clean FULL BLEED portrait 2:3 watercolor storybook painting for a beginner six-piece puzzle. No UI, text, borders, numbers, puzzle cuts. A huge round copper-rimmed window of a cozy cream and teal spaceship, centered and occupying most of the frame; through the circular window a single large glowing golden star in deep blue night with two cream clouds. Lower third cozy window sill with soft green plush companion looking up, a small folded cream blanket. Round window rim must visibly curve across all horizontal thirds; distinguish upper night sky and lower warm cabin. Broad simple forms readable in six pieces. Matte watercolor/gouache paper and restrained warm lamplight, hand-painted, no glossy plastic, no busy detail. Use reference only for aesthetic. Continuous rectangular painting not an isolated window asset.",
+    "output": "Generated images are saved to /Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd as /Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-23080f0a-a90b-4fe5-8ec9-fae101a2ecfd.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+    "tool": "built-in image_gen.imagegen",
+    "reference": "j04.png",
+    "transparentBackground": false,
+    "outputFile": "j01.png",
+    "role": "representative-design-clean-painting-not-full-production"
+  },
+  "j03": {
+    "prompt": "Use case illustration-story. Clean FULL BLEED square watercolor storybook puzzle illustration for nine pieces. No text, no interface, no puzzle seams, no borders. Interior of a cozy cream-and-teal starship cabin, broad elegant copper-rimmed circular porthole in upper RIGHT showing night sky and one little star. A large blush-pink flower in a small cream ceramic pot occupies LOWER LEFT corner, with clearly shaped leaves. A blue-green cloth ribbon flows diagonally through CENTER past a simple cream notebook and warm lamp. A wooden shelf in lower right and cream fabric make distinct silhouettes; every third has readable clues. Art is one continuous hand-painted scene, matte gouache/watercolor texture, warm and restrained, no plastic 3D highlights, no figures or characters, no busy tiny detail. Match supplied reference aesthetic only, not layout. Square aspect ratio.",
+    "output": "Generated images are saved to /Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd as /Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-a0774d72-057f-4fcf-8e3c-626d904d3886.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+    "tool": "built-in image_gen.imagegen",
+    "reference": "j04.png",
+    "transparentBackground": false,
+    "outputFile": "j03.png",
+    "role": "representative-design-clean-painting-not-full-production"
+  },
+  "j04": {
+    "prompt": "Use case: illustration-story. Asset: clean full puzzle illustration for J04 First Star Chart, portrait 3:4 aspect ratio, no interface. Use the attached existing game screen ONLY as the visual-world and composition reference; create the COMPLETE continuous picture that the puzzle is depicting. Single edge-to-edge painting, absolutely no puzzle seams, no borders, labels, writing, numbers, UI, parchment cards, or cutout holes. Composition: top half a crescent moon at upper left, curling quiet golden navigation trail through teal blue night sky in the center, a cream-and-teal domed observatory with telescope on a small rocky floating island at upper right. Lower half: cream/teal riveted cozy retro starship landed at lower left with round glowing hatch, sweeping cream cloud contours and quiet grassy shoreline across the middle lower portion, a distinct small warm lighthouse on lower right coast. All parts must form ONE visually continuous storybook illustration. Keep every bottom-third region identifiable through big shore/cloud/ship contours, not blank near-solid sky. Premium hand-painted watercolor/gouache picture-book, matte tactile paper, gentle warm interior lamps, restrained fine grain, large readable shapes; no plastic, no glossy 3D render, no heavy bloom, no excessive tiny stars. No text anywhere. Aspect ratio portrait 3:4.",
+    "output": "Generated images are saved to /Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd as /Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-64b7051f-ba8f-4d14-8a0a-2d3857f26551.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+    "tool": "built-in image_gen.imagegen",
+    "reference": "ui-reference.png",
+    "transparentBackground": false,
+    "outputFile": "j04.png",
+    "role": "representative-design-clean-painting-not-full-production"
+  },
+  "j07": {
+    "prompt": "Use case: illustration-story. Create one complete portrait 3:4 clean puzzle painting for a cozy nautical fairy-tale game. Match the attached watercolor storybook style ONLY, not its UI. NO text, NO border, NO interface, NO puzzle seams or holes. A tall warm cream lighthouse occupies the RIGHT THIRD of the painting, its top at about 27% height, shaft crossing the middle, base at 87% height. A distinct almost horizontal coastal horizon crosses around 64% height, with cliffs and a soft teal sea. Left side has a small cream-and-teal retro starship at a wooden pier, hanging lanterns, varied broad cloud contours and a crescent moon in the upper left; readable different shapes in every portion. Lighthouse tower must be clearly vertical and coastline clearly horizontal, so rotating a piece makes orientation recognizable. Gentle nautical storybook watercolor/gouache on matte paper; simplified foliage, hand-painted warm windows, subdued copper, no plastic shine, no 3D render, no oversaturated busy tiny details. Full bleed, complete continuous scenic illustration, portrait 3:4.",
+    "output": "Generated images are saved to /Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd as /Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-182bbd12-d4f2-4ee4-80f1-ba58dbff56d9.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+    "tool": "built-in image_gen.imagegen",
+    "reference": "ui-reference.png",
+    "transparentBackground": false,
+    "outputFile": "j07.png",
+    "role": "representative-design-clean-painting-not-full-production"
+  },
+  "j21": {
+    "prompt": "Use case: illustration-story. One complete clean FULL BLEED portrait 4:5 watercolor puzzle painting, no writing, no interface, no borders, no puzzle cuts. Visual reference attached only for cozy hand-painted fairy-tale world/material. Scene 'The Complete Journey': a continuous nautical star-island archipelago at dusk. Upper left crescent moon above a cream star observatory on rocky floating island. Upper right a taller wooded island with a modest warm railway station. Middle left a cozy cream-and-teal starship passing curved clouds, middle right a lighthouse standing upright at a harbor. Lower-left through lower-middle a LONG CURVED STONE BRIDGE with big clearly readable arch openings leading toward the lower-right harbor with two tiny warm star-carts. In particular at approximately x37%, y70% show a visually distinct bridge arch crossed by a curving golden path, recognizable when cut into a puzzle cell. Foreground grassy quay, different flowers, sea, rocks and posts provide distinct big silhouettes across the bottom fifth. Gentle large quiet shapes, asymmetrical diverse silhouettes in all quadrants, storybook paper matte gouache, subtle natural grain, warm light only in lamps and windows. Not 3D plastic, not busy clipart montage, no tiny writing or signs. It must read as one coherent landscape, not separate icons. Portrait4:5.",
+    "output": "Generated images are saved to /Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd as /Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-5be12a61-cb72-4a19-81bd-24ed13ef05c6.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+    "tool": "built-in image_gen.imagegen",
+    "reference": "ui-reference.png",
+    "transparentBackground": false,
+    "outputFile": "j21.png",
+    "role": "representative-design-clean-painting-not-full-production"
+  }
+}

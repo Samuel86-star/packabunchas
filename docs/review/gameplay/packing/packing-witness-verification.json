@@ -1,0 +1,1558 @@
+{
+  "checkedAt": "2026-11-08T10:21:26.256Z",
+  "command": "node demo/tests/packing-witness-verification.mjs",
+  "scope": "Read-only replay of the Markdown witnesses against the formal slow-mode rule engine",
+  "nodeVersion": "v25.9.0",
+  "rulesVersion": "packing-slow:1",
+  "sourceHashes": {
+    "docs/game-design/gameplay/packing/planning/level-design/levels.md": "971c37fae9574d1166f43769c2d5cb6489ea54bc4c2bd1838330a0cacd07acfb",
+    "demo/core.js": "edf749f2d0d6ffd3fb5c02a758ee7f6d8c66ec361aff0978ad332e906b9ec362",
+    "demo/packing-campaign.js": "e2840b0c9f578814f8dd346b348280b32fd9ccd1df742fcf55683f65a701da23",
+    "demo/tests/packing-witness-verification.mjs": "6c454ee7b0ce2c9b4764ab9a42c21fd027c77cabecfa7510bac99412f1da4e6d"
+  },
+  "catalogLevelsSha256": "cbd57fdc88885a1b6e3d5b4070a4275ba002390f258bd649ed2b6d0a7d17c1e9",
+  "summary": {
+    "levels": 60,
+    "completed": 60,
+    "acceptedActions": 616,
+    "placementPhaseChecks": 215,
+    "rejectedUnchangedPlacements": 60,
+    "rejectionCounts": {
+      "overlap": 27,
+      "out-of-bounds": 14,
+      "missing-cell": 19
+    }
+  },
+  "variants": {
+    "P37": {
+      "finalLockSidesCompleted": [
+        "left",
+        "right"
+      ]
+    },
+    "P38": {
+      "blockedBy": "D",
+      "canTurnLeftAfterReturn": true
+    },
+    "P39": {
+      "finalPartner": "G",
+      "cells": [
+        [
+          5,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "insideRight": 1,
+      "outsideRight": 3,
+      "complete": true
+    },
+    "P44": {
+      "carriedByRightTurn": [
+        "B",
+        "D",
+        "F"
+      ]
+    },
+    "P51": {
+      "unlockedAndRelockedLeft": true,
+      "turnedRight": true
+    },
+    "P52": {
+      "switchedLockToRight": true,
+      "turnedLeft": true
+    },
+    "P53": {
+      "releasedRightLock": true,
+      "cabinTurns": [
+        1,
+        3
+      ]
+    }
+  },
+  "levels": [
+    {
+      "id": "P01",
+      "levelVersion": 1,
+      "acceptedActions": 2,
+      "placementPhaseChecks": 2,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 2,
+        "partner": "B",
+        "pose": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        },
+        "reason": "A 占用 (0,0)",
+        "rejectionType": "overlap",
+        "cell": [
+          0,
+          0
+        ],
+        "blocker": "A",
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P02",
+      "levelVersion": 1,
+      "acceptedActions": 8,
+      "placementPhaseChecks": 2,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 4,
+        "partner": "A",
+        "pose": {
+          "x": 0,
+          "y": 1,
+          "r": 0
+        },
+        "reason": "(0,3) 超出边界",
+        "rejectionType": "out-of-bounds",
+        "cell": [
+          0,
+          3
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P03",
+      "levelVersion": 1,
+      "acceptedActions": 9,
+      "placementPhaseChecks": 3,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 8,
+        "partner": "B",
+        "pose": {
+          "x": 1,
+          "y": 0,
+          "r": 0
+        },
+        "reason": "A 占用 (1,0)",
+        "rejectionType": "overlap",
+        "cell": [
+          1,
+          0
+        ],
+        "blocker": "A",
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P04",
+      "levelVersion": 1,
+      "acceptedActions": 8,
+      "placementPhaseChecks": 3,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 7,
+        "partner": "B",
+        "pose": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        },
+        "reason": "A 占用 (0,0)",
+        "rejectionType": "overlap",
+        "cell": [
+          0,
+          0
+        ],
+        "blocker": "A",
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P05",
+      "levelVersion": 1,
+      "acceptedActions": 14,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 4,
+        "partner": "A",
+        "pose": {
+          "x": 0,
+          "y": 1,
+          "r": 0
+        },
+        "reason": "(0,3) 超出边界",
+        "rejectionType": "out-of-bounds",
+        "cell": [
+          0,
+          3
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P06",
+      "levelVersion": 1,
+      "acceptedActions": 10,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 7,
+        "partner": "C",
+        "pose": {
+          "x": 1,
+          "y": 0,
+          "r": 0
+        },
+        "reason": "A 占用 (1,0)",
+        "rejectionType": "overlap",
+        "cell": [
+          1,
+          0
+        ],
+        "blocker": "A",
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P07",
+      "levelVersion": 2,
+      "acceptedActions": 10,
+      "placementPhaseChecks": 3,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 6,
+        "partner": "B",
+        "pose": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        },
+        "reason": "A 占用 (2,0)",
+        "rejectionType": "overlap",
+        "cell": [
+          2,
+          0
+        ],
+        "blocker": "A",
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P08",
+      "levelVersion": 2,
+      "acceptedActions": 11,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 1,
+        "partner": "A",
+        "pose": {
+          "x": 1,
+          "y": 1,
+          "r": 1
+        },
+        "reason": "(2,1) 为缺格",
+        "rejectionType": "missing-cell",
+        "cell": [
+          2,
+          1
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P09",
+      "levelVersion": 2,
+      "acceptedActions": 9,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 7,
+        "partner": "B",
+        "pose": {
+          "x": 2,
+          "y": 1,
+          "r": 0
+        },
+        "reason": "(2,3) 为缺格",
+        "rejectionType": "missing-cell",
+        "cell": [
+          2,
+          3
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P10",
+      "levelVersion": 2,
+      "acceptedActions": 10,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 7,
+        "partner": "B",
+        "pose": {
+          "x": 0,
+          "y": 1,
+          "r": 2
+        },
+        "reason": "(1,1) 为缺格",
+        "rejectionType": "missing-cell",
+        "cell": [
+          1,
+          1
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P11",
+      "levelVersion": 2,
+      "acceptedActions": 12,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 5,
+        "partner": "B",
+        "pose": {
+          "x": 3,
+          "y": 0,
+          "r": 0
+        },
+        "reason": "(4,0) 超出边界",
+        "rejectionType": "out-of-bounds",
+        "cell": [
+          4,
+          0
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P12",
+      "levelVersion": 2,
+      "acceptedActions": 10,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 5,
+        "partner": "B",
+        "pose": {
+          "x": 1,
+          "y": 0,
+          "r": 0
+        },
+        "reason": "A 占用 (1,0)",
+        "rejectionType": "overlap",
+        "cell": [
+          1,
+          0
+        ],
+        "blocker": "A",
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P13",
+      "levelVersion": 1,
+      "acceptedActions": 8,
+      "placementPhaseChecks": 3,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 8,
+        "partner": "C",
+        "pose": {
+          "x": 0,
+          "y": 1,
+          "r": 0
+        },
+        "reason": "(1,2) 为缺格",
+        "rejectionType": "missing-cell",
+        "cell": [
+          1,
+          2
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P14",
+      "levelVersion": 1,
+      "acceptedActions": 10,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 4,
+        "partner": "B",
+        "pose": {
+          "x": 2,
+          "y": 0,
+          "r": 0
+        },
+        "reason": "(2,1) 为缺格",
+        "rejectionType": "missing-cell",
+        "cell": [
+          2,
+          1
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P15",
+      "levelVersion": 1,
+      "acceptedActions": 12,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 11,
+        "partner": "C",
+        "pose": {
+          "x": 0,
+          "y": 1,
+          "r": 1
+        },
+        "reason": "(1,1) 为缺格",
+        "rejectionType": "missing-cell",
+        "cell": [
+          1,
+          1
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P16",
+      "levelVersion": 1,
+      "acceptedActions": 9,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 9,
+        "partner": "D",
+        "pose": {
+          "x": 1,
+          "y": 2,
+          "r": 0
+        },
+        "reason": "(1,3) 为缺格",
+        "rejectionType": "missing-cell",
+        "cell": [
+          1,
+          3
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P17",
+      "levelVersion": 1,
+      "acceptedActions": 9,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 6,
+        "partner": "B",
+        "pose": {
+          "x": 0,
+          "y": 1,
+          "r": 2
+        },
+        "reason": "(1,3) 为缺格",
+        "rejectionType": "missing-cell",
+        "cell": [
+          1,
+          3
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P18",
+      "levelVersion": 1,
+      "acceptedActions": 12,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 4,
+        "partner": "A",
+        "pose": {
+          "x": 3,
+          "y": 1,
+          "r": 2
+        },
+        "reason": "(4,3) 为缺格",
+        "rejectionType": "missing-cell",
+        "cell": [
+          4,
+          3
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P19",
+      "levelVersion": 1,
+      "acceptedActions": 9,
+      "placementPhaseChecks": 3,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 5,
+        "partner": "B",
+        "pose": {
+          "x": 0,
+          "y": 0,
+          "r": 1
+        },
+        "reason": "A 占用 (1,0)",
+        "rejectionType": "overlap",
+        "cell": [
+          1,
+          0
+        ],
+        "blocker": "A",
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P20",
+      "levelVersion": 1,
+      "acceptedActions": 13,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 7,
+        "partner": "B",
+        "pose": {
+          "x": 4,
+          "y": 0,
+          "r": 0
+        },
+        "reason": "(5,0) 超出边界",
+        "rejectionType": "out-of-bounds",
+        "cell": [
+          5,
+          0
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P21",
+      "levelVersion": 1,
+      "acceptedActions": 13,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 5,
+        "partner": "B",
+        "pose": {
+          "x": 1,
+          "y": 0,
+          "r": 0
+        },
+        "reason": "(2,1) 为缺格",
+        "rejectionType": "missing-cell",
+        "cell": [
+          2,
+          1
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P22",
+      "levelVersion": 1,
+      "acceptedActions": 9,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 4,
+        "partner": "A",
+        "pose": {
+          "x": 2,
+          "y": 0,
+          "r": 0
+        },
+        "reason": "(2,1) 为缺格",
+        "rejectionType": "missing-cell",
+        "cell": [
+          2,
+          1
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P23",
+      "levelVersion": 1,
+      "acceptedActions": 13,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 3,
+        "partner": "A",
+        "pose": {
+          "x": 0,
+          "y": 1,
+          "r": 0
+        },
+        "reason": "(1,1) 为缺格",
+        "rejectionType": "missing-cell",
+        "cell": [
+          1,
+          1
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P24",
+      "levelVersion": 1,
+      "acceptedActions": 13,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 13,
+        "partner": "D",
+        "pose": {
+          "x": 1,
+          "y": 2,
+          "r": 0
+        },
+        "reason": "(1,3) 为缺格",
+        "rejectionType": "missing-cell",
+        "cell": [
+          1,
+          3
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P25",
+      "levelVersion": 1,
+      "acceptedActions": 15,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 11,
+        "partner": "C",
+        "pose": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        },
+        "reason": "(1,2) 为缺格",
+        "rejectionType": "missing-cell",
+        "cell": [
+          1,
+          2
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P26",
+      "levelVersion": 1,
+      "acceptedActions": 14,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 4,
+        "partner": "A",
+        "pose": {
+          "x": 0,
+          "y": 1,
+          "r": 0
+        },
+        "reason": "(1,1) 为缺格",
+        "rejectionType": "missing-cell",
+        "cell": [
+          1,
+          1
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P27",
+      "levelVersion": 1,
+      "acceptedActions": 12,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 7,
+        "partner": "B",
+        "pose": {
+          "x": 2,
+          "y": 0,
+          "r": 0
+        },
+        "reason": "(3,2) 为缺格",
+        "rejectionType": "missing-cell",
+        "cell": [
+          3,
+          2
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P28",
+      "levelVersion": 1,
+      "acceptedActions": 11,
+      "placementPhaseChecks": 3,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 3,
+        "partner": "A",
+        "pose": {
+          "x": 1,
+          "y": 0,
+          "r": 0
+        },
+        "reason": "(1,1) 为缺格",
+        "rejectionType": "missing-cell",
+        "cell": [
+          1,
+          1
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P29",
+      "levelVersion": 1,
+      "acceptedActions": 13,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 4,
+        "partner": "A",
+        "pose": {
+          "x": 0,
+          "y": 1,
+          "r": 0
+        },
+        "reason": "(1,1) 为缺格",
+        "rejectionType": "missing-cell",
+        "cell": [
+          1,
+          1
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P30",
+      "levelVersion": 1,
+      "acceptedActions": 13,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 3,
+        "partner": "A",
+        "pose": {
+          "x": 0,
+          "y": 1,
+          "r": 0
+        },
+        "reason": "(2,2) 为缺格",
+        "rejectionType": "missing-cell",
+        "cell": [
+          2,
+          2
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P31",
+      "levelVersion": 1,
+      "acceptedActions": 11,
+      "placementPhaseChecks": 3,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 11,
+        "partner": "E",
+        "pose": {
+          "x": 1,
+          "y": 2,
+          "r": 0
+        },
+        "reason": "B 占用 (1,2)",
+        "rejectionType": "overlap",
+        "cell": [
+          1,
+          2
+        ],
+        "blocker": "B",
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P32",
+      "levelVersion": 1,
+      "acceptedActions": 6,
+      "placementPhaseChecks": 2,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 5,
+        "partner": "C",
+        "pose": {
+          "x": 0,
+          "y": 1,
+          "r": 0
+        },
+        "reason": "(0,3) 超出边界",
+        "rejectionType": "out-of-bounds",
+        "cell": [
+          0,
+          3
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P33",
+      "levelVersion": 1,
+      "acceptedActions": 7,
+      "placementPhaseChecks": 3,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 1,
+        "partner": "D",
+        "pose": {
+          "x": 1,
+          "y": 0,
+          "r": 2
+        },
+        "reason": "A 占用 (2,1)",
+        "rejectionType": "overlap",
+        "cell": [
+          2,
+          1
+        ],
+        "blocker": "A",
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P34",
+      "levelVersion": 1,
+      "acceptedActions": 8,
+      "placementPhaseChecks": 3,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 2,
+        "partner": "D",
+        "pose": {
+          "x": 1,
+          "y": 0,
+          "r": 2
+        },
+        "reason": "A 占用 (2,1)",
+        "rejectionType": "overlap",
+        "cell": [
+          2,
+          1
+        ],
+        "blocker": "A",
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P35",
+      "levelVersion": 1,
+      "acceptedActions": 12,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 9,
+        "partner": "E",
+        "pose": {
+          "x": 0,
+          "y": 1,
+          "r": 0
+        },
+        "reason": "(0,3) 超出边界",
+        "rejectionType": "out-of-bounds",
+        "cell": [
+          0,
+          3
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P36",
+      "levelVersion": 1,
+      "acceptedActions": 11,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 3,
+        "partner": "C",
+        "pose": {
+          "x": 1,
+          "y": 1,
+          "r": 0
+        },
+        "reason": "A 占用 (2,2)",
+        "rejectionType": "overlap",
+        "cell": [
+          2,
+          2
+        ],
+        "blocker": "A",
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P37",
+      "levelVersion": 1,
+      "acceptedActions": 14,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 6,
+        "partner": "C",
+        "pose": {
+          "x": 1,
+          "y": 1,
+          "r": 0
+        },
+        "reason": "A 占用 (2,2)",
+        "rejectionType": "overlap",
+        "cell": [
+          2,
+          2
+        ],
+        "blocker": "A",
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P38",
+      "levelVersion": 1,
+      "acceptedActions": 13,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 10,
+        "partner": "E",
+        "pose": {
+          "x": 0,
+          "y": 1,
+          "r": 0
+        },
+        "reason": "(0,3) 超出边界",
+        "rejectionType": "out-of-bounds",
+        "cell": [
+          0,
+          3
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P39",
+      "levelVersion": 1,
+      "acceptedActions": 13,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 11,
+        "partner": "E",
+        "pose": {
+          "x": 1,
+          "y": 2,
+          "r": 0
+        },
+        "reason": "B 占用 (1,2)",
+        "rejectionType": "overlap",
+        "cell": [
+          1,
+          2
+        ],
+        "blocker": "B",
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P40",
+      "levelVersion": 1,
+      "acceptedActions": 17,
+      "placementPhaseChecks": 5,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 15,
+        "partner": "E",
+        "pose": {
+          "x": 1,
+          "y": 2,
+          "r": 0
+        },
+        "reason": "B 占用 (1,2)",
+        "rejectionType": "overlap",
+        "cell": [
+          1,
+          2
+        ],
+        "blocker": "B",
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P41",
+      "levelVersion": 1,
+      "acceptedActions": 9,
+      "placementPhaseChecks": 3,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 6,
+        "partner": "G",
+        "pose": {
+          "x": 0,
+          "y": 1,
+          "r": 3
+        },
+        "reason": "(0,3) 超出边界",
+        "rejectionType": "out-of-bounds",
+        "cell": [
+          0,
+          3
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P42",
+      "levelVersion": 1,
+      "acceptedActions": 7,
+      "placementPhaseChecks": 2,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 5,
+        "partner": "G",
+        "pose": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        },
+        "reason": "F 占用 (0,0)",
+        "rejectionType": "overlap",
+        "cell": [
+          0,
+          0
+        ],
+        "blocker": "F",
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P43",
+      "levelVersion": 1,
+      "acceptedActions": 9,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 6,
+        "partner": "G",
+        "pose": {
+          "x": 1,
+          "y": 0,
+          "r": 2
+        },
+        "reason": "A 占用 (1,1)",
+        "rejectionType": "overlap",
+        "cell": [
+          1,
+          1
+        ],
+        "blocker": "A",
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P44",
+      "levelVersion": 1,
+      "acceptedActions": 10,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 3,
+        "partner": "F",
+        "pose": {
+          "x": 3,
+          "y": 1,
+          "r": 3
+        },
+        "reason": "(3,3) 超出边界",
+        "rejectionType": "out-of-bounds",
+        "cell": [
+          3,
+          3
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P45",
+      "levelVersion": 1,
+      "acceptedActions": 4,
+      "placementPhaseChecks": 1,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 4,
+        "partner": "E",
+        "pose": {
+          "x": 0,
+          "y": 2,
+          "r": 1
+        },
+        "reason": "G 占用 (0,2)",
+        "rejectionType": "overlap",
+        "cell": [
+          0,
+          2
+        ],
+        "blocker": "G",
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P46",
+      "levelVersion": 1,
+      "acceptedActions": 8,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 7,
+        "partner": "G",
+        "pose": {
+          "x": 1,
+          "y": 0,
+          "r": 2
+        },
+        "reason": "A 占用 (1,1)",
+        "rejectionType": "overlap",
+        "cell": [
+          1,
+          1
+        ],
+        "blocker": "A",
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P47",
+      "levelVersion": 1,
+      "acceptedActions": 10,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 3,
+        "partner": "F",
+        "pose": {
+          "x": 5,
+          "y": 1,
+          "r": 3
+        },
+        "reason": "(5,3) 超出边界",
+        "rejectionType": "out-of-bounds",
+        "cell": [
+          5,
+          3
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P48",
+      "levelVersion": 1,
+      "acceptedActions": 11,
+      "placementPhaseChecks": 5,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 8,
+        "partner": "G",
+        "pose": {
+          "x": 1,
+          "y": 1,
+          "r": 0
+        },
+        "reason": "A 占用 (1,1)",
+        "rejectionType": "overlap",
+        "cell": [
+          1,
+          1
+        ],
+        "blocker": "A",
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P49",
+      "levelVersion": 1,
+      "acceptedActions": 8,
+      "placementPhaseChecks": 3,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 4,
+        "partner": "C",
+        "pose": {
+          "x": 0,
+          "y": 1,
+          "r": 0
+        },
+        "reason": "B 占用 (1,2)",
+        "rejectionType": "overlap",
+        "cell": [
+          1,
+          2
+        ],
+        "blocker": "B",
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P50",
+      "levelVersion": 1,
+      "acceptedActions": 11,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 7,
+        "partner": "C",
+        "pose": {
+          "x": 1,
+          "y": 2,
+          "r": 0
+        },
+        "reason": "(2,3) 超出边界",
+        "rejectionType": "out-of-bounds",
+        "cell": [
+          2,
+          3
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P51",
+      "levelVersion": 1,
+      "acceptedActions": 7,
+      "placementPhaseChecks": 3,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 3,
+        "partner": "G",
+        "pose": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        },
+        "reason": "A 占用 (0,0)",
+        "rejectionType": "overlap",
+        "cell": [
+          0,
+          0
+        ],
+        "blocker": "A",
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P52",
+      "levelVersion": 1,
+      "acceptedActions": 12,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 8,
+        "partner": "G",
+        "pose": {
+          "x": 1,
+          "y": 0,
+          "r": 0
+        },
+        "reason": "D 占用 (3,0)",
+        "rejectionType": "overlap",
+        "cell": [
+          3,
+          0
+        ],
+        "blocker": "D",
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P53",
+      "levelVersion": 1,
+      "acceptedActions": 11,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 4,
+        "partner": "F",
+        "pose": {
+          "x": 0,
+          "y": 1,
+          "r": 3
+        },
+        "reason": "(0,3) 超出边界",
+        "rejectionType": "out-of-bounds",
+        "cell": [
+          0,
+          3
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P54",
+      "levelVersion": 1,
+      "acceptedActions": 10,
+      "placementPhaseChecks": 5,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 7,
+        "partner": "C",
+        "pose": {
+          "x": 1,
+          "y": 0,
+          "r": 0
+        },
+        "reason": "B 占用 (1,0)",
+        "rejectionType": "overlap",
+        "cell": [
+          1,
+          0
+        ],
+        "blocker": "B",
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P55",
+      "levelVersion": 1,
+      "acceptedActions": 4,
+      "placementPhaseChecks": 1,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 4,
+        "partner": "G",
+        "pose": {
+          "x": 0,
+          "y": 1,
+          "r": 2
+        },
+        "reason": "F 占用 (0,2)",
+        "rejectionType": "overlap",
+        "cell": [
+          0,
+          2
+        ],
+        "blocker": "F",
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P56",
+      "levelVersion": 1,
+      "acceptedActions": 11,
+      "placementPhaseChecks": 3,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 5,
+        "partner": "D",
+        "pose": {
+          "x": 5,
+          "y": 1,
+          "r": 3
+        },
+        "reason": "(6,2) 超出边界",
+        "rejectionType": "out-of-bounds",
+        "cell": [
+          6,
+          2
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P57",
+      "levelVersion": 1,
+      "acceptedActions": 11,
+      "placementPhaseChecks": 4,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 5,
+        "partner": "F",
+        "pose": {
+          "x": 2,
+          "y": 0,
+          "r": 0
+        },
+        "reason": "B 占用 (4,0)",
+        "rejectionType": "overlap",
+        "cell": [
+          4,
+          0
+        ],
+        "blocker": "B",
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P58",
+      "levelVersion": 1,
+      "acceptedActions": 8,
+      "placementPhaseChecks": 3,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 8,
+        "partner": "E",
+        "pose": {
+          "x": 2,
+          "y": 0,
+          "r": 1
+        },
+        "reason": "G 占用 (2,0)",
+        "rejectionType": "overlap",
+        "cell": [
+          2,
+          0
+        ],
+        "blocker": "G",
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P59",
+      "levelVersion": 1,
+      "acceptedActions": 12,
+      "placementPhaseChecks": 5,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 4,
+        "partner": "D",
+        "pose": {
+          "x": 3,
+          "y": 2,
+          "r": 1
+        },
+        "reason": "(3,3) 超出边界",
+        "rejectionType": "out-of-bounds",
+        "cell": [
+          3,
+          3
+        ],
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "P60",
+      "levelVersion": 1,
+      "acceptedActions": 10,
+      "placementPhaseChecks": 3,
+      "complete": true,
+      "invalidPlacement": {
+        "step": 8,
+        "partner": "G",
+        "pose": {
+          "x": 0,
+          "y": 1,
+          "r": 2
+        },
+        "reason": "A 占用 (0,2)",
+        "rejectionType": "overlap",
+        "cell": [
+          0,
+          2
+        ],
+        "blocker": "A",
+        "rejected": true,
+        "stateUnchanged": true
+      }
+    }
+  ],
+  "notVerified": [
+    "Rendered feedback, input and modal behavior, saving and result handoff",
+    "Physical-device touch tolerance and 320 px identity-label legibility",
+    "Human comprehension, first-five-minute experience and pacing"
+  ]
+}

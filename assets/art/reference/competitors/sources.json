@@ -1,0 +1,66 @@
+[
+  {
+    "file": "monument-valley/official-2.png",
+    "source_page": "https://ustwogames.co.uk/our-games/monument-valley/",
+    "image_url": "https://a.storyblok.com/f/269070/1920x1080/65f1e9f94c/mv1_pc_4k_screenshot_2.png",
+    "resolved_url": "https://a.storyblok.com/f/269070/1920x1080/65f1e9f94c/mv1_pc_4k_screenshot_2.png",
+    "media_type": "image/png",
+    "sha256": "7fee9d12e0f19deca528a361d791711f56381bc46a9647a80be1087acb2242b1",
+    "retrieved_date": "2026-10-31",
+    "date_timezone": "Asia/Shanghai",
+    "evidence": "official published screenshot; not captured in personal playtest",
+    "screenshot_version": "unknown"
+  },
+  {
+    "file": "tsukis-odyssey/decorate.png",
+    "source_page": "https://hyperbeard.com/game/tsukisodyssey/",
+    "image_url": "https://hyperbeard.com/wp-content/uploads/2023/08/Copy-of-English_TO_Screenshots_2688x1242_Decorate.png",
+    "resolved_url": "https://hyperbeard.com/wp-content/uploads/2023/08/Copy-of-English_TO_Screenshots_2688x1242_Decorate.png",
+    "media_type": "image/png",
+    "sha256": "eea408158dac21e2c17f9f373a7886c8f6fe23d5d4960d1098157cc908815d99",
+    "retrieved_date": "2026-10-31",
+    "date_timezone": "Asia/Shanghai",
+    "evidence": "official published screenshot; not captured in personal playtest",
+    "screenshot_version": "unknown"
+  },
+  {
+    "file": "tsukis-odyssey/explore.png",
+    "source_page": "https://hyperbeard.com/game/tsukisodyssey/",
+    "image_url": "https://hyperbeard.com/wp-content/uploads/2023/08/Copy-of-English_TO_Screenshots_2688x1242_Explore.png",
+    "resolved_url": "https://hyperbeard.com/wp-content/uploads/2023/08/Copy-of-English_TO_Screenshots_2688x1242_Explore.png",
+    "media_type": "image/png",
+    "sha256": "3053ed212421f926e01500a253db9d9b2e6d317fd9d32e9f154e9812ac7f7e4c",
+    "retrieved_date": "2026-10-31",
+    "date_timezone": "Asia/Shanghai",
+    "evidence": "official published screenshot; not captured in personal playtest",
+    "screenshot_version": "unknown"
+  },
+  {
+    "file": "bus-jam/official-2.jpg",
+    "source_page": "https://apps.apple.com/us/app/bus-jam/id6450176534",
+    "image_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/6e/e8/89/6ee8897b-511b-e532-9d91-362770a206f0/1242_x_2208-4.jpg/392x696bb.jpg",
+    "resolved_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/6e/e8/89/6ee8897b-511b-e532-9d91-362770a206f0/1242_x_2208-4.jpg/392x696bb.jpg",
+    "media_type": "image/jpeg",
+    "sha256": "0d1b781abbda132d7a56ecbf3fe52ab99e88544406918ee9fc6076b208ff1670",
+    "retrieved_date": "2026-10-31",
+    "date_timezone": "Asia/Shanghai",
+    "evidence": "official published screenshot; not captured in personal playtest",
+    "screenshot_version": "unknown",
+    "store_version_at_lookup": "82.9.2",
+    "store_region": "us"
+  },
+  {
+    "file": "bus-jam/official-3.jpg",
+    "source_page": "https://apps.apple.com/us/app/bus-jam/id6450176534",
+    "image_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/a9/d7/ab/a9d7ab8f-f775-e021-dc8a-6d0c79733830/1242_x_2208-5.jpg/392x696bb.jpg",
+    "resolved_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/a9/d7/ab/a9d7ab8f-f775-e021-dc8a-6d0c79733830/1242_x_2208-5.jpg/392x696bb.jpg",
+    "media_type": "image/jpeg",
+    "sha256": "572f589a705251276fd1be56204df4874ba616f56a66b152482e11008be57580",
+    "retrieved_date": "2026-10-31",
+    "date_timezone": "Asia/Shanghai",
+    "evidence": "official published screenshot; not captured in personal playtest",
+    "screenshot_version": "unknown",
+    "store_version_at_lookup": "82.9.2",
+    "store_region": "us"
+  }
+]

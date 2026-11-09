@@ -1,0 +1,175 @@
+{
+  "kind": "packing-production-canvas-contract",
+  "runtimeIntegrated": false,
+  "module": "assets/art/journal-source/play/packing/draw.mjs",
+  "exports": [
+    "render",
+    "layout",
+    "contour",
+    "faceOnFabric",
+    "poseCells",
+    "rounded",
+    "drawIcon",
+    "REQUIRED_IMAGES",
+    "partnerRotation",
+    "nearbyRotationBox"
+  ],
+  "renderArguments": {
+    "ctx": "CanvasRenderingContext2D or compatible mini-game Canvas 2D context; caller controls DPR transform",
+    "width": "logical pixels",
+    "height": "logical pixels",
+    "safeTop": "logical pixels; default24",
+    "safeBottom": "logical pixels; default16",
+    "record": "Immutable {globalNo,level,state,placed,waiting,slots,revision,rotationActions}; rule availability is projected by caller, preview uses core.rotate on isolated copies.",
+    "mode": "selectedId (explicit null clears), page, dragging, preview, ghost, guidance, note, modal, phase, progress. guidance supersedes legacy ghost/targetLock for hint target validity.",
+    "images": "decoded production images keyed by manifest resource id",
+    "manifest": "resources[{id,path,width,height,spec}]",
+    "now": "caller-provided frame time; no internal RAF/timers"
+  },
+  "metadata": {
+    "crop": "optional source pixels {x,y,width,height} or [x,y,width,height]; exported PNGs already cropped, so omit",
+    "slice": "optional border pixels {left,top,right,bottom}",
+    "aperture": "normalized {x,y,width,height} relative to decoded image; actual board contained with square cells",
+    "titleAnchor": "normalized pocket title center; default[.5,.105]"
+  },
+  "coordinateOwnership": {
+    "scene": "logical pixels; no CSS geometry dependency",
+    "board": "actual level.width/height/board/cabins; legal floor#245e59",
+    "partners": "exact immutable placed cells or original-slot waiting cells; exterior contour only",
+    "face": "Occupied-fabric centroid if visible-face bounds fit ±.47cell horizontally, −.22/+ .35 vertically; otherwise nearest occupied cell center. Face scale min(1,max(cell/42,min(.72,cell/26))).",
+    "identity": "fixed or heavy cloth tab inside farthest occupied cell",
+    "pocket": "three stable original slots; selected page never compacts; 44px internal arrows; dragging disables arrows",
+    "navigation": "Back then menu, 44px targets separated8px. Native capsule reserved100×32 at(width−112,safeTop+6), aligned to navigation center; no fake capsule.",
+    "footer": "single row undo/selected ordinary partner rotate/hint",
+    "help": "reserved note region; opening/collapsing does not move board/dock/tools",
+    "departure": "Shutter over aperture then one translated whole ship group, clipped to ship region so HUD/native reserve remain legible; skip independent.",
+    "dragging": "Stable original slot keeps dashed contour; separate lifted body uses same exact waiting cells over board; count and record remain uncommitted; paging disabled."
+  },
+  "returnMetrics": [
+    "layout",
+    "ship",
+    "aperture",
+    "board",
+    "pocketUnit",
+    "slots",
+    "page",
+    "pages",
+    "controls",
+    "markers",
+    "texts",
+    "missingAssets",
+    "phase",
+    "drag",
+    "rotation",
+    "guidance"
+  ],
+  "integrationResponsibilities": [
+    "resource loading/readiness and font registration",
+    "call core rules before changing record",
+    "pointer press/move/up/cancel lifecycle",
+    "clear hint targets on state revision",
+    "save retry and exactly-once completion side effects",
+    "native capsule/safe-area measurement",
+    "scheduler and reduced motion",
+    "release testing on actual WeChat device"
+  ],
+  "preview": "demo/tools/packing-production-preview/index.html",
+  "verification": "node demo/tests/packing-production-preview.mjs (existing Playwright environment required); --fixtures-only needs no browser",
+  "claims": {
+    "ruleFixtures": true,
+    "runtimeInputVerified": false,
+    "wechatDeviceVerified": false,
+    "userApproved": false
+  },
+  "numericDrawing": {
+    "contourRadiusCellFraction": 0.19,
+    "clothOpacity": 0.13,
+    "legalFloor": "#245e59",
+    "eyes": "#263d2b",
+    "mouth": "#30442c",
+    "cabinTurnCircleDiameter": 40,
+    "cabinTurnTarget": 44,
+    "cabinTurnCopperStroke": 3,
+    "footerGap": 8,
+    "pocketPagingTarget": 44,
+    "stableSlotsPerPage": 3,
+    "phoneSizes": [
+      [
+        390,
+        844
+      ],
+      [
+        320,
+        568
+      ],
+      [
+        430,
+        932
+      ]
+    ],
+    "fixedRegions": {
+      "under700height": {
+        "goalHeight": 58,
+        "noteHeight": 44,
+        "pocketHeight": 130,
+        "toolHeight": 44
+      },
+      "other": {
+        "goalHeight": 70,
+        "noteHeight": 64,
+        "pocketHeight": 190,
+        "toolHeight": 60
+      }
+    }
+  },
+  "fontResource": "pk-font; production preview aliases to star-journal; glyph coverage from resource.spec.codepoints",
+  "verificationCoverage": {
+    "galleryCases": 54,
+    "sizeStateCombinations": 162,
+    "catalogLevels": 60,
+    "catalogSizeFits": 180,
+    "contactSheetsPerSize": 2,
+    "nativeReviewSamples": "/tmp only; not maintained project per-state screenshots",
+    "requiredEntranceNegativeChecks": 24,
+    "canvasClickTransitions": 42
+  },
+  "partnerRotation": {
+    "source": "record.rotationActions[id]={allowed,reason}; no inference from generic error text",
+    "sharedState": "rotate and rotate-near share action rotate-partner, targetId, enabled, reason",
+    "ordinary": "near visible both allowed and collision blocked; disabled when blocked, source and reason preserved",
+    "noSelection": "near hidden; bottom disabled",
+    "fixed": "near hidden; bottom disabled; cabin movement unchanged",
+    "heavy": "near hidden; bottom disabled; dragging/return unchanged",
+    "dragging": "near hidden; bottom disabled until drag ends",
+    "anchor": "Selected placed body or original visible pocket body bounds; same cells as sprite",
+    "placement": "Prefer closest safe rectangle at left/right/above/below selected bounds. If crowded, search edges of protected rectangles with same44px target; never shrink or overlap. Dashed tether names target visually. Missing feasible entrance is a validation failure, not silent hiding.",
+    "protected": "Entire board incl empty drops, HUD, note, bottom tools, all other44px controls plus8px gaps, all partner silhouettes, pocket title/page numeral, native reserve",
+    "visual": "Parchment square + existing partner-turn icon. Cabin-turn stays teal circular roof control."
+  },
+  "guidance": {
+    "fields": {
+      "kind": "hint | tutorial",
+      "layer": "observe | relation | action | lock (hint only)",
+      "expanded": "boolean",
+      "revision": "Opaque scene revision, changed on every committed mutation/undo/restart; never reused after returning to equal geometry. Preview uses level+move sequence+state signature.",
+      "target": "partner{id}, placement{id}, lock{index}; exact placement in real record.ghost"
+    },
+    "controls": {
+      "observe/relation": [
+        "hint-next: 下一层,64×44",
+        "hint-collapse: close icon,44×44"
+      ],
+      "action/lock": [
+        "hint-collapse: 收起,56×44"
+      ],
+      "tutorial": [
+        "teaching-collapse: 收起,56×44"
+      ],
+      "folded": []
+    },
+    "layout": "All actions right-aligned inside fixed note. Text reflows in remaining width; small12px/standard15px, max2lines. No external selector substitutes a required entrance.",
+    "progression": "Explicit next only: observe→relation→one legal action. Never execute action. Bottom hint remains a help request, not overloaded as next.",
+    "retention": "Collapse preserves current valid target and layer. Different revision or valid:false removes old target even if stale data remains supplied. Observation/relation never draws placement.",
+    "tutorial": "collapse→same scene menu→玩法说明→same tutorial expanded, using existing container."
+  }
+}

@@ -1,0 +1,1021 @@
+{
+  "originalArtifactDirectory": "docs/game-design/gameplay/star-chart-puzzle/screens/",
+  "kind": "design-atlas-not-game-runtime",
+  "master": "../ui-art/traditional.png",
+  "generator": "demo/tests/star-chart-design-atlas.mjs",
+  "deviceRun": false,
+  "userArtApproval": false,
+  "reviewStatus": "execution-submitted-not-closed",
+  "artifacts": [
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/cover.png",
+      "bytes": 2323606,
+      "sha256": "46093df853440d9be4236324b411dcc6341c9991a3b7473a2d5531d00827bbee",
+      "width": 853,
+      "height": 1844,
+      "source": "../ui-art/traditional.png",
+      "role": "concept-copy"
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/cover.json",
+      "bytes": 333,
+      "sha256": "a9efdd8e9a4d42692c8c789b0a858e8e122c230ee7a3a10e5bc024b57fef79a0"
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/states-sheet.png",
+      "bytes": 594490,
+      "sha256": "94213aed3f2379ae3e843d51eea47c5142e89d808a4b56abb43b090d8edeac74",
+      "width": 1140,
+      "height": 1002
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/sizes-sheet.png",
+      "bytes": 5959869,
+      "sha256": "c1845586998431dc1e4bdac6302881c527e84d95fdd9ebb9fc0d146fcb824f98",
+      "width": 1140,
+      "height": 6375
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/index.html",
+      "bytes": 4085,
+      "sha256": "f613b626ffe5d0b3729f215d0e3912aa1a2d7350bdcfbb883bc1866f61ecd4e4"
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/states-sheet.html",
+      "bytes": 31240,
+      "sha256": "6438e491a65a100d1c6f6f438ebb14ddbcfc9d34c9937490d8db88c9df1939fc"
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/sizes-sheet.html",
+      "bytes": 8306,
+      "sha256": "be2afb1c00c55b7aeb1d406dd54fe9806110e70c33f55ea383fedd64f74a5754"
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/preview.html",
+      "bytes": 1761,
+      "sha256": "085ef9bda2043eac5444557a554ea921acd0d1833b203500a5499b05bdd87744"
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/preview.mjs",
+      "bytes": 7254,
+      "sha256": "73b64f6b2b0ac851af1a63dd331a64f1a5e5d52b3e4feef7f383d4b4670a9257"
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/cut-proof.html",
+      "bytes": 854,
+      "sha256": "be09fe36bbb5df7bcb73c55f5a491631b3bc3c5cb5df370f4284d8aa02c7021e"
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/cut-proof.mjs",
+      "bytes": 3682,
+      "sha256": "f14f271af6255581d17f51475f6ccf2cbdebc0ff77137dd24bffb73b298d6183"
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/state-table.json",
+      "bytes": 284177,
+      "sha256": "cf19f9ec1546a3677ae560ed25c2ec6e39e09ead75a8c48b4336df160f7a2e23"
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/spec.json",
+      "bytes": 6659,
+      "sha256": "42a63f621371508cfbb36953f8f354db8fdfce98dab4d6176e3a711ef12f64ab"
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/export-report.json",
+      "bytes": 2986172,
+      "sha256": "139b496856a17429eccf98b938bdf9f5c434297955f1059fdf6ae9b007d2b4c3"
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/visual-review.json",
+      "bytes": 6326,
+      "sha256": "a431a8ef220eff0f2732a05ffba3b09bf883abc82bb020c52a9a6c0e57aafda8"
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j04-initial-detail.png",
+      "bytes": 234926,
+      "sha256": "f18e53fd66dffcbe4bc470a97958af4f84299bc3f963c628d668437c7e112bd4",
+      "width": 368,
+      "height": 295
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j04-selected-detail.png",
+      "bytes": 244879,
+      "sha256": "81a044184cb0d89f28658674323439163a9e131c868934e2418525c91f89fc00",
+      "width": 368,
+      "height": 453
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j04-lift-detail.png",
+      "bytes": 362998,
+      "sha256": "8e9470b0fe8192f0e02fe5f93da2305bc7f18235069b976d36018fbe63bf7ddc",
+      "width": 368,
+      "height": 633
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j04-valid-detail.png",
+      "bytes": 268707,
+      "sha256": "098ba84feddcfe424d03364956b25faf542c6ea897be4ef6e934f2bd0eee2cf7",
+      "width": 368,
+      "height": 453
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j04-placed-detail.png",
+      "bytes": 266650,
+      "sha256": "1722ec512128af27d67c8f58ba78cf07d924b45afc79ebc21ece23ca5cc4bf70",
+      "width": 368,
+      "height": 453
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j04-undo-detail.png",
+      "bytes": 244879,
+      "sha256": "81a044184cb0d89f28658674323439163a9e131c868934e2418525c91f89fc00",
+      "width": 368,
+      "height": 453
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j04-fixed-detail.png",
+      "bytes": 358094,
+      "sha256": "abae181c2f10c590c96994674357a9c7e29aece7c3ce0a1a390425dc77dad52e",
+      "width": 368,
+      "height": 541
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j04-other-selected-detail.png",
+      "bytes": 246079,
+      "sha256": "46ceb1de3625e9ca647f6f6db1ff88aa18e401a76787b373d78f86771dd42ed6",
+      "width": 368,
+      "height": 453
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j04-other-rotated-detail.png",
+      "bytes": 245405,
+      "sha256": "5688baf10eaf13b8d6d3d719122a039f95b2c030db997da29f6b6e689f4bde5c",
+      "width": 368,
+      "height": 453
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j04-undo-snapshot-detail.png",
+      "bytes": 244879,
+      "sha256": "81a044184cb0d89f28658674323439163a9e131c868934e2418525c91f89fc00",
+      "width": 368,
+      "height": 453
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/goal-long-copy-detail.png",
+      "bytes": 149149,
+      "sha256": "7e0b66a631f22bcba222ebbdc10e996a9094c8f8271d3d9372b09c7c885acb30",
+      "width": 368,
+      "height": 168
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/reference-before-detail.png",
+      "bytes": 229987,
+      "sha256": "972dca38248d41bece23a988d7eea71caf79e38388e005fbaba3a559a0925b6e",
+      "width": 368,
+      "height": 295
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/reference-open-detail.png",
+      "bytes": 581578,
+      "sha256": "8e765ecb6a7e5ca6e3fc696a7309f98ad7782baa4a0a17c437064dd9233b8a79",
+      "width": 356,
+      "height": 688
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/reference-closed-detail.png",
+      "bytes": 229987,
+      "sha256": "972dca38248d41bece23a988d7eea71caf79e38388e005fbaba3a559a0925b6e",
+      "width": 368,
+      "height": 295
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j07-initial-detail.png",
+      "bytes": 222361,
+      "sha256": "d4b3442b35f43f287b73d9b86a60e6c9398837fbb663ab7f734627979743d8f9",
+      "width": 368,
+      "height": 246
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j07-selected-detail.png",
+      "bytes": 216766,
+      "sha256": "285eba1e4ab2e4c26e39f9c3f3671426f8d65c346f5f1f9ef58cff170e21da06",
+      "width": 368,
+      "height": 246
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j07-rotated-detail.png",
+      "bytes": 216892,
+      "sha256": "b202451cf0f6f4cb21e7059e1ef64abbac4985f71d3524d3cbfb2bfbe0146435",
+      "width": 368,
+      "height": 246
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j07-away-detail.png",
+      "bytes": 223629,
+      "sha256": "bedb4dca277ea48e687f3f13766b7b6792a62369ce0968fb369b080157399228",
+      "width": 368,
+      "height": 246
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j07-back-detail.png",
+      "bytes": 222507,
+      "sha256": "a47112bf880df69f3b3309d05d8a11b512ff4eb806174f1940655d20f4f3e949",
+      "width": 368,
+      "height": 246
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j07-reselected-detail.png",
+      "bytes": 216892,
+      "sha256": "b202451cf0f6f4cb21e7059e1ef64abbac4985f71d3524d3cbfb2bfbe0146435",
+      "width": 368,
+      "height": 246
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j07-lift-detail.png",
+      "bytes": 423550,
+      "sha256": "422350a21b13b780504ee5183998fe919c53d083fa2fd1d1d6032a4c8d11998c",
+      "width": 368,
+      "height": 676
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j07-valid-detail.png",
+      "bytes": 257979,
+      "sha256": "e04fb74e620249e7045698dee2a7588e4b6fa65c6cd209fcc0df262e00ea3ad4",
+      "width": 368,
+      "height": 404
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j07-placed-detail.png",
+      "bytes": 216060,
+      "sha256": "dc5099398b4777f2a268ce5eefeb71ddf9e7d0315d9a9569222c6260719758f5",
+      "width": 368,
+      "height": 246
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/drag-wrong-slot-detail.png",
+      "bytes": 256835,
+      "sha256": "ab447bde78ca7af1d1c0fc3ee2105b7aafb8b3bf7afa429af31651a5f21fd96e",
+      "width": 368,
+      "height": 404
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/return-wrong-slot-detail.png",
+      "bytes": 302565,
+      "sha256": "4d43e3c1aa676f61983f663b78d015bf11aef425fb60af7509c2aea2e4443bd3",
+      "width": 368,
+      "height": 492
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/drag-wrong-turn-detail.png",
+      "bytes": 257533,
+      "sha256": "58d1196bb7ef6383d569ff1f453ea00b98883a4b6af2d655dd3199cf17403602",
+      "width": 368,
+      "height": 404
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/return-wrong-turn-detail.png",
+      "bytes": 302363,
+      "sha256": "707b15e8ae97bd3a3b44749b8cdaec214c201c90e8b70152dbad1050761bb1cc",
+      "width": 368,
+      "height": 492
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/drag-occupied-detail.png",
+      "bytes": 265595,
+      "sha256": "40574478f8acfa539c5d549ea5a456d03b2f85aae5e8f1cdf5dff0b70e015e47",
+      "width": 368,
+      "height": 404
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/return-occupied-detail.png",
+      "bytes": 301898,
+      "sha256": "b1cbc84c733dd36f50a9a766c670501f4dfb4dfdd971238ee1186d004445873b",
+      "width": 368,
+      "height": 492
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/drag-outside-detail.png",
+      "bytes": 281508,
+      "sha256": "3c85b79c4599275eb5a70a48cdc3c9e330d0dad1d7153e76d257db56c2a84cb4",
+      "width": 368,
+      "height": 502
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/return-outside-detail.png",
+      "bytes": 301634,
+      "sha256": "5cd3e6b8c3a376dc38bc3ae9704aef0debe3439ef28eda0384ee9bbe2f128c5d",
+      "width": 368,
+      "height": 492
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/drag-equidistant-detail.png",
+      "bytes": 261896,
+      "sha256": "1fadefddc104219de0d8bdb82e70587db01b9734c55c7dc8c56ce967fc7b25c4",
+      "width": 368,
+      "height": 404
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/return-equidistant-detail.png",
+      "bytes": 302462,
+      "sha256": "c57a5884bf8e3c63bc6908cdd4ed40ee01dabb3713ab4afa9bc0427756a20d15",
+      "width": 368,
+      "height": 492
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j21-last-detail.png",
+      "bytes": 232929,
+      "sha256": "bc9c8d9ed7e73fb80217cfa239c72b0521fe5cd6eff0ae7a154c279aa00a3c89",
+      "width": 368,
+      "height": 295
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j21-place19-detail.png",
+      "bytes": 293743,
+      "sha256": "cb224a416684c52559c247dc2b420fe7a5468b313c449b4cf5bd826c8e8a4dff",
+      "width": 368,
+      "height": 383
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j21-place20-detail.png",
+      "bytes": 300263,
+      "sha256": "efb0d3ae08f74c5b480ffbbe7445537fc9d31ef719275b5f6f41ae9625a1756c",
+      "width": 368,
+      "height": 383
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j21-undo20-detail.png",
+      "bytes": 216557,
+      "sha256": "01201010e14b0be474cac136f46cdcefa407cdb3a100a30d400f4b661f64035d",
+      "width": 368,
+      "height": 295
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j21-initial-detail.png",
+      "bytes": 224819,
+      "sha256": "db7ac781f634c310b55fe270de5d0a189ef8b71187691ff0749063262d3e2216",
+      "width": 368,
+      "height": 246
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-observe-detail.png",
+      "bytes": 299247,
+      "sha256": "ad73ecd5314e615d0e7a78be0f1138975001e66ec61c354c41ccfa7f0c098ac1",
+      "width": 368,
+      "height": 334
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-relation-detail.png",
+      "bytes": 300399,
+      "sha256": "9870b4b79cada52be47a1c5dd2808d182bd41f65d4b07a6ba52355a6f6fa5d7d",
+      "width": 368,
+      "height": 334
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-locate-detail.png",
+      "bytes": 299374,
+      "sha256": "36063aee86be4391a0ebe9dcf9942b63a0d65d2cecb06e7d6a6d4f1e5c080529",
+      "width": 368,
+      "height": 334
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-revealed-detail.png",
+      "bytes": 295929,
+      "sha256": "553a5c165ca0a2529b4248b68fd5616bfd6c7789444648f0ccb3d27eb2041944",
+      "width": 368,
+      "height": 465
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-collapsed-detail.png",
+      "bytes": 223367,
+      "sha256": "0ea7670117943fa7437539a7930adfacd69457cecf5e162716db731e90301fcc",
+      "width": 368,
+      "height": 377
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-reopened-detail.png",
+      "bytes": 295929,
+      "sha256": "553a5c165ca0a2529b4248b68fd5616bfd6c7789444648f0ccb3d27eb2041944",
+      "width": 368,
+      "height": 465
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-away-detail.png",
+      "bytes": 299906,
+      "sha256": "ae4e2bf43d7e0690a67bfe1275129b3691a01f3a750ad133a6069a5fb5dd1cb7",
+      "width": 368,
+      "height": 334
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-return-detail.png",
+      "bytes": 301212,
+      "sha256": "26970e6632974e157d107c6a57b87ee562d5ecebcff5c05be5663685433a485e",
+      "width": 368,
+      "height": 465
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-reselected-detail.png",
+      "bytes": 295929,
+      "sha256": "553a5c165ca0a2529b4248b68fd5616bfd6c7789444648f0ccb3d27eb2041944",
+      "width": 368,
+      "height": 465
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-rotated-detail.png",
+      "bytes": 216784,
+      "sha256": "8626c3f71746faf0389d81030c1688403c696af165fe4095c65c78d302713e3d",
+      "width": 368,
+      "height": 246
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-other-selected-detail.png",
+      "bytes": 217207,
+      "sha256": "11b7224a15d6acaf1559000eb52a29cbd5180c16c6a8d60bc1c9023c51ece82c",
+      "width": 368,
+      "height": 246
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-clear-selection-detail.png",
+      "bytes": 222655,
+      "sha256": "2a9c129fbcbb6ff86750893df2a1f5e228e734e3f568a264bd0c896664ceb083",
+      "width": 368,
+      "height": 246
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-invalid-detail.png",
+      "bytes": 288435,
+      "sha256": "35d19c741e896156902f9acc5f13206ac263e69764e7a081c3f1248d5d375117",
+      "width": 368,
+      "height": 334
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-resumed-detail.png",
+      "bytes": 217036,
+      "sha256": "6c9d308b424549b351bfa91f62dda2b6b6e366014565ae2d4a5e5a2ff43eacc1",
+      "width": 368,
+      "height": 246
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-resume-request-detail.png",
+      "bytes": 291840,
+      "sha256": "61d54fff9effeb181ead3aadb7dd28629dde4474bd68509f280a4132e9f463a7",
+      "width": 368,
+      "height": 334
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-rotate-request-detail.png",
+      "bytes": 291554,
+      "sha256": "cc4381bc17c0bdcb6ab02be0f8fb683bbbeea709020aec2fb341da055bd77d1d",
+      "width": 368,
+      "height": 334
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-teaching-open-detail.png",
+      "bytes": 291867,
+      "sha256": "57e6944843b966a766a2d340a8db8193c6ba9573b8556ed042196ae4faa928ff",
+      "width": 368,
+      "height": 334
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-teaching-closed-detail.png",
+      "bytes": 295929,
+      "sha256": "553a5c165ca0a2529b4248b68fd5616bfd6c7789444648f0ccb3d27eb2041944",
+      "width": 368,
+      "height": 465
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-drag-detail.png",
+      "bytes": 293170,
+      "sha256": "638f27bfbc420775c37662bf0f52f017a9d4a52822820f26432a2bd209cb039c",
+      "width": 368,
+      "height": 530
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-drag-wrong-detail.png",
+      "bytes": 252104,
+      "sha256": "901a254cfd2eaaac1addeec336a17a7a159aa26dddf0d9bb92be281861dd690a",
+      "width": 368,
+      "height": 377
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-error-detail.png",
+      "bytes": 293765,
+      "sha256": "adf5164486cdb2a44d13b96c6687f78fe5628d90adf40f32f91d423c9ced9b49",
+      "width": 368,
+      "height": 465
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-error-cleared-detail.png",
+      "bytes": 295929,
+      "sha256": "553a5c165ca0a2529b4248b68fd5616bfd6c7789444648f0ccb3d27eb2041944",
+      "width": 368,
+      "height": 465
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-interrupted-detail.png",
+      "bytes": 354782,
+      "sha256": "7d22126d4df44645ac20da2f6cdae03209b91636f162494fca2418f7a017ab37",
+      "width": 356,
+      "height": 460
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-placed-detail.png",
+      "bytes": 284195,
+      "sha256": "f8520abd36a631ee1dc744fd73620edfdbc5628cd6a54e8ab3011e69d9a96b08",
+      "width": 368,
+      "height": 334
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-after-place-detail.png",
+      "bytes": 287927,
+      "sha256": "ccc4a8408580248563838fca5482175bf7b836a9e112e3650270fc730f36d56b",
+      "width": 368,
+      "height": 334
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-undo-detail.png",
+      "bytes": 217036,
+      "sha256": "6c9d308b424549b351bfa91f62dda2b6b6e366014565ae2d4a5e5a2ff43eacc1",
+      "width": 368,
+      "height": 246
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/teaching-j01-detail.png",
+      "bytes": 295860,
+      "sha256": "c6dc43b753f0dbcf4da1e5fa41d268506d75f632a12ca0368ead9bf1bccef195",
+      "width": 368,
+      "height": 334
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/teaching-collapsed-detail.png",
+      "bytes": 292388,
+      "sha256": "7577d9820a6fca5e1ba7e8300c0e9c3405f0311cdc45a0181e0b7132af3dee18",
+      "width": 368,
+      "height": 334
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/teaching-skipped-detail.png",
+      "bytes": 221340,
+      "sha256": "d338815ee36d3d651a0a48b42863950ca297df53fb9d685aef0edf134dab4fc3",
+      "width": 368,
+      "height": 246
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/teaching-j03-detail.png",
+      "bytes": 297712,
+      "sha256": "ec1e8ce863550af3c43ca1e3cc6586cfdaf844479580353a8f414f660771709a",
+      "width": 368,
+      "height": 334
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/teaching-j07-detail.png",
+      "bytes": 297035,
+      "sha256": "a42f4bc4d6917b07adc4988bc2973005479c3ac3f9875aae3369a608f257e2ec",
+      "width": 368,
+      "height": 334
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/teaching-menu-detail.png",
+      "bytes": 355076,
+      "sha256": "162da425ed2cf83c809feccf1ddf90dfba760ca26d2103e36ef694f0935d5a45",
+      "width": 356,
+      "height": 460
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/teaching-rules-detail.png",
+      "bytes": 334572,
+      "sha256": "b8e52cde432bb5839edff8886bb2c511906573a8b80cdff953f4dd648784b081",
+      "width": 356,
+      "height": 460
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/teaching-review-detail.png",
+      "bytes": 291568,
+      "sha256": "855de2651cd3764e71fdf52314fc8e7e5c20b5c7208b6842487bedf40429d5f3",
+      "width": 368,
+      "height": 334
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/system-before-detail.png",
+      "bytes": 293425,
+      "sha256": "436fef519ae96e8ba8ec560fd91c958c0ba0539884996ef4eaf3d786ac2c4179",
+      "width": 368,
+      "height": 383
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/system-menu-detail.png",
+      "bytes": 355444,
+      "sha256": "bb50770093cc7318a0750aab212cd4285a644fa9d90b57fd0ba17caa4d88769b",
+      "width": 356,
+      "height": 460
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/system-rules-detail.png",
+      "bytes": 337386,
+      "sha256": "15ac842cf8ad6a6b23f51cfeecbb08d6c92d929f707678ee7e9d17b2e9f57e7b",
+      "width": 356,
+      "height": 460
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/system-settings-detail.png",
+      "bytes": 343403,
+      "sha256": "022fa779ef2909950a22ba900ceb5edc4e8294bd0d27574d987630fd79a19ff0",
+      "width": 356,
+      "height": 460
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/system-restart-detail.png",
+      "bytes": 347940,
+      "sha256": "3c7012579bfdd8ddecb2c91066bdc07136fca594c92f2fc96d3797e61701f8fb",
+      "width": 356,
+      "height": 460
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/system-cancel-restart-detail.png",
+      "bytes": 293425,
+      "sha256": "436fef519ae96e8ba8ec560fd91c958c0ba0539884996ef4eaf3d786ac2c4179",
+      "width": 368,
+      "height": 383
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/system-restarted-detail.png",
+      "bytes": 305150,
+      "sha256": "07d7b373f420a6179cf82c205685efb8cca87a5b4bd3fd9baab0c2135db92c22",
+      "width": 368,
+      "height": 383
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/save-failed-error-detail.png",
+      "bytes": 372926,
+      "sha256": "4f27d7df0b00021fec49d527c1a424f85a6765f5e9067f2b0ba65d6560eb75d8",
+      "width": 368,
+      "height": 473
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/save-retrying-detail.png",
+      "bytes": 372266,
+      "sha256": "60cd8034055bd12b250f000f8214566ace2c1aaea23796e4f681ba42fd6c4688",
+      "width": 368,
+      "height": 473
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/save-success-detail.png",
+      "bytes": 397397,
+      "sha256": "e5a8314096281f65f115fd55050d5129e4c147af1d0e3b7ba0a21f42ace3bed9",
+      "width": 368,
+      "height": 631
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/save-error-expired-detail.png",
+      "bytes": 400342,
+      "sha256": "1078ba8cd9a6c33126b00ce18f64209c804c00e6a44c6e9ccc2ce0e4ccbba919",
+      "width": 368,
+      "height": 631
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/save-resumed-detail.png",
+      "bytes": 372749,
+      "sha256": "d4cbeb3289d2e085eabac2f1a8074b4f8eea1d9bbbe66482385bc6ba282e0c80",
+      "width": 368,
+      "height": 473
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/save-hint-only-detail.png",
+      "bytes": 376453,
+      "sha256": "7a1a1b4a99abe324675e6a27c5936124be6eb018d0931f28835b5c79afaba68b",
+      "width": 368,
+      "height": 473
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/save-hint-retrying-detail.png",
+      "bytes": 375818,
+      "sha256": "956248394708478efbece2c33f81acfd692b890e7f260d1d38ab27861ddaba6b",
+      "width": 368,
+      "height": 473
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/save-hint-restored-detail.png",
+      "bytes": 400342,
+      "sha256": "1078ba8cd9a6c33126b00ce18f64209c804c00e6a44c6e9ccc2ce0e4ccbba919",
+      "width": 368,
+      "height": 631
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/complete-before-detail.png",
+      "bytes": 263793,
+      "sha256": "610417131d17c01aac18f5b6319791c19b442f077608a4935b0498553f9018be",
+      "width": 368,
+      "height": 453
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/complete-lift-detail.png",
+      "bytes": 316667,
+      "sha256": "58af1ec67d0b9b190155cebb4ecf4c1a8d3828e41fb4257031d4db634ab52849",
+      "width": 368,
+      "height": 542
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/complete-valid-detail.png",
+      "bytes": 286602,
+      "sha256": "2aa7a4467031440fb058d599cab17e34560fe9f7f19576e102e07ecd8b8193b3",
+      "width": 368,
+      "height": 453
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/complete-reveal-detail.png",
+      "bytes": 655121,
+      "sha256": "c3326f6a7dafa4fc990dba0aef79a429cab78657463e6a7c5ea36fcc34634406",
+      "width": 368,
+      "height": 690
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/complete-result-detail.png",
+      "bytes": 655200,
+      "sha256": "0188c9bcc53d21a9183b1c350e519df25b47000b28359dcc504f15a8f2dea27d",
+      "width": 368,
+      "height": 690
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/complete-route-detail.png",
+      "bytes": 655953,
+      "sha256": "abadfd43f27e0eb276aaafd96720431fece083ee67604bae6c09b7b354d76cd6",
+      "width": 368,
+      "height": 690
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j04-initial-320.png",
+      "bytes": 419103,
+      "sha256": "2255b74bdf6f94bb46b197deda17070c6895f73686fd22eece503c674f71f80a",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j04-initial-390.png",
+      "bytes": 716455,
+      "sha256": "52ce6fa1e1a7e3813dbc76595884b88765c9127ce7c6dd467d8ca97d5a7dea41",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j04-initial-430.png",
+      "bytes": 815954,
+      "sha256": "746b078c2544b569ca13ac043a73487fe67e10e8dd5ee9f00f9975f32adcf0d0",
+      "width": 430,
+      "height": 932
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j21-initial-320.png",
+      "bytes": 369960,
+      "sha256": "15b3d2a97aae0dc0d1530bd442b52ba3a88373100e208c97f483a473c907cac8",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j21-initial-390.png",
+      "bytes": 581587,
+      "sha256": "ecdc8f40b8560c1d083bd2518a919b798f2d5d1c57dcd52f7ad91f545ecb9c47",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j21-initial-430.png",
+      "bytes": 609006,
+      "sha256": "d1ab3589883daa95cabc6bbbdcabec36310e776ee2bdf9a607b3a4a41720305d",
+      "width": 430,
+      "height": 932
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-revealed-320.png",
+      "bytes": 368533,
+      "sha256": "4d8fda3b11495efd55aacdbe624baa081ef28fcd7c7d7d298c4af8f75f148efe",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-revealed-390.png",
+      "bytes": 577740,
+      "sha256": "5ca4efe8c1fbc52ed22b2cdfa66d3b91ad6b4c6febefd26685b3f99b6094d7c9",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-revealed-430.png",
+      "bytes": 605796,
+      "sha256": "7f43114891b74faacc998bdbae24bdfa4bbde41a133571d25c97742c6ab77a41",
+      "width": 430,
+      "height": 932
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-observe-320.png",
+      "bytes": 371158,
+      "sha256": "fd7786577393982e67b223425da754bfdd832f3ba734f258fa318b2843f3779e",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-relation-320.png",
+      "bytes": 371748,
+      "sha256": "ee4be2828599fddef81553ca576cc8cb2d2da0a4047f07a958ff86be15541644",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-locate-320.png",
+      "bytes": 371396,
+      "sha256": "6f1cd0c3ba0159502f379674a0bb8659d1d9599e376fe970181acb0670776867",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/reference-open-320.png",
+      "bytes": 434324,
+      "sha256": "a9ec004d887e15fb0dc6f4db1d44595b778545b8b1ce204b177700a4d6403407",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/system-menu-320.png",
+      "bytes": 402566,
+      "sha256": "413655dd9fb8fe637d9abdb101eabcf9168e2d04cc08cf539ea981466166972a",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/save-failed-error-320.png",
+      "bytes": 376968,
+      "sha256": "4e133f82abf6ab4edad969ce5858250d33773b91befb18a96023d2387d6abe58",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/teaching-j01-320.png",
+      "bytes": 421714,
+      "sha256": "6804f477eac1558c69565fd07c97b79f64a483ca8fb23c97062de6d415c00e8a",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/teaching-j03-320.png",
+      "bytes": 356777,
+      "sha256": "fee8defdc2d92022b550faebec1f738024fbf8596fb80909be4d24877a6207c7",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/teaching-j07-320.png",
+      "bytes": 381409,
+      "sha256": "7b24eadd9d0e7246a3b08a82ac49840eba03e07b7246bb840ead7f35b9c49e10",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/goal-long-copy-320.png",
+      "bytes": 419968,
+      "sha256": "117a0341c98f62a56546fb61a9f174fb5e059c20bbe7e59f2acb61809d0c1550",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/touch-map-320.png",
+      "bytes": 374821,
+      "sha256": "d9c0ad417942fcdfd964601e5833e58a045390c52fbf1048765639766ad26b95",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/touch-map-390.png",
+      "bytes": 583631,
+      "sha256": "ca1d5bcddc7d85a17d5298920ffd7476b3866054b4a67eaea175c653cbddb500",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/touch-map-430.png",
+      "bytes": 612047,
+      "sha256": "df38f92db662680dc75d1eb87ca7feb6919116bdd2ffac54320788b30972ecfd",
+      "width": 430,
+      "height": 932
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/cut-J01.png",
+      "bytes": 279584,
+      "sha256": "68e0a2db7fa572b37f347c7ae9d1403152ec10449887055cc91a46bae46187fc",
+      "width": 1120,
+      "height": 790
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/cut-J03.png",
+      "bytes": 325825,
+      "sha256": "2879327b955535a914319d4840fe698da2d91dde519af4a19ddd900606b2a927",
+      "width": 1120,
+      "height": 790
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/cut-J04.png",
+      "bytes": 352112,
+      "sha256": "462e177e22c0b815210f3a448eb15b6855ec265fbaa548312a90767d9fb0b608",
+      "width": 1120,
+      "height": 790
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/cut-J07.png",
+      "bytes": 400801,
+      "sha256": "bea55126af084f2dcf6e508e972b9bc7e5c767cb6ef65b3f44d628e55e15decd",
+      "width": 1120,
+      "height": 790
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/cut-J21.png",
+      "bytes": 516105,
+      "sha256": "ae92881a8590ee4cf3c46f2e25e0bc35b96338bde5380198d98ba25cefbb9cae",
+      "width": 1120,
+      "height": 790
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/group-j04-placement.png",
+      "bytes": 1779481,
+      "sha256": "05df40e2947de1184ed54a7f8f5e2e094bf1384c76d0238c94cb077c69fb9e85",
+      "width": 1140,
+      "height": 2523
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/group-reference.png",
+      "bytes": 606487,
+      "sha256": "607f746a7f3402cb29f7526ba83771221792c93c4a2ea176705830a70b67e7d3",
+      "width": 1140,
+      "height": 1038
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/group-j07-rotation.png",
+      "bytes": 1237014,
+      "sha256": "2083a84b4b413878ae0b7280bc74f48fe2c09ca2a58af067ffc4492b92deb178",
+      "width": 1140,
+      "height": 1618
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/group-drag-errors.png",
+      "bytes": 1555253,
+      "sha256": "390642837b43c28c4bcf009881004dbd7390c2d9f161c794a229562eab68ec4e",
+      "width": 1140,
+      "height": 2431
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/group-j21-pagination.png",
+      "bytes": 715896,
+      "sha256": "0202574a1ec33cc471a33c51c722eb30828733519255426963ace245fd0f2e75",
+      "width": 1140,
+      "height": 1093
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/group-hint-session.png",
+      "bytes": 4350263,
+      "sha256": "f0df5d62c9a87608bdd89fa3646d268ede5e85a385e79fd9ef0d9e6bca7d0aad",
+      "width": 1140,
+      "height": 4436
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/group-teaching.png",
+      "bytes": 1574601,
+      "sha256": "b04f3277ac5ac5eceac60163c59c658934f8963e90e846199fd59fae5ed73a70",
+      "width": 1140,
+      "height": 1723
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/group-system-recovery.png",
+      "bytes": 3397905,
+      "sha256": "4aeda66c5a83e4e77cb4bef190ea4257394d1d51343ac0864934749085234319",
+      "width": 1140,
+      "height": 3153
+    },
+    {
+      "file": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/group-completion.png",
+      "bytes": 1279288,
+      "sha256": "f97f717f745d247c417b343ac434d430c739d938761edf01fa1d08e24c9fe1f4",
+      "width": 1140,
+      "height": 1591
+    }
+  ],
+  "targets": [
+    [
+      320,
+      568
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      430,
+      932
+    ]
+  ],
+  "stateCount": 93,
+  "groupCount": 9,
+  "scope": "代表题设计图册；不是22关生产包或运行截图",
+  "masterSha256": "46093df853440d9be4236324b411dcc6341c9991a3b7473a2d5531d00827bbee",
+  "coverSynchronized": true,
+  "stateAndSizeSheetsCurrentForMaster": false,
+  "currentConceptManifest": "../ui-art/manifest.json",
+  "migrationNote": "本轮只同步ui-art及cover；状态与尺寸总图尚未重导，旧视觉检查不能证明新母版。",
+  "state": "J04 第23关；上两行6片预置；6/12；候选第1/2页；无选择、无撤销历史",
+  "sizeMode": "independent-native-layout"
+}

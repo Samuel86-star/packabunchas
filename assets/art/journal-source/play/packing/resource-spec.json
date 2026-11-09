@@ -1,0 +1,786 @@
+{
+  "scope": "packing production handoff; no runtime activation",
+  "raster": [
+    {
+      "id": "pk-cabin-single",
+      "component": "cabin",
+      "source": "assets/art/journal-source/play/packing/single-shell.png",
+      "file": "cabin/single-shell.png",
+      "crop": [
+        120,
+        0,
+        1210,
+        1065
+      ],
+      "maxEdge": 768,
+      "states": [
+        "single",
+        "irregular",
+        "complete"
+      ],
+      "logicalSize": [
+        350,
+        308
+      ],
+      "range": [
+        250,
+        390
+      ],
+      "scale": "uniform-contain",
+      "spec": {
+        "aperture": {
+          "x": 0.181818,
+          "y": 0.326761,
+          "width": 0.632231,
+          "height": 0.502347
+        }
+      },
+      "provenance": "assets/art/journal-source/play/packing/prompts.json",
+      "alphaCleanup": "keep-largest-connected-alpha-component",
+      "reuseScope": "packing-specific ship geometry"
+    },
+    {
+      "id": "pk-cabin-wide",
+      "component": "cabin",
+      "source": "assets/art/journal-source/play/packing/wide-shell.png",
+      "file": "cabin/wide-shell.png",
+      "crop": [
+        150,
+        10,
+        1474,
+        857
+      ],
+      "maxEdge": 896,
+      "states": [
+        "single-turn-region",
+        "dual-independent",
+        "linked",
+        "clutch",
+        "asymmetric"
+      ],
+      "logicalSize": [
+        350,
+        204
+      ],
+      "range": [
+        270,
+        390
+      ],
+      "scale": "uniform-contain",
+      "spec": {
+        "aperture": {
+          "x": 0.108548,
+          "y": 0.227538,
+          "width": 0.78019,
+          "height": 0.478413
+        }
+      },
+      "provenance": "assets/art/journal-source/play/packing/prompts.json",
+      "reuseScope": "packing-specific ship geometry"
+    },
+    {
+      "id": "pk-paper-panel",
+      "component": "ui",
+      "source": "assets/art/journal-source/play/handmade/single-ui.png",
+      "file": "ui/paper-panel.png",
+      "crop": [
+        300,
+        65,
+        340,
+        90
+      ],
+      "maxEdge": 384,
+      "states": [
+        "hud",
+        "title",
+        "instruction",
+        "reason",
+        "save-status"
+      ],
+      "logicalSize": [
+        340,
+        90
+      ],
+      "range": [
+        110,
+        390
+      ],
+      "scale": "nine-slice",
+      "spec": {
+        "slice": {
+          "left": 20,
+          "top": 20,
+          "right": 20,
+          "bottom": 20
+        },
+        "contentInset": [
+          12,
+          14,
+          12,
+          14
+        ]
+      },
+      "provenance": "assets/art/journal-source/play/prompts.json",
+      "reuseScope": "packing export; candidate shared material for other gameplays after unified planning, not an activated shared dependency"
+    },
+    {
+      "id": "pk-pocket-panel",
+      "component": "ui",
+      "source": "assets/art/journal-source/play/handmade/single-ui.png",
+      "file": "ui/pocket-panel.png",
+      "crop": [
+        0,
+        988,
+        941,
+        417
+      ],
+      "maxEdge": 625,
+      "states": [
+        "waiting",
+        "selected",
+        "dragging",
+        "page-empty",
+        "return-other-page",
+        "undo-return",
+        "all-aboard"
+      ],
+      "logicalSize": [
+        350,
+        155
+      ],
+      "range": [
+        288,
+        390
+      ],
+      "scale": "nine-slice",
+      "spec": {
+        "slice": {
+          "left": 32,
+          "top": 44,
+          "right": 32,
+          "bottom": 28
+        },
+        "titleAnchor": [
+          0.5,
+          0.105
+        ],
+        "contentInset": [
+          38,
+          16,
+          44,
+          16
+        ]
+      },
+      "provenance": "assets/art/journal-source/play/prompts.json",
+      "reuseScope": "packing export; candidate shared material for other gameplays after unified planning, not an activated shared dependency"
+    },
+    {
+      "id": "pk-leather-button",
+      "component": "ui",
+      "source": "assets/art/journal-source/play/handmade/single-ui.png",
+      "file": "ui/leather-button.png",
+      "crop": [
+        25,
+        1456,
+        293,
+        146
+      ],
+      "maxEdge": 192,
+      "states": [
+        "idle",
+        "pressed",
+        "disabled",
+        "selected",
+        "menu",
+        "confirm"
+      ],
+      "logicalSize": [
+        100,
+        54
+      ],
+      "range": [
+        44,
+        320
+      ],
+      "scale": "nine-slice",
+      "spec": {
+        "slice": {
+          "left": 20,
+          "top": 20,
+          "right": 20,
+          "bottom": 20
+        },
+        "contentInset": [
+          8,
+          12,
+          8,
+          12
+        ]
+      },
+      "provenance": "assets/art/journal-source/play/prompts.json",
+      "reuseScope": "packing export; candidate shared material for other gameplays after unified planning, not an activated shared dependency"
+    },
+    {
+      "id": "pk-cloth",
+      "component": "partners",
+      "source": "assets/art/reference/packing-sample/component-assets/partners.png",
+      "file": "partners/cloth.png",
+      "crop": [
+        1005,
+        150,
+        70,
+        70
+      ],
+      "maxEdge": 128,
+      "grayscale": true,
+      "states": [
+        "waiting",
+        "placed",
+        "selected",
+        "dragging"
+      ],
+      "logicalSize": [
+        48,
+        48
+      ],
+      "range": [
+        24,
+        72
+      ],
+      "scale": "pattern-clipped-to-contour",
+      "spec": {
+        "tileLogicalPixels": 48,
+        "opacity": 0.18,
+        "edgePolicy": "opaque micro-texture; clip within continuous body, never fill rectangular cell independently"
+      },
+      "provenance": "assets/art/reference/packing-sample/fixed-component-inputs.json",
+      "reuseScope": "packing export; candidate shared material for other gameplays after unified planning, not an activated shared dependency"
+    }
+  ],
+  "reuse": [
+    {
+      "id": "journal-play-sky",
+      "component": "background",
+      "path": "assets/art/journal-native/play-sky.jpg",
+      "source": "assets/art/journal-source/play/handmade/watercolor-sky.png",
+      "states": [
+        "all"
+      ],
+      "scale": "cover preserving source proportions",
+      "provenance": "assets/art/journal-source/play/prompts.json",
+      "reuseScope": "existing shared production resource; retain original path"
+    },
+    {
+      "id": "journal-crumpled-paper",
+      "component": "ui",
+      "path": "assets/art/journal-native/crumpled-paper.jpg",
+      "source": "assets/art/journal-source/friends/handmade/crumpled-paper.png",
+      "states": [
+        "modal",
+        "instruction"
+      ],
+      "scale": "crop; no whole-screen texture veil",
+      "provenance": "assets/art/journal-source/friends/prompts.json",
+      "reuseScope": "existing shared production resource; retain original path"
+    }
+  ],
+  "code": [
+    {
+      "id": "pk-icon-back",
+      "component": "navigation",
+      "states": [
+        "all"
+      ],
+      "rule": "single top-left route exit; 24px chevron inside44px target",
+      "drawingEntry": "drawIcon",
+      "parameters": {
+        "name": "pk-icon-back",
+        "logicalBox": [
+          24,
+          24
+        ],
+        "strokeWidthAt34": 2.4,
+        "normalInk": "#523b29",
+        "leatherInk": "#f7e6bd"
+      }
+    },
+    {
+      "id": "pk-icon-menu",
+      "component": "navigation",
+      "states": [
+        "all"
+      ],
+      "rule": "three copper ink strokes;24px within44px; baseline aligned capsule safe zone",
+      "drawingEntry": "drawIcon",
+      "parameters": {
+        "name": "pk-icon-menu",
+        "logicalBox": [
+          24,
+          24
+        ],
+        "strokeWidthAt34": 2.4,
+        "normalInk": "#523b29",
+        "leatherInk": "#f7e6bd"
+      }
+    },
+    {
+      "id": "pk-icon-undo",
+      "component": "tools",
+      "states": [
+        "enabled",
+        "disabled"
+      ],
+      "rule": "left-return curved arrow; disabled only history-empty or transition",
+      "drawingEntry": "drawIcon",
+      "parameters": {
+        "name": "pk-icon-undo",
+        "logicalBox": [
+          24,
+          24
+        ],
+        "strokeWidthAt34": 2.4,
+        "normalInk": "#523b29",
+        "leatherInk": "#f7e6bd"
+      }
+    },
+    {
+      "id": "pk-icon-rotate",
+      "component": "tools",
+      "states": [
+        "no-selection",
+        "ordinary",
+        "heavy-disabled",
+        "conflict-disabled",
+        "near-ordinary",
+        "near-conflict-disabled",
+        "near-restored",
+        "hidden-fixed-heavy-dragging"
+      ],
+      "rule": "Same turn icon reused by rotate-near and bottom rotate; targetId/enabled/reason from partnerRotation. Nearby parchment square with dotted tether to selected body, 44px target; avoid entire board, controls, pagination, text and native reserve. Cabin controls remain roof-mounted teal circles.",
+      "drawingEntry": "partnerRotation + nearbyRotationBox + drawIcon + render",
+      "parameters": {
+        "name": "pk-icon-rotate",
+        "logicalBox": [
+          24,
+          24
+        ],
+        "strokeWidthAt34": 2.4,
+        "normalInk": "#523b29",
+        "leatherInk": "#f7e6bd"
+      }
+    },
+    {
+      "id": "pk-icon-hint",
+      "component": "tools",
+      "states": [
+        "available",
+        "expanded",
+        "folded"
+      ],
+      "rule": "warm copper lantern; no neon glow; requests one layer only",
+      "drawingEntry": "drawIcon",
+      "parameters": {
+        "name": "pk-icon-hint",
+        "logicalBox": [
+          24,
+          24
+        ],
+        "strokeWidthAt34": 2.4,
+        "normalInk": "#523b29",
+        "leatherInk": "#f7e6bd"
+      }
+    },
+    {
+      "id": "pk-icon-cabin-turn",
+      "component": "cabin",
+      "states": [
+        "idle",
+        "press-preview",
+        "commit",
+        "cancel",
+        "blocked",
+        "held-disabled"
+      ],
+      "rule": "square+clockwise arrow; other-cabin inverse motion appears only in preview; no extra commit button",
+      "drawingEntry": "drawIcon",
+      "parameters": {
+        "name": "pk-icon-cabin-turn",
+        "logicalBox": [
+          24,
+          24
+        ],
+        "strokeWidthAt34": 2.4,
+        "normalInk": "#523b29",
+        "leatherInk": "#f7e6bd"
+      }
+    },
+    {
+      "id": "pk-icon-lock-open",
+      "component": "cabin",
+      "states": [
+        "clutch-unheld",
+        "clutch-other-held"
+      ],
+      "rule": "only level.clutch; part of cabin nameplate; hold direct change-side",
+      "drawingEntry": "drawIcon",
+      "parameters": {
+        "name": "pk-icon-lock-open",
+        "logicalBox": [
+          24,
+          24
+        ],
+        "strokeWidthAt34": 2.4,
+        "normalInk": "#523b29",
+        "leatherInk": "#f7e6bd"
+      }
+    },
+    {
+      "id": "pk-icon-lock-closed",
+      "component": "cabin",
+      "states": [
+        "clutch-held"
+      ],
+      "rule": "heldCabin equals index; tap releases; never blocks movable partner entry/exit",
+      "drawingEntry": "drawIcon",
+      "parameters": {
+        "name": "pk-icon-lock-closed",
+        "logicalBox": [
+          24,
+          24
+        ],
+        "strokeWidthAt34": 2.4,
+        "normalInk": "#523b29",
+        "leatherInk": "#f7e6bd"
+      }
+    },
+    {
+      "id": "pk-icon-prev",
+      "component": "pocket",
+      "states": [
+        "available",
+        "first-disabled",
+        "drag-disabled"
+      ],
+      "rule": "left page arrow inside pocket; original page count remains",
+      "drawingEntry": "drawIcon",
+      "parameters": {
+        "name": "pk-icon-prev",
+        "logicalBox": [
+          24,
+          24
+        ],
+        "strokeWidthAt34": 2.4,
+        "normalInk": "#523b29",
+        "leatherInk": "#f7e6bd"
+      }
+    },
+    {
+      "id": "pk-icon-next",
+      "component": "pocket",
+      "states": [
+        "available",
+        "last-disabled",
+        "drag-disabled"
+      ],
+      "rule": "right page arrow inside pocket",
+      "drawingEntry": "drawIcon",
+      "parameters": {
+        "name": "pk-icon-next",
+        "logicalBox": [
+          24,
+          24
+        ],
+        "strokeWidthAt34": 2.4,
+        "normalInk": "#523b29",
+        "leatherInk": "#f7e6bd"
+      }
+    },
+    {
+      "id": "pk-icon-close",
+      "component": "instruction",
+      "states": [
+        "expanded",
+        "menu",
+        "settings"
+      ],
+      "rule": "44px close target inside container; settings close returns parent menu",
+      "drawingEntry": "drawIcon",
+      "parameters": {
+        "name": "pk-icon-close",
+        "logicalBox": [
+          24,
+          24
+        ],
+        "strokeWidthAt34": 2.4,
+        "normalInk": "#523b29",
+        "leatherInk": "#f7e6bd"
+      }
+    },
+    {
+      "id": "pk-icon-check",
+      "component": "feedback",
+      "states": [
+        "valid",
+        "complete"
+      ],
+      "rule": "muted green ink check; explicit shape, no color-only status",
+      "drawingEntry": "drawIcon",
+      "parameters": {
+        "name": "pk-icon-check",
+        "logicalBox": [
+          24,
+          24
+        ],
+        "strokeWidthAt34": 2.4,
+        "normalInk": "#523b29",
+        "leatherInk": "#f7e6bd"
+      }
+    },
+    {
+      "id": "pk-icon-invalid",
+      "component": "feedback",
+      "states": [
+        "overlap",
+        "outside",
+        "fixture-conflict"
+      ],
+      "rule": "small red X on attempted ghost, never on immutable obstacle",
+      "drawingEntry": "drawIcon",
+      "parameters": {
+        "name": "pk-icon-invalid",
+        "logicalBox": [
+          24,
+          24
+        ],
+        "strokeWidthAt34": 2.4,
+        "normalInk": "#523b29",
+        "leatherInk": "#f7e6bd"
+      }
+    },
+    {
+      "id": "pk-icon-skip",
+      "component": "completion",
+      "states": [
+        "closing",
+        "departing"
+      ],
+      "rule": "separate44px skip target for animation only, not launch/check",
+      "drawingEntry": "drawIcon",
+      "parameters": {
+        "name": "pk-icon-skip",
+        "logicalBox": [
+          24,
+          24
+        ],
+        "strokeWidthAt34": 2.4,
+        "normalInk": "#523b29",
+        "leatherInk": "#f7e6bd"
+      }
+    },
+    {
+      "id": "pk-floor",
+      "component": "cabin",
+      "states": [
+        "all"
+      ],
+      "rule": "square cells; uniform #245e59 across fixed and turning legal cells; stroke#b1d4bd80; real board mask",
+      "drawingEntry": "render",
+      "parameters": {
+        "state": "record.level + record.state + presentation mode",
+        "geometry": "real board mask / piece cells / original slots",
+        "layout": "layout(width,height,safeTop,safeBottom)",
+        "visualContract": "drawing-contract.json; exact commands in draw.mjs"
+      }
+    },
+    {
+      "id": "pk-fixture",
+      "component": "cabin",
+      "states": [
+        "invalid-board-cell"
+      ],
+      "rule": "non-board cells filled fixed bronze plate #9d724e with corner rivets; no red X or lock",
+      "drawingEntry": "render",
+      "parameters": {
+        "state": "record.level + record.state + presentation mode",
+        "geometry": "real board mask / piece cells / original slots",
+        "layout": "layout(width,height,safeTop,safeBottom)",
+        "visualContract": "drawing-contract.json; exact commands in draw.mjs"
+      }
+    },
+    {
+      "id": "pk-cabin-regions",
+      "component": "cabin",
+      "states": [
+        "single",
+        "dual",
+        "asymmetric",
+        "held",
+        "blocked"
+      ],
+      "rule": "real cabins{x,y,size}; inset copper border; fixed outer cells retain same legal floor; held never changes floor",
+      "drawingEntry": "render",
+      "parameters": {
+        "state": "record.level + record.state + presentation mode",
+        "geometry": "real board mask / piece cells / original slots",
+        "layout": "layout(width,height,safeTop,safeBottom)",
+        "visualContract": "drawing-contract.json; exact commands in draw.mjs"
+      }
+    },
+    {
+      "id": "pk-partner",
+      "component": "partners",
+      "states": [
+        "waiting",
+        "placed",
+        "selected",
+        "dragging",
+        "return"
+      ],
+      "rule": "trace union cell exterior; rounded continuous contour; clipped cloth, warm shade, inset stitch; no interior grid; face in occupied safe rectangle",
+      "drawingEntry": "render",
+      "parameters": {
+        "state": "record.level + record.state + presentation mode",
+        "geometry": "real board mask / piece cells / original slots",
+        "layout": "layout(width,height,safeTop,safeBottom)",
+        "visualContract": "drawing-contract.json; exact commands in draw.mjs"
+      }
+    },
+    {
+      "id": "pk-partner-status",
+      "component": "partners",
+      "states": [
+        "ordinary",
+        "fixed",
+        "heavy",
+        "rotate-conflict"
+      ],
+      "rule": "fixed/weight cloth tab within occupied cell furthest from face; never changes shape; fixed cannot direct drag, heavy cannot individual rotate",
+      "drawingEntry": "render",
+      "parameters": {
+        "state": "record.level + record.state + presentation mode",
+        "geometry": "real board mask / piece cells / original slots",
+        "layout": "layout(width,height,safeTop,safeBottom)",
+        "visualContract": "drawing-contract.json; exact commands in draw.mjs"
+      }
+    },
+    {
+      "id": "pk-pocket-layout",
+      "component": "pocket",
+      "states": [
+        "page1",
+        "page2",
+        "empty-page",
+        "return-other-page",
+        "undo-return",
+        "dragging",
+        "complete"
+      ],
+      "rule": "3 stable original slots per page; aboard stamps stay; no compaction or forced page change; all drag cancels leave slot intact",
+      "drawingEntry": "render",
+      "parameters": {
+        "state": "record.level + record.state + presentation mode",
+        "geometry": "real board mask / piece cells / original slots",
+        "layout": "layout(width,height,safeTop,safeBottom)",
+        "visualContract": "drawing-contract.json; exact commands in draw.mjs"
+      }
+    },
+    {
+      "id": "pk-target",
+      "component": "feedback",
+      "states": [
+        "legal-ghost",
+        "invalid-ghost",
+        "hint-partner",
+        "hint-placement",
+        "hint-turn",
+        "hint-lock",
+        "turn-preview"
+      ],
+      "rule": "source remains solid; results dashed translucent; use exact projected cells; rejection no history; target persists when folded and expires on state revision",
+      "drawingEntry": "render",
+      "parameters": {
+        "state": "record.level + record.state + presentation mode",
+        "geometry": "real board mask / piece cells / original slots",
+        "layout": "layout(width,height,safeTop,safeBottom)",
+        "visualContract": "drawing-contract.json; exact commands in draw.mjs"
+      }
+    },
+    {
+      "id": "pk-instruction",
+      "component": "instruction",
+      "states": [
+        "first-teach",
+        "folded",
+        "revisit",
+        "observe",
+        "relation",
+        "one-action",
+        "blocked-reason",
+        "next-layer",
+        "collapse-action",
+        "collapse-lock",
+        "tutorial-menu-revisit",
+        "stale-target-cleared"
+      ],
+      "rule": "Reserved paper band, fixed bounds. Explicit guidance(kind,layer,expanded,revision,target). observe/relation draw hint-next and collapse; action/lock draw collapse; tutorial draws teaching-collapse. Folded retains only valid target, revision mismatch clears it. Bottom hint requests help and is not next-layer.",
+      "drawingEntry": "render",
+      "parameters": {
+        "state": "record.level + record.state + presentation mode",
+        "geometry": "real board mask / piece cells / original slots",
+        "layout": "layout(width,height,safeTop,safeBottom)",
+        "visualContract": "drawing-contract.json; exact commands in draw.mjs"
+      }
+    },
+    {
+      "id": "pk-system",
+      "component": "system",
+      "states": [
+        "menu",
+        "settings",
+        "restart-confirm",
+        "save-failed",
+        "save-retrying",
+        "save-recovered"
+      ],
+      "rule": "menu continue/rules/settings/restart; settings preferences only; restart confirmation; failed save never claims success; retain underlying scene",
+      "drawingEntry": "render",
+      "parameters": {
+        "state": "record.level + record.state + presentation mode",
+        "geometry": "real board mask / piece cells / original slots",
+        "layout": "layout(width,height,safeTop,safeBottom)",
+        "visualContract": "drawing-contract.json; exact commands in draw.mjs"
+      }
+    },
+    {
+      "id": "pk-completion",
+      "component": "completion",
+      "states": [
+        "last-drop",
+        "full",
+        "closing",
+        "departing",
+        "skip",
+        "route-or-collection"
+      ],
+      "rule": "all legal placed auto-completes; independent shutter/ship/partner layers; skip converges same completion payload exactly once; no launch button",
+      "drawingEntry": "render",
+      "parameters": {
+        "state": "record.level + record.state + presentation mode",
+        "geometry": "real board mask / piece cells / original slots",
+        "layout": "layout(width,height,safeTop,safeBottom)",
+        "visualContract": "drawing-contract.json; exact commands in draw.mjs"
+      }
+    }
+  ],
+  "fonts": [
+    {
+      "id": "pk-font",
+      "component": "typography",
+      "source": "assets/art/journal-source/play/packing/typography/packing-journal.ttf",
+      "file": "ui/packing-journal.ttf",
+      "provenance": "assets/art/journal-source/play/packing/typography/source.json",
+      "license": "assets/fonts/OFL.txt",
+      "reuseScope": "packing-specific glyph supplement; potential future merged font, not merged in this delivery"
+    }
+  ]
+}

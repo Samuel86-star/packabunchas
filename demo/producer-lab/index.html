@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#244e53">
+<title>借个顺风舱 · 星际拼客试玩</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Journal;src:url('../../assets/fonts/star-journal.ttf') format('truetype');font-display:swap}
+*{box-sizing:border-box}body{margin:0;background:#173f47;font-family:Journal,serif;color:#563c29;min-height:100vh;display:grid;place-items:center}
+#stage{position:relative;width:min(100vw,calc(100dvh * 420 / 820),480px);aspect-ratio:420/820;box-shadow:0 12px 55px #0005}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.control{position:absolute;min-height:44px;border:0;background:transparent;color:transparent;cursor:pointer;border-radius:18px;font:inherit;touch-action:manipulation}
+.control:focus-visible{outline:3px solid #ffdfa0;outline-offset:3px}.control:disabled{cursor:default}
+#load-error{display:none;position:absolute;inset:12%;background:#f2dfba;padding:24px;color:#563c29;border-radius:16px}
+.a11y{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+<main id="stage" aria-label="借个顺风舱：将两位重型伙伴送到各自虚线座位">
+<canvas width="840" height="1640" aria-label="两座反向联动的转舱，可拖动伙伴"></canvas>
+<div id="controls"></div>
+<p id="spoken" class="a11y" aria-live="polite"></p>
+<p id="load-error">试玩载入失败，请刷新页面重试。</p>
+</main>
+<script type="module" src="./play.js"></script>
+</html>

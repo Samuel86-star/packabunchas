@@ -1,0 +1,155 @@
+{
+  "generator": "built-in imagegen",
+  "classification": "五类玩法主界面优化提案，非用户已认可成稿，非运行截图",
+  "frames": [
+    {
+      "key": "packing",
+      "title": "船舱拼装",
+      "file": "packing/ui-art/board.png",
+      "status": "design-proposal-awaiting-user-review",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-2fbcccec-e707-4883-980d-268171f6a682.png",
+      "width": 853,
+      "height": 1844,
+      "sha256": "b0111ae00d6ee9db8e4c139ab71e660cdb14f6c5972aa7a26439091a2c6cccb1",
+      "targetViewport": [
+        390,
+        844
+      ],
+      "kind": "imagegen-concept",
+      "deviceRun": false,
+      "editReference": "assets/art/reference/gameplay-polish/references/packing.png",
+      "currentRefinement": "assets/art/reference/packing-sample/manifest.json"
+    },
+    {
+      "key": "bridge-workshop",
+      "title": "陨石立交",
+      "file": "bridge-workshop/ui-art/initial.png",
+      "status": "design-proposal-awaiting-user-review",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-60f2f542-f8a3-44eb-93e3-9cc3b345dd5c.png",
+      "width": 853,
+      "height": 1844,
+      "sha256": "63d6aaa632264c2f82e27121d61d20cba75d631c3436301f2a13705c419f7796",
+      "targetViewport": [
+        390,
+        844
+      ],
+      "kind": "imagegen-concept",
+      "deviceRun": false,
+      "editReference": "assets/art/reference/gameplay-polish/references/bridge-workshop.png"
+    },
+    {
+      "key": "star-letter-weaving",
+      "title": "星讯编织",
+      "file": "star-letter-weaving/ui-art/board.png",
+      "status": "design-proposal-awaiting-user-review",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-4327c3bf-3849-47f5-a108-045201405aee.png",
+      "width": 853,
+      "height": 1844,
+      "sha256": "d3cc78f8dd53f2807b72f3ed347fdef35165bf579009e25d677d4acca14cb83d",
+      "targetViewport": [
+        390,
+        844
+      ],
+      "kind": "imagegen-concept",
+      "deviceRun": false,
+      "editReference": "assets/art/reference/gameplay-polish/references/star-letter-weaving.png"
+    },
+    {
+      "key": "star-chart-puzzle",
+      "title": "拼合星图",
+      "file": "star-chart-puzzle/ui-art/traditional.png",
+      "status": "design-proposal-awaiting-user-review",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-dc270ea2-e652-4026-9ef8-afd3215cabc0.png",
+      "width": 852,
+      "height": 1846,
+      "sha256": "0c704275a8cba65fa40486c5275434a682829ba8e99b8eea3a0f749cb3a1a6f5",
+      "targetViewport": [
+        390,
+        844
+      ],
+      "kind": "imagegen-concept",
+      "deviceRun": false,
+      "editReference": "assets/art/reference/gameplay-polish/references/star-chart-puzzle.png"
+    },
+    {
+      "key": "starport-convoy",
+      "title": "星港编队",
+      "file": "starport-convoy/ui-art/board.png",
+      "status": "design-proposal-awaiting-user-review",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-66a31bfa-7a24-449f-a393-252412ae91a6.png",
+      "width": 852,
+      "height": 1846,
+      "sha256": "f0c0ade826b90239ca3f43cd2c035f4652e3b3a763465e6b65bb455cf97b4c34",
+      "targetViewport": [
+        390,
+        844
+      ],
+      "kind": "imagegen-concept",
+      "deviceRun": false,
+      "editReference": "assets/art/reference/gameplay-polish/references/starport-convoy.png"
+    },
+    {
+      "key": "star-letter-weaving-small",
+      "title": "星讯编织 · 九张开局收纳",
+      "file": "star-letter-weaving/ui-art/initial-small.png",
+      "status": "design-proposal-awaiting-user-review",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-bc237bde-e6be-4888-950b-cafe6b9b9885.png",
+      "width": 941,
+      "height": 1672,
+      "sha256": "8e3e0ccf4698711f0f2b813be511fdcea90223ad01ca5a22ca0b3780d5d3e955",
+      "targetViewport": [
+        320,
+        568
+      ],
+      "kind": "imagegen-concept",
+      "deviceRun": false
+    },
+    {
+      "key": "star-chart-puzzle-small",
+      "title": "拼合星图 · 二十片开局收纳",
+      "file": "star-chart-puzzle/ui-art/capacity-small.png",
+      "status": "design-proposal-awaiting-user-review",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-c7b3bc46-55a8-49a4-a125-0aa401bbe47a.png",
+      "width": 940,
+      "height": 1673,
+      "sha256": "775c0cef3b76fcf45515627dcdc3d3012a933baf44b37f034512d9489a1ac915",
+      "targetViewport": [
+        320,
+        568
+      ],
+      "kind": "imagegen-concept",
+      "deviceRun": false
+    }
+  ],
+  "coverage": {
+    "standard": 5,
+    "smallCapacityExamples": 2,
+    "notCovered": [
+      "船舱双舱、锁定、重型及最大候船量的新稿",
+      "陨石立交320小屏与拖动错误态新稿",
+      "星港编队320小屏放大编辑态新稿",
+      "配套弹窗、成功、存档异常等新稿",
+      "微信安全区、44px触区与实际交互"
+    ]
+  },
+  "prompts": "prompts.json",
+  "background": "assets/art/journal-source/play/handmade/watercolor-sky.png",
+  "backgroundLimit": "作为imagegen参考输入；生成图不保证原背景逐像素保留。生产复用原文件，不提取生成稿背景。",
+  "visualReview": {
+    "method": "本地Chromium仅显示静态示意图；不运行游戏",
+    "standardViewport": [
+      390,
+      844
+    ],
+    "smallViewport": [
+      320,
+      568
+    ],
+    "reviewedFrames": 7,
+    "touchAcceptance": false,
+    "notes": [
+      "生成稿画幅与目标视口有不足2px的按比例显示高度差，仅影响背景边缘，不进行拉伸。",
+      "小屏分页移到候选区内部两侧，增加底部按钮高度；仍需实装定义44px触区并检查原生安全区。"
+    ]
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "kind": "generated-design-layers",
+  "tool": "built-in imagegen",
+  "frames": [
+    {
+      "key": "packing",
+      "file": "packing.png",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-00410a4b-8282-47b2-a5de-8f46db1c1f63.png",
+      "reference": "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/route/concepts/packing-selected.png",
+      "sha256": "ccf485c064ef196619569028b3d6fadbf13c3e3e169f2a35af566d95d0c6fa62",
+      "pixelSize": [
+        1421,
+        1107
+      ],
+      "referenceFile": "assets/art/reference/route-state-atlas/references/packing-selected.png",
+      "referenceSha256": "cafc7ba9d27925eefbdaa139b3d0bf51a83a5b2399bc4738622665f9e3452546"
+    },
+    {
+      "key": "bridge-workshop",
+      "file": "bridge-workshop.png",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-8c3ad720-fd18-4322-9b75-f9879da18fd2.png",
+      "reference": "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/route/concepts/bridge-workshop-selected.png",
+      "sha256": "d573e3d13e9840b9799951164a05e623e796aaa9b744fd26e24130e1b0ce1e35",
+      "pixelSize": [
+        1387,
+        1134
+      ],
+      "referenceFile": "assets/art/reference/route-state-atlas/references/bridge-workshop-selected.png",
+      "referenceSha256": "6d1b71d804e401845463c979294c1a8534ba7cbfe1f92df27f4eb3df2c5abd6f"
+    },
+    {
+      "key": "star-letter-weaving",
+      "file": "star-letter-weaving.png",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-79b0f31a-32ee-46e5-a9fa-90ea0fa1ec9e.png",
+      "reference": "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/route/concepts/star-letter-weaving-selected.png",
+      "sha256": "21f0935c117943c19cbc21766c3e96193ae3d4b6d30f7daf153fd66a82a24329",
+      "pixelSize": [
+        1412,
+        1114
+      ],
+      "referenceFile": "assets/art/reference/route-state-atlas/references/star-letter-weaving-selected.png",
+      "referenceSha256": "c2038894afa08299beb1a9ced2d0d906ce94e4306dfe0ee5126f0a88bc65e612"
+    },
+    {
+      "key": "star-chart-puzzle",
+      "file": "star-chart-puzzle.png",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-03c1d7a8-7b6d-4b50-8ff1-fa72b0aca002.png",
+      "reference": "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/route/concepts/star-chart-puzzle-selected.png",
+      "sha256": "b793a60e38bf3c64020781604067eac8285fc46c2906faa49fce8252221df47b",
+      "pixelSize": [
+        1448,
+        1086
+      ],
+      "referenceFile": "assets/art/reference/route-state-atlas/references/star-chart-puzzle-selected.png",
+      "referenceSha256": "d04048e2623790435487e2b66f075482a39b189d49d20948e057a633070a6589"
+    },
+    {
+      "key": "starport-convoy",
+      "file": "starport-convoy.png",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-a0911ec6-2b3a-466b-8913-d7ec1c7fd91b.png",
+      "reference": "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/route/concepts/starport-convoy-selected.png",
+      "sha256": "9f73eb18981c6210f8cbb80a55f7468608c4a5061ce9f650da52cde71b9abe6e",
+      "pixelSize": [
+        1473,
+        1068
+      ],
+      "referenceFile": "assets/art/reference/route-state-atlas/references/starport-convoy-selected.png",
+      "referenceSha256": "99583df86f00312147dd2d85bfec258641335b94355b33323b5dd8b6be72b3c9"
+    },
+    {
+      "key": "ui-kit",
+      "file": "ui-kit.png",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-7adf8138-3a09-4f77-a6e4-bef0c70ae00e.png",
+      "reference": "/Users/maerun/Projects/maerun-games/packabunchas/docs/game-design/route/concepts/star-chart-puzzle-selected.png",
+      "sha256": "329aba36d37274042f8d41eea3e43c053bde11a91cf0fab6e9799d0912ed68ef",
+      "pixelSize": [
+        1536,
+        1024
+      ],
+      "referenceFile": "assets/art/reference/route-state-atlas/references/star-chart-puzzle-selected.png",
+      "referenceSha256": "d04048e2623790435487e2b66f075482a39b189d49d20948e057a633070a6589"
+    }
+  ],
+  "background": "assets/art/journal-source/play/handmade/watercolor-sky.png",
+  "note": "一套地图母版的独立图层；尚非游戏生产接入。"
+}

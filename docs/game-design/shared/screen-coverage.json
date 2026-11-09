@@ -1,0 +1,389 @@
+{
+  "scope": "当前认可 Demo 的真实运行状态；不保留原始设计稿覆盖分支。",
+  "capturedAt": "2026-11-07T12:46:41.165Z",
+  "host": "built-wechat-canvas-in-chromium",
+  "deviceRun": false,
+  "pathBase": "..",
+  "sourceManifest": "shared/screenshots.json",
+  "sourceImages": 60,
+  "uniqueScenes": 30,
+  "groups": [
+    {
+      "id": "loading",
+      "title": "资源加载与重试",
+      "directory": "systems/loading",
+      "scenes": [
+        "loading",
+        "loading-failed"
+      ],
+      "status": "current-runtime-captured",
+      "description": "主包内纸卡与飞船承载加载状态；仅等待当前页面必需的图片与字体，进度按实际解码就绪资源计算。离页释放不再使用的图片与派生缓存，返回时重载；共享当前资源复用。失败后仅补载当前失败项，保留页面、关卡和收藏，加载期间暂停交互与挑战计时。"
+    },
+    {
+      "id": "friends",
+      "title": "伙伴手记与归队",
+      "directory": "systems/friends",
+      "scenes": [
+        "friends-unmet",
+        "friends",
+        "friends-8",
+        "friends-12",
+        "friends-16",
+        "friends-19",
+        "friends-25",
+        "arrival"
+      ],
+      "status": "current-runtime-captured",
+      "description": "伙伴水彩直接融入揉皱纸面；分页在纸内，返回按钮在纸卡下方。六位伙伴与归队回看均来自正式数据。"
+    },
+    {
+      "id": "album",
+      "title": "旅途相册与明信片",
+      "directory": "systems/album",
+      "scenes": [
+        "album-empty",
+        "album-empty-2",
+        "album-partial",
+        "album-1",
+        "album-2",
+        "postcard-empty",
+        "postcard-partial",
+        "postcard-celebration",
+        "postcard-1",
+        "postcard-2",
+        "postcard-3",
+        "postcard-4",
+        "postcard-5",
+        "postcard-6"
+      ],
+      "status": "current-runtime-captured",
+      "description": "照片卡以胶带贴在浮置纸面；未收集星球与碎片保留真实画面的磨砂预览，收集后逐步清晰。"
+    },
+    {
+      "id": "settings",
+      "title": "设置与玩法说明",
+      "directory": "systems/settings",
+      "scenes": [
+        "settings-home",
+        "settings-route",
+        "settings-play",
+        "rules",
+        "restart"
+      ],
+      "status": "current-runtime-captured",
+      "description": "音乐、音效与轻动效独立保存；packing左上返回＋菜单，菜单提供继续、玩法说明、设置和重玩。设置仅含三个偏好，关闭返回父菜单；重玩先确认，玩法说明在局内纸条展开。浏览页沿用原设置与返回上下文。"
+    },
+    {
+      "id": "travel",
+      "title": "跨星飞行",
+      "directory": "systems/travel",
+      "scenes": [
+        "travel"
+      ],
+      "status": "current-runtime-captured",
+      "description": "章节推进中的真实过场关键帧；静态图用于记录构图，飞行与星光节奏请在 Demo 中体验。"
+    }
+  ],
+  "entries": [
+    {
+      "scene": "loading",
+      "title": "资源加载 · 准备旅途",
+      "directory": "systems/loading",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/loading/screenshots/390-loading.png",
+        "systems/loading/screenshots/320-loading.png"
+      ]
+    },
+    {
+      "scene": "loading-failed",
+      "title": "资源加载失败 · 重试",
+      "directory": "systems/loading",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/loading/screenshots/390-loading-failed.png",
+        "systems/loading/screenshots/320-loading-failed.png"
+      ]
+    },
+    {
+      "scene": "friends-unmet",
+      "title": "伙伴手记 · 尚未相遇",
+      "directory": "systems/friends",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/friends/screenshots/390-friends-unmet.png",
+        "systems/friends/screenshots/320-friends-unmet.png"
+      ]
+    },
+    {
+      "scene": "friends",
+      "title": "伙伴手记",
+      "directory": "systems/friends",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/friends/screenshots/390-friends.png",
+        "systems/friends/screenshots/320-friends.png"
+      ]
+    },
+    {
+      "scene": "friends-8",
+      "title": "珊瑚条条手记",
+      "directory": "systems/friends",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/friends/screenshots/390-friends-8.png",
+        "systems/friends/screenshots/320-friends-8.png"
+      ]
+    },
+    {
+      "scene": "friends-12",
+      "title": "星云卷卷手记",
+      "directory": "systems/friends",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/friends/screenshots/390-friends-12.png",
+        "systems/friends/screenshots/320-friends-12.png"
+      ]
+    },
+    {
+      "scene": "friends-16",
+      "title": "回声桥桥手记",
+      "directory": "systems/friends",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/friends/screenshots/390-friends-16.png",
+        "systems/friends/screenshots/320-friends-16.png"
+      ]
+    },
+    {
+      "scene": "friends-19",
+      "title": "薄荷抱抱手记",
+      "directory": "systems/friends",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/friends/screenshots/390-friends-19.png",
+        "systems/friends/screenshots/320-friends-19.png"
+      ]
+    },
+    {
+      "scene": "friends-25",
+      "title": "珊瑚灯灯手记",
+      "directory": "systems/friends",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/friends/screenshots/390-friends-25.png",
+        "systems/friends/screenshots/320-friends-25.png"
+      ]
+    },
+    {
+      "scene": "arrival",
+      "title": "桥桥归队回忆",
+      "directory": "systems/friends",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/friends/screenshots/390-arrival.png",
+        "systems/friends/screenshots/320-arrival.png"
+      ]
+    },
+    {
+      "scene": "album-empty",
+      "title": "相册 · 前三站尚未收集",
+      "directory": "systems/album",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/album/screenshots/390-album-empty.png",
+        "systems/album/screenshots/320-album-empty.png"
+      ]
+    },
+    {
+      "scene": "album-empty-2",
+      "title": "相册 · 后三站尚未收集",
+      "directory": "systems/album",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/album/screenshots/390-album-empty-2.png",
+        "systems/album/screenshots/320-album-empty-2.png"
+      ]
+    },
+    {
+      "scene": "album-partial",
+      "title": "相册 · 部分收集",
+      "directory": "systems/album",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/album/screenshots/390-album-partial.png",
+        "systems/album/screenshots/320-album-partial.png"
+      ]
+    },
+    {
+      "scene": "album-1",
+      "title": "相册 · 前三站",
+      "directory": "systems/album",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/album/screenshots/390-album-1.png",
+        "systems/album/screenshots/320-album-1.png"
+      ]
+    },
+    {
+      "scene": "album-2",
+      "title": "相册 · 后三站",
+      "directory": "systems/album",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/album/screenshots/390-album-2.png",
+        "systems/album/screenshots/320-album-2.png"
+      ]
+    },
+    {
+      "scene": "postcard-empty",
+      "title": "薄荷星 · 尚未收集",
+      "directory": "systems/album",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/album/screenshots/390-postcard-empty.png",
+        "systems/album/screenshots/320-postcard-empty.png"
+      ]
+    },
+    {
+      "scene": "postcard-partial",
+      "title": "薄荷星 · 已收一块",
+      "directory": "systems/album",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/album/screenshots/390-postcard-partial.png",
+        "systems/album/screenshots/320-postcard-partial.png"
+      ]
+    },
+    {
+      "scene": "postcard-celebration",
+      "title": "首次收齐明信片",
+      "directory": "systems/album",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/album/screenshots/390-postcard-celebration.png",
+        "systems/album/screenshots/320-postcard-celebration.png"
+      ]
+    },
+    {
+      "scene": "postcard-1",
+      "title": "薄荷星 · 完整明信片",
+      "directory": "systems/album",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/album/screenshots/390-postcard-1.png",
+        "systems/album/screenshots/320-postcard-1.png"
+      ]
+    },
+    {
+      "scene": "postcard-2",
+      "title": "回声星 · 完整明信片",
+      "directory": "systems/album",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/album/screenshots/390-postcard-2.png",
+        "systems/album/screenshots/320-postcard-2.png"
+      ]
+    },
+    {
+      "scene": "postcard-3",
+      "title": "星环星 · 完整明信片",
+      "directory": "systems/album",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/album/screenshots/390-postcard-3.png",
+        "systems/album/screenshots/320-postcard-3.png"
+      ]
+    },
+    {
+      "scene": "postcard-4",
+      "title": "转盘星 · 完整明信片",
+      "directory": "systems/album",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/album/screenshots/390-postcard-4.png",
+        "systems/album/screenshots/320-postcard-4.png"
+      ]
+    },
+    {
+      "scene": "postcard-5",
+      "title": "双子星 · 完整明信片",
+      "directory": "systems/album",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/album/screenshots/390-postcard-5.png",
+        "systems/album/screenshots/320-postcard-5.png"
+      ]
+    },
+    {
+      "scene": "postcard-6",
+      "title": "晨光星 · 完整明信片",
+      "directory": "systems/album",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/album/screenshots/390-postcard-6.png",
+        "systems/album/screenshots/320-postcard-6.png"
+      ]
+    },
+    {
+      "scene": "settings-home",
+      "title": "首页设置",
+      "directory": "systems/settings",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/settings/screenshots/390-settings-home.png",
+        "systems/settings/screenshots/320-settings-home.png"
+      ]
+    },
+    {
+      "scene": "settings-route",
+      "title": "航线设置",
+      "directory": "systems/settings",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/settings/screenshots/390-settings-route.png",
+        "systems/settings/screenshots/320-settings-route.png"
+      ]
+    },
+    {
+      "scene": "settings-play",
+      "title": "局内设置",
+      "directory": "systems/settings",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/settings/screenshots/390-settings-play.png",
+        "systems/settings/screenshots/320-settings-play.png"
+      ]
+    },
+    {
+      "scene": "rules",
+      "title": "玩法说明",
+      "directory": "systems/settings",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/settings/screenshots/390-rules.png",
+        "systems/settings/screenshots/320-rules.png"
+      ]
+    },
+    {
+      "scene": "restart",
+      "title": "重开确认",
+      "directory": "systems/settings",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/settings/screenshots/390-restart.png",
+        "systems/settings/screenshots/320-restart.png"
+      ]
+    },
+    {
+      "scene": "travel",
+      "title": "跨星飞行",
+      "directory": "systems/travel",
+      "status": "current-runtime-captured",
+      "images": [
+        "systems/travel/screenshots/390-travel.png",
+        "systems/travel/screenshots/320-travel.png"
+      ]
+    }
+  ]
+}

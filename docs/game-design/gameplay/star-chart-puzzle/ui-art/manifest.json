@@ -1,0 +1,98 @@
+{
+  "classification": "current-common-ui-design-concepts-not-runtime",
+  "generator": "built-in imagegen; preserved rule-state details are separately classified",
+  "deviceRun": false,
+  "userArtApproval": false,
+  "frames": [
+    {
+      "file": "traditional.png",
+      "bytes": 2323606,
+      "sha256": "46093df853440d9be4236324b411dcc6341c9991a3b7473a2d5531d00827bbee",
+      "width": 853,
+      "height": 1844,
+      "state": "j04-initial",
+      "targetViewport": [
+        390,
+        844
+      ],
+      "status": "current-common-ui-concept-replacement",
+      "kind": "imagegen-concept",
+      "deviceRun": false,
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-1b4f4f40-9343-48a5-9e71-cf95c56ff15c.png",
+      "generator": "built-in imagegen",
+      "userArtApproval": false,
+      "reviewScope": "用户授权更新到共用组件方案；本批图片尚未逐张最终认可",
+      "inputReferences": [
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/weaving.png",
+          "bytes": 2333177,
+          "sha256": "d3cc78f8dd53f2807b72f3ed347fdef35165bf579009e25d677d4acca14cb83d",
+          "width": 853,
+          "height": 1844
+        },
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/input-86e2d8f99c77.png",
+          "bytes": 2399904,
+          "sha256": "86e2d8f99c77bc2a68200e73479f5448c4fd9e28e9cb7fa161ed10234d9ebaf1",
+          "width": 934,
+          "height": 1685
+        }
+      ],
+      "promptEntry": "jigsaw-board",
+      "currentRefinement": "../../../../../assets/art/reference/gameplay-ui-master/concept-prompts.json",
+      "nativeViewportVerified": false
+    },
+    {
+      "file": "capacity-small.png",
+      "bytes": 2258803,
+      "sha256": "9fcda8ec91f6611dcc2a6920b4474ced154f53fb6403e334983c4a547fe89000",
+      "width": 972,
+      "height": 1618,
+      "state": "j21-initial",
+      "targetViewport": [
+        320,
+        568
+      ],
+      "status": "current-common-ui-concept-replacement",
+      "kind": "imagegen-concept",
+      "deviceRun": false,
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-1b2bb785-b9b4-4728-ba6a-85402ac607d6.png",
+      "generator": "built-in imagegen",
+      "userArtApproval": false,
+      "reviewScope": "用户授权更新到共用组件方案；本批图片尚未逐张最终认可",
+      "inputReferences": [
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/input-86e2d8f99c77.png",
+          "bytes": 2399904,
+          "sha256": "86e2d8f99c77bc2a68200e73479f5448c4fd9e28e9cb7fa161ed10234d9ebaf1",
+          "width": 934,
+          "height": 1685
+        },
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/input-15b3d2a97aae.png",
+          "bytes": 369960,
+          "sha256": "15b3d2a97aae0dc0d1530bd442b52ba3a88373100e208c97f483a473c907cac8",
+          "width": 320,
+          "height": 568
+        },
+        {
+          "file": "assets/art/journal-source/play/star-chart-puzzle/j21.png",
+          "bytes": 3435952,
+          "sha256": "dedfd325d8053c8600de2550d365bbc84e1b1b9c6259eebb31176ec1887c5522",
+          "width": 1122,
+          "height": 1402
+        }
+      ],
+      "promptEntry": "jigsaw-small",
+      "currentRefinement": "../../../../../assets/art/reference/gameplay-ui-master/concept-prompts.json",
+      "nativeViewportVerified": false
+    }
+  ],
+  "source": "../../../../../assets/art/journal-source/play/star-chart-puzzle/source-manifest.json",
+  "currentAtlas": "../../../../../demo/tools/star-chart-art-review/index.html",
+  "currentRefinement": "../../../../../assets/art/reference/gameplay-ui-master/concept-prompts.json",
+  "approval": "共用组件方案与查看型主动作已明确；用户授权更新文件，不等于本批图片逐张最终美术认可",
+  "currentMasterSystem": "../../../shared/gameplay-ui-master/README.md",
+  "currentDelivery": "../../../../../assets/art/reference/gameplay-ui-master/concept-update-manifest.json",
+  "atlasMigrationStatus": "cover-synchronized; existing-state-and-size-sheets-not-reexported"
+}

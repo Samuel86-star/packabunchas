@@ -1,0 +1,229 @@
+{
+  "generator": "built-in imagegen; preserved rule-state details are separately classified",
+  "kind": "design-proposal",
+  "deviceRun": false,
+  "approval": "共用组件方案与查看型主动作已明确；用户授权更新文件，不等于本批图片逐张最终美术认可",
+  "frames": [
+    {
+      "file": "board.png",
+      "width": 853,
+      "height": 1844,
+      "sha256": "facde0a0485a7a2a436d5a11aa12f7e2635d6ecef7b769136973fecb4bd4934b",
+      "deviceRun": false,
+      "targetViewport": [
+        390,
+        844
+      ],
+      "bytes": 2262074,
+      "status": "current-common-ui-concept-replacement",
+      "kind": "imagegen-concept",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-61f0c6a3-c21b-49ab-a188-8e82cacde09c.png",
+      "generator": "built-in imagegen",
+      "userArtApproval": false,
+      "reviewScope": "用户授权更新到共用组件方案；本批图片尚未逐张最终认可",
+      "inputReferences": [
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/packing.png",
+          "bytes": 2223923,
+          "sha256": "b0111ae00d6ee9db8e4c139ab71e660cdb14f6c5972aa7a26439091a2c6cccb1",
+          "width": 853,
+          "height": 1844
+        },
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/weaving.png",
+          "bytes": 2333177,
+          "sha256": "d3cc78f8dd53f2807b72f3ed347fdef35165bf579009e25d677d4acca14cb83d",
+          "width": 853,
+          "height": 1844
+        },
+        {
+          "file": "docs/game-design/shared/gameplay-ui-master/five-gameplay-sheet.png",
+          "bytes": 2358643,
+          "sha256": "7470077cad3f08d136f1f835a176d98c0f7061cd074409b198ccd7ae56d3a4cf",
+          "width": 1897,
+          "height": 829
+        }
+      ],
+      "promptEntry": "packing-board",
+      "currentRefinement": "../../../../../assets/art/reference/gameplay-ui-master/concept-prompts.json",
+      "nativeViewportVerified": false
+    },
+    {
+      "file": "initial-small.png",
+      "width": 972,
+      "height": 1618,
+      "sha256": "f2b22be3f7911d91561daf73a8ef6338ad7126e2a21221556d63b4d5980069d8",
+      "deviceRun": false,
+      "targetViewport": [
+        320,
+        568
+      ],
+      "bytes": 2162120,
+      "status": "current-common-ui-concept-replacement",
+      "kind": "imagegen-concept",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-cb1dcb32-5482-462f-9a4a-400a55e25db4.png",
+      "generator": "built-in imagegen",
+      "userArtApproval": false,
+      "reviewScope": "用户授权更新到共用组件方案；本批图片尚未逐张最终认可",
+      "inputReferences": [
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/input-16ce5b46c69a.png",
+          "bytes": 2325861,
+          "sha256": "16ce5b46c69a1f89d1d6dd20ccee1721bd3fa2dc2039c0bd221bbef3020e29d7",
+          "width": 972,
+          "height": 1618
+        },
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/input-17c407fb06eb.png",
+          "bytes": 2083841,
+          "sha256": "17c407fb06ebf3cf7cb9f631c7db9f4650966ea010063c79b883040c9944336b",
+          "width": 941,
+          "height": 1672
+        },
+        {
+          "bytes": 2262074,
+          "sha256": "facde0a0485a7a2a436d5a11aa12f7e2635d6ecef7b769136973fecb4bd4934b",
+          "file": "docs/game-design/gameplay/packing/ui-art/board.png"
+        }
+      ],
+      "promptEntry": "packing-small",
+      "currentRefinement": "../../../../../assets/art/reference/gameplay-ui-master/concept-prompts.json",
+      "nativeViewportVerified": false
+    }
+  ],
+  "details": [
+    {
+      "file": "docs/game-design/gameplay/packing/ui-art/details/goal-states.png",
+      "width": 1240,
+      "height": 1758,
+      "sha256": "f657f7c0a881fa3d26b96b59187b128ef07e05c8013aa124b5774e12674e65cb",
+      "deviceRun": false,
+      "status": "design-sample-pending-user-review",
+      "generator": "deterministic document composition; imagegen inner artwork",
+      "source": "demo/tools/packing-art-review/component-states.html",
+      "geometry": "assets/art/reference/packing-sample/component-geometry.json",
+      "artworkInputs": "assets/art/reference/packing-sample/fixed-component-inputs.json"
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/ui-art/details/pocket-states.png",
+      "width": 1240,
+      "height": 2878,
+      "sha256": "21e5431e8c31b052647cc0fb360850fb1a365d3743b566232d5ed54996362805",
+      "deviceRun": false,
+      "status": "design-sample-pending-user-review",
+      "generator": "deterministic document composition; imagegen inner artwork",
+      "source": "demo/tools/packing-art-review/component-states.html",
+      "geometry": "assets/art/reference/packing-sample/component-geometry.json",
+      "artworkInputs": "assets/art/reference/packing-sample/fixed-component-inputs.json"
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/ui-art/details/cabin-sizes.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "59a94c4594d322fbd0f0f2d778cd6246ba7111deac912177a0d91bd1293b4102",
+      "deviceRun": false,
+      "prompt": "assets/art/reference/packing-sample/cabin-sizes-reuse.json",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-94757019-b7ac-422e-b0f8-98c20fe93d78.png",
+      "status": "design-sample-pending-user-review"
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/ui-art/details/cabin-controls.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "c7a1a59e295e2c37f6ad90960a86b5c927fbe8c262b6129c296a306f2bfe451d",
+      "deviceRun": false,
+      "prompt": "assets/art/reference/packing-sample/cabin-controls-reuse.json",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-fa9185aa-b283-48c1-b5bb-dda0955fca94.png",
+      "status": "design-sample-pending-user-review"
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/ui-art/details/cabin-regions.png",
+      "width": 1774,
+      "height": 887,
+      "sha256": "c946ba7970cc1b295af6b7b72dfa225b262eada469ea91c32e0e50489bac2588",
+      "deviceRun": false,
+      "prompt": "assets/art/reference/packing-sample/cabin-regions-reuse.json",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-929eae05-7984-4569-ad93-7416158d1b9e.png",
+      "status": "design-sample-pending-user-review"
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/ui-art/details/partner-actions.png",
+      "deviceRun": false,
+      "status": "local-design-proposal-pending-user-review",
+      "generator": "deterministic art composition; approved raster materials and rule-verified geometry",
+      "width": 1240,
+      "height": 2856,
+      "sha256": "26a3fd22f927e8862026ba54c1b573e5493bff095eecf059c7688a0f2c27df3d",
+      "source": "demo/tools/packing-art-review/partner-actions.html",
+      "renderer": "demo/tests/packing-review-atlas.mjs",
+      "materials": "demo/tests/packing-art-components.mjs"
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/ui-art/details/placement-flow.png",
+      "deviceRun": false,
+      "status": "local-design-proposal-pending-user-review",
+      "generator": "built-in imagegen",
+      "prompt": "assets/art/reference/packing-sample/review-supplement/placement-flow.json",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-1b342262-0b3b-4627-9412-c6925389d608.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "bcf20bd9ad1e845b67456ab05ef3deef79f585789aa8bb61b95ecb0674050039"
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/ui-art/details/cabin-motion.png",
+      "deviceRun": false,
+      "status": "local-design-proposal-pending-user-review",
+      "generator": "deterministic art composition; approved raster materials and rule-verified geometry",
+      "width": 1240,
+      "height": 3548,
+      "sha256": "9311f5b56018300b465426830129dd43f7713868d3c98dfceb1b71f8b659fda8",
+      "source": "demo/tools/packing-art-review/cabin-motion.html",
+      "renderer": "demo/tests/packing-review-atlas.mjs",
+      "materials": "demo/tests/packing-art-components.mjs"
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/ui-art/details/guidance.png",
+      "deviceRun": false,
+      "status": "local-design-proposal-pending-user-review",
+      "generator": "deterministic art composition; approved raster materials and rule-verified geometry",
+      "width": 1240,
+      "height": 4148,
+      "sha256": "8434d9ab24edf00b2fec02f4e299254dc354b62e9ce8ff59c70d540765c9a3e8",
+      "source": "demo/tools/packing-art-review/guidance.html",
+      "renderer": "demo/tests/packing-review-atlas.mjs",
+      "materials": "demo/tests/packing-art-components.mjs"
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/ui-art/details/completion-flow.png",
+      "deviceRun": false,
+      "status": "local-design-proposal-pending-user-review",
+      "generator": "built-in imagegen",
+      "prompt": "assets/art/reference/packing-sample/review-supplement/completion-flow.json",
+      "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-aade02c1-cc1e-4558-8628-453d3b94b3dc.png",
+      "width": 1774,
+      "height": 887,
+      "sha256": "e75950e3ed6a593c25db1cdbcb597fcc69915e5a8af12ef5daaa7d14fc07805e"
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/ui-art/details/system-overlays.png",
+      "deviceRun": false,
+      "status": "local-design-proposal-pending-user-review",
+      "generator": "deterministic art composition; approved raster materials and rule-verified geometry",
+      "width": 1240,
+      "height": 5599,
+      "sha256": "175bfd3fd13c35a929d4de7ac43b20c7d18c48c32bc460e0ecf7e45d3118ed5c",
+      "source": "demo/tools/packing-art-review/system-overlays.html",
+      "renderer": "demo/tests/packing-review-atlas.mjs",
+      "materials": "demo/tests/packing-art-components.mjs"
+    }
+  ],
+  "source": "assets/art/reference/packing-sample/manifest.json",
+  "fixedComponentValidation": "docs/review/gameplay/packing/design-atlas-evidence.json",
+  "classification": "current-common-ui-design-concepts-not-runtime",
+  "userArtApproval": false,
+  "currentRefinement": "../../../../../assets/art/reference/gameplay-ui-master/concept-prompts.json",
+  "currentMasterSystem": "../../../shared/gameplay-ui-master/README.md",
+  "currentDelivery": "../../../../../assets/art/reference/gameplay-ui-master/concept-update-manifest.json",
+  "atlasMigrationStatus": "cover-synchronized; existing-state-and-size-sheets-not-reexported",
+  "preservedDetails": "11张规则局部图保持不变；原取景尺寸未重新绑定本轮整页，不作为新布局尺寸验证。"
+}

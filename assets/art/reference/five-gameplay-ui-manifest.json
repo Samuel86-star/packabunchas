@@ -1,0 +1,129 @@
+{
+  "classification": "纯净大厅与五类玩法线性关卡地图概念图，非当前运行截图",
+  "generator": "built-in imagegen",
+  "prompts": "five-gameplay-ui-prompts.json",
+  "frames": [
+    {
+      "file": "docs/game-design/home/concepts/clean-lobby.png",
+      "title": "大厅 · 舱门焦点与间距精修",
+      "status": "user-approved-visual-concept",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-d7afe5b9-e85e-4af8-a2fb-d88ce3c10d20.png",
+      "width": 854,
+      "height": 1842,
+      "sha256": "e0e98f7d7680cc6e89ed64b71a8d3629b75719322ed42b4dc7aee434bb195c4b",
+      "navigation": "菜单上移，共用中心线为设计要求；只读像素抽样估计纸面中心Y92.5、胶囊边缘中心约Y91，约1–2px差异，未达到数学级零偏差。",
+      "promptFile": "lobby-spacing-polish.prompt.txt",
+      "layout": "标题→背景枝叶减淡的无框浮岛→增加空隙后的高对比继续按钮→次级奇遇预告→三项底部导航。",
+      "exampleState": "当前第24关铺轨星旅／第25关陨石立交预告仅为示例，未修改正式关卡编排。",
+      "interaction": "预告卡整卡点击仅进入同一线性星图并聚焦目标节点，不直接启动关卡，不绕过解锁。",
+      "stage": "薄荷色植被、石板停靠区、木质小站和前景铜轨组成铺轨关卡的星岛场景提案；不是现有第24关题面或章节归属的实录。",
+      "material": "水彩与不透明水彩笔触、细纸纤维、哑光奶油漆面与旧铜、低饱和植被、皮革手缝线；暖光集中于舱门和站灯，岛屿边缘水彩化融入纸云。",
+      "confirmedOn": "2026-11-06",
+      "approvalScope": "用户认可大厅视觉稿；未实装，约1–2px可见边缘对齐差异及实机验收边界保持记录。"
+    },
+    {
+      "file": "docs/game-design/route/concepts/packing-selected.png",
+      "title": "船舱拼装",
+      "status": "proposal-awaiting-user-review",
+      "sourceFile": "docs/game-design/route/manifest.json",
+      "width": 780,
+      "height": 1688,
+      "sha256": "a59d6c6e277ca55bd5adbd73fb83855bfd35aec2a3a11e56052d77e2365c753b",
+      "promptFile": "route-state-atlas/prompts.json",
+      "navigation": "左上返回大厅、随后设置；无伙伴、相册、底部返回或其他系统入口。",
+      "generation": "imagegen island/container layers composed with one fixed map master; not a new whole-screen generation"
+    },
+    {
+      "file": "docs/game-design/route/concepts/bridge-workshop-selected.png",
+      "title": "陨石立交",
+      "status": "proposal-awaiting-user-review",
+      "sourceFile": "docs/game-design/route/manifest.json",
+      "width": 780,
+      "height": 1688,
+      "sha256": "eaa2e08dc392ba8fe9a94c1f30332d64220fd853585f858f7c22cca7b790cda5",
+      "promptFile": "route-state-atlas/prompts.json",
+      "navigation": "左上返回大厅、随后设置；无伙伴、相册、底部返回或其他系统入口。",
+      "generation": "imagegen island/container layers composed with one fixed map master; not a new whole-screen generation"
+    },
+    {
+      "file": "docs/game-design/route/concepts/star-letter-weaving-selected.png",
+      "title": "星讯编织",
+      "status": "proposal-awaiting-user-review",
+      "sourceFile": "docs/game-design/route/manifest.json",
+      "width": 780,
+      "height": 1688,
+      "sha256": "0f57863e417aab67a0a56cfdb5a0cf60bc700d0b31f323810b5bf1a08056fdb1",
+      "promptFile": "route-state-atlas/prompts.json",
+      "navigation": "左上返回大厅、随后设置；无伙伴、相册、底部返回或其他系统入口。",
+      "generation": "imagegen island/container layers composed with one fixed map master; not a new whole-screen generation"
+    },
+    {
+      "file": "docs/game-design/route/concepts/star-chart-puzzle-selected.png",
+      "title": "拼合星图",
+      "status": "proposal-awaiting-user-review",
+      "sourceFile": "docs/game-design/route/manifest.json",
+      "width": 780,
+      "height": 1688,
+      "sha256": "235c21e8266603db5bf5aa145efacc956f55cb76db365c9fe8d76c5dac368ff7",
+      "promptFile": "route-state-atlas/prompts.json",
+      "navigation": "左上返回大厅、随后设置；无伙伴、相册、底部返回或其他系统入口。",
+      "generation": "imagegen island/container layers composed with one fixed map master; not a new whole-screen generation"
+    },
+    {
+      "file": "docs/game-design/route/concepts/starport-convoy-selected.png",
+      "title": "星港编队",
+      "status": "proposal-awaiting-user-review",
+      "sourceFile": "docs/game-design/route/manifest.json",
+      "width": 780,
+      "height": 1688,
+      "sha256": "c6ef9d25101bd25a8646e636e8fb7767d4d8d8d7f4e3669bdcb8660f4849f4e4",
+      "promptFile": "route-state-atlas/prompts.json",
+      "navigation": "左上返回大厅、随后设置；无伙伴、相册、底部返回或其他系统入口。",
+      "generation": "imagegen island/container layers composed with one fixed map master; not a new whole-screen generation"
+    }
+  ],
+  "limits": [
+    "关卡14–18与章节进度仅作编排示例，不改写正式60关。",
+    "用于玩法辨识和整页构图评审；符号排列、占格与桥体不构成经校验的可玩题面。",
+    "地图旧图册已替换为设计示意；未实装、未进行微信实机或触区验收。",
+    "地图背景复用指定watercolor-sky.png；不将整屏示意图作为运行界面。"
+  ],
+  "responsiveExample": {
+    "file": "docs/game-design/route/concepts/star-chart-puzzle-small.png",
+    "sourceFile": "docs/game-design/route/manifest.json",
+    "width": 640,
+    "height": 1136,
+    "sha256": "8d65e888c45285d44c2eeaa07908de6f38ad23d0435d0b9e4ee521cd0b3873b3",
+    "targetViewport": "320×568",
+    "scope": "同一母版的小屏尺寸规则，五类玩法及11状态均覆盖；非实装验收",
+    "promptFile": "route-state-atlas/prompts.json",
+    "source": "docs/game-design/route/manifest.json"
+  },
+  "routeRules": [
+    "单一线性关卡路径；五类玩法通过岛屿操作对象辨识，不新增独立入口。",
+    "左上依次返回大厅、设置，与微信胶囊共用中心线；概念图不作为精确安全区测量。",
+    "移除伙伴、相册与底部返回；地图扩展到屏幕下部，仅保留上下滑动提示。",
+    "当前出发按钮唯一高优先级操作；前后节点展示完成/锁定，不增加计时或评分压力。"
+  ],
+  "routeSheets": [
+    {
+      "file": "docs/game-design/route/concepts/overview.png",
+      "width": 1060,
+      "height": 1628,
+      "sha256": "d4e9a96cbff280a14fe5bdf46101ebc9ba08acc7d133b9f987b7d8ddbf6ff10d",
+      "source": "docs/game-design/route/manifest.json"
+    },
+    {
+      "file": "docs/game-design/route/concepts/sizes-sheet.png",
+      "width": 1060,
+      "height": 3988,
+      "sha256": "4d2b172235e8fa035342cf7c4ccce5a4d93c9df0f65af7627b60061b6cc0f2ef",
+      "source": "docs/game-design/route/manifest.json"
+    }
+  ],
+  "verification": {
+    "visual": "已检查11状态总图及标准／小屏代表图。",
+    "layout": "同尺寸32项导出中的固定导航、章节栏与滑动提示坐标一致；五类玩法岛屿槽位一致。",
+    "limitations": "设计示意，未实装或微信实机验收。"
+  }
+}

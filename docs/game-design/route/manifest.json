@@ -1,0 +1,2975 @@
+{
+  "kind": "composed-design",
+  "deviceRun": false,
+  "sourceManifest": "../../../assets/art/reference/route-state-atlas/manifest.json",
+  "master": "one shared renderer; fixed geometry at each viewport; only node data/art changes",
+  "assetHashes": {
+    "assets/art/journal-source/play/handmade/watercolor-sky.png": "8d1eb4849c3f1e47c28fa1d713a1441b221ef132159aaef728411971fb2420d3",
+    "assets/art/reference/route-state-atlas/ui-kit.png": "329aba36d37274042f8d41eea3e43c053bde11a91cf0fab6e9799d0912ed68ef",
+    "assets/art/reference/route-state-atlas/route-journal.ttf": "79c49a769c1adb6b8f882dc3dab9797111fcf87b0ba76e62f9a9891f082af219",
+    "assets/art/reference/route-state-atlas/packing.png": "ccf485c064ef196619569028b3d6fadbf13c3e3e169f2a35af566d95d0c6fa62",
+    "assets/art/reference/route-state-atlas/bridge-workshop.png": "d573e3d13e9840b9799951164a05e623e796aaa9b744fd26e24130e1b0ce1e35",
+    "assets/art/reference/route-state-atlas/star-letter-weaving.png": "21f0935c117943c19cbc21766c3e96193ae3d4b6d30f7daf153fd66a82a24329",
+    "assets/art/reference/route-state-atlas/star-chart-puzzle.png": "b793a60e38bf3c64020781604067eac8285fc46c2906faa49fce8252221df47b",
+    "assets/art/reference/route-state-atlas/starport-convoy.png": "9f73eb18981c6210f8cbb80a55f7468608c4a5061ce9f650da52cde71b9abe6e"
+  },
+  "images": [
+    {
+      "file": "390-route-fresh.png",
+      "scene": "route-fresh",
+      "title": "初次出发",
+      "width": 390,
+      "height": 844,
+      "kind": "composed-design",
+      "sha256": "f70cfca942b6806c20bd5ac0fed73388327a1e0948b02ff84a1002072c48305d",
+      "nodes": [
+        null,
+        {
+          "n": 1,
+          "status": "current",
+          "mode": "packing"
+        },
+        {
+          "n": 2,
+          "status": "locked",
+          "mode": "packing"
+        }
+      ],
+      "chapter": "薄荷星",
+      "progress": "已完成 0 / 12"
+    },
+    {
+      "file": "320-route-fresh.png",
+      "scene": "route-fresh",
+      "title": "初次出发",
+      "width": 320,
+      "height": 568,
+      "kind": "composed-design",
+      "sha256": "efc7214fa7dcb99d7c656c65a6df81e72b295350ea91c02a4512d9404a252075",
+      "nodes": [
+        null,
+        {
+          "n": 1,
+          "status": "current",
+          "mode": "packing"
+        },
+        {
+          "n": 2,
+          "status": "locked",
+          "mode": "packing"
+        }
+      ],
+      "chapter": "薄荷星",
+      "progress": "已完成 0 / 12"
+    },
+    {
+      "file": "390-route-progress.png",
+      "scene": "route-progress",
+      "title": "旅途中",
+      "width": 390,
+      "height": 844,
+      "kind": "composed-design",
+      "sha256": "3e0de9426f22869f39eaa5aa3dd3e8a8a8489b77431bd090df1f5db366b8c0d5",
+      "nodes": [
+        {
+          "n": 5,
+          "status": "done",
+          "mode": "packing"
+        },
+        {
+          "n": 6,
+          "status": "current",
+          "mode": "packing"
+        },
+        {
+          "n": 7,
+          "status": "locked",
+          "mode": "packing"
+        }
+      ],
+      "chapter": "薄荷星",
+      "progress": "已完成 5 / 12"
+    },
+    {
+      "file": "320-route-progress.png",
+      "scene": "route-progress",
+      "title": "旅途中",
+      "width": 320,
+      "height": 568,
+      "kind": "composed-design",
+      "sha256": "9a2b5e14e92bd80f8c53cc7234b8db25f9d75871404752e44f6dd994176efad5",
+      "nodes": [
+        {
+          "n": 5,
+          "status": "done",
+          "mode": "packing"
+        },
+        {
+          "n": 6,
+          "status": "current",
+          "mode": "packing"
+        },
+        {
+          "n": 7,
+          "status": "locked",
+          "mode": "packing"
+        }
+      ],
+      "chapter": "薄荷星",
+      "progress": "已完成 5 / 12"
+    },
+    {
+      "file": "390-route-hierarchy.png",
+      "scene": "route-hierarchy",
+      "title": "当前17关与未来关卡",
+      "width": 390,
+      "height": 844,
+      "kind": "composed-design",
+      "sha256": "1d04e7e842dd8afc18dc5f0f16b9415385de7256ce97f6b67be548bcb91941f2",
+      "nodes": [
+        {
+          "n": 17,
+          "status": "current",
+          "mode": "star-chart-puzzle"
+        },
+        {
+          "n": 18,
+          "status": "locked",
+          "mode": "starport-convoy"
+        },
+        {
+          "n": 19,
+          "status": "locked",
+          "mode": "packing"
+        }
+      ],
+      "chapter": "回声星",
+      "progress": "已完成 4 / 12"
+    },
+    {
+      "file": "320-route-hierarchy.png",
+      "scene": "route-hierarchy",
+      "title": "当前17关与未来关卡",
+      "width": 320,
+      "height": 568,
+      "kind": "composed-design",
+      "sha256": "e263360be25ac1caf6a186bff629423026af6a7a3f866d23dc86e81855ec6568",
+      "nodes": [
+        {
+          "n": 17,
+          "status": "current",
+          "mode": "star-chart-puzzle"
+        },
+        {
+          "n": 18,
+          "status": "locked",
+          "mode": "starport-convoy"
+        },
+        {
+          "n": 19,
+          "status": "locked",
+          "mode": "packing"
+        }
+      ],
+      "chapter": "回声星",
+      "progress": "已完成 4 / 12"
+    },
+    {
+      "file": "390-route-status.png",
+      "scene": "route-status",
+      "title": "已通关、当前与未解锁",
+      "width": 390,
+      "height": 844,
+      "kind": "composed-design",
+      "sha256": "235c21e8266603db5bf5aa145efacc956f55cb76db365c9fe8d76c5dac368ff7",
+      "nodes": [
+        {
+          "n": 16,
+          "status": "done",
+          "mode": "star-letter-weaving"
+        },
+        {
+          "n": 17,
+          "status": "current",
+          "mode": "star-chart-puzzle"
+        },
+        {
+          "n": 18,
+          "status": "locked",
+          "mode": "starport-convoy"
+        }
+      ],
+      "chapter": "回声星",
+      "progress": "已完成 4 / 12"
+    },
+    {
+      "file": "320-route-status.png",
+      "scene": "route-status",
+      "title": "已通关、当前与未解锁",
+      "width": 320,
+      "height": 568,
+      "kind": "composed-design",
+      "sha256": "8d65e888c45285d44c2eeaa07908de6f38ad23d0435d0b9e4ee521cd0b3873b3",
+      "nodes": [
+        {
+          "n": 16,
+          "status": "done",
+          "mode": "star-letter-weaving"
+        },
+        {
+          "n": 17,
+          "status": "current",
+          "mode": "star-chart-puzzle"
+        },
+        {
+          "n": 18,
+          "status": "locked",
+          "mode": "starport-convoy"
+        }
+      ],
+      "chapter": "回声星",
+      "progress": "已完成 4 / 12"
+    },
+    {
+      "file": "390-route-spacing.png",
+      "scene": "route-spacing",
+      "title": "15与16关岛屿间距",
+      "width": 390,
+      "height": 844,
+      "kind": "composed-design",
+      "sha256": "20f2d3c9e3c80847d223c97d3254406dde100815b02a08bc3f84a6597d21e0d5",
+      "nodes": [
+        {
+          "n": 15,
+          "status": "done",
+          "mode": "bridge-workshop"
+        },
+        {
+          "n": 16,
+          "status": "done",
+          "mode": "star-letter-weaving"
+        },
+        {
+          "n": 17,
+          "status": "current",
+          "mode": "star-chart-puzzle"
+        }
+      ],
+      "chapter": "回声星",
+      "progress": "已完成 4 / 12"
+    },
+    {
+      "file": "320-route-spacing.png",
+      "scene": "route-spacing",
+      "title": "15与16关岛屿间距",
+      "width": 320,
+      "height": 568,
+      "kind": "composed-design",
+      "sha256": "2c5e0ead79d8d74b340b1739c1589392ebad2db78854c1231e055002a0ff547c",
+      "nodes": [
+        {
+          "n": 15,
+          "status": "done",
+          "mode": "bridge-workshop"
+        },
+        {
+          "n": 16,
+          "status": "done",
+          "mode": "star-letter-weaving"
+        },
+        {
+          "n": 17,
+          "status": "current",
+          "mode": "star-chart-puzzle"
+        }
+      ],
+      "chapter": "回声星",
+      "progress": "已完成 4 / 12"
+    },
+    {
+      "file": "390-route-focus.png",
+      "scene": "route-focus",
+      "title": "出发镜头关键帧",
+      "width": 390,
+      "height": 844,
+      "kind": "composed-design",
+      "sha256": "8933dc1a442a360f93ca327b115e9b86b7edbd63bcbeca8265261005b599b4a8",
+      "nodes": [
+        {
+          "n": 5,
+          "status": "done",
+          "mode": "packing"
+        },
+        {
+          "n": 6,
+          "status": "departing",
+          "mode": "packing"
+        },
+        {
+          "n": 7,
+          "status": "locked",
+          "mode": "packing"
+        }
+      ],
+      "chapter": "薄荷星",
+      "progress": "已完成 5 / 12"
+    },
+    {
+      "file": "320-route-focus.png",
+      "scene": "route-focus",
+      "title": "出发镜头关键帧",
+      "width": 320,
+      "height": 568,
+      "kind": "composed-design",
+      "sha256": "63c262ccd867278a63e07072ba7e0f1484c73a01084e1a2a96b7eb3b419222df",
+      "nodes": [
+        {
+          "n": 5,
+          "status": "done",
+          "mode": "packing"
+        },
+        {
+          "n": 6,
+          "status": "departing",
+          "mode": "packing"
+        },
+        {
+          "n": 7,
+          "status": "locked",
+          "mode": "packing"
+        }
+      ],
+      "chapter": "薄荷星",
+      "progress": "已完成 5 / 12"
+    },
+    {
+      "file": "390-route-locked.png",
+      "scene": "route-locked",
+      "title": "章节未解锁",
+      "width": 390,
+      "height": 844,
+      "kind": "composed-design",
+      "sha256": "aaffb51102ae12a3ae7e8f7ad940033e28e93c26b39d90d663256b3dcbc9a26e",
+      "nodes": [
+        {
+          "n": 31,
+          "status": "locked",
+          "mode": "packing"
+        },
+        {
+          "n": 32,
+          "status": "locked",
+          "mode": "packing"
+        },
+        {
+          "n": 33,
+          "status": "locked",
+          "mode": "packing"
+        }
+      ],
+      "chapter": "转盘星",
+      "progress": "完成第30关后解锁"
+    },
+    {
+      "file": "320-route-locked.png",
+      "scene": "route-locked",
+      "title": "章节未解锁",
+      "width": 320,
+      "height": 568,
+      "kind": "composed-design",
+      "sha256": "7395140062aa7130f6bb219e57000d5a0d476af75c7111f51a753e5892d00413",
+      "nodes": [
+        {
+          "n": 31,
+          "status": "locked",
+          "mode": "packing"
+        },
+        {
+          "n": 32,
+          "status": "locked",
+          "mode": "packing"
+        },
+        {
+          "n": 33,
+          "status": "locked",
+          "mode": "packing"
+        }
+      ],
+      "chapter": "转盘星",
+      "progress": "完成第30关后解锁"
+    },
+    {
+      "file": "390-route-ring.png",
+      "scene": "route-ring",
+      "title": "星环章节终点",
+      "width": 390,
+      "height": 844,
+      "kind": "composed-design",
+      "sha256": "f3bd451115a79dc40fdbe6fbcc77e2282040ab57f1f71216839f3e77933a49c9",
+      "nodes": [
+        {
+          "n": 28,
+          "status": "locked",
+          "mode": "packing"
+        },
+        {
+          "n": 29,
+          "status": "locked",
+          "mode": "packing"
+        },
+        {
+          "n": 30,
+          "status": "locked",
+          "mode": "packing"
+        }
+      ],
+      "chapter": "星环星",
+      "progress": "已完成 2 / 6"
+    },
+    {
+      "file": "320-route-ring.png",
+      "scene": "route-ring",
+      "title": "星环章节终点",
+      "width": 320,
+      "height": 568,
+      "kind": "composed-design",
+      "sha256": "ca96e332e3b304db46de5f47eaa4771aa74ced6b5ebcfc4f88a77b3f794c2f46",
+      "nodes": [
+        {
+          "n": 28,
+          "status": "locked",
+          "mode": "packing"
+        },
+        {
+          "n": 29,
+          "status": "locked",
+          "mode": "packing"
+        },
+        {
+          "n": 30,
+          "status": "locked",
+          "mode": "packing"
+        }
+      ],
+      "chapter": "星环星",
+      "progress": "已完成 2 / 6"
+    },
+    {
+      "file": "390-route-1.png",
+      "scene": "route-1",
+      "title": "薄荷星 · 本章完成",
+      "width": 390,
+      "height": 844,
+      "kind": "composed-design",
+      "sha256": "9631b3d114465b40f5d164d2b316afc0ad9b9ed7e787d55ac51aca6c77a57326",
+      "nodes": [
+        {
+          "n": 10,
+          "status": "done",
+          "mode": "packing"
+        },
+        {
+          "n": 11,
+          "status": "done",
+          "mode": "packing"
+        },
+        {
+          "n": 12,
+          "status": "replay",
+          "mode": "packing"
+        }
+      ],
+      "chapter": "薄荷星",
+      "progress": "本章完成 12 / 12"
+    },
+    {
+      "file": "320-route-1.png",
+      "scene": "route-1",
+      "title": "薄荷星 · 本章完成",
+      "width": 320,
+      "height": 568,
+      "kind": "composed-design",
+      "sha256": "daa900287a5186d2aae3b7c60d46d6d2d69fc7b1aa8e17c174b1463f567518f3",
+      "nodes": [
+        {
+          "n": 10,
+          "status": "done",
+          "mode": "packing"
+        },
+        {
+          "n": 11,
+          "status": "done",
+          "mode": "packing"
+        },
+        {
+          "n": 12,
+          "status": "replay",
+          "mode": "packing"
+        }
+      ],
+      "chapter": "薄荷星",
+      "progress": "本章完成 12 / 12"
+    },
+    {
+      "file": "390-route-5.png",
+      "scene": "route-5",
+      "title": "双子星 · 本章完成",
+      "width": 390,
+      "height": 844,
+      "kind": "composed-design",
+      "sha256": "e5e3a4a18053cd0f2cf46603164a00e33c375fbed08b3d0f1f0ec0a73ede5e2c",
+      "nodes": [
+        {
+          "n": 48,
+          "status": "done",
+          "mode": "packing"
+        },
+        {
+          "n": 49,
+          "status": "done",
+          "mode": "packing"
+        },
+        {
+          "n": 50,
+          "status": "replay",
+          "mode": "packing"
+        }
+      ],
+      "chapter": "双子星",
+      "progress": "本章完成 10 / 10"
+    },
+    {
+      "file": "320-route-5.png",
+      "scene": "route-5",
+      "title": "双子星 · 本章完成",
+      "width": 320,
+      "height": 568,
+      "kind": "composed-design",
+      "sha256": "f5b6fc5668ced55a9332a4472f006bf66b03ea761756b194d15365cff12cdeb8",
+      "nodes": [
+        {
+          "n": 48,
+          "status": "done",
+          "mode": "packing"
+        },
+        {
+          "n": 49,
+          "status": "done",
+          "mode": "packing"
+        },
+        {
+          "n": 50,
+          "status": "replay",
+          "mode": "packing"
+        }
+      ],
+      "chapter": "双子星",
+      "progress": "本章完成 10 / 10"
+    },
+    {
+      "file": "390-route-6.png",
+      "scene": "route-6",
+      "title": "晨光星 · 本章完成",
+      "width": 390,
+      "height": 844,
+      "kind": "composed-design",
+      "sha256": "66c54d85c69086c003c5d309f9c373ae52fd7ae6d7849319e0ed11c87631ee9c",
+      "nodes": [
+        {
+          "n": 58,
+          "status": "done",
+          "mode": "packing"
+        },
+        {
+          "n": 59,
+          "status": "done",
+          "mode": "packing"
+        },
+        {
+          "n": 60,
+          "status": "replay",
+          "mode": "packing"
+        }
+      ],
+      "chapter": "晨光星",
+      "progress": "本章完成 10 / 10"
+    },
+    {
+      "file": "320-route-6.png",
+      "scene": "route-6",
+      "title": "晨光星 · 本章完成",
+      "width": 320,
+      "height": 568,
+      "kind": "composed-design",
+      "sha256": "31bf842a9210cefd04f8984d4c56d7f3c05a5771db1648d92f746be743c0c48b",
+      "nodes": [
+        {
+          "n": 58,
+          "status": "done",
+          "mode": "packing"
+        },
+        {
+          "n": 59,
+          "status": "done",
+          "mode": "packing"
+        },
+        {
+          "n": 60,
+          "status": "replay",
+          "mode": "packing"
+        }
+      ],
+      "chapter": "晨光星",
+      "progress": "本章完成 10 / 10"
+    },
+    {
+      "file": "390-packing-selected.png",
+      "scene": "packing-selected",
+      "title": "船舱拼装",
+      "width": 390,
+      "height": 844,
+      "kind": "composed-design",
+      "sha256": "a59d6c6e277ca55bd5adbd73fb83855bfd35aec2a3a11e56052d77e2365c753b",
+      "nodes": [
+        {
+          "n": 13,
+          "status": "done",
+          "mode": "packing"
+        },
+        {
+          "n": 14,
+          "status": "current",
+          "mode": "packing"
+        },
+        {
+          "n": 15,
+          "status": "locked",
+          "mode": "bridge-workshop"
+        }
+      ],
+      "chapter": "回声星",
+      "progress": "已完成 1 / 12"
+    },
+    {
+      "file": "320-packing-selected.png",
+      "scene": "packing-selected",
+      "title": "船舱拼装",
+      "width": 320,
+      "height": 568,
+      "kind": "composed-design",
+      "sha256": "b18231b2213a25c9c57f76bd5eeea3de7382144f367cdb2cc76deca29b89b191",
+      "nodes": [
+        {
+          "n": 13,
+          "status": "done",
+          "mode": "packing"
+        },
+        {
+          "n": 14,
+          "status": "current",
+          "mode": "packing"
+        },
+        {
+          "n": 15,
+          "status": "locked",
+          "mode": "bridge-workshop"
+        }
+      ],
+      "chapter": "回声星",
+      "progress": "已完成 1 / 12"
+    },
+    {
+      "file": "390-bridge-workshop-selected.png",
+      "scene": "bridge-workshop-selected",
+      "title": "陨石立交",
+      "width": 390,
+      "height": 844,
+      "kind": "composed-design",
+      "sha256": "eaa2e08dc392ba8fe9a94c1f30332d64220fd853585f858f7c22cca7b790cda5",
+      "nodes": [
+        {
+          "n": 14,
+          "status": "done",
+          "mode": "packing"
+        },
+        {
+          "n": 15,
+          "status": "current",
+          "mode": "bridge-workshop"
+        },
+        {
+          "n": 16,
+          "status": "locked",
+          "mode": "star-letter-weaving"
+        }
+      ],
+      "chapter": "回声星",
+      "progress": "已完成 2 / 12"
+    },
+    {
+      "file": "320-bridge-workshop-selected.png",
+      "scene": "bridge-workshop-selected",
+      "title": "陨石立交",
+      "width": 320,
+      "height": 568,
+      "kind": "composed-design",
+      "sha256": "8e42061adb4d05189a9ff1a18e2d632bb53600d05f1da358cecd4d3909d2fd2f",
+      "nodes": [
+        {
+          "n": 14,
+          "status": "done",
+          "mode": "packing"
+        },
+        {
+          "n": 15,
+          "status": "current",
+          "mode": "bridge-workshop"
+        },
+        {
+          "n": 16,
+          "status": "locked",
+          "mode": "star-letter-weaving"
+        }
+      ],
+      "chapter": "回声星",
+      "progress": "已完成 2 / 12"
+    },
+    {
+      "file": "390-star-letter-weaving-selected.png",
+      "scene": "star-letter-weaving-selected",
+      "title": "星讯编织",
+      "width": 390,
+      "height": 844,
+      "kind": "composed-design",
+      "sha256": "0f57863e417aab67a0a56cfdb5a0cf60bc700d0b31f323810b5bf1a08056fdb1",
+      "nodes": [
+        {
+          "n": 15,
+          "status": "done",
+          "mode": "bridge-workshop"
+        },
+        {
+          "n": 16,
+          "status": "current",
+          "mode": "star-letter-weaving"
+        },
+        {
+          "n": 17,
+          "status": "locked",
+          "mode": "star-chart-puzzle"
+        }
+      ],
+      "chapter": "回声星",
+      "progress": "已完成 3 / 12"
+    },
+    {
+      "file": "320-star-letter-weaving-selected.png",
+      "scene": "star-letter-weaving-selected",
+      "title": "星讯编织",
+      "width": 320,
+      "height": 568,
+      "kind": "composed-design",
+      "sha256": "7e66db2fee4a5e427d7a23179e118b1c9a4383a2f9b2327918c8a13da60e34d5",
+      "nodes": [
+        {
+          "n": 15,
+          "status": "done",
+          "mode": "bridge-workshop"
+        },
+        {
+          "n": 16,
+          "status": "current",
+          "mode": "star-letter-weaving"
+        },
+        {
+          "n": 17,
+          "status": "locked",
+          "mode": "star-chart-puzzle"
+        }
+      ],
+      "chapter": "回声星",
+      "progress": "已完成 3 / 12"
+    },
+    {
+      "file": "390-star-chart-puzzle-selected.png",
+      "scene": "star-chart-puzzle-selected",
+      "title": "拼合星图",
+      "width": 390,
+      "height": 844,
+      "kind": "composed-design",
+      "sha256": "235c21e8266603db5bf5aa145efacc956f55cb76db365c9fe8d76c5dac368ff7",
+      "nodes": [
+        {
+          "n": 16,
+          "status": "done",
+          "mode": "star-letter-weaving"
+        },
+        {
+          "n": 17,
+          "status": "current",
+          "mode": "star-chart-puzzle"
+        },
+        {
+          "n": 18,
+          "status": "locked",
+          "mode": "starport-convoy"
+        }
+      ],
+      "chapter": "回声星",
+      "progress": "已完成 4 / 12"
+    },
+    {
+      "file": "320-star-chart-puzzle-selected.png",
+      "scene": "star-chart-puzzle-selected",
+      "title": "拼合星图",
+      "width": 320,
+      "height": 568,
+      "kind": "composed-design",
+      "sha256": "8d65e888c45285d44c2eeaa07908de6f38ad23d0435d0b9e4ee521cd0b3873b3",
+      "nodes": [
+        {
+          "n": 16,
+          "status": "done",
+          "mode": "star-letter-weaving"
+        },
+        {
+          "n": 17,
+          "status": "current",
+          "mode": "star-chart-puzzle"
+        },
+        {
+          "n": 18,
+          "status": "locked",
+          "mode": "starport-convoy"
+        }
+      ],
+      "chapter": "回声星",
+      "progress": "已完成 4 / 12"
+    },
+    {
+      "file": "390-starport-convoy-selected.png",
+      "scene": "starport-convoy-selected",
+      "title": "星港编队",
+      "width": 390,
+      "height": 844,
+      "kind": "composed-design",
+      "sha256": "c6ef9d25101bd25a8646e636e8fb7767d4d8d8d7f4e3669bdcb8660f4849f4e4",
+      "nodes": [
+        {
+          "n": 17,
+          "status": "done",
+          "mode": "star-chart-puzzle"
+        },
+        {
+          "n": 18,
+          "status": "current",
+          "mode": "starport-convoy"
+        },
+        {
+          "n": 19,
+          "status": "locked",
+          "mode": "packing"
+        }
+      ],
+      "chapter": "回声星",
+      "progress": "已完成 5 / 12"
+    },
+    {
+      "file": "320-starport-convoy-selected.png",
+      "scene": "starport-convoy-selected",
+      "title": "星港编队",
+      "width": 320,
+      "height": 568,
+      "kind": "composed-design",
+      "sha256": "a8e974a8ef039d9649f942ccdbfd7ea2b25a02c0fa19ed2473c9aeb7a95f8e34",
+      "nodes": [
+        {
+          "n": 17,
+          "status": "done",
+          "mode": "star-chart-puzzle"
+        },
+        {
+          "n": 18,
+          "status": "current",
+          "mode": "starport-convoy"
+        },
+        {
+          "n": 19,
+          "status": "locked",
+          "mode": "packing"
+        }
+      ],
+      "chapter": "回声星",
+      "progress": "已完成 5 / 12"
+    }
+  ],
+  "geometryChecks": [
+    {
+      "scene": "route-fresh",
+      "width": 390,
+      "fixed": {
+        "return": [
+          14,
+          20,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          20,
+          44,
+          44
+        ],
+        "capsule": [
+          291,
+          26,
+          87,
+          32
+        ],
+        "chapter": [
+          45,
+          91,
+          300,
+          65
+        ],
+        "scroll": [
+          0,
+          812,
+          390,
+          20
+        ]
+      },
+      "slots": [
+        {
+          "slot": "1",
+          "rect": [
+            83,
+            335,
+            300,
+            242
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            169,
+            221,
+            178
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "route-fresh",
+      "width": 320,
+      "fixed": {
+        "return": [
+          14,
+          6,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          6,
+          44,
+          44
+        ],
+        "capsule": [
+          221,
+          12,
+          87,
+          32
+        ],
+        "chapter": [
+          30,
+          64,
+          260,
+          55
+        ],
+        "scroll": [
+          0,
+          539,
+          320,
+          17
+        ]
+      },
+      "slots": [
+        {
+          "slot": "1",
+          "rect": [
+            73,
+            228,
+            237,
+            190
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            121,
+            166,
+            134
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "route-progress",
+      "width": 390,
+      "fixed": {
+        "return": [
+          14,
+          20,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          20,
+          44,
+          44
+        ],
+        "capsule": [
+          291,
+          26,
+          87,
+          32
+        ],
+        "chapter": [
+          45,
+          91,
+          300,
+          65
+        ],
+        "scroll": [
+          0,
+          812,
+          390,
+          20
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            610,
+            215,
+            173
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            83,
+            335,
+            300,
+            242
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            169,
+            221,
+            178
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "route-progress",
+      "width": 320,
+      "fixed": {
+        "return": [
+          14,
+          6,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          6,
+          44,
+          44
+        ],
+        "capsule": [
+          221,
+          12,
+          87,
+          32
+        ],
+        "chapter": [
+          30,
+          64,
+          260,
+          55
+        ],
+        "scroll": [
+          0,
+          539,
+          320,
+          17
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            381,
+            162,
+            130
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            73,
+            228,
+            237,
+            190
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            121,
+            166,
+            134
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "route-hierarchy",
+      "width": 390,
+      "fixed": {
+        "return": [
+          14,
+          20,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          20,
+          44,
+          44
+        ],
+        "capsule": [
+          291,
+          26,
+          87,
+          32
+        ],
+        "chapter": [
+          45,
+          91,
+          300,
+          65
+        ],
+        "scroll": [
+          0,
+          812,
+          390,
+          20
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            610,
+            215,
+            173
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            83,
+            335,
+            300,
+            242
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            169,
+            221,
+            178
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "route-hierarchy",
+      "width": 320,
+      "fixed": {
+        "return": [
+          14,
+          6,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          6,
+          44,
+          44
+        ],
+        "capsule": [
+          221,
+          12,
+          87,
+          32
+        ],
+        "chapter": [
+          30,
+          64,
+          260,
+          55
+        ],
+        "scroll": [
+          0,
+          539,
+          320,
+          17
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            381,
+            162,
+            130
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            73,
+            228,
+            237,
+            190
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            121,
+            166,
+            134
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "route-status",
+      "width": 390,
+      "fixed": {
+        "return": [
+          14,
+          20,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          20,
+          44,
+          44
+        ],
+        "capsule": [
+          291,
+          26,
+          87,
+          32
+        ],
+        "chapter": [
+          45,
+          91,
+          300,
+          65
+        ],
+        "scroll": [
+          0,
+          812,
+          390,
+          20
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            610,
+            215,
+            173
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            83,
+            335,
+            300,
+            242
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            169,
+            221,
+            178
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "route-status",
+      "width": 320,
+      "fixed": {
+        "return": [
+          14,
+          6,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          6,
+          44,
+          44
+        ],
+        "capsule": [
+          221,
+          12,
+          87,
+          32
+        ],
+        "chapter": [
+          30,
+          64,
+          260,
+          55
+        ],
+        "scroll": [
+          0,
+          539,
+          320,
+          17
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            381,
+            162,
+            130
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            73,
+            228,
+            237,
+            190
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            121,
+            166,
+            134
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "route-spacing",
+      "width": 390,
+      "fixed": {
+        "return": [
+          14,
+          20,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          20,
+          44,
+          44
+        ],
+        "capsule": [
+          291,
+          26,
+          87,
+          32
+        ],
+        "chapter": [
+          45,
+          91,
+          300,
+          65
+        ],
+        "scroll": [
+          0,
+          812,
+          390,
+          20
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            610,
+            215,
+            173
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            83,
+            335,
+            300,
+            242
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            169,
+            221,
+            178
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "route-spacing",
+      "width": 320,
+      "fixed": {
+        "return": [
+          14,
+          6,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          6,
+          44,
+          44
+        ],
+        "capsule": [
+          221,
+          12,
+          87,
+          32
+        ],
+        "chapter": [
+          30,
+          64,
+          260,
+          55
+        ],
+        "scroll": [
+          0,
+          539,
+          320,
+          17
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            381,
+            162,
+            130
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            73,
+            228,
+            237,
+            190
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            121,
+            166,
+            134
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "route-focus",
+      "width": 390,
+      "fixed": {
+        "return": [
+          14,
+          20,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          20,
+          44,
+          44
+        ],
+        "capsule": [
+          291,
+          26,
+          87,
+          32
+        ],
+        "chapter": [
+          45,
+          91,
+          300,
+          65
+        ],
+        "scroll": [
+          0,
+          812,
+          390,
+          20
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            610,
+            215,
+            173
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            74.00001525878906,
+            327.739990234375,
+            318,
+            256.52001953125
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            169,
+            221,
+            178
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "route-focus",
+      "width": 320,
+      "fixed": {
+        "return": [
+          14,
+          6,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          6,
+          44,
+          44
+        ],
+        "capsule": [
+          221,
+          12,
+          87,
+          32
+        ],
+        "chapter": [
+          30,
+          64,
+          260,
+          55
+        ],
+        "scroll": [
+          0,
+          539,
+          320,
+          17
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            381,
+            162,
+            130
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            65.89000701904297,
+            222.3000030517578,
+            251.219970703125,
+            201.40000915527344
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            121,
+            166,
+            134
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "route-locked",
+      "width": 390,
+      "fixed": {
+        "return": [
+          14,
+          20,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          20,
+          44,
+          44
+        ],
+        "capsule": [
+          291,
+          26,
+          87,
+          32
+        ],
+        "chapter": [
+          45,
+          91,
+          300,
+          65
+        ],
+        "scroll": [
+          0,
+          812,
+          390,
+          20
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            610,
+            215,
+            173
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            83,
+            335,
+            300,
+            242
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            169,
+            221,
+            178
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "route-locked",
+      "width": 320,
+      "fixed": {
+        "return": [
+          14,
+          6,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          6,
+          44,
+          44
+        ],
+        "capsule": [
+          221,
+          12,
+          87,
+          32
+        ],
+        "chapter": [
+          30,
+          64,
+          260,
+          55
+        ],
+        "scroll": [
+          0,
+          539,
+          320,
+          17
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            381,
+            162,
+            130
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            73,
+            228,
+            237,
+            190
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            121,
+            166,
+            134
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "route-ring",
+      "width": 390,
+      "fixed": {
+        "return": [
+          14,
+          20,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          20,
+          44,
+          44
+        ],
+        "capsule": [
+          291,
+          26,
+          87,
+          32
+        ],
+        "chapter": [
+          45,
+          91,
+          300,
+          65
+        ],
+        "scroll": [
+          0,
+          812,
+          390,
+          20
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            610,
+            215,
+            173
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            83,
+            335,
+            300,
+            242
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            169,
+            221,
+            178
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "route-ring",
+      "width": 320,
+      "fixed": {
+        "return": [
+          14,
+          6,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          6,
+          44,
+          44
+        ],
+        "capsule": [
+          221,
+          12,
+          87,
+          32
+        ],
+        "chapter": [
+          30,
+          64,
+          260,
+          55
+        ],
+        "scroll": [
+          0,
+          539,
+          320,
+          17
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            381,
+            162,
+            130
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            73,
+            228,
+            237,
+            190
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            121,
+            166,
+            134
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "route-1",
+      "width": 390,
+      "fixed": {
+        "return": [
+          14,
+          20,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          20,
+          44,
+          44
+        ],
+        "capsule": [
+          291,
+          26,
+          87,
+          32
+        ],
+        "chapter": [
+          45,
+          91,
+          300,
+          65
+        ],
+        "scroll": [
+          0,
+          812,
+          390,
+          20
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            610,
+            215,
+            173
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            83,
+            335,
+            300,
+            242
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            169,
+            221,
+            178
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "route-1",
+      "width": 320,
+      "fixed": {
+        "return": [
+          14,
+          6,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          6,
+          44,
+          44
+        ],
+        "capsule": [
+          221,
+          12,
+          87,
+          32
+        ],
+        "chapter": [
+          30,
+          64,
+          260,
+          55
+        ],
+        "scroll": [
+          0,
+          539,
+          320,
+          17
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            381,
+            162,
+            130
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            73,
+            228,
+            237,
+            190
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            121,
+            166,
+            134
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "route-5",
+      "width": 390,
+      "fixed": {
+        "return": [
+          14,
+          20,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          20,
+          44,
+          44
+        ],
+        "capsule": [
+          291,
+          26,
+          87,
+          32
+        ],
+        "chapter": [
+          45,
+          91,
+          300,
+          65
+        ],
+        "scroll": [
+          0,
+          812,
+          390,
+          20
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            610,
+            215,
+            173
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            83,
+            335,
+            300,
+            242
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            169,
+            221,
+            178
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "route-5",
+      "width": 320,
+      "fixed": {
+        "return": [
+          14,
+          6,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          6,
+          44,
+          44
+        ],
+        "capsule": [
+          221,
+          12,
+          87,
+          32
+        ],
+        "chapter": [
+          30,
+          64,
+          260,
+          55
+        ],
+        "scroll": [
+          0,
+          539,
+          320,
+          17
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            381,
+            162,
+            130
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            73,
+            228,
+            237,
+            190
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            121,
+            166,
+            134
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "route-6",
+      "width": 390,
+      "fixed": {
+        "return": [
+          14,
+          20,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          20,
+          44,
+          44
+        ],
+        "capsule": [
+          291,
+          26,
+          87,
+          32
+        ],
+        "chapter": [
+          45,
+          91,
+          300,
+          65
+        ],
+        "scroll": [
+          0,
+          812,
+          390,
+          20
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            610,
+            215,
+            173
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            83,
+            335,
+            300,
+            242
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            169,
+            221,
+            178
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "route-6",
+      "width": 320,
+      "fixed": {
+        "return": [
+          14,
+          6,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          6,
+          44,
+          44
+        ],
+        "capsule": [
+          221,
+          12,
+          87,
+          32
+        ],
+        "chapter": [
+          30,
+          64,
+          260,
+          55
+        ],
+        "scroll": [
+          0,
+          539,
+          320,
+          17
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            381,
+            162,
+            130
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            73,
+            228,
+            237,
+            190
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            121,
+            166,
+            134
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "packing-selected",
+      "width": 390,
+      "fixed": {
+        "return": [
+          14,
+          20,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          20,
+          44,
+          44
+        ],
+        "capsule": [
+          291,
+          26,
+          87,
+          32
+        ],
+        "chapter": [
+          45,
+          91,
+          300,
+          65
+        ],
+        "scroll": [
+          0,
+          812,
+          390,
+          20
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            610,
+            215,
+            173
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            83,
+            335,
+            300,
+            242
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            169,
+            221,
+            178
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "packing-selected",
+      "width": 320,
+      "fixed": {
+        "return": [
+          14,
+          6,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          6,
+          44,
+          44
+        ],
+        "capsule": [
+          221,
+          12,
+          87,
+          32
+        ],
+        "chapter": [
+          30,
+          64,
+          260,
+          55
+        ],
+        "scroll": [
+          0,
+          539,
+          320,
+          17
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            381,
+            162,
+            130
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            73,
+            228,
+            237,
+            190
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            121,
+            166,
+            134
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "bridge-workshop-selected",
+      "width": 390,
+      "fixed": {
+        "return": [
+          14,
+          20,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          20,
+          44,
+          44
+        ],
+        "capsule": [
+          291,
+          26,
+          87,
+          32
+        ],
+        "chapter": [
+          45,
+          91,
+          300,
+          65
+        ],
+        "scroll": [
+          0,
+          812,
+          390,
+          20
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            610,
+            215,
+            173
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            83,
+            335,
+            300,
+            242
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            169,
+            221,
+            178
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "bridge-workshop-selected",
+      "width": 320,
+      "fixed": {
+        "return": [
+          14,
+          6,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          6,
+          44,
+          44
+        ],
+        "capsule": [
+          221,
+          12,
+          87,
+          32
+        ],
+        "chapter": [
+          30,
+          64,
+          260,
+          55
+        ],
+        "scroll": [
+          0,
+          539,
+          320,
+          17
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            381,
+            162,
+            130
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            73,
+            228,
+            237,
+            190
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            121,
+            166,
+            134
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "star-letter-weaving-selected",
+      "width": 390,
+      "fixed": {
+        "return": [
+          14,
+          20,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          20,
+          44,
+          44
+        ],
+        "capsule": [
+          291,
+          26,
+          87,
+          32
+        ],
+        "chapter": [
+          45,
+          91,
+          300,
+          65
+        ],
+        "scroll": [
+          0,
+          812,
+          390,
+          20
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            610,
+            215,
+            173
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            83,
+            335,
+            300,
+            242
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            169,
+            221,
+            178
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "star-letter-weaving-selected",
+      "width": 320,
+      "fixed": {
+        "return": [
+          14,
+          6,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          6,
+          44,
+          44
+        ],
+        "capsule": [
+          221,
+          12,
+          87,
+          32
+        ],
+        "chapter": [
+          30,
+          64,
+          260,
+          55
+        ],
+        "scroll": [
+          0,
+          539,
+          320,
+          17
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            381,
+            162,
+            130
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            73,
+            228,
+            237,
+            190
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            121,
+            166,
+            134
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "star-chart-puzzle-selected",
+      "width": 390,
+      "fixed": {
+        "return": [
+          14,
+          20,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          20,
+          44,
+          44
+        ],
+        "capsule": [
+          291,
+          26,
+          87,
+          32
+        ],
+        "chapter": [
+          45,
+          91,
+          300,
+          65
+        ],
+        "scroll": [
+          0,
+          812,
+          390,
+          20
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            610,
+            215,
+            173
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            83,
+            335,
+            300,
+            242
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            169,
+            221,
+            178
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "star-chart-puzzle-selected",
+      "width": 320,
+      "fixed": {
+        "return": [
+          14,
+          6,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          6,
+          44,
+          44
+        ],
+        "capsule": [
+          221,
+          12,
+          87,
+          32
+        ],
+        "chapter": [
+          30,
+          64,
+          260,
+          55
+        ],
+        "scroll": [
+          0,
+          539,
+          320,
+          17
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            381,
+            162,
+            130
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            73,
+            228,
+            237,
+            190
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            121,
+            166,
+            134
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "starport-convoy-selected",
+      "width": 390,
+      "fixed": {
+        "return": [
+          14,
+          20,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          20,
+          44,
+          44
+        ],
+        "capsule": [
+          291,
+          26,
+          87,
+          32
+        ],
+        "chapter": [
+          45,
+          91,
+          300,
+          65
+        ],
+        "scroll": [
+          0,
+          812,
+          390,
+          20
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            610,
+            215,
+            173
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            83,
+            335,
+            300,
+            242
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            169,
+            221,
+            178
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "starport-convoy-selected",
+      "width": 320,
+      "fixed": {
+        "return": [
+          14,
+          6,
+          44,
+          44
+        ],
+        "settings": [
+          62,
+          6,
+          44,
+          44
+        ],
+        "capsule": [
+          221,
+          12,
+          87,
+          32
+        ],
+        "chapter": [
+          30,
+          64,
+          260,
+          55
+        ],
+        "scroll": [
+          0,
+          539,
+          320,
+          17
+        ]
+      },
+      "slots": [
+        {
+          "slot": "0",
+          "rect": [
+            8,
+            381,
+            162,
+            130
+          ]
+        },
+        {
+          "slot": "1",
+          "rect": [
+            73,
+            228,
+            237,
+            190
+          ]
+        },
+        {
+          "slot": "2",
+          "rect": [
+            8,
+            121,
+            166,
+            134
+          ]
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "11种旧状态及5种玩法选中状态，每种两尺寸，共32张；不是32套界面。",
+    "第14–18关玩法映射仅为设计示例，不修改正式关卡。",
+    "出发镜头为静态关键帧；未验证动效、触控、微信实机。"
+  ]
+}

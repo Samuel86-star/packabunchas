@@ -1,0 +1,19 @@
+{
+  "kind": "generated-design",
+  "status": "user-approved-visual-direction",
+  "tool": "image_gen.imagegen (built-in)",
+  "file": "../../../../docs/game-design/home/concepts/gameplay-hero-variants.png",
+  "sha256": "a375586791b842cf54a09691ed9894d2820dcb693069da5846350a3188082322",
+  "pixelSize": [
+    1448,
+    1086
+  ],
+  "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-828ff767-a882-409d-b809-38a536d8efaa.png",
+  "prompt": "prompt.txt",
+  "references": [
+    "island-reference.png",
+    "../../../../docs/game-design/home/concepts/clean-lobby.png"
+  ],
+  "note": "One hero scene selected by the current level; comparison sheet is not a gameplay menu. Full lobby layout remains the baseline. Six-state atlas has not yet incorporated these variants. No game implementation.",
+  "approvalScope": "Five gameplay-specific lobby hero variants and shared composition; not runtime implementation or pixel/device acceptance."
+}

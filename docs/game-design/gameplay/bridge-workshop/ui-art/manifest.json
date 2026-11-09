@@ -1,0 +1,67 @@
+{
+  "classification": "current-common-ui-design-concepts-not-runtime",
+  "generator": "built-in imagegen; preserved rule-state details are separately classified",
+  "frames": [
+    {
+      "title": "陨石立交",
+      "status": "current-common-ui-concept-replacement",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-143299a6-7c72-4b80-a525-bb4830cf0427.png",
+      "width": 853,
+      "height": 1844,
+      "sha256": "f18532075686055efee5516425635b1191e724a071a00c84d08fea764212f537",
+      "targetViewport": [
+        390,
+        844
+      ],
+      "kind": "imagegen-concept",
+      "deviceRun": false,
+      "file": "initial.png",
+      "bytes": 2260103,
+      "generator": "built-in imagegen",
+      "userArtApproval": false,
+      "reviewScope": "用户授权更新到共用组件方案；本批图片尚未逐张最终认可",
+      "inputReferences": [
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/bridge.png",
+          "bytes": 2464184,
+          "sha256": "63d6aaa632264c2f82e27121d61d20cba75d631c3436301f2a13705c419f7796",
+          "width": 853,
+          "height": 1844
+        },
+        {
+          "file": "assets/art/reference/gameplay-ui-master/references/weaving.png",
+          "bytes": 2333177,
+          "sha256": "d3cc78f8dd53f2807b72f3ed347fdef35165bf579009e25d677d4acca14cb83d",
+          "width": 853,
+          "height": 1844
+        },
+        {
+          "file": "docs/game-design/shared/gameplay-ui-master/five-gameplay-sheet.png",
+          "bytes": 2358643,
+          "sha256": "7470077cad3f08d136f1f835a176d98c0f7061cd074409b198ccd7ae56d3a4cf",
+          "width": 1897,
+          "height": 829
+        }
+      ],
+      "promptEntry": "bridge-board",
+      "currentRefinement": "../../../../../assets/art/reference/gameplay-ui-master/concept-prompts.json",
+      "nativeViewportVerified": false
+    }
+  ],
+  "promptSummary": "保留0/3开局、3件构件容量、观察与落层分离；缩减边框，统一哑光皮革与目标区。",
+  "limits": [
+    "未修改游戏代码、真实运行截图、规则或关卡编排。",
+    "生成稿的精确坐标、触区、字形和题面几何须在分层制作与实装时校验。",
+    "纸卡与拼图的320小屏图为容量方案；不是已通过的触控适配。"
+  ],
+  "currentRefinement": "../../../../../assets/art/reference/gameplay-ui-master/concept-prompts.json",
+  "reviewScope": "保留已有基准的来源与认可范围；整理不扩大认可，不代表全状态或实装验收。",
+  "scope": "当前设计母版及仍有独立用途的局部／容量参考；非运行截图",
+  "currentAtlas": "../../../../../demo/tools/gameplay-art-review/bridge-workshop/index.html",
+  "userArtApproval": false,
+  "deviceRun": false,
+  "approval": "共用组件方案与查看型主动作已明确；用户授权更新文件，不等于本批图片逐张最终美术认可",
+  "currentMasterSystem": "../../../shared/gameplay-ui-master/README.md",
+  "currentDelivery": "../../../../../assets/art/reference/gameplay-ui-master/concept-update-manifest.json",
+  "atlasMigrationStatus": "cover-synchronized; existing-state-and-size-sheets-not-reexported"
+}

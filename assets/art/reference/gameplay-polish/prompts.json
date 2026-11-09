@@ -1,0 +1,134 @@
+{
+  "generator": "built-in imagegen",
+  "outputs": [
+    {
+      "key": "packing",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-18b96733-b7aa-44aa-a280-2d59aca471e0.png"
+    },
+    {
+      "key": "bridge-workshop",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-60f2f542-f8a3-44eb-93e3-9cc3b345dd5c.png"
+    },
+    {
+      "key": "star-letter-weaving",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-4327c3bf-3849-47f5-a108-045201405aee.png"
+    },
+    {
+      "key": "star-chart-puzzle",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-dc270ea2-e652-4026-9ef8-afd3215cabc0.png"
+    },
+    {
+      "key": "starport-convoy",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-66a31bfa-7a24-449f-a393-252412ae91a6.png"
+    },
+    {
+      "key": "star-letter-weaving-small",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-bc237bde-e6be-4888-950b-cafe6b9b9885.png"
+    },
+    {
+      "key": "star-chart-puzzle-small",
+      "sourceFile": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-c7b3bc46-55a8-49a4-a125-0aa401bbe47a.png"
+    }
+  ],
+  "initial": [
+    {
+      "key": "bridge-workshop",
+      "ref": "docs/game-design/gameplay/bridge-workshop/ui-art/initial.png",
+      "prompt": "Use case: ui-mockup. EDIT the referenced game screen, do not invent a different game or navigation. Single complete portrait mobile screen, aspect 390:844, ideally 780x1688. Premium restrained watercolor/gouache storybook journal; matte paper, muted sage/cream paint, short velvet characters, subtle leather stitches, sparse old copper rivets. Remove plastic shine, orange neon outlines, bright gold piping, noisy texture and unnecessary layers. Retain sharp readable geometry and Chinese lettering, not blur. Image 2 is the REQUIRED existing background: preserve this sky/cloud artwork rather than draw a new sky. Shared frame: at logical390x844, thin cream return chevron around(28,42), thin cream menu ≡ around(68,42); right WeChat capsule87x32 centered y42, clean empty safe zone. No square/circular navigation button backgrounds. Compact parchment goal panel x12..378,y78..150; left small gameplay illustration, middle title and one short instruction, right separated metric. Main manipulation area below y164. Candidate tray, where present, y548..689 with ample inner padding and page controls INSIDE. Bottom floating leather controls x16..374,y710..820, 3 or4 evenly spaced tool buttons on first row and one centered wide action underneath, same visual scale across modes. Both side margins show original background. Preserve given action semantics, no independent entrances, no ads/currency/countdowns, no new mechanics. Fonts dark warm ink, comfortable small-screen contrast. Desired polished image not a wireframe.\nSpecific edit: preserve the initial state, no installed pieces. Title 陨石立交, subtitle 上层铺桥 · 下层留空, right 已安装 0/3. Replace HUD Roman stone arch thumbnail with chunky cuboid wooden bridge matching this game's block puzzle. Enlarge empty 3x3 floor and two-layer build-space view inside a THIN edged muted teal work mat y164..500; don't let right controls cover grid. Upper center row of3 cells left-right is dashed sage target for solid bridge; lower center column front-back is muted blue dashed hollow passage; clearly different HEIGHTS and perpendicular directions, no extra cells. Right side only observation rail labeled 观察 with 整体/上层/下层 and below separate 落层 上/下 buttons; 下 selected. Keep 3D gesture semantics, no X/Y/Z buttons. Small paper note inside work area: 拖入构件 · 轻点转向 on first line, 双指翻转 · 拖空白转视角 second. Tray title 待装构件 · 3件. EXACTLY A ochre, B sage, C lavender three separate solid voxel pieces, reproduce reference silhouettes with visible cube seams, no faces, no extra pieces. Full opening capacity, equal spacious compartments, objects never touch each other. Bottom tools 撤销 (disabled), 重置, 提示; below 试跑立交 with play triangle. Matte copper, dark brown leather, soft paint instead of metallic glowing workstation.",
+      "originalRequestedReference": "docs/game-design/gameplay/bridge-workshop/ui-art/initial.png",
+      "referenceSnapshot": "assets/art/reference/gameplay-polish/references/bridge-workshop.png"
+    },
+    {
+      "key": "star-letter-weaving",
+      "ref": "docs/game-design/gameplay/star-letter-weaving/ui-art/board.png",
+      "prompt": "Use case: ui-mockup. EDIT the referenced game screen, do not invent a different game or navigation. Single complete portrait mobile screen, aspect 390:844, ideally 780x1688. Premium restrained watercolor/gouache storybook journal; matte paper, muted sage/cream paint, short velvet characters, subtle leather stitches, sparse old copper rivets. Remove plastic shine, orange neon outlines, bright gold piping, noisy texture and unnecessary layers. Retain sharp readable geometry and Chinese lettering, not blur. Image 2 is the REQUIRED existing background: preserve this sky/cloud artwork rather than draw a new sky. Shared frame: at logical390x844, thin cream return chevron around(28,42), thin cream menu ≡ around(68,42); right WeChat capsule87x32 centered y42, clean empty safe zone. No square/circular navigation button backgrounds. Compact parchment goal panel x12..378,y78..150; left small gameplay illustration, middle title and one short instruction, right separated metric. Main manipulation area below y164. Candidate tray, where present, y548..689 with ample inner padding and page controls INSIDE. Bottom floating leather controls x16..374,y710..820, 3 or4 evenly spaced tool buttons on first row and one centered wide action underneath, same visual scale across modes. Both side margins show original background. Preserve given action semantics, no independent entrances, no ads/currency/countdowns, no new mechanics. Fonts dark warm ink, comfortable small-screen contrast. Desired polished image not a wireframe.\nSpecific edit: title 星讯编织台, subtitle 九选七，接成一份星讯, right 已接入 4/7. Preserve EXACT original card geometry and symbol positions; all cards are six symbols each, rotations in90degrees only. White-ish parchment workspace y164..510, thin quiet copper seam. Four cards C ABOVE A, D LEFT of A, B RIGHT of A. Each pair shares exactly TWO cells, no overlap. A vertical2x3: [diamond,sun]/[diamond,moon]/[leaf,sun]. C vertical2x3: [moon,star]/[star,waves]/[diamond,sun]. D horizontal3x2: [sun,star,diamond]/[diamond,waves,leaf], aligned with bottom2rows of A. B horizontal3x2: [sun,waves,sun]/[moon,waves,star], aligned with top2rows of A. Replace ALL X-shaped seam stitches with TWO SMALL PARALLEL COPPER CLIPS per matched seam, exact matching boundary symbols touch. Clips cannot look like error X. A selected using thin warm brown double-line and tiny corner marker, no neon glow. Concise quiet note beneath arrangement: 三条接缝已匹配 and 拖空白处，移动纸面. Tray at548..689 title 待选纸卡 · 5张; E F G H I five full vertical2x3 cards evenly spaced in one row. Preserve their reference symbols and labels, readable with deep ink, no huge shadows. Bottom3tools 转向 撤销 提示 then envelope icon 译读星讯. No recall, redundant return, decorative stars inside work paper or extra fullscreen button.",
+      "originalRequestedReference": "docs/game-design/gameplay/star-letter-weaving/ui-art/board.png",
+      "referenceSnapshot": "assets/art/reference/gameplay-polish/references/star-letter-weaving.png"
+    },
+    {
+      "key": "packing",
+      "ref": "docs/game-design/gameplay/packing/screens/screenshots/390-play-4.png",
+      "prompt": "Use case: ui-mockup. Edit image1 existing ship-packing screen into a restrained hand-painted premium journal UI. OUTPUT very TALL phone portrait 864x1872 (height=2.167width), not2:3. Image2 is the shared layout/style reference, NOT gameplay. Image3 is mandatory sky background, preserve its original art and muted colors. SAME top thin return arrow then ≡ menu, capsule at right; NAV centers y94, returnx60 menux145, capsule centeredx735, no buttonbox. Goal parchment x27..837,y173..333. Title 船舱拼装; subtitle 把伙伴安顿进船舱; right 已登船 0/3. Left tiny ship thumbnail. Main y365..1130: preserve unmistakable cream-white teal starship silhouette, but reduce decorative outer shell/ramp height by25%, simplified copper bevels, no shinygoldrings, two small softly warm lamps. Enlarge perfectly rectangular EMPTY grid exactly FOUR columns THREE rows. No faces on emptycells. Geometry highcontrast quiet sage teal floor. Ship remains largest subject; no extra panel aroundship. Brief parchment note 拖入伙伴，填满12格 belowship. Tray y1205..1535 title 候船口袋 · 3位. Exactly reference three continuous plush tetriminos: mint top horizontal THREE cells with ONE cell extending DOWN at left (L4); butter yellow lower horizontal THREE with ONE cell extending UP at right (rotated L4); lavender2x2square. All each have exactly ONE friendly face centered on substantialbody, soft defined padding and velvety fibers, not flat stickers nor hairyblob; no internal gridlines, no changedcellshape, no excessive overlap, distinct grabspace. Selected mint uses small quiet stitchedoutline, no glow. Bottom y1575..1820 shared leather3tools 撤销 / 旋转 / 提示, then neutral wide returnarrow 返回航线. No Start/Launch/Check CTA: filling allpieces automatically completes. Clear dark inkChinese, ample sidebackground. Handmade mattepaper andleather, sparse copperrivets, no plasticgloss/no neon/no busy microtexture. One complete screen no diagramsaroundit.",
+      "originalRequestedReference": "docs/game-design/gameplay/packing/screens/screenshots/390-play-4.png",
+      "referenceSnapshot": "assets/art/reference/gameplay-polish/references/packing.png"
+    },
+    {
+      "key": "star-chart-puzzle",
+      "ref": "docs/game-design/gameplay/star-chart-puzzle/ui-art/traditional.png",
+      "prompt": "Use case: ui-mockup. Edit image1 traditional jigsaw puzzle UI. OUTPUT 864x1872 very TALL portrait, height2.167width, NOT2:3. Image2 supplies exact common navigation andfooterposition, notcardgameplay. Image3 mandatoryexistingbackground, preserve. Reuse original targetpicture moon/observatory/lowerstarship landscape andtraditionalinterlocking puzzle semantics. Mattewatercolor warmstorybook, no plasticshine or glowinggoldframe. Top returnx60,menux145 andcapsuleright aligned at y94. Goalparchment x27..837,y173..333: smallcomplete referencepicture left, title 拼合星图, instruction 拼完这幅航图, right 已拼合 6/12. Main puzzle y365..1110: thinner quietcopperframe, EXACT3columns4rows ofinterlockingtraditionalpieces. TopTWO rows SIXfilledpieces, bottomTWO rows SIXemptyparchmentholes. Preserve wholepicturecontinuity; not7placed. Eachhole has corresponding complement and allseamsreadable. Subtlenote 看图案与边缘，拖到合适的位置. Tray y1205..1535: title 待拼碎片 · 6片, EXACT6distinctunique pieces in3columns2rows, correspondinglowerhalfsceneparts, no duplicated completedtop moonorobservatory. Selectedpiece indicated narrowochrestitchline, NOTorangeglow. Pieces separate, exposededges, nooverlap. Bottom sharedleather y1575..1820:4equal tools 参考图 / 旋转 / 撤销 / 提示, below returnarrow 返回航线, no playtriangle onreturn. Thefirstreferencebutton mustnot glowselected when fullreferenceoverlayisclosed. Fontswarmdarkink, sparse stitching, unlitmattebuttons; lantern alone smallwarmglow. Preservefunctionality and no newgameplay, no metersortimers. Complete mobile screen.",
+      "originalRequestedReference": "docs/game-design/gameplay/star-chart-puzzle/ui-art/traditional.png",
+      "referenceSnapshot": "assets/art/reference/gameplay-polish/references/star-chart-puzzle.png"
+    },
+    {
+      "key": "starport-convoy",
+      "ref": "docs/game-design/gameplay/starport-convoy/ui-art/board.png",
+      "prompt": "Use case: ui-mockup. Edit image1 railway convoy UI. OUTPUT 864x1872 TALLphoneportrait, height2.167width, NOT2:3. Image2 common navigation and footerstyle only, image3 existingbackground retained. Strictly preserve seven by seven board cells and all reference obstacle, fixedrail, cart, exit and warning positions. Mattewatercolor/storybooktoy, no brightgoldoutline/no orangeglow/no syntheticplastic. Topnav returnx60 thenmenux145, rightcapsule, centersy94. Goalpanel x27..837,y173..355: title 星港编队 inupperleft, smalltext 归队顺序 then cute miniature copperwood carts with same distinct partneridentities coralroundedbar2 → purpleL3 → mintL1. Right separated metrics 已归队0/3 and轨道0/17, never overlapavatars. Cartbodies sturdy, visiblewheels alignedtwinrails, mattecream andcopper. Plushshortvelvet, definedroundedsilhouettesandexpressivefaces, overflowmodestlyneverobscureadjacentcell. Board x27..837 y420..1230, exactly7x7 equalSQUAREcells onquietdeeptealpaint. Thincopper singleborder, gridfinebutreadable. Fixedrails darkeroxidizedcopperwithanchoringrivets andside-mounted amberdirectionlights, editablepreviewbrightercopperbutnotluminous; no switchlevers unlessinteractive (nonehere). RedXanddashedborder ONLYinside invalideditableghosttrackcell immediately leftofcentralcrate, NEVERoncrates or exit. Cratesmattewood, immutable. Exitcream/copper portal modest lanternwarmth, label出口. Smallquietpaperinstruction y1280..1380: 前方是货箱，换个方向铺轨. No additional emptytray, currencies, rewardrow. Bottomsamefloating leather at y1575..1820, tools 铺轨 / 拆除 / 撤销 / 提示, belowprimary 试运行. Layingtool icon EXACTsame twin copperrails, wooden crosssleepers andrivetsasboard; selectedtoolhasthincreamfill anddarkinkcheck, NOTflamingglow. Simplifywoodrivetsandmetalgearsratherthanadddetails. No changelegalrules, numbercountsoraddedentrances.",
+      "originalRequestedReference": "docs/game-design/gameplay/starport-convoy/ui-art/board.png",
+      "referenceSnapshot": "assets/art/reference/gameplay-polish/references/starport-convoy.png"
+    }
+  ],
+  "aspectCorrections": [
+    {
+      "key": "bridge-workshop",
+      "prompt": "Edit image1 only to fix portrait layout. OUTPUT MUST BE 864 pixels wide x 1872 pixels tall (height 2.1667 times width). Do NOT output 977x1610, not 2:3, not square. Image2 shows the desired original TALL PHONE proportions. Keep image1 new matte art, all cards/blocks, counts, labels and actions. Rearrange vertically without stretching objects: navigation center at y94 of1872, parchment goal y173..333, main workspace y365..1150, candidate tray y1205..1535, bottom controls y1575..1820, bottomspace52. Increase workspace blank manipulation area to fill new height, not gigantic title padding. Horizontally main panels x27..837, controlsx35..829. Symbols and objects keep their natural aspect. Top thin return and menu centered on capsule centerline. Bottom three tools equally sized SEPARATE tactile brown leather rectangular pads with softly rounded corners, icons ABOVE labels, below one wide leather CTA. No new buttons or counters. Preserve exact 4-card matched state and5traycards if weaving, exact0/3and3pieces ifbridge. Texture not noisy. Only output full tall screen."
+    },
+    {
+      "key": "star-letter-weaving",
+      "prompt": "Edit image1 only to fix portrait layout. OUTPUT MUST BE 864 pixels wide x 1872 pixels tall (height 2.1667 times width). Do NOT output 977x1610, not 2:3, not square. Image2 shows the desired original TALL PHONE proportions. Keep image1 new matte art, all cards/blocks, counts, labels and actions. Rearrange vertically without stretching objects: navigation center at y94 of1872, parchment goal y173..333, main workspace y365..1150, candidate tray y1205..1535, bottom controls y1575..1820, bottomspace52. Increase workspace blank manipulation area to fill new height, not gigantic title padding. Horizontally main panels x27..837, controlsx35..829. Symbols and objects keep their natural aspect. Top thin return and menu centered on capsule centerline. Bottom three tools equally sized SEPARATE tactile brown leather rectangular pads with softly rounded corners, icons ABOVE labels, below one wide leather CTA. No new buttons or counters. Preserve exact 4-card matched state and5traycards if weaving, exact0/3and3pieces ifbridge. Texture not noisy. Only output full tall screen."
+    }
+  ],
+  "localCorrections": [
+    {
+      "key": "packing",
+      "refs": [
+        "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-5dc6fde8-b862-4e18-be1c-dbc145235644.png",
+        "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-dc270ea2-e652-4026-9ef8-afd3215cabc0.png"
+      ],
+      "prompt": "Precise local edit of image1. Keep exact tall864:1872 aspect (image1 actual852x1846 is fine), all artwork, goal0/3, empty4x3grid and3plushshapes unchanged. Edit ONLY bottom tools. Match image2 single floating leather control panel geometry andposition: left/right margins about3.5%, panel top83.5%height bottom97.4%. Top row3 equally sized leather pads, icons ABOVE labels: 撤销 and旋转 are DISABLED because no history/no selection, muted yet legible ink andlighter dullleather; 提示 enabled with SAME little warm copper LANTERN icon as image2, NOTsparkleicon. Bottomcenter returnarrow 返回航线 remains enabled. Three pads andreturn MUSTbe visuallyinside the SAME outerleather container, no extrafooterbar. Preserve3candidates, maintainquietmattehandpaintedfabric. Nootherspatialchanges."
+    },
+    {
+      "key": "star-letter-weaving",
+      "refs": [
+        "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-9e2da4c5-62f6-4c3a-a60f-7349fffce4fd.png",
+        "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-dc270ea2-e652-4026-9ef8-afd3215cabc0.png"
+      ],
+      "prompt": "Local UI alignment edit image1 ONLY. Preserve exact tallportrait852x1846 approximately, ALL4assembledcards/symbols and5candidatecards andcaptions andmatchedcopperclips. Image2 is POSITIONreference for navigation/goal/footer. Set thinreturnleftchevron centerx7.2% y5.1%, menu≡centerx17.8% y5.1%; rightnativecapsulecenterx84.7% y5.1%. Removeoldlefticonsfromx19%and29%. Samecreamhairlinestyle. Footer3tools andtranslateCTA align to image2: outerleather top83.5%,bottom97.4%; toolpads sameheightasimage2, don'tmovehigher. Candidate tray ends81.5%, keepcomfortablegapbeforefooter. Goal top9.2% bottom17.7%, other4cards keepinternalsame. Do not change cardquantities, symbols, counters, norrotatecards. Notnewdesign."
+    },
+    {
+      "key": "star-letter-weaving-small",
+      "refs": [
+        "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-9e2da4c5-62f6-4c3a-a60f-7349fffce4fd.png"
+      ],
+      "prompt": "Create SMALL SCREEN reflow of this SAME UI, output640x1136portrait (320x568logical, height1.775width), notoriginalextra-tall. Same original backgroundart, same thinreturnthenmenu andcapsule ycenter25logical, goaly55..108, darkerreadableink, mattepaper/leather. No resizingwholelongscreen; rearrangefunctionally. Show OPENING MAXCAPACITY state: title 星讯编织台, goal 九选七，接成一份星讯, metric 已接入0/7. Centralemptyparchment workspace x12..308,y118..337. NOplacedcardsandnoclips. Centerquietlettering 拖入第一张纸卡, smallinstruction 两格相接，符号分别相同; no hugeillustrations. Tray x12..308,y348..443 title 待选纸卡 · 9张, EXACT3largevertical2x3symbolcards visible A B C; remaining6on2furtherpages, notmissing. All3facesfullyvisible anddistinct, referencegameusesmoon/star/sun/leaf/diamond/waves, useonlythose. AtbottomINSIDEtray smallleftarrow,page 1/3,rightarrow. Pager notfloatoutsidepaper. Cards roughly48pxwide63pxtall, nooverlaps. Footer x14..306,y455..559: three equaltoolbuttons each≥44pxtall: 转向 / 撤销 greyeddisabled, 提示 enabledlantern; below44pxtallprimary 译读星讯 muteddisabled untilcardsplaced. Same tidy2rowleather style. No Recall, extraReturn, no gameplaynav. Screenshot-styleconcept, wholephonevisible. ExactChinese and0/7,9张,1/3 counts."
+    },
+    {
+      "key": "star-chart-puzzle-small",
+      "refs": [
+        "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-dc270ea2-e652-4026-9ef8-afd3215cabc0.png"
+      ],
+      "prompt": "SMALL SCREEN capacity reflow of same jigsaw UI, output640x1136portrait (320x568logical height1.775width), notoriginaltallscreen. Use SAME backgroundidentity, thinreturnthenmenu at y25withcapsule, goaly55..108; no stretching. Show20PIECE openingcapacitystate: title 拼合星图, instruction 拼完这幅航图, metric 已拼合0/20. Left tinycomplete moon/observatory/starship picture reference. Board x12..308,y118..330: EMPTYtraditionaljigsaw exactFOURcolumns FIVErows =20emptyinterlockingparchmentcells. Clearcontinuouslinesandcomplementarytabs, noextraartpiecesinstalled. No fake completedart/no extra meter. Alloutlinecellsvisible. Tray x12..308,y348..443 title 待拼碎片 · 20片. Only THREE distinctlarge illustratedpieces visibleonfirstpage (starshipnose,cloudandgoldstartrail,lighthouse), ~65pxwide, keepadequatespace. Remaining17onlaterpages. Pager INSIDEbottomoftray '< 1/7 >', notonthebackground. Pieces notoverlapandnotshownas20tinyicons. Footer x14..306,y455..559:fourtools 参考图 / 旋转 / 撤销 / 提示 withreadableiconabovelabel, equalpads44pxhigh; 旋转and撤销disableduntilselection/history,参考图notselected,提示lantern. Bottomreturnarrow 返回航线44pxhigh, no playtriangle. No extra controls ortimers. Smallerboardpaperregiondoesnotcompresscharacters,pieces,orbuttons. Mattehandmade paper/leather, subduedcopper,no glow. Wholephoneframe."
+    }
+  ],
+  "smallCorrections": [
+    {
+      "key": "star-letter-weaving-small",
+      "prompt": "Use IMAGE1 as the exact full canvas: keep its 941x1672 portrait dimensions and original background. Composite the game UI from IMAGE2 onto it, reflowing to fit this tall 9:16 phone. DO NOT output a square or wide card. Full mobile screen, no phone frame. Topnav within first8% with return and menu left, capsule right on same horizontal center. Goal at9–19%: 星讯编织台 / 九选七，接成一份星讯 / 已接入0/7. Empty manipulation paper at21–59% with 拖入第一张纸卡 and 两格相接，符号分别相同. Candidate leather tray61–79% with title 待选纸卡 · 9张, three vertical2x3 cards A B C. A rows diamond,sun / diamond,moon / leaf,sun. B rows moon,sun / waves,waves / star,sun. C rows moon,star / star,waves / diamond,sun. Inside bottom of tray < 1/3 >. Bottom leather panel82–98% with muted disabled 转向 and撤销, enabledlantern提示, then muteddisabled 译读星讯. SAME mattepaper/leather style and shortclearlabels. Objects notstretched. Preserve tall9:16 output."
+    },
+    {
+      "key": "star-chart-puzzle-small",
+      "prompt": "Use IMAGE1 as EXACTfullcanvas: keep its941x1672 portrait dimensions and background. Reflow game UI from IMAGE2 on this tall9:16PHONE, never output widecard. Correct mainboard to exactly FOUR COLUMNS by FIVE ROWS = TWENTY empty traditional jigsaw cells: require THREE vertical internal boundaries and FOUR horizontal internal boundaries. Currentimage2incorrectlyhas16cells: ADDfifthROW, nofakecountercorrection. Topnav first8%, returnmenu capsule sameheight. Goal9–19%: 拼合星图 / 拼完这幅航图 / 已拼合0/20. Puzzleboard x4–96%,y21–59%, exactly20emptyparchment interlocking slots, nonefilled. Candidate tray61–79%,title 待拼碎片 · 20片; exactly3distinctloosepieces, pager <1/7> INSIDEbottomtray. Footer82–98%, tools参考图 旋转 撤销 提示, rotateandundodisabled; belowreturnarrow 返回航线. Same matteleatherandwatercolor, noshine. Noobjectdistortion, noextrabuttons. Full TALL 9:16screen."
+    }
+  ],
+  "cardCorrection": "Edit ONLY the six symbols on center candidate card B near bottom. Preserve entire image, exact941x1672portraitcanvas, allothertext andpositions. B is a vertical2column3row card. Change its TOPLEFT SUN to PURPLE CRESCENT MOON. Change MIDDLELEFT MOON to THREE ORANGE WAVES. Change BOTTOMLEFT WAVES to GREEN STAR. Change BOTTOMRIGHT STAR to GOLD SUN. TOPRIGHT SUN andMIDDLERIGHT WAVES stay. Result rows: MOON,SUN / WAVES,WAVES / STAR,SUN. This is a rigid90degree rotation of the existing standard-screenBcard, not a newcard. Nootherchanges.",
+  "touchCorrections": [
+    {
+      "key": "star-letter-weaving-small",
+      "prompt": "Precise local layout correction of this SAME tall9:16 UI, preserve exact941x1672canvas (or940x1672). Do notalter upperboard, header, counts orcard symbols. ONLY redesign candidate tray andbottomcontrols for320x568touchsize. Candidatearea stays y59–78%height. Make two substantial stitched parchment arrow buttons INSIDEtray at LEFTandRIGHT bottomcorners: eachvisiblebutton14%canvaswidth by8%canvasheight, corresponding44x44logicalpixels, neveroutsideleather. Three candidates occupycenter58%width betweenarrows, eachcandidateabout15%canvaswidth, separatedby4%. Preserve3candidates andtitleandpager 1/3 printed bottomcenterINSIDEtray, notbutton. Do notchange anyof6symbolsonanycard. Bottomleatherpanel y80–99%height: two rows of44pxlogicalTALLbuttons, NOTshortwidepills. Toprow 3 equaldarkleather toolbuttons; bottomonewideaction. Toprow y81–89%, bottomrow91–99%, each8%height=45logicalpx, tinyspacebetween. Preserve icons, disabledstates andexistingChinese EXACTLY. Normalinkreadability, mattefinish. Nootherspatialchange. Fullphoneimagepreserved, no stretch, no newcontrols."
+    },
+    {
+      "key": "star-chart-puzzle-small",
+      "prompt": "Precise local layout correction of this SAME tall9:16 UI, preserve exact941x1672canvas (or940x1672). Do notalter upperboard, header, counts orcard symbols. ONLY redesign candidate tray andbottomcontrols for320x568touchsize. Candidatearea stays y59–78%height. Make two substantial stitched parchment arrow buttons INSIDEtray at LEFTandRIGHT bottomcorners: eachvisiblebutton14%canvaswidth by8%canvasheight, corresponding44x44logicalpixels, neveroutsideleather. Three candidates occupycenter58%width betweenarrows, eachcandidateabout15%canvaswidth, separatedby4%. Preserve3candidates andtitleandpager 1/7 printed bottomcenterINSIDEtray, notbutton. Do notchange anyof6symbolsonanycard. Bottomleatherpanel y80–99%height: two rows of44pxlogicalTALLbuttons, NOTshortwidepills. Toprow 4 equaldarkleather toolbuttons; bottomonewideaction. Toprow y81–89%, bottomrow91–99%, each8%height=45logicalpx, tinyspacebetween. Preserve icons, disabledstates andexistingChinese EXACTLY. Normalinkreadability, mattefinish. Nootherspatialchange. Fullphoneimagepreserved, no stretch, no newcontrols."
+    }
+  ],
+  "pagerCorrection": "Local edit ONLY the tiny pagination pill at bottom CENTER INSIDE the candidate tray. REMOVE its left and right chevrons and its pill border. Leave just plain ink text '1/7' centered there. Keep the TWO LARGE arrow buttons at left/right of the tray; pale/disable the large LEFT arrow because page1. Do not remove the footer return arrow. Keep every other pixel composition, all20emptyboardcells, threepieces, alllabels, background, exact940x1672portraitaspect. No other edits."
+}

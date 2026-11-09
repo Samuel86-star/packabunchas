@@ -1,0 +1,47 @@
+{
+  "sources": [
+    {
+      "file": "cards-connections.png",
+      "url": "https://cms.kosmos.de/game-instructions/4002051741754_Ubongo_Kartenspiel_Manual_web.pdf",
+      "processing": "page 1; rendered long edge3600; crop x65 y2530 w1150 h990; unaltered rule diagrams",
+      "sha256": "ce9f327790748e8372f3e640ece3f95ed96fc653dd7efb79ff4949bcd21aee01",
+      "retrieved": "2026-11-02",
+      "rights": "KOSMOS / respective authors; internal competitor research only; no game asset use"
+    },
+    {
+      "file": "cards-seven.png",
+      "url": "https://cms.kosmos.de/game-instructions/4002051741754_Ubongo_Kartenspiel_Manual_web.pdf",
+      "processing": "page 2; rendered long edge3600; crop x565 y250 w650 h850; original connected seven-card example",
+      "sha256": "2099d89b8a0ac70d6a7a7ba8b6210af8adbbc77fd2bbad4d661fe193685379de",
+      "retrieved": "2026-11-02",
+      "rights": "KOSMOS / respective authors; internal competitor research only; no game asset use"
+    },
+    {
+      "file": "3d-components.jpg",
+      "url": "https://www.kosmos.de/cdn/shop/files/4002051683160_2.jpg?width=1500",
+      "processing": "unaltered official component photograph",
+      "sha256": "95c01abe5484882891fee53da6a6b82e8ee9d92470e4c641bb3ffc44c026cc5f",
+      "retrieved": "2026-11-02",
+      "rights": "KOSMOS / respective authors; internal competitor research only; no game asset use"
+    },
+    {
+      "file": "3d-task-cards.jpg",
+      "url": "https://www.kosmos.de/cdn/shop/files/4002051683160_4.jpg?width=1500",
+      "processing": "unaltered official task-card photograph",
+      "sha256": "4dc44a4b22a1e6fa836c132b1d41cdb81dcb89cebea14a6d9de26d9146c1e2c7",
+      "retrieved": "2026-11-02",
+      "rights": "KOSMOS / respective authors; internal competitor research only; no game asset use"
+    },
+    {
+      "file": "3d-piece.jpg",
+      "url": "https://www.kosmos.de/cdn/shop/files/4002051683160_3.jpg?width=1500",
+      "processing": "unaltered official three-dimensional piece photograph",
+      "sha256": "7376dc25bd6262af882368f9426b26ee9e2357be1afa7148fe78075e4b2c0c4f",
+      "retrieved": "2026-11-02",
+      "rights": "KOSMOS / respective authors; internal competitor research only; no game asset use"
+    }
+  ],
+  "rules_3d": "https://www.thamesandkosmos.co.uk/wp-content/uploads/2021/02/694258_Ubongo3D_Manual.pdf",
+  "edition_note": "Cardgame 2022 DE manual; 3D Family 2019/2020 English manual694258. New German product photos683160 are visual reference only, not evidence all edition rules identical.",
+  "excluded": "4002051683160_5.jpg is a promotional family photo visibly showing flat pieces; not used as evidence of 3D gameplay."
+}

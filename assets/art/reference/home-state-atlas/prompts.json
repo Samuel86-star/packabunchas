@@ -1,0 +1,131 @@
+{
+  "tool": "image_gen.imagegen (built-in)",
+  "base": "docs/game-design/home/concepts/clean-lobby.png",
+  "states": [
+    {
+      "id": "home",
+      "title": "初次进入",
+      "cta": "开始救援",
+      "sub": "第1关 · 船舱拼装",
+      "caption": "旅途即将启程 · 薄荷星",
+      "description": "First launch, zero completed levels. Friendly welcome, no completed milestone or failure banner."
+    },
+    {
+      "id": "home-living",
+      "title": "待机氛围",
+      "cta": "继续第 23 关",
+      "sub": "回声星 · 船舱拼装",
+      "caption": "已完成22关",
+      "description": "Idle atmosphere snapshot: plush has a cheerful smiling blink (one eye closed), soft warm doorway light, a few restrained star glints, no motion streaks; image remains static."
+    },
+    {
+      "id": "home-progress",
+      "title": "旅途中",
+      "cta": "继续第 7 关",
+      "sub": "薄荷星 · 船舱拼装",
+      "caption": "已完成6关",
+      "description": "Journey in progress, six completed, nextlevel7. Same welcoming plush and soft island."
+    },
+    {
+      "id": "home-chapter",
+      "title": "跨章继续",
+      "cta": "继续第 13 关",
+      "sub": "回声星 · 船舱拼装",
+      "caption": "已完成12关 · 新的航站",
+      "description": "Chapter transition after12 completed, continuing13. Add only a tiny restrained star glint on station lantern, not extra label."
+    },
+    {
+      "id": "home-complete",
+      "title": "全部通关",
+      "cta": "回看救援旅途",
+      "sub": "60关已完成",
+      "caption": "六站回忆，满载而归",
+      "description": "All60levelscomplete. Plush happy, gently raises both arms with toy train. No next61 and no continue24. Preview card must instead be retrospective: heading旅途回忆, middle六站回忆 · 满载而归, smalllink在航线中回看, retain small bridge illustration and five understated dots. No futurelevel25 promise."
+    },
+    {
+      "id": "home-save-protected",
+      "title": "存档保护",
+      "cta": "开始救援",
+      "sub": "第1关 · 船舱拼装",
+      "caption": "旅途即将启程 · 薄荷星",
+      "description": "Save protection state matching original safety message. Insert a compact warm parchment warning strip BETWEEN primary CTA and preview card, exact two short centered lines: 原始记录未另存 / 暂不能保存，请勿关闭. Muted warm brown-red ink, clear at phone size, no bright modern alert, do not obscure CTA or tabs. Reclaim a little island blank space or make preview card slightly shorter to fit warning. Keep all existing navigation and primary action. Warning is not a new clickable button."
+    }
+  ],
+  "commonPrompt": "Use case: ui-mockup, precise state variation of the APPROVED image. Preserve premium matte hand-drawn watercolor/parchment texture, floating UNFRAMED island, cream-teal landed starboat with waving short-felt mint cube companion and toy train, sparse lowcontrast vegetation, warm hatch/lantern, top paper/copper menu centered horizontally with WeChat capsule, title星际拼客. No heavy hero frame. STRICT original854x1842 tall portrait, intended390x844 phone. Preserve actual full-image arrangement and negative space: header/title→island→primaryleatherCTA→smallerpreviewcard→bottom3tabs航线/伙伴/相册. Keep all artwork identities and scale. This is a design state sheet NOT a new UI theme. No additional panels or gameplay entrypoints.\nChange ONLY state-specific text/expressions specified below. Add a subtle single small centered sepia caption aboveCTA in existing paper gap, not separate badge. Default preview card unchanged: 下一站奇遇 / 第25关 · 陨石立交 / 在航线中查看 ›, bridgeillustration and5dots(secondfilled). Never retain old24CTA when changedstate. All Chinese clearly and exactly rendered. Keep bottom tabs simple without extra counters. No external captions or deviceframe.",
+  "prompts": {
+    "390-home": "Edit reference image locally. Keep EXACT same tall canvas dimensions and vertical layout as the reference image (854 wide by1842 tall; smartphone390x844 ratio). DO NOT shorten image, DO NOT make9:16. Preserve composition, islands, watercolor textures, menu and capsule alignment, title, preview, bottom tabs and all spaces. Only replace leather CTA text with \"开始救援\" and smaller second line \"第1关 · 船舱拼装\". Add unobtrusive small sepia centered caption \"旅途即将启程 · 薄荷星\" in paper space above CTA. First launch, zero completed levels. Friendly welcome, no completed milestone or failure banner. Keep text legible. Output ONE full-height tall phone UI, no borders, no external annotations.",
+    "320-home": "Used common prompt plus state specification; naturally shorter generated composition selected for small-screen presentation.",
+    "390-home-living": "Edit reference image locally. Keep EXACT same tall canvas dimensions and vertical layout as the reference image (854 wide by1842 tall; smartphone390x844 ratio). DO NOT shorten image, DO NOT make9:16. Preserve composition, islands, watercolor textures, menu and capsule alignment, title, preview, bottom tabs and all spaces. Only replace leather CTA text with \"继续第 23 关\" and smaller second line \"回声星 · 船舱拼装\". Add unobtrusive small sepia centered caption \"已完成22关\" in paper space above CTA. Idle atmosphere snapshot: plush has a cheerful smiling blink (one eye closed), soft warm doorway light, a few restrained star glints, no motion streaks; image remains static. Keep text legible. Output ONE full-height tall phone UI, no borders, no external annotations.",
+    "320-home-living": "Used common prompt plus state specification; naturally shorter generated composition selected for small-screen presentation.",
+    "390-home-progress": "Use case: ui-mockup, precise state variation of the APPROVED image. Preserve premium matte hand-drawn watercolor/parchment texture, floating UNFRAMED island, cream-teal landed starboat with waving short-felt mint cube companion and toy train, sparse lowcontrast vegetation, warm hatch/lantern, top paper/copper menu centered horizontally with WeChat capsule, title星际拼客. No heavy hero frame. STRICT original854x1842 tall portrait, intended390x844 phone. Preserve actual full-image arrangement and negative space: header/title→island→primaryleatherCTA→smallerpreviewcard→bottom3tabs航线/伙伴/相册. Keep all artwork identities and scale. This is a design state sheet NOT a new UI theme. No additional panels or gameplay entrypoints.\nChange ONLY state-specific text/expressions specified below. Add a subtle single small centered sepia caption aboveCTA in existing paper gap, not separate badge. Default preview card unchanged: 下一站奇遇 / 第25关 · 陨石立交 / 在航线中查看 ›, bridgeillustration and5dots(secondfilled). Never retain old24CTA when changedstate. All Chinese clearly and exactly rendered. Keep bottom tabs simple without extra counters. No external captions or deviceframe.\nSTATE 旅途中: Journey in progress, six completed, nextlevel7. Same welcoming plush and soft island.\nCTA exactly two lines \"继续第 7 关\" / \"薄荷星 · 船舱拼装\". Small aboveCTA caption EXACT \"已完成6关\".",
+    "320-home-progress": "Use case: ui-mockup. Edit this exact approved-style lobby state into the SMALL PHONE VERSION, 320x568 logical viewport, aspect ratio9:16 (NOT the existing tall ratio). Output a full complete 9:16 vertical UI. Preserve ALL CHINESE TEXT verbatim, same state and level, same watercolor matte illustration and soft-edge island. REFLOW vertically rather than squashing: reduce upper empty sky and lower paper gaps, slightly reduce island illustration height, keep menu/capsule same horizontal centerline, title→island→state caption→primary leatherCTA→smaller adventure/retrospectivecard→three-tab navigation. Keep legible large letters, no cropping or omittedcontrols, no newelements, no hard frame aroundisland. Bottomnav visible withsmall margin. These are responsive layout variants of the SAME UI.",
+    "390-home-chapter": "Use case: ui-mockup, precise state variation of the APPROVED image. Preserve premium matte hand-drawn watercolor/parchment texture, floating UNFRAMED island, cream-teal landed starboat with waving short-felt mint cube companion and toy train, sparse lowcontrast vegetation, warm hatch/lantern, top paper/copper menu centered horizontally with WeChat capsule, title星际拼客. No heavy hero frame. STRICT original854x1842 tall portrait, intended390x844 phone. Preserve actual full-image arrangement and negative space: header/title→island→primaryleatherCTA→smallerpreviewcard→bottom3tabs航线/伙伴/相册. Keep all artwork identities and scale. This is a design state sheet NOT a new UI theme. No additional panels or gameplay entrypoints.\nChange ONLY state-specific text/expressions specified below. Add a subtle single small centered sepia caption aboveCTA in existing paper gap, not separate badge. Default preview card unchanged: 下一站奇遇 / 第25关 · 陨石立交 / 在航线中查看 ›, bridgeillustration and5dots(secondfilled). Never retain old24CTA when changedstate. All Chinese clearly and exactly rendered. Keep bottom tabs simple without extra counters. No external captions or deviceframe.\nState 跨章继续. CTA exact \"继续第 13 关\", second line \"回声星 · 船舱拼装\", caption \"已完成12关 · 新的航站\". Chapter transition after12 completed, continuing13. Add only a tiny restrained star glint on station lantern, not extra label.\nKeep original tall image canvas ratio 854:1842 EXACTLY (approximately 9:19.4), no cropping, no compression into 9:16.",
+    "320-home-chapter": "Use case: ui-mockup. Edit this exact approved-style lobby state into the SMALL PHONE VERSION, 320x568 logical viewport, aspect ratio9:16 (NOT the existing tall ratio). Output a full complete 9:16 vertical UI. Preserve ALL CHINESE TEXT verbatim, same state and level, same watercolor matte illustration and soft-edge island. REFLOW vertically rather than squashing: reduce upper empty sky and lower paper gaps, slightly reduce island illustration height, keep menu/capsule same horizontal centerline, title→island→state caption→primary leatherCTA→smaller adventure/retrospectivecard→three-tab navigation. Keep legible large letters, no cropping or omittedcontrols, no newelements, no hard frame aroundisland. Bottomnav visible withsmall margin. These are responsive layout variants of the SAME UI.",
+    "390-home-complete": "Use case: ui-mockup, precise state variation of the APPROVED image. Preserve premium matte hand-drawn watercolor/parchment texture, floating UNFRAMED island, cream-teal landed starboat with waving short-felt mint cube companion and toy train, sparse lowcontrast vegetation, warm hatch/lantern, top paper/copper menu centered horizontally with WeChat capsule, title星际拼客. No heavy hero frame. STRICT original854x1842 tall portrait, intended390x844 phone. Preserve actual full-image arrangement and negative space: header/title→island→primaryleatherCTA→smallerpreviewcard→bottom3tabs航线/伙伴/相册. Keep all artwork identities and scale. This is a design state sheet NOT a new UI theme. No additional panels or gameplay entrypoints.\nChange ONLY state-specific text/expressions specified below. Add a subtle single small centered sepia caption aboveCTA in existing paper gap, not separate badge. Default preview card unchanged: 下一站奇遇 / 第25关 · 陨石立交 / 在航线中查看 ›, bridgeillustration and5dots(secondfilled). Never retain old24CTA when changedstate. All Chinese clearly and exactly rendered. Keep bottom tabs simple without extra counters. No external captions or deviceframe.\nState 全部通关. CTA exact \"回看救援旅途\", second line \"60关已完成\", caption \"六站回忆，满载而归\". All60levelscomplete. Plush happy, gently raises both arms with toy train. No next61 and no continue24. Preview card must instead be retrospective: heading旅途回忆, middle六站回忆 · 满载而归, smalllink在航线中回看, retain small bridge illustration and five understated dots. No futurelevel25 promise.\nKeep original tall image canvas ratio 854:1842 EXACTLY (approximately 9:19.4), no cropping, no compression into 9:16.",
+    "320-home-complete": "Use case: ui-mockup. Edit this exact approved-style lobby state into the SMALL PHONE VERSION, 320x568 logical viewport, aspect ratio9:16 (NOT the existing tall ratio). Output a full complete 9:16 vertical UI. Preserve ALL CHINESE TEXT verbatim, same state and level, same watercolor matte illustration and soft-edge island. REFLOW vertically rather than squashing: reduce upper empty sky and lower paper gaps, slightly reduce island illustration height, keep menu/capsule same horizontal centerline, title→island→state caption→primary leatherCTA→smaller adventure/retrospectivecard→three-tab navigation. Keep legible large letters, no cropping or omittedcontrols, no newelements, no hard frame aroundisland. Bottomnav visible withsmall margin. These are responsive layout variants of the SAME UI.",
+    "390-home-save-protected": "Use case: ui-mockup, precise state variation of the APPROVED image. Preserve premium matte hand-drawn watercolor/parchment texture, floating UNFRAMED island, cream-teal landed starboat with waving short-felt mint cube companion and toy train, sparse lowcontrast vegetation, warm hatch/lantern, top paper/copper menu centered horizontally with WeChat capsule, title星际拼客. No heavy hero frame. STRICT original854x1842 tall portrait, intended390x844 phone. Preserve actual full-image arrangement and negative space: header/title→island→primaryleatherCTA→smallerpreviewcard→bottom3tabs航线/伙伴/相册. Keep all artwork identities and scale. This is a design state sheet NOT a new UI theme. No additional panels or gameplay entrypoints.\nChange ONLY state-specific text/expressions specified below. Add a subtle single small centered sepia caption aboveCTA in existing paper gap, not separate badge. Default preview card unchanged: 下一站奇遇 / 第25关 · 陨石立交 / 在航线中查看 ›, bridgeillustration and5dots(secondfilled). Never retain old24CTA when changedstate. All Chinese clearly and exactly rendered. Keep bottom tabs simple without extra counters. No external captions or deviceframe.\nState 存档保护. CTA exact \"开始救援\", second line \"第1关 · 船舱拼装\", caption \"旅途即将启程 · 薄荷星\". Save protection state matching original safety message. Insert a compact warm parchment warning strip BETWEEN primary CTA and preview card, exact two short centered lines: 原始记录未另存 / 暂不能保存，请勿关闭. Muted warm brown-red ink, clear at phone size, no bright modern alert, do not obscure CTA or tabs. Reclaim a little island blank space or make preview card slightly shorter to fit warning. Keep all existing navigation and primary action. Warning is not a new clickable button.\nKeep original tall image canvas ratio 854:1842 EXACTLY (approximately 9:19.4), no cropping, no compression into 9:16.",
+    "320-home-save-protected": "Use case: ui-mockup. Create SMALL-PHONE RESPONSIVE VERSION of this exact image, 320x568 logicalviewport, 9:16 vertical canvas. Preserve allChinese content verbatim especially warning \"原始记录未另存\" / \"暂不能保存，请勿关闭\" and CTA \"开始救援\" / \"第1关 · 船舱拼装\". Reflow layout without stretching or squashing: reduce emptytopsky and islandheight while retaining warmplush and title. Keep icon/menu aligned to capsule, primaryCTA, warningpaperstrip, preview25陨石立交 and bottom航线伙伴相册 visible, readable and notoverlapping. Use compact cleanverticalspacing. Same mattewatercolorartstyle, do not add anynewpanels or borders orframes. Fullcomplete9:16shorterportrait."
+  },
+  "selections": [
+    [
+      390,
+      "home-progress",
+      "exec-172ce79b-fa6a-4edb-abdf-b390f18c0cc8.png"
+    ],
+    [
+      320,
+      "home",
+      "exec-93097057-c4ff-44e1-b043-deb37891dbd2.png"
+    ],
+    [
+      320,
+      "home-living",
+      "exec-1fe58168-3ef3-49ed-b5bf-691ac773a23e.png"
+    ],
+    [
+      390,
+      "home-chapter",
+      "exec-de4449f1-7c77-4df4-ad85-1275fd5496f0.png"
+    ],
+    [
+      390,
+      "home-complete",
+      "exec-ffc5a4da-64e9-4c0b-bd5a-eafe8f53c87b.png"
+    ],
+    [
+      390,
+      "home-save-protected",
+      "exec-77229afd-9b2a-435d-9369-db7646f55311.png"
+    ],
+    [
+      390,
+      "home",
+      "exec-591751b9-1cd4-4868-a085-7707e3faeee0.png"
+    ],
+    [
+      390,
+      "home-living",
+      "exec-eb514d1c-283b-4475-a497-a9d35aa69d9a.png"
+    ],
+    [
+      320,
+      "home-progress",
+      "exec-ba264c63-b3e1-4ac1-ad05-2b1f8762e77f.png"
+    ],
+    [
+      320,
+      "home-chapter",
+      "exec-aacd2ff6-a79a-4e0a-bb5d-6375b6b886f7.png"
+    ],
+    [
+      320,
+      "home-complete",
+      "exec-d0a45b61-a30e-4280-9019-8d46ddca195e.png"
+    ],
+    [
+      320,
+      "home-save-protected",
+      "exec-61383c14-5f5d-480d-ab04-85fee55ece7e.png"
+    ]
+  ]
+}
