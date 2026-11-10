@@ -1,0 +1,84 @@
+{
+  "host": "built WeChat Canvas on Chromium",
+  "scenarios": [
+    {
+      "width": 320,
+      "height": 568,
+      "cell": 33,
+      "p39": {
+        "edge": [
+          {
+            "axis": "y",
+            "value": 2,
+            "from": 6,
+            "to": 7
+          }
+        ],
+        "historyPreserved": true
+      },
+      "p01": {
+        "rendererCrashes": 2,
+        "repeatedFailedRetries": 2,
+        "registeredWrites": 1,
+        "registeredOffline": true
+      },
+      "switch": {
+        "cancelPreserved": true,
+        "failedWriteRecovered": true,
+        "confirmedWriteRecovered": true,
+        "clearedPreserved": true
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "cell": 34.494858763392855,
+      "p39": {
+        "edge": [
+          {
+            "axis": "y",
+            "value": 2,
+            "from": 6,
+            "to": 7
+          }
+        ],
+        "historyPreserved": true
+      },
+      "p01": {
+        "rendererCrashes": 2,
+        "repeatedFailedRetries": 2,
+        "registeredWrites": 1,
+        "registeredOffline": true
+      },
+      "switch": {
+        "cancelPreserved": true,
+        "failedWriteRecovered": true,
+        "confirmedWriteRecovered": true,
+        "clearedPreserved": true
+      }
+    }
+  ],
+  "images": {
+    "320-p39-before-release.png": "6a804911fe0db57598142514a8d0eae559a82ba50de7310c48ccb808fc968da1",
+    "320-p39-blocked.png": "8349e642c6b659c0e45cb55a4302940ce46cd388877b05086d5a1cb6d7892995",
+    "390-p39-before-release.png": "4f7477f463a4a2caee776ec5460eb2086df89c66390fb8fea12f15d478f18bc6",
+    "320-p01-pending.png": "9ab704d925aca6be87d87191e5f4d2feb7a48c67bf7f462c93955eb262b4293f",
+    "320-p01-cold-home.png": "b8116f959f88cd919e94ccf64b06603dfff37f18146371ef7a434deb69294e50",
+    "320-p01-resuming.png": "3bd56a83d8ee55ec4537a93855c2b3af2a43170f173ae60bf6a1d104a3da3837",
+    "390-p01-pending.png": "e55390433cfb2d00dfeb45dbe992f72ac5a4a0249b2fb589f4e6cd41cca05bd5",
+    "320-p01-switch-confirm.png": "b2d1cbd8ed87bd0584aa1f1876ba094e9aca3ea114b8026f6c9d8642a48ee301",
+    "320-p01-switch-failed.png": "1ad85149211b6ff661295f01d764248d3cee801fb154cce02ce003a84bdc82cc",
+    "320-p02-after-switch.png": "282bbcd8aac7a22e81bfcd588d43e080411c20723c3293cffc2a79c8ccdb7b90",
+    "390-p01-switch-confirm.png": "2d6433d93585be21581bd92cbbaedb5c29840bf985f8440f56ebff5b8f569172"
+  },
+  "build": {
+    "controller": "6964cc5b4f1dff833cac93c28412f71c0078b6121668a8eca8cb8bc4867f7870",
+    "packing-storage": "73304fb3c7251e1c156572cde17d9d35a13ce63b3706540fa814a9566936b720",
+    "packing-view": "b0510d6f314265ee3e8e0a0c025b8531ffb271b5a4b8194c3c54ab123ae7f76a",
+    "packing-draw": "b0d99a440d5e9d344cb2dafa144469c43325e49c949376c8bb235e9a7620a63b",
+    "journal-home": "c21c4e8745f3da819d891388211ba5a352e889c2a8222fec23b29bb580b8afd3",
+    "journal-ui": "c1dede0bf89090256fcede9bfe833b793c38eda8df14790c735ca4f81e9f599b"
+  },
+  "capturedAt": "2026-11-09T13:25:17+00:00",
+  "rulesVersion": "packing-slow:1"
+}

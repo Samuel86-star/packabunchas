@@ -61,6 +61,7 @@ function actionFor(control,modal){
  if(id==='page-prev'||id==='page-next')return `packing-${id}`;
  if(id==='skip'||id==='packing-return')return 'result';
  if(id==='modal-close')return modal==='settings'?'packing-settings-close':modal==='restart'?'packing-restart-cancel':'close';
+ if(id.startsWith('modal-save-'))return id.replace('modal-save-','packing-save-');
  if(id.startsWith('modal-'))return (modal==='restart'?['packing-restart-cancel','restart']:modal==='settings'?['music','sound','motion','packing-settings-close']:['close','rules','settings','restart-confirm'])[Number(id.slice(6))];
  return id;
 }
@@ -75,7 +76,7 @@ function createPackingView({context,art,viewport,font=()=>'"Packing Journal"',di
   if(!cached||cached.level!==level||cached.attempt!==a||cached.revision!==p.revision){cached={level,attempt:a,revision:p.revision,record:recordFor(level,a)};}
   const guidance=p.guidance??null,cp=p.cabinPreview,rotation=p.rotationActions?.[ui.selected];
   const rotationGhost=!ui.drag&&rotation?.allowed===false&&rotation.pose?{id:ui.selected,pose:rotation.pose,valid:false}:null;
-  const modal=ui.modal==='restart-confirm'?'restart':['menu','settings','restart','packing-inspect'].includes(ui.modal)?ui.modal:null;
+  const modal=ui.modal==='restart-confirm'?'restart':['menu','settings','restart','packing-inspect','packing-save-exit'].includes(ui.modal)?ui.modal:null;
   const drag=ui.drag?(ui.drag.display??ui.drag):null,selectedPiece=level.pieces.find(piece=>piece.id===ui.selected);
   const currentPage=(p.page??0)+1,pageHasWaiting=cached.record.waiting.some(piece=>cached.record.slots.some(slot=>slot.id===piece.id&&slot.page===currentPage));
   const selectionNote=selectedPiece?.heavy?'重型伙伴可移动，不能单独旋转':selectedPiece?.locked?'固定伙伴随船舱转动':rotation?.allowed===false?rotation.text:undefined;
@@ -83,15 +84,19 @@ function createPackingView({context,art,viewport,font=()=>'"Packing Journal"',di
   const record={...cached.record,revision:p.revision,context:p.context,globalNo:p.context?.globalNo,rotationActions:p.rotationActions??{},cabinActions:ui.cabinStatuses,
    motion:ui.cabinMotion?{before:ui.cabinMotion.before,groups:ui.cabinMotion.groups,progress:1-(1-Math.min(1,ui.cabinMotion.elapsed/ui.cabinMotion.duration))**3}:null,
    preferences:ui.save,notice:typeof p.notice==='string'?p.notice:p.notice?.text,
-   saveStatus:ui.saveWarning?{text:'进度未保存 · 请勿关闭'}:null,
+   saveStatus:ui.saveWarning&&!p.completion?{text:'进度未保存 · 请勿关闭'}:null,
    preview:cp?.placements?{placed:Object.fromEntries(level.pieces.filter(piece=>cp.placements[piece.id]).map(piece=>[piece.id,occupied(piece,cp.placements[piece.id])]))}:null,
-   blocked:cp?.blocked?.length?cp.blocked:null,rejection:cp?.rejection??(rotationGhost?{text:rotation.text,conflictCells:rotation.conflictCells}:null),
+   blocked:cp?.blocked??ui.notice?.rejection?.blocked,
+   rejection:ui.preview?.feedback??cp?.rejection??ui.notice?.rejection??(rotationGhost?{text:rotation.text,conflictCells:rotation.conflictCells}:null),
    ghost:ui.preview?{id:ui.preview.id,pose:ui.preview.pose,valid:ui.preview.valid}:rotationGhost??hintGhost(guidance,p.revision)};
   const targetSlot=guidance?.target?.id&&!a.placements[guidance.target.id]?cached.record.slots.find(slot=>slot.id===guidance.target.id):null;
   const guidanceText=targetSlot&&targetSlot.page!==currentPage?`第${targetSlot.page}页：${guidance.text}`:guidance?.text;
-  const mode={selectedId:ui.selected,page:(p.page??0)+1,guidance,modal,...phaseFor(ui),busy:!!ui.cabinMotion||!!p.savingCompletion,dragging:!!drag,placementPreview:!!ui.preview||!!rotationGhost,
+  const completion=p.completion,completionText=completion?(completion.checkpointSaved?
+   '满载盘面已保存\n'+(completion.failed?'成果待登记':'成果待登记 · 正在保存'):
+   completion.failed?'本次打开期间暂留\n成果未保存':'正在保存成果'):null;
+  const mode={selectedId:ui.selected,page:(p.page??0)+1,guidance,modal,completion,...phaseFor(ui),busy:!!ui.cabinMotion||!!p.savingCompletion,dragging:!!drag,placementPreview:!!ui.preview||!!rotationGhost,
    drag:drag?{...drag,x:drag.x*v.scale+v.offsetX,y:drag.y*v.scale+v.offsetY}:null,preview:!!cp,
-   note:ui.notice?.text??(guidance?.expanded&&guidance.revision===p.revision?guidanceText:undefined)??(p.savingCompletion?'满载待保存，点上方重试':undefined)??selectionNote??pageNote};
+   note:completionText??ui.preview?.feedback?.text??cp?.rejection?.text??ui.notice?.text??(guidance?.expanded&&guidance.revision===p.revision?guidanceText:undefined)??selectionNote??pageNote};
   ctx.save();ctx.translate(-v.offsetX/v.scale,-v.offsetY/v.scale);ctx.scale(1/v.scale,1/v.scale);
   metrics=render(ctx,{...v,record,mode,paintBody:plushPainter.paint,images:art,manifest:PACKING_DRAWING_SPECS,ambientTime:ui.mode==='play'&&!ui.reduced&&!ui.modal?(ui.ambientTime??ui.time??0):null,font:font(),displayFont:displayFont(),now:ui.time??0});ctx.restore();
   return metrics.controls.filter(c=>!c.obscured).map(c=>({...toLogical(c,v),disabled:!c.enabled,action:actionFor(c,modal),label:c.label||({back:p.context?.returnMode==='home'?'返回大厅':'返回航线',menu:'局内菜单','rotate-near':'旋转伙伴','page-prev':'上一页','page-next':'下一页'}[c.id]??c.id)}));

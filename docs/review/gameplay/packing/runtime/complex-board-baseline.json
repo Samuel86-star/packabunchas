@@ -1,0 +1,1299 @@
+{
+  "capturedAt": "2026-11-10T06:45:09.840Z",
+  "scope": "Focused layout baseline for P35, P36, P37, P39 and P51 on three viewport sizes",
+  "host": "HeadlessChrome/156.0.8078.4 / WeChat Canvas browser harness",
+  "deviceRun": false,
+  "sourceRules": "packing-slow:1",
+  "harness": "spikes/wechat-minigame/tests/browser-harness.html",
+  "sizes": [
+    [
+      320,
+      568
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      430,
+      932
+    ]
+  ],
+  "method": "Existing built WeChat CJS bundle, isolated browser storage, existing Canvas harness, CDP touch input and renderer metrics; no build or source modification. DPR 1. UI and rules were not injected.",
+  "fixture": {
+    "P35": "Formal initial board, then touch page-next.",
+    "P36": "Formal initial board, then hold the left turn control for a real opposing rotation preview and cancel.",
+    "P37": "Formal initial board, then touch the left lock.",
+    "P39": "Seed only legal rule state: lock left, turn right, move D to (5,1;r3). Use Hint → Relation in the editor.",
+    "P51": "Formal initial board with left lock, then touch page-next and select heavy F. Capture the actual selection feedback."
+  },
+  "limits": [
+    "Host-simulated safe areas; no physical WeChat test.",
+    "The P51 save-warning plus explicit off-page action in planning atlas 13 is a separate design state. These samples verify the left-lock/page-2/heavy-feedback state.",
+    "P01 completion/save failure is outside this layout baseline."
+  ],
+  "buildSHA256": {
+    "dist/art-assets.js": "a750a7db627d99f23a172263386be8c134b0457798fb83751107fb3837412dc9",
+    "dist/audio.js": "59417adb2c76a6b2dbca0bbd0a3f45984e083f01dba9972374da9e0910c53509",
+    "dist/canvas-path.js": "2040a46d6ce136d0454cca68179bbcacc6301b2a55a6697ccdb11b4121050d44",
+    "dist/controller.js": "6964cc5b4f1dff833cac93c28412f71c0078b6121668a8eca8cb8bc4867f7870",
+    "dist/core.js": "8e8f568e8ecf5083fb5ee63bd4bf7156edbf1cb2a7d8e1336bdc2dd0e8b7f381",
+    "dist/crew-family-data.js": "1f6fd98ae808b0894e1feb2979883951e85720d5b933f6586b858dd36cc60344",
+    "dist/crew-family-materials.js": "1122a1aa752e15a33e70f62b742ebc8efc1b9d19c0c7218f9be2eb81fda7d47c",
+    "dist/crew-l-sample.js": "717288efd41f3b840d7e72115560d5a2ec320945ab15d8f0b91ce2e356baa0bc",
+    "dist/crew-surface.js": "aa4c0b33851a22c4060471f79612a4fadb87a6d80f5422536f6fd4fd9c0c049b",
+    "dist/image-resources.js": "5246fd8acc6f2cf7b197c74f831530e1de6d2557a4c0223e0c63cddd6ef9d39f",
+    "dist/journal-art.js": "5fa5b554d9adc55b2d4478a1cd9b3956baf62b28fc3eecfed2f59a74f13a6783",
+    "dist/journal-atmosphere.js": "5463ebfa23b5feea40b90f677b63ab1dd8b0fbc0c0d040da3022eddd88aab03f",
+    "dist/journal-collections.js": "82c328003cbc5350c00119dae29e2688b26f7701b8281232b6802a1f0b112f11",
+    "dist/journal-home-view.js": "cff6674aa5df0a5c1ea57631380891a9436983f0caf7c28f270ad8d2bf5d83b8",
+    "dist/journal-home.js": "c21c4e8745f3da819d891388211ba5a352e889c2a8222fec23b29bb580b8afd3",
+    "dist/journal-navigation.js": "2184a5640e7d1e05ce30a5234aa8a39b91f8680723de8bfeb67294a128d0f2b7",
+    "dist/journal-ui.js": "c1dede0bf89090256fcede9bfe833b793c38eda8df14790c735ca4f81e9f599b",
+    "dist/levels.js": "a46c729224e88ca20a2d061e71720da21cc363e71a510319dfc3668c1104c6dd",
+    "dist/linked-campaign-data.js": "4003d270f08e2ed82a7b19e4c3b621651acd2b058621287a37c5f06d99cf671e",
+    "dist/linked-clutch.js": "77a19b932254b81ad9328cf80118b9429a9dea6217ecfcf17cf0501e709358c9",
+    "dist/linked-creature.js": "d4aecd359d1184b71ca47ff59943ddfc8afd828897e664f1ff0dbbb1328b85ad",
+    "dist/linked-dock.js": "3105e928184be9bd9dc3e0077069570670d751c364802c76901cfb6a72828c1e",
+    "dist/linked-feel.js": "6dc7e9d74fe1daae8c7f2d0ccb9c01a170ce7e7e0a25429486ead43aeab53d3f",
+    "dist/linked-guide.js": "5e9b99751aec80b6a3324bc210963bb936c3296c99df701be8e366ae474a0701",
+    "dist/linked-hint-ui.js": "2e9ecede883a3ec2290a6805644b310c421928157238911c5244f8940bdc4e0d",
+    "dist/linked-hint.js": "e11eb259920d13ec9a91f8edaea61afbfcaa7cd3753cfa60b3f437ecd0adb1d2",
+    "dist/linked-materials.js": "c88d7fd650552c377839aee22b5b7e72f42c3d47262f995e176e147009160581",
+    "dist/linked-ui.js": "2d165e16a7f8549efe7ebcbe1ec4b7fbfeaee37fc2eac31ee0a1f6f4cb318412",
+    "dist/music.js": "febc263d18a386507c63c13df2a3360f2f1338c50a3958d0811e758436ca662e",
+    "dist/packing-art.js": "993fc446dee210d4ec95123bd1fa876835259c4e210035baab11dbc33b886593",
+    "dist/packing-campaign.js": "f2fd3d5d728db3e4cdfe4e970bb791603d9f00a70c159fb54b0bcdaedf0ae4d8",
+    "dist/packing-draw.js": "b0d99a440d5e9d344cb2dafa144469c43325e49c949376c8bb235e9a7620a63b",
+    "dist/packing-guidance.js": "1120f84d6874dcea2a5d485e224c850f4e7d5977203b68d2f3b971db10b1db60",
+    "dist/packing-plush.js": "66a794a40ec700b20be3900e27a2d632aadf67c56490310af3eca1fa99359a65",
+    "dist/packing-storage.js": "73304fb3c7251e1c156572cde17d9d35a13ce63b3706540fa814a9566936b720",
+    "dist/packing-view.js": "b0510d6f314265ee3e8e0a0c025b8531ffb271b5a4b8194c3c54ab123ae7f76a",
+    "dist/production-campaign.js": "227d1a40482717fd33f217ab911b5362bbb8e49f375928ee1e0cdcd357cbc59b",
+    "dist/relay-campaign-data.js": "1d4be4466b1639572dd17598e45b579c014528877a0452ee976f43ae8f3b736c",
+    "dist/render.js": "d921933a7140f223ccaabfc0b3dd012f39d08da6cf583667450cb7e11be5e4b8",
+    "dist/resource-loading.js": "01d9df38af84f3059ee76f4fd4e700e56bbff70603aee762c0416f0096adb3b7",
+    "dist/sound.js": "7be329c02a6222852edc5500eccc364f7784ff16181e9623e527b240138b50cb",
+    "dist/storage.js": "1cfc168f6ba2313a2d63bea4da75341848d8485e64c5fb8132eb180a6d907e83",
+    "dist/transfer-campaign-data.js": "d8de9c0d218aa3eb293d3f5a1f103e19bdbc15bc3c1efb131780f1bdf9633c4f",
+    "game.json": "aa6949dd455cf0051f2faa78a10ebcdcf4285fcdf8af0fe821f15f70ab7c6984",
+    "runtime.js": "f057fc07536063b0bb8971b44bbe42e2edd474293c06cb5da0a63a729676d175",
+    "tests/browser-harness.html": "2ee0eeb52355460fbf204fb4192508135d3393bf9ee3a40183fdfeba25438860"
+  },
+  "representativeScreens": {
+    "file": "complex-board-baseline.jpg",
+    "sha256": "8a0d7889f003b91887d4c5176f0477b492f9c09d8fbc0b7521e932a9c558dcd0",
+    "format": "JPEG contact sheet; screenshot crops retain CSS-pixel dimensions and the metrics come from Canvas, not JPEG pixels."
+  },
+  "samples": [
+    {
+      "id": "packing:35",
+      "width": 320,
+      "height": 568,
+      "name": "initial",
+      "held": null,
+      "page": 1,
+      "pages": 2,
+      "selected": null,
+      "guidance": null,
+      "board": {
+        "x": 73.90126578125003,
+        "y": 169.2037586875,
+        "w": 171.36155643749998,
+        "h": 85.68077821874999,
+        "cell": 28.560259406249997
+      },
+      "ship": {
+        "x": 6,
+        "y": 128.453125,
+        "w": 308,
+        "h": 179.09375
+      },
+      "note": {
+        "x": 16,
+        "y": 324,
+        "w": 288,
+        "h": 32
+      },
+      "pocket": {
+        "x": 12,
+        "y": 360,
+        "w": 296,
+        "h": 90
+      },
+      "overflow": []
+    },
+    {
+      "id": "packing:35",
+      "width": 320,
+      "height": 568,
+      "name": "p35-page2",
+      "held": null,
+      "page": 2,
+      "pages": 2,
+      "selected": null,
+      "guidance": null,
+      "board": {
+        "x": 73.90126578125003,
+        "y": 169.2037586875,
+        "w": 171.36155643749998,
+        "h": 85.68077821874999,
+        "cell": 28.560259406249997
+      },
+      "ship": {
+        "x": 6,
+        "y": 128.453125,
+        "w": 308,
+        "h": 179.09375
+      },
+      "note": {
+        "x": 16,
+        "y": 324,
+        "w": 288,
+        "h": 32
+      },
+      "pocket": {
+        "x": 12,
+        "y": 360,
+        "w": 296,
+        "h": 90
+      },
+      "overflow": []
+    },
+    {
+      "id": "packing:36",
+      "width": 320,
+      "height": 568,
+      "name": "initial",
+      "held": null,
+      "page": 1,
+      "pages": 2,
+      "selected": null,
+      "guidance": null,
+      "board": {
+        "x": 73.90126578125003,
+        "y": 169.2037586875,
+        "w": 171.36155643749998,
+        "h": 85.68077821874999,
+        "cell": 28.560259406249997
+      },
+      "ship": {
+        "x": 6,
+        "y": 128.453125,
+        "w": 308,
+        "h": 179.09375
+      },
+      "note": {
+        "x": 16,
+        "y": 324,
+        "w": 288,
+        "h": 32
+      },
+      "pocket": {
+        "x": 12,
+        "y": 360,
+        "w": 296,
+        "h": 90
+      },
+      "overflow": []
+    },
+    {
+      "id": "packing:36",
+      "width": 320,
+      "height": 568,
+      "name": "p36-linked-preview",
+      "held": null,
+      "page": 1,
+      "pages": 2,
+      "selected": null,
+      "guidance": null,
+      "board": {
+        "x": 73.90126578125003,
+        "y": 169.2037586875,
+        "w": 171.36155643749998,
+        "h": 85.68077821874999,
+        "cell": 28.560259406249997
+      },
+      "ship": {
+        "x": 6,
+        "y": 128.453125,
+        "w": 308,
+        "h": 179.09375
+      },
+      "note": {
+        "x": 16,
+        "y": 324,
+        "w": 288,
+        "h": 32
+      },
+      "pocket": {
+        "x": 12,
+        "y": 360,
+        "w": 296,
+        "h": 90
+      },
+      "overflow": []
+    },
+    {
+      "id": "packing:37",
+      "width": 320,
+      "height": 568,
+      "name": "initial",
+      "held": null,
+      "page": 1,
+      "pages": 2,
+      "selected": null,
+      "guidance": null,
+      "board": {
+        "x": 73.90126578125003,
+        "y": 169.2037586875,
+        "w": 171.36155643749998,
+        "h": 85.68077821874999,
+        "cell": 28.560259406249997
+      },
+      "ship": {
+        "x": 6,
+        "y": 128.453125,
+        "w": 308,
+        "h": 179.09375
+      },
+      "note": {
+        "x": 16,
+        "y": 324,
+        "w": 288,
+        "h": 32
+      },
+      "pocket": {
+        "x": 12,
+        "y": 360,
+        "w": 296,
+        "h": 90
+      },
+      "overflow": []
+    },
+    {
+      "id": "packing:37",
+      "width": 320,
+      "height": 568,
+      "name": "p37-left-locked",
+      "held": 0,
+      "page": 1,
+      "pages": 2,
+      "selected": null,
+      "guidance": null,
+      "board": {
+        "x": 73.90126578125003,
+        "y": 169.2037586875,
+        "w": 171.36155643749998,
+        "h": 85.68077821874999,
+        "cell": 28.560259406249997
+      },
+      "ship": {
+        "x": 6,
+        "y": 128.453125,
+        "w": 308,
+        "h": 179.09375
+      },
+      "note": {
+        "x": 16,
+        "y": 324,
+        "w": 288,
+        "h": 32
+      },
+      "pocket": {
+        "x": 12,
+        "y": 360,
+        "w": 296,
+        "h": 90
+      },
+      "overflow": []
+    },
+    {
+      "id": "packing:39",
+      "width": 320,
+      "height": 568,
+      "name": "p39-locked-crossing-relation",
+      "held": 0,
+      "page": 1,
+      "pages": 2,
+      "selected": null,
+      "guidance": "relation",
+      "board": {
+        "x": 44.08204400000002,
+        "y": 168.33766190625,
+        "w": 231,
+        "h": 99,
+        "cell": 33
+      },
+      "ship": {
+        "x": 6,
+        "y": 127.58702821874999,
+        "w": 308,
+        "h": 192.41297178125
+      },
+      "note": {
+        "x": 16,
+        "y": 324,
+        "w": 288,
+        "h": 32
+      },
+      "pocket": {
+        "x": 12,
+        "y": 360,
+        "w": 296,
+        "h": 90
+      },
+      "overflow": [],
+      "capture": {
+        "rect": [
+          20,
+          93,
+          320,
+          568
+        ]
+      },
+      "texts": [
+        {
+          "lines": [
+            "跨边伙伴挡住转舱；可回袋",
+            "或撤销重排。"
+          ],
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "id": "packing:51",
+      "width": 320,
+      "height": 568,
+      "name": "p51-initial",
+      "held": 0,
+      "page": 1,
+      "pages": 2,
+      "selected": null,
+      "guidance": null,
+      "board": {
+        "x": 73.90126578125003,
+        "y": 169.2037586875,
+        "w": 171.36155643749998,
+        "h": 85.68077821874999,
+        "cell": 28.560259406249997
+      },
+      "ship": {
+        "x": 6,
+        "y": 128.453125,
+        "w": 308,
+        "h": 179.09375
+      },
+      "note": {
+        "x": 16,
+        "y": 324,
+        "w": 288,
+        "h": 32
+      },
+      "pocket": {
+        "x": 12,
+        "y": 360,
+        "w": 296,
+        "h": 90
+      },
+      "overflow": []
+    },
+    {
+      "id": "packing:51",
+      "width": 320,
+      "height": 568,
+      "name": "p51-page2",
+      "held": 0,
+      "page": 2,
+      "pages": 2,
+      "selected": null,
+      "guidance": null,
+      "board": {
+        "x": 73.90126578125003,
+        "y": 169.2037586875,
+        "w": 171.36155643749998,
+        "h": 85.68077821874999,
+        "cell": 28.560259406249997
+      },
+      "ship": {
+        "x": 6,
+        "y": 128.453125,
+        "w": 308,
+        "h": 179.09375
+      },
+      "note": {
+        "x": 16,
+        "y": 324,
+        "w": 288,
+        "h": 32
+      },
+      "pocket": {
+        "x": 12,
+        "y": 360,
+        "w": 296,
+        "h": 90
+      },
+      "overflow": []
+    },
+    {
+      "id": "packing:51",
+      "width": 320,
+      "height": 568,
+      "name": "p51-page2-heavy-feedback",
+      "held": 0,
+      "page": 2,
+      "pages": 2,
+      "selected": "F",
+      "guidance": null,
+      "board": {
+        "x": 73.90126578125003,
+        "y": 169.2037586875,
+        "w": 171.36155643749998,
+        "h": 85.68077821874999,
+        "cell": 28.560259406249997
+      },
+      "ship": {
+        "x": 6,
+        "y": 128.453125,
+        "w": 308,
+        "h": 179.09375
+      },
+      "note": {
+        "x": 16,
+        "y": 324,
+        "w": 288,
+        "h": 32
+      },
+      "pocket": {
+        "x": 12,
+        "y": 360,
+        "w": 296,
+        "h": 90
+      },
+      "overflow": [],
+      "capture": {
+        "rect": [
+          20,
+          1074,
+          320,
+          568
+        ]
+      },
+      "texts": [
+        {
+          "lines": [
+            "重型伙伴可移动，不能单独旋转"
+          ],
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "id": "packing:35",
+      "width": 390,
+      "height": 844,
+      "name": "initial",
+      "held": null,
+      "page": 1,
+      "pages": 2,
+      "selected": null,
+      "guidance": null,
+      "board": {
+        "x": 91.01061970982144,
+        "y": 261.5642799732143,
+        "w": 206.96915258035713,
+        "h": 103.48457629017857,
+        "cell": 34.494858763392855
+      },
+      "ship": {
+        "x": 9,
+        "y": 212.34598214285714,
+        "w": 372,
+        "h": 216.30803571428572
+      },
+      "note": {
+        "x": 20,
+        "y": 485,
+        "w": 350,
+        "h": 48
+      },
+      "pocket": {
+        "x": 16,
+        "y": 543,
+        "w": 358,
+        "h": 150
+      },
+      "overflow": []
+    },
+    {
+      "id": "packing:35",
+      "width": 390,
+      "height": 844,
+      "name": "p35-page2",
+      "held": null,
+      "page": 2,
+      "pages": 2,
+      "selected": null,
+      "guidance": null,
+      "board": {
+        "x": 91.01061970982144,
+        "y": 261.5642799732143,
+        "w": 206.96915258035713,
+        "h": 103.48457629017857,
+        "cell": 34.494858763392855
+      },
+      "ship": {
+        "x": 9,
+        "y": 212.34598214285714,
+        "w": 372,
+        "h": 216.30803571428572
+      },
+      "note": {
+        "x": 20,
+        "y": 485,
+        "w": 350,
+        "h": 48
+      },
+      "pocket": {
+        "x": 16,
+        "y": 543,
+        "w": 358,
+        "h": 150
+      },
+      "overflow": []
+    },
+    {
+      "id": "packing:36",
+      "width": 390,
+      "height": 844,
+      "name": "initial",
+      "held": null,
+      "page": 1,
+      "pages": 2,
+      "selected": null,
+      "guidance": null,
+      "board": {
+        "x": 91.01061970982144,
+        "y": 261.5642799732143,
+        "w": 206.96915258035713,
+        "h": 103.48457629017857,
+        "cell": 34.494858763392855
+      },
+      "ship": {
+        "x": 9,
+        "y": 212.34598214285714,
+        "w": 372,
+        "h": 216.30803571428572
+      },
+      "note": {
+        "x": 20,
+        "y": 485,
+        "w": 350,
+        "h": 48
+      },
+      "pocket": {
+        "x": 16,
+        "y": 543,
+        "w": 358,
+        "h": 150
+      },
+      "overflow": []
+    },
+    {
+      "id": "packing:36",
+      "width": 390,
+      "height": 844,
+      "name": "p36-linked-preview",
+      "held": null,
+      "page": 1,
+      "pages": 2,
+      "selected": null,
+      "guidance": null,
+      "board": {
+        "x": 91.01061970982144,
+        "y": 261.5642799732143,
+        "w": 206.96915258035713,
+        "h": 103.48457629017857,
+        "cell": 34.494858763392855
+      },
+      "ship": {
+        "x": 9,
+        "y": 212.34598214285714,
+        "w": 372,
+        "h": 216.30803571428572
+      },
+      "note": {
+        "x": 20,
+        "y": 485,
+        "w": 350,
+        "h": 48
+      },
+      "pocket": {
+        "x": 16,
+        "y": 543,
+        "w": 358,
+        "h": 150
+      },
+      "overflow": []
+    },
+    {
+      "id": "packing:37",
+      "width": 390,
+      "height": 844,
+      "name": "initial",
+      "held": null,
+      "page": 1,
+      "pages": 2,
+      "selected": null,
+      "guidance": null,
+      "board": {
+        "x": 91.01061970982144,
+        "y": 261.5642799732143,
+        "w": 206.96915258035713,
+        "h": 103.48457629017857,
+        "cell": 34.494858763392855
+      },
+      "ship": {
+        "x": 9,
+        "y": 212.34598214285714,
+        "w": 372,
+        "h": 216.30803571428572
+      },
+      "note": {
+        "x": 20,
+        "y": 485,
+        "w": 350,
+        "h": 48
+      },
+      "pocket": {
+        "x": 16,
+        "y": 543,
+        "w": 358,
+        "h": 150
+      },
+      "overflow": []
+    },
+    {
+      "id": "packing:37",
+      "width": 390,
+      "height": 844,
+      "name": "p37-left-locked",
+      "held": 0,
+      "page": 1,
+      "pages": 2,
+      "selected": null,
+      "guidance": null,
+      "board": {
+        "x": 91.01061970982144,
+        "y": 261.5642799732143,
+        "w": 206.96915258035713,
+        "h": 103.48457629017857,
+        "cell": 34.494858763392855
+      },
+      "ship": {
+        "x": 9,
+        "y": 212.34598214285714,
+        "w": 372,
+        "h": 216.30803571428572
+      },
+      "note": {
+        "x": 20,
+        "y": 485,
+        "w": 350,
+        "h": 48
+      },
+      "pocket": {
+        "x": 16,
+        "y": 543,
+        "w": 358,
+        "h": 150
+      },
+      "overflow": []
+    },
+    {
+      "id": "packing:39",
+      "width": 390,
+      "height": 844,
+      "name": "p39-locked-crossing-relation",
+      "held": 0,
+      "page": 1,
+      "pages": 2,
+      "selected": null,
+      "guidance": "relation",
+      "board": {
+        "x": 73.76319032812502,
+        "y": 261.5642799732143,
+        "w": 241.46401134374997,
+        "h": 103.48457629017857,
+        "cell": 34.494858763392855
+      },
+      "ship": {
+        "x": 9,
+        "y": 212.34598214285714,
+        "w": 372,
+        "h": 216.30803571428572
+      },
+      "note": {
+        "x": 20,
+        "y": 485,
+        "w": 350,
+        "h": 48
+      },
+      "pocket": {
+        "x": 16,
+        "y": 543,
+        "w": 358,
+        "h": 150
+      },
+      "overflow": [],
+      "capture": {
+        "rect": [
+          354,
+          93,
+          390,
+          844
+        ]
+      },
+      "texts": [
+        {
+          "lines": [
+            "跨边伙伴挡住转舱；可回袋或",
+            "撤销重排。"
+          ],
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "id": "packing:51",
+      "width": 390,
+      "height": 844,
+      "name": "p51-initial",
+      "held": 0,
+      "page": 1,
+      "pages": 2,
+      "selected": null,
+      "guidance": null,
+      "board": {
+        "x": 91.01061970982144,
+        "y": 261.5642799732143,
+        "w": 206.96915258035713,
+        "h": 103.48457629017857,
+        "cell": 34.494858763392855
+      },
+      "ship": {
+        "x": 9,
+        "y": 212.34598214285714,
+        "w": 372,
+        "h": 216.30803571428572
+      },
+      "note": {
+        "x": 20,
+        "y": 485,
+        "w": 350,
+        "h": 48
+      },
+      "pocket": {
+        "x": 16,
+        "y": 543,
+        "w": 358,
+        "h": 150
+      },
+      "overflow": []
+    },
+    {
+      "id": "packing:51",
+      "width": 390,
+      "height": 844,
+      "name": "p51-page2",
+      "held": 0,
+      "page": 2,
+      "pages": 2,
+      "selected": null,
+      "guidance": null,
+      "board": {
+        "x": 91.01061970982144,
+        "y": 261.5642799732143,
+        "w": 206.96915258035713,
+        "h": 103.48457629017857,
+        "cell": 34.494858763392855
+      },
+      "ship": {
+        "x": 9,
+        "y": 212.34598214285714,
+        "w": 372,
+        "h": 216.30803571428572
+      },
+      "note": {
+        "x": 20,
+        "y": 485,
+        "w": 350,
+        "h": 48
+      },
+      "pocket": {
+        "x": 16,
+        "y": 543,
+        "w": 358,
+        "h": 150
+      },
+      "overflow": []
+    },
+    {
+      "id": "packing:51",
+      "width": 390,
+      "height": 844,
+      "name": "p51-page2-heavy-feedback",
+      "held": 0,
+      "page": 2,
+      "pages": 2,
+      "selected": "F",
+      "guidance": null,
+      "board": {
+        "x": 91.01061970982144,
+        "y": 261.5642799732143,
+        "w": 206.96915258035713,
+        "h": 103.48457629017857,
+        "cell": 34.494858763392855
+      },
+      "ship": {
+        "x": 9,
+        "y": 212.34598214285714,
+        "w": 372,
+        "h": 216.30803571428572
+      },
+      "note": {
+        "x": 20,
+        "y": 485,
+        "w": 350,
+        "h": 48
+      },
+      "pocket": {
+        "x": 16,
+        "y": 543,
+        "w": 358,
+        "h": 150
+      },
+      "overflow": [],
+      "capture": {
+        "rect": [
+          354,
+          1074,
+          390,
+          844
+        ]
+      },
+      "texts": [
+        {
+          "lines": [
+            "重型伙伴可移动，不能单独旋转"
+          ],
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "id": "packing:35",
+      "width": 430,
+      "height": 932,
+      "name": "initial",
+      "held": null,
+      "page": 1,
+      "pages": 2,
+      "selected": null,
+      "guidance": null,
+      "board": {
+        "x": 99.8289659151786,
+        "y": 299.2271057767857,
+        "w": 229.22390016964283,
+        "h": 114.61195008482142,
+        "cell": 38.203983361607136
+      },
+      "ship": {
+        "x": 9,
+        "y": 244.71651785714286,
+        "w": 412,
+        "h": 239.56696428571428
+      },
+      "note": {
+        "x": 20,
+        "y": 573,
+        "w": 390,
+        "h": 48
+      },
+      "pocket": {
+        "x": 16,
+        "y": 631,
+        "w": 398,
+        "h": 150
+      },
+      "overflow": []
+    },
+    {
+      "id": "packing:35",
+      "width": 430,
+      "height": 932,
+      "name": "p35-page2",
+      "held": null,
+      "page": 2,
+      "pages": 2,
+      "selected": null,
+      "guidance": null,
+      "board": {
+        "x": 99.8289659151786,
+        "y": 299.2271057767857,
+        "w": 229.22390016964283,
+        "h": 114.61195008482142,
+        "cell": 38.203983361607136
+      },
+      "ship": {
+        "x": 9,
+        "y": 244.71651785714286,
+        "w": 412,
+        "h": 239.56696428571428
+      },
+      "note": {
+        "x": 20,
+        "y": 573,
+        "w": 390,
+        "h": 48
+      },
+      "pocket": {
+        "x": 16,
+        "y": 631,
+        "w": 398,
+        "h": 150
+      },
+      "overflow": []
+    },
+    {
+      "id": "packing:36",
+      "width": 430,
+      "height": 932,
+      "name": "initial",
+      "held": null,
+      "page": 1,
+      "pages": 2,
+      "selected": null,
+      "guidance": null,
+      "board": {
+        "x": 99.8289659151786,
+        "y": 299.2271057767857,
+        "w": 229.22390016964283,
+        "h": 114.61195008482142,
+        "cell": 38.203983361607136
+      },
+      "ship": {
+        "x": 9,
+        "y": 244.71651785714286,
+        "w": 412,
+        "h": 239.56696428571428
+      },
+      "note": {
+        "x": 20,
+        "y": 573,
+        "w": 390,
+        "h": 48
+      },
+      "pocket": {
+        "x": 16,
+        "y": 631,
+        "w": 398,
+        "h": 150
+      },
+      "overflow": []
+    },
+    {
+      "id": "packing:36",
+      "width": 430,
+      "height": 932,
+      "name": "p36-linked-preview",
+      "held": null,
+      "page": 1,
+      "pages": 2,
+      "selected": null,
+      "guidance": null,
+      "board": {
+        "x": 99.8289659151786,
+        "y": 299.2271057767857,
+        "w": 229.22390016964283,
+        "h": 114.61195008482142,
+        "cell": 38.203983361607136
+      },
+      "ship": {
+        "x": 9,
+        "y": 244.71651785714286,
+        "w": 412,
+        "h": 239.56696428571428
+      },
+      "note": {
+        "x": 20,
+        "y": 573,
+        "w": 390,
+        "h": 48
+      },
+      "pocket": {
+        "x": 16,
+        "y": 631,
+        "w": 398,
+        "h": 150
+      },
+      "overflow": []
+    },
+    {
+      "id": "packing:37",
+      "width": 430,
+      "height": 932,
+      "name": "initial",
+      "held": null,
+      "page": 1,
+      "pages": 2,
+      "selected": null,
+      "guidance": null,
+      "board": {
+        "x": 99.8289659151786,
+        "y": 299.2271057767857,
+        "w": 229.22390016964283,
+        "h": 114.61195008482142,
+        "cell": 38.203983361607136
+      },
+      "ship": {
+        "x": 9,
+        "y": 244.71651785714286,
+        "w": 412,
+        "h": 239.56696428571428
+      },
+      "note": {
+        "x": 20,
+        "y": 573,
+        "w": 390,
+        "h": 48
+      },
+      "pocket": {
+        "x": 16,
+        "y": 631,
+        "w": 398,
+        "h": 150
+      },
+      "overflow": []
+    },
+    {
+      "id": "packing:37",
+      "width": 430,
+      "height": 932,
+      "name": "p37-left-locked",
+      "held": 0,
+      "page": 1,
+      "pages": 2,
+      "selected": null,
+      "guidance": null,
+      "board": {
+        "x": 99.8289659151786,
+        "y": 299.2271057767857,
+        "w": 229.22390016964283,
+        "h": 114.61195008482142,
+        "cell": 38.203983361607136
+      },
+      "ship": {
+        "x": 9,
+        "y": 244.71651785714286,
+        "w": 412,
+        "h": 239.56696428571428
+      },
+      "note": {
+        "x": 20,
+        "y": 573,
+        "w": 390,
+        "h": 48
+      },
+      "pocket": {
+        "x": 16,
+        "y": 631,
+        "w": 398,
+        "h": 150
+      },
+      "overflow": []
+    },
+    {
+      "id": "packing:39",
+      "width": 430,
+      "height": 932,
+      "name": "p39-locked-crossing-relation",
+      "held": 0,
+      "page": 1,
+      "pages": 2,
+      "selected": null,
+      "guidance": "relation",
+      "board": {
+        "x": 80.72697423437504,
+        "y": 299.2271057767857,
+        "w": 267.42788353124996,
+        "h": 114.61195008482142,
+        "cell": 38.203983361607136
+      },
+      "ship": {
+        "x": 9,
+        "y": 244.71651785714286,
+        "w": 412,
+        "h": 239.56696428571428
+      },
+      "note": {
+        "x": 20,
+        "y": 573,
+        "w": 390,
+        "h": 48
+      },
+      "pocket": {
+        "x": 16,
+        "y": 631,
+        "w": 398,
+        "h": 150
+      },
+      "overflow": [],
+      "capture": {
+        "rect": [
+          758,
+          93,
+          430,
+          932
+        ]
+      },
+      "texts": [
+        {
+          "lines": [
+            "跨边伙伴挡住转舱；",
+            "可回袋或撤销重排。"
+          ],
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "id": "packing:51",
+      "width": 430,
+      "height": 932,
+      "name": "p51-initial",
+      "held": 0,
+      "page": 1,
+      "pages": 2,
+      "selected": null,
+      "guidance": null,
+      "board": {
+        "x": 99.8289659151786,
+        "y": 299.2271057767857,
+        "w": 229.22390016964283,
+        "h": 114.61195008482142,
+        "cell": 38.203983361607136
+      },
+      "ship": {
+        "x": 9,
+        "y": 244.71651785714286,
+        "w": 412,
+        "h": 239.56696428571428
+      },
+      "note": {
+        "x": 20,
+        "y": 573,
+        "w": 390,
+        "h": 48
+      },
+      "pocket": {
+        "x": 16,
+        "y": 631,
+        "w": 398,
+        "h": 150
+      },
+      "overflow": []
+    },
+    {
+      "id": "packing:51",
+      "width": 430,
+      "height": 932,
+      "name": "p51-page2",
+      "held": 0,
+      "page": 2,
+      "pages": 2,
+      "selected": null,
+      "guidance": null,
+      "board": {
+        "x": 99.8289659151786,
+        "y": 299.2271057767857,
+        "w": 229.22390016964283,
+        "h": 114.61195008482142,
+        "cell": 38.203983361607136
+      },
+      "ship": {
+        "x": 9,
+        "y": 244.71651785714286,
+        "w": 412,
+        "h": 239.56696428571428
+      },
+      "note": {
+        "x": 20,
+        "y": 573,
+        "w": 390,
+        "h": 48
+      },
+      "pocket": {
+        "x": 16,
+        "y": 631,
+        "w": 398,
+        "h": 150
+      },
+      "overflow": []
+    },
+    {
+      "id": "packing:51",
+      "width": 430,
+      "height": 932,
+      "name": "p51-page2-heavy-feedback",
+      "held": 0,
+      "page": 2,
+      "pages": 2,
+      "selected": "F",
+      "guidance": null,
+      "board": {
+        "x": 99.8289659151786,
+        "y": 299.2271057767857,
+        "w": 229.22390016964283,
+        "h": 114.61195008482142,
+        "cell": 38.203983361607136
+      },
+      "ship": {
+        "x": 9,
+        "y": 244.71651785714286,
+        "w": 412,
+        "h": 239.56696428571428
+      },
+      "note": {
+        "x": 20,
+        "y": 573,
+        "w": 390,
+        "h": 48
+      },
+      "pocket": {
+        "x": 16,
+        "y": 631,
+        "w": 398,
+        "h": 150
+      },
+      "overflow": [],
+      "capture": {
+        "rect": [
+          758,
+          1074,
+          430,
+          932
+        ]
+      },
+      "texts": [
+        {
+          "lines": [
+            "重型伙伴可移动，不能单独旋转"
+          ],
+          "overflow": false
+        }
+      ]
+    }
+  ]
+}

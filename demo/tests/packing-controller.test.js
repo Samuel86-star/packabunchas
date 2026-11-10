@@ -17,14 +17,14 @@ function storageFor(id){
   return {map,writes,fail(kind){failure=kind;},getItem(key){if(key===PACKING_SAVE_KEY&&readback){readback=false;throw Error('readback failed');}return map.get(key)??null;},
     setItem(key,value){if(failure==='write'){failure=null;throw Error('storage full');}map.set(key,value);writes.push({key,value});if(failure==='readback'){failure=null;readback=true;}}};
 }
-function session(id=1,storage=storageFor(id),ambient=false){
+function session(id=1,storage=storageFor(id),ambient=false,{autoContinue=true}={}){
   const art=Object.fromEntries(PACKING_DRAWING_SPECS.resources.map(r=>[r.id,{width:r.width,height:r.height}]));
   const ctx=new Proxy({measureText:s=>({width:s.length*7,actualBoundingBoxAscent:10,actualBoundingBoxDescent:2}),createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}}),createPattern:()=>({})},{get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
   const viewport={width:390,height:844,scale:1,offsetX:0,offsetY:0},view=createPackingView({context:ctx,art,viewport:()=>viewport});
   let ui=null;const sounds=[];
   const game=createGame({catalog,storage,renderer:{getArtStatus:()=>ambient?{'journal-play-sky':'ready'}:{},getLayout:(level,a,page)=>packingLayout(level,a,viewport,page),getResourceState:()=>({phase:'ready'}),draw:state=>{ui=state;return ['play','launch'].includes(state.mode)?view.draw(state):[];},getPackingMetrics:view.getMetrics},
     platform:{now:()=>0,requestFrame:()=>1,cancelFrame(){},setTimer:()=>1,clearTimer(){},sound:name=>sounds.push(name)}});
-  game.action('continue');game.advanceTime(0);
+  if(autoContinue)game.action('continue');game.advanceTime(0);
   return {game,storage,sounds,get ui(){return ui;},paint:()=>game.advanceTime(0)};
 }
 const later=()=>new Promise(resolve=>setTimeout(resolve,20));
@@ -249,6 +249,140 @@ test('completion waits for confirmed saving; retry, duplicate skip and backgroun
   }finally{game.destroy();}
 });
 
+test('P39 forecasts the exact blocked edge before the legal transfer',()=>{
+  const {game}=session(39);
+  try{
+    game.action('hold:0');game.action('turn-cabin:1');game.advanceTime(600);
+    const before=game.getState(),d=before.pieces.find(p=>p.id==='D'),b=before.level.geometry;
+    const [cx,cy]=d.cells[0],to={x:b.x+(5+cx+.5)*b.u,y:b.y+(1+cy+.75)*b.u};
+    const from=dragPoint(d);
+    game.pointerDown({id:1,point:from,touch:true});
+    for(let i=1;i<=8;i++)game.pointerMove({id:1,point:{x:from.x+(to.x-from.x)*i/8,y:from.y+(to.y-from.y)*i/8}});
+    game.advanceTime(0);
+    const held=game.getState();
+    assert.equal(held.preview.valid,true);
+    assert.deepEqual(held.preview.pose,{x:5,y:1,r:3});
+    assert.deepEqual(held.preview.feedback?.boundaries,[{axis:'y',value:2,from:6,to:7}]);
+    assert(held.packingMetrics.texts.some(t=>t.lines.join('').includes('可登船')));
+    assert.equal(held.undoCount,before.undoCount);
+    game.pointerUp({id:1,point:to});game.advanceTime(0);
+    const after=game.getState(),button=game.getButtons().find(button=>button.id==='turn-1');
+    assert.deepEqual(after.pieces.find(p=>p.id==='D').placed,held.preview.pose);
+    assert.deepEqual(after.level.geometry,held.level.geometry);
+    assert.equal(game.controlDown({id:2,point:{x:button.x+button.w/2,y:button.y+button.h/2}}),true);
+    assert.deepEqual(game.getState().packing.cabinPreview.rejection.boundaries,held.preview.feedback.boundaries);
+  }finally{game.destroy();}
+});
+
+test('P01 cold launch keeps the full checkpoint until the same result can register',()=>{
+  const {game,storage}=session(),write=storage.setItem.bind(storage);
+  let failRegistration=true;
+  storage.setItem=(key,raw)=>{
+    if(failRegistration&&key===PACKING_SAVE_KEY&&JSON.parse(raw).cleared[1])throw Error('registration unavailable');
+    write(key,raw);
+  };
+  try{
+    place(game,'A',{x:0,y:0,r:0});place(game,'B',{x:0,y:1,r:0});game.advanceTime(0);
+    const full=states(game),disk=JSON.parse(storage.map.get(PACKING_SAVE_KEY));
+    assert.equal(Object.keys(disk.current.placements).length,2);
+    assert.equal(disk.cleared[1],undefined);
+    const identity=disk.packing.pendingCompletion;
+    assert(identity);
+    const {game:reopened}=session(1,storage,false,{autoContinue:false});
+    try{
+      assert.equal(reopened.getState().mode,'home');
+      assert.deepEqual(states(reopened),full);
+      assert.equal(reopened.getState().packing.completion.checkpointSaved,true);
+      reopened.action('chapter');assert.equal(reopened.getState().mode,'chapter');
+      reopened.action('home');assert.deepEqual(states(reopened),full);
+      reopened.action('continue');reopened.action('retry-save');
+      assert.equal(JSON.parse(storage.map.get(PACKING_SAVE_KEY)).packing.pendingCompletion,identity);
+      failRegistration=false;
+      reopened.action('retry-save');reopened.action('retry-save');
+      assert.equal(reopened.getState().mode,'launch');
+      assert.deepEqual(reopened.getState().progress.cleared,[1]);
+      const final=JSON.parse(storage.map.get(PACKING_SAVE_KEY));
+      assert.equal(final.pendingResult.completionId,identity);
+      assert.equal(final.packing.pendingCompletion,undefined);
+      assert.equal(storage.writes.filter(({value})=>JSON.parse(value).pendingResult?.completionId===identity).length,1);
+    }finally{reopened.destroy();}
+  }finally{game.destroy();}
+});
+
+test('switching from a saved full board replaces it only after a confirmed write',()=>{
+  const storage=storageFor(2),{game}=session(2,storage),write=storage.setItem.bind(storage);
+  let failSwitch=false;
+  storage.setItem=(key,raw)=>{
+    const data=JSON.parse(raw);
+    if(data.pendingResult?.completionId||failSwitch&&data.current.levelId===2)throw Error('injected write failure');
+    write(key,raw);
+  };
+  try{
+    game.action('level:1');place(game,'A',{x:0,y:0,r:0});place(game,'B',{x:0,y:1,r:0});
+    const pending=storage.map.get(PACKING_SAVE_KEY);
+    assert(JSON.parse(pending).packing.pendingCompletion);
+    game.action('chapter');game.action('packing-save-leave');game.action('chapter');
+    game.action('level:2');
+    assert.equal(game.getState().modal,'packing-switch');
+    assert.equal(game.getState().mode,'chapter');
+    game.action('close');
+    assert.equal(game.getState().modal,null);
+    assert.equal(storage.map.get(PACKING_SAVE_KEY),pending);
+
+    game.action('level:2');failSwitch=true;game.action('packing-switch-confirm');
+    assert.equal(game.getState().packing.switch.failed,true);
+    assert.equal(storage.map.get(PACKING_SAVE_KEY),pending);
+    const {game:reopened}=session(1,storage,false,{autoContinue:false});
+    try{
+      assert.equal(reopened.getState().level.id,1);
+      assert(reopened.getState().pieces.every(p=>p.placed));
+      assert(reopened.getState().packing.completion.checkpointSaved);
+    }finally{reopened.destroy();}
+
+    game.action('close');
+    assert.equal(game.getState().modal,null);
+    assert.equal(storage.map.get(PACKING_SAVE_KEY),pending);
+    failSwitch=false;game.action('level:2');game.action('packing-switch-confirm');game.action('packing-switch-confirm');
+    assert.equal(game.getState().mode,'play');assert.equal(game.getState().level.id,2);
+    const saved=JSON.parse(storage.map.get(PACKING_SAVE_KEY));
+    assert.equal(saved.current.levelId,2);
+    assert.equal(saved.packing.pendingCompletion,undefined);
+    assert.equal(saved.pendingResult,null);
+    assert.deepEqual(saved.cleared,{1:true});
+  }finally{game.destroy();}
+});
+
+for(const writeWon of ['registration','replacement'])test(`uncertain ${writeWon} readback respects the committed write`,()=>{
+  const storage=storageFor(3),{game}=session(3,storage),write=storage.setItem.bind(storage);
+  storage.setItem=(key,raw)=>{
+    const data=JSON.parse(raw);
+    if(data.pendingResult?.completionId){
+      if(writeWon==='replacement')throw Error('registration unavailable');
+      storage.fail('readback');
+    }
+    if(writeWon==='replacement'&&data.current.levelId===2)storage.fail('readback');
+    write(key,raw);
+  };
+  try{
+    game.action('level:1');place(game,'A',{x:0,y:0,r:0});place(game,'B',{x:0,y:1,r:0});
+    game.action('chapter');game.action('packing-save-leave');game.action('chapter');
+    game.action(writeWon==='registration'?'level:3':'level:2');
+    assert.equal(game.getState().modal,'packing-switch');
+    game.action('packing-switch-confirm');
+    if(writeWon==='registration'){
+      assert.equal(game.getState().mode,'chapter');
+      assert.equal(JSON.parse(storage.map.get(PACKING_SAVE_KEY)).current.levelId,2);
+      assert.equal(storage.writes.filter(({value})=>JSON.parse(value).pendingResult?.completionId).length,1);
+    }else{
+      assert(game.getState().packing.switch.failed);
+      const confirmed=storage.map.get(PACKING_SAVE_KEY);
+      game.action('close');
+      assert.equal(game.getState().mode,'play');assert.equal(game.getState().level.id,2);
+      assert.equal(storage.map.get(PACKING_SAVE_KEY),confirmed);
+    }
+  }finally{game.destroy();}
+});
+
 test('a short input error expiring cannot clear the independent save failure warning',()=>{
   const {game,storage}=session();try{
     storage.fail('write');place(game,'A',{x:0,y:0,r:0});assert(game.getState().saveWarning);
@@ -259,8 +393,10 @@ test('a short input error expiring cannot clear the independent save failure war
 });
 
 test('reload after an uncertain completion readback uses the committed result once',()=>{
-  const h=session(),{game,storage}=h;try{
-    place(game,'A',{x:0,y:0,r:0});storage.fail('readback');place(game,'B',{x:0,y:1,r:0});assert(game.getState().packing.savingCompletion);
+  const h=session(),{game,storage}=h,write=storage.setItem.bind(storage);try{
+    place(game,'A',{x:0,y:0,r:0});
+    storage.setItem=(key,value)=>{if(JSON.parse(value).pendingResult)storage.fail('readback');write(key,value);};
+    place(game,'B',{x:0,y:1,r:0});assert(game.getState().packing.savingCompletion);
     const restored=session(1,storage);try{
       assert.equal(restored.game.getState().level.id,2);assert.deepEqual(restored.game.getState().progress.cleared,[1]);
       assert.deepEqual(JSON.parse(storage.map.get(PACKING_SAVE_KEY)).packing.slowIndependent,{1:true});
@@ -273,10 +409,11 @@ test('a completed puzzle with permanently blocked storage keeps a usable return 
   const storage=storageFor(1);storage.map.set(PACKING_SAVE_KEY,'{unreadable');
   const {game}=session(1,storage);try{
     place(game,'A',{x:0,y:0,r:0});place(game,'B',{x:0,y:1,r:0});assert(game.getState().packing.savingCompletion);
-    game.action('chapter');assert.equal(game.getState().mode,'home');
+    game.action('chapter');assert.equal(game.getState().modal,'packing-save-exit');
+    game.action('packing-save-leave');assert.equal(game.getState().mode,'home');
     assert.equal(game.getState().progress.cleared.includes(1),false);assert.equal(storage.map.get(PACKING_SAVE_KEY),'{unreadable');
     const full=states(game);game.action('continue');assert.equal(game.getState().mode,'play');assert.deepEqual(states(game),full);assert(game.getState().packing.savingCompletion);
-    game.action('chapter');game.action('continue');assert.deepEqual(states(game),full);assert(game.getState().packing.savingCompletion);
+    game.action('chapter');game.action('packing-save-leave');game.action('continue');assert.deepEqual(states(game),full);assert(game.getState().packing.savingCompletion);
   }finally{game.destroy();}
 });
 
@@ -285,7 +422,7 @@ test('saving recovers while away without taking over that page; continue present
   try{
     place(game,'A',{x:0,y:0,r:0});storage.setItem=(...args)=>{if(!writable)throw Error('full');return set(...args);};
     place(game,'B',{x:0,y:1,r:0});assert(game.getState().packing.savingCompletion);const full=states(game);
-    game.action('chapter');assert.equal(game.getState().mode,'home');assert.deepEqual(states(game),full);assert.equal(sounds.filter(s=>s==='win').length,0);
+    game.action('chapter');game.action('packing-save-leave');assert.equal(game.getState().mode,'home');assert.deepEqual(states(game),full);assert.equal(sounds.filter(s=>s==='win').length,0);
     game.setHidden(true);writable=true;game.setHidden(false);h.paint();
     assert.equal(game.getState().mode,'home');assert.equal(game.getState().saveWarning,'');assert.equal(continuationLevel(h.ui.save,catalog),1);
     assert.equal(sounds.filter(s=>s==='win').length,0);assert.equal(JSON.parse(storage.map.get(PACKING_SAVE_KEY)).packing.awaitingCompletion,undefined);
@@ -298,10 +435,10 @@ test('an already cleared replay waiting for saving continues its own source inst
   const h=session(2),{game,storage}=h,set=storage.setItem.bind(storage);let writable=false;
   try{
     game.action('level:1');place(game,'A',{x:0,y:0,r:0});storage.setItem=(...args)=>{if(!writable)throw Error('full');return set(...args);};
-    place(game,'B',{x:0,y:1,r:0});assert(game.getState().packing.savingCompletion);game.action('chapter');h.paint();
+    place(game,'B',{x:0,y:1,r:0});assert(game.getState().packing.savingCompletion);game.action('chapter');game.action('packing-save-leave');h.paint();
     assert.equal(game.getState().mode,'home');assert.equal(continuationLevel(h.ui.save,catalog),1);assert.equal(game.getState().packing.context.sourceNo,1);
     game.action('continue');assert.equal(game.getState().level.id,1);assert.equal(game.getState().mode,'play');assert(game.getState().pieces.every(p=>p.placed));
-    game.action('chapter');writable=true;game.setHidden(true);game.setHidden(false);h.paint();
+    game.action('chapter');game.action('packing-save-leave');writable=true;game.setHidden(true);game.setHidden(false);h.paint();
     assert.equal(game.getState().mode,'home');assert.equal(continuationLevel(h.ui.save,catalog),1);
     game.action('continue');assert.equal(game.getState().mode,'launch');assert.equal(game.getState().level.id,1);
     game.action('result');assert.deepEqual(game.getState().progress.cleared,[1]);assert.equal(game.getState().level.id,2);
