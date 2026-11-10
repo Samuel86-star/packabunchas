@@ -1,5 +1,5 @@
 import {SAVE_KEY,decodeSave,freshSave,hintKey,unlocked} from './storage.js';
-import {validLayout,validCabinState,newAttempt} from './core.js';
+import {validLayout,validCabinState,newAttempt,complete} from './core.js';
 import {PRODUCTION_CAMPAIGN} from './production-campaign.js';
 
 export const PACKING_SAVE_KEY='packabunchas.packing.slow.v1';
@@ -8,6 +8,7 @@ const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value)
 const absent=value=>value===null||value===undefined||value==='';
 const readLegacy=storage=>typeof storage.getLegacyRaw==='function'?storage.getLegacyRaw():storage.getItem(SAVE_KEY);
 const assert=(ok,message)=>{if(!ok)throw Error(message);};
+const completionId=id=>Number.isSafeInteger(id)&&id>0;
 const freshPacking=()=>({rulesVersion:PACKING_RULES_VERSION,sourceNamespace:'packing',pages:{},teachingSeen:{},slowIndependent:{}});
 const fresh=catalog=>({...freshSave(catalog),packing:freshPacking()});
 // Explicitly documented by levels-v1-saves.json and the native discovery tests.
@@ -96,6 +97,16 @@ function decodePacking(raw,catalog){
   const data=JSON.parse(raw);checkPacking(data.packing,catalog,data);
   const save=decodeBase(raw,catalog,{slow:true});
   save.packing=structuredClone(data.packing);save.packing.slowIndependent??={};
+  save.packing.writeRevision??=0;
+  assert(Number.isSafeInteger(save.packing.writeRevision)&&save.packing.writeRevision>=0,'Invalid write revision');
+  if(save.packing.pendingCompletion!==undefined){
+    const level=save.current&&catalog.levels.find(item=>item.id===save.current.levelId);
+    assert(completionId(save.packing.pendingCompletion)&&level&&!save.pendingResult&&complete(level,save.current.placements),'Invalid completion checkpoint');
+  }
+  if(data.pendingResult?.completionId!==undefined){
+    assert(completionId(data.pendingResult.completionId),'Invalid completion identity');
+    save.pendingResult.completionId=data.pendingResult.completionId;
+  }
   // This points at an in-memory unpresented completion. Disk recovery uses
   // current/pendingResult instead; a serialized UI pointer cannot grant it.
   delete save.packing.awaitingCompletion;return save;
@@ -124,40 +135,60 @@ export function loadPackingSave(storage,catalog){
   }catch{blocked=true;warning='存档无法安全读取或迁移；原记录保留，尚未写入。';}
   // Freeze the archive contract separately from the mutable controller save.
   const archive=JSON.stringify(save.packing.legacy??null);
-  let savedProgress=structuredClone({cleared:save.cleared,independent:save.independent,hintUsed:save.hintUsed,slowIndependent:save.packing.slowIndependent});
+  const progress=data=>({cleared:data.cleared,independent:data.independent,hintUsed:data.hintUsed,slowIndependent:data.packing.slowIndependent});
+  let savedProgress=structuredClone(progress(save)),writeRevision=save.packing.writeRevision??0;
+  function readKnown(){
+    assert(!blocked,'Save is blocked');
+    const raw=storage.getItem(PACKING_SAVE_KEY),actual=absent(raw)?null:raw;
+    if(actual!==expected&&actual!==pending){
+      blocked=true;warning='存档已被其他会话更改，未覆盖；请重新读取。';throw Error(warning);
+    }
+    // Confirm an earlier uncertain write before attempting another change.
+    if(actual!==null&&actual===pending&&actual!==expected){
+      const committed=decodePacking(actual,catalog);
+      savedProgress=progress(committed);writeRevision=committed.packing.writeRevision;
+    }
+    expected=actual;
+    return actual;
+  }
   return {
     save,get warning(){return warning;},get blocked(){return blocked;},
-    persist(next=save){
+    readCheckpoint(){const raw=readKnown();return raw===null?null:decodePacking(raw,catalog);},
+    persist(next=save,{completionOwner}={}){
       if(blocked)return false;
-      let encoded,checked;
+      let checked;
       try{
         checked=decodePacking(JSON.stringify(next),catalog);
         assert(JSON.stringify(checked.packing.legacy??null)===archive,'Legacy archive changed');
-        for(const field of ['cleared','independent','hintUsed','slowIndependent'])for(const [id,on] of Object.entries(savedProgress[field])){
-          const current=field==='slowIndependent'?checked.packing.slowIndependent:checked[field];
-          assert(!on||current[id]===true,'Progress cannot be removed');
-        }
-        encoded=JSON.stringify(checked);
-        // A failed readback can still mean the write succeeded. Keep earned
-        // flags monotonic in this session before attempting that uncertain write.
-        savedProgress=structuredClone({cleared:checked.cleared,independent:checked.independent,hintUsed:checked.hintUsed,slowIndependent:checked.packing.slowIndependent});
       }catch{warning='局面或版本无效，未写入；此前记录保留。';return false;}
       try{
-        const raw=storage.getItem(PACKING_SAVE_KEY),actual=absent(raw)?null:raw;
-        if(actual!==expected&&actual!==pending){blocked=true;warning='存档已被其他会话更改，未覆盖；请重新读取。';return false;}
-        // This read confirms our preceding uncertain write. Remember those
-        // bytes before replacing pending: a later failed write must not make
-        // this known record look like an outside change on the next retry.
-        expected=actual;
+        const actual=readKnown();
+        if(completionOwner!=null){
+          const checkpoint=actual===null?null:JSON.parse(actual);
+          assert(checkpoint?.packing.pendingCompletion===completionOwner||
+            checkpoint?.pendingResult?.completionId===completionOwner&&checked.pendingResult?.completionId===completionOwner,
+          'Completion no longer owns the checkpoint');
+        }
         if(actual===null){
           const old=readLegacy(storage);
           if((absent(old)?null:old)!==expectedLegacy){blocked=true;warning='旧档在迁移期间发生变化，未覆盖；请重新读取。';return false;}
         }
-        pending=encoded;storage.setItem(PACKING_SAVE_KEY,encoded);
-        assert(storage.getItem(PACKING_SAVE_KEY)===encoded,'Readback failed');
-        expected=encoded;pending=null;warning='';
+        const proposedProgress=progress(checked);
+        for(const field of Object.keys(savedProgress))for(const [id,on] of Object.entries(savedProgress[field])){
+          if(on&&proposedProgress[field][id]!==true){warning='此前已登记的进度保留，未写入。';return false;}
+        }
+        checked.packing.writeRevision=writeRevision;
+        if(JSON.stringify(checked)!==actual){
+          checked.packing.writeRevision=writeRevision+1;
+          pending=JSON.stringify(checked);
+          storage.setItem(PACKING_SAVE_KEY,pending);
+          assert(storage.getItem(PACKING_SAVE_KEY)===pending,'Readback failed');
+          expected=pending;
+        }
+        writeRevision=checked.packing.writeRevision;next.packing.writeRevision=writeRevision;
+        savedProgress=proposedProgress;pending=null;warning='';
         return true;
-      }catch{warning='保存未确认，当前局面和旧档保留，可重试保存。';return false;}
+      }catch{if(!blocked)warning='保存未确认，当前局面和旧档保留，可重试保存。';return false;}
     },
   };
 }

@@ -98,6 +98,27 @@ test('compact paged pockets keep readable fabric bodies and side arrows clear of
  }
 });
 
+test('P39 fits 33 px cells inside the complete 320 hull without taking touch space',()=>{
+ const level=PRODUCTION_CAMPAIGN.levels[38],a=newAttempt(level),v=viewport(320,568),{ctx}=canvas();
+ v.insetTop=20;v.navigation={top:24,center:40,right:224,height:32};
+ const view=createPackingView({context:ctx,art,viewport:()=>v}),ui=uiFor(level,a);
+ view.draw(ui);const m=view.getMetrics(),g=packingLayout(level,a,v);
+ assert.equal(m.board.cell,33);
+ assert.equal(m.board.w,231);assert.equal(m.board.h,99);
+ assert(Math.abs(g.board.u*v.scale-33)<1e-8);
+ assert(m.ship.x>0&&m.ship.x+m.ship.w<320);
+ assert(m.ship.y>=m.layout.goal.y+m.layout.goal.h&&m.ship.y+m.ship.h<=m.layout.note.y);
+ assert(m.board.x>=m.aperture.x&&m.board.y+m.board.h<=m.aperture.y+m.aperture.h+1e-8);
+ const controls=m.controls.filter(c=>/^(turn-|hold-|page-|undo|rotate$|hint$|packing-inspect)/.test(c.id));
+ for(const [i,c] of controls.entries()){
+  assert(c.w>=44&&c.h>=44,c.id);
+  for(const other of controls.slice(i+1))assert(
+   Math.max(c.x-other.x-other.w,other.x-c.x-c.w,c.y-other.y-other.h,other.y-c.y-c.h)>=8-1e-8,
+   `${c.id} overlaps ${other.id}`);
+ }
+ for(const control of controls.filter(c=>/^(turn-|hold-)/.test(c.id)))assert(control.y+control.h<=m.board.y-8+1e-8);
+});
+
 test('paper-label glyph ink, including asymmetric brush bearings, is centered on both axes',()=>{
  const {ctx}=canvas(),draws=[];
  ctx.measureText=s=>({width:s.length*7,actualBoundingBoxLeft:2,actualBoundingBoxRight:s.length*7-5,actualBoundingBoxAscent:12,actualBoundingBoxDescent:3});

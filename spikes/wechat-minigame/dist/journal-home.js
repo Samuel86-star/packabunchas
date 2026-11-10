@@ -12,6 +12,8 @@ function homeLobbyState(ui,catalog){
  // A new controller has already allocated its first attempt before first paint.
  const hasStarted=ui.hasStarted??(!!save.current||completedCount>0),completed=target===null,fresh=!hasStarted&&!completed;
  const currentTitle=currentLevel?.title??'满载而归',nextTitle=nextLevel?.title??'';
+ const settling=catalog.packingRuntime&&save.packing?.pendingCompletion!=null;
+ const registered=catalog.packingRuntime&&save.pendingResult?.completionId!=null&&!save.packing?.awaitingCompletion;
  const met=catalog.friends.filter(friend=>save.cleared[friend.level]).length;
  const fragments=catalog.chapters.map(ch=>catalog.postcardProgress(save,ch.id));
  const collected=fragments.reduce((n,p)=>n+(p?.count??0),0),total=fragments.reduce((n,p)=>n+(p?.total??0),0);
@@ -19,7 +21,7 @@ function homeLobbyState(ui,catalog){
   target,currentLevel,chapter,nextLevel,nextChapter,currentTitle,nextTitle,
   fresh,progress:!fresh&&!completed,completed,saveWarning:ui.saveWarning??'',completedLevel,completedCount,
   status:completed?'旅途已全部完成':completedLevel?`已完成第 ${String(completedLevel).padStart(2,'0')} 关`:'旅途即将启程',
-  primary:{action:'continue',label:completed?'回看救援旅途':fresh?'开始救援':`继续第 ${String(target).padStart(2,'0')} 关`,subtitle:completed?'满载而归':catalog.packingRuntime?'船舱拼装':currentTitle},
+  primary:{action:'continue',label:settling?'继续保存本次成果':registered?'继续本次旅程':completed?'回看救援旅途':fresh?'开始救援':`继续第 ${String(target).padStart(2,'0')} 关`,subtitle:settling?`P${String(target).padStart(2,'0')} · ${ui.packing?.completion?.checkpointSaved?'盘面已保存':'盘面暂留'}`:registered?`P${String(save.pendingResult.levelId).padStart(2,'0')} · 成果已保存`:completed?'满载而归':catalog.packingRuntime?'船舱拼装':currentTitle},
   teaser:{interactive:false,label:completed?'旅途回忆':nextLevel?'下一站奇遇':'即将满载而归',title:nextLevel?`第 ${String(nextLevel.id).padStart(2,'0')} 关 · ${catalog.packingRuntime?'船舱拼装':nextTitle}`:completed?'每一站都有我们的故事':'最后一站，伙伴在等你',subtitle:nextChapter?.name??chapter.name,gameplayIndex:nextLevel&&catalog.packingRuntime?0:null},
   nav:[
    {id:'home-route',label:'航线',action:'chapter',note:`${catalog.chapters.length} 章 · ${levels.length} 关`},

@@ -432,7 +432,7 @@ export function createJournalUI({context:ctx,art,catalog,viewport,font,displayFo
   else if(ui.mode==='result')result(ui,add);
   else return false;
   // Storage errors must remain visible after replacing the legacy scene layer.
-  if(ui.saveWarning&&ui.mode!=='home'){const u=1/p.v.scale,lines=ui.saveWarning.match(/.{1,14}/g)??[];panel(156,8*u,218,44*u);lines.slice(0,2).forEach((line,i)=>label(line,265,(lines.length>1?21+i*17:30)*u,11*u,'#944e39','center',200));}
+  if(ui.saveWarning&&ui.mode!=='home'&&ui.modal!=='packing-switch'){const u=1/p.v.scale,lines=ui.saveWarning.match(/.{1,14}/g)??[];panel(156,8*u,218,44*u);lines.slice(0,2).forEach((line,i)=>label(line,265,(lines.length>1?21+i*17:30)*u,11*u,'#944e39','center',200));}
   return true;
  }
  // Legacy/non-packing renderer callers share the production layers too.
@@ -562,6 +562,18 @@ export function createJournalUI({context:ctx,art,catalog,viewport,font,displayFo
   const v=viewport(),u=1/v.scale,H=v.logicalHeight,touch=44*u,small=H/u<650,w=340,x=25;
   const drawPanel=(h,title)=>{const y=Math.max(8*u,(H-h)/2);panel(x,y,w,h);label(title,195,y+34*u,25*u,INK,'center',w-68*u);return y;};
   const close=(y)=>add({id:'modal-dismiss',label:'关闭弹窗',x:365-44*u,y:y+6*u,w:touch,h:touch,kind:'setting-close',action:'close'});
+  if(ui.modal==='packing-switch'){
+   const {from,target,failed}=ui.packing.switch;
+   const source='P'+String(from).padStart(2,'0'),destination='P'+String(target).padStart(2,'0');
+   const h=284*u,y=drawPanel(h,'开始新一关？');
+   label(`开始 ${destination} 将重置 ${source} 的满载盘面`,195,y+77*u,15*u,INK,'center',w-34*u);
+   label('本次成果将无法登记',195,y+103*u,14*u,INK,'center',w-34*u);
+   label('已登记的通关与收藏保留',195,y+127*u,14*u,MUTED,'center',w-34*u);
+   if(failed)label('新局保存未确认，可重试或返回',195,y+152*u,14*u,'#964e3b','center',w-34*u);
+   add({id:'modal-packing-switch-cancel',label:'保留原局',x:47,y:y+171*u,w:296,h:touch,kind:'main',action:'close'});
+   add({id:'modal-packing-switch-confirm',label:failed?`重试保存 ${destination}`:`确认开始 ${destination}`,x:47,y:y+223*u,w:296,h:touch,kind:'light',action:'packing-switch-confirm'});
+   outside(x,y,w,h);return true;
+  }
   if(ui.modal==='menu'){
    const playing=ui.mode==='play',failed=Object.values(ui.art??{}).includes('failed');
    const rows=[];if(playing)rows.push(['重玩本关','restart-confirm']);if(failed)rows.push(['画面未加载 · 点此重试','retry-art']);
