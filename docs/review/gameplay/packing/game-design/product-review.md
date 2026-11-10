@@ -1,5 +1,7 @@
 # 船舱拼装 · 最终产品方案审查
 
+> 本文保留原评审时的提案与证据。当前策划见[二次审批最终决策](product-design-review.md)，同名低保真为后续目标稿。
+
 > **状态：首轮发现原文，已由设计侧补入目标规格。** 本文保留 2026-11-08 首轮评审的原始发现与验收条件，作为问题来源留档，不再逐条反映当前进度。**当前状态以[评审索引](README.md)为准**：28 项的目标规格位置、已复算证据与仍待取证的部分都记在索引里。
 > 本文引用的行号对应**补入目标规格之前**的文档版本（PRD 99 行、session-menu 22 行、completion 16 行、hint-drawer 20 行、board-states 38 行、cabin-controls 17 行、levels 95 行）。策划文档随后按 PR-01–PR-28 扩写，链接仍可跳转，行号不再对应原段落。
 
@@ -15,7 +17,7 @@
 
 ### PR-01 核心规则与输入 · 满载边界需要统一权限表
 
-**定位与风险。** 完成稿已灰化底栏撤销、旋转和提示，待保存和起飞画面仍展示常态顶部返回、菜单。普通菜单内有重玩，完成规格没有定义这两阶段是否还能进入菜单。拖放、查看、舱转、提示和保存又各有独立的中断描述，容易在最后一次松手与退出并发时产生不同结果。 [完成规则 9–16 行](../../../../game-design/gameplay/packing/planning/completion/completion.md) · [完成低保真](../../../../game-design/gameplay/packing/planning/completion/completion-design.png) · [总 PRD 46–77 行](../../../../game-design/gameplay/packing/planning/PRD.md)
+**定位与风险。** 完成稿已灰化底栏撤销、旋转和提示，待保存和起飞画面仍展示常态顶部返回、菜单。普通菜单内有重玩，完成规格没有定义这两阶段是否还能进入菜单。拖放、查看、舱转、提示和保存又各有独立的中断描述，容易在最后一次松手与退出并发时产生不同结果。 [完成规则 9–16 行](../../../../game-design/gameplay/packing/planning/completion/completion.md) · [完成低保真](completion-design.png) · [总 PRD 46–77 行](../../../../game-design/gameplay/packing/planning/PRD.md)
 
 **修改建议。** 在 PRD 建立统一权限表，分列局面生命周期、手势与演出、浮层、提示请求和保存状态。明确可同时发生的状态和输入优先级。区分「编辑中、合法满载保存中、保存失败、成果已保存待交接、已交接」。最后一次合法松手立即锁定本次结果，满载阶段冻结撤销、换锁、旋转、回袋与重玩。保存中与失败可重试分别出图。起飞时按表呈现可用出口。
 
@@ -31,7 +33,7 @@
 
 ### PR-03 存档 · 保存失败时让玩家看见成果与可用出口
 
-**定位与风险。** 完成失败稿以顶部「重试」替换登船计数，底部「查看船舱」灰化。离开规格又允许返回真实入口，却只承诺冷启动读取上一次成功记录。顶端唯一恢复按钮、持续不可写和同会话暂存三者叠加时，玩家容易误以为满载已持久保存。 [完成低保真第 02 态](../../../../game-design/gameplay/packing/planning/completion/completion-design.png) · [保存失败 15–20 行](../../../../game-design/gameplay/packing/planning/session-menu/session-menu.md) · [共用恢复 104–117 行](../../../../game-design/shared/systems.md)
+**定位与风险。** 完成失败稿以顶部「重试」替换登船计数，底部「查看船舱」灰化。离开规格又允许返回真实入口，却只承诺冷启动读取上一次成功记录。顶端唯一恢复按钮、持续不可写和同会话暂存三者叠加时，玩家容易误以为满载已持久保存。 [完成低保真第 02 态](completion-design.png) · [保存失败 15–20 行](../../../../game-design/gameplay/packing/planning/session-menu/session-menu.md) · [共用恢复 104–117 行](../../../../game-design/shared/systems.md)
 
 **修改建议。** 失败时保留「全员登船 2/2 · 成果未保存」，在底板主动作位提供「重试保存」。区分「本次打开期间暂留」与「本机已保存」。持续不可写时，普通局可暂留并告知风险，满载局维持同一未确认结果。退出前清楚提供留局、重试或确认离开，说明重进可能读回哪次记录。以保存状态决定分支，重试次数无需作为玩家理解的门槛。
 
@@ -57,7 +59,7 @@
 
 ### PR-06 核心规则 · 把通关条件与题面说明分开
 
-**定位与风险。** PRD 同时提及全员合法登船及舱态符合题目约束，题卡专项验收统一使用「完整覆盖」。P04 的三块各占 4 格，12 格与 3 位伙伴相容。真正的歧义出现在复杂关，玩家可能以为最后的锁侧、舱相位、接缝和作者顺序都要吻合。 [总 PRD 18–26 行](../../../../game-design/gameplay/packing/planning/PRD.md) · [P04 三尺寸稿](../../../../game-design/gameplay/packing/planning/board-states/board-master-design.png) · [逐关题卡](../../../../game-design/gameplay/packing/planning/level-design/levels.md)
+**定位与风险。** PRD 同时提及全员合法登船及舱态符合题目约束，题卡专项验收统一使用「完整覆盖」。P04 的三块各占 4 格，12 格与 3 位伙伴相容。真正的歧义出现在复杂关，玩家可能以为最后的锁侧、舱相位、接缝和作者顺序都要吻合。 [总 PRD 18–26 行](../../../../game-design/gameplay/packing/planning/PRD.md) · [P04 三尺寸稿](board-master-design.png) · [逐关题卡](../../../../game-design/gameplay/packing/planning/level-design/levels.md)
 
 **修改建议。** 主目标统一使用「全员合法登船」。完整覆盖若由总占格等于有效格自然推出，写成题面校核条件。分别标清锁态、舱相位和合法跨缝是否附带终局约束。图上的格数继续用于解释题面空间。
 
@@ -65,7 +67,7 @@
 
 ### PR-07 核心规则 · 补完整的转区和联动矩阵
 
-**定位与风险。** P35 独立、P36 反向、P37 锁一侧的单项动作已定义，跨边缘和组合状态仍靠推断。P36 预览中两侧舱角同时强调，容易误认两侧都被主动按下。 [舱控规格 7–17 行](../../../../game-design/gameplay/packing/planning/cabin-controls/cabin-controls.md) · [反向预览低保真](../../../../game-design/gameplay/packing/planning/cabin-controls/cabin-controls-design.png)
+**定位与风险。** P35 独立、P36 反向、P37 锁一侧的单项动作已定义，跨边缘和组合状态仍靠推断。P36 预览中两侧舱角同时强调，容易误认两侧都被主动按下。 [舱控规格 7–17 行](../../../../game-design/gameplay/packing/planning/cabin-controls/cabin-controls.md) · [反向预览低保真](cabin-controls-design.png)
 
 **修改建议。** 列出「独立／联动无锁／锁左／锁右 × 操作左／右」的作用范围和方向。覆盖完全在区内、完全在区外、跨转区边缘与跨已固定侧。联动双侧按一次动作判定。常态标明模式，预览区分主动舱角、从动舱、原占格与目标占格。P39 用真实异尺寸转区与外部合法地板说明边界。
 
@@ -73,7 +75,7 @@
 
 ### PR-08 UI/UX · 让解锁入口和伙伴权限可辨认
 
-**定位与风险。** P37 左侧舱转键已经灰化，但深色「已固定」像状态徽章。旁边的「固定」及伙伴身上的「固」容易让玩家混淆能否点击。小屏规格给了触区，未给「固／重」的可读验证。 [P37 低保真](../../../../game-design/gameplay/packing/planning/cabin-controls/cabin-controls-design.png) · [总 PRD 38–42 行](../../../../game-design/gameplay/packing/planning/PRD.md)
+**定位与风险。** P37 左侧舱转键已经灰化，但深色「已固定」像状态徽章。旁边的「固定」及伙伴身上的「固」容易让玩家混淆能否点击。小屏规格给了触区，未给「固／重」的可读验证。 [P37 低保真](cabin-controls-design.png) · [总 PRD 38–42 行](../../../../game-design/gameplay/packing/planning/PRD.md)
 
 **修改建议。** 舱体用锁图标和「锁定／解锁」动作词，已锁一侧保留可点击的解锁样式，转舱禁用原因就地可见。伙伴布签保留身份语义，明确其字形、对比和位置。首次尝试受限操作时给出原因短句。字号由实际字形和 320 小屏稿验证后确定。
 
@@ -89,7 +91,7 @@
 
 ### PR-10 核心规则 · 精确说明旋转与重型搬运
 
-**定位与风险。** 普通伙伴转不下会保留原位，规格未说明支点和自动挪格。重型「移交」未明确检查沿途还是只检查落点，「调头」也可能被读成一次转 180°。连续顺转遇到中间角度受阻，可能增加回袋和重摆成本。 [拖放规格 19–26 行](../../../../game-design/gameplay/packing/planning/board-states/board-states.md) · [P33 首教分镜](../../../../game-design/gameplay/packing/planning/onboarding/onboarding-design.png)
+**定位与风险。** 普通伙伴转不下会保留原位，规格未说明支点和自动挪格。重型「移交」未明确检查沿途还是只检查落点，「调头」也可能被读成一次转 180°。连续顺转遇到中间角度受阻，可能增加回袋和重摆成本。 [拖放规格 19–26 行](../../../../game-design/gameplay/packing/planning/board-states/board-states.md) · [P33 首教分镜](onboarding-design.png)
 
 **修改建议。** 用 P05、P33、P39 画出抓取偏移、普通转向基准、转区完整进入判据、搬运路径判定、回袋和换舱后的朝向。用「随舱转 90°」描述单次动作，用「转到所需朝向」描述目的。把连续顺转与回袋次数纳入体验观察，按证据决定是否需要额外方向操作。
 
@@ -105,7 +107,7 @@
 
 ### PR-12 UI/UX · 固定原槽同时需要可定位的跨页反馈
 
-**定位与风险。** 候船标题统计全袋，空页只给小字，跨页回袋提示页码。撤销把伙伴送回非当前页、翻页使选中对象离屏、提示目标在别页等状态仍缺可见反馈。细条伙伴本就窄，单页只剩一位时仍需确认可辨可抓。 [分页 28–38 行](../../../../game-design/gameplay/packing/planning/board-states/board-states.md) · [P35 分页低保真](../../../../game-design/gameplay/packing/planning/board-states/board-states-design.png)
+**定位与风险。** 候船标题统计全袋，空页只给小字，跨页回袋提示页码。撤销把伙伴送回非当前页、翻页使选中对象离屏、提示目标在别页等状态仍缺可见反馈。细条伙伴本就窄，单页只剩一位时仍需确认可辨可抓。 [分页 28–38 行](../../../../game-design/gameplay/packing/planning/board-states/board-states.md) · [P35 分页低保真](board-states-design.png)
 
 **修改建议。** 保留固定原槽、默认不跳页和拖动禁翻页。显式区分本页人数与全袋人数，给有人的页、刚回袋页及异页提示目标稳定标识，并提供玩家主动前往的入口。明确离屏选中是清除还是显式保留。画出有效回袋范围和箭头、边框、空槽的归属。
 
@@ -121,7 +123,7 @@
 
 ### PR-14 UI/UX · 撤销要解释刚才撤掉了什么
 
-**定位与风险。** 撤销会恢复摆放、朝向、舱相位和固定侧。玩家只看到按钮变化时，可能想找回某位伙伴，却先撤掉一次换锁，以为撤销失效后重开整题。 [撤销规则 21–26 行](../../../../game-design/gameplay/packing/planning/board-states/board-states.md) · [重玩确认稿](../../../../game-design/gameplay/packing/planning/session-menu/session-menu-design.png)
+**定位与风险。** 撤销会恢复摆放、朝向、舱相位和固定侧。玩家只看到按钮变化时，可能想找回某位伙伴，却先撤掉一次换锁，以为撤销失效后重开整题。 [撤销规则 21–26 行](../../../../game-design/gameplay/packing/planning/board-states/board-states.md) · [重玩确认稿](session-menu-design.png)
 
 **修改建议。** 撤销后反馈具体动作，如「已撤销固定右舱」或「伙伴回到第 2 页原槽」。重玩确认列明本局摆放、撤销历史和辅助记录的处理，区分既有通关及收藏。
 
@@ -129,7 +131,7 @@
 
 ### PR-15 辅助 · 玩家能预知揭示、能清除精确指向
 
-**定位与风险。** 关系层「下一层」直接进入具体一步。第三层只有「收起」，规则允许仍有效的虚线指向留在盘面。计算结果也可能在异页、浮层、后台或完成时到达。玩家可能看不到答案却留下辅助记录，或想继续独立推演却关不掉虚线。 [提示规格 7–20 行](../../../../game-design/gameplay/packing/planning/hint-drawer/hint-drawer.md) · [提示低保真](../../../../game-design/gameplay/packing/planning/hint-drawer/hint-drawer-design.png)
+**定位与风险。** 关系层「下一层」直接进入具体一步。第三层只有「收起」，规则允许仍有效的虚线指向留在盘面。计算结果也可能在异页、浮层、后台或完成时到达。玩家可能看不到答案却留下辅助记录，或想继续独立推演却关不掉虚线。 [提示规格 7–20 行](../../../../game-design/gameplay/packing/planning/hint-drawer/hint-drawer.md) · [提示旧稿](hint-drawer-design.png)
 
 **修改建议。** 关系层使用「显示具体一步」，说明辅助记录与基础通关、收藏权益。仅在当前结果首次实际可见时记录。区分「收起说明」和「清除指向」，清除不改棋盘，已见事实仍保留。可证实来自完成路径的动作可称为「一种走法的下一步」。写清同局撤销、续局、重开和历史首通的记录归属，保持表现中性。
 
@@ -137,7 +139,7 @@
 
 ### PR-16 辅助 · 定义纸签内容让位和触区归属
 
-**定位与风险。** 首教、主动提示与短反馈共用区域，低保真里的「下一层／收起／×」紧贴口袋上沿。复杂盘面还会出现跨线、求解中、跨页回袋和保存警告。静态图能看出视觉边界拥挤，实际触区需另测。 [PRD 纸签职责 32–38 行](../../../../game-design/gameplay/packing/planning/PRD.md) · [提示低保真](../../../../game-design/gameplay/packing/planning/hint-drawer/hint-drawer-design.png)
+**定位与风险。** 首教、主动提示与短反馈共用区域，低保真里的「下一层／收起／×」紧贴口袋上沿。复杂盘面还会出现跨线、求解中、跨页回袋和保存警告。静态图能看出视觉边界拥挤，实际触区需另测。 [PRD 纸签职责 32–38 行](../../../../game-design/gameplay/packing/planning/PRD.md) · [提示旧稿](hint-drawer-design.png)
 
 **修改建议。** 给纸签操作留专属空间并标触区。保存告警独立可读，短错误结束后恢复玩家主动打开的有效内容。有效改盘取消请求时说明「局面已更新，可重新请求」。为「跨线时求助」「求解中切菜单」「跨页回袋与提示并存」补优先级。
 
@@ -145,7 +147,7 @@
 
 ### PR-17 首教 · 补玩家第一次操作和第一次失败
 
-**定位与风险。** P01、P02、P31 低保真重点画首次成功之后。P31 纸签告诉玩家固定伙伴随舱转，却缺少真正的舱角指向和提交手势。P01 可能两次合法拖放就起飞，玩家还没见过恢复。 [首教规格 7–17 行](../../../../game-design/gameplay/packing/planning/onboarding/onboarding.md) · [首教低保真](../../../../game-design/gameplay/packing/planning/onboarding/onboarding-design.png)
+**定位与风险。** P01、P02、P31 低保真重点画首次成功之后。P31 纸签告诉玩家固定伙伴随舱转，却缺少真正的舱角指向和提交手势。P01 可能两次合法拖放就起飞，玩家还没见过恢复。 [首教规格 7–17 行](../../../../game-design/gameplay/packing/planning/onboarding/onboarding.md) · [首教低保真](onboarding-design.png)
 
 **修改建议。** 补「开局提示、首次相关误操作、成功退场」。P01 标出拿取及免费恢复，P02 区分未选中和转不下，P31 直接指向舱角并说明按下预览、松手提交、移开取消，P33 解释重型单转禁用与完整入区。可收起，可从菜单回看，所有合法解均能完成。
 
@@ -227,7 +229,7 @@
 
 ### PR-27 UI/UX · 重玩确认保留可见的损失范围
 
-**定位与风险。** 规格与稿件都明确「取消」回父菜单，盘面仍为 1/3。确认面板覆盖大部分盘面，复杂关玩家可能难以评估当前已完成多少摆放。 [重玩菜单 7–13 行](../../../../game-design/gameplay/packing/planning/session-menu/session-menu.md) · [重玩确认低保真](../../../../game-design/gameplay/packing/planning/session-menu/session-menu-design.png)
+**定位与风险。** 规格与稿件都明确「取消」回父菜单，盘面仍为 1/3。确认面板覆盖大部分盘面，复杂关玩家可能难以评估当前已完成多少摆放。 [重玩菜单 7–13 行](../../../../game-design/gameplay/packing/planning/session-menu/session-menu.md) · [重玩确认低保真](session-menu-design.png)
 
 **修改建议。** 保留父菜单层级，在确认内或可见区域展示本局进度及具体清除项。遮罩背后的热区继续隔离，面板使用共用纸签语义。
 

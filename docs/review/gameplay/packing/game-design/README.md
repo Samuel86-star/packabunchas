@@ -1,8 +1,14 @@
 # 船舱拼装 · 产品方案审查
 
+> 历史评审索引。下文的图稿编号、旧交互与通过记录对应当时版本。同名低保真链接现指向后续修订稿，不能作历史画面证据。当前执行口径见[二次审批](product-design-review.md)。
+
 本目录保存船舱拼装的**产品方案层**审查结论：规则口径、状态机边界、玩家心理阻力、防呆设计、多端适配与关卡节奏。
 
-审查日期：2026-11-08。审查对象为 [船舱拼装策划目录](../../../../game-design/gameplay/packing/)，不含底层代码实现。本目录只保存审查结果，不存放设计图册，也不重复 [上级目录的界面示意图审查](../README.md)。
+审查日期：2026-11-08。审查对象为 [船舱拼装策划目录](../../../../game-design/gameplay/packing/)，不含底层代码实现。本目录保存审查结论及所引用的历史图稿。现行设计见[策划索引](../../../../game-design/gameplay/packing/planning/README.md#当前低保真)，界面示意图审查另见[上级目录](../README.md)。
+
+## 本轮整改交付
+
+[策划索引的纸面验收](../../../../game-design/gameplay/packing/planning/README.md#本轮纸面验收)按本轮清单原编号归档。以下 PR-01–PR-28 是此前的评审编号，所列运行证据保留原版本归属。
 
 ## 当前进度
 
@@ -16,7 +22,7 @@
 | PR-02 | 成果确认、首次展示与恢复 | [完成交接表](../../../../game-design/gameplay/packing/planning/completion/completion.md#成果交接与恢复) | 保存登记、普通首通和部分章末断点通过；成果首屏、直接返航及重玩继续目标有偏差。 |
 | PR-03 | 保存失败、重试及有告知的离开 | [保存失败与重试](../../../../game-design/gameplay/packing/planning/session-menu/session-menu.md#保存失败与重试) · [离开确认](../../../../game-design/gameplay/packing/planning/session-menu/session-menu.md#离开确认) | 失败保盘、重试与冷启动回读通过；计数、重试位置和离开确认未达规格。 |
 | PR-04 | 坏档保护与自助恢复 | [存档保护与自助恢复](../../../../game-design/gameplay/packing/planning/session-menu/session-menu.md#存档保护与自助恢复) | 原档保护与已知迁移通过；保护页及自助恢复分支缺失。 |
-| PR-05 | 具体一步的承诺及异常降级 | [第三层动作与降级](../../../../game-design/gameplay/packing/planning/hint-drawer/hint-drawer.md#第三层动作与降级) · [提示验收](../../../../game-design/gameplay/packing/planning/hint-drawer/hint-drawer.md#验收条件) | 可执行提示、超时可重试和多项取消通过；告知、清除与异页记账未达规格。 |
+| PR-05 | 具体一步的承诺及异常降级 | [第三层动作与降级](../../../../game-design/gameplay/packing/planning/hint-drawer/hint-drawer.md#具体动作与降级) · [提示验收](../../../../game-design/gameplay/packing/planning/hint-drawer/hint-drawer.md#验收条件) | 可执行提示、超时可重试和多项取消通过；告知、清除与异页记账未达规格。 |
 
 ## P0 本地实装验收记录
 
@@ -58,13 +64,13 @@
 | PR-07 | 转区和联动矩阵 | [规格](../../../../game-design/gameplay/packing/planning/cabin-controls/cabin-controls.md#转区与联动矩阵) | 新版已补 P36 主动／从动、原位／目标与阻转，以及 P35 独立、P37 两侧锁态。行为走查待验。 |
 | PR-08 | 解锁入口及身份字形 | [规格](../../../../game-design/gameplay/packing/planning/cabin-controls/cabin-controls.md#控件身份和手势) | P37／P51 锁态及 320 的固／重已画，另补 P33 重型布签图示。字号、对比和无讲解理解待验。 |
 | PR-09 | 舱角漂移与单手命中 | [规格](../../../../game-design/gameplay/packing/planning/cabin-controls/cabin-controls.md#p1-验收) | 430 已画舱角按下范围与外扩示意。4 px 暂定，左右手和宿主取消待实测。 |
-| PR-10 | 锚点、回袋和重型搬运 | [伙伴操作](../../../../game-design/gameplay/packing/planning/board-states/board-states.md#伙伴操作只读查看与撤销) · [P33 专项](../../../../game-design/gameplay/packing/planning/cabin-controls/cabin-controls.md#p33-重型借舱专项) | 已画 P05 原锚点冲突／回袋恢复、P39 跨区接收与阻转、P33 零交叠／跨界／完整入区及恢复、转向和撤销。触感和实际交互待验。 |
+| PR-10 | 锚点、回袋和重型搬运 | [伙伴操作](../../../../game-design/gameplay/packing/planning/board-states/board-states.md#伙伴操作与撤销) · [P33 专项](../../../../game-design/gameplay/packing/planning/cabin-controls/cabin-controls.md#p33-重型借舱专项) | 已画 P05 原锚点冲突／回袋恢复、P39 跨区接收与阻转、P33 零交叠／跨界／完整入区及恢复、转向和撤销。触感和实际交互待验。 |
 | PR-11 | 三尺寸复杂状态预算 | [规格](../../../../game-design/gameplay/packing/planning/board-states/board-states.md#三尺寸预算与待补状态) | 三尺寸代表组合已画，图内触区按 44／8 px 复核。真实安全区、同态格尺与 430 左右手够达待实测。 |
 | PR-12 | 固定原槽及异页定位 | [规格](../../../../game-design/gameplay/packing/planning/board-states/board-states.md#候船页定位) | P35 空页与跨页回袋、P51 异页定位已画。细条抓取、拖动、撤销和续局待验。 |
-| PR-13 | 只读查看和附近旋转 | [规格](../../../../game-design/gameplay/packing/planning/board-states/board-states.md#伙伴操作只读查看与撤销) | P39 只读查看、动画禁用与 P05 附近旋转已画。P51 同态查看和无透传走查待验。 |
+| PR-13 | 只读查看和附近旋转 | [规格](../../../../game-design/gameplay/packing/planning/board-states/board-states.md#伙伴操作与撤销) | P39 只读查看、动画禁用与 P05 附近旋转已画。P51 同态查看和无透传走查待验。 |
 | PR-14 | 撤销反馈及重玩边界 | [规格](../../../../game-design/gameplay/packing/planning/board-states/board-states.md#p1-验收) | 待反馈和续局历史走查。 |
-| PR-15 | 揭示、收起与清除 | [规格](../../../../game-design/gameplay/packing/planning/hint-drawer/hint-drawer.md#揭示收起与清除) | 揭示前说明、异页定位、收起和清除后已画。遮挡、过期及辅助事实走查待验。 |
-| PR-16 | 纸签让位与触区归属 | [规格](../../../../game-design/gameplay/packing/planning/hint-drawer/hint-drawer.md#纸签让位与触区) | 320 等待＋保存告警和局部阻挡＋关系已画。短错误抢占恢复、命中与防误触待验。 |
+| PR-15 | 揭示、收起与清除 | [规格](../../../../game-design/gameplay/packing/planning/hint-drawer/hint-drawer.md#异页与展示) | 揭示前说明、异页定位、收起和清除后已画。遮挡、过期及辅助事实走查待验。 |
+| PR-16 | 纸签让位与触区归属 | [规格](../../../../game-design/gameplay/packing/planning/hint-drawer/hint-drawer.md#验收条件) | 320 等待＋保存告警和局部阻挡＋关系已画。短错误抢占恢复、命中与防误触待验。 |
 | PR-17 | 首教三个阶段 | [规格与静态核对](../../../../game-design/gameplay/packing/planning/onboarding/onboarding.md#320-分镜与静态核对) | 已补 320 开局、首次失败与恢复、成功退场，以及迁移和回看分镜。320 真机、交互与真人理解待验。 |
 | PR-18 | 冷启动首屏 | [规格](../../../../game-design/gameplay/packing/planning/session-menu/session-menu.md#冷启动恢复决策) | 待逐断点后台、强退和迟到回执走查。 |
 | PR-19 | 大厅继续与切题 | [规格](../../../../game-design/gameplay/packing/planning/session-menu/session-menu.md#大厅继续与切题) | 待补切题确认及待看入口，待切换失败和恢复走查。 |
@@ -124,7 +130,7 @@ node demo/tests/packing-witness-verification.mjs
 | 复算件未过期 | 比对 JSON 内 4 项 sourceHashes 与当前文件 | 全部一致（题卡、core.js、packing-campaign.js、脚本自身） |
 | 拒绝理由分类 | 读取 JSON summary | overlap 27／out-of-bounds 14／missing-cell 19，合计 60 |
 | 三尺寸格尺 | 按 board-master-lowfi 量取舱内开口 | 320≈51.7px、390≈63.7px、430≈68.7px，与 50／62／68 目标相符 |
-| 旧稿冲突处置 | 读 planning/README「旧稿引用」 | 六张旧稿逐张标注「勿作实现依据」并给出目标规格锚点 |
+| 旧稿冲突处置 | 查阅[历史评审图稿](#历史评审图稿) | 原评审图稿仅供证据追溯，现行规格与分镜在策划索引维护 |
 | 新稿与规格一致性 | 逐张核对六张 *-lowfi.png 与 PRD 及子规格 | 满载重试已到底板、锁扣改「锁定／解锁」、提示改「具体一步／收起说明／清除指向」、超时给「重试」、异页给「去第 N 页」均已落到画面 |
 
 #### 第二轮收口
@@ -175,9 +181,23 @@ node demo/tests/packing-witness-verification.mjs
 
 ## 后续验收
 
-P0 按本地失败项和待补证条件复验，再按上表补 P1／P2 的实装、真机与真人证据。[六张旧稿](../../../../game-design/gameplay/packing/planning/README.md#旧稿引用)保留原文件，集中标注「仅供布局对照，勿作实现依据」。
+P0 按本地失败项和待补证条件复验，再按上表补 P1／P2 的实装、真机与真人证据。旧稿原文件见[历史评审图稿](#历史评审图稿)。
 
 4 px 舱角松手容差仍为暂定值，布签字号待 320 小屏实测。D1–D5、首五分钟、P34 迁移及章节节奏继续待真人验证。
+
+## 历史评审图稿
+
+以下为评审时使用的原图，供追溯证据。现行实现依据见[策划索引](../../../../game-design/gameplay/packing/planning/README.md#当前低保真)。
+
+| 原图 | 已接替的策划稿 |
+| --- | --- |
+| [P04 三尺寸母版](board-master-design.png) | 稿 03 |
+| [局内过程状态](board-states-design.png) | 稿 04、15 |
+| [舱转与固定侧](cabin-controls-design.png) | 稿 05、08、09、14、16 |
+| [满载与起飞](completion-design.png) | 稿 01、10、12、18 |
+| [首次引导](onboarding-design.png) | 稿 07、17 |
+| [提示纸签](hint-drawer-design.png) | 稿 06、18 |
+| [菜单与续局](session-menu-design.png) | 稿 02、10、11、18 |
 
 ## 与既有审查记录的关系
 

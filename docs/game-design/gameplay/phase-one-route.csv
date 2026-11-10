@@ -6,7 +6,7 @@
 005,1,薄荷星·启航湾,P33,船舱拼装,搭个顺风转盘,教学,D2,重型先装入，再借舱调头,004,006,重型首教：可拖动但不能单转；观察船舱能改变什么,packing:33,demo/linked-campaign-data.js,docs/game-design/gameplay/packing/planning/level-design/levels.md,已有源题；新路线待接入
 006,1,薄荷星·启航湾,J01,拼合星图,窗边第一颗星,教学,D1,沿已放窗沿找相邻片,005,007,首次教学：看参考图、轮廓和方向；错位回候选,,docs/game-design/gameplay/star-chart-puzzle/planning/level-design/levels.md,docs/game-design/gameplay/star-chart-puzzle/planning/level-design/levels.md,待制作配置的设计蓝图
 007,1,薄荷星·启航湾,J02,拼合星图,把船身接起来,练习,D1,从完整外框或船身轮廓建锚,006,008,同玩法紧邻迁移，不重复整套教程,,docs/game-design/gameplay/star-chart-puzzle/planning/level-design/levels.md,docs/game-design/gameplay/star-chart-puzzle/planning/level-design/levels.md,待制作配置的设计蓝图
-008,1,薄荷星·启航湾,P34,船舱拼装,先给大个子让个位,练习,D2,先移开占着装载口的C，再装重型D,007,009,无强提示迁移：观察重型与装载口；可收起的规则复习,packing:34,demo/linked-campaign-data.js,docs/game-design/gameplay/packing/planning/level-design/levels.md,已有源题；新路线待接入
+008,1,薄荷星·启航湾,P34,船舱拼装,大个子的航位,练习,D2,观察重型轮廓和转区范围,007,009,无强提示迁移：默认只复习完整入区；装载口留给主动帮助,packing:34,demo/linked-campaign-data.js,docs/game-design/gameplay/packing/planning/level-design/levels.md,已有源题；新路线待接入
 009,1,薄荷星·启航湾,C01,星港编队,第一盏引航灯,教学,D1,绕开障碍并接回出口,008,010,首次教学：看端口与顺序；同拍前进一步,convoy:01,demo/starport-convoy/levels.js,docs/game-design/gameplay/starport-convoy/planning/level-design/levels.md,已有源题；新路线待接入
 010,1,薄荷星·启航湾,C02,星港编队,让一步再出发,教学,D1,给近艇留两次绕行余量,009,011,同玩法紧邻迁移，不重复整套教程,convoy:02,demo/starport-convoy/levels.js,docs/game-design/gameplay/starport-convoy/planning/level-design/levels.md,已有源题；新路线待接入
 011,1,薄荷星·启航湾,P03,船舱拼装,这次你来安排,练习,D2,先看形状，再给每一位找到位置,010,012,观察本题形状与空缺；可撤销、回袋或调整普通伙伴朝向,packing:03,demo/levels.js,docs/game-design/gameplay/packing/planning/level-design/levels.md,已有源题；新路线待接入
@@ -122,7 +122,7 @@
 121,5,双子星·把位置留给你,B18,陨石立交,反直觉翻面,变式,D4,识别需要三维转向而非平面旋转,120,122,回到已学规则：上层实体通、下层空路通；剖层只观察,,docs/game-design/gameplay/bridge-workshop/planning/level-design/levels.md,docs/game-design/gameplay/bridge-workshop/planning/level-design/levels.md,待制作配置的设计蓝图
 122,5,双子星·把位置留给你,J19,拼合星图,甲板上的茶会,呼吸,D2,从熟悉大轮廓快速建立成功,121,123,回到已学规则：看参考图、轮廓和方向；错位回候选,,docs/game-design/gameplay/star-chart-puzzle/planning/level-design/levels.md,docs/game-design/gameplay/star-chart-puzzle/planning/level-design/levels.md,待制作配置的设计蓝图
 123,5,双子星·把位置留给你,S18,星讯编织,分组合流,综合,D4,同时检查桥接两组时所有接缝,122,124,回到已学规则：九选七、每缝两对、全部连通,,docs/game-design/gameplay/star-letter-weaving/planning/level-design/levels.md,docs/game-design/gameplay/star-letter-weaving/planning/level-design/levels.md,待制作配置的设计蓝图
-124,5,双子星·把位置留给你,P49,船舱拼装,再接一位，继续转,变式,D4,第一位还没转完，接上第二位再一起转,123,125,观察本题舱框、伙伴标记与当前固定侧；规则纸签按需展开,packing:49,demo/relay-campaign-data.js,docs/game-design/gameplay/packing/planning/level-design/levels.md,已有源题；新路线待接入
+124,5,双子星·把位置留给你,P49,船舱拼装,转过之后，再接一位,变式,D4,观察右舱转后的接收位,123,125,观察本题舱框、伙伴标记与当前固定侧；规则纸签按需展开,packing:49,demo/relay-campaign-data.js,docs/game-design/gameplay/packing/planning/level-design/levels.md,已有源题；新路线待接入
 125,5,双子星·把位置留给你,P50,船舱拼装,接力全员，出发！,综合,D4,腾开接缝、分批装载、接力调头，最后连续补满,124,126,观察本题舱框、伙伴标记与当前固定侧；规则纸签按需展开,packing:50,demo/relay-campaign-data.js,docs/game-design/gameplay/packing/planning/level-design/levels.md,已有源题；新路线待接入
 126,6,晨光星·一起抵达,P51,船舱拼装,一边稳，一边转,练习,D3,左舱保持，右舱带重型转身,125,127,回归复习：读取开局固定侧与重型朝向,packing:51,demo/transfer-campaign-data.js,docs/game-design/gameplay/packing/planning/level-design/levels.md,已有源题；新路线待接入
 127,6,晨光星·一起抵达,P52,船舱拼装,换左舱上班,教学,D3,换右舱固定，让左舱腾出装载位,126,128,换锁首教：选择另一侧锁会切换固定侧,packing:52,demo/transfer-campaign-data.js,docs/game-design/gameplay/packing/planning/level-design/levels.md,已有源题；新路线待接入
