@@ -17,7 +17,7 @@
 | 005 | [P33 搭个顺风转盘](packing/planning/level-design/levels.md) | 教学／D2 | 重型先装入，再借舱调头 |
 | 006 | [J01 窗边第一颗星](star-chart-puzzle/planning/level-design/levels.md) | 教学／D1 | 沿已放窗沿找相邻片 |
 | 007 | [J02 把船身接起来](star-chart-puzzle/planning/level-design/levels.md) | 练习／D1 | 从完整外框或船身轮廓建锚 |
-| 008 | [P34 先给大个子让个位](packing/planning/level-design/levels.md) | 练习／D2 | 先移开占着装载口的C，再装重型D |
+| 008 | [P34 大个子的航位](packing/planning/level-design/levels.md) | 练习／D2 | 观察重型轮廓和转区范围 |
 | 009 | [C01 第一盏引航灯](starport-convoy/planning/level-design/levels.md) | 教学／D1 | 绕开障碍并接回出口 |
 | 010 | [C02 让一步再出发](starport-convoy/planning/level-design/levels.md) | 教学／D1 | 给近艇留两次绕行余量 |
 | 011 | [P03 这次你来安排](packing/planning/level-design/levels.md) | 练习／D2 | 先看形状，再给每一位找到位置 |
@@ -161,7 +161,7 @@
 | 121 | [B18 反直觉翻面](bridge-workshop/planning/level-design/levels.md) | 变式／D4 | 识别需要三维转向而非平面旋转 |
 | 122 | [J19 甲板上的茶会](star-chart-puzzle/planning/level-design/levels.md) | 呼吸／D2 | 从熟悉大轮廓快速建立成功 |
 | 123 | [S18 分组合流](star-letter-weaving/planning/level-design/levels.md) | 综合／D4 | 同时检查桥接两组时所有接缝 |
-| 124 | [P49 再接一位，继续转](packing/planning/level-design/levels.md) | 变式／D4 | 第一位还没转完，接上第二位再一起转 |
+| 124 | [P49 转过之后，再接一位](packing/planning/level-design/levels.md) | 变式／D4 | 观察右舱转后的接收位 |
 | 125 | [P50 接力全员，出发！](packing/planning/level-design/levels.md) | 综合／D4 | 腾开接缝、分批装载、接力调头，最后连续补满 |
 
 ## 6. 晨光星·一起抵达 · 126–150

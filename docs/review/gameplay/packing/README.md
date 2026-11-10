@@ -1,5 +1,7 @@
 # 船舱拼装 · 界面示意图策划审查
 
+> 本文保留原评审时的提案与证据。当前策划见[二次审批最终决策](game-design/product-design-review.md)，同名低保真为后续目标稿。
+
 > 最新生产交付复核：[PR-01／PR-02关闭与研发开工结论](production-recheck.md)。两项生产迁移遗漏已复核关闭，本次范围内无剩余美术补漏阻塞，研发可以正式开始packing界面接入。包体在接入阶段检查，五玩法整体优化后续统一处理；生产复核不代替正式功能、真机或用户美术认可。
 
 生产阶段交接见[生产素材、接入预算与验收边界](production-handoff.md)。正式接入和采集见[研发验收](development-handoff.md)与[运行图册](runtime/index.html)。
