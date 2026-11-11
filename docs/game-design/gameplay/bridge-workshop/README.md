@@ -2,7 +2,7 @@
 
 [返回玩法目录](../README.md) · [产品 PRD 与低保真](planning/README.md) · [界面美术](ui-art/README.md)
 
-用户已选定本玩法作为五类核心玩法之一。图片与原型分开维护：设计基准见 `ui-art/`，局部状态见 [界面状态规格](planning/ui-states.md)；设计稿未实装。[一期22关策划](planning/level-design/overview.md)与[逐关蓝图](planning/level-design/levels.md)已建立，B01–B04已有候选数据与见证，开场／专项验证见[开发切片](../opening-development.md)。以下记录独立单题手势原型，不能视为22关已实现。
+用户已选定本玩法作为五类核心玩法之一。图片与原型分开维护：设计基准见 `ui-art/`，局部状态见 [界面状态速查](planning/ui-states.md)；设计稿未实装。[一期22关策划](planning/level-design/overview.md)与[逐关蓝图](planning/level-design/levels.md)已建立，B01–B04已有候选数据与见证，开场／专项验证见[开发切片](../opening-development.md)。以下记录独立单题手势原型，不能视为22关已实现。
 
 [直接试玩](../../../../demo/bridge-workshop/) · [嵌入试玩与手势说明](../../../../demo/tools/bridge-workshop-preview/index.html) · [研发接入](../../../dev/gameplay/bridge-workshop/README.md) · [原型验收](../../../review/gameplay/bridge-workshop/README.md)
 
