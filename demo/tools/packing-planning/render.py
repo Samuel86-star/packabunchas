@@ -301,36 +301,18 @@ def group(f,y,items,margin=22,major=0,sizes=None):
   x+=w+gap
 def modals(f,kind,st,prefs):
  f.dim();w=f.w;h=f.h;m=20 if w==320 else 30;ww=w-2*m
- modal_copy={
-  'restart':('重玩本关',('本局摆放和撤销将清空','已得通关和收藏保留'),('取消','重玩')),
-  'leaveordinary':('暂未确认是否保存',('离开后可能恢复上次保存的位置',),('继续编辑','离开')),
-  'leaveretry':('本次调整未保存',('离开后将恢复上次保存的位置',),('继续编辑','重试保存','离开')),
-  'leave':('完成结果尚未保存',('离开后将恢复上次保存的位置',),('保存并返回航线','返回大厅')),
-  'leaveroute':('完成结果尚未保存',('离开后将恢复上次保存的位置',),('保存并返回航线','返回航线')),
-  'leaveunknown':('暂未确认是否保存',('离开后可能恢复上次保存的位置',),('保存并返回航线','返回大厅')),
-  'protect':('恢复进度',('P51 · 3/6 · 今天 14:32','恢复摆放，通关与收藏保留'),('恢复这段进度','回大厅')),
-  'protectfail':('暂时无法恢复',('旧进度仍保留',),('重试','回大厅')),
-  'protectboard':('重开本关',('本局需从头摆放','已得通关和收藏保留'),('重开','回大厅')),
-  'protectver':('无法恢复这段进度',('原记录已保留','暂时无法创建新旅程'),('回大厅',)),
-  'protectstart':('另开旅程',('从第 1 关开始','旧记录保留'),('取消','开始')),
- }
- menu=kind in ('menu','menufail')
+ menu=kind=='menu'
  if menu:
-  title='菜单'
-  hh=372 if kind=='menufail' else 318
+  title='菜单';hh=318
  else:
-  title,lines,labels=modal_copy[kind]
-  if kind=='restart':
-   count=sum(p['on'] for p in st['pieces'])
-   lines=(f"P{st['id']:02d} · 已登船 {count}/{len(st['pieces'])}",*lines)
+  title='重玩本关'
+  count=sum(p['on'] for p in st['pieces'])
+  lines=(f"P{st['id']:02d} · 已登船 {count}/{len(st['pieces'])}",'本局摆放和撤销将清空','已得通关和收藏保留')
   hh=116+21*len(lines)
  y=(h-hh)/2
  f.box(m-2,y-2,ww+4,hh+4,'#c7a786',EDGE,16,2)
  f.box(m+5,y+5,ww-10,hh-10,PARCH,EDGE,12)
- close=kind in ('leave','leaveroute','leaveunknown')
  center(f,y+31,title,17,DEEP,1)
- if close:
-  f.action(w-m-54,y+9,44,44,'×',sz=17)
  if menu:
   for i,(lab,on) in enumerate(zip(('音乐','音效','减少动态效果'),prefs)):
    xx=m+17;yy=y+54+i*52;span=ww-34
@@ -342,18 +324,13 @@ def modals(f,kind,st,prefs):
    dx=right-(12 if on else 36)
    ellipse(f,dx-7,yy+15,14,14,PAPER,EDGE,1)
    f.text(right-57,yy+22,'开' if on else '关',13,INK,0,'rm')
-  if kind=='menufail':
-   f.text(m+20,y+232,'偏好暂未保存',13,RUST,0,'lm')
-   f.action(w-m-107,y+210,90,44,'重试保存')
-  inset=52 if kind=='menufail' else 0
-  group(f,y+210+inset,[('玩法说明',True),('重玩本关',True)],margin=m+17,major=-1)
-  f.action(m+17,y+262+inset,ww-34,44,'继续游戏',True,True,15)
+  group(f,y+210,[('玩法说明',True),('重玩本关',True)],margin=m+17,major=-1)
+  f.action(m+17,y+262,ww-34,44,'继续游戏',True,True,15)
  else:
   for i,t in enumerate(lines):
    assert font(13).getlength(t)/S<=ww-36,(kind,t)
    center(f,y+57+i*21,t,13)
-  group(f,y+hh-57,[(label,True) for label in labels],margin=m+17,
-        major=-1 if kind in ('protectboard','protectstart') else 0)
+  group(f,y+hh-57,[('取消',True),('重玩',True)],margin=m+17)
 
 def draw_board(f,st,bx,by,u,ghost=None,selected=None):
  f.grid(st,bx,by,u,ghost)
@@ -366,13 +343,13 @@ def draw_board(f,st,bx,by,u,ghost=None,selected=None):
    if p['id']==selected and p['on']:
     for a,b in p['cells']:f.dash(bx+a*u+3,by+b*u+3,u-6,u-6,'#94602f')
 
-def phone(k,w=320,*,phase='',modal='',page=0,note=None,paper=None,warning=False,preview=None,block=None,near=False,selected=None,collision=None,loc=False,ghost=None,touch=False,prefs=(True,True,False),hint_layout=False,hint_piece=None,pc=False,coach=None,focus=(),reject=None,preview_side=0,seam=None,short_wait=False,direction_mark=False):
+def phone(k,w=320,*,phase='',modal='',page=0,note=None,paper=None,preview=None,block=None,near=False,selected=None,collision=None,loc=False,ghost=None,touch=False,prefs=(True,True,False),hint_layout=False,hint_piece=None,pc=False,coach=None,focus=(),reject=None,preview_side=0,seam=None,direction_mark=False):
  st=data[k];f=Frame(w);h=f.h;compact=w==320;cx=w/2
  nav={320:12,390:31,430:36}[w]
  edit=phase in ('','turning','drag')
- accepts_input=phase=='' and not short_wait
+ accepts_input=phase==''
  f.action(14,nav,44,44,'返回',True,which='back')
- f.action(66,nav,44,44,'菜单',edit and not short_wait,which='menu')
+ f.action(66,nav,44,44,'菜单',edit,which='menu')
  if not edit:f.text(88,nav+39,'停用',9,MUTED,0,'mm')
  if not pc:
   f.box(w-94,nav+8,80,28,None,LINE,14)
@@ -399,10 +376,6 @@ def phone(k,w=320,*,phase='',modal='',page=0,note=None,paper=None,warning=False,
                 ('旋转',accepts_input and can_rotate),('提示',accepts_input)],major=-1)
  elif phase=='saved':
   group(f,dock,[('观看起飞',True),('返回航线',True)])
- elif phase=='scheduled':
-  f.action(24,dock,w-48,44,'取消返回')
- elif phase in ('failed','pending','unknown'):
-  f.action(24,dock,w-48,44,'重试保存',major=True,sz=14)
  elif phase=='flight':
   f.action(24,dock,w-48,44,'返回航线',major=True,sz=14)
  else:
@@ -465,7 +438,7 @@ def phone(k,w=320,*,phase='',modal='',page=0,note=None,paper=None,warning=False,
     f.box(xx-a*u/2-3,slotCy-b*u/2-3,a*u+6,b*u+6,None,DEEP,6,2)
    if accepts_input:f.hit.append((left,slotTop,sw,slotHeight,'伙伴 '+p['id']))
   left+=sw+8
- # Feedback and warning have separate, fixed responsibilities.
+ # Feedback uses the existing information region; persistence has no visible state.
  bottom=py-8
  if loc and not paper:
   paper=('',[],['去第 2 页','×'])
@@ -498,24 +471,13 @@ def phone(k,w=320,*,phase='',modal='',page=0,note=None,paper=None,warning=False,
   bottom=y
  if note or phase not in ('','drag','flight'):
   label=note or {
-      'saving':'正在保存本局','failed':'完成结果尚未保存',
-      'pending':'棋盘已保存，通关尚未记录','unknown':'暂未确认是否保存',
-      'saved':'全员就位，通关已保存','turning':'船舱旋转中',
-      'scheduled':'保存完成后将返回航线'}[phase]
+      'saved':'全员就位','turning':'船舱旋转中'}[phase]
   assert font(13,1).getlength(label)/S<=w-48,(k,w,label)
   y=bottom-27
-  f.box(18,y,w-36,27,BAD if phase=='failed' or block else PARCH,EDGE,7)
-  center(f,y+13.5,label,13,RUST if phase=='failed' or block else DEEP,1)
+  f.box(18,y,w-36,27,BAD if block else PARCH,EDGE,7)
+  center(f,y+13.5,label,13,RUST if block else DEEP,1)
   bottom=y-4
- warning_row=st['id'] in (1,51) or bool(warning)
- if warning:
-  y=goal+50
-  f.box(18,y,w-36,46,BAD,EDGE,7)
-  label='本次调整未保存' if warning is True else warning
-  f.text(28,y+23,label,13,RUST,1,'lm')
-  if label!='正在确认保存状态':
-   f.action(w-115,y+1,88,44,'重试保存')
- top=goal+51+(52 if warning_row else 0)
+ top=goal+51+(52 if st['id'] in (1,51) else 0)
  cabin=st['cabins']
  if cabin:
   tight_p39=compact and st['id']==39
@@ -653,13 +615,7 @@ def sheet(code,title,desc,rows,path):
  print(path,W,hh,flush=True)
 
 def frame(k,title,caption,w=320,**kw):
- if kw.get('modal','').startswith('protect'):
-  f=Frame(w);center(f,90,'大厅',22,DEEP,1)
-  f.box(24,123,w-48,148,PAPER,EDGE,12)
-  center(f,151,'正式旅程 · 船舱拼装',15,DEEP,1)
-  modals(f,kw['modal'],data[k],(True,True,False));f.check(kw['modal'])
- else:f=phone(k,w,**kw)
- return title,f,caption
+ return title,phone(k,w,**kw),caption
 def base(w,name='p4',**kwargs):
  f=p04_phone(name,w,H[w],**kwargs)
  f.w=w;f.h=H[w]
@@ -705,27 +661,19 @@ sheet('05','舱角、锁扣与跨区阻转','锁扣和舱角分开命中；实�
   frame('p35','P35 双舱独立 · 430','左右舱角各顺转本侧，无锁扣。布局验收保留按钮间距，左右手操作待验。',430)]
  ],'cabin-controls-lowfi.png')
 
-sheet('02','局内设置、重玩与续局','P51 · 菜单内直接切换设置；重玩与保存分支保留各自确认',[
+sheet('02','局内设置、重玩与回原局','P51 · 设置立即生效；重玩只确认真实损失；本机记录不进入界面',[
  [frame('p51four','父菜单 · 确认前 · 320','进入前为 4/6、左锁、第 2 页，选中已登船的重型 F。菜单内直接调整音乐、音效和减少动态效果；继续游戏回原局。',page=1,selected='F',modal='menu'),
-  frame('p51four','重玩确认 · 320','默认取消。取消、宿主返回及 Esc 回父菜单。只在点重玩并保存后切换记录。',page=1,selected='F',modal='restart'),
+  frame('p51four','重玩确认 · 320','取消、宿主返回及 Esc 回父菜单。确认后立即开始同题新局。',page=1,selected='F',modal='restart'),
   frame('p51four','取消后 · 同一父菜单 · 320','仍为 4/6、左锁、第 2 页，继续游戏保留选择、撤销历史及本局已发生辅助。',page=1,selected='F',modal='menu')],
  [frame('p51four','父菜单 · 确认前 · 390','P51 同一 4/6 局面。计数包含题面预置伙伴。',390,page=1,selected='F',modal='menu'),
   frame('p51four','重玩确认 · 390','确认纸签独立写明实际计数、局内损失与旅程保留范围。',390,page=1,selected='F',modal='restart'),
   frame('p51four','取消后 · 同一父菜单 · 390','父菜单接管输入。背景棋盘不会接收取消的这次输入。',390,page=1,selected='F',modal='menu')],
- [frame('p51','已确认重玩 · 新局写入失败 · 320','同题初态 3/6、左锁、第 1 页。独立告警内重试保存，保留工具行。冷启动读最后确认记录。',warning='重玩未存'),
-  frame('p1full','保存中打开离开确认 · 320','有较早检查点。关闭留在本局，返回大厅按检查点恢复。',phase='saving',modal='leave'),
-  frame('p1full','离开确认中通关已保存 · 320','以非模态结果区提供观看起飞或返回航线。直接返航保留待看成果。',phase='saved')],
- [frame('p51','存档保护 · 可用检查点 · 320','大厅主动处理存档；点恢复本局才尝试切换。回大厅保留原记录。',modal='protect'),
-  frame('p51','恢复写入失败 · 320','重试恢复或返回大厅。原记录和最后确认检查点继续受保护。',modal='protectfail')],
- [frame('p51four','开菜单前 · 320','进入面板 01 前。P51 已登船 4/6、左舱已锁、候船第 2 页。舱内金色虚线为选中的重型 F，撤销可用。',page=1,selected='F'),
-  frame('p51four','取消后点「继续游戏」 · 320','从面板 03 点「继续游戏」。盘面、左锁、第 2 页和选中 F 均与面板 12 相同。撤销历史与无透传待交互验收。',page=1,selected='F')],
- [frame('p51four','音乐关 · 320','从面板 01 点「音乐」一整行。音乐立即关闭，音效保持开；当前菜单继续可用。',page=1,selected='F',modal='menu',prefs=(False,True,False)),
+ [frame('p51four','开菜单前 · 320','P51 已登船 4/6、左舱已锁、候船第 2 页。舱内金色虚线为选中的重型 F，撤销可用。',page=1,selected='F'),
+  frame('p51four','取消后继续游戏 · 320','盘面、左锁、第 2 页和选中 F 均与开菜单前相同。关闭输入不透传。',page=1,selected='F'),
+  frame('p51','确认重玩 · 同题初局 · 320','立即恢复 3/6、左锁和第 1 页。自动记录新局，不显示保存状态。')],
+ [frame('p51four','音乐关 · 320','点「音乐」一整行。音乐立即关闭，音效保持开；当前菜单继续可用。',page=1,selected='F',modal='menu',prefs=(False,True,False)),
   frame('p51four','音乐、音效关 · 320','再点「音效」一整行，两项均为关。继续游戏是唯一可见的回局入口。',page=1,selected='F',modal='menu',prefs=(False,False,False)),
-  frame('p51four','音乐、音效关 · 390','标准屏使用相同三行开关和单一回局出口。开关用「开／关」文字和滑钮位置共同表达。',390,page=1,selected='F',modal='menu',prefs=(False,False,False))]
- ,[frame('p51four','普通离开 · 保存失败 · 320','有上次检查点。继续编辑回局；离开回实际入口。',page=1,selected='F',modal='leaveretry'),
-  frame('p1full','满载已存 · 通关待登记 · 320','重试保存只尝试登记。先离开后仍可继续保存同一成果。',phase='pending'),
-  frame('p51','旅程无法恢复 · 320','旧档可隔离时才提供另开旅程，点后仍需确认。',modal='protectstart')]
- ,[frame('p51four','偏好暂未保存 · 320','当前会话使用新偏好，冷启动只读取已确认值。',modal='menufail')]
+  frame('p51four','音乐、音效关 · 390','标准屏使用相同三行开关和单一回局出口。开关立即生效并在后台记录。',390,page=1,selected='F',modal='menu',prefs=(False,False,False))]
  ],'session-menu-lowfi.png')
 
 def diagram(w,title,lines,actions,section=''):
@@ -785,7 +733,7 @@ sheet('15','分页、抓取与撤销补帧','固定原槽、离屏选中、袋�
 
 sheet('16','P39 · 跨区末步','末步优先解释全员登船。试放与自动完成两帧使用正式题卡占格。',[
  [frame('p39last','合法末块 · 松手前','G 横跨转区边界，试放时仍为 6/7。',note='松手后全员登船',ghost=data['lastGhost'],hint_piece='G',page=1,phase='drag'),
-  frame('p39full','合法末块 · 已提交','7/7 即冻结并开始保存，无需额外确认。',phase='saving',page=1)]
+  frame('p39full','合法末块 · 已提交','7/7 直接显示非模态通关结果，无需等待记录。',phase='saved',page=1)]
  ],'p39-final-lowfi.png')
 
 sheet('17','学习链与中断断点','正式题面复演。题号、格位和阶段供策划及测试；玩家只看当前规则。',[
@@ -886,11 +834,11 @@ no_result = ('暂未找到合适的一步', [], ['重试','×'])
 p39_block = '右舱暂不能旋转：重型伙伴跨过转区边界'
 target_f = next(p['cells'] for p in data['p51four']['pieces'] if p['id']=='F')
 
-sheet('06','提示纸签 · 两档帮助','同一纸签切换帮助深度。跨页保留授权，辅助记录在实际展示后异步保存。',[
+sheet('06','提示纸签 · 两档帮助','同一纸签切换帮助深度。跨页保留授权；内部记录不改变提示界面。',[
  [frame('p1','方向提示 · 320','同一纸签只提示当前关系。',paper=direction,direction_mark=True),
   frame('p1','具体动作 · 320','玩家主动请求后展示。对象、动作、目标同屏。',paper=p01_step,ghost=data['hintCells'],hint_piece='A'),
   frame('p1','关闭 · 320','同一关闭动作撤掉纸签和指向。')],
- [frame('p1','查找中与保存异常 · 320','关闭取消查找，独立告警可重试。',paper=waiting,warning=True),
+ [frame('p1','查找中 · 320','关闭可取消查找；棋盘仍可编辑，不显示记录状态。',paper=waiting),
   frame('p1','超时 · 320','查找超时不用于判断不可达。',paper=timeout),
   frame('p1','无结论 · 320','仅说明没有合适的一步。',paper=no_result)],
  [frame('p51preF','P51 异页方向 · 320','仅有方向档授权，普通滑动也可抵达目标页。',paper=locate_direction,loc=True),
@@ -908,48 +856,29 @@ sheet('06','提示纸签 · 两档帮助','同一纸签切换帮助深度。跨�
 sizes=(320,390,430)
 sheet('13','复杂状态 · 三尺寸','同态设计对照。安全区、抓取、正文可读性与触控待实机。',[
  [frame('p39cross',f'P39 · {w}','标真实跨线，保留合法占格和锁侧。',w,note=p39_block) for w in sizes],
- [frame('p51preF',f'P51 · {w}','保存告警和异页待展示分区。',w,paper=locate_step,loc=True,warning=True) for w in sizes],
- [frame('p1full',f'P01 · {w}','满载盘面未保存。关闭回棋盘，两个业务动作去向不同。',w,phase='failed',modal='leave') for w in sizes]
+ [frame('p51preF',f'P51 · {w}','异页待展示与棋盘分区，不显示记录状态。',w,paper=locate_step,loc=True) for w in sizes],
+ [frame('p1full',f'P01 · {w}','满载直接显示非模态结果；观看起飞与返回均可用。',w,phase='saved') for w in sizes]
  ],'complex-sizes-lowfi.png')
 
-sheet('01','满载保存与成果交接','P01 · 满载仍见同一棋盘。风险确认仅用于可能损失的离开。',[
+sheet('01','自动完成与成果交接','P01 · 满载仍见同一棋盘。结果与离开均不等待本机记录。',[
  [frame('p1one','最后落位前 · 320','最后一步合法松手才到 2/2。'),
-  frame('p1full','正在保存 · 320','保留完整棋盘与 2/2。',phase='saving'),
-  frame('p1full','盘面未存 · 320','可重试同一成果或发起返回。',phase='failed')],
- [frame('p1full','离开风险 · 320','关闭留在原局。确认保存返航后可取消预约。',phase='failed',modal='leave'),
-  frame('p1full','通关已保存 · 390','非模态结果，玩家决定是否观看起飞。',390,phase='saved'),
-  frame('p1full','大屏保存失败 · 430','重试同一成果，不重复登记。',430,phase='failed')],
- [frame('p1full','标准屏保存失败 · 390','与小屏同态。',390,phase='failed'),
-  frame('p1full','观看起飞 · 390','演出开始即可跳过，返回航线仍可用。',390,phase='flight')]
+  frame('p1full','全员就位 · 320','完整棋盘保留；可观看起飞或直接返航。',phase='saved'),
+  frame('p1full','全员就位 · 390','390 使用同一结果与两个出口。',390,phase='saved')],
+ [frame('p1full','全员就位 · 430','430 不增加保存状态或额外确认。',430,phase='saved'),
+  frame('p1full','观看起飞 · 390','演出开始即可跳过，返回航线仍可用。',390,phase='flight'),
+  frame('p1full','观看起飞 · 320','小屏同样保留跳过和直接返航。',phase='flight')]
  ],'completion-lowfi.png')
 
-def recovery_picker():
- f=Frame(320)
- center(f,75,'选择要恢复的进度',19,DEEP,1)
- for i,(title,detail) in enumerate([
-     ('P51 · 4/6 · 今天 14:32','恢复 P51 摆放，其他记录可找回'),
-     ('P39 · 4/7 · 今天 13:58','恢复 P39 摆放，通关与收藏保留')]):
-  y=117+i*133
-  f.box(22,y,276,116,PARCH,EDGE,10)
-  center(f,y+19,title,15,DEEP,1)
-  center(f,y+42,detail,13)
-  f.action(34,y+60,252,44,'恢复这段进度',major=i==0,sz=14)
- f.action(22,410,276,44,'回大厅',sz=14)
- f.check('选择恢复点')
- return f
+sheet('11','续局与资源出口','正常续局直接读取最近有效局面；资源异常与本机记录分开。',[
+ [frame('p51four','中断前 · P51','保留 4/6、左锁、第 2 页和撤销历史。',page=1,selected='F'),
+  record('大厅 · 继续 P51',['船舱拼装 · 当前进度'],['继续 P51','航线'],'主按钮直接继续，不提供检查点列表'),
+  frame('p51four','续局 · P51','回到同一有效局面；清除选中与临时指向，不显示恢复播报。',page=1)],
+ [frame('p1','无可用记录 · P01 初局','直接显示本关 0/2 初局，不增加说明页或保存提示。'),
+  record('缺少必要资源',['本关资源暂未加载','最近有效摆放会保留'],['重新加载','返回'],'资源失败与本机记录分开'),
+  record('成果资源稍后看',['可稍后从航线查看本次成果'],['返回航线','回大厅'],'保留成果入口，不要求玩家处理记录')]
+ ],'resume-and-resources-lowfi.png')
 
-sheet('11','普通返回与恢复进度','迟到成功直接完成原返回，可逆恢复从记录条目进入。',[
- [record('普通返回 · 已保存',['同版本迟到成功','原意图有效，直接回实际入口'],['继续 P51'],'目的页面示意，局内没有成功弹窗'),
-  ('多个兼容点',recovery_picker(),'只恢复所选项。未选中的点仍可由大厅找回。'),
-  frame('p51','仅本局盘面受损','重开本关不清除已得成果。',modal='protectboard')],
- [frame('p51','原档暂不能隔离','保留原档，只可回大厅。',modal='protectver'),
-  frame('p51','另开旅程确认','能隔离且另存才切换。',modal='protectstart'),
-  record('大厅 · 恢复进度',['检查点受保护'],['恢复进度','航线'],'主动进入，返回不循环')],
- [record('成果已保存',['成果已保存，可稍后从航线查看'],['返回航线','回大厅'],'资源失败不撤销已得成果'),
-  record('缺少必要资源',['本关资源暂未加载','已保存的摆放保留'],['重新加载','返回'],'可返回原入口')]
- ],'recovery-choices-lowfi.png')
-
-def lobby(ready=False, cross=False, editor=False):
+def lobby(cross=False, editor=False):
  f=Frame(320)
  f.action(14,12,44,44,'菜单',which='menu')
  f.box(21,73,278,50,PARCH,EDGE,10)
@@ -960,9 +889,8 @@ def lobby(ready=False, cross=False, editor=False):
   action=None
  else:
   title='继续 P13' if cross else '继续 P02' if editor else '继续 P01'
-  subtitle='船舱拼装 · 当前进度' if editor else '棋盘已保存，继续记录成果'
-  action=('前往下一站 · P12' if cross else '待看成果 · P01' if ready
-          else '待保存成果 · P01') if editor else None
+  subtitle='船舱拼装 · 当前进度' if editor else '船舱拼装 · 继续本次成果'
+  action='前往下一站 · P12' if cross else '待看成果 · P01' if editor else None
  f.box(82,156,156,116,PARCH,EDGE,14)
  if cross and not editor:
   ellipse(f,106,192,31,31,colors['A'])
@@ -985,33 +913,23 @@ def lobby(ready=False, cross=False, editor=False):
  f.check(title)
  return f
 
-sheet('10','P01 · 棋盘已保存，重启接回','同一成果编号；大厅主动作带实际题号。',[
- [frame('p1full','登记失败 · 320','已存棋盘允许离开并恢复同一结果。',phase='pending'),
-  ('大厅继续 · 320',lobby(),'继续 P01，接回同一 2/2。'),
-  frame('p1full','接回并续办 · 320','同一成果自动续办。',phase='saving',note='正在记录通关')],
- [frame('p1full','登记失败 · 390','保持完整盘面。',390,phase='pending'),
-  frame('p1full','接回并续办 · 390','不会重复登记。',390,phase='saving',note='正在记录通关')],
- [('切换 P02 成功',lobby(editor=True),'P02 占编辑槽，P01 待保存成果独立。'),
-  ('切换 P02 失败',lobby(),'仍可继续 P01 原满载结果。')]
- ],'p01-pending-recovery-lowfi.png')
+sheet('10','P01 · 通关与续局','满载直接显示结果；大厅继续与待看成果使用实际题号。',[
+ [frame('p1full','全员就位 · 320','2/2 后直接显示结果；观看起飞和返回均不等待记录。',phase='saved'),
+  ('大厅继续 · 320',lobby(),'继续 P01，接回同一通关结果。'),
+  frame('p1full','同结果接回 · 320','保留同一 2/2 棋盘与可用出口。',phase='saved')],
+ [frame('p1full','全员就位 · 390','390 使用相同非模态结果。',390,phase='saved'),
+  ('切换 P02 · 大厅',lobby(editor=True),'P02 占编辑位，P01 待看成果独立保留。'),
+  frame('p2','继续 P02 · 编辑局','查看或退出 P01 成果不替换 P02 局面。')]
+ ],'p01-completion-resume-lowfi.png')
 
-sheet('18','保存、恢复与交接边界','迟到回执只推进对应记录。成功、结果及下一步不再重复确认。',[
- [frame('p1full','盘面待核对 · 320','离开前仅承诺可验证检查点。',phase='saving',note='正在确认保存状态',modal='leaveunknown'),
-  frame('p1full','盘面已确认 · 320','登记待核对，仍可回实际入口。',phase='saving',note='棋盘已保存，正在确认通关记录'),
-  frame('p1full','登记成功 · 320','留局显示非模态结果。',phase='saved')],
- [frame('p1full','预约返航 · 320','可取消返回，保存继续。',phase='scheduled'),
-  frame('p1full','预约失败 · 320','预约清除，重试只保存。',phase='failed'),
-  frame('p1full','登记未确认 · 320','仍保有棋盘，重试先核对同一成果。',phase='unknown',note='棋盘已保存，暂未确认通关记录')],
- [frame('p51four','普通返回短等 · 320','暂停盘面输入。宿主返回取消离开。',page=1,warning='正在确认保存状态',short_wait=True),
-  frame('p51four','普通返回风险 · 320','只开一次，迟到成功直接离开。',page=1,modal='leaveordinary'),
-  frame('p51four','普通返回重试 · 320','重试仍绑定原版本与去向。',page=1,modal='leaveretry')],
- [('大厅 · P01 待保存',lobby(editor=True),'P02 仍可编辑。'),
-  ('大厅 · P01 待看',lobby(ready=True,editor=True),'回执只改变对应成果入口。'),
-  frame('p51four','留局告警 · 320','取消返回后保持编辑，旧回执不再导航。',warning=True)],
+sheet('18','成果交接与中断','正常结果、待看成果与跨星续接；不增加保存事务。',[
+ [frame('p1full','P01 · 全员就位','满载直接显示结果，可观看起飞或返回。',phase='saved'),
+  ('大厅 · 编辑局与待看成果',lobby(editor=True),'主按钮继续 P02，独立入口查看 P01。'),
+  frame('p2','继续 P02 · 编辑局','查看成果后返回，P02 当前进度保持。')],
  [record('P12 · 收到明信片',['新伙伴与末片同屏','明信片已收齐'],['查看伙伴','前往下一站'],'摘要可见即记已看'),
   ('大厅 · 有编辑局',lobby(cross=True,editor=True),'待跨星动作与只读预告独立。'),
   ('大厅 · 无编辑局',lobby(cross=True),'主动作显示实际目的地，预告仍独立。')]
- ],'recovery-edge-cases-lowfi.png')
+ ],'handoff-resume-lowfi.png')
 
 # Reuse the original P39 replay states for release and block comparisons.
 sheet('09','P39 · 松手前看见阻转','同一候选格、真实跨线与放置结果。',[

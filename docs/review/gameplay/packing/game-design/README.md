@@ -1,6 +1,6 @@
 # 船舱拼装 · 产品方案审查
 
-> 历史评审索引。下文的图稿编号、旧交互与通过记录对应当时版本。同名低保真链接现指向后续修订稿，不能作历史画面证据。当前执行口径见[二次审批](product-design-review.md)。
+> 历史评审索引。下文的图稿编号、旧交互与通过记录对应当时版本。同名低保真链接现指向后续修订稿，不能作历史画面证据。当前执行口径见[二次审批及后续决策](product-design-review.md)。2026-11-11 决策 C 已将保存与续局改为无感记录：旧保存失败、恢复中心、延迟返航及待登记成果不再作为目标；下文相关结果只描述历史构建。
 
 本目录保存船舱拼装的**产品方案层**审查结论：规则口径、状态机边界、玩家心理阻力、防呆设计、多端适配与关卡节奏。
 
@@ -20,8 +20,8 @@
 | --- | --- | --- | --- |
 | PR-01 | 局内状态权限与满载抢占 | [总 PRD 权限表](../../../../game-design/gameplay/packing/planning/PRD.md#局内状态与权限) · [满载状态及验收](../../../../game-design/gameplay/packing/planning/completion/completion.md#验收条件) | 拖放取消和保存门槛通过；满载后菜单仍可用。 |
 | PR-02 | 成果确认、首次展示与恢复 | [完成交接表](../../../../game-design/gameplay/packing/planning/completion/completion.md#成果交接与恢复) | 保存登记、普通首通和部分章末断点通过；成果首屏、直接返航及重玩继续目标有偏差。 |
-| PR-03 | 保存失败、重试及有告知的离开 | [保存失败与重试](../../../../game-design/gameplay/packing/planning/session-menu/session-menu.md#保存失败与重试) · [离开确认](../../../../game-design/gameplay/packing/planning/session-menu/session-menu.md#离开确认) | 失败保盘、重试与冷启动回读通过；计数、重试位置和离开确认未达规格。 |
-| PR-04 | 坏档保护与自助恢复 | [存档保护与自助恢复](../../../../game-design/gameplay/packing/planning/session-menu/session-menu.md#存档保护与自助恢复) | 原档保护与已知迁移通过；保护页及自助恢复分支缺失。 |
+| PR-03 | 无感记录与直接离开；历史项为保存失败和重试 | [当前自动记录](../../../../game-design/gameplay/packing/planning/session-menu/session-menu.md#自动记录与内部保护) · [直接离开](../../../../game-design/gameplay/packing/planning/session-menu/session-menu.md#普通离开与中断) | 历史构建的失败保盘、重试与冷启动回读结果仅留档，不再作为新版界面目标。 |
+| PR-04 | 内部数据保护；历史项为自助恢复 | [当前内部保护](../../../../game-design/gameplay/packing/planning/session-menu/session-menu.md#自动记录与内部保护) | 原档保护与已知迁移结果保留；新版不提供多检查点恢复中心。 |
 | PR-05 | 具体一步的承诺及异常降级 | [第三层动作与降级](../../../../game-design/gameplay/packing/planning/hint-drawer/hint-drawer.md#具体动作与降级) · [提示验收](../../../../game-design/gameplay/packing/planning/hint-drawer/hint-drawer.md#验收条件) | 可执行提示、超时可重试和多项取消通过；告知、清除与异页记账未达规格。 |
 
 ## P0 本地实装验收记录
@@ -70,12 +70,12 @@
 | PR-13 | 只读查看和附近旋转 | [规格](../../../../game-design/gameplay/packing/planning/board-states/board-states.md#伙伴操作与撤销) | P39 只读查看、动画禁用与 P05 附近旋转已画。P51 同态查看和无透传走查待验。 |
 | PR-14 | 撤销反馈及重玩边界 | [规格](../../../../game-design/gameplay/packing/planning/board-states/board-states.md#p1-验收) | 待反馈和续局历史走查。 |
 | PR-15 | 揭示、收起与清除 | [规格](../../../../game-design/gameplay/packing/planning/hint-drawer/hint-drawer.md#异页与展示) | 揭示前说明、异页定位、收起和清除后已画。遮挡、过期及辅助事实走查待验。 |
-| PR-16 | 纸签让位与触区归属 | [规格](../../../../game-design/gameplay/packing/planning/hint-drawer/hint-drawer.md#验收条件) | 320 等待＋保存告警和局部阻挡＋关系已画。短错误抢占恢复、命中与防误触待验。 |
+| PR-16 | 纸签让位与触区归属 | [规格](../../../../game-design/gameplay/packing/planning/hint-drawer/hint-drawer.md#验收条件) | 历史稿曾对照等待＋保存告警；新版已移除保存区域。短错误抢占恢复、命中与防误触待验。 |
 | PR-17 | 首教三个阶段 | [规格与静态核对](../../../../game-design/gameplay/packing/planning/onboarding/onboarding.md#320-分镜与静态核对) | 已补 320 开局、首次失败与恢复、成功退场，以及迁移和回看分镜。320 真机、交互与真人理解待验。 |
 | PR-18 | 冷启动首屏 | [规格](../../../../game-design/gameplay/packing/planning/session-menu/session-menu.md#冷启动恢复决策) | 待逐断点后台、强退和迟到回执走查。 |
 | PR-19 | 大厅继续与切题 | [规格](../../../../game-design/gameplay/packing/planning/session-menu/session-menu.md#大厅继续与切题) | 待补切题确认及待看入口，待切换失败和恢复走查。 |
 | PR-20 | 慢想与历史记录 | [规格](../../../../game-design/gameplay/packing/planning/session-menu/session-menu.md#慢想与旧记录) | 待六道旧挑战、P09／P12 旧几何和待交接档验证。 |
-| PR-21 | 弱网、本机及跨入口 | [规格](../../../../game-design/gameplay/packing/planning/session-menu/session-menu.md#弱网与本机存档) | 待资源、断网、不可写和网页／微信实测。 |
+| PR-21 | 离线、本机及跨入口 | [规格](../../../../game-design/gameplay/packing/planning/session-menu/session-menu.md#离线资源与本机记录) | 待资源、断网和网页／微信实测；本机异常只做内部验证。 |
 | PR-22 | 逐题可复演证据 | [规格](../../../../game-design/gameplay/packing/planning/level-design/levels.md#逐关合法见证) · [逐题 JSON](../packing-witness-verification.json) | 60 条见证、616 次有效动作、215 次放置相位检查及 60 个误放已复算，玩家反馈待验。 |
 | PR-23 | 正式与一期独立开场 | [规格](../../../../game-design/gameplay/packing/planning/level-design/overview.md#正式旅程与一期候选的开场验收) | 待两线与五分钟短切片真人验证。 |
 | PR-24 | 作者见证、教学和提示 | [规格](../../../../game-design/gameplay/packing/planning/level-design/levels.md#重点题的教学与专项走查) | P44、P51–P53 部分规则已复算。待专项补图与教学走查。 |
@@ -86,7 +86,7 @@
 
 | 编号 | 主题 | 规则与验收入口 | 证据状态 |
 | --- | --- | --- | --- |
-| PR-27 | 重玩确认保留可见的损失范围 | [重玩影响与验收](../../../../game-design/gameplay/packing/planning/session-menu/session-menu.md#重玩确认的影响范围) | 320／390 同一 4/6 局面的父菜单、确认与取消后已画。320 补了开菜单前／取消后继续游戏的原局对照，另有重玩写入失败分镜。撤销历史、宿主返回、无透传、失败恢复和无讲解理解待验。 |
+| PR-27 | 重玩确认保留可见的损失范围 | [重玩影响与验收](../../../../game-design/gameplay/packing/planning/session-menu/session-menu.md#重玩确认的影响范围) | 320／390 同一 4/6 局面的父菜单、确认与取消后已画。320 补了开菜单前、取消后继续游戏及确认后初局。撤销历史、宿主返回、无透传和无讲解理解待验；历史写入失败分镜已退役。 |
 | PR-28 | 资料身份、权威及版本编号 | [资料身份与编号](../../../../game-design/gameplay/packing/planning/PRD.md#资料身份与编号引用) · [路线和章节对照](../../../../game-design/gameplay/packing/planning/level-design/overview.md#路线和章节对照) | 文档链接、P31／003 映射及图册分类已核对。未来补图和运行采集按该口径登记，已有图稿和运行证据仍各自验收。 |
 
 ## 审查文件
