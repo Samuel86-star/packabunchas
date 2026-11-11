@@ -22,7 +22,7 @@ const requirements=kind=>['sky','paper',...(kind==='packing'?(journey?.currentGa
 const ui={selected:null,reference:false,bridgeLower:false,bridgeYaw:0,packingPage:0,cabinPreview:null,signalPan:null,signalPreview:null,signalHint:null,erase:false,stroke:[],runFrame:0};
 let journey=null,diagram=null,gesture=null,contacts=new Set(),serial=0,ready=false,hidden=false,message='',resources=null,panel=null;
 let signalCheck=0,signalOffer=null,restoreNoticeTimer;
-const saveIssueMessage={exit:'排布还没保存。',reset:'新初局还没保存。',result:'星讯已译读，成果待保存。',acknowledge:'返航还没保存。'};
+const unsavedSignalMessage={exit:'这次排布还没存好',reset:'新局还没存好','restore-reset':'旧局还没存好',result:'来信还没存好',hint:'指引还没存好'};
 const params=new URLSearchParams(location.search),opening=document.body.dataset.route==='opening';
 const practice=opening&&PRACTICE_IDS.includes(params.get('practice'))?params.get('practice'):null;
 const routeIds=practice?[practice]:opening?OPENING_IDS:DEFAULT_SLICE_IDS;
@@ -111,7 +111,7 @@ signalHintClose.setAttribute('aria-label','关闭提示');
 signalHint.append(signalHintCopy,signalHintMore,signalHintClose);
 document.querySelector('header').append(signalHint);
 
-function paint(){if(!ready||journey?.view!=='play')return;const height=boardHeight(journey.currentGame),ratio=Math.min(devicePixelRatio||1,2);if(canvas.height!==height*ratio||canvas.width!==WIDTH*ratio){canvas.width=WIDTH*ratio;canvas.height=height*ratio;}ctx.setTransform(ratio,0,0,ratio,0,0);const session=gesture?.signal?{...gesture.session}:journey.session;if(ui.signalPan)session.state={...session.state,camera:ui.signalPan};diagram=drawBoard(ctx,{game:journey.currentGame,session,assets:resources,ui});$('board-note').textContent=diagram.note;if(diagram.caption)$('goal').textContent=restoreNoticeTimer&&journey.currentGame.kind==='signal'?'已恢复上次保存的排布。':diagram.caption;
+function paint(){if(!ready||journey?.view!=='play')return;const height=boardHeight(journey.currentGame),ratio=Math.min(devicePixelRatio||1,2);if(canvas.height!==height*ratio||canvas.width!==WIDTH*ratio){canvas.width=WIDTH*ratio;canvas.height=height*ratio;}ctx.setTransform(ratio,0,0,ratio,0,0);const session=gesture?.signal?{...gesture.session}:journey.session;if(ui.signalPan)session.state={...session.state,camera:ui.signalPan};diagram=drawBoard(ctx,{game:journey.currentGame,session,assets:resources,ui});$('board-note').textContent=diagram.note;if(diagram.caption)$('goal').textContent=restoreNoticeTimer&&journey.currentGame.kind==='signal'?'已找回上次排布':diagram.caption;
  if(ui.signalStep&&!signalHint.hidden){
   const {id,text:instruction}=ui.signalStep;
   const text=diagram.hintDirection?`把 ${id} 卡拖到落点。向${diagram.hintDirection}移纸查看。`:instruction;
@@ -167,27 +167,41 @@ function render(){
   if(stage==='relation')signalHintText.textContent=({
    read:'七张已接好，现在可以译读。',
    done:offer?.canRead?'这一步已接好，可以译读。':'这一步已完成，继续比对两对图案。',
-   'save-failed':'指引暂未保存，可以再试一次。',
    timeout:'先比对空边上的两对图案。',
   })[offer?.status]??'同一条缝的两对图案都要相同。';
-  signalHintMore.hidden=stage==='step'||stage==='relation'&&!['available','replay','save-failed'].includes(offer?.status);
-  signalHintMore.textContent=stage==='observe'?'再给一点':offer?.status==='replay'?'回看指引':offer?.status==='save-failed'?'重试':'下一步免费';
+  signalHintMore.hidden=!!issue||stage==='step'||stage==='relation'&&!['available','replay'].includes(offer?.status);
+  signalHintMore.textContent=stage==='observe'?'再给一点':offer?.status==='replay'?'回看指引':'看一步';
+  signalHintClose.disabled=!!issue;
  }
  $('session-nav').hidden=view!=='play'||!ready;$('settings').disabled=!!(data.pendingResult||issue);$('help').disabled=$('settings').disabled;
- $('notice').textContent=(game?.kind==='signal'&&!journey.blocked&&saveIssueMessage[issue?.kind])||journey.warning||message;
+ $('notice').textContent=(game?.kind==='signal'&&issue?.status!=='protected'&&
+  (issue?.kind==='acknowledge'?'来信已存好，返回还没确认':issue?.status==='unsaved'&&unsavedSignalMessage[issue.kind]))||journey.warning||message;
  $('notice').hidden=!$('notice').textContent;
  $('retry-save').hidden=!journey.warning||journey.blocked;
- $('retry-save').textContent=issue?.kind==='exit'||issue?.kind==='acknowledge'?'重试保存并返回':'重试保存';
- $('retry-save').onclick=()=>{if(journey.retrySave(issue?.id??null)&&issue?.kind==='reset')message='已回到本关初始布局。';refresh();};
- $('save-recovery').hidden=issue?.kind!=='exit'&&(issue?.kind!=='reset'||journey.blocked);
- $('save-recovery').textContent=issue?.kind==='exit'?'继续游戏':'恢复上次保存';
+ $('retry-save').textContent='重试';
+ $('retry-save').onclick=()=>{
+  if(journey.retrySave(issue?.id??null)){
+   if(issue?.kind==='reset')message='已回到本关初始布局。';
+   if(issue?.kind==='restore-reset'){resetPresentation();showRestored();}
+   if(issue?.kind==='hint'){
+    ui.signalStep=journey.revealSignalHint();
+    ui.signalHint='step';
+    signalOffer=null;
+   }else syncSignalHint();
+  }
+  refresh();
+ };
+ $('save-recovery').hidden=journey.blocked||!(issue?.kind==='exit'||issue?.kind==='reset'||issue?.kind==='hint'&&issue.status==='unsaved');
+ $('save-recovery').textContent=issue?.kind==='reset'?'恢复旧局':'继续玩';
  $('save-recovery').onclick=()=>{
   if(issue?.kind==='exit'&&journey.continueAfterFailedExit(issue.id)){message='';syncSignalHint();}
   if(issue?.kind==='reset'&&journey.restoreBeforeFailedReset(issue.id)){resetPresentation();showRestored();}
+  if(issue?.kind==='hint'&&journey.continueAfterFailedHint(issue.id)){closeSignalDrawer();}
   refresh();
  };
  $('save-copy').hidden=!journey.blocked;$('exit').hidden=view!=='play'||!!issue;$('exit').disabled=!!data.pendingResult;
  $('acknowledge').disabled=!!issue;
+ $('acknowledge').textContent=game?.kind==='signal'?'收好返航':'收好成果，返回航线';
  $('route').hidden=view!=='route'||!ready;$('play').hidden=view!=='play'||!ready;$('result').hidden=view!=='result'||!ready;$('tools').hidden=view!=='play'||!ready;$('loading').hidden=ready;
  if(!ready)return;
  $('scope').textContent=practice?'专项操作验证 · 测试配置与现有净图':opening?'开场16关开发切片 · 非正式主线':'开发切片 · 五道代表配置，非正式150关';

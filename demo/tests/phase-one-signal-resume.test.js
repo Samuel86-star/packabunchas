@@ -16,7 +16,7 @@ async function fixture(){
  const open=()=>openJourney({storage,ids:[id]});
  const journey=await open();
  await journey.enter(id);
- return {journey,open,bytes,fail:value=>{failing=value;}};
+ return {journey,open,bytes,storage,fail:value=>{failing=value;}};
 }
 
 test('canceled failed exit leaves the board playable and ignores a late retry for the old snapshot',async()=>{
@@ -38,20 +38,21 @@ test('canceled failed exit leaves the board playable and ignores a late retry fo
 
 test('a canceled exit whose bytes were written before readback failed can still save the next edit',async()=>{
  const bytes=new Map();
- let failRead=false,mode='normal';
+ let readsToFail=0,mode='normal';
  const storage={getItem(key){
-  if(failRead){failRead=false;throw Error('readback');}
+  if(readsToFail){readsToFail--;throw Error('readback');}
   return bytes.get(key);
  },setItem(key,value){
   if(mode==='quota')throw Error('quota');
   bytes.set(key,value);
-  if(mode==='readback')failRead=true;
+  if(mode==='readback')readsToFail=2;
  }};
  const journey=await openJourney({storage,ids:[id]});
  await journey.enter(id);
  journey.action(place('E',0,12));
  mode='readback';
  assert.equal(journey.exit().saved,false);
+ assert.equal(journey.saveIssue.status,'unknown');
  const old=journey.saveIssue.id;
  mode='quota';
  assert.equal(journey.continueAfterFailedExit(old),true);
@@ -103,6 +104,63 @@ test('failed letter save and failed return keep the same result until their own 
  assert.equal(resumed.data.pendingResult,null);
  assert.equal(resumed.data.cleared[id],true);
  assert.equal(resumed.acknowledgeResult().ok,false);
+});
+
+test('matching confirmation after a failed readback finishes the exit with one write',async()=>{
+ const {journey,storage,open}=await fixture();
+ const read=storage.getItem, write=storage.setItem;
+ let missed=false,writes=0;
+ storage.setItem=(key,value)=>{write(key,value);missed=true;writes++;};
+ storage.getItem=key=>{if(missed){missed=false;throw Error('readback');}return read(key);};
+ assert.equal(journey.exit().saved,true);
+ assert.equal(journey.saveIssue,null);
+ assert.equal(writes,1);
+ assert.equal((await open()).view,'route');
+});
+
+test('confirmation that encounters an external save protects those bytes immediately',async()=>{
+ const {journey,storage,bytes}=await fixture();
+ const external=JSON.stringify({...journey.data,view:'route',current:null});
+ storage.setItem=key=>{bytes.set(key,external);throw Error('interference');};
+ assert.equal(journey.exit().saved,false);
+ assert.equal(journey.saveIssue.status,'protected');
+ assert.equal(journey.blocked,true);
+ assert.equal(journey.retrySave(journey.saveIssue.id),false);
+ assert.equal(journey.continueAfterFailedExit(journey.saveIssue.id),false);
+ assert.equal(bytes.get(SLICE_SAVE_KEY),external);
+});
+
+test('restoring after unknown reset owns the old board and can retry without writing it twice',async()=>{
+ const {journey,storage,open,bytes}=await fixture();
+ journey.action(place('E',0,12));
+ const previous=journey.session,previousBytes=bytes.get(SLICE_SAVE_KEY);
+ const read=storage.getItem, write=storage.setItem;
+ let unreadable=false,fault='unknown',writes=0;
+ storage.getItem=key=>{if(unreadable)throw Error('readback');return read(key);};
+ storage.setItem=(key,value)=>{
+  if(fault==='unsaved')throw Error('quota');
+  write(key,value);writes++;
+  if(fault==='unknown')unreadable=true;
+ };
+ assert.equal(journey.action({type:'reset'}).saved,false);
+ const reset=journey.saveIssue;
+ assert.equal(reset.status,'unknown');
+ unreadable=false;fault='unsaved';
+ assert.equal(journey.restoreBeforeFailedReset(reset.id),false);
+ const restore=journey.saveIssue;
+ assert.equal(restore.kind,'restore-reset');
+ assert.equal(restore.status,'unsaved','the known new initial board is owned by this session');
+ assert.notEqual(restore.id,reset.id);
+ assert.equal(journey.retrySave(reset.id),false);
+ fault='unknown';
+ assert.equal(journey.retrySave(restore.id),false);
+ assert.equal(journey.saveIssue.status,'unknown');
+ assert.equal(bytes.get(SLICE_SAVE_KEY),previousBytes);
+ unreadable=false;fault='normal';
+ assert.equal(journey.retrySave(restore.id),true);
+ assert.equal(writes,2);
+ assert.deepEqual(journey.session,previous);
+ assert.deepEqual((await open()).session,previous);
 });
 
 for(const oldId of ['signal:02','signal:04'])test(`${oldId} keeps an older saved board and accepts a new board on the revised deck`,async()=>{

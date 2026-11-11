@@ -101,7 +101,7 @@ test('read reports missing cards before seam errors or disconnected groups',()=>
  assert.ok(result.state.report.bad.some(edge=>edge.contacts.length===2));
  assert.ok(result.state.report.bad.some(edge=>edge.contacts.length===3));
  assert.equal(result.state.report.connected,false);
- assert.equal(result.message,'纸面有6张，还差1张。');
+ assert.equal(result.message,'还差 1 张');
  assert.deepEqual(game.readFeedback(result.state.report).contacts,[]);
 });
 
@@ -114,14 +114,14 @@ test('read checks all seam lengths before any symbol mismatch, then checks conne
   ['A','E',2],['E','H',2],['H','I',3],
  ]);
  assert.equal(mixed.state.report.connected,false);
- assert.equal(mixed.message,'H与I：接触必须恰好两格。');
+ assert.equal(mixed.message,'这里贴了 3 格，只能贴 2 格');
  assert.deepEqual(game.readFeedback(mixed.state.report).contacts,mixed.state.report.bad[2].contacts);
  const panned=run(game,[{type:'pan',dx:12,dy:0}],board);
  assert.equal(game.reduce(panned,{type:'read'}).message,mixed.message);
 
  const wrongSymbols=run(game,[{type:'place',id:'I',x:16,y:10}],board);
  const mismatch=game.reduce(wrongSymbols,{type:'read'});
- assert.equal(mismatch.message,'A与E：两对符号必须分别相同。');
+ assert.equal(mismatch.message,'这一格图案不同');
  assert.deepEqual(game.readFeedback(mismatch.state.report).contacts,mismatch.state.report.bad[0].contacts);
  const disconnected=run(game,[
   {type:'place',id:'A',x:30,y:0},
@@ -131,7 +131,7 @@ test('read checks all seam lengths before any symbol mismatch, then checks conne
  const split=game.reduce(disconnected,{type:'read'});
  assert.equal(split.state.report.bad.length,0);
  assert.equal(split.state.report.connected,false);
- assert.equal(split.message,'仍有分开的卡组，请把七张接成一体。');
+ assert.equal(split.message,'还有 5 组没接通');
  assert.deepEqual(game.readFeedback(split.state.report).contacts,[]);
 });
 

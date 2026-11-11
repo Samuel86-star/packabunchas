@@ -66,10 +66,17 @@ test('signal commits the last visible geometry preview and never substitutes a d
   const placed=rules.reduce(state,result.action).state;
   assert.deepEqual(placed.poses.E,{x:2,y:1,r:0});
   assert.ok(rules.inspect(placed).bad.some(edge=>edge.a==='E'||edge.b==='E'),'bad seams remain legal trial placements');
-  assert.equal(input.finishSignalGesture(active,release,{...options,fits:()=>false}).action,undefined);
+  const rechecked=input.finishSignalGesture(active,release,{...options,fits:()=>false});
+  assert.equal(rechecked.action,undefined);
+  assert.equal(rechecked.reason,'overlap');
+  const outside={x:paper.x-1,y:54};
+  assert.equal(input.finishSignalGesture(active,outside,options).reason,'outside-paper');
+  assert.equal(input.finishSignalGesture(active,outside,options).action,undefined);
   input.updateSignalGesture(active,{x:54,y:54},paper,canPlace);
   assert.equal(active.preview.valid,false);
+  assert.equal(input.finishSignalGesture(active,{x:54,y:54},options).reason,'overlap');
   assert.equal(input.finishSignalGesture(active,{x:54,y:54},options).action,undefined);
+  assert.equal(input.finishSignalGesture(active,outside,options).reason,'outside-paper');
  }
 });
 test('outside, nonfinite and diagonal shortcuts cannot synthesize a legal route',()=>{

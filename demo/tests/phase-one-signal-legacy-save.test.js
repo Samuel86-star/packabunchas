@@ -150,7 +150,10 @@ test('a save that cannot be read back keeps the confirmed bytes and reports the 
   const raw = fixture(fixtureNames.inProgress);
   const map = new Map([[PREVIEW_KEY, raw]]);
   let unreadable = false;
-  const storage = {getItem: key => unreadable && key === PREVIEW_KEY ? null : map.get(key) ?? null,
+  const storage = {getItem(key) {
+    if (unreadable && key === PREVIEW_KEY) throw Error('readback');
+    return map.get(key) ?? null;
+  },
     setItem: (key, value) => map.set(key, value)};
   const journey = await openPreview(storage);
   assert.equal(journey.blocked, false);
@@ -160,6 +163,8 @@ test('a save that cannot be read back keeps the confirmed bytes and reports the 
   const exit = journey.exit();
   assert.equal(exit.ok, true);
   assert.equal(journey.saveIssue?.kind, 'exit', 'the unconfirmed exit is reported');
+  assert.equal(journey.saveIssue.status, 'unknown');
+  assert.equal(map.get(PREVIEW_KEY), confirmed);
   assert.match(journey.warning, /保存尚未确认/);
   // The board stays in memory and the player may retry the save.
   assert.equal(journey.session.state.poses.E.x, 0);

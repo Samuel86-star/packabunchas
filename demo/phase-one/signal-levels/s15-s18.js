@@ -492,3 +492,10 @@ export function getSignalLevelS15S18(id){
   if(!level)throw new Error(`Unknown signal level: ${id}`);
   return level;
 }
+
+export const SIGNAL_HINTS_S15_S18={
+ S15:{observe:'看看 A 卡下边的图案',relation:'换中间卡，下边也会变',preset:['A','B','C'],tray:['D'],target:'A'},
+ S16:{observe:'比较链的两个末端',relation:'同一张卡只能接一头',mode:'chain'},
+ S17:{observe:'看看接上 D 后还有哪条边',relation:'接不下去就挪开 D 卡',seam:['A','D'],target:'D'},
+ S18:{observe:'看看两组间还有谁',relation:'桥卡碰到的缝都要对齐',mode:'groups'},
+};

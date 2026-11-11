@@ -6,14 +6,14 @@
 
 ![星讯编织台设计母版](board.png)
 
-`initial-small.png`已同步纸面托盘和共用底栏，仍为九张开局0/7、三张一页、1/3页。与4/7主图不是同一状态，不纳入同状态尺寸对照；实际PNG尺寸见清单，不冒充320×568原尺寸适配验证。
+`initial-small.png`已同步纸面托盘和共用底栏，仍为九张开局0/7。图内三张一页、箭头与1/3仅保留容量取景，不是当前分页交互；横滑、圆点与相邻卡露头以[局内过程状态](../planning/board-states/board-states.md)为准。与4/7主图不是同一状态，不纳入同状态尺寸对照；实际PNG尺寸见清单，不冒充320×568原尺寸适配验证。
 
 - initial-small.png为九张开局容量参考，不能与4/7母版冒充同状态尺寸对照。
 - 候选每页容量是设计提案，运行规则与牌组以模型为准。
 
 cover直接复制本主图；states-sheet说明区域变化；sizes-sheet只比较相同局面。详细规则与待补项见[图册规范](README.md)。不保留重复的screenshots整屏集，生产几何和动态文字仍需来自真实数据。
 
-本轮更新ui-art与cover。现存状态／尺寸总图尚未重导，不能作为新母版的验收证据。[提示词与来源](../../../../../assets/art/reference/gameplay-ui-master/concept-update-manifest.json)。
+本轮更新ui-art与cover。现存状态／尺寸总图尚未重导，不能作为新母版的验收证据。图内动态计数、分页和按钮文字以策划当前规格为准。[提示词与来源](../../../../../assets/art/reference/gameplay-ui-master/concept-update-manifest.json)。
 
 ## 美术覆盖
 

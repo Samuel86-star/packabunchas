@@ -1,9 +1,9 @@
 const START = {id: 'E', x: 0, y: 12, r: 0};
 const COPY = {
-  first: '把这张卡拖到这里。',
-  five: '找两对一样的图案，再接一张。',
-  six: '用同样的方法，接上最后一张。',
-  seven: '七张到位，点「译读星讯」。',
+  first: '把卡拖到这里',
+  five: '对齐两对图案，再接一张',
+  six: '再对齐两对，接上最后一张',
+  seven: '七张齐了，点「译读星讯」',
   turn: '先选一张卡，再点「转向」。',
 };
 
@@ -36,11 +36,11 @@ function placementFeedback(game, before, after, action) {
   const edges = report.edges.filter(involved);
   const wrong = edges.find(edge => edge.contacts.length !== 2) ?? edges.find(edge => !edge.ok);
   if (wrong && wrong.contacts.length !== 2) {
-    return {copy: '让两对图案都对齐。', contacts: wrong.contacts.map(pair => ({...pair, match: false}))};
+    return {copy: `这里贴了 ${wrong.contacts.length} 格\n只能贴 2 格`, contacts: wrong.contacts.map(pair => ({...pair, match: false}))};
   }
-  if (wrong) return {copy: '这一格图案不同。', contacts: wrong.contacts.filter(pair => !pair.match)};
+  if (wrong) return {copy: '这一格图案不同', contacts: wrong.contacts.filter(pair => !pair.match)};
   if (!edges.length || !report.connected && Object.keys(after.poses).length === 5 && prior.connected) {
-    return {copy: '还没贴上，拖这张卡再试。', id: action.id};
+    return {copy: '还没接上\n拖卡贴上去', id: action.id};
   }
   const fresh = edges.filter(edge => !prior.edges.some(old => old.ok &&
     JSON.stringify(old.contacts) === JSON.stringify(edge.contacts)));

@@ -2,24 +2,39 @@
 export const SIGNAL_RULES_VERSION = 1;
 export const DEFAULT_SIGNAL_DECK={A:[5,1,5,0,4,1],B:[1,2,3,3,1,0],C:[0,2,2,3,5,1],D:[5,4,2,3,1,5],E:[4,1,4,4,2,4],F:[5,4,1,4,1,2],G:[3,3,0,0,3,1],H:[1,2,4,3,1,0],I:[2,2,3,3,0,0]};
 
+export function signalGroups(report, ids) {
+ const remaining=new Set([...ids].sort()),groups=[];
+ for(const id of remaining){
+  remaining.delete(id);
+  const group=[id];
+  for(const member of group)for(const edge of report.edges){
+   if(!edge.ok)continue;
+   const other=edge.a===member?edge.b:edge.b===member?edge.a:null;
+   if(remaining.delete(other))group.push(other);
+  }
+  groups.push(group.sort());
+ }
+ return groups.sort((a,b)=>b.length-a.length||a[0].localeCompare(b[0]));
+}
+
 function readFeedback(report) {
  const {count,bad,ok}=report;
- if(count<7)return {message:`纸面有${count}张，还差${7-count}张。`,contacts:[]};
- if(count>7)return {message:`纸面有${count}张，收回${count-7}张即可。`,contacts:[]};
+ if(count<7)return {message:`还差 ${7-count} 张`,contacts:[]};
+ if(count>7)return {message:`收回 ${count-7} 张`,contacts:[]};
  const wrongLength=bad.find(edge=>edge.contacts.length!==2);
  if(wrongLength)return {
-  message:`${wrongLength.a}与${wrongLength.b}：接触必须恰好两格。`,
+  message:`这里贴了 ${wrongLength.contacts.length} 格，只能贴 2 格`,
   contacts:wrongLength.contacts,
  };
  const mismatch=bad[0];
  if(mismatch)return {
-  message:`${mismatch.a}与${mismatch.b}：两对符号必须分别相同。`,
+  message:'这一格图案不同',
   contacts:mismatch.contacts.filter(contact=>!contact.match),
  };
- return {
-  message:ok?'七张卡连成完整星讯；真实排布已保存。':'仍有分开的卡组，请把七张接成一体。',
-  contacts:[],
- };
+ if(ok)return {message:'七张已经连成一组',contacts:[]};
+ const linked=new Set(report.edges.flatMap(({a,b})=>[a,b]));
+ const groups=count-linked.size+signalGroups(report,linked).length;
+ return {message:`还有 ${groups} 组没接通`,contacts:[]};
 }
 
 export function createSignalRules({deck=DEFAULT_SIGNAL_DECK, initialPoses={}, initialTurns={}, viewport={cols:11,rows:12}}={}) {
@@ -49,7 +64,7 @@ function reduce(s,a){const no=message=>({state:s,message});if(!a)return no('请�
  if(a.type==='focus'){const cs=IDS.flatMap(id=>cells(s,id));const camera=cs.length?{x:Math.floor((Math.min(...cs.map(c=>c.x))+Math.max(...cs.map(c=>c.x))+1-viewport.cols)/2),y:Math.floor((Math.min(...cs.map(c=>c.y))+Math.max(...cs.map(c=>c.y))+1-viewport.rows)/2)}:{x:0,y:0};return {state:{...s,camera},history:false,message:'观察窗口回到当前排布中央。'};}
  if(!IDS.includes(a.id))return no('先点选一张卡。');const id=a.id;
  if(a.type==='return'){if(!s.poses[id])return no('这张卡已在手中。');const poses={...s.poses};delete poses[id];return {state:{...s,poses,report:null},message:'卡已收回，其他卡的位置与朝向保留。'};}
- if(a.type==='rotate'){const r=(s.turns[id]+1)%4,p=s.poses[id];if(p&&!fits(s,id,{...p,r}))return no('旋转会压住另一张卡，先取回或移到空处。');return {state:{...s,turns:{...s.turns,[id]:r},poses:p?{...s.poses,[id]:{...p,r}}:s.poses,report:null},message:'卡片和六枚符号一起转向；没有翻到另一套符号。'};}
+ if(a.type==='rotate'){const r=(s.turns[id]+1)%4,p=s.poses[id];if(p&&!fits(s,id,{...p,r}))return no('转向会重叠，先移开再转向');return {state:{...s,turns:{...s.turns,[id]:r},poses:p?{...s.poses,[id]:{...p,r}}:s.poses,report:null},message:'卡片和六枚符号一起转向；没有翻到另一套符号。'};}
  if(a.type==='place'){const p={x:a.x,y:a.y,r:s.turns[id]};if(!fits(s,id,p))return no('纸卡不能重叠，松手后保持原位。');if(JSON.stringify(s.poses[id])===JSON.stringify(p))return no('位置没有变化。');return {state:{...s,poses:{...s.poses,[id]:p},report:null},message:'已放下。接缝可暂时不匹配，译读时检查；可以自由拆开重排。'};}
  return no('纸卡可以平移、转向、收回；不能复制或翻面换符号。');}
 const complete=s=>!!s.report?.ok&&inspect(s).ok;

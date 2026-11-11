@@ -192,7 +192,7 @@ test('every witness reaches a lawful seven-card layout and only the deliberate r
     assert(!rules.complete(before),'success waits for the deliberate read');
     const after=readFeedback(rules,before);
     assert(rules.complete(after.state));
-    assert.equal(after.message,'七张卡连成完整星讯；真实排布已保存。');
+    assert.equal(after.message,'七张已经连成一组');
   }
 });
 
@@ -215,11 +215,12 @@ test('every counterexample is a lawful state, is diagnosed, and recovers into a 
         assert(edge,`${level.localId}:${example.id} seam ${a}-${b} is reported`);
         assert.equal(edge.contacts.length,example.expected.contacts);
         assert.equal(edge.contacts.filter(contact=>contact.match).length,example.expected.matches);
-        assert.equal(feedback.message,`${a}与${b}：两对符号必须分别相同。`);
+        assert.equal(feedback.message,'这一格图案不同');
+        assert.deepEqual(rules.readFeedback(feedback.state.report).contacts,edge.contacts.filter(contact=>!contact.match));
       }else{
         assert.equal(report.bad.length,example.expected.badSeams);
         assert.equal(report.connected,example.expected.connected);
-        assert.equal(feedback.message,`纸面有${example.expected.count}张，收回${example.expected.count-7}张即可。`);
+        assert.equal(feedback.message,`收回 ${example.expected.count-7} 张`);
       }
       const recovery=example.recovery;
       assert.equal(recovery.at(-1).type,'read',`${level.localId}:${example.id} recovery ends on a deliberate read`);
@@ -261,7 +262,7 @@ test('S06: an eighth card is a lawful placement, the read reports the count and 
   assert.equal(report.count,8);
   assert.equal(report.bad.length,0,'the eighth card sits on a lawful seam');
   assert(report.connected);
-  assert.equal(readFeedback(rules,bad).message,'纸面有8张，收回1张即可。');
+  assert.equal(readFeedback(rules,bad).message,'收回 1 张');
   const healed=run(rules,[{type:'return',id:'H'},{type:'read'}],bad);
   assert(rules.complete(healed));
   assert.equal(Object.keys(healed.poses).length,7);

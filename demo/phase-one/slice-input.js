@@ -73,9 +73,8 @@ export function finishSignalGesture(gesture,to,{paper,tray,hit,elapsed,fits}){
  const {id,origin,preview}=gesture;
  if(!gesture.drag)return moved(gesture,to)?{}:{selected:id};
  if(origin&&inside(to,tray))return {selected:id,action:{type:'return',id}};
- if(inside(to,paper)&&preview?.valid&&fits(id,{x:preview.x,y:preview.y,r:preview.r})){
-  if(origin?.x===preview.x&&origin?.y===preview.y)return {selected:id};
-  return {selected:id,action:{type:'place',id,x:preview.x,y:preview.y}};
- }
- return {selected:id};
+ if(!inside(to,paper)||!preview)return {selected:id,reason:'outside-paper'};
+ if(!preview.valid||!fits(id,{x:preview.x,y:preview.y,r:preview.r}))return {selected:id,reason:'overlap'};
+ if(origin?.x===preview.x&&origin?.y===preview.y)return {selected:id};
+ return {selected:id,action:{type:'place',id,x:preview.x,y:preview.y}};
 }

@@ -131,7 +131,7 @@ async function signalConcreteHint(width,height){
  ]);
  const hint=page.locator('#signal-hint-card'),more=page.locator('#signal-hint-more');
  await click('#signal-hint');await click('#signal-hint-more');
- await page.waitForFunction(()=>document.querySelector('#signal-hint-more').textContent==='下一步免费');
+ await page.waitForFunction(()=>document.querySelector('#signal-hint-more').textContent==='看一步');
  assert.equal((await state()).assisted,false);
  await click('#signal-hint-more');
  assert.match(await hint.textContent(),/具体一步 3\/3.*把 F 卡拖到标出的位置/);
@@ -171,7 +171,7 @@ async function signalSaveRecovery(width,height){
  await failSignalSave();
  await click('#exit');
  assert.equal((await state()).view,'play');
- assert.equal(await page.locator('#notice').textContent(),'排布还没保存。');
+ assert.equal(await page.locator('#notice').textContent(),'这次排布还没存好');
  await shot(`${width}-signal-exit-failed.png`);
  await click('#save-recovery');
  await page.evaluate(()=>{window.failSignalSave=false;});
@@ -182,7 +182,7 @@ async function signalSaveRecovery(width,height){
  assert.equal((await state()).diagram.page.page,1);
  await failSignalSave();
  await click('#settings');await click('#restart');await click('#restart-confirm');
- assert.equal(await page.locator('#notice').textContent(),'新初局还没保存。');
+ assert.equal(await page.locator('#notice').textContent(),'新局还没存好');
  assert.equal((await state()).diagram.page.page,0);
  await click('#save-recovery');
  assert.deepEqual((await state()).state,before.state);
@@ -194,7 +194,7 @@ async function signalSaveRecovery(width,height){
  await click('#read');
  const result=(await state()).pendingResult;
  assert.equal((await state()).view,'result');
- assert.equal(await page.locator('#notice').textContent(),'星讯已译读，成果待保存。');
+ assert.equal(await page.locator('#notice').textContent(),'来信还没存好');
  assert.doesNotMatch(await page.locator('#result-detail').textContent(),/已记入旅途/);
  assert(await page.locator('#acknowledge').isDisabled());
  await shot(`${width}-signal-result-failed.png`);
@@ -203,7 +203,7 @@ async function signalSaveRecovery(width,height){
  assert.deepEqual((await state()).pendingResult,result);
  await page.evaluate(()=>{window.failSignalSave=true;});
  await click('#acknowledge');
- assert.equal(await page.locator('#notice').textContent(),'返航还没保存。');
+ assert.equal(await page.locator('#notice').textContent(),'来信已存好，返回还没确认');
  assert.deepEqual((await state()).pendingResult,result);
  await page.evaluate(()=>{window.failSignalSave=false;});
  await click('#retry-save');

@@ -15,3 +15,18 @@ S01–S04 已有候选牌组、通关见证、错误例和恢复回放。S01、S
 S02 和 S04 的新开局采用新版牌组，已分别排除零转向和无分支终局。原通关见证及对应错误恢复仍可重放，已有存档按原牌组读取。[旁路与回归证据](levels.md#教学旁路与新版回归)。S05–S22 已按 A–E 五批出题交付，五批各自带通关见证、误例、恢复回放与提示验证例。
 
 每道候选题交付版本化九卡、初始朝向与预置、可回放的合法终局、能触发预期反馈的错例、恢复回放与提示验证例。预期拓扑用于定义出题目标。必要性、唯一性和局部不可延伸等主张按[逐关证据要求](levels.md#逐关验收门槛)验收。
+
+## 当前配置与回放入口
+
+以下链接指向共用实现与自动化证据入口，不在策划文档中另存坐标。文件存在与测试通过分别记录；真人难度和实体微信表现仍按各自验收执行。
+
+| 范围 | 版本化配置 | 回放与验证 |
+| --- | --- | --- |
+| S01–S04 | [基线及新版牌组](../../../../../../demo/phase-one/signal-levels.js) | [基础规则与恢复](../../../../../../demo/tests/phase-one-signal.test.js) · [教学旁路与新版枚举](../../../../../../demo/tests/phase-one-signal-teaching.test.js) |
+| S05–S07 | [A 批配置](../../../../../../demo/phase-one/signal-levels/s05-s07.js) | [A 批回放](../../../../../../demo/tests/phase-one-signal-s05-s07.test.js) |
+| S08–S11 | [B 批配置](../../../../../../demo/phase-one/signal-levels/s08-s11.js) | [B 批回放](../../../../../../demo/tests/phase-one-signal-s08-s11.test.js) |
+| S12–S14 | [C 批配置](../../../../../../demo/phase-one/signal-levels/s12-s14.js) | [C 批回放](../../../../../../demo/tests/phase-one-signal-s12-s14.test.js) |
+| S15–S18 | [D 批配置](../../../../../../demo/phase-one/signal-levels/s15-s18.js) | [D 批回放](../../../../../../demo/tests/phase-one-signal-s15-s18.test.js) |
+| S19–S22 | [E 批配置](../../../../../../demo/phase-one/signal-levels/s19-s22.js) | [E 批回放](../../../../../../demo/tests/phase-one-signal-s19-s22.test.js) |
+
+共用提示求证见[当前局面求解](../../../../../../demo/phase-one/signal-hint.js)与[提示回归](../../../../../../demo/tests/phase-one-signal-hint.test.js)。试玩验证摘要见[S01–S22 接入记录](../../../../../../docs/review/gameplay/star-letter-weaving/README.md)。

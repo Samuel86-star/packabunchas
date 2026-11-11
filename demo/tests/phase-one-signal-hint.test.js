@@ -18,7 +18,7 @@ async function fixture(id='signal:01'){
  const open=()=>openJourney({storage,key:'signal-hint-test',ids:[id],clock:()=>now});
  const journey=await open();
  await journey.enter(id);
- return {journey,open,advance:ms=>{now+=ms;},failWrites:value=>{failWrites=value;}};
+ return {journey,open,storage,advance:ms=>{now+=ms;},failWrites:value=>{failWrites=value;}};
 }
 
 test('a concrete hint follows a non-author branch and preserves the player’s existing seams',async()=>{
@@ -73,9 +73,11 @@ test('no verifiable continuation and a failed save do not use the concrete-step 
  assert.equal((await journey.prepareSignalHint()).status,'available');
  failWrites(true);
  assert.equal(journey.revealSignalHint().status,'save-failed');
+ assert.equal(journey.saveIssue.status,'unsaved');
  assert.equal(journey.session.signalHint.receipt,undefined);
  assert.equal(journey.session.assisted,false);
  failWrites(false);
+ assert.equal(journey.retrySave(journey.saveIssue.id),true);
  const issued=journey.revealSignalHint();
  assert.equal(issued.status,'step');
  assert.equal(issued.id,'F');
@@ -98,6 +100,49 @@ test('pity time caps each active interval, pauses between segments and notifies 
  assert.deepEqual(await journey.prepareSignalHint(),{status:'available',notify:true});
  assert.deepEqual(await journey.prepareSignalHint(),{status:'available',notify:false});
  assert.equal(journey.session.signalHint.receipt,undefined);
+});
+
+test('an unknown hint write survives ordinary actions and confirms the same receipt once',async()=>{
+ const {journey,open,storage}=await fixture();
+ for(const action of alternative)journey.action(action);
+ assert.equal((await journey.prepareSignalHint()).status,'available');
+ const readSave=storage.getItem,writeSave=storage.setItem;
+ let unreadable=false,writes=0;
+ storage.getItem=key=>{if(unreadable)throw Error('readback');return readSave(key);};
+ storage.setItem=(key,value)=>{writeSave(key,value);unreadable=true;writes++;};
+ assert.equal(journey.revealSignalHint().status,'save-failed');
+ const issue=journey.saveIssue;
+ assert.equal(issue.kind,'hint');
+ assert.equal(issue.status,'unknown');
+ assert.equal(journey.session.assisted,false);
+ assert.equal(journey.continueAfterFailedHint(issue.id),false);
+ for(const action of [{type:'pan',dx:1,dy:0},{type:'reset'},read])assert.equal(journey.action(action).ok,false);
+ assert.equal(journey.exit().ok,false);
+ assert.equal(journey.suspend(),false);
+ unreadable=false;
+ const receipt=(await open()).session.signalHint.receipt;
+ assert.ok(receipt);
+ assert.equal(journey.retrySave(issue.id),true);
+ assert.equal(journey.retrySave(issue.id),false);
+ assert.equal(writes,1);
+ assert.equal(journey.session.assisted,true);
+ assert.deepEqual(journey.session.signalHint.receipt,receipt);
+ assert.equal(journey.revealSignalHint().id,receipt.action.id);
+});
+
+test('canceling a confirmed unsaved hint leaves no assistance and invalidates its retry',async()=>{
+ const {journey,open,failWrites}=await fixture();
+ for(const action of alternative)journey.action(action);
+ assert.equal((await journey.prepareSignalHint()).status,'available');
+ failWrites(true);
+ assert.equal(journey.revealSignalHint().status,'save-failed');
+ const id=journey.saveIssue.id;
+ assert.equal(journey.continueAfterFailedHint(id),true);
+ assert.equal(journey.retrySave(id),false);
+ assert.equal(journey.revealSignalHint().status,'relation');
+ const resumed=await open();
+ assert.equal(resumed.session.assisted,false);
+ assert.equal(resumed.session.signalHint.receipt,undefined);
 });
 
 test('pity signatures, active time and the revealed step survive reload and reset',async()=>{

@@ -141,7 +141,10 @@ export async function loadGame(id,version) {
         if (!record(action)) return {session, reason: 'invalid-action'};
         if (action.type === 'assist') return session.assisted ? {session, reason: 'unchanged'} : {session: markAssisted(session)};
         if (action.type === 'reset') {
-          const fresh = adapter.createSession(), next = session.assisted ? markAssisted(fresh) : fresh;
+          const fresh = adapter.createSession();
+          const initial = entry.kind === 'signal' && record(action.pan)
+            ? adapter.applyAction(fresh,{type:'pan',dx:action.pan.dx,dy:action.pan.dy}).session : fresh;
+          const next = session.assisted ? markAssisted(initial) : initial;
           if (entry.kind === 'signal' && session.signalHint) next.signalHint = session.signalHint;
           return equal(next, session) ? {session, reason: 'unchanged'} : {session: next};
         }

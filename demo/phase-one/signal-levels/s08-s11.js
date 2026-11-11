@@ -508,3 +508,10 @@ export function getSignalLevelS08S11(id){
   if(!level)throw new Error(`Unknown signal level: ${id}`);
   return level;
 }
+
+export const SIGNAL_HINTS_S08_S11={
+ S08:{observe:'比比 B 卡右边的图案',relation:'同一落点只能放一张',preset:['B'],tray:['D','E'],target:'B'},
+ S09:{observe:'看看两组之间的边',relation:'找张卡同时贴两组',mode:'groups'},
+ S10:{observe:'数数 A 卡左边贴了几格',relation:'同一条缝只贴两格',preset:['A','G'],target:'A'},
+ S11:{observe:'看看 C 卡上下两边',relation:'同一张卡只能接一边',placed:['C'],target:'C'},
+};
