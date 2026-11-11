@@ -4,13 +4,13 @@
 
 | 交付 | 用途 |
 | --- | --- |
-| [玩法总 PRD](PRD.md) | 任务、同步规则、编辑、恢复、成果与 P0–P2 验收。 |
+| [玩法总 PRD](PRD.md) | 核心体验、同步规则、编辑、试运行、提示阶梯、成果与 P0–P2 验收。 |
 | [局内母版与铺轨状态](board-states/board-states.md) | C24 真实题面的 320／390／430 三尺寸，含放大、预览、拆除、冲突和额度。 |
 | [试运行与失败复盘](trial-run/trial-run.md) | C02 暂停单步与错因，C24 小屏定位、查来路、改轨后回看。 |
+| [归队与成果交接](completion/completion.md) | 通过即完成、非模态成果、返回航线。 |
+| [菜单、离开与续局](session-menu/session-menu.md) | 单层菜单、三步玩法说明、免确认重玩、自动记录与中断草稿。 |
 | [首次引导](onboarding/onboarding.md) | 320 下 C01 起步和恢复、C02 分段首教及 C03 间隔回归。 |
-| [提示纸签](hint-drawer/hint-drawer.md) | 观察、半局定位、具体一步、揭示确认和失效降级。 |
-| [归队与成果交接](completion/completion.md) | 终局入账、离开三态、待核对与航线回看。 |
-| [菜单、离开与续局](session-menu/session-menu.md) | 自动检查点、同额度回退、中断草稿和坏档保护。 |
+| [提示纸签](hint-drawer/hint-drawer.md) | 观察、半局定位、具体一步、每关免费／分享／广告阶梯、中断补发与辅助记录。 |
 | [关卡总览](level-design/overview.md) · [24 道逐关题卡](level-design/levels.md) · [原型题册](level-design/prototype-levels.md) | 学习链、逐题验收及原型解法、反例。 |
 | [界面状态速查](ui-states.md) | 美术母版与策划状态的对应入口。 |
 
@@ -23,9 +23,12 @@
 | [01 局内母版](board-states/board-master-lowfi.png) | C24 7×7 初局，②→③→①、0/3、0/17。320／390／430。 |
 | [02 铺轨状态](board-states/board-states-lowfi.png) | C24 单手跨窗铺轨，C17 额度预览与松手后反馈。 |
 | [03 试运行](trial-run/trial-run-lowfi.png) | C02 同题分支，C24 出事处、上游来路与旧快照。 |
-| [04 首次引导](onboarding/onboarding-lowfi.png) | 320 分段首教、失败反馈和回归。 |
-| [05 提示纸签](hint-drawer/hint-drawer-lowfi.png) | C02／C17 半局提示、失效和屏外一键定位。 |
-| [06 归队与交接](completion/completion-lowfi.png) | C24 入账、放弃、待核对及回看。 |
-| [07 菜单与续局](session-menu/session-menu-lowfi.png) | 320 C24 会话、同额度回退及恢复草稿。 |
+| [04 归队与交接](completion/completion-lowfi.png) | 通过即完成、非模态成果、返回航线。 |
+| [05 菜单与续局](session-menu/session-menu-lowfi.png) | 320 菜单与设置、免确认重玩、中断草稿。 |
+| [05A 玩法说明](session-menu/gameplay-guide-lowfi.png) | 320 独立弹窗、关键区域截图、三步滑动与直接回原局。 |
+| [06 首次引导](onboarding/onboarding-lowfi.png) | 320 分段首教、失败反馈和回归。 |
+| [07 三层提示](hint-drawer/hint-drawer-lowfi.png) | C02／C17 半局提示、失效和屏外一键定位。 |
+| [07A 提示商业化](hint-drawer/hint-monetization-lowfi.png) | 320 每关首次免费、第二次分享、后续激励广告与中断补发。 |
+| [08 续局与中断](session-menu/resume-lowfi.png) | 冷启动恢复、中断草稿恢复与坏档保护。 |
 
 设计稿已核对代表题的示例盘面和状态，后续由[研发接入](../../../../dev/gameplay/starport-convoy/README.md)和[原型验收](../../../../review/gameplay/starport-convoy/README.md)分开记录游戏交互、真实安全区、实机与试玩证据。
