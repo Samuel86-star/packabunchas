@@ -247,7 +247,7 @@ test('every witness reaches a lawful seven-card layout and only the deliberate r
     assert(!rules.complete(before),'success waits for the deliberate read');
     const after=readFeedback(rules,before);
     assert(rules.complete(after.state));
-    assert.equal(after.message,'七张卡连成完整星讯；真实排布已保存。');
+    assert.equal(after.message,'七张已经连成一组');
   }
 });
 
@@ -282,9 +282,11 @@ test('every counterexample is a lawful state, is diagnosed, and recovers into a 
       assert.equal(edge.contacts.length,example.expected.contacts);
       assert.equal(edge.contacts.filter(contact=>contact.match).length,example.expected.matches);
       if(example.expected.contacts===2){
-        assert.equal(feedback.message,`${a}与${b}：两对符号必须分别相同。`);
+        assert.equal(feedback.message,'这一格图案不同');
+        assert.deepEqual(rules.readFeedback(feedback.state.report).contacts,edge.contacts.filter(contact=>!contact.match));
       }else{
-        assert.equal(feedback.message,`${a}与${b}：接触必须恰好两格。`);
+        assert.equal(feedback.message,`这里贴了 ${example.expected.contacts} 格，只能贴 2 格`);
+        assert.deepEqual(rules.readFeedback(feedback.state.report).contacts,edge.contacts);
       }
       const recovery=example.recovery;
       assert.equal(recovery.at(-1).type,'read',`${level.localId}:${example.id} recovery ends on a deliberate read`);
@@ -342,7 +344,8 @@ test('S20: the two orientations share the cells but not the edge order',()=>{
   assert.equal(seam.contacts.length,2,'the target seam still touches two cells');
   assert.equal(seam.contacts.filter(contact=>contact.match).length,1,'only one symbol pair matches');
   const feedback=readFeedback(rules,bad);
-  assert.equal(feedback.message,'A与G：两对符号必须分别相同。');
+  assert.equal(feedback.message,'这一格图案不同');
+  assert.deepEqual(rules.readFeedback(feedback.state.report).contacts,seam.contacts.filter(contact=>!contact.match));
   const healed=run(rules,example.recovery,bad);
   assert(rules.complete(healed),'turning the card back wins');
 });
@@ -364,7 +367,8 @@ test('S21: the hub branches three ways and the side seam is reported first',()=>
   const target=report.edges.find(edge=>(edge.a==='D'&&edge.b==='G')||(edge.a==='G'&&edge.b==='D'));
   assert(target&&target.ok,'the intended seam with D stays correct');
   const feedback=readFeedback(rules,bad);
-  assert.equal(feedback.message,'E与G：接触必须恰好两格。');
+  assert.equal(feedback.message,'这里贴了 3 格，只能贴 2 格');
+  assert.deepEqual(rules.readFeedback(feedback.state.report).contacts,side.contacts);
   const healed=run(rules,example.recovery,bad);
   assert(rules.complete(healed),'moving the affected card alone wins');
   const moved=Object.entries(healed.poses).filter(([id,pose])=>{
@@ -397,7 +401,8 @@ test('S22: two routes, same edge count and degrees, but not the same graph',()=>
   const seam=report.bad[0];
   assert.equal(seam.contacts.length,1,'the drifted card only touches one cell');
   const feedback=readFeedback(rules,bad);
-  assert.equal(feedback.message,'H与I：接触必须恰好两格。');
+  assert.equal(feedback.message,'这里贴了 1 格，只能贴 2 格');
+  assert.deepEqual(rules.readFeedback(feedback.state.report).contacts,seam.contacts);
   const healed=run(rules,example.recovery,bad);
   assert(rules.complete(healed));
 });
@@ -453,8 +458,12 @@ test('the human reproduction steps match the verified replays',()=>{
     assert.deepEqual(repro.decoy,decoy.steps,`${level.localId} decoy steps`);
     assert.deepEqual(repro.recovery,trace(example.recovery,decoy.turns).steps,`${level.localId} recovery steps`);
     const bad=run(rules,example.actions);
-    assert.equal(repro.decoyRead,readFeedback(rules,bad).message,`${level.localId} decoy feedback`);
+    const count=example.expected.count??7;
+    const contact=example.expected.contacts;
+    const expectedCopy=count<7?`还差 ${7-count} 张`:count>7?`收回 ${count-7} 张`:
+      contact===2?'这一格图案不同':contact?`这里贴了 ${contact} 格，只能贴 2 格`:`还有 ${example.expected.components.length} 组没接通`;
+    assert.equal(readFeedback(rules,bad).message,expectedCopy,`${level.localId} decoy feedback`);
     const healed=run(rules,example.recovery,bad);
-    assert.equal(repro.read,readFeedback(rules,healed).message,`${level.localId} recovery feedback`);
+    assert.equal(readFeedback(rules,healed).message,'七张已经连成一组',`${level.localId} recovery feedback`);
   }
 });

@@ -1,9 +1,9 @@
 import {DEFAULT_SIGNAL_DECK,SIGNAL_RULES_VERSION} from '../fusion-lab/signal-rules.js';
-import {SIGNAL_LEVELS_S05_S07} from './signal-levels/s05-s07.js';
-import {SIGNAL_LEVELS_S08_S11} from './signal-levels/s08-s11.js';
-import {SIGNAL_LEVELS_S12_S14} from './signal-levels/s12-s14.js';
-import {SIGNAL_LEVELS_S15_S18} from './signal-levels/s15-s18.js';
-import {SIGNAL_LEVELS_S19_S22} from './signal-levels/s19-s22.js';
+import {SIGNAL_LEVELS_S05_S07,SIGNAL_HINTS_S05_S07} from './signal-levels/s05-s07.js';
+import {SIGNAL_LEVELS_S08_S11,SIGNAL_HINTS_S08_S11} from './signal-levels/s08-s11.js';
+import {SIGNAL_LEVELS_S12_S14,SIGNAL_HINTS_S12_S14} from './signal-levels/s12-s14.js';
+import {SIGNAL_LEVELS_S15_S18,SIGNAL_HINTS_S15_S18} from './signal-levels/s15-s18.js';
+import {SIGNAL_LEVELS_S19_S22,SIGNAL_HINTS_S19_S22} from './signal-levels/s19-s22.js';
 
 const pose=(x,y,r=0)=>({x,y,r});
 const place=(id,x,y)=>({type:'place',id,x,y});
@@ -108,3 +108,16 @@ export function getSignalLevel(id,{version}={}){
  if(version===1&&legacy)return legacy;
  throw new Error(`Unknown signal level: ${id}`);
 }
+
+// Display copy stays outside the level object used as the save signature.
+export const SIGNAL_HINTS=freeze({
+ S01:{observe:'看看链尾的两枚图案',relation:'选张卡\n对上两对图案',mode:'chain'},
+ S02:{observe:'转转 D 卡，看左侧图案',relation:'图案会随卡一起转',preset:['C'],tray:['D'],target:'D'},
+ S03:{observe:'数数现在分成几组',relation:'把 {n} 组接成一组',mode:'groups'},
+ S04:{observe:'看看 A 卡两侧能接什么',relation:'先接哪侧，会影响后面',preset:['A','C','E'],target:'A'},
+ ...SIGNAL_HINTS_S05_S07,
+ ...SIGNAL_HINTS_S08_S11,
+ ...SIGNAL_HINTS_S12_S14,
+ ...SIGNAL_HINTS_S15_S18,
+ ...SIGNAL_HINTS_S19_S22,
+});

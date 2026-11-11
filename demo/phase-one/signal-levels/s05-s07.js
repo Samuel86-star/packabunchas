@@ -81,3 +81,9 @@ export function getSignalLevelS05S07(id){
   if(!level)throw new Error(`Unknown signal level: ${id}`);
   return level;
 }
+
+export const SIGNAL_HINTS_S05_S07={
+ S05:{observe:'比比 H 卡和 I 卡',relation:'第二对图案也要对上',tray:['H','I'],target:'H'},
+ S06:{observe:'数数纸面有几张',relation:'九张里挑七张上纸面'},
+ S07:{observe:'看看链尾哪条边还能接',relation:'接不上就换张卡',mode:'chain'},
+};

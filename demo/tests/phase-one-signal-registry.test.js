@@ -77,17 +77,18 @@ test('every registered level loads, replays its witness and recovers from its de
       const feedback=game.rules.readFeedback(state);
       // The read reports the count first, then contact length, then symbols.
       if(state.count!==7){
-        const expected=state.count<7?`纸面有${state.count}张，还差${7-state.count}张。`:`纸面有${state.count}张，收回${state.count-7}张即可。`;
+        const expected=state.count<7?`还差 ${7-state.count} 张`:`收回 ${state.count-7} 张`;
         assert.equal(feedback.message,expected);
       }else if(example.expected.pair){
         const edge=state.bad.find(item=>example.expected.pair.every(id=>item.a===id||item.b===id));
         assert(edge&&!edge.ok,`${level.id}:${example.id} reports its seam`);
         assert.equal(edge.contacts.length,example.expected.contacts);
         assert.equal(edge.contacts.filter(contact=>contact.match).length,example.expected.matches);
-        assert.equal(feedback.message,`${example.expected.pair[0]}与${example.expected.pair[1]}：${example.expected.contacts===2?'两对符号必须分别相同。':'接触必须恰好两格。'}`);
+        assert.equal(feedback.message,example.expected.contacts===2?'这一格图案不同':`这里贴了 ${example.expected.contacts} 格，只能贴 2 格`);
+        assert.deepEqual(feedback.contacts,example.expected.contacts===2?edge.contacts.filter(contact=>!contact.match):edge.contacts);
       }else{
         assert.equal(state.bad.length,example.expected.badSeams);
-        assert.equal(feedback.message,'仍有分开的卡组，请把七张接成一体。');
+        assert.equal(feedback.message,`还有 ${example.expected.components.length} 组没接通`);
       }
       const healed=run(game,example.recovery,bad);
       assert.equal(game.complete(healed),true,`${level.id}:${example.id} recovery wins`);

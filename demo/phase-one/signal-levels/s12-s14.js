@@ -380,3 +380,9 @@ export function getSignalLevelS12S14(id){
   if(!level)throw new Error(`Unknown signal level: ${id}`);
   return level;
 }
+
+export const SIGNAL_HINTS_S12_S14={
+ S12:{observe:'比比 D 卡和 E 卡',relation:'接好后再比较空边',tray:['D','E'],target:'D'},
+ S13:{observe:'看看链尾旁边还有谁',relation:'新卡贴到的缝都要对齐',preset:['A','B','C'],target:'C'},
+ S14:{observe:'数数已经接好的缝',relation:'接成环时也要检查旁边',mode:'seams'},
+};

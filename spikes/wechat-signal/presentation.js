@@ -1,5 +1,6 @@
 const {drawSignalBoard} = require('./dist/phase-one/slice-view.js');
-const {SIGNAL_LEVELS} = require('./dist/phase-one/signal-levels.js');
+const {SIGNAL_LEVELS, SIGNAL_HINTS} = require('./dist/phase-one/signal-levels.js');
+const {signalGroups} = require('./dist/fusion-lab/signal-rules.js');
 
 const ink = '#593c27';
 const cream = '#f3e0ba';
@@ -63,7 +64,11 @@ function lines(c, value, width, size) {
   let row = '';
   const result = [];
   for (const char of value) {
-    if (row && c.measureText(row + char).width > width) { result.push(row); row = ''; }
+    if (char === '\n') { result.push(row); row = ''; continue; }
+    if (row && (Array.from(row).length >= 15 || c.measureText(row + char).width > width)) {
+      result.push(row);
+      row = '';
+    }
     row += char;
   }
   if (row) result.push(row);
@@ -94,23 +99,60 @@ function readProblem(game, state) {
   const report = state.report;
   if (!report || report.ok) return null;
   const feedback = game.rules.readFeedback(report);
-  if (report.count !== 7) return {copy: feedback.message};
-  const edge = report.bad.find(item => item.contacts.length !== 2) ?? report.bad[0];
-  if (edge) return {copy: feedback.message, point: feedback.contacts[0]};
-  const groups = [];
-  const remaining = new Set(Object.keys(state.poses).sort());
-  for (const id of remaining) {
-    remaining.delete(id);
-    const group = [id];
-    for (const member of group) for (const e of report.edges) {
-      if (!e.ok) continue;
-      const other = e.a === member ? e.b : e.b === member ? e.a : null;
-      if (remaining.delete(other)) group.push(other);
-    }
-    groups.push(group.sort());
+  if (report.count !== 7) return {copy:feedback.message};
+  if (report.bad.length) return {copy:feedback.message, point:feedback.contacts[0]};
+  return {copy:feedback.message,groups:signalGroups(report,Object.keys(state.poses))};
+}
+
+function selectHint(game, state, phase, problem = readProblem(game,state)) {
+  const report = game.rules.inspect(state);
+  if (report.ok) return {copy:'已经接好了\n点「译读星讯」',ready:true};
+  if (problem) return problem;
+
+  const {initialPoses,localId} = game.level;
+  const hints = SIGNAL_HINTS[localId];
+  const {poses} = state;
+  const good = report.edges.filter(edge=>edge.ok);
+  const degree = id=>good.filter(edge=>edge.a===id || edge.b===id).length;
+  const groups = hints.mode === 'groups' ? signalGroups(report,Object.keys(poses)) : [];
+  const presetMatches = id=>{
+    const actual=poses[id], initial=initialPoses[id];
+    return actual && actual.x===initial.x && actual.y===initial.y && actual.r===initial.r;
+  };
+  const chain = report.connected && !report.bad.length && report.count > 1 &&
+    good.length === report.count-1 && Object.keys(poses).every(id=>degree(id)<=2);
+  const applicable = (hints.mode!=='chain' || chain) &&
+    (hints.mode!=='groups' || groups.length>=2) &&
+    (hints.mode!=='seams' || good.length>0) &&
+    (!hints.preset || hints.preset.every(presetMatches)) &&
+    (!hints.tray || hints.tray.every(id=>!poses[id])) &&
+    (!hints.placed || hints.placed.every(id=>poses[id])) &&
+    (!hints.branch || degree(hints.branch)>=3) &&
+    (!hints.seam || good.some(({a,b})=>a===hints.seam[0] && b===hints.seam[1]));
+  if (applicable) {
+    const card = hints.target ?? (hints.mode==='chain' ? Object.keys(poses).findLast(id=>degree(id)===1)
+      : hints.mode==='groups' ? groups.at(-1)[0] : undefined);
+    return {copy:hints[phase].replace('{n}',groups.length),card,tray:hints.tray};
   }
-  groups.sort((a, b) => b.length - a.length || a[0].localeCompare(b[0]));
-  return {copy: `还有${groups.length}组，分别有${groups.map(group => group.length).join('、')}张。`, groups};
+  if (localId==='S03') return {copy:phase==='observe' ? '先接一张，对齐两对图案' : '新接缝要对上两对图案'};
+  if (report.count>7) return {copy:'收回多出的纸卡'};
+  if (!report.count) return {copy:'先拖一张纸卡到纸面'};
+  if (report.bad.length) return {copy:'看看纸卡相贴的两格'};
+  return {copy:phase==='observe' ? '找纸卡还能接的边' : '选张卡，对上两对图案'};
+}
+
+function saveNotice({kind,status}) {
+  if (status === 'protected') return ['存档已变化', '原记录仍在'];
+  if (kind === 'acknowledge') return ['来信已存好', '返回还没确认'];
+  const unknown = status === 'unknown';
+  switch (kind) {
+    case 'exit': return unknown ? ['保存尚未确认', '重试不会清空排布'] : ['这次排布还没存好', '重试后再返回'];
+    case 'reset': return unknown ? ['重玩尚未确认', '可重试或恢复旧局'] : ['新局还没存好', '上次排布仍在'];
+    case 'restore-reset': return unknown ? ['恢复尚未确认', '重试仍会恢复旧局'] : ['旧局还没存好', '重试继续恢复'];
+    case 'result': return unknown ? ['来信保存未确认', '请重试，先别退出'] : ['来信还没存好', '存好后可返回'];
+    case 'hint': return unknown ? ['指引保存未确认', '核对后可回看同一步'] : ['指引还没存好', '可重试或继续玩'];
+    default: return unknown ? ['保存尚未确认'] : ['这次排布还没存好'];
+  }
 }
 
 function render(c, frame, journey, ui, assets, enterable) {
@@ -136,7 +178,8 @@ function render(c, frame, journey, ui, assets, enterable) {
     if (!disabled) hits.push({id, x, y, w, h});
   };
   const data = journey.data;
-  const issue = journey.saveIssue;
+  const issue = journey.saveIssue ?? (journey.saveStatus ? {kind:'board',status:journey.saveStatus} : null);
+  const retryable = issue && issue.status !== 'protected';
   const game = journey.currentGame;
   const session = journey.session;
   const levelIndex = game ? Number(game.id.slice(-2)) - 1 : 0;
@@ -156,13 +199,36 @@ function render(c, frame, journey, ui, assets, enterable) {
       const level = LEVELS.get(id);
       const status = data.cleared[id] ? '回看' : data.sessions[id] ? '续局' : enterable(id) ? '开始' : '待开启';
       const name = level ? `${level.localId}  ${level.title}` : id;
-      key(id, `${name} · ${status}`, 36, 119 + 64 * i, 248, 52, {accent: enterable(id) && !data.cleared[id], disabled: !enterable(id)});
+      const y=119+64*i;
+      key(id, '', 36, y, 248, 52, {accent:enterable(id) && !data.cleared[id],disabled:!enterable(id)});
+      label(c,name,50,y+26,{align:'left',width:166});
+      label(c,status,252,y+26,{size:12,width:52});
     });
-    label(c, warning || '九选七 · 找到两对相同的图案', 160, 393, {size: 13, width: 245});
+    label(c, issue?.status === 'protected' ? '原存档仍在，暂不能打开' : warning || '九选七 · 找到两对相同的图案', 160, 393, {size: 13, width: 245});
     if (pages > 1) {
       key('route-previous', '‹', 24, 404, 30, 40, {hitOnly: true, size: 22, disabled: page === 0});
       label(c, `${page + 1}/${pages}`, 160, 430, {size: 12});
       key('route-next', '›', 266, 404, 30, 40, {hitOnly: true, size: 22, disabled: page >= pages - 1});
+    }
+    return {hits};
+  }
+
+  const notice = issue ? saveNotice(issue) : [];
+  const showNotice = (x, y, width) => notice.forEach((row, index) =>
+    label(c, row, x, y + index * 19, {size: 13, width}));
+  if (pending) {
+    pane(c, assets, 27, 107, 266, 299);
+    label(c, '✧ 译读完成', 160, 145, {size: 16});
+    label(c, LETTERS[levelIndex][1], 160, 188, {size: 24});
+    label(c, LETTERS[levelIndex][2], 160, 223, {size: 14});
+    label(c, LETTERS[levelIndex][3], 160, 245, {size: 14});
+    label(c, pending.independent ? '独立完成' : '使用过指引', 160, 271, {size: 12});
+    if (issue) {
+      showNotice(160, 300, 230);
+      if (retryable) key('retry', '重试', 45, 341, 230, 46, {accent:true});
+    } else {
+      label(c, '来信已存好', 160, 300, {size:13});
+      key('result-exit', '返回选关', 45, 341, 230, 46, {accent:true});
     }
     return {hits};
   }
@@ -172,31 +238,37 @@ function render(c, frame, journey, ui, assets, enterable) {
   key('menu', '菜单', 244, 0, 56, 44, {disabled: !!pending});
   const problem = readProblem(game, session.state);
   const count = Object.keys(session.state.poses).length;
+  const hint = ui.hint && !issue ? selectHint(game,session.state,ui.hint==='observe' ? 'observe' : 'relation',problem) : null;
+  const step = hint?.ready ? null : ui.step;
   const guide = ui.hint ? null : ui.guide;
   const feedback = ui.feedback?.copy;
   const locator = problem?.point || problem?.groups;
-  const subtitle = warning && !issue ? '保存尚未确认，可在菜单重试。'
-    : feedback || problem?.copy || guide?.copy || '每条接缝，两对图案分别相同。';
+  const subtitle = feedback || problem?.copy || guide?.copy ||
+    (count === 7 ? '七张齐了，点「译读星讯」' : '每条接缝要对齐两对图案');
   pane(c, assets, 20, 45, 280, 34);
   const canCloseGuide = !!guide && !feedback && !problem && !warning;
   const split = locator || canCloseGuide;
-  label(c, subtitle, 32, 62, {align: 'left', size: 13, width: split ? 192 : 256});
+  const subtitles = lines(c,subtitle,split ? 192 : 256,13);
+  subtitles.forEach((row,index) => label(c,row,32,subtitles.length === 1 ? 62 : 54+index*16,
+    {align:'left',size:13,width:split ? 192 : 256}));
   if (locator) key('locate', '定位', 238, 38, 60, 44);
   else if (canCloseGuide) key('guide-close', '×', 254, 44, 46, 34, {size: 22});
 
   const camera = session.state.camera;
   const displayed = ui.pan ? {...session, state: {...session.state, camera: {x: camera.x + ui.pan.dx, y: camera.y + ui.pan.dy}}} : session;
   board = drawSignalBoard(c, {game, session: displayed, assets, layout, ui: {
-    selected: ui.selected, signalStep: ui.step, signalPreview: ui.preview, guide: guide ?? {id: ui.feedback?.id}, guideContacts: ui.feedback?.contacts,
+    selected: ui.selected, signalStep: step, signalPreview: ui.preview, guide: guide ?? {id: ui.feedback?.id ?? hint?.card}, guideContacts: ui.feedback?.contacts,
     groups: problem?.groups, focusGroup: ui.focusGroup,
   }});
-  const target = ui.step?.preview ?? guide?.preview;
+  const target = step?.preview ?? guide?.preview;
   if (target && board.hintDirection) {
     label(c, `落位在${board.hintDirection}方，拖空白移纸`, 160, 322, {size: 12});
-  } else if (problem?.groups || problem?.point) {
-    const points = problem.groups
+  } else if (problem?.groups || problem?.point || hint?.card) {
+    const points = problem?.groups
       ? problem.groups.map((group, i) => ({...session.state.poses[group[0]], label: String(i + 1)}))
-      : [{x: (problem.point.a.x + problem.point.b.x) / 2, y: (problem.point.a.y + problem.point.b.y) / 2, label: '缝'}];
+      : problem?.point ? [{x:(problem.point.a.x+problem.point.b.x)/2,y:(problem.point.a.y+problem.point.b.y)/2,label:'缝'}]
+        : session.state.poses[hint.card] && !board.hits.some(hit=>hit.type==='piece' && hit.placed && hit.id===hint.card)
+          ? [{...session.state.poses[hint.card],label:hint.card}] : [];
     for (const point of points) {
       const x = layout.paper.x + (point.x + .5 - displayed.state.camera.x) * layout.unit;
       const y = layout.paper.y + (point.y + .5 - displayed.state.camera.y) * layout.unit;
@@ -205,8 +277,10 @@ function render(c, frame, journey, ui, assets, enterable) {
       if (arrow) { pane(c, assets, cx - 13, cy - 9, 26, 18); label(c, point.label + arrow, cx, cy, {size: 10, width: 24}); }
     }
   }
-  pane(c, assets, 74, 403, 172, 17);
-  label(c, `${count}/7 已摆 · 待选 ${9 - count} 张${board.page.pageCount > 1 ? ` · ${board.page.page + 1}/${board.page.pageCount} 页` : ''}`, 160, 411.5, {size: 12});
+  const trayTarget = !step && hint?.tray?.find(id=>!board.hits.some(hit=>hit.type==='piece' && hit.id===id));
+  if (trayTarget) label(c,`翻待选找 ${trayTarget} 卡`,160,322,{size:12});
+  pane(c, assets, 52, 403, 216, 17);
+  label(c, `纸面 ${count}/7 · 待选 ${9 - count} 张${board.page.pageCount > 1 ? ` · ${board.page.page + 1}/${board.page.pageCount} 页` : ''}`, 160, 411.5, {size:12,width:208});
   if (board.page.pageCount > 1) {
     key('previous', '‹', 21, 344, 26, 54, {hitOnly: true, size: 23, disabled: !board.page.page});
     key('next', '›', 273, 344, 26, 54, {hitOnly: true, size: 23, disabled: board.page.page >= board.page.pageCount - 1});
@@ -217,29 +291,23 @@ function render(c, frame, journey, ui, assets, enterable) {
   key('hint', '✧ 提示', 210, 422, 84, 37);
   key('read', '译读星讯', 47, 459, 226, 39, {accent: count === 7});
 
-  if (ui.hint) {
+  if (ui.hint && !issue) {
     const slide = ui.hintProgress;
     c.save();
     c.translate(0, -80 * (1 - slide));
     pane(c, assets, 20, 0, 280, 79, {alpha: .9});
     const phase = ui.hint === 'observe' ? '观察 1/3' : ui.hint === 'relation' ? '关系 2/3' : '具体一步 3/3';
     const offer = ui.offer?.status === 'relation' && data.cleared[game.id] ? 'cleared' : ui.offer?.status;
-    const more = ui.hint === 'observe' ? '再给一点'
-      : ui.hint === 'relation' && ({available: '下一步免费', replay: '回看指引', timeout: '再试一次', 'save-failed': '重试'})[offer];
-    const copy = ui.hint === 'observe' ? '看看纸卡上还空着的边。' : ui.hint === 'step' ? ui.step.text
-      : ({
-        read: '七张已接好，现在可以译读。',
-        done: '这一步已完成，继续比对两对图案。',
-        eligible: '正在核对下一步。',
-        timeout: '核对超时。先比对两对图案。',
-        used: '已领取的指引不适用于当前排布。继续比对两对图案。',
-        'save-failed': '指引暂未保存，可以再试一次。',
-      })[offer]
-        ?? (problem?.groups ? game.level.hints.relation : '同一条缝的两对图案都要相同。');
-    const note = offer === 'cleared' ? ' · 本关已通关' : ui.offer?.notify ? ' · 有一步指引可查看' : '';
+    const more = !hint.ready && (ui.hint === 'observe' ? '再给一点'
+      : ui.hint === 'relation' && ({available:'看一步',replay:'回看指引',timeout:'再试一次'})[offer]);
+    const copy = step?.text ?? (hint.ready ? hint.copy : ({
+      done:'这一步接好了',
+      timeout:'刚才没算出来\n再试一次看看',
+    })[offer] ?? hint.copy);
+    const note = offer === 'cleared' ? ' · 本关已通关' : offer==='eligible' ? ' · 正在找下一步' : '';
     label(c, phase + note, 32, 20, {align: 'left', size: 11, width: more ? 115 : 204});
     const rows = lines(c, copy, more ? 112 : 202, 13);
-    rows.slice(0, 2).forEach((row, i) => label(c, i === 1 && rows.length > 2 ? row + '…' : row, 32, 44 + i * 20, {align: 'left', size: 13, width: more ? 112 : 202}));
+    rows.forEach((row,i) => label(c,row,32,44+i*18,{align:'left',size:13,width:more ? 112 : 202}));
     hits.splice(0, hits.findIndex(item => item.y >= 90) < 0 ? hits.length : hits.findIndex(item => item.y >= 90));
     if (slide === 1) {
       if (more) key('hint-more', more, 156, 25, 76, 44, {accent: true, size: 12});
@@ -250,36 +318,50 @@ function render(c, frame, journey, ui, assets, enterable) {
     c.restore();
   }
 
-  if (ui.panel || pending || issue) {
+  if (issue) {
+    hits.length = 0;
+    if (issue.kind === 'reset' || issue.kind === 'restore-reset') {
+      c.fillStyle = '#241a16a6';
+      c.fillRect(0, 0, 320, HEIGHT);
+      pane(c, assets, 27, 142, 266, 224);
+      showNotice(160, 184, 232);
+      if (retryable) {
+        key('retry', '重试', 51, 232, 218, 46, {accent:true});
+        if (issue.kind === 'reset') key('restore-reset', '恢复旧局', 51, 290, 218, 46);
+      }
+    } else if (issue.kind === 'hint' || issue.kind === 'hint-notice') {
+      pane(c, assets, 20, 0, 280, 79);
+      showNotice(160, 11, 244);
+      if (retryable) {
+        const canDiscard=issue.kind==='hint' && issue.status==='unsaved';
+        key('retry','再试一次',canDiscard ? 45 : 107,35,106,44,{accent:true});
+        if (canDiscard) key('discard-hint','继续玩',169,35,106,44);
+      }
+    } else {
+      pane(c, assets, 20, 422, 280, 76);
+      showNotice(98, 443, 145);
+      if (retryable) {
+        key('retry', '重试', 176, 438, 53, 44, {accent:true});
+        if (issue.kind === 'exit') key('keep-playing', '继续玩', 233, 438, 58, 44);
+      }
+    }
+    return {hits};
+  }
+  if (ui.panel) {
     hits.length = 0;
     c.fillStyle = '#241a16a6';
     c.fillRect(0, 0, 320, HEIGHT);
-    if (issue) {
-      pane(c, assets, 27, 143, 266, 223);
-      label(c, '保存尚未确认', 160, 176, {size: 20});
-      const description = {reset: '可以重试重玩，或恢复上次保存。', exit: '当前摆卡仍在，可以接着解题。', result: '译读已通过，请重试保存来信。', acknowledge: '来信仍在，请重试返回。'}[issue.kind];
-      label(c, description, 160, 212, {size: 13, width: 232});
-      key('retry', '重试保存', 51, 232, 218, 46, {accent: true});
-      if (issue.kind === 'exit') key('keep-playing', '继续解题', 51, 290, 218, 46);
-      if (issue.kind === 'reset') key('restore-reset', '恢复上次保存', 51, 290, 218, 46);
-    } else if (pending) {
-      pane(c, assets, 27, 114, 266, 271);
-      label(c, '✧ 译读完成', 160, 148, {size: 16});
-      label(c, LETTERS[levelIndex][1], 160, 193, {size: 24});
-      label(c, LETTERS[levelIndex][2], 160, 229, {size: 14});
-      label(c, LETTERS[levelIndex][3], 160, 251, {size: 14});
-      label(c, pending.independent ? '独立完成 · 七张星讯已保存' : '使用过指引 · 七张星讯已保存', 160, 285, {size: 12});
-      key('result-exit', '收好来信，返回选关', 45, 316, 230, 48, {accent: true});
-    } else if (ui.panel === 'reset') {
+    if (ui.panel === 'reset') {
       pane(c, assets, 27, 142, 266, 224);
-      label(c, '从头再织这一关？', 160, 176, {size: 19});
-      label(c, '本局摆卡将清空，提示记录保留。', 160, 211, {size: 13});
-      key('reset-confirm', '确认重玩', 51, 232, 218, 46, {accent: true});
-      key('back-menu', '取消', 51, 290, 218, 46);
+      label(c, '重玩本关？', 160, 171, {size: 19});
+      label(c, '当前排布会清空', 160, 196, {size: 13});
+      label(c, '成果保留，提示次数不重置', 160, 216, {size: 13});
+      key('back-menu', '取消', 51, 232, 218, 46, {accent:true});
+      key('reset-confirm', '重玩', 51, 290, 218, 46);
     } else if (ui.panel === 'rules') {
       pane(c, assets, 27, 108, 266, 311);
       label(c, '玩法说明', 160, 142, {size: 20});
-      ['从九张纸卡中选七张。', '每条接缝恰好两格，两对图案相同。', '七张接成一组后，点「译读星讯」。', '拖卡片摆放，拖空白移动纸面。', '卡片可以转向，也可以拖回待选区。'].forEach((row, i) => label(c, row, 160, 178 + 28 * i, {size: 13}));
+      ['九张里挑七张上纸面','接缝贴两格，图案分别相同','七张连成一组，再点译读','拖空白移动纸面','纸卡可转向，也可收回'].forEach((row,i)=>label(c,row,160,178+28*i,{size:13}));
       key('back-menu', '返回菜单', 51, 346, 218, 46, {accent: true});
     } else {
       pane(c, assets, 27, 85, 266, 390);
@@ -287,12 +369,12 @@ function render(c, frame, journey, ui, assets, enterable) {
       key('continue', '继续解题', 51, 144, 218, 48, {accent: true});
       key('rules', '玩法说明', 51, 197, 218, 48);
       key('focus', locator ? '定位问题' : '找回纸卡', 51, 250, 218, 48);
-      key(warning ? 'retry' : 'reset', warning ? '重试保存' : '重玩本关', 51, 303, 218, 48);
-      key('exit', '保存并返回选关', 51, 405, 218, 48);
+      key('reset', '重玩本关', 51, 303, 218, 48);
+      key('exit', '返回选关', 51, 405, 218, 48);
     }
     return {hits};
   }
   return {hits, board};
 }
 
-module.exports = {render, readProblem, HEIGHT};
+module.exports = {render, readProblem, selectHint, HEIGHT};

@@ -139,14 +139,14 @@ test('failed writes retain memory; result stays undisplayed until the exact pend
   assert.deepEqual(journey.data, pending);
 });
 
-test('failed readback after a successful write retries safely, and conflicting writers cannot overwrite', async () => {
+test('confirmation recovers a successful write, and conflicting writers cannot overwrite', async () => {
   const store = memory(), journey = await openJourney({storage: store});
   await journey.enter('packing:01');
   const read = store.getItem, write = store.setItem;
   let failRead = false;
   store.setItem = (key, raw) => { write(key, raw); failRead = true; };
   store.getItem = key => { if (failRead) { failRead = false; throw Error('readback'); } return read(key); };
-  assert.equal(journey.action(actions(journey.currentGame)[0]).saved, false);
+  assert.equal(journey.action(actions(journey.currentGame)[0]).saved, true);
   store.setItem = write;
   assert.equal(journey.retrySave(), true);
   const other = await openJourney({storage: store});

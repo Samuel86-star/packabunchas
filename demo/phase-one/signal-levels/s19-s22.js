@@ -579,3 +579,10 @@ export function getSignalLevelS19S22(id){
   if(!level)throw new Error(`Unknown signal level: ${id}`);
   return level;
 }
+
+export const SIGNAL_HINTS_S19_S22={
+ S19:{observe:'找找重复最少的图案',relation:'少见的两对图案要先对'},
+ S20:{observe:'看看 G 卡下边的顺序',relation:'转向时顺序也会改变',tray:['G'],target:'G'},
+ S21:{observe:'看看 B 卡侧边还能接谁',relation:'接新一支时避开旁边卡',preset:['A','B','C'],target:'B'},
+ S22:{observe:'看看 A 卡接出了几支',relation:'每条支路都要对齐旁接',branch:'A',target:'A'},
+};

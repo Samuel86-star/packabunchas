@@ -7,9 +7,12 @@ import {runInNewContext} from 'node:vm';
 
 const require = createRequire(import.meta.url);
 const {createPreview} = require('./preview/runtime.js');
-const {SIGNAL_LEVELS} = require('./preview/dist/phase-one/signal-levels.js');
+const {SIGNAL_LEVELS, SIGNAL_HINTS} = require('./preview/dist/phase-one/signal-levels.js');
+const {createSignalGame} = require('./preview/dist/phase-one/signal.js');
+const {selectHint} = require('./preview/presentation.js');
 
-async function boot({storage = new Map(), width = 320, height = 568, screenTop = 0, fail = () => false} = {}) {
+async function boot({storage = new Map(), width = 320, height = 568, screenTop = 0, fail = () => false,
+  readSave = key => storage.get(key), writeSave = (key, value) => storage.set(key, value)} = {}) {
   const listeners = new Map();
   const copy = [];
   const ctx = new Proxy({measureText: value => ({width: String(value).length * 8}), fillText: value => copy.push(value)}, {
@@ -19,10 +22,10 @@ async function boot({storage = new Map(), width = 320, height = 568, screenTop =
     getWindowInfo: () => ({windowWidth: width, windowHeight: height - screenTop, screenHeight: height, screenTop,
       statusBarHeight: 20, safeArea: {top: 20, bottom: height, left: 0, right: width}, pixelRatio: 2}),
     getMenuButtonBoundingClientRect: () => ({bottom: 60}),
-    getStorageSync: key => storage.get(key),
+    getStorageSync: readSave,
     setStorageSync: (key, value) => {
       if (fail(key)) throw Error('injected storage failure');
-      storage.set(key, value);
+      writeSave(key, value);
     },
   }, {get: (target, key) => target[key] ?? (key.startsWith('on') ? listener => listeners.set(key.slice(2), listener) : undefined)});
   const runtime = await createPreview(wx, {getContext: () => ctx});
@@ -40,13 +43,13 @@ async function boot({storage = new Map(), width = 320, height = 568, screenTop =
     tapAt(center(hit));
   };
   const piece = id => state().painted.board.hits.find(hit => hit.type === 'piece' && hit.id === id);
-  function drag(from, to, {back = false, cancel = false} = {}) {
+  function drag(from, to, {back = false, cancel = false, end = back ? from : to} = {}) {
     emit('TouchStart', from);
     emit('TouchMove', to);
     if (back) emit('TouchMove', from);
     const preview = state().ui.preview;
     if (cancel) listeners.get('TouchCancel')();
-    else emit('TouchEnd', back ? from : to);
+    else emit('TouchEnd', end);
     return preview;
   }
   function select(id) {
@@ -90,6 +93,37 @@ async function boot({storage = new Map(), width = 320, height = 568, screenTop =
 
 const BASELINE = ['signal:01', 'signal:02', 'signal:03', 'signal:04'];
 
+test('contextual hints cover every level and follow the actual S03 groups', () => {
+  for (const level of SIGNAL_LEVELS) {
+    const rules = createSignalGame(level.id);
+    const game = {level,rules};
+    for (const phase of ['observe','relation']) {
+      assert.ok(Array.from(SIGNAL_HINTS[level.localId][phase]).length <= 15,level.id);
+      assert.ok(selectHint(game,rules.create(),phase).copy,level.id);
+    }
+  }
+  const rules = createSignalGame('signal:03');
+  const game = {level:rules.level,rules};
+  const start = rules.create();
+  assert.equal(selectHint(game,start,'observe').copy,'先接一张，对齐两对图案');
+  const split = rules.level.counterexamples[0].actions.reduce((state,action)=>rules.reduce(state,action).state,start);
+  assert.equal(selectHint(game,split,'relation').copy,'还有 2 组没接通');
+  const three = [{type:'place',id:'G',x:30,y:30},{type:'read'}].reduce((state,action)=>rules.reduce(state,action).state,split);
+  assert.equal(selectHint(game,three,'relation').copy,'还有 3 组没接通');
+});
+
+test('panning preserves a hint target, while moving or returning it uses current-board guidance', () => {
+  const rules = createSignalGame('signal:04');
+  const game = {level:rules.level,rules};
+  const start = rules.create();
+  assert.equal(selectHint(game,start,'observe').card,'A');
+  const panned = rules.reduce(start,{type:'pan',dx:30,dy:0}).state;
+  assert.deepEqual(selectHint(game,panned,'observe'),selectHint(game,start,'observe'));
+  for (const action of [{type:'place',id:'A',x:20,y:20},{type:'return',id:'A'}]) {
+    assert.notEqual(selectHint(game,rules.reduce(start,action).state,'observe').card,'A');
+  }
+});
+
 test('the native touch adapter progresses from S01 to S04, with rotation, pagination and a persisted result', async () => {
   for (const [width, height, screenTop] of [[320, 568, 0], [320, 568, 68], [390, 844, 0]]) {
     const h = await boot({width, height, screenTop});
@@ -127,6 +161,128 @@ test('the native touch adapter progresses from S01 to S04, with rotation, pagina
     h.runtime.destroy();
   }
 });
+
+const SAVE_CASES = [
+  {kind:'exit', menu:'exit', controls:['retry','keep-playing'], copy:['这次排布还没存好','保存尚未确认'], view:'route'},
+  {kind:'reset', menu:'reset-confirm', controls:['retry','restore-reset'], copy:['新局还没存好','重玩尚未确认'], view:'play'},
+  {kind:'result', controls:['retry'], copy:['来信还没存好','来信保存未确认'], view:'result'},
+  {kind:'acknowledge', controls:['retry'], copy:['来信已存好','来信已存好'], view:'route'},
+];
+
+test('external changes found during confirmation keep the board visible without recovery writes',async()=>{
+  const storage=new Map();
+  let foreign;
+  const h=await boot({storage,writeSave(key,value){
+    if(foreign&&!key.endsWith('.guide')){
+      storage.set(key,foreign);
+      throw Error('external save');
+    }
+    storage.set(key,value);
+  }});
+  await h.open('signal:01');
+  h.drop('E',0,12);
+  h.tap('menu');
+  foreign=JSON.stringify({...h.state().data,view:'route',current:null});
+  h.tap('exit');
+  assert.equal(h.state().saveIssue.status,'protected');
+  assert.deepEqual(h.state().painted.hits,[]);
+  assert.equal(h.state().painted.board,undefined);
+  h.copy.length=0;
+  h.listeners.get('WindowResize')();
+  assert.ok(h.copy.includes('存档已变化'));
+  assert.ok(h.copy.includes('纸面 5/7 · 待选 4 张'));
+  h.runtime.destroy();
+  assert.equal([...storage.entries()].find(([key])=>!key.endsWith('.guide'))[1],foreign);
+});
+
+test('a resumed board keeps its camera, and a fresh replay does not report restoration',async()=>{
+  const h=await boot();
+  await h.open('signal:01');
+  const {grid}=h.state().painted.board;
+  h.drag({x:200,y:130},{x:200-4*grid.u,y:130-2*grid.u});
+  const camera=h.state().session.state.camera;
+  assert.deepEqual(camera,{x:0,y:2});
+  h.tap('menu'); h.tap('exit');
+  const resumed=await boot({storage:h.storage});
+  await resumed.open('signal:01');
+  assert.deepEqual(resumed.state().session.state.camera,camera);
+  assert.equal(resumed.state().ui.feedback.copy,'已找回上次排布');
+  resumed.drop('E',0,12); resumed.drop('F',0,15); resumed.drop('G',0,18);
+  resumed.tap('read'); resumed.tap('result-exit');
+  await resumed.open('signal:01');
+  assert.equal(resumed.state().ui.feedback,null);
+  assert.deepEqual(resumed.state().session.state.camera,{x:-4,y:0});
+  resumed.runtime.destroy();
+});
+
+for (const scenario of SAVE_CASES) for (const [index,status] of ['unsaved','unknown'].entries()) {
+  test(`${scenario.kind}: ${status} keeps the current context, blocks background input and retries once`, async () => {
+    const storage = new Map();
+    let fault = null, unreadable = false, writes = 0;
+    const isGame = key => !key.endsWith('.guide');
+    const h = await boot({storage,
+      readSave(key) {
+        if (isGame(key) && unreadable) throw Error('readback');
+        return storage.get(key);
+      },
+      writeSave(key,value) {
+        if (isGame(key) && fault === 'unsaved') throw Error('quota');
+        storage.set(key,value);
+        if (isGame(key)) {
+          writes++;
+          if (fault === 'unknown') unreadable = true;
+        }
+      },
+    });
+    await h.open('signal:01');
+    h.drop('E',0,12);
+    if (scenario.menu) {
+      h.tap('menu');
+      if (scenario.kind === 'reset') h.tap('reset');
+    } else {
+      h.drop('F',0,15);
+      h.drop('G',0,18);
+      if (scenario.kind === 'acknowledge') h.tap('read');
+    }
+    const key = [...storage.keys()].find(isGame);
+    const baseline = storage.get(key);
+    fault = status;
+    h.tap(scenario.menu ?? (scenario.kind === 'result' ? 'read' : 'result-exit'));
+    assert.equal(h.state().saveIssue.kind,scenario.kind);
+    assert.equal(h.state().saveIssue.status,status);
+    assert.deepEqual(h.state().painted.hits.map(hit=>hit.id),scenario.controls);
+    assert.equal(h.state().painted.board,undefined);
+    h.copy.length = 0;
+    h.listeners.get('WindowResize')();
+    assert.ok(h.copy.includes(scenario.copy[index]));
+    assert.ok(h.copy.includes(scenario.menu
+      ? scenario.kind === 'reset' ? '纸面 4/7 · 待选 5 张 · 1/2 页' : '纸面 5/7 · 待选 4 张'
+      : '守望台来信'));
+    if (scenario.kind === 'result') assert.ok(!h.copy.includes('来信已存好'));
+    const poses = h.state().session.state.poses;
+    h.drag({x:30,y:100},{x:70,y:175});
+    assert.deepEqual(h.state().session.state.poses,poses);
+    const saved = storage.get(key);
+    if (status === 'unsaved') assert.equal(saved,baseline);
+    else assert.notEqual(saved,baseline);
+    const cold = await boot({storage:new Map(storage)});
+    assert.deepEqual(cold.state().data,JSON.parse(saved));
+    cold.runtime.destroy();
+    fault = null;
+    unreadable = false;
+    const beforeRetry = writes;
+    h.tap('retry');
+    assert.equal(h.state().saveIssue,null);
+    assert.equal(h.state().view,scenario.view);
+    assert.equal(writes-beforeRetry,status === 'unsaved' ? 1 : 0);
+    if (scenario.kind === 'reset') {
+      assert.equal(Object.keys(h.state().session.state.poses).length,4);
+      assert.equal(h.state().session.state.camera.x,-4);
+    }
+    if (scenario.kind === 'acknowledge') assert.equal(h.state().data.pendingResult,null);
+    h.runtime.destroy();
+  });
+}
 
 test('the route list paginates so every level stays reachable on a 320 by 568 screen', async () => {
   const h = await boot();
@@ -239,12 +395,17 @@ test('first-guide miss, card-edge start, cancelled drop and blank drag all remai
   await h.open('signal:01');
   assert.equal(h.state().ui.guide.node, 'first');
   assert.equal(h.drop('E', 0, 8)?.valid, false);
-  assert.equal(h.state().ui.feedback.copy, '这里放不下，再拖一次。');
+  assert.equal(h.state().ui.feedback.copy, '这里会重叠\n换个空位再放');
+  const beforeOutside=h.state().session;
+  const outside=h.drop('E',0,0,{end:{x:19,y:100}});
+  assert.equal(outside.valid,false);
+  assert.equal(h.state().ui.feedback.copy,'超出纸面了\n拖回纸面再放');
+  assert.deepEqual(h.state().session,beforeOutside);
   assert.equal(Object.keys(h.state().session.state.poses).length, 4);
   h.drop('E', 6, 10, {cancel: true});
   assert.equal(h.state().session.state.poses.E, undefined);
   h.drop('E', 6, 10);
-  assert.equal(h.state().ui.feedback.copy, '还没贴上，拖这张卡再试。');
+  assert.equal(h.state().ui.feedback.copy, '还没接上\n拖卡贴上去');
   const p = h.select('E');
   const from = {x: p.x + .1, y: p.y + .1};
   const preview = h.drag(from, {x: from.x - 6 * 16, y: from.y + 2 * 16});
@@ -286,12 +447,12 @@ test('S01 at six cards offers a verified step with the native clock and explains
     jumpMs += 600;
     for (let i = 0; i < 100 && h.state().ui.offer.status === 'eligible'; i++) await wait(5);
     assert.equal(h.state().ui.offer.status, 'timeout');
-    assert.ok(h.copy.some(line => line.startsWith('核对超时')));
+    assert.ok(h.copy.includes('刚才没算出来'));
     assert.equal(h.state().session.signalHint.receipt, undefined);
     h.tap('hint-more');
     for (let i = 0; i < 100 && h.state().ui.offer.status === 'eligible'; i++) await wait(5);
     assert.equal(h.state().ui.offer.status, 'available');
-    assert.ok(h.copy.includes('下一步免费'));
+    assert.ok(h.copy.includes('看一步'));
 
     h.drop('G', 0, 18);
     h.tap('read');

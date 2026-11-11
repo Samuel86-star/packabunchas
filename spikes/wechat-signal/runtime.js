@@ -57,10 +57,10 @@ async function createPreview(wx, canvas) {
     return Math.floor(index / 4);
   }
   function refresh() {
-    const {data, currentGame, session, saveIssue, view, warning} = journey;
+    const {data, currentGame, session, saveIssue, saveStatus, view, warning} = journey;
     if (view === 'route' && lastView !== 'route') ui.routePage = focusPage();
     lastView = view;
-    snapshot = {data, currentGame, session, saveIssue, view, warning};
+    snapshot = {data, currentGame, session, saveIssue, saveStatus, view, warning};
     draw();
   }
   function resize() {
@@ -154,7 +154,7 @@ async function createPreview(wx, canvas) {
     const grid = painted.board?.grid;
     const result = action.type === 'undo' ? journey.undo() : journey.action(action);
     if (!result.ok) {
-      if (action.type === 'rotate' && result.reason && result.reason !== 'save-pending') feedback({copy: result.reason});
+      if (action.type === 'rotate' && result.reason && result.reason !== 'save-pending') feedback({copy: result.reason.replace('，','\n')});
       refresh();
       return;
     }
@@ -200,16 +200,16 @@ async function createPreview(wx, canvas) {
   async function enter(id) {
     if (entering) return;
     entering = true;
-    const existing = journey.data.sessions[id];
     try {
       const result = await journey.enter(id);
       if (!result.ok) return;
       ui.selected = ui.panel = ui.focusGroup = null;
       feedback(null);
-      if (!existing || journey.session.moves === 0 && journey.session.state.camera.x === 0) {
+      if (!result.resumed) {
         journey.action({type: 'pan', dx: -4, dy: 0});
       }
       updateGuide();
+      if (result.resumed) feedback({copy:'已找回上次排布'});
     } finally { entering = false; refresh(); }
   }
   function action(id) {
@@ -227,8 +227,7 @@ async function createPreview(wx, canvas) {
         closeHint();
         dismissGuide();
         feedback(null);
-        apply({type: 'reset'});
-        if (!journey.saveIssue) journey.action({type: 'pan', dx: -4, dy: 0});
+        apply({type: 'reset', pan: {dx: -4, dy: 0}});
         break;
       case 'exit':
         journey.exit(); ui.panel = null;
@@ -236,13 +235,29 @@ async function createPreview(wx, canvas) {
         break;
       case 'retry':
         if (journey.retrySave(issue?.id ?? null)) {
-          if (issue?.kind === 'reset') journey.action({type: 'pan', dx: -4, dy: 0});
           if (journey.view === 'route') closeHint();
+          if (issue?.kind === 'restore-reset') feedback({copy:'已找回上次排布'});
+          if (issue?.kind === 'hint') {
+            ui.step = journey.revealSignalHint();
+            ui.hint = 'step';
+            ui.offer = null;
+          } else syncHint();
           updateGuide();
         }
         break;
       case 'keep-playing': journey.continueAfterFailedExit(issue.id); syncHint(); break;
-      case 'restore-reset': journey.restoreBeforeFailedReset(issue.id); updateGuide(); break;
+      case 'restore-reset':
+        if (journey.restoreBeforeFailedReset(issue.id)) feedback({copy:'已找回上次排布'});
+        updateGuide();
+        break;
+      case 'discard-hint':
+        if (journey.continueAfterFailedHint(issue.id)) { closeHint(); updateGuide(); }
+        else if (!journey.saveIssue) {
+          ui.step = journey.revealSignalHint();
+          ui.hint = 'step';
+          ui.offer = null;
+        }
+        break;
       case 'result-exit': journey.acknowledgeResult(); break;
       case 'focus': ui.panel = null; locate(); break;
       case 'locate': locate(); break;
@@ -339,11 +354,8 @@ async function createPreview(wx, canvas) {
       if (release.action) apply(release.action);
       else {
         if (release.blankTap && ui.hint) closeHint();
-        if (current.gesture.mode === 'card' && current.gesture.drag && current.gesture.preview?.valid === false) {
-          feedback({copy: '这里放不下，再拖一次。'});
-        } else if (current.gesture.mode === 'card' && current.gesture.drag && !current.gesture.preview) {
-          feedback({copy: '纸卡回到原位，再拖一次。'});
-        }
+        if (release.reason === 'overlap') feedback({copy: '这里会重叠\n换个空位再放'});
+        if (release.reason === 'outside-paper') feedback({copy: '超出纸面了\n拖回纸面再放'});
         draw();
       }
     },
@@ -351,6 +363,7 @@ async function createPreview(wx, canvas) {
     Hide() {
       hidden = true;
       cancel();
+      if (ui.panel === 'reset') ui.panel = null;
       journey.suspend();
     },
     Show() {
