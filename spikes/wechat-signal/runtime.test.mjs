@@ -107,7 +107,14 @@ test('first-guide misses, cancelled drops, blank pans and hint dismissal remain 
  assert.equal(h.drop('E',0,8)?.valid,false);assert.equal(h.state().ui.feedback.copy,'这里会重叠\n换个空位再放');
  const before=h.state().session;h.drop('E',0,0,{end:{x:19,y:100}});assert.equal(h.state().ui.feedback.copy,'超出纸面了\n拖回纸面再放');assert.deepEqual(h.state().session,before);
  h.drop('E',6,10,{cancel:true});assert.equal(h.state().session.state.poses.E,undefined);
- const disconnected=h.drop('E',6,10);assert.equal(disconnected?.valid,true,JSON.stringify(disconnected));assert.equal(h.state().ui.feedback.copy,'还没接上\n拖卡贴上去');h.drop('E',0,12);assert.equal(h.state().ui.guide.node,'five');
+ const disconnected=h.drop('E',6,10);assert.equal(disconnected?.valid,true,JSON.stringify(disconnected));
+ assert.equal(h.state().painted.board.placementNote.copy,'还没接上，拖卡贴边');
+ assert.equal(h.state().painted.board.placementNote.id,'E');
+ assert.equal(Object.keys(h.state().session.state.poses).length,5);
+ const card=h.select('E').card;h.emit('TouchStart',{x:card.x+card.w/2,y:card.y+card.h/2});
+ assert.equal(h.state().painted.board.placementNote,undefined);h.listeners.get('TouchCancel')();
+ assert.deepEqual(h.state().session.state.poses.E,{x:6,y:10,r:0});
+ h.drop('E',0,12);assert.equal(h.state().ui.guide.node,'five');
  h.tap('hint');await wait(175);const camera=h.state().session.state.camera;h.panBy(1,0);
  assert.equal(h.state().ui.hint,'observe');assert.notDeepEqual(h.state().session.state.camera,camera);
  h.drop('F',0,15);assert.equal(h.state().ui.hint,'observe');h.tapAt({x:290,y:120});assert.equal(h.state().ui.hint,null);h.runtime.destroy();

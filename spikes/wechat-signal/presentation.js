@@ -166,7 +166,8 @@ function render(c,frame,journey,ui,assets,enterable){
   hit(id,rect);icon(c,name,rect.x+rect.w/2,rect.y+rect.h/2,layout.compact?20:24,'#f8e6bd');
  }
  const targetArt=drawTarget(c,layout,game,count,ui.feedback,assets);
- const board=drawSignalBoard(c,{game,session:displayed,assets,layout,ui:{selected:ui.selected,signalStep:step,signalPreview:ui.preview,draggedId:ui.dragCard?.id,guide:guide??{id:ui.feedback?.id??hint?.card},guideContacts:ui.feedback?.contacts,groups:problem?.groups,focusGroup:ui.focusGroup,noteOpen:topNote,trayOffset:ui.trayOffset,seamLabel:ui.feedback?.seamLabel}});
+ const placementNote=ui.feedback?.id?ui.feedback:null;
+ const board=drawSignalBoard(c,{game,session:displayed,assets,layout,ui:{selected:ui.selected,signalStep:step,signalPreview:ui.preview,draggedId:ui.dragCard?.id,guide:guide??{id:hint?.card},placementNote,guideContacts:ui.feedback?.contacts,groups:problem?.groups,focusGroup:ui.focusGroup,noteOpen:topNote,trayOffset:ui.trayOffset,seamLabel:ui.feedback?.seamLabel}});
  const offscreenMarkers=drawOffscreen(c,board,layout,displayed,problem,assets);
  const diagnosis=drawDiagnosis(c,layout,problem,assets);
  const tools=layout.tools;if(!finishSlice(c,'leather-base',tools.x,tools.y,tools.w,tools.h,assets))pane(c,assets,tools.x,tools.y,tools.w,tools.h,{dark:true,radius:10});
@@ -184,7 +185,7 @@ function render(c,frame,journey,ui,assets,enterable){
   label(c,'已重玩',rect.x+57,rect.y+22,{size:13,width:82,assets});
   button('restore','恢复',{x:rect.x+129,y:rect.y,w:65,h:44},{size:12,face:{x:rect.x+130,y:rect.y+7,w:62,h:29}});
  }
- if(ui.feedback?.copy&&ui.feedback.copy!=='已找回上次排布'){
+ if(ui.feedback?.copy&&!placementNote&&ui.feedback.copy!=='已找回上次排布'){
   const rows=lines(c,ui.feedback.copy,160,11,assets),rect={x:layout.paper.x+50,y:layout.paper.y+layout.paper.h-(ui.replayAvailable?98:46),w:180,h:Math.max(28,rows.length*15+10)};
   pane(c,assets,rect.x,rect.y,rect.w,rect.h,{radius:6,shadow:false});rows.forEach((row,i)=>label(c,row,rect.x+rect.w/2,rect.y+12+i*15,{size:11,width:160,assets}));
  }

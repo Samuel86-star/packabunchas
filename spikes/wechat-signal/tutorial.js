@@ -40,7 +40,7 @@ function placementFeedback(game, before, after, action) {
   }
   if (wrong) return {copy: '这一格图案不同', contacts: wrong.contacts.filter(pair => !pair.match)};
   if (!edges.length || !report.connected && Object.keys(after.poses).length === 5 && prior.connected) {
-    return {copy: '还没接上\n拖卡贴上去', id: action.id};
+    return {copy: '还没接上，拖卡贴边', id: action.id};
   }
   const fresh = edges.filter(edge => !prior.edges.some(old => old.ok &&
     JSON.stringify(old.contacts) === JSON.stringify(edge.contacts)));

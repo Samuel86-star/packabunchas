@@ -21,6 +21,22 @@ function fixture(id='signal:01'){
  return {game,session,layout,assets:new Map()};
 }
 
+test('disconnected-card note finds safe space on either side without adding a hit area',()=>{
+ const f=fixture(),copy='还没接上，拖卡贴边';
+ f.layout=createSignalLayout({width:320,height:568,safeBottom:34});
+ for(const [x,side] of [[-6,'right'],[7,'left']]){
+  const {ctx,calls}=context(),state={...f.session.state,camera:{x:-8,y:-1},poses:{E:{x,y:12,r:0}}};
+  const board=drawSignalBoard(ctx,{...f,session:{...f.session,state},ui:{placementNote:{id:'E',copy}}});
+  const note=board.placementNote,r=note.rect,card=board.hits.find(hit=>hit.id==='E');
+  assert.equal(note.side,side);
+  assert.ok(r.x>=board.grid.x&&r.x+r.w<=board.grid.x+board.grid.w);
+  assert.ok(r.y+r.h<board.paperInstruction.y-board.paperInstruction.size/2);
+  assert.ok(side==='right'?r.x>=card.x+card.w:r.x+r.w<=card.x);
+  assert.ok(calls.some(call=>call[0]==='text'&&call[1]===copy));
+  assert.deepEqual(board.hits,drawSignalBoard(context().ctx,{...f,session:{...f.session,state},ui:{}}).hits);
+ }
+});
+
 test('small tray paints three full cards and only the next clipped card',()=>{
  const {ctx,calls}=context(),f=fixture();
  const board=drawSignalBoard(ctx,{...f,ui:{}});
@@ -36,6 +52,20 @@ test('small tray paints three full cards and only the next clipped card',()=>{
  assert.ok(calls.some(call=>call[0]==='fill'&&call[1]==='#a88c604d'),'grid dots recede behind symbols');
  assert.ok(calls.some(call=>call[0]==='stroke'&&call[1]==='#ffeac0'),'paper keeps a continuous inner highlight');
  assert.ok(!board.hits.some(hit=>['next','previous'].includes(hit.id)));
+});
+
+test('single-page candidate cards share the tray center with the title and caption',()=>{
+ for(const [width,height,safeBottom]of [[320,568,34],[390,844,0]])for(const count of [1,2,3]){
+  const f=fixture(),ids=Object.keys(f.game.level.deck),loose=ids.slice(-count);
+  f.layout=createSignalLayout({width,height,safeBottom});
+  const state={...f.session.state,poses:Object.fromEntries(ids.slice(0,-count).map((id,i)=>[id,{x:0,y:3*i,r:0}])),turns:{...f.session.state.turns,[loose[0]]:1}};
+  const board=drawSignalBoard(context().ctx,{...f,session:{...f.session,state},ui:{}});
+  const cards=board.hits.filter(hit=>hit.type==='piece'&&!hit.placed);
+  assert.deepEqual(cards.map(card=>card.id),loose);
+  assert.ok(cards.every(hit=>hit.w===hit.card.w));
+  assert.equal((cards[0].x+cards.at(-1).x+cards.at(-1).w)/2,board.trayTab.textCenter.x);
+  assert.equal(board.trayInstruction.x,board.trayTab.textCenter.x);
+ }
 });
 
 test('tray instructions stay under the cards in ordinary editing, during teaching and after paging',()=>{

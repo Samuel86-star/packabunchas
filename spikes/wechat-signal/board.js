@@ -1,4 +1,4 @@
-const {ink,teal,paper:paperColor,rounded,label,pane,finishSlice,drawSignalCard,copperClip}=require('./art.js');
+const {ink,teal,paper:paperColor,rounded,font,label,pane,finishSlice,drawSignalCard,copperClip}=require('./art.js');
 const {cameraOffset}=require('./framing.js');
 
 const intersect=(a,b)=>{const x=Math.max(a.x,b.x),y=Math.max(a.y,b.y),right=Math.min(a.x+a.w,b.x+b.w),bottom=Math.min(a.y+a.h,b.y+b.h);return right>x&&bottom>y?{x,y,w:right-x,h:bottom-y}:null;};
@@ -11,6 +11,29 @@ function drawGestureCaption(c,copy,x,y,size,assets,length){
  c.moveTo(x+halfWidth+gap,y);c.lineTo(x+halfWidth+gap+length,y);
  c.stroke();c.restore();
  return {copy,x,y,size};
+}
+
+function drawPlacementNote(c,{note,cards,paper,caption,compact,assets,blockers}){
+ const card=cards.find(hit=>hit.id===note.id);if(!card)return null;
+ const size=compact?10:12,h=compact?20:23,gap=8;
+ font(c,size,assets);
+ const w=Math.ceil(c.measureText(note.copy).width)+16;
+ const left=paper.x+5,right=paper.x+paper.w-5,top=paper.y+5,bottom=caption.y-caption.size/2-4;
+ const x=Math.max(left,Math.min(right-w,card.cx-w/2));
+ const y=Math.max(top,Math.min(bottom-h,card.cy-h/2));
+ const choices=[
+  {side:'right',x:card.x+card.w+gap,y},
+  {side:'left',x:card.x-gap-w,y},
+  {side:'above',x,y:card.y-gap-h},
+  {side:'below',x,y:card.y+card.h+gap},
+ ];
+ const choice=choices.find(({x,y})=>x>=left&&x+w<=right&&y>=top&&y+h<=bottom&&
+  !blockers.some(block=>intersect({x:x-3,y:y-3,w:w+6,h:h+6},block)));
+ if(!choice)return null;
+ const rect={x:choice.x,y:choice.y,w,h};
+ pane(c,assets,rect.x,rect.y,w,h,{radius:5,shadow:false});
+ label(c,note.copy,rect.x+w/2,rect.y+h/2,{size,width:w-12,assets});
+ return {id:note.id,copy:note.copy,side:choice.side,rect,size};
 }
 
 function drawReadMarker(c,{contact,contactIndex,first,kind,message,point,paper,u,assets,compact,blockers}){
@@ -58,6 +81,7 @@ function drawDropCallout(c,p,w,h,paper,assets){
  rounded(c,left+3.5,cy-boxH/2+.5,boxW-4,boxH-1,6);c.strokeStyle=teal;c.lineWidth=1;c.stroke();
  label(c,'放这里',left+3+(boxW-3)/2,cy,{size:11,width:boxW-9,assets,color:teal});
  c.restore();
+ return {x:left,y:cy-boxH/2,w:boxW,h:boxH};
 }
 
 function drawSignalBoard(c,{game,session,assets,layout,ui}){
@@ -82,7 +106,7 @@ function drawSignalBoard(c,{game,session,assets,layout,ui}){
  const point=(x,y)=>({x:paper.x+(x-grid.camera.x)*u,y:paper.y+(y-grid.camera.y)*u});
  for(const id of Object.keys(game.level.deck)){
   const pose=state.poses[id];if(!pose||id===ui.draggedId)continue;
-  const p=point(pose.x,pose.y),rect={...p,u},card=drawSignalCard(c,game,state,id,rect,assets,{selected:ui.selected===id,hinted:ui.signalStep?.id===id||ui.guide?.id===id});
+  const p=point(pose.x,pose.y),rect={...p,u},card=drawSignalCard(c,game,state,id,rect,assets,{selected:ui.selected===id,hinted:ui.signalStep?.id===id||ui.guide?.id===id||ui.placementNote?.id===id});
   const visible=intersect(card,paper);
   if(visible)diagram.hits.push({type:'piece',id,placed:true,...visible,cx:visible.x+visible.w/2,cy:visible.y+visible.h/2,card});
   else diagram.offscreen.push({id,x:pose.x,y:pose.y});
@@ -118,7 +142,7 @@ function drawSignalBoard(c,{game,session,assets,layout,ui}){
   readFeedback.contacts.forEach((contact,index)=>diagram.readMarkers.push(drawReadMarker(c,{contact,contactIndex:Math.max(0,sourceEdge?.contacts.indexOf(contact)??index),first:index===0,kind,message:readFeedback.message,point,paper,u,assets,compact:layout.compact,blockers})));
  }
  for(const {a,b,match}of ui.guideContacts??[]){const p=point((a.x+b.x)/2+.5,(a.y+b.y)/2+.5);c.save();c.shadowColor=match===false?'#ac604e':'#f5d77d';c.shadowBlur=8;c.beginPath();c.arc(p.x,p.y,layout.compact?4:5,0,Math.PI*2);c.fillStyle=match===false?'#ac604e':teal;c.fill();c.restore();}
- const target=ui.signalStep?.preview??ui.guide?.preview;
+ const target=ui.signalStep?.preview??ui.guide?.preview,targetBlockers=[];
  if(target){
   const p=point(target.x,target.y),w=(2+target.r%2)*u,h=(3-target.r%2)*u;
   diagram.hintDirection=p.x+w<=paper.x?'左':p.x>=paper.x+paper.w?'右':p.y+h<=paper.y?'上':p.y>=paper.y+paper.h?'下':null;
@@ -128,7 +152,8 @@ function drawSignalBoard(c,{game,session,assets,layout,ui}){
   for(let i=1;i<2+target.r%2;i++){c.beginPath();c.moveTo(p.x+i*u,p.y+2);c.lineTo(p.x+i*u,p.y+h-2);c.stroke();}
   for(let i=1;i<3-target.r%2;i++){c.beginPath();c.moveTo(p.x+2,p.y+i*u);c.lineTo(p.x+w-2,p.y+i*u);c.stroke();}
   c.restore();
-  if(ui.guide?.preview&&!ui.signalStep?.preview)drawDropCallout(c,p,w,h,paper,assets);
+  targetBlockers.push({...p,w,h});
+  if(ui.guide?.preview&&!ui.signalStep?.preview){const callout=drawDropCallout(c,p,w,h,paper,assets);if(callout)targetBlockers.push(callout);}
  }
  const preview=ui.signalPreview;
  if(preview){
@@ -147,6 +172,11 @@ function drawSignalBoard(c,{game,session,assets,layout,ui}){
   const contacts=ui.guideContacts,p=point(contacts.reduce((n,q)=>n+(q.a.x+q.b.x)/2+.5,0)/contacts.length,contacts.reduce((n,q)=>n+(q.a.y+q.b.y)/2+.5,0)/contacts.length);
   const x=Math.max(paper.x+4,Math.min(paper.x+paper.w-68,p.x+12)),y=Math.max(paper.y+16,Math.min(paper.y+paper.h-16,p.y));
   pane(c,assets,x,y,64,20,{radius:5,shadow:false});label(c,ui.seamLabel,x+32,y+10,{size:9,width:58,assets,color:teal});
+ }
+ if(ui.placementNote&&!preview&&!ui.draggedId){
+  const cards=diagram.hits.filter(hit=>hit.type==='piece'&&hit.placed);
+  diagram.placementNote=drawPlacementNote(c,{note:ui.placementNote,cards,paper,caption:diagram.paperInstruction,compact:layout.compact,assets,
+   blockers:[...cards,...targetBlockers,...diagram.groupLabels.map(item=>item.rect),...diagram.readMarkers.flatMap(item=>item.callout?[item.callout.rect]:[])]});
  }
  c.restore();
 
@@ -179,12 +209,14 @@ function drawSignalBoard(c,{game,session,assets,layout,ui}){
   }
  }
  diagram.trayStitchY=tray.y+tray.h-(bind-1);
- const spacing=compact?65:67,unit=compact?15:24,cardTop=tray.y+(compact?15:27);
+ const pitch=compact?65:67,unit=compact?15:24,cardTop=tray.y+(compact?15:27);
  const first=page*size,peek=compact?15:12;
  const cardWidth=id=>(2+(state.turns[id]??0)%2)*unit+(compact?4:10);
+ const leftHalf=cardWidth(loose[0])/2,rightHalf=cardWidth(loose.at(-1))/2,intervals=Math.max(0,loose.length-1);
+ const spacing=pageCount===1&&intervals?Math.min(pitch,(tray.w-20-leftHalf-rightHalf)/intervals):pitch;
  const previous=loose[first-1],next=loose[first+size];
  const leadingPeekBase=previous?10+spacing+peek-cardWidth(previous)/2:0;
- const base=tray.x+(compact?Math.max(52,leadingPeekBase):49);
+ const base=pageCount===1?textCenter.x+(leftHalf-rightHalf-intervals*spacing)/2:tray.x+(compact?Math.max(52,leadingPeekBase):49);
  // Reveal the adjacent card at the same pitch as the fully visible cards.
  const clipLeft=compact&&previous?Math.max(tray.x+10,base-spacing+cardWidth(previous)/2-peek):tray.x+10;
  const clipRight=compact&&next?Math.min(tray.x+tray.w-10,base+size*spacing-cardWidth(next)/2+peek):tray.x+tray.w-10;
