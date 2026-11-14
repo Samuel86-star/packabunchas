@@ -2,7 +2,31 @@
 
 [玩法入口](../../../game-design/gameplay/bridge-workshop/README.md) · [产品状态规格](../../../game-design/gameplay/bridge-workshop/planning/ui-states.md) · [美术交付](../../../game-design/gameplay/bridge-workshop/ui-art/README.md) · [验收记录](../../../review/gameplay/bridge-workshop/README.md)
 
-[隔离存档嵌入试玩](../../../../demo/tools/bridge-workshop-preview/index.html)
+[两档认可稿与研发交接](ui-handoff/README.md) · [隔离存档嵌入试玩](../../../../demo/tools/bridge-workshop-preview/index.html)
+
+下文记录既有独立手势原型。新目标界面的行为、资源和验收以两档交接及当前产品规格为准。
+
+## B01／B04 独立微信试玩接入
+
+目标宿主为 `spikes/wechat-bridge/` 生成的独立微信小游戏预览。`game.js` 是微信入口，`browser-harness.html` 用同一 CommonJS 构建提供 Chromium 宿主；不直接编辑 `preview/`。正式主线、旧 `demo/bridge-workshop/` 原型和其他宿主的存档均不迁移到本试玩。
+
+- `session.js` 持有目标会话、试跑历史分离、提示账本、坏档恢复槽和幂等完成登记；规则仍由 `demo/phase-one/bridge.js`、`bridge-levels.js` 与 `voxel-rules.js` 提供。
+- `geometry.js` 复用真实面拾取和双指旋转数学；`layout.js` 固定两档认可坐标；`presentation.js` 从真实占格绘制体素、双路、幽影、冲突、计数、文案和按钮状态。整页认可图不进入运行包。
+- `runtime.js` 负责微信触摸、跨区持握拖影、双路试跑动画与输入锁。试跑上层阶段使用上层视图、下层阶段使用下层视图，结束恢复原观察；试跑开始的全部新手势（含空白转镜头）被拦截，跨结果松手也不补触发。菜单、三步说明、返回练习、生命周期和资源加载沿用同一入口。320 选中构件中心为 428、转正触区为 `(x,442,w,44)`；390 选中中心为 675，避免构件面覆盖按钮。单件和多件托盘均按选中槽位生成独立转正按钮。
+- 存档按 `packabunchas.wechat.bridge-preview.v1.<level>` 分关隔离。瞬时幽影、未提交转角、按压和浮层不入档；坏档先备份读回再允许覆盖，写入失败静默留待补写。
+- 首次具体一步免费；同签名回看免费。分享、广告与奖励恢复只有可注入账本测试，真实宿主能力未接入、未验证。
+
+```sh
+node spikes/wechat-bridge/build.mjs
+node --test spikes/wechat-bridge/*.test.mjs
+python3 -m http.server 8781 --bind 127.0.0.1
+# 另一终端：真实 CDP 触控和两档采图
+node spikes/wechat-bridge/touch-regression.mjs
+node spikes/wechat-bridge/capture.mjs
+python3 spikes/wechat-bridge/compare-evidence.py
+```
+
+浏览器默认入口为 `http://127.0.0.1:8781/spikes/wechat-bridge/browser-harness.html?safe=34&level=bridge:04`，390 使用 `safe=0`。无仓库 Playwright 依赖时，通过 `PLAYWRIGHT_CORE` 指向临时 `playwright-core`，通过 `CHROMIUM_EXECUTABLE` 指向缓存 Chromium；`BRIDGE_URL` 可覆盖宿主地址。完整运行图、逐帧状态、并排和触控报告默认写 `/tmp/bridge-workshop-runtime/`，使用 `BRIDGE_SCREEN_DIR` 可改路径。资源映射、字体、OFL、字形和主包预算由 `resources.test.mjs` 核验。
 
 ## 规则与事务边界
 

@@ -1,0 +1,1390 @@
+{
+  "level": {
+    "id": "bridge:01",
+    "rulesVersion": "bridge-voxel-1",
+    "revision": 1,
+    "status": "candidate",
+    "bounds": [
+      3,
+      3,
+      2
+    ],
+    "routes": [
+      {
+        "key": "lower",
+        "z": 0,
+        "start": [
+          1,
+          0
+        ],
+        "end": [
+          1,
+          2
+        ],
+        "solid": false
+      },
+      {
+        "key": "upper",
+        "z": 1,
+        "start": [
+          0,
+          1
+        ],
+        "end": [
+          2,
+          1
+        ],
+        "solid": true
+      }
+    ],
+    "hintScope": "initial-state-only",
+    "evidence": {
+      "solvable": "witness",
+      "unique": "unproven",
+      "optimal": "unproven",
+      "playerTest": "pending"
+    },
+    "title": "双层第一眼",
+    "decision": "辨认上层实体桥面与下层空路；预置仍可移动",
+    "pieces": {
+      "A": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          1
+        ]
+      ],
+      "B": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    "initial": {
+      "poses": {
+        "A": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        }
+      },
+      "turns": {
+        "A": 0,
+        "B": 0
+      }
+    },
+    "witness": [
+      {
+        "type": "place",
+        "id": "B",
+        "x": 2,
+        "y": 1,
+        "z": 0
+      },
+      {
+        "type": "trial"
+      }
+    ],
+    "counterexample": {
+      "claim": "待放件合法落在下层入口后，下路被阻断",
+      "actions": [
+        {
+          "type": "place",
+          "id": "B",
+          "x": 1,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "trial"
+        }
+      ]
+    },
+    "hints": {
+      "observation": "分别看上层桥头与下层入口。",
+      "relation": "上层要有实体连接，下层要保留连续空格。",
+      "action": {
+        "type": "place",
+        "id": "B",
+        "x": 2,
+        "y": 1,
+        "z": 0
+      }
+    }
+  },
+  "teach": [
+    {
+      "id": "01-read",
+      "title": "先看两路",
+      "ui": {
+        "instruction": [
+          "先看上层桥头",
+          "再看下层入口"
+        ],
+        "teach": true,
+        "emphasis": "both"
+      },
+      "poses": {
+        "A": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        }
+      },
+      "cells": {
+        "A": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "loose": {
+        "B": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "turns": {
+        "A": 0,
+        "B": 0
+      },
+      "report": null,
+      "metrics": {
+        "count": 1,
+        "volume": 3,
+        "geometry": true,
+        "lower": {
+          "ok": true,
+          "route": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "visited": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        "upper": {
+          "ok": false,
+          "route": [],
+          "visited": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "ok": false
+      },
+      "completed": false,
+      "moves": 0
+    },
+    {
+      "id": "02-place",
+      "title": "拖入 B · 合法预览",
+      "ui": {
+        "ghost": {
+          "id": "B",
+          "cells": [
+            [
+              2,
+              1,
+              0
+            ],
+            [
+              2,
+              1,
+              1
+            ]
+          ],
+          "valid": true,
+          "pose": {
+            "type": "place",
+            "id": "B",
+            "x": 2,
+            "y": 1,
+            "z": 0
+          }
+        },
+        "instruction": [
+          "松手放下 · 再点试跑"
+        ],
+        "teach": true
+      },
+      "poses": {
+        "A": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        }
+      },
+      "cells": {
+        "A": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "loose": {
+        "B": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "turns": {
+        "A": 0,
+        "B": 0
+      },
+      "report": null,
+      "metrics": {
+        "count": 1,
+        "volume": 3,
+        "geometry": true,
+        "lower": {
+          "ok": true,
+          "route": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "visited": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        "upper": {
+          "ok": false,
+          "route": [],
+          "visited": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "ok": false
+      },
+      "completed": false,
+      "moves": 0
+    },
+    {
+      "id": "03-straighten",
+      "title": "托盘选中 · 转正",
+      "ui": {
+        "straighten": "B",
+        "instruction": [
+          "转乱了 · 点转正回初始朝向"
+        ],
+        "teach": true
+      },
+      "poses": {
+        "A": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        }
+      },
+      "cells": {
+        "A": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "loose": {
+        "B": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ]
+      },
+      "turns": {
+        "A": 0,
+        "B": 1
+      },
+      "report": null,
+      "metrics": {
+        "count": 1,
+        "volume": 3,
+        "geometry": true,
+        "lower": {
+          "ok": true,
+          "route": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "visited": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        "upper": {
+          "ok": false,
+          "route": [],
+          "visited": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "ok": false
+      },
+      "completed": false,
+      "moves": 1
+    },
+    {
+      "id": "04-blocked",
+      "title": "试跑未通过 · 下层入口被挡",
+      "ui": {
+        "observe": "下层",
+        "blockCell": [
+          1,
+          0,
+          0
+        ],
+        "instruction": [
+          "下层入口被挡",
+          "移回或撤销 · 再试一次"
+        ],
+        "teach": false
+      },
+      "poses": {
+        "A": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "B": {
+          "x": 1,
+          "y": 0,
+          "z": 0
+        }
+      },
+      "cells": {
+        "A": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "B": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      "loose": {},
+      "turns": {
+        "A": 0,
+        "B": 0
+      },
+      "report": {
+        "count": 2,
+        "volume": 5,
+        "geometry": true,
+        "lower": {
+          "ok": false,
+          "route": [],
+          "visited": []
+        },
+        "upper": {
+          "ok": false,
+          "route": [],
+          "visited": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        "ok": false
+      },
+      "metrics": {
+        "count": 2,
+        "volume": 5,
+        "geometry": true,
+        "lower": {
+          "ok": false,
+          "route": [],
+          "visited": []
+        },
+        "upper": {
+          "ok": false,
+          "route": [],
+          "visited": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        "ok": false
+      },
+      "completed": false,
+      "moves": 2
+    },
+    {
+      "id": "05-ready",
+      "title": "恢复后 · 2/2 待试跑",
+      "ui": {
+        "ready": true,
+        "instruction": [
+          "构件已就位 · 点击试跑"
+        ]
+      },
+      "poses": {
+        "A": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "B": {
+          "x": 2,
+          "y": 1,
+          "z": 0
+        }
+      },
+      "cells": {
+        "A": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "B": [
+          [
+            2,
+            1,
+            0
+          ],
+          [
+            2,
+            1,
+            1
+          ]
+        ]
+      },
+      "loose": {},
+      "turns": {
+        "A": 0,
+        "B": 0
+      },
+      "report": null,
+      "metrics": {
+        "count": 2,
+        "volume": 5,
+        "geometry": true,
+        "lower": {
+          "ok": true,
+          "route": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "visited": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        "upper": {
+          "ok": true,
+          "route": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "visited": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        "ok": true
+      },
+      "completed": false,
+      "moves": 4
+    },
+    {
+      "id": "06-passed",
+      "title": "试跑通过 · 通行回执",
+      "ui": {
+        "receipt": true
+      },
+      "poses": {
+        "A": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "B": {
+          "x": 2,
+          "y": 1,
+          "z": 0
+        }
+      },
+      "cells": {
+        "A": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "B": [
+          [
+            2,
+            1,
+            0
+          ],
+          [
+            2,
+            1,
+            1
+          ]
+        ]
+      },
+      "loose": {},
+      "turns": {
+        "A": 0,
+        "B": 0
+      },
+      "report": {
+        "count": 2,
+        "volume": 5,
+        "geometry": true,
+        "lower": {
+          "ok": true,
+          "route": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "visited": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        "upper": {
+          "ok": true,
+          "route": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "visited": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        "ok": true
+      },
+      "metrics": {
+        "count": 2,
+        "volume": 5,
+        "geometry": true,
+        "lower": {
+          "ok": true,
+          "route": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "visited": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        "upper": {
+          "ok": true,
+          "route": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "visited": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        "ok": true
+      },
+      "completed": true,
+      "moves": 5
+    }
+  ],
+  "hint": [
+    {
+      "id": "01-observe",
+      "title": "观察对象",
+      "ui": {
+        "hint": {
+          "title": "观察对象",
+          "copy": [
+            "分别看上层桥头",
+            "与下层入口。"
+          ],
+          "button": "看关系"
+        },
+        "emphasis": "both"
+      },
+      "poses": {
+        "A": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        }
+      },
+      "cells": {
+        "A": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "loose": {
+        "B": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "turns": {
+        "A": 0,
+        "B": 0
+      },
+      "report": null,
+      "metrics": {
+        "count": 1,
+        "volume": 3,
+        "geometry": true,
+        "lower": {
+          "ok": true,
+          "route": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "visited": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        "upper": {
+          "ok": false,
+          "route": [],
+          "visited": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "ok": false
+      },
+      "completed": false,
+      "moves": 0
+    },
+    {
+      "id": "02-relation",
+      "title": "解释关系",
+      "ui": {
+        "hint": {
+          "title": "解释关系",
+          "copy": [
+            "上层要有实体连接，",
+            "下层要保留连续空格。"
+          ],
+          "button": "免费查看"
+        }
+      },
+      "poses": {
+        "A": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        }
+      },
+      "cells": {
+        "A": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "loose": {
+        "B": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "turns": {
+        "A": 0,
+        "B": 0
+      },
+      "report": null,
+      "metrics": {
+        "count": 1,
+        "volume": 3,
+        "geometry": true,
+        "lower": {
+          "ok": true,
+          "route": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "visited": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        "upper": {
+          "ok": false,
+          "route": [],
+          "visited": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "ok": false
+      },
+      "completed": false,
+      "moves": 0
+    },
+    {
+      "id": "03-step",
+      "title": "具体一步",
+      "ui": {
+        "hint": {
+          "title": "具体一步",
+          "copy": [
+            "B 保持初始朝向，落层选「下」。",
+            "拖到标记处。"
+          ],
+          "descriptiveOnly": true
+        },
+        "ghost": {
+          "id": "B",
+          "cells": [
+            [
+              2,
+              1,
+              0
+            ],
+            [
+              2,
+              1,
+              1
+            ]
+          ],
+          "valid": true,
+          "pose": {
+            "type": "place",
+            "id": "B",
+            "x": 2,
+            "y": 1,
+            "z": 0
+          }
+        },
+        "shownStep": true
+      },
+      "poses": {
+        "A": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        }
+      },
+      "cells": {
+        "A": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "loose": {
+        "B": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "turns": {
+        "A": 0,
+        "B": 0
+      },
+      "report": null,
+      "metrics": {
+        "count": 1,
+        "volume": 3,
+        "geometry": true,
+        "lower": {
+          "ok": true,
+          "route": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "visited": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        "upper": {
+          "ok": false,
+          "route": [],
+          "visited": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "ok": false
+      },
+      "completed": false,
+      "moves": 0
+    }
+  ]
+}

@@ -1,14 +1,22 @@
-# 陨石立交工坊 · 当前手势可玩切片
+# 陨石立交工坊 · 当前玩法与试玩
 
 [返回玩法目录](../README.md) · [产品 PRD 与低保真](planning/README.md) · [界面美术](ui-art/README.md)
 
-用户已选定本玩法作为五类核心玩法之一。图片与原型分开维护：设计基准见 `ui-art/`，局部状态见 [界面状态速查](planning/ui-states.md)；设计稿未实装。[一期22关策划](planning/level-design/overview.md)与[逐关蓝图](planning/level-design/levels.md)已建立，B01–B04已有候选数据与见证，开场／专项验证见[开发切片](../opening-development.md)。以下记录独立单题手势原型，不能视为22关已实现。
+用户已选定本玩法作为五类核心玩法之一。[一期22关策划](planning/level-design/overview.md)与[逐关蓝图](planning/level-design/levels.md)已建立，B01–B04已有候选数据与见证；当前只有 B01／B04 第一批独立试玩接入，不表示22关已实现，也不替换正式60关。
 
-[直接试玩](../../../../demo/bridge-workshop/) · [嵌入试玩与手势说明](../../../../demo/tools/bridge-workshop-preview/index.html) · [研发接入](../../../dev/gameplay/bridge-workshop/README.md) · [原型验收](../../../review/gameplay/bridge-workshop/README.md)
+## 当前 B01／B04 独立微信试玩
 
-此独立单题验证空间拼搭，不替换正式60关。根据用户明确要求移除三轴按钮、选轴面板、二级选中与旋转／放置确认流程。主操作仅撤销、重置、试跑；底部保存返回保留，重置仍须确认。
+- [浏览器运行入口](../../../../spikes/wechat-bridge/browser-harness.html?safe=34&level=bridge:04)加载 `spikes/wechat-bridge/preview/` 的真实构建。微信导入目录由 `node spikes/wechat-bridge/build.mjs` 生成；[研发命令与模块边界](../../../dev/gameplay/bridge-workshop/README.md#b01b04-独立微信试玩接入)记录复现方式。
+- B04 从 0/3 拖入三件真实构件，跨托盘、纸签和工作台持续显示在手拖影，网格落点独立。观察和落层独立，非法落位回槽；两路通但缺件不能完成，3/3 后必须主动试跑，默认依次演示上层过桥与下层过路；动画自动使用当前路线视图，结束恢复原观察，期间锁定编辑和空白转镜头，减少动态效果直接出结果。
+- B01 从预置 A 的 1/2 起步，可点转、转正、读三层提示，堵下层入口后可移回或撤销。单件及 B04 多件托盘的选中件均可转正；B04 的具体一步指向真实 A 动作，B01 仍指向 B。
+- 局内菜单包含即时音乐／音效／减少动态效果、三步横滑说明、直接重玩和继续游戏。重玩可撤销，合法盘面冷启动恢复，回执返回实际专项练习入口。
+- 当前运行证据为 320×568／34 px 与 390×844／0 px 各 57 帧，包含各 25 个认可状态的同尺寸对照，使用隔离存档和真实 Chromium CDP 触摸。代表截图见[两档验收图](../../../review/gameplay/bridge-workshop/runtime/README.md)，其余帧可按[验收入口](../../../review/gameplay/bridge-workshop/README.md#b01b04-第一批运行验收)重采；实体微信、真实分享／广告及玩家首教通过率未验。
 
-## 当前交互
+以下保留旧独立单题手势原型说明。旧原型使用另一套三件题、收窄抽屉、自动摆放提示和重置确认，不是本次两档认可稿的运行行为。
+
+[旧原型直接试玩](../../../../demo/bridge-workshop/) · [旧嵌入试玩与手势说明](../../../../demo/tools/bridge-workshop-preview/index.html) · [研发接入](../../../dev/gameplay/bridge-workshop/README.md) · [原型与新试玩验收](../../../review/gameplay/bridge-workshop/README.md)
+
+## 旧原型交互
 
 - 目标一开始就在棋盘上：上层中间一横是绿色实心带（要铺满的桥面，带箭头指向东），下层中间一列是蓝色空心虚线带（要留空的通道，箭头指向南）。带子铺满变实心绿，通道被占变橙红。不按试跑也能看见要造什么。
 - 剖层滑杆旁有一个「提示」键，它先教再放：第一次按，构件转到它该有的朝向（抽屉里能直接看见正确形状），棋盘上出现绿色幽影、虚线落点框和一只指下去的手，剖层滑杆自动切到目标那一层，按键变成「放到这里」；第二次按（或你自己拖过去）才真正放下。已经摆错的那件会被先指出来错在哪条规则上并挪正。提示产生的朝向或位置改变都能撤销；三件正确就位后的提示只显示说明，不修改局面。拖起提示指定的构件时采用目标高度，仍可用上下层键改动。

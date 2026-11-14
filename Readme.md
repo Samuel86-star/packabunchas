@@ -25,6 +25,8 @@ node spikes/wechat-minigame/build.mjs
 node --test --test-concurrency=1 demo/tests/*.test.js demo/tests/*.test.mjs spikes/wechat-minigame/tests/*.test.mjs
 ```
 
+独立陨石立交 B01／B04 试玩使用 `node spikes/wechat-bridge/build.mjs` 生成预览，运行 `node --test spikes/wechat-bridge/*.test.mjs`；浏览器触控与两档采图入口见 [立交研发接入](docs/dev/gameplay/bridge-workshop/README.md#b01b04-独立微信试玩接入)。
+
 先修改 `demo/` 共享源码，再构建微信工程，不直接编辑 `dist/`。关卡回归夹具在 `demo/tests/fixtures/`；素材源图、提示词、授权和构建清单保留以支持维护。测试临时输出不提交。设计图、运行图册和阶段性截图按[图册说明](docs/game-design/shared/README.md#当前目录与刷新方式)维护。
 
 ## 来源与许可

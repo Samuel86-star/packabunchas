@@ -1,0 +1,656 @@
+{
+  "classification": "user-approved-static-design-targets",
+  "baseCommit": "9c2ebe52",
+  "frames": [
+    {
+      "group": "b04",
+      "state": "00-opening",
+      "title": "B04 三件初会 · 0/3",
+      "viewport": [
+        320,
+        568
+      ],
+      "bottomSafePx": 34,
+      "scale": 2,
+      "file": "b04/00-opening-320x568-2x.png",
+      "sha256": "89dbc2e6ad5838f077cefe1c51765539fd70bb4ab06a7560b67b5842a5556d08"
+    },
+    {
+      "group": "b04",
+      "state": "00-opening",
+      "title": "B04 三件初会 · 0/3",
+      "viewport": [
+        390,
+        844
+      ],
+      "bottomSafePx": 0,
+      "scale": 2,
+      "file": "b04/00-opening-390x844-2x.png",
+      "sha256": "f8581653f6aef87e908a63493e70290d1030d1442d5ec8a7d20dfcffbb15437e"
+    },
+    {
+      "group": "b04",
+      "state": "01-upper",
+      "title": "上层观察",
+      "viewport": [
+        320,
+        568
+      ],
+      "bottomSafePx": 34,
+      "scale": 2,
+      "file": "b04/01-upper-320x568-2x.png",
+      "sha256": "0deea77a390a5c3c51823b12e7ba96b1a2721fd2458417f97ce7d84a55d63ce1"
+    },
+    {
+      "group": "b04",
+      "state": "01-upper",
+      "title": "上层观察",
+      "viewport": [
+        390,
+        844
+      ],
+      "bottomSafePx": 0,
+      "scale": 2,
+      "file": "b04/01-upper-390x844-2x.png",
+      "sha256": "a6c017996a82a20daad46d47201332bb10e1f287ae2a2e88503031eae2deae7a"
+    },
+    {
+      "group": "b04",
+      "state": "02-lower",
+      "title": "下层观察",
+      "viewport": [
+        320,
+        568
+      ],
+      "bottomSafePx": 34,
+      "scale": 2,
+      "file": "b04/02-lower-320x568-2x.png",
+      "sha256": "7a9a06909ec10e25e91a508a35aad5838402f1e7a0517b14b51c46b9f3368044"
+    },
+    {
+      "group": "b04",
+      "state": "02-lower",
+      "title": "下层观察",
+      "viewport": [
+        390,
+        844
+      ],
+      "bottomSafePx": 0,
+      "scale": 2,
+      "file": "b04/02-lower-390x844-2x.png",
+      "sha256": "938f0b968c58eebbf2babe5d1dcc469fe33a8c2e555145e2b9604c8937e0bbcd"
+    },
+    {
+      "group": "b04",
+      "state": "03-invalid",
+      "title": "非法落位 · 与 A 重叠",
+      "viewport": [
+        320,
+        568
+      ],
+      "bottomSafePx": 34,
+      "scale": 2,
+      "file": "b04/03-invalid-320x568-2x.png",
+      "sha256": "6c29c7e5326ea75e0bf96ba9d737bf26e65c669f893f8722aa07a8b8fc7a8e1a"
+    },
+    {
+      "group": "b04",
+      "state": "03-invalid",
+      "title": "非法落位 · 与 A 重叠",
+      "viewport": [
+        390,
+        844
+      ],
+      "bottomSafePx": 0,
+      "scale": 2,
+      "file": "b04/03-invalid-390x844-2x.png",
+      "sha256": "4895f4cc5b0557a4178f8714917e4656497f1f68f1a473e99620741cb1e85ee5"
+    },
+    {
+      "group": "b04",
+      "state": "04-return",
+      "title": "拒绝后回槽",
+      "viewport": [
+        320,
+        568
+      ],
+      "bottomSafePx": 34,
+      "scale": 2,
+      "file": "b04/04-return-320x568-2x.png",
+      "sha256": "bb17d4c744513f4aaa40146a7306c8e8416982228e389731c6e7f806ff6faf2b"
+    },
+    {
+      "group": "b04",
+      "state": "04-return",
+      "title": "拒绝后回槽",
+      "viewport": [
+        390,
+        844
+      ],
+      "bottomSafePx": 0,
+      "scale": 2,
+      "file": "b04/04-return-390x844-2x.png",
+      "sha256": "041b9f8e0f40091f7af4295006814f18d8cbf6e1357530440a2f636ed5b0771e"
+    },
+    {
+      "group": "b04",
+      "state": "05-two-routes",
+      "title": "试跑未通过 · 两路已通，缺 B",
+      "viewport": [
+        320,
+        568
+      ],
+      "bottomSafePx": 34,
+      "scale": 2,
+      "file": "b04/05-two-routes-320x568-2x.png",
+      "sha256": "939bbccbce7d2820aa5419e90c590b9e3c1b0d02d3c062a138a596523f0da8e3"
+    },
+    {
+      "group": "b04",
+      "state": "05-two-routes",
+      "title": "试跑未通过 · 两路已通，缺 B",
+      "viewport": [
+        390,
+        844
+      ],
+      "bottomSafePx": 0,
+      "scale": 2,
+      "file": "b04/05-two-routes-390x844-2x.png",
+      "sha256": "995a52a6b0d07c80f3c1bff810671677cc403db8ae01539d777d395ca7f3633c"
+    },
+    {
+      "group": "b04",
+      "state": "06-legal",
+      "title": "重排 A 后 · B 可放置",
+      "viewport": [
+        320,
+        568
+      ],
+      "bottomSafePx": 34,
+      "scale": 2,
+      "file": "b04/06-legal-320x568-2x.png",
+      "sha256": "27212788fc6b8fceb81356a7f21e5a55359de4865a6778ebd23b7fe09aa5ca6a"
+    },
+    {
+      "group": "b04",
+      "state": "06-legal",
+      "title": "重排 A 后 · B 可放置",
+      "viewport": [
+        390,
+        844
+      ],
+      "bottomSafePx": 0,
+      "scale": 2,
+      "file": "b04/06-legal-390x844-2x.png",
+      "sha256": "5dd3fd4151ba1009cb918fe9b4ae3fabf7f0c418749aa8aded02c115ee4aad03"
+    },
+    {
+      "group": "b04",
+      "state": "07-ready",
+      "title": "3/3 · 待试跑",
+      "viewport": [
+        320,
+        568
+      ],
+      "bottomSafePx": 34,
+      "scale": 2,
+      "file": "b04/07-ready-320x568-2x.png",
+      "sha256": "88acd1e61ea36f6f23cce947f07cd3f5c1ecb5f50789a3b7a9ceaf792928830f"
+    },
+    {
+      "group": "b04",
+      "state": "07-ready",
+      "title": "3/3 · 待试跑",
+      "viewport": [
+        390,
+        844
+      ],
+      "bottomSafePx": 0,
+      "scale": 2,
+      "file": "b04/07-ready-390x844-2x.png",
+      "sha256": "bbc141f5dd4b00cc38db1465714cf45d073daeebc2ae2e625a2a012f44dc851d"
+    },
+    {
+      "group": "b04",
+      "state": "08-receipt",
+      "title": "试跑通过 · 通行回执",
+      "viewport": [
+        320,
+        568
+      ],
+      "bottomSafePx": 34,
+      "scale": 2,
+      "file": "b04/08-receipt-320x568-2x.png",
+      "sha256": "5a7d5d570aaf325413ae1f8d77599ebf3205e7b0448706264fc9cabfb48aff7e"
+    },
+    {
+      "group": "b04",
+      "state": "08-receipt",
+      "title": "试跑通过 · 通行回执",
+      "viewport": [
+        390,
+        844
+      ],
+      "bottomSafePx": 0,
+      "scale": 2,
+      "file": "b04/08-receipt-390x844-2x.png",
+      "sha256": "8ab23445bf3fa9f2220ff3e7efe54576888911e8f7ced8d4262e74140de9983e"
+    },
+    {
+      "group": "b01-onboarding",
+      "state": "01-read",
+      "title": "先看两路",
+      "viewport": [
+        320,
+        568
+      ],
+      "bottomSafePx": 34,
+      "scale": 2,
+      "file": "b01-onboarding/01-read-320x568-2x.png",
+      "sha256": "6fcb995dde7dad3e01b608374d147746e8f45341770f009de70fd2905a0904d1"
+    },
+    {
+      "group": "b01-onboarding",
+      "state": "01-read",
+      "title": "先看两路",
+      "viewport": [
+        390,
+        844
+      ],
+      "bottomSafePx": 0,
+      "scale": 2,
+      "file": "b01-onboarding/01-read-390x844-2x.png",
+      "sha256": "5ea8286d1a8bdb24d0a07ee18afddb31547732dc9723fcdd790bdf96b3472b4f"
+    },
+    {
+      "group": "b01-onboarding",
+      "state": "02-place",
+      "title": "拖入 B · 合法预览",
+      "viewport": [
+        320,
+        568
+      ],
+      "bottomSafePx": 34,
+      "scale": 2,
+      "file": "b01-onboarding/02-place-320x568-2x.png",
+      "sha256": "b863931d6879cf4e63226aeba2315a2f73191f2b5239bfc129d4f221a27dfc95"
+    },
+    {
+      "group": "b01-onboarding",
+      "state": "02-place",
+      "title": "拖入 B · 合法预览",
+      "viewport": [
+        390,
+        844
+      ],
+      "bottomSafePx": 0,
+      "scale": 2,
+      "file": "b01-onboarding/02-place-390x844-2x.png",
+      "sha256": "81b7dd0c27e0c465b6dffdc2a5041f50d98a9ad65c259996faea26f01eb2cc56"
+    },
+    {
+      "group": "b01-onboarding",
+      "state": "03-straighten",
+      "title": "托盘选中 · 转正",
+      "viewport": [
+        320,
+        568
+      ],
+      "bottomSafePx": 34,
+      "scale": 2,
+      "file": "b01-onboarding/03-straighten-320x568-2x.png",
+      "sha256": "4d5ab7e3a292f68e9e6840480c88db99a51c342d4c1de46e6f06037dbc1bf952"
+    },
+    {
+      "group": "b01-onboarding",
+      "state": "03-straighten",
+      "title": "托盘选中 · 转正",
+      "viewport": [
+        390,
+        844
+      ],
+      "bottomSafePx": 0,
+      "scale": 2,
+      "file": "b01-onboarding/03-straighten-390x844-2x.png",
+      "sha256": "8664d4555c101f38cbb070de02cf1b6d2ca9068fd8da1a514cd043dec866474e"
+    },
+    {
+      "group": "b01-onboarding",
+      "state": "04-blocked",
+      "title": "试跑未通过 · 下层入口被挡",
+      "viewport": [
+        320,
+        568
+      ],
+      "bottomSafePx": 34,
+      "scale": 2,
+      "file": "b01-onboarding/04-blocked-320x568-2x.png",
+      "sha256": "e38adaeda27b3b646d698442457ff9f37997f808c5b02ea68a3c40f2c6befbc7"
+    },
+    {
+      "group": "b01-onboarding",
+      "state": "04-blocked",
+      "title": "试跑未通过 · 下层入口被挡",
+      "viewport": [
+        390,
+        844
+      ],
+      "bottomSafePx": 0,
+      "scale": 2,
+      "file": "b01-onboarding/04-blocked-390x844-2x.png",
+      "sha256": "51dc673e232496fcaa598181396abeaccf338df7372035a91079b70257fa4131"
+    },
+    {
+      "group": "b01-onboarding",
+      "state": "05-ready",
+      "title": "恢复后 · 2/2 待试跑",
+      "viewport": [
+        320,
+        568
+      ],
+      "bottomSafePx": 34,
+      "scale": 2,
+      "file": "b01-onboarding/05-ready-320x568-2x.png",
+      "sha256": "83f20f6e025764564b1f0760261b3b2c3412fe57efe6ec7d28ed57bc6fe270b7"
+    },
+    {
+      "group": "b01-onboarding",
+      "state": "05-ready",
+      "title": "恢复后 · 2/2 待试跑",
+      "viewport": [
+        390,
+        844
+      ],
+      "bottomSafePx": 0,
+      "scale": 2,
+      "file": "b01-onboarding/05-ready-390x844-2x.png",
+      "sha256": "305e106569756f6f5b2fe0f4c36ba9f813ae8c18f7fac58bee5ff5041dbc2634"
+    },
+    {
+      "group": "b01-onboarding",
+      "state": "06-passed",
+      "title": "试跑通过 · 通行回执",
+      "viewport": [
+        320,
+        568
+      ],
+      "bottomSafePx": 34,
+      "scale": 2,
+      "file": "b01-onboarding/06-passed-320x568-2x.png",
+      "sha256": "0ddd707f89273aed7f81f0e79a7d93e6746b874e80faebab81a65968f39abad7"
+    },
+    {
+      "group": "b01-onboarding",
+      "state": "06-passed",
+      "title": "试跑通过 · 通行回执",
+      "viewport": [
+        390,
+        844
+      ],
+      "bottomSafePx": 0,
+      "scale": 2,
+      "file": "b01-onboarding/06-passed-390x844-2x.png",
+      "sha256": "f72fe46676e6511fd3cee2560a2432616a01e9648dd997de245ea1f9941ccdf1"
+    },
+    {
+      "group": "b01-hints",
+      "state": "01-observe",
+      "title": "观察对象",
+      "viewport": [
+        320,
+        568
+      ],
+      "bottomSafePx": 34,
+      "scale": 2,
+      "file": "b01-hints/01-observe-320x568-2x.png",
+      "sha256": "e5a2e5b4bb98d6e514dd4326b8f52faa899beb23c0bd3c53d31bb4e14509bb9d"
+    },
+    {
+      "group": "b01-hints",
+      "state": "01-observe",
+      "title": "观察对象",
+      "viewport": [
+        390,
+        844
+      ],
+      "bottomSafePx": 0,
+      "scale": 2,
+      "file": "b01-hints/01-observe-390x844-2x.png",
+      "sha256": "23fc2f3b5325fc744fd1e133e77a67cfc09584f79ee02af835838fceac944a5a"
+    },
+    {
+      "group": "b01-hints",
+      "state": "02-relation",
+      "title": "解释关系",
+      "viewport": [
+        320,
+        568
+      ],
+      "bottomSafePx": 34,
+      "scale": 2,
+      "file": "b01-hints/02-relation-320x568-2x.png",
+      "sha256": "a948f57b8ccec0afc7c3292691f7a7f2df9e689286b94da05680be7f0fd0b6a6"
+    },
+    {
+      "group": "b01-hints",
+      "state": "02-relation",
+      "title": "解释关系",
+      "viewport": [
+        390,
+        844
+      ],
+      "bottomSafePx": 0,
+      "scale": 2,
+      "file": "b01-hints/02-relation-390x844-2x.png",
+      "sha256": "544212ae8d72e023db3bee77abef5781255cf6b076f0d8d669f9259163376e6d"
+    },
+    {
+      "group": "b01-hints",
+      "state": "03-step",
+      "title": "具体一步",
+      "viewport": [
+        320,
+        568
+      ],
+      "bottomSafePx": 34,
+      "scale": 2,
+      "file": "b01-hints/03-step-320x568-2x.png",
+      "sha256": "110cdb94d8e612edb6a90d2b97e925043a5fce68d6af3ad3c7bf4b29f12b6637"
+    },
+    {
+      "group": "b01-hints",
+      "state": "03-step",
+      "title": "具体一步",
+      "viewport": [
+        390,
+        844
+      ],
+      "bottomSafePx": 0,
+      "scale": 2,
+      "file": "b01-hints/03-step-390x844-2x.png",
+      "sha256": "7be9990c226c4638a536d48da8adf07b362989190a04fd53d00b5055ad6c9b08"
+    },
+    {
+      "group": "session",
+      "state": "01-menu",
+      "title": "局内菜单",
+      "viewport": [
+        320,
+        568
+      ],
+      "bottomSafePx": 34,
+      "scale": 2,
+      "file": "session/01-menu-320x568-2x.png",
+      "sha256": "d24bd2a0df1e756bb37ab21f7db02ece8f7b22bacce2aed13c0f5a1e616f5e16"
+    },
+    {
+      "group": "session",
+      "state": "01-menu",
+      "title": "局内菜单",
+      "viewport": [
+        390,
+        844
+      ],
+      "bottomSafePx": 0,
+      "scale": 2,
+      "file": "session/01-menu-390x844-2x.png",
+      "sha256": "57c4926f29af3a32be8449659e9e02a8079fbeab81e2535d57956d55f7055c51"
+    },
+    {
+      "group": "session",
+      "state": "02-guide-look",
+      "title": "说明 1/3 · 看清两条路",
+      "viewport": [
+        320,
+        568
+      ],
+      "bottomSafePx": 34,
+      "scale": 2,
+      "file": "session/02-guide-look-320x568-2x.png",
+      "sha256": "124a267424ac6eb7ff7205cdfab64ba60d758255a35548aa2a32357e9d3c6b8b"
+    },
+    {
+      "group": "session",
+      "state": "02-guide-look",
+      "title": "说明 1/3 · 看清两条路",
+      "viewport": [
+        390,
+        844
+      ],
+      "bottomSafePx": 0,
+      "scale": 2,
+      "file": "session/02-guide-look-390x844-2x.png",
+      "sha256": "742ef511d971aeb088f5ba0578d2aef1b684341a388bf86550d5d5bd35e2649c"
+    },
+    {
+      "group": "session",
+      "state": "03-guide-place",
+      "title": "说明 2/3 · 把构件装上台",
+      "viewport": [
+        320,
+        568
+      ],
+      "bottomSafePx": 34,
+      "scale": 2,
+      "file": "session/03-guide-place-320x568-2x.png",
+      "sha256": "eff50028309316db551670b433e3728b3e6f10a4a9a9b52aec56921851988c32"
+    },
+    {
+      "group": "session",
+      "state": "03-guide-place",
+      "title": "说明 2/3 · 把构件装上台",
+      "viewport": [
+        390,
+        844
+      ],
+      "bottomSafePx": 0,
+      "scale": 2,
+      "file": "session/03-guide-place-390x844-2x.png",
+      "sha256": "d37a2c82f905d65fe5099c08d16e4c949eec114f0e44daa1c71234407a25c150"
+    },
+    {
+      "group": "session",
+      "state": "04-guide-trial",
+      "title": "说明 3/3 · 全部就位后试跑",
+      "viewport": [
+        320,
+        568
+      ],
+      "bottomSafePx": 34,
+      "scale": 2,
+      "file": "session/04-guide-trial-320x568-2x.png",
+      "sha256": "95e2b10ca1097f881f13643b66c461919096e0cea6e9d86f9889527df14fdc46"
+    },
+    {
+      "group": "session",
+      "state": "04-guide-trial",
+      "title": "说明 3/3 · 全部就位后试跑",
+      "viewport": [
+        390,
+        844
+      ],
+      "bottomSafePx": 0,
+      "scale": 2,
+      "file": "session/04-guide-trial-390x844-2x.png",
+      "sha256": "acdf81e9b6bb394812ce3965da71f2d3ddd559dc9f8206ee3187f00b04ba254e"
+    },
+    {
+      "group": "session",
+      "state": "05-replay",
+      "title": "重玩本关 · 0/3",
+      "viewport": [
+        320,
+        568
+      ],
+      "bottomSafePx": 34,
+      "scale": 2,
+      "file": "session/05-replay-320x568-2x.png",
+      "sha256": "aab96c6d367c96ec33a93a8aa1264fa866fc5cdf5b7c4bfb231bbfc90c4a0de9"
+    },
+    {
+      "group": "session",
+      "state": "05-replay",
+      "title": "重玩本关 · 0/3",
+      "viewport": [
+        390,
+        844
+      ],
+      "bottomSafePx": 0,
+      "scale": 2,
+      "file": "session/05-replay-390x844-2x.png",
+      "sha256": "b7b69826f34618ea5cd6dc3154b0246bdeb44fc0356ffb90473be1b4c6dbe399"
+    },
+    {
+      "group": "session",
+      "state": "06-undo",
+      "title": "撤销恢复 · 2/3",
+      "viewport": [
+        320,
+        568
+      ],
+      "bottomSafePx": 34,
+      "scale": 2,
+      "file": "session/06-undo-320x568-2x.png",
+      "sha256": "37fa46af01d4a177925c53d78badb10df410199101e106743167eaff3c4b25f2"
+    },
+    {
+      "group": "session",
+      "state": "06-undo",
+      "title": "撤销恢复 · 2/3",
+      "viewport": [
+        390,
+        844
+      ],
+      "bottomSafePx": 0,
+      "scale": 2,
+      "file": "session/06-undo-390x844-2x.png",
+      "sha256": "3311c72ebb2addc33f419311ac5d92c5542e266082bdca626b23e35501cf9ac7"
+    },
+    {
+      "group": "session",
+      "state": "07-resume",
+      "title": "有效存档冷启动 · 2/3",
+      "viewport": [
+        320,
+        568
+      ],
+      "bottomSafePx": 34,
+      "scale": 2,
+      "file": "session/07-resume-320x568-2x.png",
+      "sha256": "37fa46af01d4a177925c53d78badb10df410199101e106743167eaff3c4b25f2"
+    },
+    {
+      "group": "session",
+      "state": "07-resume",
+      "title": "有效存档冷启动 · 2/3",
+      "viewport": [
+        390,
+        844
+      ],
+      "bottomSafePx": 0,
+      "scale": 2,
+      "file": "session/07-resume-390x844-2x.png",
+      "sha256": "3311c72ebb2addc33f419311ac5d92c5542e266082bdca626b23e35501cf9ac7"
+    }
+  ]
+}

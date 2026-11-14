@@ -1,0 +1,32 @@
+[
+  {
+    "width": 320,
+    "scene": "B04 cancel/trial/edges/gaps",
+    "passed": true
+  },
+  {
+    "width": 320,
+    "scene": "B01 face/straighten/hint/guide/cold resume",
+    "passed": true
+  },
+  {
+    "width": 320,
+    "scene": "two-finger turn and cancel cleanup",
+    "passed": true
+  },
+  {
+    "width": 390,
+    "scene": "B04 cancel/trial/edges/gaps",
+    "passed": true
+  },
+  {
+    "width": 390,
+    "scene": "B01 face/straighten/hint/guide/cold resume",
+    "passed": true
+  },
+  {
+    "width": 390,
+    "scene": "two-finger turn and cancel cleanup",
+    "passed": true
+  }
+]

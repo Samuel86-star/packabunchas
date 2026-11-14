@@ -2,6 +2,8 @@
 
 [玩法说明](../README.md) · [界面状态规格](../planning/ui-states.md) · [来源与哈希](manifest.json)
 
+[两档已认可整页稿](approved/README.md)覆盖 B04 开局、过程与试跑，B01 首教与提示，以及菜单、玩法说明和续局。研发接入见[两档美术交接](../../../../dev/gameplay/bridge-workshop/ui-handoff/README.md)。
+
 `initial.png` 已按[共用组件方案](../../../shared/gameplay-ui-master/README.md)更新，保留三件开局、已安装0/3、观察与落层控件、构件身份和手势提示；底栏统一三工具加「试跑」。本轮替换获授权，不扩大为本批图片已最终认可；图稿非游戏实装证据。
 
 ![陨石立交设计母版](initial.png)

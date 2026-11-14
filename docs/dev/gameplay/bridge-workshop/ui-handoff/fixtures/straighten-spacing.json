@@ -1,0 +1,44 @@
+{
+  "320": {
+    "buttonFace": [
+      124.0,
+      449,
+      72,
+      22
+    ],
+    "componentBounds": [
+      145.96,
+      420.77000000000004,
+      174.04000000000002,
+      447.23
+    ],
+    "labelCenter": [
+      190.0,
+      435
+    ],
+    "componentToLabel": 12.57,
+    "labelToButton": 10.25,
+    "componentToButton": 1.77
+  },
+  "390": {
+    "buttonFace": [
+      149.0,
+      703,
+      92,
+      30
+    ],
+    "componentBounds": [
+      173.94,
+      655.155,
+      216.06,
+      694.8449999999999
+    ],
+    "labelCenter": [
+      238.0,
+      676
+    ],
+    "componentToLabel": 17.54,
+    "labelToButton": 22.25,
+    "componentToButton": 8.16
+  }
+}
