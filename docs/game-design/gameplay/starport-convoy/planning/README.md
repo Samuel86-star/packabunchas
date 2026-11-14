@@ -5,7 +5,7 @@
 | 交付 | 用途 |
 | --- | --- |
 | [玩法总 PRD](PRD.md) | 核心体验、同步规则、编辑、试运行、提示阶梯、成果与 P0–P2 验收。 |
-| [局内母版与铺轨状态](board-states/board-states.md) | C24 真实题面的 320／390／430 三尺寸，含放大、预览、拆除、冲突和额度。 |
+| [局内母版与铺轨状态](board-states/board-states.md) | C24 真实题面的 320／390／430 三尺寸，全图直接编辑，含预览、拆除、冲突和额度。 |
 | [试运行与失败复盘](trial-run/trial-run.md) | C02 暂停单步与错因，C24 小屏定位、查来路、改轨后回看。 |
 | [归队与成果交接](completion/completion.md) | 通过即完成、非模态成果、返回航线。 |
 | [菜单、离开与续局](session-menu/session-menu.md) | 单层菜单、三步玩法说明、免确认重玩、自动记录与中断草稿。 |
@@ -20,8 +20,8 @@
 
 | 稿件 | 局面与尺寸 |
 | --- | --- |
-| [01 局内母版](board-states/board-master-lowfi.png) | C24 7×7 初局，②→③→①、0/3、0/17。320／390／430。 |
-| [02 铺轨状态](board-states/board-states-lowfi.png) | C24 单手跨窗铺轨，C17 额度预览与松手后反馈。 |
+| [01 局内母版](board-states/board-master-lowfi.png) | 继承已认可 `board.png` 的 C24 7×7 初局，伙伴队列②→③→①、0/3、0/17；32／52／58 px 三尺寸。 |
+| [02 铺轨状态](board-states/board-states-lowfi.png) | 13 帧：全分辨率全图直接编辑、2/17 首笔、拆除与撤销、拒绝定位、C17 额度、③首段 4/17 与分段续接 7/17；保留 C24 满额 19/17 和 C17 拆出口后 3/5 验收。 |
 | [03 试运行](trial-run/trial-run-lowfi.png) | C02 同题分支，C24 出事处、上游来路与旧快照。 |
 | [04 归队与交接](completion/completion-lowfi.png) | 通过即完成、非模态成果、返回航线。 |
 | [05 菜单与续局](session-menu/session-menu-lowfi.png) | 320 菜单与设置、免确认重玩、中断草稿。 |

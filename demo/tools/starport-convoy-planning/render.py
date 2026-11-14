@@ -116,6 +116,18 @@ LEVELS = {
     },
 }
 
+C24_FIRST_STROKE = {(1, 1): 'S', (1, 2): 'NS'}
+C17_VALID_TRACKS = {
+    (0, 2): 'N', (0, 1): 'SE', (3, 2): 'NE', (4, 2): 'EW', (5, 2): 'W',
+}
+C24_C_FIRST_SEGMENT = {
+    (6, 1): 'S', (6, 2): 'NS', (6, 3): 'NS', (6, 4): 'N',
+}
+C24_C_JOINED = {
+    (6, 1): 'S', (6, 2): 'NS', (6, 3): 'NS', (6, 4): 'NS',
+    (6, 5): 'NW', (5, 5): 'NE', (5, 4): 'SW',
+}
+
 # 轨道端口方向
 DELTA = {'N': (0, -1), 'E': (1, 0), 'S': (0, 1), 'W': (-1, 0)}
 TRACK_GLYPHS = {'-': 'EW', '|': 'NS', '1': 'NE', '2': 'NW', '3': 'SE', '4': 'SW'}
@@ -142,6 +154,38 @@ def parse_board(level_id):
     return ships, blocks, fixed, junctions, exit_pos, initial
 
 
+def editable_path_tracks(level_id, *paths):
+    """把真实通关路径合并为可编辑轨；固定设施和汇口不计额度。"""
+    _, _, fixed, junctions, _, _ = parse_board(level_id)
+    tracks = {}
+    for path in paths:
+        for i, cell in enumerate(path):
+            if cell in fixed or cell in junctions:
+                continue
+            ports = set(tracks.get(cell, ''))
+            for neighbor in (path[i - 1] if i else None,
+                             path[i + 1] if i + 1 < len(path) else None):
+                if neighbor is None:
+                    continue
+                delta = (neighbor[0] - cell[0], neighbor[1] - cell[1])
+                if abs(delta[0]) + abs(delta[1]) != 1:
+                    raise ValueError(f'非相邻路径: {cell} -> {neighbor}')
+                ports.add(next(port for port, step in DELTA.items() if step == delta))
+            if len(ports) > 2:
+                raise ValueError(f'普通轨超过两个端口: {cell}')
+            tracks[cell] = ''.join(port for port in 'NESW' if port in ports)
+    return tracks
+
+
+C24_VALID_TRACKS = editable_path_tracks(
+    24,
+    [(1,5),(0,5),(0,4),(1,4),(1,3),(2,3),(3,3),(4,3),(4,4),(4,5),(4,6)],
+    [(1,1),(1,2),(1,3),(2,3),(3,3),(4,3),(4,4),(4,5),(4,6)],
+    [(6,1),(6,2),(6,3),(6,4),(6,5),(5,5),(5,4),(4,4),(4,5),(4,6)],
+)
+C17_AFTER_EXIT_REMOVAL = {(0, 2): 'N', (0, 1): 'SE', (3, 2): 'N'}
+
+
 # --- 手机框 ---
 PW, PH = 320, 568
 
@@ -158,8 +202,53 @@ def vgrad(img, box, top, bottom):
         img.paste(col, (x0, y0 + i, x1, y0 + i + 1))
 
 
+def approved_phone(draw, img, ox, oy, state):
+    """继承认可稿的布局与信息层级，视觉保持扁平工作低保真。"""
+    compact = PH < 700
+    rr(draw, (ox, oy, ox + PW, oy + PH), 14, SCREEN, PAPER_EDGE, 1)
+    text(draw, (ox + 16, oy + 26), '<', 17, INK, bold=True)
+    text(draw, (ox + 46, oy + 26), '≡', 17, INK, bold=True)
+    rr(draw, (ox + PW - 96, oy + 12, ox + PW - 12, oy + 40), 14,
+       PAPER, PAPER_EDGE, 1)
+    text(draw, (ox + PW - 54, oy + 26), '微信胶囊', 9, MUTED, anchor='mm')
+
+    hud_y = 48 if compact else 64
+    hud_h = 72 if compact else 84
+    rr(draw, (ox + 12, oy + hud_y, ox + PW - 12, oy + hud_y + hud_h),
+       10, PAPER, PAPER_EDGE, 1)
+    text(draw, (ox + 22, oy + hud_y + 10), '星港编队', 13 if compact else 16,
+         INK, bold=True)
+    text(draw, (ox + 22, oy + hud_y + 36), '归队顺序', 8 if compact else 9, MUTED)
+
+    level_id = state.get('level_id', 24)
+    order = LEVELS[level_id]['order']
+    token_size = 30 if compact else 38
+    start_x = ox + (84 if compact else 100)
+    gap = 42 if compact else 54
+    token_y = oy + hud_y + (51 if compact else 58)
+    for i, sid in enumerate(order):
+        ship_token(draw, start_x + i * gap, token_y, token_size, sid)
+        if i + 1 < len(order):
+            text(draw, (start_x + i * gap + gap / 2, token_y), '→',
+                 10 if compact else 12, MUTED, bold=True, anchor='mm')
+
+    stats_x = ox + PW - 56
+    line(draw, (ox + PW - 92, oy + hud_y + 10),
+         (ox + PW - 92, oy + hud_y + hud_h - 10), PAPER_EDGE)
+    text(draw, (stats_x, oy + hud_y + 12), '已归队', 8, MUTED, anchor='mm')
+    text(draw, (stats_x, oy + hud_y + 31), state.get('count', '0 / 3'),
+         15, INK, bold=True, anchor='mm')
+    budget = state.get('budget')
+    if budget:
+        text(draw, (stats_x, oy + hud_y + 49), '轨道', 8, MUTED, anchor='mm')
+        text(draw, (stats_x, oy + hud_y + 64), budget, 11, INK,
+             bold=True, anchor='mm')
+
+
 def phone(draw, img, ox, oy, state):
     """绘制手机外框 + 顶部导航 + 目标纸签。"""
+    if state.get('approved_shell'):
+        return approved_phone(draw, img, ox, oy, state)
     rr(draw, (ox, oy, ox + PW, oy + PH), 14, SCREEN, PAPER_EDGE, 1)
     text(draw, (ox + 16, oy + 26), '<', 16, bold=True)
     text(draw, (ox + 44, oy + 26), '≡', 16, bold=True)
@@ -183,10 +272,156 @@ def phone(draw, img, ox, oy, state):
         text(draw, (ox + PW - 56, oy + 96), budget, 10, ALERT if '/' in budget and budget.split('/')[0] > budget.split('/')[1] else MUTED, anchor='mm')
 
 
+def dashed_line(draw, a, b, color, w=2, dash=5, gap=3):
+    length = ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** .5
+    if not length:
+        return
+    pos = 0
+    while pos < length:
+        end = min(length, pos + dash)
+        p0 = (a[0] + (b[0] - a[0]) * pos / length,
+              a[1] + (b[1] - a[1]) * pos / length)
+        p1 = (a[0] + (b[0] - a[0]) * end / length,
+              a[1] + (b[1] - a[1]) * end / length)
+        line(draw, p0, p1, color, w)
+        pos = end + gap
+
+
+def ship_token(draw, cx, cy, size, sid):
+    """用颜色、简单轮廓和编号对应伙伴，不绘制拟物车厢。"""
+    colors = {'A': SHIP_A, 'B': SHIP_B, 'C': SHIP_C}
+    numbers = {'A': '1', 'B': '2', 'C': '3'}
+    color = colors.get(sid, MUTED)
+    if sid == 'A':
+        rr(draw, (cx - size * .24, cy - size * .34, cx + size * .02, cy + size * .18),
+           size * .07, color, MUTED, 1)
+        rr(draw, (cx - size * .24, cy - size * .02, cx + size * .28, cy + size * .22),
+           size * .06, color, None)
+    elif sid == 'C':
+        rr(draw, (cx - size * .20, cy - size * .34, cx + size * .20, cy + size * .22),
+           size * .12, color, MUTED, 1)
+    else:
+        circ(draw, cx, cy - size * .06, size * .27, color, MUTED, 1)
+    circ(draw, cx + size * .18, cy + size * .18, size * .18, PAPER, MUTED, 1)
+    text(draw, (cx + size * .18, cy + size * .18), numbers.get(sid, sid),
+         max(7, round(size * .24)), INK, bold=True, anchor='mm')
+
+
+def approved_track_ports(draw, bx, by, cell_size, tracks, color, width=3, preview=False):
+    for (x, y), ports in tracks.items():
+        cx = bx + (x + .5) * cell_size
+        cy = by + (y + .5) * cell_size
+        for port in ports:
+            dx, dy = DELTA[port]
+            end = (cx + dx * cell_size / 2, cy + dy * cell_size / 2)
+            if preview:
+                dashed_line(draw, (cx, cy), end, color, width)
+            else:
+                line(draw, (cx, cy), end, color, width)
+        circ(draw, cx, cy, max(2, cell_size * .055), color)
+
+
+def approved_grid_board(draw, img, ox, oy, level_id, cell_size, state, pos=None):
+    lv = LEVELS[level_id]
+    ships, blocks, fixed, junctions, exit_pos, initial = parse_board(level_id)
+    w, h = lv['w'], lv['h']
+    bw, bh = w * cell_size, h * cell_size
+    if pos:
+        bx, by = pos
+    else:
+        bx = ox + (PW - bw) / 2
+        by = oy + (126 if PH < 700 else 158)
+
+    rr(draw, (bx - 4, by - 4, bx + bw + 4, by + bh + 4), 6,
+       BOARD_BG, GRID_LINE, 1)
+    for i in range(w + 1):
+        line(draw, (bx + i * cell_size, by), (bx + i * cell_size, by + bh), GRID_LINE)
+    for j in range(h + 1):
+        line(draw, (bx, by + j * cell_size), (bx + bw, by + j * cell_size), GRID_LINE)
+
+    for x, y in blocks:
+        cx, cy = bx + (x + .5) * cell_size, by + (y + .5) * cell_size
+        r = cell_size * .32
+        rr(draw, (cx - r, cy - r, cx + r, cy + r), 3, BLOCK_COLOR, MUTED, 1)
+        line(draw, (cx - r * .7, cy - r * .7), (cx + r * .7, cy + r * .7), MUTED, 1)
+        line(draw, (cx + r * .7, cy - r * .7), (cx - r * .7, cy + r * .7), MUTED, 1)
+
+    approved_track_ports(draw, bx, by, cell_size, fixed, TRACK_FIXED, 3)
+    approved_track_ports(draw, bx, by, cell_size, initial, TRACK, 2)
+    approved_track_ports(draw, bx, by, cell_size, state.get('tracks', {}), TRACK, 3)
+    approved_track_ports(draw, bx, by, cell_size, state.get('preview', {}),
+                         (*GREEN_DEEP, 230), 2, preview=True)
+
+    for (x, y), (i1, i2, out) in junctions.items():
+        cx, cy = bx + (x + .5) * cell_size, by + (y + .5) * cell_size
+        r = cell_size * .34
+        rr(draw, (cx - r, cy - r, cx + r, cy + r), 4,
+           JUNCTION_BG, TRACK_FIXED, 1)
+        for port in (i1, i2):
+            dx, dy = DELTA[port]
+            line(draw, (cx, cy), (cx + dx * r, cy + dy * r), TRACK_FIXED, 2)
+            circ(draw, cx + dx * r * .72, cy + dy * r * .72,
+                 max(2, cell_size * .055), PAPER, TRACK_FIXED, 1)
+        dx, dy = DELTA[out]
+        tip = (cx + dx * r * .88, cy + dy * r * .88)
+        base = (cx - dx * r * .20, cy - dy * r * .20)
+        px, py = -dy, dx
+        draw.polygon([
+            (tip[0] * S, tip[1] * S),
+            ((base[0] + px * r * .25) * S, (base[1] + py * r * .25) * S),
+            ((base[0] - px * r * .25) * S, (base[1] - py * r * .25) * S),
+        ], fill=TRACK_FIXED)
+
+    if exit_pos:
+        x, y = exit_pos
+        cx, cy = bx + (x + .5) * cell_size, by + (y + .5) * cell_size
+        rw, rh = cell_size * .38, cell_size * .40
+        rr(draw, (cx - rw, cy - rh, cx + rw, cy + rh), cell_size * .16,
+           PAPER, TRACK_FIXED, 1)
+        rr(draw, (cx - rw * .68, cy - rh * .58, cx + rw * .68, cy + rh * .72),
+           cell_size * .10, SCREEN, TRACK_FIXED, 1)
+        text(draw, (cx, cy + rh * .12), '出口', max(7, round(cell_size * .16)),
+             INK, bold=True, anchor='mm')
+
+    for ship in ships:
+        sid = ship['id']
+        sx, sy = state.get('ship_pos', {}).get(sid, (ship['x'], ship['y']))
+        ship_token(draw, bx + (sx + .5) * cell_size, by + (sy + .5) * cell_size,
+                   cell_size * .88, sid)
+
+    anchor = state.get('anchor')
+    if anchor:
+        x, y = anchor
+        cx, cy = bx + (x + .5) * cell_size, by + (y + .5) * cell_size
+        circ(draw, cx, cy, cell_size * .22, None, GREEN_DEEP, 2)
+
+    reject_edge = state.get('reject_edge')
+    if reject_edge:
+        (ax, ay), (bx_cell, by_cell) = reject_edge
+        mx = bx + (ax + bx_cell + 1) * cell_size / 2
+        my = by + (ay + by_cell + 1) * cell_size / 2
+        r = max(7, cell_size * .17)
+        circ(draw, mx, my, r, PAPER, ALERT, 2)
+        line(draw, (mx - r * .45, my - r * .45), (mx + r * .45, my + r * .45), ALERT, 2)
+        line(draw, (mx + r * .45, my - r * .45), (mx - r * .45, my + r * .45), ALERT, 2)
+    reject_cell = state.get('reject_cell')
+    if reject_cell:
+        x, y = reject_cell
+        mx, my = bx + (x + .5) * cell_size, by + (y + .5) * cell_size
+        r = max(7, cell_size * .17)
+        circ(draw, mx, my, r, PAPER, ALERT, 2)
+        line(draw, (mx - r * .45, my - r * .45), (mx + r * .45, my + r * .45), ALERT, 2)
+        line(draw, (mx + r * .45, my - r * .45), (mx - r * .45, my + r * .45), ALERT, 2)
+
+    return bx, by, bw, bh
+
+
 def grid_board(draw, img, ox, oy, level_id, cell_size, state=None, pos=None):
     """绘制棋盘：格子、轨道、小艇、汇口、出口、货箱。
     pos: 可选 (bx, by) 直接指定棋盘左上角，跳过自动居中。"""
     state = state or {}
+    if state.get('approved_shell'):
+        return approved_grid_board(draw, img, ox, oy, level_id, cell_size, state, pos)
     lv = LEVELS[level_id]
     ships, blocks, fixed, junctions, exit_pos, initial = parse_board(level_id)
     w, h = lv['w'], lv['h']
@@ -273,12 +508,102 @@ def grid_board(draw, img, ox, oy, level_id, cell_size, state=None, pos=None):
         circ(draw, cx, cy, r, ship_colors.get(sid, MUTED), INK, 1)
         text(draw, (cx, cy), ship_names.get(sid, sid), 10, INK, bold=True, anchor='mm')
 
+    # 编辑拒绝定位：标记尝试边／格，不改变已提交轨道。
+    reject_edge = state.get('reject_edge')
+    if reject_edge:
+        (ax, ay), (bx_cell, by_cell) = reject_edge
+        mx = bx + (ax + bx_cell + 1) * cell_size / 2
+        my = by + (ay + by_cell + 1) * cell_size / 2
+        r = max(6, cell_size * 0.16)
+        circ(draw, mx, my, r, PAPER, ALERT, 2)
+        line(draw, (mx - r * .45, my - r * .45), (mx + r * .45, my + r * .45), ALERT, 2)
+        line(draw, (mx + r * .45, my - r * .45), (mx - r * .45, my + r * .45), ALERT, 2)
+    reject_cell = state.get('reject_cell')
+    if reject_cell:
+        x, y = reject_cell
+        mx = bx + (x + .5) * cell_size
+        my = by + (y + .5) * cell_size
+        r = max(6, cell_size * 0.16)
+        circ(draw, mx, my, r, PAPER, ALERT, 2)
+        line(draw, (mx - r * .45, my - r * .45), (mx + r * .45, my + r * .45), ALERT, 2)
+        line(draw, (mx + r * .45, my - r * .45), (mx - r * .45, my + r * .45), ALERT, 2)
+
     return bx, by, bw, bh
+
+
+def approved_compact_toolbar(draw, ox, y, state):
+    """320 把单行状态并入底部工具区，不再另占说明高度。"""
+    rr(draw, (ox + 8, y, ox + PW - 8, y + 116), 12, PAPER, PAPER_EDGE, 1)
+    status = state.get('status_lines', [])
+    if status:
+        text(draw, (ox + PW / 2, y + 10), status[0], 9, INK, anchor='mm')
+    active = state.get('tool', '铺轨')
+    tools = ['铺轨', '拆除', '撤销', '提示']
+    tw = (PW - 24 - 24) / 4
+    tool_y = y + 18
+    for i, tool in enumerate(tools):
+        tx = ox + 12 + i * (tw + 8)
+        selected = tool == active
+        disabled = tool == '撤销' and state.get('undo_disabled', True)
+        fill = GREEN_TINT if selected else SCREEN
+        edge = GREEN_DEEP if selected else BTN_EDGE
+        col = MUTED if disabled else (GREEN_DEEP if selected else INK)
+        rr(draw, (tx, tool_y, tx + tw, tool_y + 44), 8, fill, edge, 1)
+        text(draw, (tx + tw / 2, tool_y + 22), tool, 11, col, bold=selected, anchor='mm')
+
+    run_y = tool_y + 52
+    rr(draw, (ox + 22, run_y, ox + PW - 22, run_y + 44), 12, GREEN, GREEN_DEEP, 1)
+    cx_btn = ox + PW / 2
+    tri_x = cx_btn - textw(draw, '试运行', 14, bold=True) / 2 - 17
+    tri_y = run_y + 22
+    draw.polygon([
+        ((tri_x - 4) * S, (tri_y - 8) * S),
+        ((tri_x - 4) * S, (tri_y + 8) * S),
+        ((tri_x + 8) * S, tri_y * S),
+    ], fill=PAPER)
+    text(draw, (cx_btn + 6, tri_y), '试运行', 14, PAPER, bold=True, anchor='mm')
+    return run_y + 44
+
+
+def approved_toolbar(draw, ox, oy, y, state):
+    if PH < 700:
+        return approved_compact_toolbar(draw, ox, y, state)
+    active = state.get('tool', '铺轨')
+    rr(draw, (ox + 8, y - 10, ox + PW - 8, y + 126), 12,
+       PAPER, PAPER_EDGE, 1)
+    tools = ['铺轨', '拆除', '撤销', '提示']
+    tw = (PW - 24 - 24) / 4
+    for i, tool in enumerate(tools):
+        tx = ox + 12 + i * (tw + 8)
+        selected = tool == active
+        disabled = tool == '撤销' and state.get('undo_disabled', True)
+        fill = GREEN_TINT if selected else SCREEN
+        edge = GREEN_DEEP if selected else BTN_EDGE
+        col = MUTED if disabled else (GREEN_DEEP if selected else INK)
+        rr(draw, (tx, y, tx + tw, y + 52), 8, fill, edge, 1)
+        text(draw, (tx + tw / 2, y + 26), tool, 11, col, bold=selected, anchor='mm')
+
+    run_y = y + 64
+    rr(draw, (ox + 22, run_y, ox + PW - 22, run_y + 52), 12,
+       GREEN, GREEN_DEEP, 1)
+    cx_btn = ox + PW / 2
+    tri_x = cx_btn - textw(draw, '试运行', 14, bold=True) / 2 - 17
+    tri_y = run_y + 26
+    draw.polygon([
+        ((tri_x - 4) * S, (tri_y - 8) * S),
+        ((tri_x - 4) * S, (tri_y + 8) * S),
+        ((tri_x + 8) * S, tri_y * S),
+    ], fill=PAPER)
+    text(draw, (cx_btn + 6, run_y + 26), '试运行', 14, PAPER,
+         bold=True, anchor='mm')
+    return run_y + 52
 
 
 def toolbar(draw, ox, oy, y, state=None):
     """底栏：铺轨/拆除/撤销/提示 + 试运行。"""
     state = state or {}
+    if state.get('approved_shell'):
+        return approved_toolbar(draw, ox, oy, y, state)
     tools = ['铺轨', '拆除', '撤销', '提示']
     active = state.get('tool', '铺轨')
     tw = (PW - 24 - 24) / 4
@@ -323,6 +648,30 @@ def tag(draw, ox, y, lines, tone='normal', w=None):
     return y + h
 
 
+def approved_instruction(draw, ox, y, lines, state, tone='normal'):
+    """大屏行车说明：标题、最短操作图解和状态短句。"""
+    w = PW - 24
+    h = 108
+    x = ox + 12
+    edge = ALERT if tone == 'alert' else PAPER_EDGE
+    fill = ALERT_TINT if tone == 'alert' else PAPER
+    rr(draw, (x, y, x + w, y + h), 9, fill, edge, 1)
+    text(draw, (x + 14, y + 6), '行车说明', 10,
+         ALERT if tone == 'alert' else MUTED, bold=True)
+    cy = y + 62
+    circ(draw, x + 42, cy + 5, 5, None, MUTED, 1)
+    dashed_line(draw, (x + 47, cy), (x + 77, cy - 10), MUTED, 1, 3, 3)
+    line(draw, (x + 84, cy - 6), (x + 110, cy - 6), TRACK_FIXED, 2)
+    for dx in (88, 98, 108):
+        line(draw, (x + dx, cy - 11), (x + dx, cy - 1), TRACK_FIXED, 1)
+    text_x = x + (w + 100) / 2
+    line_ys = [y + 54] if len(lines) == 1 else [y + 47, y + 69]
+    for ln, line_y in zip(lines, line_ys):
+        text(draw, (text_x, line_y), ln, 11,
+             ALERT if tone == 'alert' else INK, anchor='mm')
+    return y + h
+
+
 def save(img, name, output):
     path = os.path.join(output, name)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -334,110 +683,171 @@ def save(img, name, output):
 # 各场景构造函数
 # ============================================================
 
+def master_vertical_layout(width, height, cell_size):
+    """320 全图直接编辑；大屏居中棋盘并保留下方说明。"""
+    if width == 320:
+        return 126, None, 440
+    note_height = 108
+    toolbar_y = height - 138
+    note_y = (toolbar_y - 10) - 12 - note_height
+    available_top = 158
+    available_bottom = note_y - 10
+    board_height = LEVELS[24]['h'] * cell_size
+    board_y = available_top + (available_bottom - available_top - board_height) / 2
+    return board_y, note_y, toolbar_y
+
+
 def scene_board_master():
-    """01 局内母版三尺寸：C24 初局 0/3、0/17。"""
+    """01 局内母版三尺寸：继承认可 board.png 的 C24 初局。"""
     sizes = [(320, 568), (390, 844), (430, 932)]
-    cell_sizes = {320: 32, 390: 48, 430: 52}
+    cell_sizes = {320: 44, 390: 52, 430: 58}
     imgs = []
     for w, h in sizes:
         set_phone(w, h)
         cs = cell_sizes[w]
         img = Image.new('RGB', (w * S, h * S), PAGE)
         draw = ImageDraw.Draw(img, 'RGBA')
-        state = {'title': 'C24 同一趟星光', 'order': '②→③→①', 'count': '0 / 3', 'budget': '0/17'}
+        state = board_state(24)
         phone(draw, img, 0, 0, state)
-        grid_board(draw, img, 0, 0, 24, cs)
-        # 底栏位置：确保工具栏和试运行按钮都在手机框内
-        tb_y = min(h - 100, 106 + lv_h * cs + 30) if (lv_h := LEVELS[24]['h']) else h - 100
-        tag_y = max(tb_y - 52, 106 + LEVELS[24]['h'] * cs + 12)
-        tag(draw, 0, tag_y, ['沿格子划一笔，接通轨道'])
-        toolbar(draw, 0, 0, tb_y, {'tool': '铺轨', 'undo_disabled': True})
+        board_y, note_y, toolbar_y = master_vertical_layout(w, h, cs)
+        board_x = (w - LEVELS[24]['w'] * cs) / 2
+        grid_board(draw, img, 0, 0, 24, cs, state, pos=(board_x, board_y))
+        note_lines = ['沿格子划一笔，接通轨道']
+        if note_y is not None:
+            approved_instruction(draw, 0, note_y, note_lines, state)
+        toolbar(draw, 0, 0, toolbar_y, {
+            'tool': '铺轨', 'undo_disabled': True, 'approved_shell': True,
+            'status_lines': note_lines,
+        })
         imgs.append(img)
 
     # 拼接三尺寸
-    total_w = sum(img.width for img in imgs) + 40 * S
+    total_w = sum(img.width for img in imgs) + (len(imgs) + 1) * 20 * S
     max_h = max(img.height for img in imgs)
     combined = Image.new('RGB', (total_w, max_h + 60 * S), PAGE)
     draw = ImageDraw.Draw(combined)
     x = 20 * S
     for i, (img, (w, h)) in enumerate(zip(imgs, sizes)):
         combined.paste(img, (x, 40 * S))
-        text(draw, (x / S + w / 2, 20), f'{w}×{h}', 12, MUTED, anchor='mm')
+        text(draw, (x / S + w / 2, 20), f'{w}×{h} · C24', 12, MUTED, anchor='mm')
         x += img.width + 20 * S
     return combined
 
 
+def board_state(level_id, **overrides):
+    lv = LEVELS[level_id]
+    labels = {'A': '①', 'B': '②', 'C': '③'}
+    state = {
+        'level_id': level_id,
+        'approved_shell': True,
+        'title': f'C{level_id:02d} {lv["title"]}',
+        'order': '→'.join(labels[sid] for sid in lv['order']),
+        'count': f'0 / {len(lv["order"])}',
+        'budget': f'0/{lv["budget"]}' if lv['budget'] is not None else None,
+    }
+    state.update(overrides)
+    return state
+
+
+def board_panel(label, level_id, cell_size, state, note_lines,
+                tone='normal', tool='铺轨', undo=False):
+    img = Image.new('RGB', (PW * S, PH * S), PAGE)
+    draw = ImageDraw.Draw(img, 'RGBA')
+    phone(draw, img, 0, 0, state)
+    geometry = grid_board(draw, img, 0, 0, level_id, cell_size, state)
+    if state.get('approved_shell'):
+        note_y = state.get('note_y', None if PH < 700 else geometry[1] + geometry[3] + 10)
+        if note_y is not None:
+            approved_instruction(draw, 0, note_y, note_lines, state, tone=tone)
+        toolbar_y = 440 if PH < 700 else PH - 138
+    else:
+        tag(draw, 0, 408, note_lines, tone=tone)
+        toolbar_y = 468
+    toolbar(draw, 0, 0, toolbar_y, {
+        'tool': tool, 'undo_disabled': not undo,
+        'approved_shell': state.get('approved_shell', False),
+        'status_lines': note_lines,
+    })
+    return label, img
+
+
 def scene_board_states():
-    """02 铺轨状态：C24 预览/提交/拆除/拒绝 + C17 额度。"""
+    """02 铺轨状态：全图直接编辑、额度反馈与分段续接。"""
     set_phone(320, 568)
-    panels = []
+    panels = [
+        board_panel(
+            '01 C24 全图直接编辑', 24, 44,
+            board_state(24),
+            ['沿格子划一笔，接通轨道'],
+        ),
+        board_panel(
+            '02 C24 首笔预览 2/17', 24, 44,
+            board_state(24, preview=C24_FIRST_STROKE),
+            ['本笔预计 2/17 · 松手提交'],
+        ),
+        board_panel(
+            '03 C24 首笔提交 2/17', 24, 44,
+            board_state(24, tracks=C24_FIRST_STROKE, budget='2/17'),
+            ['已用 2/17 · 撤销可回上笔'], undo=True,
+        ),
+        board_panel(
+            '04 C24 拆除后 0/17', 24, 44,
+            board_state(24, tracks={}, budget='0/17'),
+            ['拆除 (1,2) · 释放 2 格'], tool='拆除', undo=True,
+        ),
+        board_panel(
+            '05 C24 撤销后 2/17', 24, 44,
+            board_state(24, tracks=C24_FIRST_STROKE, budget='2/17'),
+            ['已撤销拆除 · 恢复 2/17'], undo=True,
+        ),
+        board_panel(
+            '06 C24 ③遇箱拒绝', 24, 44,
+            board_state(24, tracks=C24_FIRST_STROKE, budget='2/17',
+                        reject_edge=((6, 1), (5, 1))),
+            ['③向左遇箱 · 整笔拒绝'], tone='alert', undo=True,
+        ),
+        board_panel(
+            '07 C17 超额预览 6/5', 17, 44,
+            board_state(17, preview={
+                (0, 2): 'E', (1, 2): 'EW', (2, 2): 'EW',
+                (3, 2): 'EW', (4, 2): 'EW', (5, 2): 'W',
+            }),
+            ['本笔预计 6/5 · 超 1 格'], tone='alert',
+        ),
+        board_panel(
+            '08 C17 拒绝后 0/5', 17, 44,
+            board_state(17, reject_cell=(5, 2)),
+            ['本笔预计 6/5 · 未铺设'], tone='alert',
+        ),
+        board_panel(
+            '09 C17 合法绕桥 5/5', 17, 44,
+            board_state(17, tracks=C17_VALID_TRACKS, budget='5/5'),
+            ['借用旧桥 · 固定轨免费'], tone='ok', undo=True,
+        ),
+        board_panel(
+            '10 C24 ③首段 4/17', 24, 44,
+            board_state(24, tracks=C24_C_FIRST_SEGMENT, budget='4/17'),
+            ['③首段完成 · 从 (6,4) 续接'], undo=True,
+        ),
+        board_panel(
+            '11 C24 分段续接 7/17', 24, 44,
+            board_state(24, tracks=C24_C_JOINED, budget='7/17'),
+            ['第二段已提交 · 可分别撤销'], tone='ok', undo=True,
+        ),
+        board_panel(
+            '12 C24 满额拒绝 19/17', 24, 44,
+            board_state(24, tracks=C24_VALID_TRACKS, budget='17/17',
+                        reject_cell=(3, 0)),
+            ['本笔预计 19/17 · 未铺设'], tone='alert', undo=True,
+        ),
+        board_panel(
+            '13 C17 拆出口段 3/5', 17, 44,
+            board_state(17, tracks=C17_AFTER_EXIT_REMOVAL, budget='3/5'),
+            ['拆 (4,2) · 释放 2 格'], tool='拆除', undo=True,
+        ),
+    ]
 
-    # C24 预览状态
-    img = Image.new('RGB', (320 * S, 568 * S), PAGE)
-    draw = ImageDraw.Draw(img, 'RGBA')
-    state = {'title': 'C24 同一趟星光', 'order': '②→③→①', 'count': '0 / 3', 'budget': '0/17',
-             'preview': {(1, 0): 'S', (1, 1): 'NS', (1, 2): 'NS'}}
-    phone(draw, img, 0, 0, state)
-    grid_board(draw, img, 0, 0, 24, 32, state)
-    tag(draw, 0, 408, ['预览 3/17', '松手提交'])
-    toolbar(draw, 0, 0, 468, {'tool': '铺轨', 'undo_disabled': True})
-    panels.append(('C24 预览', img))
-
-    # C24 提交后
-    img = Image.new('RGB', (320 * S, 568 * S), PAGE)
-    draw = ImageDraw.Draw(img, 'RGBA')
-    state = {'title': 'C24 同一趟星光', 'order': '②→③→①', 'count': '0 / 3', 'budget': '3/17',
-             'tracks': {(1, 0): 'S', (1, 1): 'NS', (1, 2): 'NS'}}
-    phone(draw, img, 0, 0, state)
-    grid_board(draw, img, 0, 0, 24, 32, state)
-    tag(draw, 0, 408, ['已用 3/17', '撤销可回上笔'])
-    toolbar(draw, 0, 0, 468, {'tool': '铺轨', 'undo_disabled': False})
-    panels.append(('C24 已提交 3/17', img))
-
-    # C17 额度预览
-    img = Image.new('RGB', (320 * S, 568 * S), PAGE)
-    draw = ImageDraw.Draw(img, 'RGBA')
-    state = {'title': 'C17 借用旧桥', 'order': '①', 'count': '0 / 1', 'budget': '0/5',
-             'preview': {(0, 2): 'E', (1, 2): 'EW', (2, 2): 'EW', (3, 2): 'EW', (4, 2): 'EW', (5, 2): 'W'}}
-    phone(draw, img, 0, 0, state)
-    grid_board(draw, img, 0, 0, 17, 40, state)
-    tag(draw, 0, 408, ['本笔预计 6/5，超了 1 格'], tone='alert')
-    toolbar(draw, 0, 0, 468, {'tool': '铺轨', 'undo_disabled': True})
-    panels.append(('C17 超额预览', img))
-
-    # C17 松手拒绝
-    img = Image.new('RGB', (320 * S, 568 * S), PAGE)
-    draw = ImageDraw.Draw(img, 'RGBA')
-    state = {'title': 'C17 借用旧桥', 'order': '①', 'count': '0 / 1', 'budget': '0/5'}
-    phone(draw, img, 0, 0, state)
-    grid_board(draw, img, 0, 0, 17, 40, state)
-    tag(draw, 0, 408, ['超了 1 格 · 没铺上', '已用仍为 0/5'], tone='alert')
-    toolbar(draw, 0, 0, 468, {'tool': '铺轨', 'undo_disabled': True})
-    panels.append(('C17 拒绝后', img))
-
-    # C24 拆除
-    img = Image.new('RGB', (320 * S, 568 * S), PAGE)
-    draw = ImageDraw.Draw(img, 'RGBA')
-    state = {'title': 'C24 同一趟星光', 'order': '②→③→①', 'count': '0 / 3', 'budget': '3/17',
-             'tracks': {(1, 0): 'S', (1, 1): 'NS', (1, 2): 'NS'}}
-    phone(draw, img, 0, 0, state)
-    grid_board(draw, img, 0, 0, 24, 32, state)
-    tag(draw, 0, 408, ['拆除模式', '划过轨道即可拆'])
-    toolbar(draw, 0, 0, 468, {'tool': '拆除', 'undo_disabled': False})
-    panels.append(('C24 拆除', img))
-
-    # C24 拒绝（遇箱）
-    img = Image.new('RGB', (320 * S, 568 * S), PAGE)
-    draw = ImageDraw.Draw(img, 'RGBA')
-    state = {'title': 'C24 同一趟星光', 'order': '②→③→①', 'count': '0 / 3', 'budget': '3/17',
-             'tracks': {(1, 0): 'S', (1, 1): 'NS', (1, 2): 'NS'}}
-    phone(draw, img, 0, 0, state)
-    grid_board(draw, img, 0, 0, 24, 32, state)
-    tag(draw, 0, 408, ['这儿接不上', '整笔拒绝，轨道保留'], tone='alert')
-    toolbar(draw, 0, 0, 468, {'tool': '铺轨', 'undo_disabled': False})
-    panels.append(('C24 拒绝', img))
-
-    # 拼接：2行3列
+    # 拼接：3列，行数随实际状态增长。
     cols = 3
     rows = (len(panels) + cols - 1) // cols
     cw = 320 * S + 20 * S

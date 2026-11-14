@@ -22,10 +22,10 @@
 python3 -m http.server 8767 --directory .
 # 浏览器访问 http://127.0.0.1:8767/demo/
 node spikes/wechat-minigame/build.mjs
-node --test --test-concurrency=1 demo/tests/*.test.js spikes/wechat-minigame/tests/*.test.mjs
+node --test --test-concurrency=1 demo/tests/*.test.js demo/tests/*.test.mjs spikes/wechat-minigame/tests/*.test.mjs
 ```
 
-先修改 `demo/` 共享源码，再构建微信工程，不直接编辑 `dist/`。关卡回归夹具在 `demo/tests/fixtures/`；素材源图、提示词、授权和构建清单保留以支持维护。测试临时输出不提交，界面截图只在 `docs/game-design/` 覆盖更新。
+先修改 `demo/` 共享源码，再构建微信工程，不直接编辑 `dist/`。关卡回归夹具在 `demo/tests/fixtures/`；素材源图、提示词、授权和构建清单保留以支持维护。测试临时输出不提交。设计图、运行图册和阶段性截图按[图册说明](docs/game-design/shared/README.md#当前目录与刷新方式)维护。
 
 ## 来源与许可
 
