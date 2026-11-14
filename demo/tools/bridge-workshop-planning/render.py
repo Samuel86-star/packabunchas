@@ -4,6 +4,7 @@
 """用法: python3 -B demo/tools/bridge-workshop-planning/render.py [--output DIR]"""
 import argparse
 import os
+from functools import lru_cache
 from PIL import Image, ImageDraw, ImageFont
 
 S = 2  # 渲染倍率：布局按 320×568 逻辑像素，图上 ×2
@@ -38,11 +39,15 @@ PIECES = {
 B01 = {'A': [(0, 0, 0), (0, 0, 1), (1, 0, 1)], 'B': [(0, 0, 0), (0, 0, 1)]}
 
 
+@lru_cache(maxsize=None)
 def font(size, bold=False):
     """微软雅黑；可用 BW_LOFI_FONT / BW_LOFI_FONT_BOLD 覆盖为兼容字集。"""
     path = os.environ.get('BW_LOFI_FONT_BOLD' if bold else 'BW_LOFI_FONT')
     if not path:
         path = 'C:/Windows/Fonts/msyhbd.ttc' if bold else 'C:/Windows/Fonts/msyh.ttc'
+        if not os.path.exists(path):
+            mac = 'Medium' if bold else 'Light'
+            path = f'/System/Library/Fonts/STHeiti {mac}.ttc'
         if not os.path.exists(path):
             path = 'C:/Windows/Fonts/simhei.ttf'
     return ImageFont.truetype(path, size * S)
@@ -70,18 +75,17 @@ CW, CH = 56, 28  # 1× 逻辑尺寸（图上 ×S）
 
 
 class Iso:
-    def __init__(self, ox, oy, cw=CW, ch=CH):
+    def __init__(self, ox, oy, cw=CW, ch=CH, height=None):
         self.ox, self.oy, self.cw, self.ch = ox, oy, cw, ch
+        self.height = ch if height is None else height
 
     def p(self, x, y, z=0):
         return (self.ox + (x - y) * self.cw / 2,
-                self.oy + (x + y) * self.ch / 2 - z * self.ch)
+                self.oy + (x + y) * self.ch / 2 - z * self.height)
 
 
 def cube(draw, iso, x, y, z, faces, edge=INK, alpha=None):
     """单个体素：顶面、左面（+y 侧）、右面（+x 侧）。"""
-    cw, ch = iso.cw / 2, iso.ch / 2
-    p000 = iso.p(x, y, z)
     top = [iso.p(x, y, z + 1), iso.p(x + 1, y, z + 1),
            iso.p(x + 1, y + 1, z + 1), iso.p(x, y + 1, z + 1)]
     left = [iso.p(x, y + 1, z + 1), iso.p(x + 1, y + 1, z + 1),
@@ -280,7 +284,7 @@ def tag(draw, ox, y, lines, tone='normal', w=None, h=None):
 
 
 def tray(draw, ox, y, slots, label=None, h=60, empty_note=None,
-         select=None):
+         select=None, fitted=False):
     """待装托盘：常态只排待装件并整体居中；小件按可用空间等比缩放，
     字母标在槽位右下角，永不与构件重叠。"""
     pending = [s for s in slots if s[1] is not None]
@@ -299,6 +303,14 @@ def tray(draw, ox, y, slots, label=None, h=60, empty_note=None,
         ch = min((zone_bot - zone_top) / (2 + span / 2),
                  11 if PW == 320 else 20)
         iso = Iso(cx, zone_top + 2 * ch, cw=2 * ch, ch=ch)
+        if fitted:
+            points = [(x+dx-y-dy, (x+dx+y+dy)*.48-z-dz)
+                      for x,y,z in vox for dx in (0,1) for dy in (0,1) for dz in (0,1)]
+            xs,ys = zip(*points)
+            unit = min(14 if PW == 320 else 20, (h-(28 if PW==320 else 42))/(max(ys)-min(ys)))
+            iso = Iso(cx-(min(xs)+max(xs))*unit/2,
+                      y+h*(.52 if PW==320 else .51)-(min(ys)+max(ys))*unit/2,
+                      cw=2*unit,ch=.96*unit,height=unit)
         piece(draw, iso, name, (0, 0, 0), voxels=vox)
         if name == select:  # 点选后构件下方出现「转正」chip
             pbottom = zone_top + 2 * ch + span * ch / 2
@@ -496,54 +508,6 @@ def sheet(path, no, title, subtitle, panels, footer):
 # B04 局面：试跑未通过态 A(1,1,0) C(0,0,0)；通过态 A(1,0,0) B(0,1,0) C(0,0,0)。
 B04_FAIL = [('A', (1, 1, 0), None), ('C', (0, 0, 0), None)]
 B04_DONE = [('A', (1, 0, 0), None), ('B', (0, 1, 0), None), ('C', (0, 0, 0), None)]
-
-
-def f_trial_running(draw, img, ox, oy):
-    """试跑演示动画：上层有车过桥（西→东）、下层有光流过空路（北→南）。"""
-    phone(draw, img, ox, oy, {'count': '3 / 3'})
-    iso = scene(draw, ox, oy, B04_DONE)
-    controls(draw, ox, oy, 0, disabled=True)
-    # 上层检验：绿点行至桥中，身后拖虚线尾迹
-    a = iso.p(0.2, 1.5, 2)
-    b = iso.p(1.3, 1.5, 2)
-    dash_poly(draw, [a, b], GREEN_DEEP, 2, 6, 4)
-    circ(draw, b[0], b[1], 6, GREEN_TINT, GREEN_DEEP, 2)
-    # 下层检验：蓝点流过空路中段
-    c = iso.p(1.5, 0.2, 0)
-    d = iso.p(1.5, 1.3, 0)
-    dash_poly(draw, [c, d], BLUE, 2, 6, 4)
-    circ(draw, d[0], d[1], 6, (219, 233, 244), BLUE, 2)
-    tag(draw, ox, oy + 374, ['试跑中 · 两路检验中'])
-    tray(draw, ox, oy + 422, SLOTS0, label='待装构件 · 0件', h=82,
-         empty_note='构件已全部上台')
-    bottombar(draw, ox, oy + 510, bleed_to=oy + 568, main='试跑中…',
-              disabled_tools=('撤销', '提示'))
-
-
-def sparkle(draw, x, y, r, color):
-    k = 0.38
-    pts = [(x, y - r), (x + r * k, y - r * k), (x + r, y),
-           (x + r * k, y + r * k), (x, y + r), (x - r * k, y + r * k),
-           (x - r, y), (x - r * k, y - r * k)]
-    draw.polygon([(px * S, py * S) for px, py in pts], fill=color)
-
-
-def f_receipt(draw, img, ox, oy):
-    phone(draw, img, ox, oy, {'count': '3 / 3'})
-    iso = scene(draw, ox, oy, B04_DONE)
-    # 双路终点点亮（动效终态的静帧暗示）
-    ex, ey = iso.p(2.8, 1.5, 2)
-    sparkle(draw, ex, ey - 6, 7, GREEN_DEEP)
-    sx, sy = iso.p(1.5, 2.8, 0)
-    sparkle(draw, sx, sy - 6, 7, BLUE)
-    controls(draw, ox, oy, oy + 332, disabled=True)
-    tray(draw, ox, oy + 422, [('A', None, '已装'), ('B', None, '已装'),
-                              ('C', None, '已装')], label='待装构件 · 0件', empty_note='构件已全部上台')
-    bottombar(draw, ox, oy + 510, bleed_to=oy + 568, main='返回航线', main_tone='ok',
-              disabled_tools=('撤销', '提示'))
-    dim_layer(img, ox, oy, alpha=60)
-    dialog(draw, ox, oy, oy + 190, 240, '立交已通行',
-           ['上层实桥 · 通', '下层空路 · 通', '构件 3/3 · 齐'], [])
 
 
 def f_menu(draw, img, ox, oy):
@@ -816,103 +780,254 @@ SLOTS_B = [('A', None, '已装'), ('B', PIECES['B']['voxels'], ''),
            ('C', None, '已装')]
 
 
-def f_master(w, h):
-    def fn(draw, img, ox, oy):
-        phone(draw, img, ox, oy, {'count': '0 / 3'})
-        scene(draw, ox, oy, (), cage=True)
-        if w == 320:
-            controls(draw, ox, oy, oy + 320)
-            tag(draw, ox, oy + 374, ['拖入构件 · 轻点转向'])
-            tray(draw, ox, oy + 422, SLOTS3, label='待装构件 · 3件', h=82)
-            bottombar(draw, ox, oy + 510, bleed_to=oy + 568, disabled_tools=('撤销',))
+# Geometry for the accepted standalone preview, in logical px.
+CURRENT_LAYOUT = {
+    320: {'board': (14,102,292,254), 'grid': (160,213,61,30.8,29),
+          'slider': (114,128,104,216), 'layer': (134,318,22),
+          'note': (364,28), 'tray': (403,72), 'tools': (483,50,40),
+          'receipt': (38,365,244,104), 'header': (49,45), 'emblem': (21,54.5,34), 'safe': 34},
+    390: {'board': (18,157,354,399), 'grid': (195,350,92,48,45),
+          'slider': (176,194,120,270), 'layer': (169,504,32),
+          'note': (566,47), 'tray': (631,115), 'tools': (762,59,49),
+          'receipt': (52,573,286,156), 'header': (80,67), 'emblem': (25,88,51), 'safe': 0},
+}
+LOWER_CELLS = [(1, y) for y in range(3)]
+UPPER_CELLS = [(x, 1) for x in range(3)]
+SELECTED_LAYER = (211, 209, 167)
+
+
+def poly(draw, points, fill, edge):
+    draw.polygon([(x*S, y*S) for x, y in points], fill=fill, outline=edge)
+
+
+def quad(iso, x, y, z=0, inset=0):
+    return [iso.p(x+dx, y+dy, z) for dx, dy in
+            ((inset,inset),(1-inset,inset),(1-inset,1-inset),(inset,1-inset))]
+
+
+def arrow(draw, a, b, color):
+    line(draw, a, b, color, 2)
+    dx, dy = b[0]-a[0], b[1]-a[1]
+    n = (dx*dx + dy*dy)**.5
+    ux, uy = dx/n, dy/n
+    poly(draw, [b, (b[0]-7*ux+3*uy,b[1]-7*uy-3*ux),
+                (b[0]-7*ux-3*uy,b[1]-7*uy+3*ux)], color, color)
+
+
+def installed_cells(pieces):
+    return [(name,(x+px,y+py,z+pz)) for name,(px,py,pz),_ in pieces
+            for x,y,z in PIECES[name]['voxels']]
+
+
+def current_board(draw, iso, pieces, cut, conflict):
+    for i in range(3):
+        for a,b in (((3,i),(3,i+1)),((i,3),(i+1,3))):
+            poly(draw,[iso.p(*a),iso.p(*b),iso.p(*b,-.22),iso.p(*a,-.22)],
+                 (191,155,104),TILE_EDGE)
+    for x in range(3):
+        for y in range(3):
+            poly(draw,quad(iso,x,y),TILE,TILE_EDGE)
+    for x,y in LOWER_CELLS:
+        dash_poly(draw,quad(iso,x,y,.02,.10),BLUE,1,3,2)
+    arrow(draw,iso.p(1.5,.5,.03),iso.p(1.5,2.5,.03),BLUE)
+    if cut != '下层':
+        for z in (1,2):
+            dash_poly(draw,[iso.p(x,y,z) for x,y in ((0,0),(3,0),(3,3),(0,3))],GREEN_DEEP,1,4,3)
+        for x,y in ((0,0),(3,0),(3,3),(0,3)):
+            dash_poly(draw,[iso.p(x,y,1),iso.p(x,y,2)],GREEN_DEEP,1,4,3)
+    cells = installed_cells(pieces)
+    for name,(x,y,z) in sorted(cells,key=lambda item:(sum(item[1][:2]),item[1][2])):
+        if cut == '下层':
+            if z == 0:
+                poly(draw,quad(iso,x,y),PIECES[name]['faces'][0],TILE_EDGE)
         else:
-            by1 = oy + (118 if w == 390 else 122) + (417 if w == 390 else 467)
-            ty = by1 + (23 if w == 390 else 29)
-            controls(draw, ox, oy, 0)
-            tag(draw, ox, ty, ['拖入构件 · 轻点转向', '双指翻转 · 拖空白转视角'])
-            th = 121 if w == 390 else 134
-            tray(draw, ox, ty + (65 if w == 390 else 71), SLOTS3,
-                 label='待装构件 · 3件', h=th)
-            bar_y = oy + h - (20 if w == 390 else 24) - 56
-            bottombar(draw, ox, bar_y, disabled_tools=('撤销',),
-                      bleed_to=oy + h)
-    return fn
+            faces = PIECES[name]['faces']
+            if cut == '上层' and z == 0:
+                faces = tuple(tuple(round(.25*c + .75*d) for c,d in zip(face,BOARD_TOP))
+                              for face in faces)
+            cube(draw,iso,x,y,z,faces)
+    if cut != '下层':
+        arrow(draw,iso.p(.5,1.5,2.04),iso.p(2.5,1.5,2.04),GREEN_DEEP)
+    if conflict:
+        candidate = installed_cells([('B',(0,1,0),None)])
+        occupied = {cell for _,cell in cells}
+        for name,(x,y,z) in sorted(candidate,key=lambda item:(sum(item[1][:2]),item[1][2])):
+            faces = tuple(tuple(round(.43*c + .57*d) for c,d in zip(face,TILE))
+                          for face in PIECES[name]['faces'])
+            cube(draw,iso,x,y,z,faces)
+            dash_poly(draw,quad(iso,x,y,z+1),PAPER,1,3,2)
+        for _,cell in candidate:
+            if cell in occupied:
+                x,y,z = cell
+                dash_poly(draw,quad(iso,x,y,z+1.04),ALERT,2,3,2)
+        points = [point for _,(x,y,z) in candidate for level in (z,z+1) for point in quad(iso,x,y,level)]
+        radius, gap, offset = (9,39,37) if PW == 320 else (12,62,54)
+        cx = max(x for x,y in points) + gap
+        cy = min(y for x,y in points) + offset
+        circ(draw,cx,cy,radius,ALERT,PAPER)
+        text(draw,(cx,cy),'×',14,PAPER,anchor='mm')
 
 
-def f_trial_fail(draw, img, ox, oy):
-    phone(draw, img, ox, oy, {'count': '2 / 3'})
-    scene(draw, ox, oy, B04_FAIL)
-    controls(draw, ox, oy, oy + 320)
-    tag(draw, ox, oy + 374, ['上层通 · 下层通 · 构件未齐',
-                             '还差 B · 可调整已装构件'])
-    tray(draw, ox, oy + 422, SLOTS_B, label='待装构件 · 1件', h=82, select='B')
-    bottombar(draw, ox, oy + 510, bleed_to=oy + 568)
+def current_frame(draw,ox,oy,*,mode='opening'):
+    layout = CURRENT_LAYOUT[PW]
+    complete = mode == 'receipt'
+    running = mode in ('upper-run','lower-run')
+    conflict = mode == 'conflict'
+    cut = '上层' if mode == 'upper-run' else '下层' if mode in ('lower-run','lower','diagnosis') else '整体'
+    drop = '上' if mode == 'drop-up' else '下'
+    pieces = B04_DONE if mode in ('ready','receipt') else B04_FAIL if mode in (
+        'upper-run','lower-run','lower','diagnosis','conflict') else []
+    count = len(pieces)
+    rr(draw,(ox,oy,ox+PW,oy+PH),14,SCREEN,PAPER_EDGE)
+    hy,hh = layout['header']
+    text(draw,(ox+23,oy+hy/2),'‹',19,bold=True,anchor='mm')
+    text(draw,(ox+65,oy+hy/2),'≡',15,bold=True,anchor='mm')
+    rr(draw,(ox+PW-80,oy+hy/2-13,ox+PW-16,oy+hy/2+13),13,PAPER,PAPER_EDGE)
+    text(draw,(ox+PW-48,oy+hy/2),'微信胶囊',9,MUTED,anchor='mm')
+    bx,by,bw,bh = layout['board']
+    rr(draw,(ox+bx,oy+hy,ox+bx+bw,oy+hy+hh),10,PAPER,PAPER_EDGE)
+    ex,ey,es = layout['emblem']
+    rr(draw,(ox+ex,oy+ey,ox+ex+es,oy+ey+es),6,GREEN_TINT,GREEN_DEEP)
+    line(draw,(ox+ex+es*.22,oy+ey+es*.43),(ox+ex+es*.78,oy+ey+es*.43),GREEN_DEEP,2)
+    for f in (.29,.71):
+        line(draw,(ox+ex+es*f,oy+ey+es*.43),(ox+ex+es*f,oy+ey+es*.70),GREEN_DEEP,2)
+    title_x = ox+ex+es+11
+    text(draw,(title_x,oy+hy+hh*.37),'陨石立交',15 if PW==320 else 19,bold=True,anchor='lm')
+    text(draw,(title_x,oy+hy+hh*.74),'上层铺桥 · 下层留空',9 if PW==320 else 11,MUTED,anchor='lm')
+    cx = ox+bx+bw-40
+    line(draw,(cx-36,oy+hy+7),(cx-36,oy+hy+hh-7),PAPER_EDGE)
+    text(draw,(cx,oy+hy+hh*.27),'已安装',9,MUTED,anchor='mm')
+    text(draw,(cx,oy+hy+hh*.69),f'{count} / 3',15,bold=True,anchor='mm')
+    rr(draw,(ox+bx,oy+by,ox+bx+bw,oy+by+bh),8,BOARD_TOP,(150,170,160))
+    scale = 1 if PW == 320 else 1.43
+    text(draw,(ox+bx+12,oy+by+62*scale),'上层实桥 → 东',10,GREEN_DEEP,anchor='lm')
+    text(draw,(ox+bx+12,oy+by+193*(1 if PW==320 else 318/193)),'下层空路 ↓ 南',10,BLUE,anchor='lm')
+    gx,gy,cw,ch,vh = layout['grid']
+    iso = Iso(ox+gx,oy+gy,cw,ch,vh)
+    current_board(draw,iso,pieces,cut,conflict)
+    if running or complete:
+        for cells,z,col in ([(UPPER_CELLS,2,GREEN),(LOWER_CELLS,0,BLUE)] if complete else
+                            [(UPPER_CELLS,2,GREEN)] if cut=='上层' else [(LOWER_CELLS,0,BLUE)]):
+            points = [iso.p(x+.5,y+.5,z+.04) for x,y in cells]
+            end = points[-1] if complete else points[1]
+            arrow(draw,points[0],end,col)
+            if running:
+                x,y = end
+                rr(draw,(x-6,y-4,x+6,y+4),2,PAPER,col)
+                for dx in (-3,3):
+                    circ(draw,x+dx,y+4,1.5,col)
+            else:
+                circ(draw,*end,3,PAPER,col)
+    ty,sy,lx,rx = layout['slider']
+    text(draw,(ox+PW/2,oy+ty),'观察',10,GREEN_DEEP,anchor='mm')
+    line(draw,(ox+lx,oy+sy),(ox+rx,oy+sy),BTN_EDGE)
+    for x,name in zip((lx,PW/2,rx),('整体','上层','下层')):
+        circ(draw,ox+x,oy+sy,5 if cut==name else 2.5,SELECTED_LAYER if cut==name else PAPER,GREEN_DEEP)
+        text(draw,(ox+x,oy+sy+(15 if PW==320 else 19)),name,9,MUTED,anchor='mm')
+    x,y,h = layout['layer']
+    text(draw,(ox+x-29,oy+y+h/2),'落层',10,MUTED,anchor='mm')
+    for i,name in enumerate(('下','上')):
+        tx = ox+x+i*48
+        rr(draw,(tx,oy+y,tx+42,oy+y+h),5,SELECTED_LAYER if name==drop else PAPER,
+           GREEN_DEEP if name==drop else PAPER_EDGE)
+        text(draw,(tx+21,oy+y+h/2),name,11,MUTED if running or complete else INK,anchor='mm')
+    notes = {
+        'lower':['观察下层空路 · 落层保持不变'],
+        'upper-run':['试跑中','上层过桥'],
+        'lower-run':['试跑中','下层过路'],
+        'diagnosis':['上层通 · 下层通 · 构件未齐','还差 B · 可调整已装构件'],
+        'ready':['构件已就位 · 点击试跑'],
+        'conflict':['与 A 重叠 · 松手回槽'],
+    }
+    rows = notes.get(mode,['拖入构件 · 轻点转向']).copy()
+    if PW == 390:
+        second = {'lower':'落层控制构件放置高度','conflict':'保持初始朝向 · 落层「下」',
+                  'ready':'试跑将分别检查两路和构件','opening':'双指翻转 · 拖空白转视角',
+                  'drop-up':'双指翻转 · 拖空白转视角'}.get(mode)
+        if second:
+            rows.append(second)
+    note_y,note_h = layout['note']
+    tray_y,tray_h = layout['tray']
+    if not complete:
+        tag(draw,ox,oy+note_y,rows,w=bw,h=note_h,tone='alert' if conflict else 'normal')
+        slots = SLOTS0 if count==3 else SLOTS_B if count==2 and not conflict else SLOTS0 if conflict else SLOTS3
+        tray(draw,ox,oy+tray_y,slots,label=f'待装构件 · {3-count}件',h=tray_h,
+             empty_note='构件已全部上台' if count==3 else None,fitted=True)
+        if conflict:
+            a,b = ox+PW/2-24,oy+tray_y+17
+            dash_poly(draw,[(a,b),(a+48,b),(a+48,b+tray_h-29),(a,b+tray_h-29)],TRAY_EDGE,1,3,2)
+            text(draw,(a+51,b+tray_h-31),'B',10,MUTED,anchor='mm')
+    else:
+        tag(draw,ox,oy+note_y,['立交已通行'],w=bw,h=note_h)
+        tray(draw,ox,oy+tray_y,SLOTS0,label='待装构件 · 0件',h=tray_h,
+             empty_note='构件已全部上台',fitted=True)
+        x,y,w,h = layout['receipt']
+        rr(draw,(ox+x,oy+y,ox+x+w,oy+y+h),10,PAPER,PAPER_EDGE)
+        text(draw,(ox+PW/2,oy+y+h*.22),'立交已通行',16 if PW==320 else 21,bold=True,anchor='mm')
+        line(draw,(ox+x+14,oy+y+h*.34),(ox+x+w-14,oy+y+h*.34),PAPER_EDGE)
+        for i,copy in enumerate(('上层实桥 · 通','下层空路 · 通','构件 3/3 · 齐')):
+            tx,ty = ox+x+w*.17,oy+y+h*(.49+.16*i)
+            line(draw,(tx,ty),(tx+3,ty+3),GREEN_DEEP,2)
+            line(draw,(tx+3,ty+3),(tx+7,ty-4),GREEN_DEEP,2)
+            text(draw,(tx+15,ty),copy,11,GREEN_DEEP,anchor='lm')
+    y,h,button_h = layout['tools']
+    rr(draw,(ox+bx,oy+y,ox+bx+bw,oy+y+h),9,(240,231,211),TRAY_EDGE)
+    tw = (bw-32)/3
+    for i,copy in enumerate(('撤销','提示','返回练习' if complete else '▶ 试跑')):
+        tx,ty = ox+bx+8+i*(tw+8),oy+y+(h-button_h)/2
+        disabled = running or conflict or (complete and i<2) or (count==0 and i==0)
+        rr(draw,(tx,ty,tx+tw,ty+button_h),7,SCREEN if disabled else PAPER,BTN_EDGE)
+        text(draw,(tx+tw/2,ty+button_h/2),copy,11,MUTED if disabled else INK,anchor='mm')
+    if layout['safe']:
+        y = oy+PH-layout['safe']
+        dash_poly(draw,[(ox+3,y),(ox+PW-3,y)],TRAY_EDGE,1,4,4)
+        text(draw,(ox+PW/2,y+16),'底部安全区 34 px',9,MUTED,anchor='mm')
 
 
-def f_trial_ready(draw, img, ox, oy):
-    phone(draw, img, ox, oy, {'count': '3 / 3'})
-    scene(draw, ox, oy, B04_DONE)
-    controls(draw, ox, oy, oy + 320)
-    tag(draw, ox, oy + 374, ['构件已就位 · 点击试跑'], tone='ok')
-    tray(draw, ox, oy + 422, SLOTS0, label='待装构件 · 0件', h=82,
-             empty_note='构件已全部上台')
-    bottombar(draw, ox, oy + 510, bleed_to=oy + 568)
+def current_panel(mode):
+    def draw_panel(draw,img,ox,oy):
+        current_frame(draw,ox,oy,mode=mode)
+    return draw_panel
 
 
-def f_trial_saved(draw, img, ox, oy):
-    phone(draw, img, ox, oy, {'count': '3 / 3'})
-    scene(draw, ox, oy, B04_DONE)
-    controls(draw, ox, oy, oy + 320)
-    tag(draw, ox, oy + 374, ['上层通 · 下层通 · 构件齐', '立交已通行'],
-        tone='ok')
-    tray(draw, ox, oy + 422, SLOTS0, label='待装构件 · 0件', h=82,
-             empty_note='构件已全部上台')
-    bottombar(draw, ox, oy + 510, bleed_to=oy + 568, main='返回航线',
-              main_tone='ok', disabled_tools=('撤销', '提示'))
+def output_path(out, *parts):
+    path = os.path.join(out, *parts)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    return path
+
+
+def build_current(out):
+    small, large = (320,568), (390,844)
+    title = '按当前独立试玩绘制 · B04 rev.1 · 微信真机待验'
+    sheet(output_path(out, 'board-states','board-master-lowfi.png'),'01','局内母版 · 两档开局',
+          'B04 三件初会 / 整体观察 · 落层「下」 · 已安装 0/3',
+          [('320×568 · 安全区 34 px',current_panel('opening'),['底板与触区均在 y=534 安全线以上。'],small),
+           ('390×844 · 安全区 0 px',current_panel('opening'),['同层级构图，反馈纸签支持两行。'],large)],title)
+    for size in (small,large):
+        label = f'{size[0]}×{size[1]}'
+        suffix = '' if size == small else '-390x844'
+        def panels(items):
+            return [(name,current_panel(mode),caption,size) for name,mode,caption in items]
+        sheet(output_path(out, 'board-states',f'board-process-lowfi{suffix}.png'),'01A','观察、落层与冲突',
+              f'B04 三件初会 / {label} / 同一题面过程',panels([
+               ('下层观察','lower',['三格各有一圈内缩虚线，箭头向南。','此时落层仍为「下」。']),
+               ('落层选中「上」','drop-up',['浅青绿随选中项切换，另一项为暖纸。','观察维持「整体」。']),
+               ('B 与 A 重叠','conflict',['真实冲突格描边；红叉在投影屏幕右侧。','旋转后以屏幕右缘重算；松手回槽。'])]),title)
+        sheet(output_path(out, 'trial-flow',f'trial-flow-lowfi{suffix}.png'),'02','试跑 · 两路已通，还差一件',
+              f'B04 三件初会 / {label} / 从下层观察启动',panels([
+               ('上层过桥','upper-run',['试跑自动切到上层，输入与镜头锁定。']),
+               ('下层过路','lower-run',['自动切到下层，继续锁镜头。']),
+               ('双路通 · 缺 B','diagnosis',['恢复试跑前的下层观察，保留 2/3。','可继续挪 A、装 B。'])]),title)
+        sheet(output_path(out, 'completion',f'completion-lowfi{suffix}.png'),'03','成果交接 · 待试跑与回执',
+              f'B04 三件初会 / {label} / 3/3 仍需主动试跑',panels([
+               ('3/3 待试跑','ready',['A 已北移，B 已安装。','等玩家主动点「试跑」。']),
+               ('通过回执','receipt',['回执位于工作台下方，观察仍可用。','独立试玩使用「返回练习」。'])]),title)
 
 
 def build_all(out):
-    os.makedirs(out, exist_ok=True)
-    def p(*parts):
-        path = os.path.join(out, *parts)
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        return path
+    build_current(out)
 
-    sheet(p('board-states', 'board-master-lowfi.png'), '01',
-          '局内母版 · 三尺寸', 'B04 三件初会 / 一期候选题 / 整体观察 · 下层落层 · 已安装 0/3',
-          [('320 × 568', f_master(320, 568),
-            ['观察置顶居中，落层同行在台底居中。',
-             '槽位保留，底板单行，试跑在右。'], (320, 568)),
-           ('390 × 844', f_master(390, 844),
-            ['同一布局在更宽画幅展开。',
-             '上层箭头向东，下层空路由北向南。'], (390, 844)),
-           ('430 × 932', f_master(430, 932),
-            ['增加工作台和托盘余量，保持体素比例。',
-             '无历史时撤销禁用，试跑仍可检查初局。'], (430, 932))],
-          '静态目标稿 · 胶囊仅标安全区 · 题面与构件取自 B04 rev.1 · 微信真机与真人体验待验')
-
-    sheet(p('trial-flow', 'trial-flow-lowfi.png'), '02',
-          '试跑 · 两路已通，还差一件', 'B04 三件初会 / 320 × 568 / 同一题面的失败、重排与成果交接',
-          [('试跑未通过', f_trial_fail,
-            ['A、C 已就位。两路均通，B 无处可放。',
-             '保留盘面。将 A 向北挪一格，再装 B。'], (320, 568)),
-           ('已安装 3/3', f_trial_ready,
-            ['三件到齐，旧试跑结果清除。',
-             '玩家主动再次点击「试跑」。'], (320, 568)),
-           ('通过即完成', f_trial_saved,
-            ['短回执说明三项均通过，动效节拍见稿 03。',
-             '完成后可返回航线。'], (320, 568))],
-          '静态分镜 · 保存中及写入失败另见稿 03 · 成功收束画面为目标设计')
-
-    sheet(p('completion', 'completion-lowfi.png'), '03',
-          '成果交接 · 保存与回执', 'B04 三件初会 / 320 × 568 / 通过即完成，自动保存',
-          [('试跑中（演示动画）', f_trial_running,
-            ['上层过桥、下层过路同时检验。', '轻动效偏好下直接出结果。'], (320, 568)),
-           ('通过即完成', f_receipt,
-            ['动效为主：双路点亮、回执浮入。', '静帧只示意终态，节拍见文档。'], (320, 568))],
-          '静态目标稿 · 保存中与轻动效过程待验 · 题面取自 B04 rev.1')
-
-    sheet(p('session-menu', 'session-menu-lowfi.png'), '04',
+    sheet(output_path(out, 'session-menu', 'session-menu-lowfi.png'), '04',
           '菜单与重玩', 'B04 三件初会 / 320 × 568 / 菜单单层与免确认重玩',
           [('菜单与设置', f_menu,
             ['设置开关整行触区，即时生效。', '重玩收进菜单，底栏留撤销与提示。'], (320, 568)),
@@ -920,7 +1035,7 @@ def build_all(out):
             ['点重玩直接重开，入撤销历史。', '纸签提示，可撤销回上局。'], (320, 568))],
           '静态目标稿 · 中断清理与恢复时延待验 · 题面取自 B04 rev.1')
 
-    sheet(p('session-menu', 'gameplay-guide-lowfi.png'), '04A',
+    sheet(output_path(out, 'session-menu', 'gameplay-guide-lowfi.png'), '04A',
           '玩法说明 · 三步滑动', 'B04 三件初会 / 320 × 568 / 独立弹窗与关键区域截图',
           [('看清两条路', f_guide_look,
             ['先关闭菜单，再开独立说明。', '截图聚焦双层工作台。'], (320, 568)),
@@ -930,7 +1045,7 @@ def build_all(out):
             ['继续游戏或 × 直接回原局。', '打开与收起均不改盘、不记辅助。'], (320, 568))],
           '静态目标稿 · 截图由同源界面画面裁切 · 实装可替换为真实截图 · 题面取自 B04 rev.1')
 
-    sheet(p('onboarding', 'onboarding-lowfi.png'), '05',
+    sheet(output_path(out, 'onboarding', 'onboarding-lowfi.png'), '05',
           '首教 · B01 先读层', 'B01 双层第一眼 / 320 × 568 / 逐条教学与恢复',
           [('先看两路', f_onb_look,
             ['预置 A 可移动并计入全件。', '教学逐条，可从菜单回看。'], (320, 568)),
@@ -942,7 +1057,7 @@ def build_all(out):
             ['反例：B 占下层入口。', '引导切层，再移回或撤销。'], (320, 568))],
           '静态目标稿 · 教学为可收起说明 · 题面取自 B01 rev.1')
 
-    sheet(p('hint-drawer', 'hint-drawer-lowfi.png'), '06',
+    sheet(output_path(out, 'hint-drawer', 'hint-drawer-lowfi.png'), '06',
           '提示 · 三层递进', 'B04 试跑未通过局面 / 320 × 568 / 玩家逐层请求',
           [('观察对象', f_hint_observe,
             ['只帮读盘，不改局面。'], (320, 568)),
@@ -952,7 +1067,7 @@ def build_all(out):
             ['经验证的一步，玩家亲手执行。', '改盘后旧指向失效。'], (320, 568))],
           '静态目标稿 · 具体一步仅适用初局见证 · 题面取自 B04 rev.1')
 
-    sheet(p('hint-drawer', 'hint-monetization-lowfi.png'), '06A',
+    sheet(output_path(out, 'hint-drawer', 'hint-monetization-lowfi.png'), '06A',
           '提示商业化 · 阶梯与补发', 'B04 同一局面 / 320 × 568 / 每关首次免费、第二次分享、后续激励广告',
           [('首次免费', f_hint_free,
             ['前两层的观察与关系始终免费。', '实际展示第一步后，本关计为 1 次。'], (320, 568)),
@@ -973,8 +1088,13 @@ def main():
         'bridge-workshop', 'planning'))
     ap.add_argument('--output', default=default,
                     help='输出根目录（默认写入策划目录，需先核对）')
+    ap.add_argument('--current-only', action='store_true',
+                    help='只更新本次同步的局内、过程、试跑与回执低保真')
     args = ap.parse_args()
-    build_all(args.output)
+    if args.current_only:
+        build_current(args.output)
+    else:
+        build_all(args.output)
 
 
 if __name__ == '__main__':
