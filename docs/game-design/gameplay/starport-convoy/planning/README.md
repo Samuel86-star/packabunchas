@@ -20,7 +20,7 @@
 
 | 稿件 | 局面与尺寸 |
 | --- | --- |
-| [01 局内母版](board-states/board-master-lowfi.png) | 继承已认可 `board.png` 的 C24 7×7 初局，伙伴队列②→③→①、0/3、0/17；32／52／58 px 三尺寸。 |
+| [01 局内母版](board-states/board-master-lowfi.png) | 继承已认可 `board.png` 的 C24 7×7 初局，伙伴队列②→③→①、0/3、0/17；44／52／58 px 三尺寸。 |
 | [02 铺轨状态](board-states/board-states-lowfi.png) | 13 帧：全分辨率全图直接编辑、2/17 首笔、拆除与撤销、拒绝定位、C17 额度、③首段 4/17 与分段续接 7/17；保留 C24 满额 19/17 和 C17 拆出口后 3/5 验收。 |
 | [03 试运行](trial-run/trial-run-lowfi.png) | C02 同题分支，C24 出事处、上游来路与旧快照。 |
 | [04 归队与交接](completion/completion-lowfi.png) | 通过即完成、非模态成果、返回航线。 |

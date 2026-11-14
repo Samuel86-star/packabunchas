@@ -170,13 +170,15 @@ class BoardStateTests(unittest.TestCase):
             for call in states
         ))
 
-    def test_large_master_centers_board_and_groups_controls(self):
+    def test_large_master_unified_gap_and_groups_controls(self):
+        """大屏统一棋盘底→说明区 20px、说明区底→工具区 12px。"""
         for width, height, cell_size in ((390, 844, 52), (430, 932, 58)):
             with self.subTest(width=width):
                 board_y, note_y, toolbar_y = sc.master_vertical_layout(
                     width, height, cell_size,
                 )
-                self.assertEqual(board_y - 148, note_y - (board_y + 7 * cell_size))
+                board_bottom = board_y + 7 * cell_size
+                self.assertEqual(note_y - board_bottom, 20)
                 self.assertEqual((toolbar_y - 10) - (note_y + 108), 12)
                 self.assertEqual(toolbar_y, height - 138)
         self.assertEqual(sc.master_vertical_layout(320, 568, 44), (126, None, 440))
