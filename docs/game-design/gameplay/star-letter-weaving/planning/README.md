@@ -16,14 +16,14 @@
 
 模块低保真 PNG 与各自说明同目录。设计规格与运行状态分别记录。
 
-PRD 只汇总目标、约束与验收，并回链各模块；不为同一流程另立一套规则。低保真是体验目标，不是运行或真人证据。
+PRD 只汇总目标、约束与验收，并回链各模块；不为同一流程另立一套规则。本目录 PNG 是策划线框。真实运行截图和触摸结果见运行验收，真人理解另行验证。
 
 | 低保真稿 | 当前同步范围 |
 | --- | --- |
-| [局内过程](board-states/board-states-design.png) | 托盘横滑、相邻卡露头与圆点已同步；另补[S01 4/7 小屏重排目标稿](board-states/s01-4of7-320.png)；其余动态文字以[模块规格](board-states/board-states.md)为准 |
-| [首次引导](onboarding/onboarding-design.png) | 托盘已同步；教学与反馈文字以[模块规格](onboarding/onboarding.md)为准 |
-| [提示信签](hint-drawer/hint-drawer-design.png) | 托盘已同步；广告与视频仍为后置候选，动态提示以[模块规格](hint-drawer/hint-drawer.md)为准 |
-| [译读星讯](signal-reading/signal-reading-design.png) | 单页托盘无需箭头或圆点；来信、出口和动态反馈以[模块规格](signal-reading/signal-reading.md)为准 |
+| [局内过程](board-states/board-states-design.png) | 两档真实 S01 初局、小屏第二页、转向、合法虚影及重叠，另附 [320 普通态单帧](board-states/s01-4of7-320.png) |
+| [首次引导](onboarding/onboarding-design.png) | 两档 S01 4/7→7/7，小屏修正与 S02 转向 |
+| [提示信签](hint-drawer/hint-drawer-design.png) | 两档观察、关系、具体一步与已完成，接入计数放在顶部信签 |
+| [译读星讯](signal-reading/signal-reading-design.png) | 两档 S03 译读前、翻牌、分组定位与《星港来信》，独立试玩出口为「返回选关」 |
 | [菜单与续局](session-menu/session-menu-design.png) · [三步玩法说明](session-menu/gameplay-guide-lowfi.png) | 平铺设置、直接重玩＋恢复、无感续局已同步；玩法说明改为独立单层三步图示，滑动切换并直接回局 |
 
-现有运行证据见[开场与专项验证](../../opening-development.md)。当前微信试玩尚未实装全部最新目标，真机、真实字体、触区与真人理解分别验收。
+本次四组低保真按 320×568／底部安全区 34 px 和 390×844／0 px 的当前独立试玩重绘。两档的实际运行截图另见[当前运行验收](../../../../review/gameplay/star-letter-weaving/runtime-tray-footer/README.md)。实体微信与真人理解验证另行记录。

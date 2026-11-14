@@ -2,7 +2,7 @@
 
 [玩法说明](../README.md) · [界面状态规格](../planning/ui-states.md) · [来源与哈希](manifest.json)
 
-**当前 S01 基准已更新：** [两档已认可视觉目标稿](s01-target/README.md)覆盖普通 4/7 的 320×568／34 px 与 390×844／0 px，以及 320 首教 4/7、E 接入后的 5/7。下列旧同状态图的坐标不再作为这些状态的验收依据；其他状态仍按各自认可稿和当前 PRD。
+**当前 S01 基准已更新：** [两档已认可视觉目标稿](s01-target/README.md)覆盖普通 4/7 的 320×568／34 px 与 390×844／0 px，以及 320 首教 4/7、E 接入后的 5/7。下列旧同状态图的坐标不再作为这些状态的验收依据；其他状态仍按各自认可稿和当前 PRD。 当前四张 2× 美术稿已同步常驻提示、等大圆点、等距露头和加高后的工具键。
 
 [局内母版与纸卡反馈](board-and-feedback/README.md)提供真实 S01 初局的两档高保真整页及纸卡反馈对照。[首教、提示与译读](onboarding-hints-and-reading/README.md)覆盖 S01 首教与提示，以及 S03 译读定位、翻牌和来信。[菜单、玩法说明与续局](menu-guide-and-resume/README.md)覆盖局内菜单、三步玩法说明、重玩恢复和无感续局。三轮原图和规则统一从[研发交接稿](../../../../dev/gameplay/star-letter-weaving/ui-handoff/README.md)进入。
 

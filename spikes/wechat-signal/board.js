@@ -184,13 +184,19 @@ function drawSignalBoard(c,{game,session,assets,layout,ui}){
   }
  }
  diagram.trayStitchY=tray.y+tray.h-(bind-1);
- const spacing=compact?57:67,unit=compact?15:24,base=tray.x+(compact?65:49),cardTop=tray.y+(compact?15:27),clipLeft=tray.x+10,clipRight=tray.x+tray.w-10;
+ const spacing=compact?57:67,unit=compact?15:24,base=tray.x+(compact?65:49),cardTop=tray.y+(compact?15:27);
+ const first=page*size,peek=compact?15:12;
+ const cardWidth=id=>(2+(state.turns[id]??0)%2)*unit+(compact?4:10);
+ const previous=loose[first-1],next=loose[first+size];
+ // Reveal the adjacent card at the same pitch as the fully visible cards.
+ const clipLeft=compact&&previous?Math.max(tray.x+10,base-spacing+cardWidth(previous)/2-peek):tray.x+10;
+ const clipRight=compact&&next?Math.min(tray.x+tray.w-10,base+size*spacing-cardWidth(next)/2+peek):tray.x+tray.w-10;
  const clipY=tray.y+(compact?13:25),clipBottom=diagram.trayStitchY-(compact?12:18),clip={x:clipLeft,y:clipY,w:clipRight-clipLeft,h:clipBottom-clipY};
  c.save();c.beginPath();c.rect(clip.x,clip.y,clip.w,clip.h);c.clip();
  loose.forEach((id,index)=>{
-  const turn=state.turns[id],extraWidth=compact?4:10,w=(2+turn%2)*unit+extraWidth,h=(3-turn%2)*unit+(compact?0:14),local=index-page*size,offset=ui.trayOffset??0,natural=base+local*spacing+offset;
+  const turn=state.turns[id],extraWidth=compact?4:10,w=cardWidth(id),h=(3-turn%2)*unit+(compact?0:14),local=index-first,offset=ui.trayOffset??0,natural=base+local*spacing+offset;
   if(local<-1||local>size)return;
-  const peek=compact?15:12,cx=local===-1?clipLeft-w/2+peek+offset:local===size?clipRight+w/2-peek+offset:natural;
+  const cx=compact?natural:local===-1?clipLeft-w/2+peek+offset:local===size?clipRight+w/2-peek+offset:natural;
   const rect={x:cx-w/2,y:cardTop,u:unit,extraWidth,extraHeight:compact?0:14},bounds={x:rect.x,y:rect.y,w,h},visible=intersect(bounds,clip);if(!visible)return;
   const padding=compact?1:2,slot={x:rect.x-padding,y:rect.y-padding,w:w+padding*2,h:h+padding*2};diagram.cardSlots.push({id,...slot,visible:intersect(slot,clip)});
   c.save();rounded(c,slot.x,slot.y,slot.w,slot.h,4);c.fillStyle='#fdf3de';c.globalAlpha=.3;c.fill();c.globalAlpha=1;c.strokeStyle='#edd9b2';c.globalAlpha=.65;c.lineWidth=.6;c.stroke();c.restore();
