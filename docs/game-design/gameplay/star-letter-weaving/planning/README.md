@@ -24,6 +24,6 @@ PRD 只汇总目标、约束与验收，并回链各模块；不为同一流程�
 | [首次引导](onboarding/onboarding-design.png) | 托盘已同步；教学与反馈文字以[模块规格](onboarding/onboarding.md)为准 |
 | [提示信签](hint-drawer/hint-drawer-design.png) | 托盘已同步；广告与视频仍为后置候选，动态提示以[模块规格](hint-drawer/hint-drawer.md)为准 |
 | [译读星讯](signal-reading/signal-reading-design.png) | 单页托盘无需箭头或圆点；来信、出口和动态反馈以[模块规格](signal-reading/signal-reading.md)为准 |
-| [菜单与续局](session-menu/session-menu-design.png) | 平铺设置、同层玩法说明、直接重玩＋恢复、无感续局已同步 |
+| [菜单与续局](session-menu/session-menu-design.png) · [三步玩法说明](session-menu/gameplay-guide-lowfi.png) | 平铺设置、直接重玩＋恢复、无感续局已同步；玩法说明改为独立单层三步图示，滑动切换并直接回局 |
 
 现有运行证据见[开场与专项验证](../../opening-development.md)。当前微信试玩尚未实装全部最新目标，真机、真实字体、触区与真人理解分别验收。

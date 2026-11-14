@@ -15,12 +15,17 @@ const files = [
   'phase-one/signal-levels/s12-s14.js', 'phase-one/signal-levels/s15-s18.js',
   'phase-one/signal-levels/s19-s22.js',
   'phase-one/slice-input.js', 'phase-one/slice-view.js', 'fusion-lab/signal-rules.js', 'fusion-lab/session.js',
+  'audio.js', 'music.js', 'sound.js',
 ];
 const ids = SIGNAL_LEVELS.map(level => level.id);
+const finishRoot = 'assets/art/journal-source/play/star-letter-weaving/finish-components';
+const finishManifest = JSON.parse(readFileSync(join(repo, finishRoot, 'manifest.json'), 'utf8'));
 const expected = Array.from({length: 22}, (_, index) => `signal:${String(index + 1).padStart(2, '0')}`).join();
 if (ids.join() !== expected) throw Error('This preview only accepts S01–S22');
 const route = ids.map((id, i) => ({...PHASE_ONE_ROUTE.find(entry => entry.id === id), globalNo: i + 1}));
-const outputFiles = new Map([['dist/phase-one/route-data.js', 'module.exports.PHASE_ONE_ROUTE = ' + JSON.stringify(route) + ';\n']]);
+const outputFiles = new Map([
+  ['dist/phase-one/route-data.js', 'module.exports.PHASE_ONE_ROUTE = ' + JSON.stringify(route) + ';\n'],
+]);
 
 // Same named-import CommonJS approach as the main native build. Deliberately
 // leave out unreachable loaders, assets, and route entries for other stations.
@@ -59,10 +64,26 @@ for (const [path, source] of outputFiles) {
   mkdirSync(dirname(target), {recursive: true});
   writeFileSync(target, source);
 }
-for (const file of ['game.js', 'runtime.js', 'presentation.js', 'tutorial.js']) copyFileSync(join(here, file), join(staging, file));
-mkdirSync(join(staging, 'assets'), {recursive: true});
-for (const asset of ['play-sky.jpg', 'crumpled-paper.jpg']) {
-  copyFileSync(join(repo, 'assets/art/journal-native', asset), join(staging, 'assets', asset));
+for (const file of ['game.js', 'runtime.js', 'presentation.js', 'tutorial.js', 'layout.js', 'art.js', 'board.js', 'framing.js', 'finish-components.js']) copyFileSync(join(here, file), join(staging, file));
+const assetMappings = [
+  ['assets/art/journal-native/play-sky.jpg', 'play-sky.jpg'],
+  ['demo/assets/star-letter-weaving/warm-paper.jpg', 'warm-paper.jpg'],
+  ['demo/assets/star-letter-weaving/leather.jpg', 'leather.jpg'],
+  ['demo/assets/star-letter-weaving/card-back-stars.jpg', 'card-back-stars.jpg'],
+  ['demo/assets/star-letter-weaving/envelope-emblem.jpg', 'envelope-emblem.jpg'],
+  ['assets/fonts/star-journal.ttf', 'star-journal.ttf'],
+  ['assets/fonts/storybook-display.ttf', 'storybook-display.ttf'],
+  ['assets/fonts/OFL.txt', 'OFL.txt'],
+  ['assets/fonts/storybook-OFL.txt', 'storybook-OFL.txt'],
+  ['assets/audio/star-voyage.mp3', 'audio/star-voyage.mp3'],
+  ['assets/audio/quiet-orbit.mp3', 'audio/quiet-orbit.mp3'],
+  ['assets/audio/level-complete.mp3', 'audio/level-complete.mp3'],
+  ...finishManifest.assets.map(asset => [`${finishRoot}/${asset.file}`, `finish-components/${asset.file}`]),
+];
+for (const [source, target] of assetMappings) {
+  const destination = join(staging, 'assets', target);
+  mkdirSync(dirname(destination), {recursive: true});
+  copyFileSync(join(repo, source), destination);
 }
 copyFileSync(join(repo, 'LICENSE'), join(staging, 'LICENSE.txt'));
 const preferences = 'project.private.config.json';

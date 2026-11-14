@@ -61,7 +61,8 @@ async function signal(id,version) {
     valid(session) {
       if (!ownKeys(session, ['state', 'history', 'moves', 'assisted', ...(Object.hasOwn(session, 'dropped') ? ['dropped'] : []),
         ...(Object.hasOwn(session, 'signalHint') ? ['signalHint'] : []),
-        ...(Object.hasOwn(session, 'trayPage') ? ['trayPage'] : [])])) return false;
+        ...(Object.hasOwn(session, 'trayPage') ? ['trayPage'] : []),
+        ...(Object.hasOwn(session, 'trayPageSize') ? ['trayPageSize'] : [])])) return false;
       try { module.encodeSignalSession(rules, session); return true; } catch { return false; }
     },
     complete: session => rules.complete(session.state),

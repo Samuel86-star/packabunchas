@@ -14,9 +14,11 @@ python build-subset.py /path/to/LXGWWenKai-Regular.ttf
 
 正式船舱拼装另加载 `packing-journal.ttf`，注册名 **Packing Journal**；来源为 `assets/art/journal-source/play/packing/typography/` 的已交付子集，629 个生产交付码点，并补齐当前正式交互文案。与 Star Journal 同出 LXGW WenKai，保留同一份 OFL，不覆盖旧字体或以系统字体掩盖缺字。新增字体经同一 journey-assets 加载链、预算与失败重试接入；`manifest.json.additionalFamilies` 记录来源与码点，预算检查解析真实 TTF cmap 校验覆盖。`build-packing-subset.py` 以相同上游源哈希构建运行子集，生产预览字体不改写；`build-subset.py` 重建共用子集时同时重建此运行子集。
 
-当前大厅实装复用 Star Journal（626码点）；包括全部60题的真实下一站题名和进度保护文案，覆盖由 `demo/tests/journal-home-view.test.js` 从实际绘制文本验证。
+当前大厅实装复用 Star Journal（760 码点）；包括全部 60 题的真实下一站题名和进度保护文案，覆盖由 `demo/tests/journal-home-view.test.js` 从实际绘制文本验证。
 
-大厅与船舱的标题、主按钮及导航另使用 **Storybook Display**（105码点、38,072字节）。它是 **Noto Serif SC 600** 的静态改名子集，使用真实的宋／明体轮廓与中等偏厚字重：横细竖粗、端正结构和三角收笔对应大厅 `clean-lobby.png` 与拼装 `board.png` 中已认可的字形特征。生成母版没有可验证的字体元数据，因此这是视觉特征接近的可分发字体，不宣称与母版完全同款。Ma Shan Zheng 的毛笔连写形态已被用户否定，不再作为本页标题和动作的基准。小字号说明、正文和进度保护文案继续使用文楷。`storybook-glyphs.txt` 显式列出运行文字与中点 `·`，覆盖检查读取实际 cmap，不依赖平台回退补足声明字形。
+大厅与船舱的标题、主按钮及导航另使用 **Storybook Display**（208 码点、72,484 字节）。它是 **Noto Serif SC 600** 的静态改名子集，使用真实的宋／明体轮廓与中等偏厚字重：横细竖粗、端正结构和三角收笔对应大厅 `clean-lobby.png` 与拼装 `board.png` 中已认可的字形特征。生成母版没有可验证的字体元数据，因此这是视觉特征接近的可分发字体，不宣称与母版完全同款。Ma Shan Zheng 的毛笔连写形态已被用户否定，不再作为本页标题和动作的基准。小字号说明、正文和进度保护文案继续使用文楷。`storybook-glyphs.txt` 显式列出运行文字与中点 `·`，覆盖检查读取实际 cmap，不依赖平台回退补足声明字形。
+
+[星讯字形清单](star-letter-weaving-copy.json)记录三轮认可文案和 S01–S22 标题、提示、来信。两份字形输入已纳入所需码点，使用原上游版本重建，字库文件名和字体族名保持一致。星讯素材验收见[生产资源记录](../../docs/review/gameplay/star-letter-weaving/production-resources.md)。
 
 官方分发来源为 [google/fonts 的 Noto Serif SC](https://github.com/google/fonts/tree/86aced91de05cd4f96a06838124cca45be337b2b/ofl/notoserifsc)，固定提交 `86aced91de05cd4f96a06838124cca45be337b2b`。变量源字体 `NotoSerifSC[wght].ttf` SHA-256 为 `050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9`。独立版权及 OFL-1.1 全文保存在 `storybook-OFL.txt`，SHA-256 为 `5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6`，原字体不安装到操作系统。
 

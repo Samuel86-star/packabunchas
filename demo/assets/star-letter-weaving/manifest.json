@@ -1,0 +1,196 @@
+{
+  "kind": "star-letter-weaving-production-resource-handoff",
+  "runtimeIntegrated": true,
+  "runtime": {
+    "identity": "standalone-wechat-preview",
+    "entry": "spikes/wechat-signal/preview",
+    "build": "node spikes/wechat-signal/build.mjs",
+    "browserHost": "spikes/wechat-signal/browser-harness.html",
+    "capture": "spikes/wechat-signal/capture.mjs",
+    "assetPaths": {
+      "warm-paper": "assets/warm-paper.jpg",
+      "leather": "assets/leather.jpg",
+      "card-back-stars": "assets/card-back-stars.jpg",
+      "envelope-emblem": "assets/envelope-emblem.jpg",
+      "star-journal.ttf": "assets/star-journal.ttf",
+      "storybook-display.ttf": "assets/storybook-display.ttf",
+      "play-sky.jpg": "assets/play-sky.jpg"
+    },
+    "finishComponents": {
+      "sourceManifest": "assets/art/journal-source/play/star-letter-weaving/finish-components/manifest.json",
+      "runtimeMapping": "spikes/wechat-signal/finish-components.js",
+      "runtimeDirectory": "assets/finish-components",
+      "pngCount": 18,
+      "pngBytes": 102767,
+      "decodedRGBABytes": 1168928
+    },
+    "actualMainPackageBytes": 1717593,
+    "mainPackageLimitBytes": 2097152,
+    "verification": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packabunchas-star-letter-runtime-XyCfuC/verification.json",
+    "nativeWechatVerified": false,
+    "formalRouteIntegrated": false
+  },
+  "sourceCopy": "assets/fonts/star-letter-weaving-copy.json",
+  "review": "docs/review/gameplay/star-letter-weaving/production-resources.md",
+  "export": {
+    "cropSize": [
+      615,
+      615
+    ],
+    "colorSpace": "sRGB",
+    "encoding": "MozJPEG quality 94, 4:4:4, opaque",
+    "sharp": "0.35.5",
+    "fontTools": "4.68.0"
+  },
+  "reused": {
+    "path": "assets/art/journal-native/play-sky.jpg",
+    "width": 720,
+    "height": 1280,
+    "bytes": 95961,
+    "sha256": "d2698bfcbb81b9982f9adcd2e86aa7ec0290231ea52aa29c0ca18161881e7b37"
+  },
+  "resources": [
+    {
+      "id": "warm-paper",
+      "role": "暖纸纹理",
+      "path": "demo/assets/star-letter-weaving/warm-paper.jpg",
+      "format": "jpeg",
+      "width": 615,
+      "height": 615,
+      "hasAlpha": false,
+      "bytes": 99800,
+      "decodedRGBABytes": 1512900,
+      "sha256": "375f247e25f95ccdd496e180f3cf960278bf74615999ffe7c7a0ac369348a171",
+      "crop": [
+        6,
+        6,
+        615,
+        615
+      ],
+      "source": "assets/art/journal-source/play/star-letter-weaving/review-materials.png",
+      "sourceSha256": "355051178e7f2c64de46e69547599a3d68433bf95d223b15ffdcd7818e0b94b5",
+      "provenance": "assets/art/journal-source/play/star-letter-weaving/review-materials.prompt.md",
+      "sourceComparison": {
+        "mae": 1.167,
+        "psnrDb": 44.37
+      }
+    },
+    {
+      "id": "leather",
+      "role": "皮革纹理",
+      "path": "demo/assets/star-letter-weaving/leather.jpg",
+      "format": "jpeg",
+      "width": 615,
+      "height": 615,
+      "hasAlpha": false,
+      "bytes": 165574,
+      "decodedRGBABytes": 1512900,
+      "sha256": "f8fb087f9ed2094ff0d8e0d1fe6e6704e0c9df49b7270a19beac4a6231bb21da",
+      "crop": [
+        633,
+        6,
+        615,
+        615
+      ],
+      "source": "assets/art/journal-source/play/star-letter-weaving/review-materials.png",
+      "sourceSha256": "355051178e7f2c64de46e69547599a3d68433bf95d223b15ffdcd7818e0b94b5",
+      "provenance": "assets/art/journal-source/play/star-letter-weaving/review-materials.prompt.md",
+      "sourceComparison": {
+        "mae": 1.885,
+        "psnrDb": 40.49
+      }
+    },
+    {
+      "id": "card-back-stars",
+      "role": "牌背星空",
+      "path": "demo/assets/star-letter-weaving/card-back-stars.jpg",
+      "format": "jpeg",
+      "width": 615,
+      "height": 615,
+      "hasAlpha": false,
+      "bytes": 130515,
+      "decodedRGBABytes": 1512900,
+      "sha256": "7c572c0dc71dee3e39727e45f3811db9a538d914f8c695d7b3add292f167fab2",
+      "crop": [
+        6,
+        633,
+        615,
+        615
+      ],
+      "source": "assets/art/journal-source/play/star-letter-weaving/review-materials.png",
+      "sourceSha256": "355051178e7f2c64de46e69547599a3d68433bf95d223b15ffdcd7818e0b94b5",
+      "provenance": "assets/art/journal-source/play/star-letter-weaving/review-materials.prompt.md",
+      "sourceComparison": {
+        "mae": 1.247,
+        "psnrDb": 43.32
+      }
+    },
+    {
+      "id": "envelope-emblem",
+      "role": "信封徽记",
+      "path": "demo/assets/star-letter-weaving/envelope-emblem.jpg",
+      "format": "jpeg",
+      "width": 615,
+      "height": 615,
+      "hasAlpha": false,
+      "bytes": 141579,
+      "decodedRGBABytes": 1512900,
+      "sha256": "9cabc3997494a56151d592e0f3c2744f79e2a5cc0399e6cb3807b77360b2b4fc",
+      "crop": [
+        633,
+        633,
+        615,
+        615
+      ],
+      "source": "assets/art/journal-source/play/star-letter-weaving/review-materials.png",
+      "sourceSha256": "355051178e7f2c64de46e69547599a3d68433bf95d223b15ffdcd7818e0b94b5",
+      "provenance": "assets/art/journal-source/play/star-letter-weaving/review-materials.prompt.md",
+      "sourceComparison": {
+        "mae": 1.378,
+        "psnrDb": 42.67
+      }
+    }
+  ],
+  "fonts": [
+    {
+      "file": "star-journal.ttf",
+      "bytes": 294960,
+      "sha256": "17051bb313227dd1308a093f3d1bdafdf8aa66f01a182070dc7c74e95c56ebcd",
+      "path": "assets/fonts/star-journal.ttf",
+      "family": "Star Journal",
+      "codepoints": 760,
+      "starLetterCodepoints": 466,
+      "source": "https://raw.githubusercontent.com/lxgw/LxgwWenKai/main/fonts/TTF/LXGWWenKai-Regular.ttf",
+      "sourceSha256": "2d73eea94ad808999d90c0000c239a84a33b09d4bc6ab6c5b8bbf1eda8a7fc8b",
+      "licenseFile": "assets/fonts/OFL.txt"
+    },
+    {
+      "file": "storybook-display.ttf",
+      "bytes": 72484,
+      "sha256": "fda003c2047fc1a6d9a5f8fc2a87211aad81df3ca1ba3909c85195e1c08d314d",
+      "path": "assets/fonts/storybook-display.ttf",
+      "family": "Storybook Display",
+      "codepoints": 208,
+      "starLetterCodepoints": 143,
+      "source": "https://raw.githubusercontent.com/google/fonts/86aced91de05cd4f96a06838124cca45be337b2b/ofl/notoserifsc/NotoSerifSC%5Bwght%5D.ttf",
+      "sourceSha256": "050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9",
+      "licenseFile": "assets/fonts/storybook-OFL.txt"
+    }
+  ],
+  "totals": {
+    "imageBytes": 537468,
+    "decodedRGBABytes": 6051600,
+    "fontBytes": 367444,
+    "addedBundledFontBytes": 87792
+  },
+  "budgetProjection": {
+    "assumption": "existing assets plus four new images in journey-assets; no build mapping changed",
+    "journeyCurrentBytes": 811724,
+    "projectedJourneyBytes": 1349192,
+    "journeyLimitBytes": 1572864,
+    "projectedMainLinkedJourneyDecodedBytes": 19247412,
+    "mainLinkedJourneyDecodedLimitBytes": 44040192,
+    "projectedAllUiDecodedBytes": 78958412,
+    "allUiDecodedLimitBytes": 104857600
+  }
+}
