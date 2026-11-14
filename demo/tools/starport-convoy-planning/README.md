@@ -17,3 +17,5 @@ python3 -m unittest discover -s demo/tools/starport-convoy-planning -p 'test_*.p
 ```
 
 回归测试锁定 C24／C17 笔画与额度、拒绝定位、认可壳作用范围、三尺寸拼图宽度和 320 小屏编辑链。`approved_shell` 当前只用于 board-states 两个场景，避免本轮重绘其他专项稿。认可壳只继承 `board.png` 的布局与信息层级；星空、皮革、拟物车厢和复杂图标不进入工作低保真，视觉统一使用共享色板、简单几何伙伴和扁平按钮。
+
+320 面板的棋盘纵向位置由 `panel_vertical_layout` 统一：题面行数少时（如 C17 的 6×4）在 HUD 底与工具区顶之间垂直居中，余量 24 px 以内保持 y=126 顶部锚点，使 7×7 母版像素不变。棋盘宽度始终按题面列数居中。
