@@ -28,7 +28,7 @@ test('small tray paints three full cards and only the next clipped card',()=>{
  const loose=board.hits.filter(hit=>hit.type==='piece'&&!hit.placed);
  assert.deepEqual(loose.map(hit=>hit.id),['E','F','G','H']);
  const peek=loose.at(-1);
- assert.deepEqual(loose.slice(0,3).map(hit=>hit.card.x+hit.card.w/2),[85,142,199],'compact 57 px slot pitch');
+ assert.deepEqual(loose.map(hit=>hit.card.x+hit.card.w/2),[85,142,199,256],'peek shares the 57 px slot pitch');
  assert.equal(peek.w,15,'next card keeps a 15 px clipped peek');
  assert.equal(board.grid.w,280);
  assert.equal(board.grid.h,254);
@@ -74,6 +74,8 @@ test('second page uses read-only dots and exposes the previous card without arro
  assert.deepEqual(board.page,{page:1,pageCount:2,pageSize:3,ids:['H','I']});
  const loose=board.hits.filter(hit=>hit.type==='piece'&&!hit.placed);
  assert.deepEqual(loose.map(hit=>hit.id),['G','H','I']);
+ assert.deepEqual(loose.map(hit=>hit.card.x+hit.card.w/2),[28,85,142]);
+ assert.equal(loose[0].w,15,'previous card keeps its clipped peek in the same column rhythm');
  assert.equal(board.dots.active,1);
  assert.equal(board.dots.count,2);
  assert.ok(!board.hits.some(hit=>hit.id?.includes('dot')||['next','previous'].includes(hit.id)));
