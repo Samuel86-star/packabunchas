@@ -44,7 +44,8 @@ function moved(gesture,to){
 }
 
 function snapAxis(value,previous){
- return previous!==undefined&&Math.abs(value-previous)<=.5+.12?previous:Math.round(value);
+ const snapped=previous!==undefined&&Math.abs(value-previous)<=.5+.12?previous:Math.round(value);
+ return snapped===0?0:snapped;
 }
 
 export function updateSignalGesture(gesture,to,paper,fits){

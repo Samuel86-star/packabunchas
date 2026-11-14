@@ -21,13 +21,13 @@ async function restoreSlice(value, ids, upgradeSave) {
 
 // A deliberately separate five-kind development slice, not the 150-level main
 // route. Storage is caller-owned and synchronous (localStorage-shaped).
-export async function openJourney({storage, key = SLICE_SAVE_KEY, ids = DEFAULT_SLICE_IDS, clock = () => performance.now(), upgradeSave = null} = {}) {
+export async function openJourney({storage, key = SLICE_SAVE_KEY, ids = DEFAULT_SLICE_IDS, clock = () => performance.now(), upgradeSave = null, quiet = false} = {}) {
   if (!storage || typeof storage.getItem !== 'function' || typeof storage.setItem !== 'function' || typeof key !== 'string' || !key ||
       ['packabunchas.rescue.stage-a.v1', 'packabunchas-starport-convoy:1', 'packabunchas.phase-one.foundation.v1'].includes(key)) throw Error('Explicit isolated storage required');
   let data = freshSlice(ids), game = null, session = null;
   let warning = '', blocked = false, saveStatus = null, expected = null, pendingWrite = null, resultSaved = false, destroyed = false, entryRequest = 0;
   let signalSince = null, signalRequest = null;
-  let saveTransition = null, saveSequence = 0;
+  let saveTransition = null, saveSequence = 0, replayRecovery = null;
   try {
     const raw = storage.getItem(key);
     expected = absent(raw) ? null : raw;
@@ -39,9 +39,34 @@ export async function openJourney({storage, key = SLICE_SAVE_KEY, ids = DEFAULT_
       resultSaved = data.pendingResult !== null;
     }
   } catch {
-    blocked = true;
-    saveStatus = 'protected';
-    warning = '开发切片存档无法安全读取，原内容已保留，未覆盖。';
+    if (quiet) {
+      const damaged = expected;
+      let secured = false;
+      if (damaged !== null) {
+        try {
+          const baseKey = key + '.recovery';
+          for (let slot = 1; slot <= 32 && !secured; slot++) {
+            const recoveryKey = slot === 1 ? baseKey : `${baseKey}.${slot}`, existing = storage.getItem(recoveryKey);
+            if (existing === damaged) { secured = true; break; }
+            if (!absent(existing)) continue;
+            storage.setItem(recoveryKey, damaged);
+            // A failed or mismatched readback stops the whole recovery write path.
+            secured = storage.getItem(recoveryKey) === damaged;
+          }
+        } catch { /* Without a verified backup, the damaged main key stays protected. */ }
+      }
+      expected = damaged;
+      data = freshSlice(ids);
+      game = null;
+      session = null;
+      blocked = !secured;
+      saveStatus = null;
+      warning = '';
+    } else {
+      blocked = true;
+      saveStatus = 'protected';
+      warning = '开发切片存档无法安全读取，原内容已保留，未覆盖。';
+    }
   }
 
   function observeSave(encoded) {
@@ -82,9 +107,11 @@ export async function openJourney({storage, key = SLICE_SAVE_KEY, ids = DEFAULT_
     return recordSave(after === 'unknown' || after === 'unsaved' ? observeSave(encoded) : after);
   }
   function save() {
-    if (saveTransition || !persist(JSON.stringify(data))) return false;
+    if (saveTransition) return false;
+    const saved = persist(JSON.stringify(data));
+    if (!saved && !quiet) return false;
     resultSaved = data.pendingResult !== null;
-    return true;
+    return saved;
   }
   function finishTransition(transition) {
     if (saveTransition !== transition) return false;
@@ -101,7 +128,11 @@ export async function openJourney({storage, key = SLICE_SAVE_KEY, ids = DEFAULT_
   function saveAs(kind, snapshot = data, nextSession = session, previous = null) {
     const transition = {id: ++saveSequence, kind, snapshot, encoded: JSON.stringify(snapshot), session:nextSession, previous};
     saveTransition = transition;
-    return confirmTransition(transition);
+    const saved = confirmTransition(transition);
+    // Quiet hosts finish the same state transition in memory. Protected bytes
+    // still stop later writes; they never become a player-facing recovery flow.
+    if (!saved && quiet && saveTransition === transition) finishTransition(transition);
+    return saved;
   }
   const unavailable = reason => ({ok: false, reason});
   function cancelSignalHint() {
@@ -123,7 +154,7 @@ export async function openJourney({storage, key = SLICE_SAVE_KEY, ids = DEFAULT_
     if (tracked.edited) signalSince = now;
     return tracked.session;
   }
-  const playingSignal = () => !destroyed && !blocked && data.view === 'play' && game?.kind === 'signal' && !data.pendingResult && !saveTransition;
+  const playingSignal = () => !destroyed && (!blocked || quiet) && data.view === 'play' && game?.kind === 'signal' && !data.pendingResult && !saveTransition;
   function signalStatus() {
     if (!playingSignal()) return {status:'relation'};
     const {state,signalHint} = session;
@@ -168,10 +199,11 @@ export async function openJourney({storage, key = SLICE_SAVE_KEY, ids = DEFAULT_
     get blocked() { return blocked; },
     get saveStatus() { return saveStatus; },
     get saveIssue() { return saveTransition ? {id:saveTransition.id,kind:saveTransition.kind,status:saveStatus} : null; },
+    get replayAvailable() { return !!replayRecovery && data.view === 'play' && game?.id === replayRecovery.id && !data.pendingResult; },
     get view() { return data.pendingResult && !resultSaved && game?.kind !== 'signal' ? 'play' : data.view; },
     async enter(id) {
       if (destroyed) return unavailable('destroyed');
-      if (blocked) return unavailable('save-protected');
+      if (blocked && !quiet) return unavailable('save-protected');
       if (data.pendingResult) return unavailable('result-pending');
       if (saveTransition) return unavailable('save-pending');
       if (!isSliceUnlocked(data, id)) return unavailable('locked-or-outside-slice');
@@ -185,7 +217,7 @@ export async function openJourney({storage, key = SLICE_SAVE_KEY, ids = DEFAULT_
       catch { return unavailable('configuration-unavailable'); }
       if (destroyed || request !== entryRequest) return unavailable('superseded-entry');
       if (data.pendingResult) return unavailable('result-pending');
-      if (saveTransition || blocked) return unavailable('save-pending');
+      if (saveTransition || (blocked && !quiet)) return unavailable('save-pending');
       const completed = nextGame.complete(next);
       if (completed) next = nextGame.kind === 'signal'
         ? nextGame.applyAction(next,{type:'reset'}).session : nextGame.createSession();
@@ -198,9 +230,11 @@ export async function openJourney({storage, key = SLICE_SAVE_KEY, ids = DEFAULT_
     },
     action(action) {
       if (destroyed || data.view !== 'play' || !game || data.pendingResult) return unavailable(data.pendingResult ? 'result-pending' : 'not-playing');
-      if (saveTransition || blocked || action?.type === 'reset' && warning) return unavailable('save-pending');
+      if (saveTransition || (blocked && !quiet) || action?.type === 'reset' && warning && !quiet) return unavailable('save-pending');
       const result = game.applyAction(session, action);
       if (result.session === session) return unavailable(result.reason ?? 'unchanged');
+      if (action.type === 'reset') replayRecovery = {id:game.id, session:clone(session)};
+      else if (['place', 'rotate', 'return'].includes(action.type)) replayRecovery = null;
       const resetFrom=action.type==='reset'?{data:clone(data),session}:null;
       return {...commit(trackSignal(result.session, action.type),resetFrom), ...(result.reason ? {reason: result.reason} : {})};
     },
@@ -208,7 +242,9 @@ export async function openJourney({storage, key = SLICE_SAVE_KEY, ids = DEFAULT_
       if (destroyed || data.view !== 'play' || !game || data.pendingResult) return unavailable(data.pendingResult ? 'result-pending' : 'not-playing');
       const next = game.undoSession(session);
       if (next === session) return unavailable('no-history');
-      return saveTransition || blocked ? unavailable('save-pending') : commit(trackSignal(next, 'undo'));
+      if (saveTransition || (blocked && !quiet)) return unavailable('save-pending');
+      replayRecovery = null;
+      return commit(trackSignal(next, 'undo'));
     },
     signalHintStatus: signalStatus,
     cancelSignalHint,
@@ -240,13 +276,26 @@ export async function openJourney({storage, key = SLICE_SAVE_KEY, ids = DEFAULT_
       if (!request?.receipt || rules.hintPositionKey(session.state) !== request.key) return {status:'relation'};
       const receipt = request.receipt;
       const progress = session.signalHint ?? {layouts:[],failures:[],activeMs:0,notified:false};
-      if (!saveHint('hint',{...session,assisted:true,signalHint:{...progress,receipt}})) return {status:'save-failed'};
+      const saved = saveHint('hint',{...session,assisted:true,signalHint:{...progress,receipt}});
+      if (!saved && !quiet) return {status:'save-failed'};
       return step(receipt);
+    },
+    restoreReplay() {
+      if (destroyed || !replayRecovery || data.view !== 'play' || !game || data.pendingResult) return false;
+      if (saveTransition || (blocked && !quiet) || game.id !== replayRecovery.id) return false;
+      const restored = clone(replayRecovery.session);
+      restored.assisted = restored.assisted || session.assisted;
+      if (session.signalHint || restored.signalHint) restored.signalHint = session.signalHint ?? restored.signalHint;
+      replayRecovery = null;
+      const snapshot = {...data, sessions:{...data.sessions, [game.id]:game.encode(restored)},
+        assisted:restored.assisted ? {...data.assisted, [game.id]:true} : data.assisted};
+      saveAs('restore-replay', snapshot, restored);
+      return true;
     },
     exit() {
       if (destroyed) return unavailable('destroyed');
       if (data.pendingResult) return unavailable('result-pending');
-      if (saveTransition || blocked) return unavailable('save-pending');
+      if (saveTransition || (blocked && !quiet)) return unavailable('save-pending');
       ++entryRequest;
       pauseSignalHint();
       return {ok:true,saved:saveAs('exit',{...data,view:'route'})};
@@ -254,7 +303,7 @@ export async function openJourney({storage, key = SLICE_SAVE_KEY, ids = DEFAULT_
     acknowledgeResult() {
       if (destroyed || !data.pendingResult) return unavailable('no-result');
       if (!resultSaved) return unavailable('result-not-saved');
-      if (saveTransition || blocked) return unavailable('save-pending');
+      if (saveTransition || (blocked && !quiet)) return unavailable('save-pending');
       return {ok:true,saved:saveAs('acknowledge',{...data,pendingResult:null,view:'route'})};
     },
     retrySave(id) {

@@ -59,8 +59,8 @@ function guidePan(game, state, id, grid, contacts) {
   const above = directions.some(([, y]) => y > 0);
   const below = directions.some(([, y]) => y < 0);
   const x = left && !right ? Math.max(camera.x, Math.ceil(p.x + w + 3 - cols)) : right && !left ? Math.min(camera.x, p.x - 3) : camera.x;
-  const y = above && !below ? Math.max(camera.y, Math.ceil(p.y + h + 3 - rows)) : below && !above ? Math.min(camera.y, p.y - 3) : camera.y;
-  return {type: 'pan', dx: x - camera.x, dy: y - camera.y};
+  const y = Object.keys(state.poses).length === 5 ? camera.y : above && !below ? Math.max(camera.y, Math.ceil(p.y + h + 3 - rows)) : below && !above ? Math.min(camera.y, p.y - 3) : camera.y;
+  return {type: 'pan', dx: Math.round(x - camera.x), dy: Math.round(y - camera.y)};
 }
 
 module.exports = {tutorialNode, tutorialCard, placementFeedback, guidePan};

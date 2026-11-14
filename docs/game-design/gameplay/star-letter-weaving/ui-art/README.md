@@ -2,6 +2,14 @@
 
 [玩法说明](../README.md) · [界面状态规格](../planning/ui-states.md) · [来源与哈希](manifest.json)
 
+**当前 S01 基准已更新：** [两档已认可视觉目标稿](s01-target/README.md)覆盖普通 4/7 的 320×568／34 px 与 390×844／0 px，以及 320 首教 4/7、E 接入后的 5/7。下列旧同状态图的坐标不再作为这些状态的验收依据；其他状态仍按各自认可稿和当前 PRD。
+
+[局内母版与纸卡反馈](board-and-feedback/README.md)提供真实 S01 初局的两档高保真整页及纸卡反馈对照。[首教、提示与译读](onboarding-hints-and-reading/README.md)覆盖 S01 首教与提示，以及 S03 译读定位、翻牌和来信。[菜单、玩法说明与续局](menu-guide-and-resume/README.md)覆盖局内菜单、三步玩法说明、重玩恢复和无感续局。三轮原图和规则统一从[研发交接稿](../../../../dev/gameplay/star-letter-weaving/ui-handoff/README.md)进入。
+
+以上三个索引均提供从认可版原排版渲染的 2× PNG 单帧。横向总图可查看流程，单帧可放大检查文字、接缝和按钮。
+
+单帧用于核对实际局面的排版与状态。纸卡压边、铜夹、皮革和控件光影按 [board.png](board.png) 和下方原认可风格锚点检查，见[研发交接的成品质感验收](../../../../dev/gameplay/star-letter-weaving/ui-handoff/README.md#成品质感验收)。
+
 `board.png` 已按[共用组件方案](../../../shared/gameplay-ui-master/README.md)更新纸面托盘和底栏工艺，保留已接入4/7、待选5张及四卡连接关系。原认可构图作为生成输入保留在[布局锚点](../../../../../assets/art/reference/gameplay-ui-master/references/weaving.png)。本轮替换获授权，不扩大为本批图片已最终认可；图稿非游戏实装证据。
 
 ![星讯编织台设计母版](board.png)

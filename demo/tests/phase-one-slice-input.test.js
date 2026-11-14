@@ -79,6 +79,13 @@ test('signal commits the last visible geometry preview and never substitutes a d
   assert.equal(input.finishSignalGesture(active,outside,options).reason,'outside-paper');
  }
 });
+test('fractional camera snapping never persists negative zero coordinates',()=>{
+ const gesture={mode:'card',id:'E',from:{x:0,y:0},threshold:8,drag:true,grab:{x:0,y:0},r:0,preview:null};
+ input.updateSignalGesture(gesture,{x:paper.x+paper.u*.1,y:paper.y+paper.u},{...paper,camera:{x:-.2,y:0}},()=>true);
+ assert.deepEqual(gesture.preview,{id:'E',x:0,y:1,r:0,valid:true});
+ assert.equal(Object.is(gesture.preview.x,-0),false);
+});
+
 test('outside, nonfinite and diagonal shortcuts cannot synthesize a legal route',()=>{
  for(const end of [{x:-100,y:100},{x:NaN,y:100},point(5,3)])assert.equal(strokeSegment(grid,point(1,3),end).ok,false);
  const diagonal=strokeSegment(grid,point(1,2),point(2,3));assert.equal(diagonal.ok,true);

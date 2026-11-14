@@ -1,0 +1,56 @@
+{
+  "classification": "user-approved-s01-layout-targets-not-runtime",
+  "approval": "用户本轮明确指定的两档 S01 视觉目标稿",
+  "frames": [
+    {
+      "title": "390×844 普通 4/7",
+      "file": "normal-390x844-2x.png",
+      "sourceFile": "/Users/maerun/.codex/visualizations/2026/11/12/01a1ce4e-f4e3-7022-b501-7159c0651e65/star-letter-s01/board-target-390/s01-4of7-target-390x844-2x.png",
+      "width": 780,
+      "height": 1688,
+      "logicalWidth": 390,
+      "logicalHeight": 844,
+      "sha256": "3a9cdae335452ec0424801f2236e15ba66876835c0e9f6e80a74d0ba70d98b8f",
+      "userArtApproval": true
+    },
+    {
+      "title": "320×568／34 px 普通 4/7",
+      "file": "normal-320x568-2x.png",
+      "sourceFile": "/Users/maerun/.codex/visualizations/2026/11/12/01a1ce4e-f4e3-7022-b501-7159c0651e65/star-letter-s01/board-target-320/normal-4of7-target.png",
+      "width": 640,
+      "height": 1136,
+      "logicalWidth": 320,
+      "logicalHeight": 568,
+      "sha256": "0a5da7cc1aa2637053b19fd1c3f0499ee0b0af0a148d9ca080cb9355eaba36d9",
+      "userArtApproval": true
+    },
+    {
+      "title": "320×568／34 px 首教 4/7",
+      "file": "tutorial-4of7-320x568-2x.png",
+      "sourceFile": "/Users/maerun/.codex/visualizations/2026/11/12/01a1ce4e-f4e3-7022-b501-7159c0651e65/star-letter-s01/board-target-320/tutorial-4of7-target.png",
+      "width": 640,
+      "height": 1136,
+      "logicalWidth": 320,
+      "logicalHeight": 568,
+      "sha256": "151e5020a7c59adff6dc6f963a206963d4323220b36a1eb0a5a7e6b64dd0f2cf",
+      "userArtApproval": true
+    },
+    {
+      "title": "320×568／34 px 首教 5/7",
+      "file": "tutorial-5of7-320x568-2x.png",
+      "sourceFile": "/Users/maerun/.codex/visualizations/2026/11/12/01a1ce4e-f4e3-7022-b501-7159c0651e65/star-letter-s01/board-target-320/tutorial-5of7-target.png",
+      "width": 640,
+      "height": 1136,
+      "logicalWidth": 320,
+      "logicalHeight": 568,
+      "sha256": "652878bbb6262bb24b54e0fa88bb38ded99eef83d308a3b814575e4f679f7463",
+      "userArtApproval": true
+    }
+  ],
+  "craftMaster": "../board.png",
+  "runtimeEvidence": "../../../../../review/gameplay/star-letter-weaving/runtime-tray-footer/README.md",
+  "notes": [
+    "390 PNG 为 2×，坐标除以 2。320 三张 PNG 也为 2×，以 320×568／34 px 为基准。",
+    "旧同状态稿的坐标被本轮目标覆盖；其他状态和交互仍按当前 PRD。"
+  ]
+}
