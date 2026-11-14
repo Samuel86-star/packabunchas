@@ -10,7 +10,7 @@
       "height": 1688,
       "logicalWidth": 390,
       "logicalHeight": 844,
-      "sha256": "4c1dcb3f0607850d9a49ab49e82d114c4ac957541d427c3765fdbccf96f4e66a",
+      "sha256": "f41fd8f9f4f863700d9b03ef28c5c6e9288dae743c8d1e0193386f9cb409242b",
       "userArtApproval": true,
       "originalApprovedDraftSha256": "3a9cdae335452ec0424801f2236e15ba66876835c0e9f6e80a74d0ba70d98b8f"
     },
@@ -22,7 +22,7 @@
       "height": 1136,
       "logicalWidth": 320,
       "logicalHeight": 568,
-      "sha256": "89c590384fece029b8add1fec559c8434791aa9e6180e0259835f8567444c769",
+      "sha256": "5036ee233261fbe41007bdd722d60bae18c562a3ecb4cfb050ed4cef028ccd97",
       "userArtApproval": true,
       "originalApprovedDraftSha256": "0a5da7cc1aa2637053b19fd1c3f0499ee0b0af0a148d9ca080cb9355eaba36d9"
     },
@@ -34,7 +34,7 @@
       "height": 1136,
       "logicalWidth": 320,
       "logicalHeight": 568,
-      "sha256": "28e7161a18765abbb458dd2a01478d9d4a7877e5b281a81a63ef3255bb4b14e5",
+      "sha256": "7a7dbe0b02ea083b3df92c487f4e973a209a992985c2752afe93450f3505da2b",
       "userArtApproval": true,
       "originalApprovedDraftSha256": "151e5020a7c59adff6dc6f963a206963d4323220b36a1eb0a5a7e6b64dd0f2cf"
     },
@@ -46,7 +46,7 @@
       "height": 1136,
       "logicalWidth": 320,
       "logicalHeight": 568,
-      "sha256": "910909d529dbb99f46f75f7a981f6667aec1531bda16585b8e5aa03415ed210c",
+      "sha256": "db5db926993a27a633e097fa2da1a3344af123a4a321abc62d41c30e6c001050",
       "userArtApproval": true,
       "originalApprovedDraftSha256": "652878bbb6262bb24b54e0fa88bb38ded99eef83d308a3b814575e4f679f7463"
     }
@@ -56,6 +56,8 @@
   "notes": [
     "390 PNG 为 2×，坐标除以 2。320 三张 PNG 也为 2×，以 320×568／34 px 为基准。",
     "旧同状态稿的坐标被本轮目标覆盖；其他状态和交互仍按当前 PRD。",
-    "本版从原认可稿排版重导，按用户确认的最终实装同步常驻提示、等大分页点、等距露头与加高工具键。sourceFile 记录首次认可稿来源。"
+    "本版从原认可稿排版重导，按用户确认的最终实装同步常驻提示、等大分页点、等距露头与加高工具键。sourceFile 记录首次认可稿来源。",
+    "本轮按验收反馈同步纸面底部移纸提示和多页托盘文案。纸面提示固定且位于纸卡下层。",
+    "小屏首页卡列居中占用更多托盘宽度，完整卡和露头共用 65 px 槽距。"
   ]
 }

@@ -28,7 +28,7 @@ test('small tray paints three full cards and only the next clipped card',()=>{
  const loose=board.hits.filter(hit=>hit.type==='piece'&&!hit.placed);
  assert.deepEqual(loose.map(hit=>hit.id),['E','F','G','H']);
  const peek=loose.at(-1);
- assert.deepEqual(loose.map(hit=>hit.card.x+hit.card.w/2),[85,142,199,256],'peek shares the 57 px slot pitch');
+ assert.deepEqual(loose.map(hit=>hit.card.x+hit.card.w/2),[72,137,202,267],'peek shares the 65 px slot pitch');
  assert.equal(peek.w,15,'next card keeps a 15 px clipped peek');
  assert.equal(board.grid.w,280);
  assert.equal(board.grid.h,254);
@@ -43,7 +43,7 @@ test('tray instructions stay under the cards in ordinary editing, during teachin
  for(const [page,ui] of [[0,{}],[0,{noteOpen:true,guide:{id:'E'}}],[1,{}]]){
   f.session={...f.session,trayPage:page};
   const {ctx,calls}=context(),board=drawSignalBoard(ctx,{...f,ui});
-  assert.equal(board.trayInstruction.copy,'横滑翻页，向上拖卡');
+  assert.equal(board.trayInstruction.copy,'向上拖卡，横滑切换');
   assert.equal(board.trayInstruction.x,160);
   assert.ok(calls.some(call=>call[0]==='text'&&call[1]===board.trayInstruction.copy));
   assert.ok(!calls.some(call=>call[0]==='text'&&['纸面','4/7'].includes(call[1])));
@@ -74,7 +74,7 @@ test('second page uses read-only dots and exposes the previous card without arro
  assert.deepEqual(board.page,{page:1,pageCount:2,pageSize:3,ids:['H','I']});
  const loose=board.hits.filter(hit=>hit.type==='piece'&&!hit.placed);
  assert.deepEqual(loose.map(hit=>hit.id),['G','H','I']);
- assert.deepEqual(loose.map(hit=>hit.card.x+hit.card.w/2),[28,85,142]);
+ assert.deepEqual(loose.map(hit=>hit.card.x+hit.card.w/2),[28,93,158]);
  assert.equal(loose[0].w,15,'previous card keeps its clipped peek in the same column rhythm');
  assert.equal(board.dots.active,1);
  assert.equal(board.dots.count,2);
@@ -93,16 +93,24 @@ test('a 34 px home indicator keeps complete cards and the persistent caption cle
  assert.ok(board.trayStitchY<=f.layout.tools.y,'tray stitching stays above the tool board');
 });
 
-test('approved paper summary and candidate labels follow real seams and card geometry',()=>{
+test('paper caption stays behind cards and fixed across hint and placement states',()=>{
  const {ctx,calls}=context(),f=fixture(),board=drawSignalBoard(ctx,{...f,ui:{}});
- assert.equal(board.summary.copy,'三条接缝已匹配');assert.equal(board.summary.hint,'拖空白处，移动纸面');
+ assert.deepEqual(board.paperInstruction,{copy:'拖空白处，移动纸面',x:160,y:346,size:9});
+ const textIndex=copy=>calls.findIndex(call=>call[0]==='text'&&call[1]===copy);
+ assert.ok(textIndex('拖空白处，移动纸面')>=0&&textIndex('拖空白处，移动纸面')<textIndex('A'));
+ assert.equal(textIndex('三条接缝已匹配'),-1);
+ assert.deepEqual(drawSignalBoard(context().ctx,{...f,ui:{noteOpen:true}}).paperInstruction,board.paperInstruction);
+ const ghost=context();
+ drawSignalBoard(ghost.ctx,{...f,ui:{signalPreview:{id:'E',x:0,y:12,r:0,valid:true}}});
+ const ghostText=ghost.calls.filter(call=>call[0]==='text').map(call=>call[1]);
+ assert.ok(ghostText.indexOf('拖空白处，移动纸面')<ghostText.indexOf('E'),'drop preview paints over the caption');
  assert.ok(!calls.some(call=>call[0]==='text'&&call[1]==='可拖动纸面'),'old top-left paper caption is removed');
  const candidate=board.hits.find(hit=>hit.type==='piece'&&hit.id==='E');
  assert.equal(candidate.card.label.align,'center');assert.equal(candidate.card.label.x,candidate.card.x+candidate.card.w/2);assert.equal(candidate.card.w,34);assert.ok(candidate.card.label.y>candidate.card.y+candidate.card.h-8,'candidate id sits below the symbols');
  f.session=f.game.applyAction(f.session,{type:'place',id:'E',x:0,y:12}).session;
  const after=drawSignalBoard(context().ctx,{...f,ui:{noteOpen:true,guide:{node:'five',id:'E'}}});
- assert.equal(after.summary.copy,'四条接缝已匹配');assert.equal(after.copper.length,8);assert.ok(after.summary.x<board.grid.x+board.grid.w/2,'tutorial summary moves beside the drop');
- const remaining=after.hits.filter(hit=>hit.type==='piece'&&!hit.placed);assert.deepEqual(remaining.map(hit=>hit.id),['F','G','H','I']);assert.deepEqual(remaining.slice(0,3).map(hit=>hit.card.x+hit.card.w/2),[85,142,199]);assert.equal(remaining.at(-1).w,15,'I keeps the same clipped peek after E is placed');
+ assert.equal(after.copper.length,8);assert.deepEqual(after.paperInstruction,board.paperInstruction);
+ const remaining=after.hits.filter(hit=>hit.type==='piece'&&!hit.placed);assert.deepEqual(remaining.map(hit=>hit.id),['F','G','H','I']);assert.deepEqual(remaining.slice(0,3).map(hit=>hit.card.x+hit.card.w/2),[72,137,202]);assert.equal(remaining.at(-1).w,15,'I keeps the same clipped peek after E is placed');
  const wide=fixture();wide.layout=createSignalLayout({width:390,height:844,safeBottom:0,capsuleCenter:42});
  const standard=drawSignalBoard(context().ctx,{...wide,ui:{}}),card=standard.hits.find(hit=>hit.type==='piece'&&hit.id==='E').card;
  assert.equal(standard.grid.u,24);assert.equal(card.w,58);assert.equal(card.h,86);assert.equal(card.label.align,'center');

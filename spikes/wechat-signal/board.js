@@ -1,21 +1,16 @@
-const {ink,teal,paper:paperColor,rounded,font,label,pane,finishSlice,drawSignalCard,copperClip}=require('./art.js');
+const {ink,teal,paper:paperColor,rounded,label,pane,finishSlice,drawSignalCard,copperClip}=require('./art.js');
 const {cameraOffset}=require('./framing.js');
 
 const intersect=(a,b)=>{const x=Math.max(a.x,b.x),y=Math.max(a.y,b.y),right=Math.min(a.x+a.w,b.x+b.w),bottom=Math.min(a.y+a.h,b.y+b.h);return right>x&&bottom>y?{x,y,w:right-x,h:bottom-y}:null;};
 const cellKey=(x,y)=>`${x},${y}`;
-const CN=['零','一','两','三','四','五','六','七','八','九'];
-
-function drawPaperSummary(c,{game,state,report,paper,assets,compact,noteOpen,anchorX}){
- if(state.report&&!state.report.ok)return null;
- const matches=report.edges.filter(edge=>edge.ok).length,copy=matches?`${CN[matches]??matches}条接缝已匹配`:'还没有匹配接缝',hint='拖空白处，移动纸面',count=Object.keys(state.poses).length;
- const x=noteOpen&&game.id==='signal:01'?anchorX:paper.x+paper.w/2;
- const firstY=compact?(noteOpen&&count<=4?paper.y+paper.h-38:paper.y+paper.h-31):paper.y+paper.h-50,secondY=compact?(noteOpen&&count<=4?paper.y+paper.h-23:paper.y+paper.h-17):paper.y+paper.h-32;
- const firstSize=compact?10:14,secondSize=compact?8.5:11;
- font(c,firstSize,assets,'display');const width=c.measureText(copy).width;
- const rule=compact?(noteOpen?8:17):27,gap=compact?5:9;
- c.save();c.strokeStyle='#9b8060';c.lineWidth=.7;c.beginPath();c.moveTo(x-width/2-gap-rule,firstY);c.lineTo(x-width/2-gap,firstY);c.moveTo(x+width/2+gap,firstY);c.lineTo(x+width/2+gap+rule,firstY);c.stroke();c.restore();
- label(c,copy,x,firstY,{size:firstSize,width:compact?110:190,assets,kind:'display',color:'#6f5337'});label(c,hint,x,secondY,{size:secondSize,width:compact?110:190,assets,color:'#80694b'});
- return {copy,hint,x,y:firstY,secondY};
+function drawGestureCaption(c,copy,x,y,size,assets,length){
+ label(c,copy,x,y,{size,assets,color:'#9a8569'});
+ const halfWidth=c.measureText(copy).width/2,gap=7;
+ c.save();c.strokeStyle='#9b806080';c.lineWidth=.7;c.beginPath();
+ c.moveTo(x-halfWidth-gap-length,y);c.lineTo(x-halfWidth-gap,y);
+ c.moveTo(x+halfWidth+gap,y);c.lineTo(x+halfWidth+gap+length,y);
+ c.stroke();c.restore();
+ return {copy,x,y,size};
 }
 
 function drawReadMarker(c,{contact,contactIndex,first,kind,message,point,paper,u,assets,compact,blockers}){
@@ -83,6 +78,7 @@ function drawSignalBoard(c,{game,session,assets,layout,ui}){
  rounded(c,paper.x+2.3,paper.y+2.3,paper.w-4.6,paper.h-4.6,radius-2.3);c.strokeStyle='#ffeac0';c.lineWidth=1.4;c.stroke();
  rounded(c,paper.x+3.7,paper.y+3.7,paper.w-7.4,paper.h-7.4,radius-3.7);c.strokeStyle='#ad774a75';c.lineWidth=.9;c.stroke();
  c.fillStyle='#a88c604d';for(let x=0;x<=grid.cols;x++)for(let y=0;y<=grid.rows;y++){c.beginPath();c.arc(paper.x+x*u,paper.y+y*u,layout.compact?.55:.7,0,Math.PI*2);c.fill();}
+ diagram.paperInstruction=drawGestureCaption(c,'拖空白处，移动纸面',paper.x+paper.w/2,paper.y+paper.h-(layout.compact?9:12),layout.compact?9:10,assets,layout.compact?14:18);
  const point=(x,y)=>({x:paper.x+(x-grid.camera.x)*u,y:paper.y+(y-grid.camera.y)*u});
  for(const id of Object.keys(game.level.deck)){
   const pose=state.poses[id];if(!pose)continue;
@@ -152,7 +148,6 @@ function drawSignalBoard(c,{game,session,assets,layout,ui}){
   const x=Math.max(paper.x+4,Math.min(paper.x+paper.w-68,p.x+12)),y=Math.max(paper.y+16,Math.min(paper.y+paper.h-16,p.y));
   pane(c,assets,x,y,64,20,{radius:5,shadow:false});label(c,ui.seamLabel,x+32,y+10,{size:9,width:58,assets,color:teal});
  }
- diagram.summary=drawPaperSummary(c,{game,state,report,paper,assets,compact:layout.compact,noteOpen:!!ui.noteOpen,anchorX:point(0,12).x-58});
  c.restore();
 
  const tray=layout.tray;diagram.tray=tray;
@@ -184,10 +179,12 @@ function drawSignalBoard(c,{game,session,assets,layout,ui}){
   }
  }
  diagram.trayStitchY=tray.y+tray.h-(bind-1);
- const spacing=compact?57:67,unit=compact?15:24,base=tray.x+(compact?65:49),cardTop=tray.y+(compact?15:27);
+ const spacing=compact?65:67,unit=compact?15:24,cardTop=tray.y+(compact?15:27);
  const first=page*size,peek=compact?15:12;
  const cardWidth=id=>(2+(state.turns[id]??0)%2)*unit+(compact?4:10);
  const previous=loose[first-1],next=loose[first+size];
+ const leadingPeekBase=previous?10+spacing+peek-cardWidth(previous)/2:0;
+ const base=tray.x+(compact?Math.max(52,leadingPeekBase):49);
  // Reveal the adjacent card at the same pitch as the fully visible cards.
  const clipLeft=compact&&previous?Math.max(tray.x+10,base-spacing+cardWidth(previous)/2-peek):tray.x+10;
  const clipRight=compact&&next?Math.min(tray.x+tray.w-10,base+size*spacing-cardWidth(next)/2+peek):tray.x+tray.w-10;
@@ -205,15 +202,8 @@ function drawSignalBoard(c,{game,session,assets,layout,ui}){
  });
  c.restore();
  if(loose.length){
-  const copy=pageCount>1?'横滑翻页，向上拖卡':'向上拖卡';
-  const x=tray.x+tray.w/2,y=diagram.trayStitchY-(compact?7:8),size=compact?9:10;
-  label(c,copy,x,y,{size,width:tray.w-30,assets,color:'#8b775b'});
-  const halfWidth=c.measureText(copy).width/2,gap=7,length=compact?14:18;
-  c.save();c.strokeStyle='#9b806080';c.lineWidth=.7;c.beginPath();
-  c.moveTo(x-halfWidth-gap-length,y);c.lineTo(x-halfWidth-gap,y);
-  c.moveTo(x+halfWidth+gap,y);c.lineTo(x+halfWidth+gap+length,y);
-  c.stroke();c.restore();
-  diagram.trayInstruction={copy,x,y,size};
+  const copy=pageCount>1?'向上拖卡，横滑切换':'向上拖卡';
+  diagram.trayInstruction=drawGestureCaption(c,copy,tray.x+tray.w/2,diagram.trayStitchY-(compact?7:8),compact?9:10,assets,compact?14:18);
  }
  return diagram;
 }

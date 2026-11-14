@@ -37,7 +37,7 @@ test('approved S01 shell has back, menu, no arrow pagination and a fixed board',
  assert.ok(copy.includes('星讯编织台'));
  assert.ok(copy.includes('S01 · 第一道缝'));
  assert.ok(copy.includes('已接入')&&copy.includes('4 / 7'));
- assert.ok(copy.includes('三条接缝已匹配')&&copy.includes('拖空白处，移动纸面'));
+ assert.ok(!copy.includes('三条接缝已匹配')&&copy.includes('拖空白处，移动纸面'));
  assert.ok(copy.includes('待选纸卡 · 5 张'));
  assert.ok(copy.includes('上手 · 接一张'));
 });

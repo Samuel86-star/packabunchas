@@ -77,7 +77,7 @@ async function scenario(name,{width=320,height=568,seed=null,safeBottom=0,capsul
    if(board.cardSlots.length){
     const caption=board.trayInstruction;
     assert.equal(caption.x,board.tray.x+board.tray.w/2);
-    assert.equal(caption.copy,board.page.pageCount>1?'横滑翻页，向上拖卡':'向上拖卡');
+    assert.equal(caption.copy,board.page.pageCount>1?'向上拖卡，横滑切换':'向上拖卡');
     assert.ok(board.cardSlots.every(slot=>slot.visible.y+slot.visible.h<=caption.y-caption.size/2),`${name}/${file}: tray caption clears all visible cards`);
     assert.ok(caption.y+caption.size/2<board.trayStitchY,`${name}/${file}: caption clears the bottom stitch`);
    }
