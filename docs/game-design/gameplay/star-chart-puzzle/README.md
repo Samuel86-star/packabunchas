@@ -2,19 +2,24 @@
 
 [返回玩法目录](../README.md)
 
-用户已选择**传统凹凸散片拼图**作为一期机制，以固定图框中的图像、轮廓与方向判断带来新的操作节奏。[一期22关策划](planning/level-design/overview.md)与[逐题生产任务书](planning/level-design/levels.md)已建立；六项规则夹具、J01/J02开场及多片专项操作见[开发切片](../opening-development.md)，正式22题生产包仍待制作，本轮已有5组代表题/首教设计净图与固定切分。合组拖动未采用，不进入本期22关。
+用户已选择**传统凹凸散片拼图**作为一期机制，以固定图框中的图像、轮廓与方向判断形成操作节奏。[一期 22 关策划](planning/level-design/overview.md)与[逐题任务书](planning/level-design/levels.md)已建立；当前只有 J01／J03／J04／J07／J21 五组代表净图和固定切分，正式 22 题生产包仍待制作。合组拖动未采用。
 
-- [产品 PRD 与低保真评审稿](planning/README.md)
-- [局内示意图及来源说明](ui-art/README.md)
-- [传统散片修正版](ui-art/traditional.png)
-- [历史分镜与三尺寸证据](../../../review/gameplay/star-chart-puzzle/design-atlas/README.md) · [研发接入与复核工具](../../../dev/gameplay/star-chart-puzzle/README.md)
-- [航线中的拼图岛屿](../../../../assets/art/reference/route-refinement/references/puzzle-island.png)
-- [竞品研究](../../research/competitors/puzzle-market-analysis.html)
+## 当前入口
 
-沿用同一大厅、线性关卡地图、顶部安全区和系统容器，不创建独立拼图大厅。航线示意中的第16关仅是排版例子，不等于已批准正式关卡编排。
+- [产品 PRD](planning/PRD.md) · [策划索引](planning/README.md) · [界面速查](planning/ui-states.md)
+- [10 张现行低保真与 manifest](planning/lowfi-manifest.json) · [可复现生成器](../../../../demo/tools/star-chart-puzzle-planning/README.md)
+- [研发接入与证据边界](../../../dev/gameplay/star-chart-puzzle/README.md)
+- [局内美术概念及来源](ui-art/README.md) · [传统散片概念图](ui-art/traditional.png)
 
-当前ui-art已按用户要求更新为星讯共用外壳：三工具「旋转／撤销／提示」加「查看全图」主按钮，三片候选固定分页，保留自动完成。新整页为生成式美术示意，待最终美术评审，未接入运行。原J04/J21三尺寸Canvas图册尚未迁移此布局，不再作为美术母版；其净图、片ID与提示目标仍可作[同源数据核对](../../../../demo/tools/star-chart-art-review/cut-proof.html)，不能将生成式候选图当作已验证裁片。
+新 planning 图稿由五道代表题的真实片 ID、切分、合法动作和事务场景生成，覆盖三尺寸、提示商业阶梯、五步说明、完成与非阻断恢复。它们是**目标设计，不是运行验收**；旧 Phase A 的六个规则夹具、分页选择行为和工具布局另作差距说明。
 
-界面覆盖缺口及补图要求见[策划审查](../../../review/gameplay/star-chart-puzzle/README.md)。
+## 美术与历史证据
 
-本轮逐项实施证据见[美术执行回复](../../../review/gameplay/star-chart-puzzle/art-fix-response.md)。
+`ui-art` 仅提供星空水彩、暖纸、皮革和铜边的视觉约束，**本轮明确不修改**。两张生成式概念图仍待最终美术评审，不能反推固定裁片、合法动作或原生触区。
+
+- [历史设计图册](../../../review/gameplay/star-chart-puzzle/design-atlas/README.md)
+- [原策划审查](../../../review/gameplay/star-chart-puzzle/README.md)
+- [历史美术执行回复](../../../review/gameplay/star-chart-puzzle/art-fix-response.md)
+- [开场与专项开发状态](../opening-development.md)
+
+历史 93 帧和旧四工具布局继续作为归档证据，不与本轮同源 planning 图稿混算。

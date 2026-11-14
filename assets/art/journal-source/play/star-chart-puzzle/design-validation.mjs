@@ -5,7 +5,7 @@ import { puzzles as defaultPuzzles, states as defaultStates, groups, DATA_VERSIO
 } from './design-data.mjs';
 
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-const keys=['puzzle','placed','turns','page','selected','history','revision','hint','assisted','drag','overlay','teaching','teachingMode','error','save','phase','routeExit'];
+const keys=['puzzle','placed','turns','page','selected','history','revision','hint','assisted','drag','overlay','guidePage','teaching','teachingMode','error','save','phase','routeExit'];
 const semantic=s=>Object.fromEntries(keys.map(key=>[key,s[key]]));
 const unique=xs=>Array.isArray(xs)&&new Set(xs).size===xs.length;
 const turn=t=>Number.isInteger(t)&&t>=0&&t<=3;
@@ -144,7 +144,7 @@ export function validateDesign(puzzles,states) {
   if(get('hint-return'))check(get('hint-return').selected===null&&projectState(get('hint-return'),puzzles.J21).answerVisible,'手动回目标页恢复标记但不重选');
   if(get('j04-undo-snapshot'))check(get('j04-other-rotated').turns['J04-r3c1']===1&&get('j04-undo-snapshot').turns['J04-r3c1']===0,'撤销一并回退放置后的其他片旋转');
   for(const kind of ['wrong-slot','wrong-turn','occupied','outside','equidistant'])check(!!get(`drag-${kind}`)&&!!get(`return-${kind}`),`错误回弹前后：${kind}`);
-  for(const [source,target]of [['hint-resumed','hint-resume-request'],['hint-rotated','hint-rotate-request']]) {
+  for(const [source,target]of [['hint-resumed','hint-resume-request'],['hint-other-selected','hint-rotate-request']]) {
     check(!!get(source)&&!!get(target)&&get(source).hint===null&&get(target).hint?.layer===1&&get(target).hint?.revision===get(target).revision,`${source}: 失效后主动重新请求第一层`);
   }
   if(get('save-hint-restored')) {
@@ -155,10 +155,58 @@ export function validateDesign(puzzles,states) {
   check(get('teaching-menu')?.overlay==='menu'&&get('teaching-rules')?.overlay==='rules'&&get('teaching-review')?.overlay===null&&get('teaching-review')?.teachingMode==='open','回看链：菜单→玩法说明→主板短纸签');
   // Even a third-layer request during a failed save must not claim unseen assistance.
   let hidden=initialState('J21',puzzles.J21);
-  for(const input of [{type:'page',page:7},{type:'select',id:'J21-r3c1'},{type:'save-failed'},{type:'hint'},{type:'hint-next'},{type:'hint-next'}])hidden=replayTransition(hidden,input,puzzles.J21);
+  for(const input of [{type:'page',page:7},{type:'select',id:'J21-r3c1'},{type:'save-failed'},{type:'hint'},{type:'hint-next'},{type:'hint-next'},{type:'hint-reveal'}])hidden=replayTransition(hidden,input,puzzles.J21);
   check(!hidden.assisted&&!projectState(hidden,puzzles.J21).answerVisible,'保存失败期间首次请求答案尚未揭示，不提前记辅助');
-  const revealed=replayTransition(hidden,{type:'saved'},puzzles.J21);
-  check(revealed.assisted&&projectState(revealed,puzzles.J21).answerVisible,'保存成功后首次实际揭示才记辅助');
+  check(hidden.hint?.located===false&&hidden.selected===null,'保存失败期间不得通过选中目标泄露具体一步');
+  const recovered=replayTransition(hidden,{type:'saved'},puzzles.J21);
+  check(!recovered.assisted&&!projectState(recovered,puzzles.J21).answerVisible&&recovered.selected===null,'保存恢复后仍须玩家主动揭示');
+  const revealed=replayTransition(recovered,{type:'hint-reveal'},puzzles.J21);
+  check(revealed.assisted&&projectState(revealed,puzzles.J21).answerVisible,'保存成功后再次主动揭示才记辅助');
+
+  let guide=initialState('J04',puzzles.J04);
+  guide=replayTransition(guide,{type:'open',overlay:'guide',page:2},puzzles.J04);
+  check(guide.overlay==='guide'&&guide.guidePage===2,'玩法说明打开时记录当前页');
+  const guided=replayTransition(guide,{type:'guide-page',page:5},puzzles.J04);
+  check(guided.guidePage===5&&same(snapshot(guided),snapshot(guide)),'说明页点只切换说明页，不改变原局');
+  const closedGuide=replayTransition(guided,{type:'close'},puzzles.J04);
+  check(closedGuide.overlay===null&&closedGuide.guidePage===null&&same(snapshot(closedGuide),snapshot(guide)),'关闭说明回到原局并清理页状态');
+
+  let samePage=initialState('J04',puzzles.J04);
+  for(const input of [{type:'hint'},{type:'hint-next'},{type:'hint-next'}])samePage=replayTransition(samePage,input,puzzles.J04);
+  check(samePage.hint?.layer===3&&!samePage.assisted&&!projectState(samePage,puzzles.J04).answerVisible,'同页第三层必须等待主动揭示');
+  const pendingReveal={...samePage,hint:{...samePage.hint,located:false},selected:null,assisted:false};
+  const explicitReveal=replayTransition(pendingReveal,{type:'hint-reveal'},puzzles.J04);
+  check(explicitReveal.assisted&&projectState(explicitReveal,puzzles.J04).answerVisible,'hint-reveal才展示同页具体一步并记辅助');
+  check(!!get('hint-arrived')&&!get('hint-arrived').assisted&&!projectState(get('hint-arrived'),puzzles.J21).answerVisible,'普通跨页到页只浏览，不揭示也不计辅助');
+
+  const turnIds=['hint-turn-3','hint-turn-2','hint-turn-1','hint-turn-0'];
+  check(turnIds.every(id=>!!get(id)),'必须存在同目标3→2→1→0连续转向见证');
+  if(turnIds.every(id=>!!get(id))) {
+    const frames=turnIds.map(id=>get(id));
+    check(same(frames.map(s=>s.turns['J21-r4c0']),[1,2,3,0]),'同一J21目标从90°顺转三次归正');
+    check(frames.every(s=>s.hint?.target==='J21-r4c0'&&projectState(s,puzzles.J21).answerVisible),'同目标合法转向保留具体一步');
+    check(frames.every(s=>same(projectState(s,puzzles.J21).answerSlot,{row:4,col:0})),'同目标转向保持真实目标槽');
+    check(frames.every((s,i)=>projectState(s,puzzles.J21).hintText===(i<3?`顺时针旋转${3-i}次，再拖到标记处`:'朝向已正确')),'转向后剩余次数3→2→1→0准确刷新');
+  }
+  if(get('hint-rotated'))check(!!get('hint-rotated').hint&&projectState(get('hint-rotated'),puzzles.J21).answerVisible,'已揭示同目标旋转不得清除旧答案');
+
+  const previewStates=['j04-valid','drag-wrong-slot','drag-wrong-turn'].map(get).filter(Boolean);
+  check(previewStates.length===3&&previewStates.every(s=>same(projectState(s,puzzles[s.puzzle]).dragPreview,{tone:'neutral',dash:[4,3],answerLeak:false})),'合法与非法拖动只使用同一种中性预览');
+
+  for(const id of ['j04-hint-observe','j04-hint-relation','j04-hint-pending','j04-hint-revealed'])check(!!get(id),`J04三尺寸共用提示状态：${id}`);
+  if(get('j04-hint-pending')&&get('j04-hint-revealed')) {
+    check(!projectState(get('j04-hint-pending'),puzzles.J04).answerVisible&&!get('j04-hint-pending').assisted,'J04同页第三层待揭示不显示答案');
+    check(projectState(get('j04-hint-revealed'),puzzles.J04).answerVisible&&get('j04-hint-revealed').assisted,'J04主动显示一步后才记辅助');
+  }
+  for(const id of ['j21-index-open','j21-index-current','j21-index-other','j21-index-five','j21-index-four','j21-index-five-restored'])check(!!get(id),`候选索引状态：${id}`);
+  if(get('j21-index-current')&&get('j21-index-other')) {
+    check(get('j21-index-current').selected==='J21-r1c2'&&get('j21-index-current').turns['J21-r1c2']===2,'索引选当前页保留选择与朝向');
+    check(get('j21-index-other').selected===null&&get('j21-index-other').turns['J21-r1c2']===2,'索引选异页清选择但保留朝向');
+  }
+  if(get('j21-index-five')&&get('j21-index-four')&&get('j21-index-five-restored')) {
+    check(projectState(get('j21-index-five'),puzzles.J21).indexAvailable&&!projectState(get('j21-index-four'),puzzles.J21).indexAvailable&&projectState(get('j21-index-five-restored'),puzzles.J21).indexAvailable,'索引入口5页出现→4页隐藏→撤销5页恢复');
+    check(same(['j21-index-five','j21-index-four','j21-index-five-restored'].map(id=>[get(id).placed.length,get(id).page,pageCount(get(id),puzzles.J21)]),[[7,5,5],[8,4,4],[7,5,5]]),'索引阈值由真实合法落位和撤销形成');
+  }
   return {passed:failures.length===0,checks,failures,puzzleCount:Object.keys(puzzles).length,stateCount:states.length};
 }
 
