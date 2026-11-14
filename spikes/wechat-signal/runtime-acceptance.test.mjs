@@ -90,6 +90,32 @@ test('runtime requests every approved finish component from the built mapping',a
  h.runtime.destroy();
 });
 
+test('placed card stays in front while crossing into the tray until release or cancellation',async()=>{
+ for(const {width,height,safeBottom} of [{width:320,height:568,safeBottom:34},{width:390,height:844,safeBottom:0}]){
+  const h=await boot({width,height,safeBottom});
+  try{
+   await h.open('signal:01');h.tap('guide-close');
+   const center=({x,y,w,h})=>({x:x+w/2,y:y+h/2});
+   const card=h.select('D').card,from=center(card),to=center(h.select('F').card),pose=h.state().session.state.poses.D;
+   h.emit('TouchStart',from);h.emit('TouchMove',to);await wait(35);
+   assert.equal(h.state().ui.preview,null);
+   const {id,x,y,w,h:heightOfCard}=h.state().painted.dragCard;
+   assert.deepEqual({id,x,y,w,h:heightOfCard},{id:'D',x:to.x-card.w/2,y:to.y-card.h/2,w:card.w,h:card.h});
+   assert.equal(h.state().painted.board.hits.some(hit=>hit.id==='D'&&hit.placed),false);
+   assert.deepEqual(h.state().session.state.poses.D,pose);
+   h.emit('TouchMove',from);await wait(35);
+   assert.equal(h.state().painted.dragCard,null);assert.equal(h.state().ui.preview.id,'D');
+   h.emit('TouchMove',to);await wait(35);
+   assert.equal(h.state().painted.dragCard.id,'D');
+   h.listeners.get('TouchCancel')();
+   assert.equal(h.state().painted.dragCard,null);assert.deepEqual(h.select('D').card,card);
+   h.emit('TouchStart',from);h.emit('TouchMove',to);h.emit('TouchEnd',to);
+   assert.equal(h.state().painted.dragCard,null);assert.equal(h.state().session.state.poses.D,undefined);
+   assert.equal(h.select('D').placed,false);
+  }finally{h.runtime.destroy();}
+ }
+});
+
 test('tool and primary presses project through real touch start, end and cancellation',async()=>{
  const h=await boot();await h.open('signal:01');h.tap('guide-close');
  for(const id of ['hint','read']){

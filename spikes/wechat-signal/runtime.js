@@ -18,7 +18,7 @@ async function createPreview(wx,canvas){
  if(!c.setLineDash)c.setLineDash=()=>{};
  const storage={getItem:key=>wx.getStorageSync(key)||null,setItem:(key,value)=>wx.setStorageSync(key,value)};
  const journey=await openJourney({storage,key:SAVE,ids:IDS,clock:now,upgradeSave:upgradeSignalPreviewSave,quiet:true});
- const assets=new Map(),ui={selected:null,preview:null,panel:null,hint:null,offer:null,step:null,guide:null,feedback:null,focusGroup:null,hintProgress:1,routePage:0,
+ const assets=new Map(),ui={selected:null,preview:null,dragCard:null,panel:null,hint:null,offer:null,step:null,guide:null,feedback:null,focusGroup:null,hintProgress:1,routePage:0,
   preferences:{music:true,sound:true,reducedMotion:false},rulesPage:0,replayAvailable:false,readPhase:null,resultPhase:journey.view==='result'?'letter':null,trayOffset:null,pressed:null};
  let frame,painted,snapshot,active,guideRecords={},hidden=false,entering=false,closed=false,lastView=null;
  let hintRequest=0,hintStarted=null,frameRequested=null,feedbackTimer=null,readStarted=null,coldResume=journey.view==='play';
@@ -171,7 +171,7 @@ async function createPreview(wx,canvas){
  }
  const point=touch=>({x:((touch.clientX??touch.x??touch.pageX)-frame.x)/frame.scale,y:((touch.clientY??touch.y??touch.pageY)-frame.y)/frame.scale});
  const touchOf=(event,id,end=false)=>{const matches=touch=>id===undefined||touch.identifier===id;return Array.from(event.changedTouches??[]).find(matches)??(end?undefined:Array.from(event.touches??[]).find(matches));};
- function cancel(){active=null;ui.preview=ui.pan=ui.trayOffset=null;ui.pressed=null;draw();}
+ function cancel(){active=null;ui.preview=ui.dragCard=ui.pan=ui.trayOffset=null;ui.pressed=null;draw();}
  const listeners={
   TouchStart(event){
    if(hidden||event.touches?.length!==1){cancel();return;}
@@ -203,13 +203,18 @@ async function createPreview(wx,canvas){
    }
    if(active.mode==='page'){ui.trayOffset=dx;invalidate();return;}
    if(active.mode==='card'||active.mode==='pan'){
-    updateSignalGesture(active.gesture,p,active.board.grid,active.fits);ui.preview=active.gesture.preview;
-    if(active.gesture.mode==='pan'&&active.gesture.drag)ui.pan=paperPan(active.board.grid,active.gesture.from,p);invalidate();
+    const {gesture,board:{grid}}=active;
+    updateSignalGesture(gesture,p,grid,active.fits);ui.preview=gesture.preview;
+    ui.dragCard=null;
+    if(gesture.mode==='card'&&gesture.origin&&gesture.drag&&!inside(p,grid)){
+     const {id,grab}=gesture,{u}=grid;ui.dragCard={id,x:p.x-grab.x*u,y:p.y-grab.y*u,u};
+    }
+    if(gesture.mode==='pan'&&gesture.drag)ui.pan=paperPan(grid,gesture.from,p);invalidate();
    }
   },
   TouchEnd(event){
    if(hidden||!active)return;const touch=touchOf(event,active.id,true);if(!touch)return;
-   const current=active,p=point(touch);active=null;ui.preview=ui.pan=ui.trayOffset=null;ui.pressed=null;
+   const current=active,p=point(touch);active=null;ui.preview=ui.dragCard=ui.pan=ui.trayOffset=null;ui.pressed=null;
    if(current.control){const latest=painted.hits.find(hit=>hit.id===current.control.id);if(latest&&!current.moved&&Math.hypot(p.x-current.start.x,p.y-current.start.y)*frame.scale<8&&inside(p,latest))action(latest.id);return;}
    if(current.mode==='rules'){if(Math.abs(current.dx??0)>=30&&Math.abs(current.dx??0)>Math.abs(current.dy??0))ui.rulesPage=Math.max(0,Math.min(2,ui.rulesPage+(current.dx<0?1:-1)));refresh();return;}
    if(current.mode==='tray-pending'){if(current.hit.type==='piece')ui.selected=current.hit.id;draw();return;}

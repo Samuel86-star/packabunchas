@@ -81,14 +81,14 @@ function drawSignalBoard(c,{game,session,assets,layout,ui}){
  diagram.paperInstruction=drawGestureCaption(c,'拖空白处，移动纸面',paper.x+paper.w/2,paper.y+paper.h-(layout.compact?9:12),layout.compact?9:10,assets,layout.compact?14:18);
  const point=(x,y)=>({x:paper.x+(x-grid.camera.x)*u,y:paper.y+(y-grid.camera.y)*u});
  for(const id of Object.keys(game.level.deck)){
-  const pose=state.poses[id];if(!pose)continue;
+  const pose=state.poses[id];if(!pose||id===ui.draggedId)continue;
   const p=point(pose.x,pose.y),rect={...p,u},card=drawSignalCard(c,game,state,id,rect,assets,{selected:ui.selected===id,hinted:ui.signalStep?.id===id||ui.guide?.id===id});
   const visible=intersect(card,paper);
   if(visible)diagram.hits.push({type:'piece',id,placed:true,...visible,cx:visible.x+visible.w/2,cy:visible.y+visible.h/2,card});
   else diagram.offscreen.push({id,x:pose.x,y:pose.y});
  }
  const report=game.rules.inspect(state);
- for(const edge of report.edges.filter(edge=>edge.ok))for(const contact of edge.contacts){
+ for(const edge of report.edges.filter(edge=>edge.ok&&edge.a!==ui.draggedId&&edge.b!==ui.draggedId))for(const contact of edge.contacts){
   const x=(contact.a.x+contact.b.x)/2+.5,y=(contact.a.y+contact.b.y)/2+.5,p=point(x,y),vertical=contact.a.x!==contact.b.x;
   copperClip(c,p.x,p.y,u,vertical,assets);diagram.copper.push({a:edge.a,b:edge.b,x,y,vertical});
  }

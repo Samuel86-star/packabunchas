@@ -166,7 +166,7 @@ function render(c,frame,journey,ui,assets,enterable){
   hit(id,rect);icon(c,name,rect.x+rect.w/2,rect.y+rect.h/2,layout.compact?20:24,'#f8e6bd');
  }
  const targetArt=drawTarget(c,layout,game,count,ui.feedback,assets);
- const board=drawSignalBoard(c,{game,session:displayed,assets,layout,ui:{selected:ui.selected,signalStep:step,signalPreview:ui.preview,guide:guide??{id:ui.feedback?.id??hint?.card},guideContacts:ui.feedback?.contacts,groups:problem?.groups,focusGroup:ui.focusGroup,noteOpen:topNote,trayOffset:ui.trayOffset,seamLabel:ui.feedback?.seamLabel}});
+ const board=drawSignalBoard(c,{game,session:displayed,assets,layout,ui:{selected:ui.selected,signalStep:step,signalPreview:ui.preview,draggedId:ui.dragCard?.id,guide:guide??{id:ui.feedback?.id??hint?.card},guideContacts:ui.feedback?.contacts,groups:problem?.groups,focusGroup:ui.focusGroup,noteOpen:topNote,trayOffset:ui.trayOffset,seamLabel:ui.feedback?.seamLabel}});
  const offscreenMarkers=drawOffscreen(c,board,layout,displayed,problem,assets);
  const diagnosis=drawDiagnosis(c,layout,problem,assets);
  const tools=layout.tools;if(!finishSlice(c,'leather-base',tools.x,tools.y,tools.w,tools.h,assets))pane(c,assets,tools.x,tools.y,tools.w,tools.h,{dark:true,radius:10});
@@ -178,6 +178,7 @@ function render(c,frame,journey,ui,assets,enterable){
  });
  const readW=compact?217:281,readTouch={x:tools.x+(tools.w-readW)/2,y:tools.y+(compact?47:75),w:readW,h:44},readFace={x:readTouch.x,y:tools.y+(compact?54:74),w:readW,h:compact?34:37};
  controls.read=button('read','译读星讯',readTouch,{icon:'envelope',accent:count===7,size:compact?13:16,skin:'primary',face:readFace});
+ const dragCard=ui.dragCard?{id:ui.dragCard.id,...drawSignalCard(c,game,state,ui.dragCard.id,ui.dragCard,assets,{selected:true})}:null;
  if(ui.replayAvailable){
   const rect={x:layout.paper.x+43,y:layout.paper.y+layout.paper.h-50,w:194,h:44};pane(c,assets,rect.x,rect.y,rect.w,rect.h,{radius:8});
   label(c,'已重玩',rect.x+57,rect.y+22,{size:13,width:82,assets});
@@ -192,7 +193,7 @@ function render(c,frame,journey,ui,assets,enterable){
  if(ui.readPhase&&ui.readPhase!=='settled')drawResultCard(c,layout,ui.readPhase,problem,assets);
  if(ui.panel==='menu')return renderMenu(c,frame,layout,ui,assets,hits,button,!!(problem?.point||problem?.groups)&&!layout.locator);
  if(ui.panel==='rules')return renderRules(c,frame,layout,ui,assets,hits,button);
- return {hits,board,layout,diagnosis,note,offscreenMarkers,targetArt,controls};
+ return {hits,board,layout,diagnosis,note,offscreenMarkers,targetArt,controls,dragCard};
 }
 function noteText(c,value,x,y,options){
  const drawn=label(c,value,x,y,options),size=options.size??14;
