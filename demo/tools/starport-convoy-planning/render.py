@@ -684,16 +684,16 @@ def save(img, name, output):
 # ============================================================
 
 def master_vertical_layout(width, height, cell_size):
-    """320 全图直接编辑；大屏居中棋盘并保留下方说明。"""
+    """320 全图直接编辑；大屏统一棋盘底到说明区 20px 间距。"""
     if width == 320:
         return 126, None, 440
     note_height = 108
     toolbar_y = height - 138
     note_y = (toolbar_y - 10) - 12 - note_height
-    available_top = 158
-    available_bottom = note_y - 10
     board_height = LEVELS[24]['h'] * cell_size
-    board_y = available_top + (available_bottom - available_top - board_height) / 2
+    # 棋盘底 = 说明区顶 - 20px 固定间距，棋盘顶由此反推
+    board_bottom = note_y - 20
+    board_y = board_bottom - board_height
     return board_y, note_y, toolbar_y
 
 
