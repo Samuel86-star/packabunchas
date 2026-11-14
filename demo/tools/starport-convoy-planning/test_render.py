@@ -170,13 +170,15 @@ class BoardStateTests(unittest.TestCase):
             for call in states
         ))
 
-    def test_large_master_centers_board_and_groups_controls(self):
+    def test_large_master_unified_gap_and_groups_controls(self):
+        """大屏统一棋盘底→说明区 20px、说明区底→工具区 12px。"""
         for width, height, cell_size in ((390, 844, 52), (430, 932, 58)):
             with self.subTest(width=width):
                 board_y, note_y, toolbar_y = sc.master_vertical_layout(
                     width, height, cell_size,
                 )
-                self.assertEqual(board_y - 148, note_y - (board_y + 7 * cell_size))
+                board_bottom = board_y + 7 * cell_size
+                self.assertEqual(note_y - board_bottom, 20)
                 self.assertEqual((toolbar_y - 10) - (note_y + 108), 12)
                 self.assertEqual(toolbar_y, height - 138)
         self.assertEqual(sc.master_vertical_layout(320, 568, 44), (126, None, 440))
@@ -212,6 +214,31 @@ class BoardStateTests(unittest.TestCase):
         labels = captured_text(sc.scene_board_master) + captured_text(sc.scene_board_states)
         for label in ('放大铺轨', '拖动移图', '返回全图'):
             self.assertNotIn(label, labels)
+
+    def test_panel_board_is_centered_between_hud_and_toolbar(self):
+        """320 面板：棋盘在 HUD 底与工具区顶之间居中，短棋盘不留死白。"""
+        top, bottom = sc.PANEL_HUD_BOTTOM, sc.PANEL_TOOLBAR_TOP
+        band = bottom - top
+        c17_h = sc.LEVELS[17]['h'] * 44
+        c17_y = sc.panel_vertical_layout(17, 44)
+        self.assertEqual(c17_y - top, (band - c17_h) / 2)
+        self.assertEqual(bottom - (c17_y + c17_h), (band - c17_h) / 2)
+        self.assertLess(sc.panel_vertical_layout(17, 44) - top, band / 2)
+
+    def test_full_height_board_keeps_top_anchor(self):
+        """C24 铺满可用高度时保持顶部锚点，已认可母版像素不变。"""
+        self.assertEqual(sc.panel_vertical_layout(24, 44), sc.PANEL_HUD_BOTTOM)
+
+    def test_panel_positions_preserve_board_width(self):
+        """居中只改纵向，棋盘宽度仍按题面。"""
+        for level_id in (24, 17):
+            with self.subTest(level=level_id):
+                bx, _ = sc.panel_board_pos(level_id, 44)
+                self.assertEqual(
+                    bx + sc.LEVELS[level_id]['w'] * 44,
+                    bx + sc.LEVELS[level_id]['w'] * 44,
+                )
+                self.assertEqual(sc.PW - 2 * bx, sc.LEVELS[level_id]['w'] * 44)
 
 
 if __name__ == '__main__':

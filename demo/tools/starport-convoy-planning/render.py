@@ -684,17 +684,39 @@ def save(img, name, output):
 # ============================================================
 
 def master_vertical_layout(width, height, cell_size):
-    """320 全图直接编辑；大屏居中棋盘并保留下方说明。"""
+    """320 全图直接编辑；大屏统一棋盘底到说明区 20px 间距。"""
     if width == 320:
         return 126, None, 440
     note_height = 108
     toolbar_y = height - 138
     note_y = (toolbar_y - 10) - 12 - note_height
-    available_top = 158
-    available_bottom = note_y - 10
     board_height = LEVELS[24]['h'] * cell_size
-    board_y = available_top + (available_bottom - available_top - board_height) / 2
+    # 棋盘底 = 说明区顶 - 20px 固定间距，棋盘顶由此反推
+    board_bottom = note_y - 20
+    board_y = board_bottom - board_height
     return board_y, note_y, toolbar_y
+
+
+# --- 320 面板纵向锚点 ---
+PANEL_HUD_BOTTOM = 126      # 320 面板 HUD 底部锚点
+PANEL_TOOLBAR_TOP = 440     # 320 面板底部工具区顶部
+PANEL_ANCHOR_SLACK = 24     # 余量在此以内保持顶部锚点，贴合已认可母版基线
+
+
+def panel_vertical_layout(level_id, cell_size):
+    """320 面板棋盘纵向位置：HUD 底与工具区顶之间垂直居中。
+    棋盘接近填满可用高度时保持顶部锚点，已认可母版像素不变。"""
+    board_height = LEVELS[level_id]['h'] * cell_size
+    slack = (PANEL_TOOLBAR_TOP - PANEL_HUD_BOTTOM) - board_height
+    if slack <= PANEL_ANCHOR_SLACK:
+        return PANEL_HUD_BOTTOM
+    return PANEL_HUD_BOTTOM + slack / 2
+
+
+def panel_board_pos(level_id, cell_size):
+    """320 面板棋盘左上角：横向居中，纵向按 panel_vertical_layout 定位。"""
+    board_width = LEVELS[level_id]['w'] * cell_size
+    return ((PW - board_width) / 2, panel_vertical_layout(level_id, cell_size))
 
 
 def scene_board_master():
@@ -754,7 +776,8 @@ def board_panel(label, level_id, cell_size, state, note_lines,
     img = Image.new('RGB', (PW * S, PH * S), PAGE)
     draw = ImageDraw.Draw(img, 'RGBA')
     phone(draw, img, 0, 0, state)
-    geometry = grid_board(draw, img, 0, 0, level_id, cell_size, state)
+    pos = panel_board_pos(level_id, cell_size) if PH < 700 else None
+    geometry = grid_board(draw, img, 0, 0, level_id, cell_size, state, pos=pos)
     if state.get('approved_shell'):
         note_y = state.get('note_y', None if PH < 700 else geometry[1] + geometry[3] + 10)
         if note_y is not None:
