@@ -15,14 +15,14 @@ function makePuzzle({id,globalNo,title,cols,rows,presetIndices,order,rotations={
   const horizontal = (row,col) => (row + col + 1) % 2 ? -1 : 1;
   const pieces = ids.map((pid,i) => {
     const row = Math.floor(i / cols), col = i % cols;
-    let clues = ['观察这片的外框、明暗与主体轮廓。','将轮廓延伸与参考图相邻区域的线条一起比较。'];
-    if (id === 'J01') clues = ['观察窗沿与明暗交界的弧线。','沿已放窗沿比较弧线能否自然延长。'];
+    let clues = ['看外框、明暗与主体。','看邻片轮廓与线条。'];
+    if (id === 'J01') clues = ['看窗沿与明暗弧线。','看窗沿弧线能否接续。'];
     if (id === 'J04') clues = row < 2
-      ? ['观察月色与建筑的轮廓变化。','比较建筑边缘与云层的连续走向。']
-      : ['观察云层弧线、岸线与物体边缘。','从已拼合的边界出发，比较轮廓和云层能否一起接续。'];
-    if (id === 'J07') clues = ['观察建筑的上下轮廓和海岸线。','同时比较灯塔轴线与岸线的关系，别只看颜色。'];
-    if (id === 'J21') clues = ['观察岛屿、桥与港口中最明确的轮廓。','把主体边缘与跨区接缝作为两条证据一起比较。'];
-    if (id === 'J03') clues = ['观察这片有没有平直的外边。','比较两条外边的关系，再核对画面轮廓。'];
+      ? ['看月色与建筑轮廓。','看建筑与云层的走向。']
+      : ['看云层、岸线与边缘。','看轮廓和云层能否接续。'];
+    if (id === 'J07') clues = ['看建筑上下与海岸线。','看灯塔轴线与岸线。'];
+    if (id === 'J21') clues = ['看岛屿、桥与港口。','看主体边缘与跨区接缝。'];
+    if (id === 'J03') clues = ['看有没有平直外边。','看两条平边与画面轮廓。'];
     return {id:pid,row,col,initialTurn:rotations[i] ?? 0,edges:{
       top:row===0?0:-horizontal(row-1,col),right:col===cols-1?0:vertical(row,col),
       bottom:row===rows-1?0:horizontal(row,col),left:col===0?0:-vertical(row,col-1),
@@ -51,7 +51,7 @@ export const snapshot = state => clone({placed:state.placed,turns:state.turns,pa
 
 export function initialState(id,p=puzzles[id]) {
   return {puzzle:id,placed:[...p.preset],turns:Object.fromEntries(p.pieces.map(piece=>[piece.id,piece.initialTurn])),
-    page:1,selected:null,history:[],revision:0,hint:null,assisted:false,drag:null,overlay:null,
+    page:1,selected:null,history:[],revision:0,hint:null,assisted:false,drag:null,overlay:null,guidePage:null,
     teaching:null,teachingMode:null,note:'',error:null,save:null,phase:'playing',routeExit:false};
 }
 
@@ -66,8 +66,8 @@ const errors = {'wrong-slot':'位置还不相合，试着比较轮廓。','wrong
 export function applyAction(state,input,puzzle=puzzles[state.puzzle]) {
   const s=clone(state), a=input.type, p=puzzle;
   if(s.phase!=='playing' && !['finish','skip-animation','return-route'].includes(a)) return s;
-  if(s.drag && ['page','rotate','undo','hint','hint-next','hint-locate','select','clear-selection'].includes(a)) return s;
-  if(s.overlay && !['open','close','teaching','teaching-hide','restart','retry','saved','save-failed','resume'].includes(a)) return s;
+  if(s.drag && ['page','index-page','rotate','undo','hint','hint-next','hint-locate','hint-reveal','select','clear-selection'].includes(a)) return s;
+  if(s.overlay && !['index-page','guide-page','open','close','teaching','teaching-hide','restart','retry','saved','save-failed','resume'].includes(a)) return s;
   const visible=()=>pagePieces(s,p);
   const targetPage=()=>s.hint?Math.floor(remaining(s,p).indexOf(s.hint.target)/PAGE_SIZE)+1:0;
   const reveal=()=>{s.hint.located=true;s.selected=s.hint.target;};
@@ -82,8 +82,22 @@ export function applyAction(state,input,puzzle=puzzles[state.puzzle]) {
     case 'page':
       if(input.page>=1&&input.page<=pageCount(s,p)&&input.page!==s.page) {s.page=input.page;s.selected=null;s.error=null;}
       break;
+    case 'index-page':
+      if(s.overlay==='index'&&input.page>=1&&input.page<=pageCount(s,p)) {
+        if(input.page!==s.page) {s.page=input.page;s.selected=null;}
+        s.overlay=null;s.error=null;
+      }
+      break;
+    case 'guide-page':
+      if(s.overlay==='guide'&&Number.isInteger(input.page)&&input.page>=1&&input.page<=5)s.guidePage=input.page;
+      break;
     case 'rotate':
-      if(s.selected&&visible().includes(s.selected)) {s.turns[s.selected]=(s.turns[s.selected]+1)%4;clearSession(s);s.error=null;}
+      if(s.selected&&visible().includes(s.selected)) {
+        const preserveHint=s.hint?.layer===3&&s.hint.located&&s.hint.revision===s.revision&&s.hint.target===s.selected&&targetPage()===s.page&&projectState(s,p).answerVisible;
+        s.turns[s.selected]=(s.turns[s.selected]+1)%4;
+        if(!preserveHint)clearSession(s);
+        s.error=null;
+      }
       break;
     case 'lift':
       if(!s.drag&&visible().includes(input.id)) {
@@ -121,22 +135,31 @@ export function applyAction(state,input,puzzle=puzzles[state.puzzle]) {
       else s.hint.expanded=true;
       s.error=null;break;
     case 'hint-next':
-      if(s.hint&&s.hint.layer<3) {s.hint.layer++;s.hint.expanded=true;if(s.hint.layer===3&&targetPage()===s.page) reveal();}
+      if(s.hint&&s.hint.layer<3) {s.hint.layer++;s.hint.expanded=true;}
       break;
     case 'hint-locate':
-      if(s.hint?.layer===3) {s.page=targetPage();reveal();s.hint.expanded=true;}
+      if(s.hint?.layer===3) {s.page=targetPage();s.selected=null;s.hint.expanded=true;}
+      break;
+    case 'hint-reveal':
+      if(['failed','retrying'].includes(s.save))s.selected=null;
+      else if(s.hint?.layer===3&&s.hint.revision===s.revision&&targetPage()===s.page&&!s.drag&&!s.overlay&&s.teachingMode!=='open')reveal();
+      s.hint&&(s.hint.expanded=true);
       break;
     case 'hint-hide': if(s.hint)s.hint.expanded=false;break;
     case 'hint-invalid': s.hint=null;s.error='暂无法提供这一步提示，可查看参考图';break;
     case 'clear-error':s.error=null;break;
-    case 'open':cancelDrag(s);s.overlay=input.overlay;break;
-    case 'close':s.overlay=null;break;
+    case 'open':
+      if(input.overlay==='index'&&pageCount(s,p)<5)break;
+      cancelDrag(s);s.overlay=input.overlay;
+      if(input.overlay==='guide')s.guidePage=input.page??1;
+      break;
+    case 'close':s.overlay=null;s.guidePage=null;break;
     case 'teaching':s.teaching=input.lesson;s.teachingMode='open';if(s.overlay==='rules')s.overlay=null;break;
     case 'teaching-hide':s.teachingMode=input.skip?null:'collapsed';if(input.skip)s.teaching=null;break;
     case 'save-failed':s.save='failed';break;
     case 'retry':s.save='retrying';break;
     case 'saved':s.save='saved';break;
-    case 'resume':cancelDrag(s);s.hint=null;s.overlay=null;s.error=null;s.teaching=null;s.teachingMode=null;if(!visible().includes(s.selected))s.selected=null;break;
+    case 'resume':cancelDrag(s);s.hint=null;s.overlay=null;s.guidePage=null;s.error=null;s.teaching=null;s.teachingMode=null;if(!visible().includes(s.selected))s.selected=null;break;
     case 'restart': {const rev=s.revision+1;Object.assign(s,initialState(p.id,p));s.revision=rev;break;}
     case 'finish':case 'skip-animation':if(s.phase==='completing')s.phase='complete';break;
     case 'return-route':if(s.phase==='complete')s.routeExit=true;break;
@@ -147,9 +170,9 @@ export function applyAction(state,input,puzzle=puzzles[state.puzzle]) {
 }
 
 export const teachingCopy = {
-  J01:{title:'先看画，再试着拼',text:'参考图随时可看。按住一片拖进图框，松手试放；放错会回到原处。'},
-  J03:{title:'看看平边与角',text:'一条平边可沿外框，两条相邻平边构成角。再对照画面轮廓，不用靠颜色猜。'},
-  J07:{title:'选中，再转一下',text:'点选待拼片，再按旋转；每次顺时针90°。图像和凹凸一起转，放好后便固定。'},
+  J01:{title:'看画再拼',text:'拖一片进图框；放错会回原位。'},
+  J03:{title:'平边与角',text:'一条平边靠外框，两条相邻平边成角。'},
+  J07:{title:'选中再转',text:'选中后顺转90°；放好后固定。'},
 };
 
 /** Derived visible semantics: no renderer may expose answerSlot before answerVisible. */
@@ -163,10 +186,10 @@ export function projectState(state,puzzle=puzzles[state.puzzle]) {
   const hintNeedsLocate=validHint&&h.layer===3&&(!h.located||hintTargetPage!==state.page);
   const piece=h?puzzle.pieces.find(v=>v.id===h.target):null;
   const hintText=!validHint?null:h.layer<3?piece.clues[h.layer-1]:hintNeedsLocate?
-    `目标在第${hintTargetPage}页，点“查看第${hintTargetPage}页”`:
+    (!h.located?(hintTargetPage===state.page?'已到目标页，点“显示一步”':`目标在第${hintTargetPage}页，可先去第${hintTargetPage}页；答案尚未显示`):'答案标记暂藏；当前提示保留。'):
     !answerVisible?'答案标记暂藏；当前提示保留。':
     (state.turns[h.target]===0?'朝向已正确':`顺时针旋转${(4-state.turns[h.target])%4}次，再拖到标记处`);
-  return {count:state.placed.length,total:puzzle.pieces.length,candidateIds:candidates,pageIds:visible,pageCount:pageCount(state,puzzle),
+  return {count:state.placed.length,total:puzzle.pieces.length,candidateIds:candidates,pageIds:visible,pageCount:pageCount(state,puzzle),guidePage:state.guidePage,
     hintTargetPage,hintText,hintNeedsLocate,answerTemporarilyHidden:answerReady&&!answerVisible,
     hintPaperVisible:validHint&&h.expanded&&unobscured&&!state.error,
     answerVisible,answerSlot:answerVisible?{row:piece.row,col:piece.col}:null,answerTurn:answerVisible?0:null,
@@ -177,7 +200,9 @@ export function projectState(state,puzzle=puzzles[state.puzzle]) {
       hint:state.phase==='playing'&&!state.drag&&!state.overlay},
     pagePrevious:state.phase==='playing'&&!state.drag&&!state.overlay&&state.page>1,
     pageNext:state.phase==='playing'&&!state.drag&&!state.overlay&&state.page<pageCount(state,puzzle),
+    indexAvailable:state.phase==='playing'&&!state.drag&&!state.overlay&&pageCount(state,puzzle)>=5,
     saveText:({failed:'尚未保存 · 内存局面保留',retrying:'正在重试保存…',saved:'已保存'})[state.save]??null,
+    dragPreview:state.drag?{tone:'neutral',dash:[4,3],answerLeak:false}:null,
   };
 }
 
@@ -200,7 +225,12 @@ function next(g,from,id,title,input,note='') {
 }
 function sequence(g,from,items){let s=from;for(const [id,title,input,note]of items)s=next(g,s,id,title,input,note);return s;}
 const idAt=(p,row,col)=>pieceId(p,row,col);
-function placeInputs(id,puzzle) {const p=puzzles[puzzle].pieces.find(v=>v.id===id);return [{type:'lift',id},{type:'preview',kind:'valid',target:{row:p.row,col:p.col}},{type:'release'}];}
+function placeInputs(id,puzzle) {
+  const p=puzzles[puzzle].pieces.find(v=>v.id===id),inputs=[{type:'select',id}];
+  for(let turn=p.initialTurn;turn!==0;turn=(turn+1)%4)inputs.push({type:'rotate'});
+  inputs.push({type:'lift',id},{type:'preview',kind:'valid',target:{row:p.row,col:p.col}},{type:'release'});
+  return inputs;
+}
 const j4=idAt('J04',2,1),j7=idAt('J07',1,2),j19=idAt('J21',3,1),j20=idAt('J21',3,2);
 
 {
@@ -222,6 +252,15 @@ const j4=idAt('J04',2,1),j7=idAt('J07',1,2),j19=idAt('J21',3,1),j20=idAt('J21',3
   ]);
   const longCopy=root(g,'goal-long-copy','同题同局面 · 长目标文案','J04');
   longCopy.goalCopy='沿着云层与船身边缘，把伙伴的整段航程拼完整';
+}
+{
+  const g=group('j04-hints','同页三层提示 · 主动显示一步',['JG-08','JG-11']);
+  const s=root(g,'j04-hint-observe','J04观察 · 无答案标记','J04',[{type:'hint'}]);
+  sequence(g,s,[
+    ['j04-hint-relation','J04关系 · 仍无答案',{type:'hint-next'}],
+    ['j04-hint-pending','J04同页第三层 · 等待显示一步',{type:'hint-next'}],
+    ['j04-hint-revealed','J04主动显示一步 · 真实片与槽位',{type:'hint-reveal'}],
+  ]);
 }
 {
   const g=group('reference','免费参考 · 保留同一局面',['JG-03']);
@@ -269,26 +308,47 @@ const j4=idAt('J04',2,1),j7=idAt('J07',1,2),j19=idAt('J21',3,1),j20=idAt('J21',3
   next(g,current,'j21-undo20','撤销20 · 回7/7并选中20',{type:'undo'});
 }
 {
+  const g=group('j21-index','候选索引 · 普通跳页与五页阈值',['JG-07','JG-08','JG-11']);
+  const target=idAt('J21',1,2);
+  const opened=root(g,'j21-index-open','索引打开 · 保留当前选择','J21',[{type:'select',id:target},{type:'rotate'},{type:'open',overlay:'index'}]);
+  next(g,opened,'j21-index-current','选择当前页 · 保选择与朝向',{type:'index-page',page:1});
+  next(g,opened,'j21-index-other','选择第2页 · 清选择保朝向',{type:'index-page',page:2});
+  const setup=[];let threshold=initialState('J21');
+  for(const id of ['J21-r1c2','J21-r0c0','J21-r3c3','J21-r0c3','J21-r2c1','J21-r4c2','J21-r1c0']) {
+    const inputs=placeInputs(id,'J21');setup.push(...inputs);
+    for(const input of inputs)threshold=applyAction(threshold,input);
+  }
+  setup.push({type:'page',page:5});
+  const five=root(g,'j21-index-five','7/20 · 5/5索引可用','J21',setup);
+  const inputs=placeInputs('J21-r3c2','J21');
+  const fourState=inputs.reduce((state,input)=>applyAction(state,input),five);
+  delete fourState.setup;
+  five.transitions.push({action:'合法放入末页片 · 索引隐藏',to:'j21-index-four',input:{type:'sequence',inputs}});
+  const four=register(g,{...fourState,id:'j21-index-four',title:'8/20 · 4/4索引隐藏',note:'',issueIds:g.issueIds,transitions:[]});
+  next(g,four,'j21-index-five-restored','撤销 · 回5/5且索引恢复',{type:'undo'});
+}
+{
   const g=group('hint-session','主动分层 · 定位与有效性',['JG-08','JG-11']);
   const s=root(g,'j21-initial','未选择 · 提示按固定优先单','J21');
   sequence(g,s,[
     ['hint-observe','第一层 · 观察轮廓',{type:'hint'}],
     ['hint-relation','第二层 · 比较两条证据',{type:'hint-next'}],
-    ['hint-locate','第三层 · 先请求查看第7页',{type:'hint-next'},'尚未展示答案，不记辅助。'],
-    ['hint-revealed','主动定位 · 具体片与槽位',{type:'hint-locate'},'此刻首次展示具体答案，标记本次辅助。'],
+    ['hint-locate','第三层 · 目标在第7页，尚未揭示',{type:'hint-next'},'尚未展示答案，不记辅助。'],
+    ['hint-arrived','普通到页 · 已到第7页仍未揭示',{type:'hint-locate'},'跨页只浏览；须再主动显示一步。'],
+    ['hint-revealed','主动揭示 · 具体片与槽位',{type:'hint-reveal'},'此刻首次展示具体答案，标记本次辅助。'],
     ['hint-collapsed','收起 · 本页轻标记保留',{type:'hint-hide'}],
     ['hint-reopened','再展开 · 同层同目标',{type:'hint'}],
     ['hint-away','手动离页 · 暂藏答案标记',{type:'page',page:6}],
     ['hint-return','手动回页 · 恢复标记不重选',{type:'page',page:7}],
     ['hint-reselected','点提示目标 · 才能旋转',{type:'select',id:j19}],
-    ['hint-rotated','旋转 · 清除旧会话',{type:'rotate'}],
+    ['hint-rotated','同目标旋转 · 保留答案并刷新转数',{type:'rotate'}],
   ]);
   next(g,'hint-return','hint-other-selected','改选另一片 · 清除会话',{type:'select',id:j20});
   next(g,'hint-revealed','hint-clear-selection','点空白 · 清除会话',{type:'clear-selection'});
   next(g,'hint-revealed','hint-invalid','数据失效 · 仍可看参考图',{type:'hint-invalid'});
   next(g,'hint-revealed','hint-resumed','续局 · 辅助保留会话清空',{type:'resume'});
   next(g,'hint-resumed','hint-resume-request','续局后主动请求 · 重新从第一层',{type:'hint'});
-  next(g,'hint-rotated','hint-rotate-request','旋转后主动请求 · 重新从第一层',{type:'hint'});
+  next(g,'hint-other-selected','hint-rotate-request','改选后主动请求 · 重新从第一层',{type:'hint'});
   next(g,'hint-revealed','hint-teaching-open','回看短纸签 · 暂藏答案但不锁操作',{type:'teaching',lesson:'J07'});
   next(g,'hint-teaching-open','hint-teaching-closed','收起短纸签 · 恢复有效答案',{type:'teaching-hide'});
   const lift=next(g,'hint-revealed','hint-drag','拿起目标 · 暂藏纸签与答案',{type:'lift',id:j19});
@@ -302,6 +362,19 @@ const j4=idAt('J04',2,1),j7=idAt('J07',1,2),j19=idAt('J21',3,1),j20=idAt('J21',3
   register(g,{...placed,id:'hint-placed',title:'正确放置 · 会话清空',note:'辅助标记保留，候选压紧。',issueIds:g.issueIds,transitions:[]});
   next(g,'hint-placed','hint-after-place','放置后主动重新请求第一层',{type:'hint'});
   next(g,'hint-after-place','hint-undo','撤销 · 不复活旧答案',{type:'undo'});
+}
+{
+  const g=group('hint-rotation','已揭示同目标 · 连续转向保留答案',['JG-08','JG-11']);
+  const target=idAt('J21',4,0);
+  const s=root(g,'hint-turn-3','第4页目标90° · 还需顺转3次','J21',[
+    {type:'page',page:4},{type:'select',id:target},{type:'hint'},{type:'hint-next'},{type:'hint-next'},{type:'hint-reveal'},
+  ]);
+  sequence(g,s,[
+    ['hint-turn-2','同目标180° · 还需2次',{type:'rotate'}],
+    ['hint-turn-1','同目标270° · 还需1次',{type:'rotate'}],
+    ['hint-turn-0','同目标0° · 朝向已正确',{type:'rotate'}],
+  ]);
+  next(g,'hint-turn-2','hint-turn-other-selected','改选同页另一片 · 清除旧答案',{type:'select',id:idAt('J21',1,3)});
 }
 {
   const g=group('teaching','首教内容与自主收起／跳过／回看',['JG-08']);
@@ -329,7 +402,7 @@ const j4=idAt('J04',2,1),j7=idAt('J07',1,2),j19=idAt('J21',3,1),j20=idAt('J21',3
   ]);
   next(g,'system-restart','system-restarted','确认重开 · 新尝试',{type:'restart'});
   const fail=root(g,'save-failed-error','未保存警告与短错误共存','J07',[
-    {type:'hint'},{type:'hint-next'},{type:'hint-next'},{type:'hint-locate'},
+    {type:'hint'},{type:'hint-next'},{type:'hint-next'},{type:'hint-locate'},{type:'hint-reveal'},
     {type:'lift',id:puzzles.J07.hintOrder[0]},{type:'preview',kind:'outside'},{type:'release'},{type:'save-failed'},
   ]);
   sequence(g,fail,[['save-retrying','主动重试 · 仍未标已保存',{type:'retry'}],['save-success','写入成功 · 已保存',{type:'saved'}],['save-error-expired','短错误消失 · 提示恢复',{type:'clear-error'}],['save-resumed','离开后续局 · 清空提示',{type:'resume'}]]);

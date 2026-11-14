@@ -1,0 +1,175 @@
+import test, { before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+
+const expectedFiles = [
+  'board-states/board-master-lowfi.png', 'board-states/board-states-lowfi.png', 'board-states/capacity-lowfi.png',
+  'piece-controls/piece-controls-lowfi.png', 'hint-drawer/hint-drawer-lowfi.png', 'hint-drawer/hint-monetization-lowfi.png',
+  'onboarding/onboarding-lowfi.png', 'session-menu/gameplay-guide-lowfi.png', 'completion/completion-lowfi.png',
+  'session-menu/session-menu-lowfi.png',
+];
+const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'sc-planning-render-test-'));
+const outputs = [path.join(temp, 'one'), path.join(temp, 'two')];
+let manifests = [];
+
+function run(output) {
+  const result = spawnSync(process.env.PYTHON ?? 'python', ['-B', 'demo/tools/star-chart-puzzle-planning/render.py', '--output', output], { cwd: process.cwd(), encoding: 'utf8' });
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  return JSON.parse(fs.readFileSync(path.join(output, 'lowfi-manifest.json'), 'utf8'));
+}
+const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+const right = rect => rect[0] + rect[2];
+const bottom = rect => rect[1] + rect[3];
+const gap = (a, b) => Math.max(0, Math.max(a[0], b[0]) - Math.min(right(a), right(b)), Math.max(a[1], b[1]) - Math.min(bottom(a), bottom(b)));
+
+before(() => { manifests = outputs.map(run); });
+after(() => { fs.rmSync(temp, { recursive: true, force: true }); });
+
+test('generator writes ten non-empty PNGs with reproducible per-frame evidence', () => {
+  const manifest = manifests[0];
+  assert.equal(manifest.kind, 'star-chart-planning-lowfi');
+  assert.equal(manifest.designOnly, true);
+  assert.equal(manifest.deviceRun, false);
+  assert.equal(manifest.hostVerified, false);
+  assert.deepEqual(manifest.files.map(file => file.file).sort(), [...expectedFiles].sort());
+  for (const file of manifest.files) {
+    const bytes = fs.readFileSync(path.join(outputs[0], file.file));
+    assert.ok(bytes.length > 1000, file.file);
+    assert.equal(sha(bytes), file.sha256);
+    assert.equal(bytes.readUInt32BE(16), file.width);
+    assert.equal(bytes.readUInt32BE(20), file.height);
+    assert.ok(file.frames.length > 0);
+    for (const frame of file.frames) {
+      assert.ok(frame.id && frame.sourceSha256 && Array.isArray(frame.actions));
+      assert.ok(frame.stateId || frame.transactionId);
+      assert.ok(frame.viewport[0] > 0 && frame.viewport[1] > 0);
+      assert.ok(frame.regions && frame.checks);
+    }
+  }
+});
+
+test('scene geometry preserves touch targets, gaps, board centering, fixed tray slots and text bounds', () => {
+  const frames = manifests[0].files.flatMap(file => file.frames);
+  const slots = new Map();
+  for (const frame of frames) {
+    const regions = frame.regions;
+    assert.ok(frame.checks.textOverflow === 0, `${frame.id}: ${frame.checks.overflows?.join(', ')}`);
+    assert.equal(frame.checks.hostCapabilityClaimed, false);
+    const board = regions.board;
+    assert.ok(Math.abs(board[0] + board[2] / 2 - frame.viewport[0] / 2) < 0.01, frame.id);
+    for (const [name, rect] of Object.entries(regions)) {
+      if (name.startsWith('touch:')) {
+        assert.ok(rect[2] >= 44 && rect[3] >= 44, `${frame.id}/${name}: ${rect}`);
+      }
+    }
+    for (const [a, b] of [['touch:back', 'touch:menu'], ['touch:rotate', 'touch:undo'], ['touch:undo', 'touch:hint'], ['touch:page-previous', 'touch:tray-0'], ['touch:tray-2', 'touch:page-next']]) {
+      if (regions[a] && regions[b]) assert.ok(gap(regions[a], regions[b]) >= 8, `${frame.id}: ${a}/${b}`);
+    }
+    if (regions['touch:hint'] && regions['touch:reference']) assert.ok(regions['touch:reference'][1] - bottom(regions['touch:hint']) >= 8, frame.id);
+    assert.ok(regions.capsule[2] >= 96 && regions.capsule[3] >= 32);
+    assert.ok(Math.abs(bottom(regions.bottom) + frame.checks.safeBottom - frame.viewport[1]) < 0.01, frame.id);
+    const key = frame.viewport.join('x');
+    const current = [0, 1, 2].map(index => regions[`touch:tray-${index}`]);
+    if (slots.has(key)) assert.deepEqual(current, slots.get(key), frame.id);
+    else slots.set(key, current);
+  }
+});
+
+test('visual review constraints keep labels textual, hints legible, teaching visible and tray titles clear', () => {
+  const frames = manifests[0].files.flatMap(file => file.frames);
+  const controls = frames.flatMap(frame => frame.checks.controls ?? []);
+  const labels = new Set(controls.map(control => control.label));
+  for (const label of ['返回', '菜单', '前页', '后页']) assert.ok(labels.has(label), label);
+  for (const label of ['☰', '‹', '›']) assert.ok(!labels.has(label), label);
+  for (const control of controls) assert.ok([...control.label].length <= 4, control.label);
+  for (const frame of frames) {
+    assert.ok(frame.regions.trayTitle, `${frame.id}: tray title region`);
+    assert.ok(right(frame.regions.trayTitle) <= frame.regions['touch:tray-0'][0], `${frame.id}: tray title overlaps first piece`);
+    if (frame.stateId?.startsWith('j04-hint-') && frame.viewport[0] === 320) assert.ok(frame.checks.hintFontSize >= 10, frame.id);
+    if (['teaching-j01', 'teaching-j03', 'teaching-j07', 'teaching-review'].includes(frame.stateId)) assert.equal(frame.checks.teachingVisible, true, frame.id);
+    if (['teaching-collapsed', 'teaching-skipped'].includes(frame.stateId)) assert.equal(frame.checks.teachingVisible, false, frame.id);
+    if (frame.transactionId || ['modal', 'guide'].includes(frame.region)) assert.equal(frame.checks.modalKeepsContext, true, frame.id);
+  }
+});
+
+test('index cards and guide dots declare real actions and touch targets', () => {
+  const frames = manifests[0].files.flatMap(file => file.frames);
+  const index = frames.find(frame => frame.id === 'capacity-index-open');
+  for (let page = 1; page <= 7; page++) {
+    const region = index.regions[`touch:index-page-${page}`];
+    assert.ok(region && region[2] >= 44 && region[3] >= 44, `index page ${page}`);
+    assert.ok(index.checks.controls.some(control => control.action?.type === 'index-page' && control.action.page === page), `index action ${page}`);
+  }
+  for (const frame of frames.filter(frame => frame.region === 'guide')) {
+    for (let page = 1; page <= 5; page++) {
+      const region = frame.regions[`touch:guide-page-${page}`];
+      assert.ok(region && region[2] >= 44 && region[3] >= 44, `${frame.id} page ${page}`);
+      assert.ok(frame.checks.controls.some(control => control.action?.type === 'guide-page' && control.action.page === page), `${frame.id} action ${page}`);
+    }
+  }
+  for (const id of ['capacity-j21-390', 'capacity-j21-430']) {
+    const frame = frames.find(item => item.id === id);
+    assert.equal(frame.regions['touch:index'], undefined, id);
+    assert.equal(frame.checks.controls.some(control => control.label === '索引'), false, id);
+  }
+});
+
+test('a dragged piece is a neutral tray placeholder, never a second full image', () => {
+  const frames = manifests[0].files.flatMap(file => file.frames);
+  for (const id of ['board-j04-lift', 'board-j04-valid']) {
+    const frame = frames.find(item => item.id === id);
+    assert.ok(frame.checks.placeholderIds.includes('J04-r2c1'), id);
+    assert.equal(frame.checks.trayImageIds.includes('J04-r2c1'), false, id);
+  }
+});
+
+test('protected output paths are rejected without opening the renderer', () => {
+  const result = spawnSync(process.env.PYTHON ?? 'python', ['-I', '-c', "import runpy; ns=runpy.run_path('demo/tools/star-chart-puzzle-planning/render.py'); ns['validate_output'](ns['ROOT'] / 'docs/game-design/gameplay/star-chart-puzzle/ui-art')"], { cwd: process.cwd(), encoding: 'utf8' });
+  assert.notEqual(result.status, 0);
+});
+
+test('an injected mid-render failure leaves the previous formal output untouched', () => {
+  const output = fs.mkdtempSync(path.join(os.tmpdir(), 'sc-planning-atomic-'));
+  const sentinel = path.join(output, 'board-states/board-master-lowfi.png');
+  fs.mkdirSync(path.dirname(sentinel), { recursive: true });
+  fs.writeFileSync(sentinel, 'previous formal image');
+  fs.writeFileSync(path.join(output, 'lowfi-manifest.json'), '{"previous":true}\n');
+  const before = [sha(fs.readFileSync(sentinel)), sha(fs.readFileSync(path.join(output, 'lowfi-manifest.json')))];
+  const result = spawnSync(process.env.PYTHON ?? 'python', ['-B', 'demo/tools/star-chart-puzzle-planning/render.py', '--output', output], { cwd: process.cwd(), encoding: 'utf8', env: { ...process.env, SC_LOFI_TEST_FAIL_AFTER: '2' } });
+  assert.notEqual(result.status, 0, result.stdout + result.stderr);
+  assert.deepEqual([sha(fs.readFileSync(sentinel)), sha(fs.readFileSync(path.join(output, 'lowfi-manifest.json')))], before);
+});
+
+test('a missing explicit font and an overflowing frame fail closed', () => {
+  for (const env of [{ SC_LOFI_FONT: 'Z:/missing/font.ttf', SC_LOFI_FONT_BOLD: 'Z:/missing/font.ttf' }, { SC_LOFI_TEST_LONG_COPY: '1' }]) {
+    const output = fs.mkdtempSync(path.join(os.tmpdir(), 'sc-planning-fail-'));
+    const result = spawnSync(process.env.PYTHON ?? 'python', ['-B', 'demo/tools/star-chart-puzzle-planning/render.py', '--output', output], { cwd: process.cwd(), encoding: 'utf8', env: { ...process.env, ...env } });
+    assert.notEqual(result.status, 0, `${JSON.stringify(env)}: ${result.stdout}${result.stderr}`);
+  }
+});
+
+test('publication preserves non-generated Markdown and succeeds without replacing the directory', () => {
+  const output = fs.mkdtempSync(path.join(os.tmpdir(), 'sc-planning-preserve-docs-'));
+  const document = path.join(output, 'README.md');
+  const nested = path.join(output, 'board-states/board-states.md');
+  fs.mkdirSync(path.dirname(nested), { recursive: true });
+  fs.writeFileSync(document, '# 保留此策划文档\n');
+  fs.writeFileSync(nested, '# 保留此专项文档\n');
+  const result = spawnSync(process.env.PYTHON ?? 'python', ['-B', 'demo/tools/star-chart-puzzle-planning/render.py', '--output', output], { cwd: process.cwd(), encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.equal(fs.readFileSync(document, 'utf8'), '# 保留此策划文档\n');
+  assert.equal(fs.readFileSync(nested, 'utf8'), '# 保留此专项文档\n');
+});
+
+test('two independent renders are byte-identical including their manifests', () => {
+  for (const file of expectedFiles) {
+    const one = fs.readFileSync(path.join(outputs[0], file));
+    const two = fs.readFileSync(path.join(outputs[1], file));
+    assert.equal(sha(one), sha(two), file);
+  }
+  assert.equal(sha(fs.readFileSync(path.join(outputs[0], 'lowfi-manifest.json'))), sha(fs.readFileSync(path.join(outputs[1], 'lowfi-manifest.json'))));
+});
