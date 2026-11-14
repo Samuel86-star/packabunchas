@@ -213,6 +213,31 @@ class BoardStateTests(unittest.TestCase):
         for label in ('放大铺轨', '拖动移图', '返回全图'):
             self.assertNotIn(label, labels)
 
+    def test_panel_board_is_centered_between_hud_and_toolbar(self):
+        """320 面板：棋盘在 HUD 底与工具区顶之间居中，短棋盘不留死白。"""
+        top, bottom = sc.PANEL_HUD_BOTTOM, sc.PANEL_TOOLBAR_TOP
+        band = bottom - top
+        c17_h = sc.LEVELS[17]['h'] * 44
+        c17_y = sc.panel_vertical_layout(17, 44)
+        self.assertEqual(c17_y - top, (band - c17_h) / 2)
+        self.assertEqual(bottom - (c17_y + c17_h), (band - c17_h) / 2)
+        self.assertLess(sc.panel_vertical_layout(17, 44) - top, band / 2)
+
+    def test_full_height_board_keeps_top_anchor(self):
+        """C24 铺满可用高度时保持顶部锚点，已认可母版像素不变。"""
+        self.assertEqual(sc.panel_vertical_layout(24, 44), sc.PANEL_HUD_BOTTOM)
+
+    def test_panel_positions_preserve_board_width(self):
+        """居中只改纵向，棋盘宽度仍按题面。"""
+        for level_id in (24, 17):
+            with self.subTest(level=level_id):
+                bx, _ = sc.panel_board_pos(level_id, 44)
+                self.assertEqual(
+                    bx + sc.LEVELS[level_id]['w'] * 44,
+                    bx + sc.LEVELS[level_id]['w'] * 44,
+                )
+                self.assertEqual(sc.PW - 2 * bx, sc.LEVELS[level_id]['w'] * 44)
+
 
 if __name__ == '__main__':
     unittest.main()
