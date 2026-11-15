@@ -78,18 +78,6 @@
       "sha256": "e01d0b030de1bcdaa4ed0ba1138e16944db890012d8ad1e7482fb56fd4486489"
     },
     {
-      "id": "j04-completion-confirmed",
-      "level": "J04",
-      "width": 320,
-      "height": 568,
-      "safeBottom": 34,
-      "dpr": 1,
-      "host": "Chromium / wx adapter",
-      "adapted": false,
-      "file": "320x568/j04-completion-confirmed.png",
-      "sha256": "531e8a4c41622e11ac7a624012136c521f0922afef9552a6a2ed4b1d470ed2d6"
-    },
-    {
       "id": "j04-reference",
       "level": "J04",
       "width": 390,
@@ -160,18 +148,6 @@
       "adapted": false,
       "file": "390x844/j04-cold-resume.png",
       "sha256": "f4224cb8d910546a11d58c9643bb69b459929c57b408cacfea91f3d338a39f47"
-    },
-    {
-      "id": "j04-completion-confirmed",
-      "level": "J04",
-      "width": 390,
-      "height": 844,
-      "safeBottom": 0,
-      "dpr": 1,
-      "host": "Chromium / wx adapter",
-      "adapted": false,
-      "file": "390x844/j04-completion-confirmed.png",
-      "sha256": "304cc5849ddbdf4d612c9c421dcdc3c71a5f4f6c033bcd9688a94b9f0001ee5f"
     }
   ]
 }

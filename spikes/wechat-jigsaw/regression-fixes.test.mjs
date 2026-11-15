@@ -39,7 +39,7 @@ test('default game.js back renders an operable route and re-enters J04',async()=
 });
 
 test('pending and confirmed completion exits render the same operable route',async()=>{
- for(const writeMode of ['pending','confirmed']){const h=await openDefault('J04',{writeMode});complete(h);h.game.advanceTime(500);assert.equal(h.state().session.resultStatus,writeMode);tap(h,'leave');assert.equal(h.state().view,'route');assert.equal(h.state().painted.route,true);tap(h,'enter-J04');assert.equal(h.state().view,'play');}
+ for(const writeMode of ['pending','confirmed']){const h=await openDefault('J04',{writeMode});complete(h);h.game.advanceTime(1700);assert.equal(h.state().session.resultStatus,writeMode);tap(h,'leave');assert.equal(h.state().view,'route');assert.equal(h.state().painted.route,true);tap(h,'enter-J04');assert.equal(h.state().view,'play');}
 });
 
 test('deferred share success after Hide and Show persists the entitlement and counts once on re-request',async()=>{
@@ -58,8 +58,8 @@ test('ordinary save failure hides restore-old while restart failure preserves it
 });
 
 test('completion finishes normally, resumes after Hide and supports skip and reduced motion',async()=>{
- await withClock(async(tasks,fire)=>{const h=await open();complete(h);assert.equal(tasks.size,1);fire();assert.equal(h.state().session.state.phase,'complete');});
- await withClock(async(tasks,fire)=>{const h=await open();complete(h);assert.equal(h.state().session.state.phase,'completing');h.listeners.Hide();assert.equal(tasks.size,0);h.listeners.Show();assert.equal(tasks.size,1);fire();assert.equal(h.state().session.state.phase,'complete');});
+ await withClock(async(tasks,fire)=>{const h=await open();complete(h);assert.equal([...tasks.values()].filter(task=>task.ms>16).length,1);fire();assert.equal(h.state().session.state.phase,'complete');});
+ await withClock(async(tasks,fire)=>{const h=await open();complete(h);assert.equal(h.state().session.state.phase,'completing');h.listeners.Hide();assert.equal([...tasks.values()].filter(task=>task.ms>16).length,0);h.listeners.Show();assert.equal([...tasks.values()].filter(task=>task.ms>16).length,1);fire();assert.equal(h.state().session.state.phase,'complete');});
  await withClock(async()=>{const h=await open();complete(h);tap(h,'skip-animation');assert.equal(h.state().session.state.phase,'complete');});
  await withClock(async()=>{const h=await open();tap(h,'menu');tap(h,'preference-reducedMotion');tap(h,'continue');complete(h);assert.equal(h.state().session.state.phase,'complete');});
 });

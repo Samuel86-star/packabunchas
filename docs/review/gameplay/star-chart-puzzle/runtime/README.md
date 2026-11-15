@@ -4,7 +4,7 @@
 
 ## 最终认可构建
 
-实采来自独立试玩包在 Chromium 微信 API 适配宿主中的运行画面。两档均为 DPR 1，320×568 的底部安全区为 34 px，390×844 为 0 px。[本轮托盘与拖放采图清单](capture-tray-manifest.json)和[此前认可状态清单](capture-manifest.json)分别记录构建身份、帧尺寸和原图 SHA-256。
+实采来自独立试玩包在 Chromium 微信 API 适配宿主中的运行画面。两档均为 DPR 1，320×568 的底部安全区为 34 px，390×844 为 0 px。[完成演出采图清单](capture-completion-manifest.json)、[托盘与拖放采图清单](capture-tray-manifest.json)和[此前认可状态清单](capture-manifest.json)分别记录构建身份、帧尺寸和原图 SHA-256。
 
 | 实采状态 | 320×568 | 390×844 |
 | --- | --- | --- |
@@ -18,9 +18,14 @@
 | J01 具体一步已揭示 | [小屏](320x568/j01-step-revealed.png) | [标准屏](390x844/j01-step-revealed.png) |
 | J04 重玩后撤销 | [小屏](320x568/j04-restart-undone.png) | [标准屏](390x844/j04-restart-undone.png) |
 | J04 冷启动续局 | [小屏](320x568/j04-cold-resume.png) | [标准屏](390x844/j04-cold-resume.png) |
+| J01 通用演出，暖金光从实际落点扫过航图 | [小屏](320x568/j01-finish-generic-wave.png) | [标准屏](390x844/j01-finish-generic-wave.png) |
+| J01 通用演出，铜框与四角亮起 | [小屏](320x568/j01-finish-generic-peak.png) | [标准屏](390x844/j01-finish-generic-peak.png) |
+| J01 通用演出，完成回执 | [小屏](320x568/j01-finish-generic-receipt.png) | [标准屏](390x844/j01-finish-generic-receipt.png) |
+| J04 画内标记演出，金光扫过原画航迹 | [小屏](320x568/j04-finish-illuminated.png) | [标准屏](390x844/j04-finish-illuminated.png) |
+| J04 画内标记演出，灯塔与星芒亮起 | [小屏](320x568/j04-finish-peak.png) | [标准屏](390x844/j04-finish-peak.png) |
 | J04 完成回执 | [小屏](320x568/j04-completion-confirmed.png) | [标准屏](390x844/j04-completion-confirmed.png) |
 
-本轮两档共 12 组触控回归通过，覆盖 J21 横滑、归位、首末页、反向与取消，以及 J04 最后一片横移起手后上拖、11/12→12/12、完成回执及退出。小屏返回与菜单触区保持 44×44 px。
+本轮两档共 14 组触控回归通过。J01 使用通用演出，J04 使用同一完成流程及可选的画内标记。两档均检查了合法落位、演出各阶段和完成回执，并回归了 J21 横滑、末片拖放、重玩撤销以及续局。
 
 顶部「已拼合」及数字使用随包的 `storybook-display.ttf`，回执标题、说明及按钮使用随包文楷。[计数与认可稿并排局部](count-detail-paired.png)记录此前字体核对。以下各节保留接入和历轮复验记录。
 

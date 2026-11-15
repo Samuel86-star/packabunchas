@@ -29,3 +29,22 @@ export const STAR_CHART_ART={
 };
 for(const level of ['j01','j04','j07','j21'])STAR_CHART_ART[`net-${level}`]=source(`assets/art/journal-source/play/star-chart-puzzle/${level}.png`,`${level}.png`,0,0,{kind:'level'});
 for(const size of [320,390])for(let page=1;page<=5;page++)STAR_CHART_ART[`guide-0${page}-${size}`]=source(`${production}/guide-0${page}-${size}.png`,`guide-0${page}-${size}.png`,size===320?256:312,size===320?227:353,{kind:'guide',profile:size});
+
+// Points are normalized to the uncut picture. Size is relative to picture width.
+export const STAR_CHART_FINISH_MARKS={
+ J04:{
+  route:[[.242,.514],[.196,.494],[.172,.466],[.191,.437],[.248,.408],[.325,.384],[.418,.361],[.511,.339],[.566,.316],[.571,.285],[.548,.259],[.489,.232],[.435,.210],[.413,.188],[.443,.169],[.497,.161],[.555,.163],[.609,.173],[.637,.181]],
+  lights:[
+   {x:.786,y:.186,size:.16,strength:.47,start:750,duration:540},
+   ...[.714,.744,.796,.835,.869].map(x=>({x,y:.193,size:.020,strength:.82,start:750,duration:540})),
+   {x:.855,y:.607,size:.18,strength:.62,start:905,duration:535},
+   {x:.855,y:.822,size:.095,strength:.36,start:905,duration:535},
+   ...[[.262,.764],[.320,.763],[.380,.766]].map(([x,y])=>({x,y,size:.052,strength:.53,start:1020,duration:430})),
+  ],
+  stars:[
+   {x:.855,y:.607,size:.052,strength:1,start:905,duration:535},
+   ...[[.196,.335,920,.030],[.384,.258,980,.024],[.412,.443,1030,.030],[.604,.380,1080,.030],[.575,.077,1120,.027],[.608,.172,1160,.025]]
+    .map(([x,y,start,size])=>({x,y,start,size,strength:.88,duration:340})),
+  ],
+ },
+};

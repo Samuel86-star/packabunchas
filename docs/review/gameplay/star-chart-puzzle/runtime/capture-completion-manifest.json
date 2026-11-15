@@ -1,0 +1,141 @@
+{
+  "build": {
+    "sha256": "72eb27b0afb9853ebd0a881547590b8c2df318a5b83251bd272bf4def0aa0fd8",
+    "commit": "9adb85c55cd649fe7c64dc119194e9bbea383bff",
+    "dirty": true
+  },
+  "frames": [
+    {
+      "id": "j01-finish-generic-wave",
+      "level": "J01",
+      "width": 320,
+      "height": 568,
+      "safeBottom": 34,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "file": "320x568/j01-finish-generic-wave.png",
+      "sha256": "bf92a14754680000db496a5cc4f6c5ca4e158c1ce6e46e5d69b1c55446af9c6b"
+    },
+    {
+      "id": "j01-finish-generic-peak",
+      "level": "J01",
+      "width": 320,
+      "height": 568,
+      "safeBottom": 34,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "file": "320x568/j01-finish-generic-peak.png",
+      "sha256": "afcb0a5da78be58ba59c5e49134fe5fca4f83e2844d96280a618f38f3fb6648d"
+    },
+    {
+      "id": "j01-finish-generic-receipt",
+      "level": "J01",
+      "width": 320,
+      "height": 568,
+      "safeBottom": 34,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "file": "320x568/j01-finish-generic-receipt.png",
+      "sha256": "6570b1c0cf5c434b702295c55ddca1b4875e0065c33af02e7147e76dc7f1c3a9"
+    },
+    {
+      "id": "j04-finish-illuminated",
+      "level": "J04",
+      "width": 320,
+      "height": 568,
+      "safeBottom": 34,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "file": "320x568/j04-finish-illuminated.png",
+      "sha256": "bafb7eeb11c4c706264eb7e47213f3ac168f2d25e921417d3bcd753fad341eeb"
+    },
+    {
+      "id": "j04-finish-peak",
+      "level": "J04",
+      "width": 320,
+      "height": 568,
+      "safeBottom": 34,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "file": "320x568/j04-finish-peak.png",
+      "sha256": "2f1fbd3fb8ac26a081837ba3212518dbba384d095e2f1529ffdf2a6b7803a952"
+    },
+    {
+      "id": "j04-finish-receipt",
+      "level": "J04",
+      "width": 320,
+      "height": 568,
+      "safeBottom": 34,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "file": "320x568/j04-completion-confirmed.png",
+      "sha256": "48ac7d51d0396dba909a9bb3fa55daa5004e98e720c76bd0c7c59065083bccfe"
+    },
+    {
+      "id": "j01-finish-generic-wave",
+      "level": "J01",
+      "width": 390,
+      "height": 844,
+      "safeBottom": 0,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "file": "390x844/j01-finish-generic-wave.png",
+      "sha256": "06aa05a776e446cf709314a0909b7e4528412ce153dfed84640e1175547d1240"
+    },
+    {
+      "id": "j01-finish-generic-peak",
+      "level": "J01",
+      "width": 390,
+      "height": 844,
+      "safeBottom": 0,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "file": "390x844/j01-finish-generic-peak.png",
+      "sha256": "b49b34a2ecc3ad0675234726896a97c6d1b5657ad4d0d59e4d39ec988a321b32"
+    },
+    {
+      "id": "j01-finish-generic-receipt",
+      "level": "J01",
+      "width": 390,
+      "height": 844,
+      "safeBottom": 0,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "file": "390x844/j01-finish-generic-receipt.png",
+      "sha256": "00fa18778a2a3c5aac4660f426105d0aee116243ae0acb9821731e2eeca469c1"
+    },
+    {
+      "id": "j04-finish-illuminated",
+      "level": "J04",
+      "width": 390,
+      "height": 844,
+      "safeBottom": 0,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "file": "390x844/j04-finish-illuminated.png",
+      "sha256": "51688133374c2fd152bb70293a4441be062b04eab09f6a0a768ac717a50a8221"
+    },
+    {
+      "id": "j04-finish-peak",
+      "level": "J04",
+      "width": 390,
+      "height": 844,
+      "safeBottom": 0,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "file": "390x844/j04-finish-peak.png",
+      "sha256": "3094b9ece3e348cf45faea8824d20f2edbd800c0d701891664b754604eec69b4"
+    },
+    {
+      "id": "j04-finish-receipt",
+      "level": "J04",
+      "width": 390,
+      "height": 844,
+      "safeBottom": 0,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "file": "390x844/j04-completion-confirmed.png",
+      "sha256": "304cc5849ddbdf4d612c9c421dcdc3c71a5f4f6c033bcd9688a94b9f0001ee5f"
+    }
+  ]
+}

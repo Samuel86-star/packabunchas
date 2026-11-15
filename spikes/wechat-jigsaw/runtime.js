@@ -1,7 +1,7 @@
 const {createStarChartSession}=require('./dist/demo/star-chart-puzzle/session.js');
 const {getStarChartLevel}=require('./dist/demo/star-chart-puzzle/levels.js');
 const {render,renderRoute,rectContains}=require('./dist/demo/star-chart-puzzle/presentation.js');
-const {STAR_CHART_ART}=require('./dist/demo/star-chart-puzzle/art.js');
+const {STAR_CHART_ART,STAR_CHART_FINISH_MARKS}=require('./dist/demo/star-chart-puzzle/art.js');
 
 async function createPreview(wx,canvas,{levelId:levelIdInput='J04',host={}}={}){
  const c=canvas.getContext('2d'),storage={getItem:key=>wx.getStorageSync(key)||null,setItem:(key,value)=>wx.setStorageSync(key,value)},sessions=new Map();
@@ -9,7 +9,8 @@ async function createPreview(wx,canvas,{levelId:levelIdInput='J04',host={}}={}){
  function makeSession(id){if(!sessions.has(id))sessions.set(id,createStarChartSession({level:getStarChartLevel(id),storage,key:`packabunchas.wechat.jigsaw-preview.v1.${id}`,host:host.write?host:null}));return sessions.get(id);}
  let session=makeSession(levelId);
  const audio=host.audio??(typeof wx.createInnerAudioContext==='function'&&typeof wx.createWebAudioContext==='function'?require('./dist/demo/audio.js').createGameAudio({createAudio:()=>wx.createInnerAudioContext(),createContext:()=>wx.createWebAudioContext(),resolve:file=>'assets/audio/'+file,now:()=>performance.now(),onError:()=>{}}):null);
- const assets=new Map(),ui={pressed:null,drag:null,trayOffset:0};let frame=null,painted=null,active=null,hidden=false,closed=false,view='play',finishTimer=null,finishRemaining=450,finishStartedAt=0;
+ const finishDuration=()=>STAR_CHART_FINISH_MARKS[levelId]?1700:1550;
+ const assets=new Map(),ui={pressed:null,drag:null,trayOffset:0,finishVisual:null};let frame=null,painted=null,active=null,hidden=false,closed=false,view='play',finishTimer=null,finishRemaining=finishDuration(),finishStartedAt=0;
  const requestFrame=callback=>typeof requestAnimationFrame==='function'?requestAnimationFrame(callback):setTimeout(callback,16);
  let trayFramePending=false,traySettle=null;
  const commonAssets=Object.entries(STAR_CHART_ART).filter(([,spec])=>!spec.kind).map(([id])=>id);
@@ -45,11 +46,34 @@ async function createPreview(wx,canvas,{levelId:levelIdInput='J04',host={}}={}){
  function point(touch){return {x:touch.clientX??touch.x??touch.pageX,y:touch.clientY??touch.y??touch.pageY};}
  function touchOf(event,id,end=false){const matches=touch=>id===undefined||touch.identifier===id;return Array.from(event.changedTouches??[]).find(matches)??(end?undefined:Array.from(event.touches??[]).find(matches));}
  function hitAt(p){return painted?.hits.findLast(hit=>rectContains(p,hit));}
- function clearFinish(reset=true){if(finishTimer!==null){clearTimeout(finishTimer);finishTimer=null;}if(reset)finishRemaining=450;}
+ function clearFinish(reset=true){
+  if(finishTimer!==null){clearTimeout(finishTimer);finishTimer=null;}
+  if(reset){finishRemaining=finishDuration();ui.finishVisual=null;}
+ }
  function pauseFinish(){if(finishTimer===null)return;finishRemaining=Math.max(0,finishRemaining-(performance.now()-finishStartedAt));clearFinish(false);}
- function scheduleFinish(){clearFinish(false);if(session.snapshot().state.phase!=='completing'||host.manualCompletion)return;if(session.snapshot().preferences.reducedMotion){session.dispatch({type:'skip-animation'});clearFinish();draw();return;}finishStartedAt=performance.now();finishTimer=setTimeout(()=>{finishTimer=null;finishRemaining=0;if(!closed&&session.snapshot().state.phase==='completing'){session.dispatch({type:'finish'});clearFinish();draw();}},finishRemaining);}
+ let finishFramePending=false;
+ function drawFinishFrame(){
+  if(finishFramePending||finishTimer===null||!ui.finishVisual||hidden||closed)return;
+  finishFramePending=true;requestFrame(()=>{
+   finishFramePending=false;
+   if(finishTimer===null||!ui.finishVisual||hidden||closed)return;
+   ui.finishVisual.elapsed=Math.min(finishDuration(),finishDuration()-finishRemaining+performance.now()-finishStartedAt);
+   draw();drawFinishFrame();
+  });
+ }
+ function finish(action='finish'){
+  if(session.snapshot().state.phase!=='completing')return;
+  clearFinish();session.dispatch({type:action});draw();
+ }
+ function scheduleFinish(){
+  clearFinish(false);const snapshot=session.snapshot();
+  if(snapshot.state.phase!=='completing')return;
+  if(snapshot.preferences.reducedMotion){finish('skip-animation');return;}
+  if(host.manualCompletion)return;
+  finishStartedAt=performance.now();finishTimer=setTimeout(finish,finishRemaining);drawFinishFrame();
+ }
  function cancel(){if(session.snapshot().state.drag)session.cancelDrag();active=null;ui.drag=null;ui.pressed=null;traySettle=null;ui.trayOffset=0;draw();}
- function leave(){cancel();clearFinish();session.dispatch({type:'leave'});view='route';audio?.setScene('route');host.onExit?.(session.snapshot().exit);draw();}
+ function leave(){cancel();finish('skip-animation');clearFinish();session.dispatch({type:'leave'});view='route';audio?.setScene('route');host.onExit?.(session.snapshot().exit);draw();}
  function enterLevel(id){cancel();clearFinish();levelId=id;level=getStarChartLevel(id);session=makeSession(id);view='play';loadImage(`net-${id.toLowerCase()}`);audio?.setPreferences(session.snapshot().preferences);audio?.setScene('play');draw();}
  async function reveal(){
   const requestSession=session,result=requestSession.dispatch({type:'hint-reveal'}),key=requestSession.snapshot().hintGate?.key,targetId=key?.split('|step:').at(-1);
@@ -65,11 +89,11 @@ async function createPreview(wx,canvas,{levelId:levelIdInput='J04',host={}}={}){
   if(id==='reference'){cancel();session.dispatch({type:'open',overlay:'reference'});draw();return;}
   if(id==='guide'){session.dispatch({type:'open',overlay:'guide',page:1});draw();return;}
   if(id==='continue'||id==='close'){session.dispatch({type:'close'});draw();return;}
-  if(id==='restart'){session.dispatch({type:'restart'});audio?.play('ui');draw();return;}
+  if(id==='restart'){clearFinish();session.dispatch({type:'restart'});audio?.play('ui');draw();return;}
   if(id==='undo'||id==='rotate'||id==='hint'||id==='hint-next'||id==='hint-hide'||id==='teaching-hide'||id==='retry'||id==='restore-old'){const result=session.dispatch({type:id});if(result.ok&&['undo','rotate','hint'].includes(id))audio?.play(id==='hint'?'hint':'rotate');draw();return;}
   if(id==='teaching-skip'){session.dispatch({type:'teaching-hide',skip:true});draw();return;}
   if(id==='hint-reveal'){void reveal();draw();return;}
-  if(id==='skip-animation'){clearFinish();session.dispatch({type:'skip-animation'});draw();return;}
+  if(id==='skip-animation'){finish('skip-animation');return;}
   if(id.startsWith('preference-')){const key=id.slice(11);session.dispatch({type:'preference',key,value:!session.snapshot().preferences[key]});audio?.setPreferences(session.snapshot().preferences);draw();return;}
   if(id.startsWith('guide-page-')){session.dispatch({type:'guide-page',page:Number(id.slice(11))});draw();return;}
  }
@@ -79,7 +103,17 @@ async function createPreview(wx,canvas,{levelId:levelIdInput='J04',host={}}={}){
  }
  function boardFrame(){const b=painted.layout.board;return {x:b.x,y:b.y,width:b.w,height:b.h};}
  function movePiece(pointer,p){pointer.last=p;if(!ui.drag)return;ui.drag.center={x:p.x-pointer.grab.x*painted.layout.cell,y:p.y-pointer.grab.y*painted.layout.cell};session.previewDrag(ui.drag.center,boardFrame());}
- function endPiece(pointer,p){movePiece(pointer,p);const result=session.dropDrag(ui.drag.center,boardFrame());active=null;ui.drag=null;ui.pressed=null;audio?.play(result.ok?'drop':'reject');draw();if(result.complete)scheduleFinish();}
+ function endPiece(pointer,p){
+  movePiece(pointer,p);const {id,center}=ui.drag,result=session.dropDrag(center,boardFrame());
+  active=null;ui.drag=null;ui.pressed=null;audio?.play(result.ok?'drop':'reject');
+  if(result.complete){
+   finishRemaining=finishDuration();
+   ui.finishVisual={id,from:center,elapsed:0};
+   audio?.play('win');
+   scheduleFinish();
+  }
+  draw();
+ }
  const listeners={
   TouchStart(event){
    if(hidden||closed||!['play','route'].includes(view)||active)return;const touch=touchOf(event);if(!touch)return;
@@ -136,6 +170,12 @@ async function createPreview(wx,canvas,{levelId:levelIdInput='J04',host={}}={}){
   try{const family=wx.loadFont?.(STAR_CHART_ART[id].target);if(typeof family==='string'&&family)assets.set(key,family);}catch{}
  }
  resize();audio?.setPreferences(session.snapshot().preferences);audio?.setScene('play');if(session.snapshot().state.phase==='completing')scheduleFinish();
- return {state:()=>({view,currentGame:{id:levelId},session:session.snapshot(),ui:{pressed:ui.pressed,drag:ui.drag,trayOffset:ui.trayOffset,panel:session.snapshot().state.overlay,guidePage:session.snapshot().state.guidePage},painted,frame}),receiveReceipt(receipt){const result=session.receiveReceipt(receipt);draw();return result;},advanceTime(ms){finishRemaining=Math.max(0,finishRemaining-ms);if(finishRemaining===0&&session.snapshot().state.phase==='completing'){clearFinish();session.dispatch({type:'finish'});draw();}},destroy(){closed=true;clearFinish();cancel();session.flush();audio?.destroy();for(const [name,listener]of Object.entries(listeners))wx['off'+name]?.(listener);}};
+ return {state:()=>({view,currentGame:{id:levelId},session:session.snapshot(),ui:{pressed:ui.pressed,drag:ui.drag,trayOffset:ui.trayOffset,panel:session.snapshot().state.overlay,guidePage:session.snapshot().state.guidePage},painted,frame}),receiveReceipt(receipt){const result=session.receiveReceipt(receipt);draw();return result;},advanceTime(ms){
+  if(session.snapshot().state.phase!=='completing')return;
+  pauseFinish();finishRemaining=Math.max(0,finishRemaining-ms);
+  if(!finishRemaining){finish();return;}
+  if(ui.finishVisual)ui.finishVisual.elapsed=finishDuration()-finishRemaining;
+  scheduleFinish();draw();
+ },destroy(){closed=true;clearFinish();cancel();session.flush();audio?.destroy();for(const [name,listener]of Object.entries(listeners))wx['off'+name]?.(listener);}};
 }
 module.exports={createPreview};
