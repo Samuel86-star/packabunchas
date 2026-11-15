@@ -47,7 +47,8 @@ export async function openScenario(browser,name,{width,height,safeBottom,level='
  async function setWriteMode(writeMode){await page.evaluate(value=>{window.__jigsawHost.control.writeMode=value;},writeMode);}
  async function confirmLast(){await page.evaluate(()=>{const receipt=window.__jigsawHost.control.receipts.at(-1);window.__jigsawPreview.receiveReceipt({...receipt,status:'confirmed'});});await page.waitForTimeout(25);}
  async function reload(){actions.push({type:'reload'});await page.reload();await ready();}
- return {page,context,state,hit,tap,tapAt,capture,swipe,select,dragPiece,touchStart,touchMove,touchEnd,setWriteMode,confirmLast,reload,actions,async close(){assert.deepEqual(errors,[],`${name}: browser errors`);await context.close();}};
+ async function reopen(){actions.push({type:'reopen'});await page.goto('about:blank');await page.goto(url.href);await ready();}
+ return {page,context,state,hit,tap,tapAt,capture,swipe,select,dragPiece,touchStart,touchMove,touchEnd,setWriteMode,confirmLast,reload,reopen,actions,async close(){assert.deepEqual(errors,[],`${name}: browser errors`);await context.close();}};
 }
 
 async function runProfile(browser,width,height,safeBottom){

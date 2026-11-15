@@ -31,6 +31,8 @@ function validSnapshot(level,value,allowHistory=true){
   const candidates=level.trayOrder.filter(id=>!value.placed.includes(id));
   if(!candidates.slice((value.page-1)*3,value.page*3).includes(value.selected))return false;
  }
+ // An undo entry stores a board position, with its history kept on the parent save.
+ if(!allowHistory)return true;
  if(value.history.length!==value.placed.length-level.preset.length)return false;
  const chain=[...value.history,value];
  for(let index=0;index<value.history.length;index++){

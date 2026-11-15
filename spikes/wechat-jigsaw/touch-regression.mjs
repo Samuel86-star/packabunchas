@@ -68,6 +68,74 @@ async function run(browser,width,height,safeBottom){
   await h.capture('j01-finish-generic-receipt');
   reports.push({width,scene:'J01 generic completion without picture marks',passed:true});
  }finally{await h.close();}
- h=await openScenario(browser,`${name}-completion`,{width,height,safeBottom,level:'J04'});try{for(const id of ['J04-r2c1','J04-r3c1','J04-r2c0','J04-r3c2','J04-r2c2'])await h.dragPiece(id);await h.setWriteMode('pending');const preview=await h.dragPiece('J04-r3c0',{horizontalStart:true,previewId:'j04-last-piece-drag'});assert.equal(preview.session.state.drag?.id,'J04-r3c0');assert.equal(preview.session.view.count,11);assert.equal((await h.state()).session.view.count,12);assert.equal((await h.state()).painted.parts.finishBeat,'seat');await h.capture('j04-finish-seating');await h.page.evaluate(()=>window.__jigsawPreview.advanceTime(530));assert.equal((await h.state()).painted.parts.finishBeat,'illuminate');assert.equal((await h.state()).painted.parts.finishMarksApplied,true);await h.capture('j04-finish-illuminated');await h.page.evaluate(()=>window.__jigsawPreview.advanceTime(640));assert.equal((await h.state()).painted.parts.finishBeat,'crescendo');await h.capture('j04-finish-peak');await h.page.evaluate(()=>window.__jigsawPreview.advanceTime(280));assert.equal((await h.state()).painted.parts.finishBeat,'hold');await h.page.evaluate(()=>window.__jigsawPreview.advanceTime(250));const rejected=await h.page.evaluate(()=>{const r=window.__jigsawHost.control.receipts.at(-1);return window.__jigsawPreview.receiveReceipt({...r,status:'confirmed',attemptId:r.attemptId+1});});assert.equal(rejected,false);assert.equal((await h.state()).session.resultStatus,'pending');await h.confirmLast();assert.equal((await h.state()).session.resultStatus,'confirmed');assert.equal((await h.state()).session.registeredCompletions.length,1);await h.capture('j04-finish-receipt');await h.confirmLast();assert.equal((await h.state()).session.registeredCompletions.length,1,'duplicate receipt must not register twice');const leave=await h.hit('leave');await h.touchStart(center(leave));assert.equal((await h.state()).ui.pressed,'leave');await h.touchEnd(true);assert.equal((await h.state()).view,'play','cancelled press must not exit');await h.tapAt({x:leave.x+leave.w+3,y:leave.y+leave.h-1});assert.equal((await h.state()).view,'play','adjacent blank must not exit');await h.tapAt({x:leave.x+leave.w-2,y:leave.y+leave.h-1});assert.equal((await h.state()).view,'route','bottom edge must exit');await h.tap('enter-J04');assert.equal((await h.state()).view,'play');assert.equal((await h.state()).session.resultStatus,'confirmed');assert.equal((await h.state()).session.registeredCompletions.length,1);reports.push({width,scene:'J04 final preview/pending/foreign receipt/confirmed once/press cancel/blank/bottom edge/re-entry',passed:true});}finally{await h.close();}
+ h=await openScenario(browser,`${name}-completion`,{width,height,safeBottom,level:'J04',noFlush:true});try{
+  for(const id of ['J04-r2c1','J04-r3c1','J04-r2c0','J04-r3c2','J04-r2c2'])await h.dragPiece(id);
+  const last='J04-r3c0';
+  await h.select(last);
+  const saved=(await h.state()).session;
+  assert.equal(saved.saveStatus,'saved');
+  assert.equal(saved.lastConfirmed.state.placed.length,11);
+  await h.reopen();
+  let current=await h.state();
+  assert.equal(current.session.view.count,11);
+  assert.deepEqual(current.session.view.pageIds,[last]);
+  assert.deepEqual(current.session.lastConfirmed,saved.lastConfirmed);
+  assert.equal(current.session.state.history.length,5);
+  assert.equal(current.session.state.selected,last);
+  assert.equal(current.session.recoveryRaw,null);
+  await h.capture('j04-cold-11-of-12');
+
+  await h.setWriteMode('pending');
+  const preview=await h.dragPiece(last,{horizontalStart:true,previewId:'j04-last-piece-drag'});
+  assert.equal(preview.session.state.drag?.id,last);
+  assert.equal(preview.session.view.count,11);
+  current=await h.state();
+  assert.equal(current.session.view.count,12);
+  assert.equal(current.painted.parts.finishBeat,'seat');
+  await h.capture('j04-finish-seating');
+  await h.page.evaluate(()=>window.__jigsawPreview.advanceTime(530));
+  current=await h.state();
+  assert.equal(current.painted.parts.finishBeat,'illuminate');
+  assert.equal(current.painted.parts.finishMarksApplied,true);
+  await h.capture('j04-finish-illuminated');
+  await h.page.evaluate(()=>window.__jigsawPreview.advanceTime(640));
+  assert.equal((await h.state()).painted.parts.finishBeat,'crescendo');
+  await h.capture('j04-finish-peak');
+  await h.page.evaluate(()=>window.__jigsawPreview.advanceTime(280));
+  assert.equal((await h.state()).painted.parts.finishBeat,'hold');
+  await h.page.evaluate(()=>window.__jigsawPreview.advanceTime(250));
+
+  const rejected=await h.page.evaluate(()=>{
+   const receipt=window.__jigsawHost.control.receipts.at(-1);
+   return window.__jigsawPreview.receiveReceipt({...receipt,status:'confirmed',attemptId:receipt.attemptId+1});
+  });
+  assert.equal(rejected,false);
+  assert.equal((await h.state()).session.resultStatus,'pending');
+  await h.confirmLast();
+  assert.equal((await h.state()).session.resultStatus,'confirmed');
+  assert.equal((await h.state()).session.registeredCompletions.length,1);
+  await h.capture('j04-finish-receipt');
+  await h.confirmLast();
+  assert.equal((await h.state()).session.registeredCompletions.length,1,'duplicate receipt must not register twice');
+
+  const leave=await h.hit('leave');
+  await h.touchStart(center(leave));
+  assert.equal((await h.state()).ui.pressed,'leave');
+  await h.touchEnd(true);
+  assert.equal((await h.state()).view,'play','cancelled press must not exit');
+  await h.tapAt({x:leave.x+leave.w+3,y:leave.y+leave.h-1});
+  assert.equal((await h.state()).view,'play','adjacent blank must not exit');
+  await h.tapAt({x:leave.x+leave.w-2,y:leave.y+leave.h-1});
+  assert.equal((await h.state()).view,'route','bottom edge must exit');
+  await h.tap('enter-J04');
+  assert.equal((await h.state()).view,'play');
+  await h.reopen();
+  current=await h.state();
+  assert.equal(current.session.view.count,12);
+  assert.equal(current.session.resultStatus,'confirmed');
+  assert.equal(current.session.registeredCompletions.length,1);
+  assert.equal(current.painted.parts.finishBeat,undefined,'cold completed save must not replay the animation');
+  reports.push({width,scene:'J04 confirmed 11/12 cold resume/last drop/animation/receipt/confirmed 12/12 cold resume',passed:true});
+ }finally{await h.close();}
 }
 const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{})});try{await run(browser,320,568,34);await run(browser,390,844,0);await fs.mkdir(output,{recursive:true});await fs.writeFile(path.join(output,'touch-regression.json'),JSON.stringify(reports,null,2));console.log(JSON.stringify(reports,null,2));}finally{await browser.close();}

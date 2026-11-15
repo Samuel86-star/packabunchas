@@ -25,6 +25,42 @@ test('later unconfirmed writes preserve the last confirmed board, selection and 
  const stale=h.values.get('recovery.J04.confirmed');h.values.set('recovery.J04',stale);resumed=h.resume();assert.equal(resumed.snapshot().view.count,7);assert.equal(resumed.snapshot().state.turns['J04-r3c1'],1);
 });
 
+test('confirmed 11/12 resumes with five undo entries and accepts the last piece',()=>{
+ const h=harness(),last='J04-r3c0';
+ for(const id of h.session.level.trayOrder.filter(id=>id!==last))assert.ok(place(h.session,id).ok,id);
+ h.session.dispatch({type:'select',id:last});
+ const confirmed=h.session.snapshot(),cold=h.resume(),restored=cold.snapshot();
+ assert.equal(confirmed.lastConfirmed.state.placed.length,11);
+ assert.equal(restored.view.count,11);
+ assert.deepEqual(restored.view.pageIds,[last]);
+ assert.deepEqual(restored.lastConfirmed,confirmed.lastConfirmed);
+ assert.equal(restored.state.history.length,5);
+ assert.equal(restored.state.selected,last);
+ assert.equal(restored.recoveryRaw,null);
+ assert.deepEqual(place(cold,last),{ok:true,complete:true});
+ assert.equal(cold.snapshot().state.phase,'completing');
+ assert.equal(cold.snapshot().resultStatus,'confirmed');
+ cold.dispatch({type:'finish'});
+ const completed=h.resume().snapshot();
+ assert.equal(completed.view.count,12);
+ assert.equal(completed.state.phase,'complete');
+ assert.equal(completed.resultStatus,'confirmed');
+ assert.deepEqual(completed.registeredCompletions,[cold.snapshot().completionId]);
+});
+
+test('confirmed save with a broken middle undo link remains corrupt',()=>{
+ const h=harness();
+ for(const id of h.session.level.trayOrder.slice(0,5))assert.ok(place(h.session,id).ok,id);
+ const bad=JSON.parse(h.values.get('recovery.J04.confirmed'));
+ bad.board.history[2].placed=bad.board.history[1].placed;
+ const raw=JSON.stringify(bad);
+ h.values.set('recovery.J04.confirmed',raw);
+ const cold=h.resume();
+ assert.equal(cold.snapshot().view.count,6);
+ assert.equal(cold.snapshot().recoveryRaw,raw);
+ assert.equal(h.values.get('recovery.J04.confirmed'),raw);
+});
+
 test('cold start advances write identity so a stale receipt cannot confirm the next write',()=>{
  const h=harness();h.setMode('pending');place(h.session,'J04-r2c1');const first=h.receipts.at(-1);assert.equal(first.sequence,2);const cold=h.resume();assert.equal(cold.snapshot().view.count,6);
  place(cold,'J04-r3c1');const second=h.receipts.at(-1);assert.notEqual(second.sequence,first.sequence,'write identity must not be reused after cold start');assert.equal(cold.snapshot().saveStatus,'pending');
