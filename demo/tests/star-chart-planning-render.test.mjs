@@ -66,12 +66,14 @@ test('scene geometry preserves touch targets, gaps, board centering, fixed tray 
         assert.ok(rect[2] >= 44 && rect[3] >= 44, `${frame.id}/${name}: ${rect}`);
       }
     }
-    for (const [a, b] of [['touch:back', 'touch:menu'], ['touch:rotate', 'touch:undo'], ['touch:undo', 'touch:hint'], ['touch:page-previous', 'touch:tray-0'], ['touch:tray-2', 'touch:page-next']]) {
+    for (const [a, b] of [['touch:back', 'touch:menu'], ['touch:rotate', 'touch:undo'], ['touch:undo', 'touch:hint'], ['touch:hint-next', 'touch:hint-hide']]) {
       if (regions[a] && regions[b]) assert.ok(gap(regions[a], regions[b]) >= 8, `${frame.id}: ${a}/${b}`);
     }
-    if (regions['touch:hint'] && regions['touch:reference']) assert.ok(regions['touch:reference'][1] - bottom(regions['touch:hint']) >= 8, frame.id);
-    assert.ok(regions.capsule[2] >= 96 && regions.capsule[3] >= 32);
-    assert.ok(Math.abs(bottom(regions.bottom) + frame.checks.safeBottom - frame.viewport[1]) < 0.01, frame.id);
+    if (regions['touch:reference']) assert.ok(bottom(regions['touch:reference']) <= bottom(regions.goal), frame.id);
+    assert.ok(regions.capsule[2] > 0 && regions.capsule[3] > 0);
+    assert.ok(bottom(regions.bottom) + frame.checks.safeBottom <= frame.viewport[1], frame.id);
+    if (frame.viewport[0] === 320) assert.equal(frame.checks.safeBottom, 34);
+    if (frame.checks.toolsRetired) continue;
     const key = frame.viewport.join('x');
     const current = [0, 1, 2].map(index => regions[`touch:tray-${index}`]);
     if (slots.has(key)) assert.deepEqual(current, slots.get(key), frame.id);
@@ -83,26 +85,37 @@ test('visual review constraints keep labels textual, hints legible, teaching vis
   const frames = manifests[0].files.flatMap(file => file.frames);
   const controls = frames.flatMap(frame => frame.checks.controls ?? []);
   const labels = new Set(controls.map(control => control.label));
-  for (const label of ['返回', '菜单', '前页', '后页']) assert.ok(labels.has(label), label);
+  for (const label of ['返回', '菜单', '查看']) assert.ok(labels.has(label), label);
   for (const label of ['☰', '‹', '›']) assert.ok(!labels.has(label), label);
   for (const control of controls) assert.ok([...control.label].length <= 4, control.label);
   for (const frame of frames) {
-    assert.ok(frame.regions.trayTitle, `${frame.id}: tray title region`);
-    assert.ok(right(frame.regions.trayTitle) <= frame.regions['touch:tray-0'][0], `${frame.id}: tray title overlaps first piece`);
+    if (!frame.checks.toolsRetired) {
+      const [x, , width] = frame.regions.trayTitle;
+      assert.ok(Math.abs(x + width / 2 - frame.viewport[0] / 2) < 0.01, frame.id);
+    }
+    if (frame.checks.topHint) {
+      assert.deepEqual(frame.regions.hint, frame.regions.goal, frame.id);
+      assert.equal(frame.regions['touch:reference'], undefined, frame.id);
+    }
     if (frame.stateId?.startsWith('j04-hint-') && frame.viewport[0] === 320) assert.ok(frame.checks.hintFontSize >= 10, frame.id);
     if (['teaching-j01', 'teaching-j03', 'teaching-j07', 'teaching-review'].includes(frame.stateId)) assert.equal(frame.checks.teachingVisible, true, frame.id);
     if (['teaching-collapsed', 'teaching-skipped'].includes(frame.stateId)) assert.equal(frame.checks.teachingVisible, false, frame.id);
-    if (frame.transactionId || ['modal', 'guide'].includes(frame.region)) assert.equal(frame.checks.modalKeepsContext, true, frame.id);
+    if ((frame.transactionId && !frame.checks.nonBlockingSession) || ['modal', 'guide'].includes(frame.region)) assert.equal(frame.checks.modalKeepsContext, true, frame.id);
   }
 });
 
-test('index cards and guide dots declare real actions and touch targets', () => {
+test('tray paging uses horizontal swipe and read-only dots, while guide dots are touch targets', () => {
   const frames = manifests[0].files.flatMap(file => file.frames);
-  const index = frames.find(frame => frame.id === 'capacity-index-open');
-  for (let page = 1; page <= 7; page++) {
-    const region = index.regions[`touch:index-page-${page}`];
-    assert.ok(region && region[2] >= 44 && region[3] >= 44, `index page ${page}`);
-    assert.ok(index.checks.controls.some(control => control.action?.type === 'index-page' && control.action.page === page), `index action ${page}`);
+  for (const frame of frames) {
+    for (const key of ['touch:index', 'touch:page-previous', 'touch:page-next']) {
+      assert.equal(frame.regions[key], undefined, frame.id);
+    }
+    assert.ok(frame.checks.controls.every(control => !['索引', '前页', '后页'].includes(control.label)), frame.id);
+  }
+  for (const [id, page] of [['capacity-j21-320', 1], ['capacity-page-two', 2], ['capacity-last', 7]]) {
+    const frame = frames.find(entry => entry.id === id);
+    assert.deepEqual(frame.checks.trayPage, { page, count: 7, dots: 7, input: 'horizontal-swipe' });
+    assert.deepEqual(frame.regions['gesture:tray-swipe'], frame.regions.tray);
   }
   for (const frame of frames.filter(frame => frame.region === 'guide')) {
     for (let page = 1; page <= 5; page++) {
@@ -110,11 +123,6 @@ test('index cards and guide dots declare real actions and touch targets', () => 
       assert.ok(region && region[2] >= 44 && region[3] >= 44, `${frame.id} page ${page}`);
       assert.ok(frame.checks.controls.some(control => control.action?.type === 'guide-page' && control.action.page === page), `${frame.id} action ${page}`);
     }
-  }
-  for (const id of ['capacity-j21-390', 'capacity-j21-430']) {
-    const frame = frames.find(item => item.id === id);
-    assert.equal(frame.regions['touch:index'], undefined, id);
-    assert.equal(frame.checks.controls.some(control => control.label === '索引'), false, id);
   }
 });
 

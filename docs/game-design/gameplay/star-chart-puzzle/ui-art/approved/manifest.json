@@ -1,0 +1,514 @@
+{
+  "kind": "approved-design-references",
+  "designOnly": true,
+  "viewportSafeBottom": {
+    "320x568": 34,
+    "390x844": 0
+  },
+  "files": [
+    {
+      "file": "navigation/j04-reference-01-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "22d6c0a13c383c50e7d359744c0f3a53e518c7f71d6059bb42b1ce73d1a0c251",
+      "source": "star-chart-round-2-small/j04-reference-flow-320x568.png"
+    },
+    {
+      "file": "navigation/j04-reference-02-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "dac7b1e765f925bb119f3b3c890a29b5123a2dc21fb4379e1df48eb982ff5019",
+      "source": "star-chart-round-2-small/j04-reference-flow-320x568.png"
+    },
+    {
+      "file": "navigation/j04-reference-03-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "22d6c0a13c383c50e7d359744c0f3a53e518c7f71d6059bb42b1ce73d1a0c251",
+      "source": "star-chart-round-2-small/j04-reference-flow-320x568.png"
+    },
+    {
+      "file": "navigation/j04-reference-flow-320x568.png",
+      "width": 1040,
+      "height": 700,
+      "sha256": "d7232b40a195f108d4c9e4e74b74a44dd965a328637359bd7137dcce2fc939fa",
+      "source": "star-chart-round-2-small/j04-reference-flow-320x568.png"
+    },
+    {
+      "file": "navigation/j21-capacity-01-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "3c53fb7a7792fcbdd784998768e5363a6f52f6401b2e659858139d8b9d706955",
+      "source": "star-chart-round-2-swipe-only/j21-capacity-320x568.png"
+    },
+    {
+      "file": "navigation/j21-capacity-02-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "fb0c7e157fcb2dd4fa9cc4977b1f06ee46c8c3eb5587b98c864c30ba836e3cc3",
+      "source": "star-chart-round-2-swipe-only/j21-capacity-320x568.png"
+    },
+    {
+      "file": "navigation/j21-capacity-03-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "e3e7ac3c5afaafdef964a81e54dd8041392f429b6a44f5db7bb5933d11d6bfe8",
+      "source": "star-chart-round-2-swipe-only/j21-capacity-320x568.png"
+    },
+    {
+      "file": "navigation/j21-capacity-320x568.png",
+      "width": 1040,
+      "height": 700,
+      "sha256": "f558427f372821089f03b4ee28f16f9531a7e72d2f46d602b714d270355f1e2e",
+      "source": "star-chart-round-2-swipe-only/j21-capacity-320x568.png"
+    },
+    {
+      "file": "opening/j04-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "d7020e21ffda0e91623a2b175ae43ded768ade3b6bb0060d075ccc3a02f2be39",
+      "source": "star-chart-round-1-reference-up/j04-320x568.png"
+    },
+    {
+      "file": "opening/j04-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "c780784e96dac907c3c25dca7249dbdaa3375e7794c24ba71fbd8e9c1124c5ea",
+      "source": "star-chart-round-1-reference-up/j04-390x844.png"
+    },
+    {
+      "file": "opening/j04-piece-states.png",
+      "width": 1590,
+      "height": 925,
+      "sha256": "6f6f78190b904b83a952215833997f1fd5aaee7b149dde13b883d15585877768",
+      "source": "star-chart-round-1-reference-up/j04-piece-states.png"
+    },
+    {
+      "file": "session-and-completion/completion.png",
+      "width": 1508,
+      "height": 2780,
+      "sha256": "658f722110ac1c73391a706c3c7c38deab0356e162512d70437a103c10028ced",
+      "source": "star-chart-round-4-two-sizes/completion.png"
+    },
+    {
+      "file": "session-and-completion/five-step-guide.png",
+      "width": 1508,
+      "height": 2780,
+      "sha256": "cd470c348d7fbed41568bfafb446878334b5e5ea2b73fed75c22bb741d9fd4fa",
+      "source": "star-chart-round-4-two-sizes/five-step-guide.png"
+    },
+    {
+      "file": "session-and-completion/frames/completion-01-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "ee437b60ffae2f047fc48a18144ffda12d6dad15417e16a82c5e9150f7557a19",
+      "source": "star-chart-round-4-two-sizes/single/completion-01-320x568.png"
+    },
+    {
+      "file": "session-and-completion/frames/completion-01-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "2825f1148cd0e0a4993d21908d624d8428a11fbaa4d81a2ab4e4ac6c9940b264",
+      "source": "star-chart-round-4-two-sizes/single/completion-01-390x844.png"
+    },
+    {
+      "file": "session-and-completion/frames/completion-02-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "d1280a004bf0149f19ee5aec31cc514db6b97bc83d8d454c8d2e423c8674ca83",
+      "source": "star-chart-round-4-two-sizes/single/completion-02-320x568.png"
+    },
+    {
+      "file": "session-and-completion/frames/completion-02-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "80304d093a4c41fe7102534ac050227d77ee70a3e2356206d982da34a2298ce8",
+      "source": "star-chart-round-4-two-sizes/single/completion-02-390x844.png"
+    },
+    {
+      "file": "session-and-completion/frames/completion-03-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "ad2c180a84a8247406c0b1fe99876ba287fac5588726b59e37651013423fc358",
+      "source": "star-chart-round-4-two-sizes/single/completion-03-320x568.png"
+    },
+    {
+      "file": "session-and-completion/frames/completion-03-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "76db29eb6a4a9f0a28e7fd6cb0a65ad7e55440d441c8c354fa8f35cb4cace42b",
+      "source": "star-chart-round-4-two-sizes/single/completion-03-390x844.png"
+    },
+    {
+      "file": "session-and-completion/frames/completion-04-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "f19ec9d904c44f9332521b8418894d38564a6f121165ca2000ff334010fafd92",
+      "source": "star-chart-round-4-two-sizes/single/completion-04-320x568.png"
+    },
+    {
+      "file": "session-and-completion/frames/completion-04-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "8321e6afa9cfb856826f224a4c57658be6649c18602303c4c7d1e7a7721b593b",
+      "source": "star-chart-round-4-two-sizes/single/completion-04-390x844.png"
+    },
+    {
+      "file": "session-and-completion/frames/completion-05-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "5768f2a1be95eeb843cd2a24b0db2e3b77695b7c540641647a697ecf6c430c47",
+      "source": "star-chart-round-4-two-sizes/single/completion-05-320x568.png"
+    },
+    {
+      "file": "session-and-completion/frames/completion-05-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "a5a27a2663a805e917a24c5e6d04bae7b18db1f627897238a2f077a308a34937",
+      "source": "star-chart-round-4-two-sizes/single/completion-05-390x844.png"
+    },
+    {
+      "file": "session-and-completion/frames/five-step-guide-01-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "fc188a4daa426ef5679460792f572e406be10dd2c510f3d6c23f0a792b8dbcb3",
+      "source": "star-chart-round-4-two-sizes/single/five-step-guide-01-320x568.png"
+    },
+    {
+      "file": "session-and-completion/frames/five-step-guide-01-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "83dabb9f4b41575b3915974d0cda2fa12735c365581979bd374aa09316d89e9b",
+      "source": "star-chart-round-4-two-sizes/single/five-step-guide-01-390x844.png"
+    },
+    {
+      "file": "session-and-completion/frames/five-step-guide-02-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "d50b4b9c01cf6b6623f6ed27fb5fa1283b1edbce34100d31f4904f088ce23b6b",
+      "source": "star-chart-round-4-two-sizes/single/five-step-guide-02-320x568.png"
+    },
+    {
+      "file": "session-and-completion/frames/five-step-guide-02-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "95a0baf8e1a4b14d6bef6d581b08237510f8a5a4235f7604cd6e5697d9b1660d",
+      "source": "star-chart-round-4-two-sizes/single/five-step-guide-02-390x844.png"
+    },
+    {
+      "file": "session-and-completion/frames/five-step-guide-03-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "5ad8db55469672089b551c5a9d3a9e3c66aefdb1154724764bd8fa2fa01d0811",
+      "source": "star-chart-round-4-two-sizes/single/five-step-guide-03-320x568.png"
+    },
+    {
+      "file": "session-and-completion/frames/five-step-guide-03-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "cea01a048d2da1c50961e3c8b4f4a03cf6cd0da1650b0fd2b8a0a41196ac3797",
+      "source": "star-chart-round-4-two-sizes/single/five-step-guide-03-390x844.png"
+    },
+    {
+      "file": "session-and-completion/frames/five-step-guide-04-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "4cf23f645c07a8e4b68b8e06bac0e778eb1a53908bb671ea5e7b17a28c0b4d5a",
+      "source": "star-chart-round-4-two-sizes/single/five-step-guide-04-320x568.png"
+    },
+    {
+      "file": "session-and-completion/frames/five-step-guide-04-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "bb507ecde6ee22c9fecb8d73c3bd072545f35b2c17ae0cda107536a189e9ca1a",
+      "source": "star-chart-round-4-two-sizes/single/five-step-guide-04-390x844.png"
+    },
+    {
+      "file": "session-and-completion/frames/five-step-guide-05-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "64afdbb2c6632e8423b20b2069090ffb5b19af40f156e16d8e4b065022ab5f0a",
+      "source": "star-chart-round-4-two-sizes/single/five-step-guide-05-320x568.png"
+    },
+    {
+      "file": "session-and-completion/frames/five-step-guide-05-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "2cdc069747dd521f7d3a7b5e91eec07a05a38dfd028375b8edda021f1c128f23",
+      "source": "star-chart-round-4-two-sizes/single/five-step-guide-05-390x844.png"
+    },
+    {
+      "file": "session-and-completion/frames/menu-replay-01-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "ba9fc556de12b472edc8072d95b2bec19fa50a41c2c1e24b47a531118cf2b6bb",
+      "source": "star-chart-round-4-two-sizes/single/menu-replay-01-320x568.png"
+    },
+    {
+      "file": "session-and-completion/frames/menu-replay-01-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "a1e8345e20fc7091a61a5e0db538988ef61bc1986a978098f1e0fb650826bb98",
+      "source": "star-chart-round-4-two-sizes/single/menu-replay-01-390x844.png"
+    },
+    {
+      "file": "session-and-completion/frames/menu-replay-02-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "c6f3aee98118141c93735532021a1b2d6e3b4bc2f4db1b5c51b3d8cc55d61ebe",
+      "source": "star-chart-round-4-two-sizes/single/menu-replay-02-320x568.png"
+    },
+    {
+      "file": "session-and-completion/frames/menu-replay-02-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "a63ca0108a93119839c8487ffc852ce38abca45d2dabc573fb09f3d28449f849",
+      "source": "star-chart-round-4-two-sizes/single/menu-replay-02-390x844.png"
+    },
+    {
+      "file": "session-and-completion/frames/menu-replay-03-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "52ce3be78d645eaa22062f7e0aad9062dc783835ef2bf456e4acdee135325e10",
+      "source": "star-chart-round-4-two-sizes/single/menu-replay-03-320x568.png"
+    },
+    {
+      "file": "session-and-completion/frames/menu-replay-03-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "41754224fe30151784bda16a901c2991dea0ab5bde75f8e2611943396d84fb5e",
+      "source": "star-chart-round-4-two-sizes/single/menu-replay-03-390x844.png"
+    },
+    {
+      "file": "session-and-completion/frames/menu-replay-04-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "5c1c62ca7197e62a59ce96190cb7e77e35312e1000db693b977b3ce91e6b9608",
+      "source": "star-chart-round-4-two-sizes/single/menu-replay-04-320x568.png"
+    },
+    {
+      "file": "session-and-completion/frames/menu-replay-04-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "d53680e7a4f59a3182d7dd1a29bdd47f6c984ba4f2d1a89233c2ba711811c166",
+      "source": "star-chart-round-4-two-sizes/single/menu-replay-04-390x844.png"
+    },
+    {
+      "file": "session-and-completion/frames/menu-replay-05-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "52ce3be78d645eaa22062f7e0aad9062dc783835ef2bf456e4acdee135325e10",
+      "source": "star-chart-round-4-two-sizes/single/menu-replay-05-320x568.png"
+    },
+    {
+      "file": "session-and-completion/frames/menu-replay-05-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "41754224fe30151784bda16a901c2991dea0ab5bde75f8e2611943396d84fb5e",
+      "source": "star-chart-round-4-two-sizes/single/menu-replay-05-390x844.png"
+    },
+    {
+      "file": "session-and-completion/frames/menu-replay-06-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "52ce3be78d645eaa22062f7e0aad9062dc783835ef2bf456e4acdee135325e10",
+      "source": "star-chart-round-4-two-sizes/single/menu-replay-06-320x568.png"
+    },
+    {
+      "file": "session-and-completion/frames/menu-replay-06-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "41754224fe30151784bda16a901c2991dea0ab5bde75f8e2611943396d84fb5e",
+      "source": "star-chart-round-4-two-sizes/single/menu-replay-06-390x844.png"
+    },
+    {
+      "file": "session-and-completion/menu-replay.png",
+      "width": 1508,
+      "height": 2780,
+      "sha256": "cd16ce594d0efa1ed4773e726856be043ce0bf5eeb79531af0da87849f8bf567",
+      "source": "star-chart-round-4-two-sizes/menu-replay.png"
+    },
+    {
+      "file": "teaching-and-rotation/frames/j01-01-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "472fcd4ef7e24a4306aa81530a731adf8e51d074daf6b7fefeb39acb415617ef",
+      "source": "star-chart-round-3-two-sizes/j01/01-320x568.png"
+    },
+    {
+      "file": "teaching-and-rotation/frames/j01-01-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "531e8f2cc651083038a1cdaccfea24e9a925679b3a24031c4a17fd38ef73efaf",
+      "source": "star-chart-round-3-two-sizes/j01/01-390x844.png"
+    },
+    {
+      "file": "teaching-and-rotation/frames/j01-02-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "efffaae752aa7ffb7a3058bd11a77bb8be14f002e6183794802461ec0086925d",
+      "source": "star-chart-round-3-two-sizes/j01/02-320x568.png"
+    },
+    {
+      "file": "teaching-and-rotation/frames/j01-02-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "5aefabf40a12ff2cbe089b94d226ff9370a5a4ae232cf89f32bcea5c00b07b21",
+      "source": "star-chart-round-3-two-sizes/j01/02-390x844.png"
+    },
+    {
+      "file": "teaching-and-rotation/frames/j01-03-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "cf19a0ebd0bf347fecf5b088fb2b2ab74fd4a0f9f7325dfa7b8475b6bf035e5b",
+      "source": "star-chart-round-3-two-sizes/j01/03-320x568.png"
+    },
+    {
+      "file": "teaching-and-rotation/frames/j01-03-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "6e764697d8f45cc749eb1ed961ea143f5e43a6cb0834124430e1d9af68534ea8",
+      "source": "star-chart-round-3-two-sizes/j01/03-390x844.png"
+    },
+    {
+      "file": "teaching-and-rotation/frames/j01-04-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "3e77f5ba560bb29a0edc4a542be5c130b1153a6abc220169497cbbf2c4d59e0f",
+      "source": "star-chart-round-3-two-sizes/j01/04-320x568.png"
+    },
+    {
+      "file": "teaching-and-rotation/frames/j01-04-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "2e14e6fc78e5b0b7e2445183c592121665072e03bb9c6f50f42d67fed4765a7c",
+      "source": "star-chart-round-3-two-sizes/j01/04-390x844.png"
+    },
+    {
+      "file": "teaching-and-rotation/frames/j01-05-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "7e8a7981bd2ad83315ee9b508b1a0035536a4ac4009f31356d971676fba42907",
+      "source": "star-chart-round-3-two-sizes/j01/05-320x568.png"
+    },
+    {
+      "file": "teaching-and-rotation/frames/j01-05-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "5673bca962f42908aaa95ea2812edce9292694d82da04e4cdbf045886c511936",
+      "source": "star-chart-round-3-two-sizes/j01/05-390x844.png"
+    },
+    {
+      "file": "teaching-and-rotation/frames/j01-06-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "e83199649175e00fcb6e9894a887dbe023cb457ae00833b02e40a5a37964be97",
+      "source": "star-chart-round-3-two-sizes/j01/06-320x568.png"
+    },
+    {
+      "file": "teaching-and-rotation/frames/j01-06-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "4837f7041bf0d7077c25699bdfd4f81dc26a25aec9cc3e1ef235653752f40fa9",
+      "source": "star-chart-round-3-two-sizes/j01/06-390x844.png"
+    },
+    {
+      "file": "teaching-and-rotation/frames/j07-01-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "e1581314695abd054667d8b0e58cd2a178fd9cc638ed3b0fa8427c797f83618a",
+      "source": "star-chart-round-3-two-sizes/j07/01-320x568.png"
+    },
+    {
+      "file": "teaching-and-rotation/frames/j07-01-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "65cec83d3e62f0637971b3a61ac0c56e3e146d25033853bb6cccec695fc012df",
+      "source": "star-chart-round-3-two-sizes/j07/01-390x844.png"
+    },
+    {
+      "file": "teaching-and-rotation/frames/j07-02-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "d7a76a908ea05bf898a55050f37570bab5232cf23ce11a1592e87ed3ef44c222",
+      "source": "star-chart-round-3-two-sizes/j07/02-320x568.png"
+    },
+    {
+      "file": "teaching-and-rotation/frames/j07-02-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "97134eb1f35b869c8e1497ec340ed571cee1d3e54a1f8bb45a58e612d70e3ad8",
+      "source": "star-chart-round-3-two-sizes/j07/02-390x844.png"
+    },
+    {
+      "file": "teaching-and-rotation/frames/j07-03-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "9f703923abb5cd3d55b24a552fdb9ae7ecf71768454223cda7071bce2819156c",
+      "source": "star-chart-round-3-two-sizes/j07/03-320x568.png"
+    },
+    {
+      "file": "teaching-and-rotation/frames/j07-03-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "620edf6892bd519c3592a3fe3cd2f59f88f491d800053820bed4568b5c867dc1",
+      "source": "star-chart-round-3-two-sizes/j07/03-390x844.png"
+    },
+    {
+      "file": "teaching-and-rotation/frames/j07-04-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "5f99a2598f55f9b2712f0bc18aa1fcef27ecff7cda9ee7fdfd5d6b5032190534",
+      "source": "star-chart-round-3-two-sizes/j07/04-320x568.png"
+    },
+    {
+      "file": "teaching-and-rotation/frames/j07-04-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "e9f8d61a0f069ed3874c7ed0f2fd479859b1cf4743fb986de3d36c1ae3a351db",
+      "source": "star-chart-round-3-two-sizes/j07/04-390x844.png"
+    },
+    {
+      "file": "teaching-and-rotation/frames/j07-05-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "c00a296e365cd0c5b36bcdbff43a407e48aa07154a9820faf6da64188de0ce26",
+      "source": "star-chart-round-3-two-sizes/j07/05-320x568.png"
+    },
+    {
+      "file": "teaching-and-rotation/frames/j07-05-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "bf9a8882c6de085d0a18de12c6adaaa4639855233a02c1f58a2eb4e97e63d44c",
+      "source": "star-chart-round-3-two-sizes/j07/05-390x844.png"
+    },
+    {
+      "file": "teaching-and-rotation/frames/j07-06-320x568.png",
+      "width": 320,
+      "height": 568,
+      "sha256": "cc634db6a41e8227071ff778de1abd833cdd7fa1b0506cd1fcfb9e161d4489d4",
+      "source": "star-chart-round-3-two-sizes/j07/06-320x568.png"
+    },
+    {
+      "file": "teaching-and-rotation/frames/j07-06-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "1b02f19b9d2653fd13b164667c55d06ba33846e9d44dab3ac78dc6b843e14745",
+      "source": "star-chart-round-3-two-sizes/j07/06-390x844.png"
+    },
+    {
+      "file": "teaching-and-rotation/j01-paired.png",
+      "width": 1564,
+      "height": 2791,
+      "sha256": "bcc644f9331d8b9e990de09e850b651fae6c15837e2d7a1922e6194d9e26dceb",
+      "source": "star-chart-round-3-two-sizes/j01-paired.png"
+    },
+    {
+      "file": "teaching-and-rotation/j07-paired.png",
+      "width": 1564,
+      "height": 2791,
+      "sha256": "e29f852b6e730ccb247e2f9c9920c0bde495b2ae436b6b47945bc45cafd5179d",
+      "source": "star-chart-round-3-two-sizes/j07-paired.png"
+    }
+  ]
+}

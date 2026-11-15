@@ -22,7 +22,7 @@ python -B demo/tools/star-chart-puzzle-planning/render.py --output docs/game-des
 
 - `export-data.mjs` 先运行 `design-validation.mjs`，然后读取 `design-data.mjs`、`design-transactions.mjs`、`cut-config.json` 和五张源图，核对片 ID、预置、初向、候选顺序、边符号与 SHA-256。
 - `planning-panels.mjs` 只定义面板、状态引用、视口和展示说明，不复制关卡数值。
-- `render.py` 统一绘制棋盘、真实拼片、三片托盘、两行底栏、侧签／横签、弹层和说明裁切。拖动片在托盘只留中性占位；索引整卡与说明页点都有明确动作和至少 44×44 触区。说明截图来自同一批生成画面，不冒充实机截图。
+- `render.py` 统一绘制棋盘、真实拼片、三片横滑托盘、单行底栏、顶部提示、弹层和说明裁切。拖动片在托盘只留中性占位；托盘页点只读，说明页点有动作和至少 44×44 触区。说明截图来自同一批生成画面，不冒充实机截图。
 - `lowfi-manifest.json` 分别记录每帧 `stateId + stateActions` 与 `transactionActions`、视口、源图哈希、区域、触区动作、文字检查、输出哈希及证据边界；可独立重放玩法状态和事务流程。字体路径与哈希也写入清单。
 
 固定输出：

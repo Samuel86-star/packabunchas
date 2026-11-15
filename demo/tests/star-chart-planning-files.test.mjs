@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 
@@ -76,13 +77,35 @@ test('formal manifest matches all ten PNGs and retains static evidence boundarie
   }
 });
 
-test('protected art, runtime and historical evidence have no working-tree changes', () => {
+test('a planning export preserves existing art, runtime and historical worktree files', () => {
   const protectedPaths = [
     'docs/game-design/gameplay/star-chart-puzzle/ui-art',
     'demo/phase-one', 'docs/review', 'docs/game-design/gameplay/bridge-workshop',
     'spikes/wechat-minigame', '.playwright-mcp',
   ];
-  const result = spawnSync('git', ['status', '--porcelain', '--', ...protectedPaths], { encoding: 'utf8' });
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stdout.trim(), '');
+  function gitOutput(args) {
+    const result = spawnSync('git', args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout;
+  }
+
+  function snapshot() {
+    const status = gitOutput(['status', '--porcelain', '-z', '--untracked-files=all', '--', ...protectedPaths]);
+    const diff = gitOutput(['diff', '--binary', 'HEAD', '--', ...protectedPaths]);
+    const untracked = status.split('\0').filter(entry => entry.startsWith('?? ')).map(entry => {
+      const file = entry.slice(3);
+      return [file, sha(fs.readFileSync(file))];
+    });
+    return { status, diff, untracked };
+  }
+
+  const before = snapshot();
+  const output = fs.mkdtempSync(path.join(os.tmpdir(), 'sc-planning-protected-'));
+  try {
+    const result = spawnSync(process.env.PYTHON ?? 'python', ['-B', 'demo/tools/star-chart-puzzle-planning/render.py', '--output', output], { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.deepEqual(snapshot(), before);
+  } finally {
+    fs.rmSync(output, { recursive: true, force: true });
+  }
 });

@@ -1,6 +1,10 @@
-# 拼合星图 · 共用组件设计母版
+# 拼合星图 · 界面美术
 
 [玩法说明](../README.md) · [共用组件规范](../../../shared/gameplay-ui-master/README.md) · [来源清单](manifest.json)
+
+[最新两档认可稿及单帧](approved/README.md) · [研发交接](../../../../dev/gameplay/star-chart-puzzle/ui-handoff/README.md)
+
+## 早期共用组件构图
 
 用户已授权将共用组件方案写回ui-art。本目录两张PNG已替换掉被否定的Canvas整页排版；采用原绘本构图和星讯编织台共用外壳，未改玩法、题目或运行代码。授权更新不等于本批图片已获最终美术认可。
 

@@ -9,9 +9,12 @@
 - [产品 PRD](planning/PRD.md) · [策划索引](planning/README.md) · [界面速查](planning/ui-states.md)
 - [10 张现行低保真与 manifest](planning/lowfi-manifest.json) · [可复现生成器](../../../../demo/tools/star-chart-puzzle-planning/README.md)
 - [研发接入与证据边界](../../../dev/gameplay/star-chart-puzzle/README.md)
+- [代表题实际运行与两档验收](../../../review/gameplay/star-chart-puzzle/runtime/README.md)
 - [局内美术概念及来源](ui-art/README.md) · [传统散片概念图](ui-art/traditional.png)
 
 新 planning 图稿由五道代表题的真实片 ID、切分、合法动作和事务场景生成，覆盖三尺寸、提示商业阶梯、五步说明、完成与非阻断恢复。它们是**目标设计，不是运行验收**；旧 Phase A 的六个规则夹具、分页选择行为和工具布局另作差距说明。
+
+独立微信试玩已用真实 J01／J04／J07／J21 接入三片分页、旋转落位、首教与三层提示、查看全图、菜单、直接重玩、续局和完成回执。完成回执使用独立柔化皮面、较圆暖纸角和随包文楷；6/12 与 12/12 共用可见计数轴。两档运行图从当前构建实采并存放临时验收目录，仓库保留轻量结果与复现入口；实体微信、原生商业能力和完整 22 关仍待各自验收。
 
 ## 美术与历史证据
 

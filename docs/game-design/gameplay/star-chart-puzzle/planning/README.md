@@ -9,7 +9,7 @@
 | [产品 PRD](PRD.md) | 玩家承诺、SC-01～12、提示权益、完成恢复和证据边界。 |
 | [界面速查](ui-states.md) | 界面语义→专项→PNG 面板→真实 state／transaction ID。 |
 | [交互契约](interaction-contract.md) | 候选、输入、撤销、主动揭示、权益事务和恢复规则。 |
-| [局内母版、过程与容量](board-states/board-states.md) | 三尺寸、J04 操作、J21 高容量和索引。 |
+| [局内母版、过程与容量](board-states/board-states.md) | 三尺寸、J04 操作、J21 高容量与横滑。 |
 | [选片、旋转与固定](piece-controls/piece-controls.md) | J07 朝向、离页、固定、撤销快照和中断。 |
 | [首教与回看](onboarding/onboarding.md) | J01／J03／J07 首教及自主恢复。 |
 | [提示与权益](hint-drawer/hint-drawer.md) | 观察／关系／具体一步、跨页、连续转向和商业降级。 |
@@ -23,14 +23,14 @@
 | --- | --- |
 | [局内母版三尺寸](board-states/board-master-lowfi.png) | J04 320／390／430 开局、固定区域与禁用。 |
 | [落位与查看](board-states/board-states-lowfi.png) | 中性预览、部分完成、撤销、五类无效释放、全图往返。 |
-| [高容量与索引](board-states/capacity-lowfi.png) | J21 三尺寸、末页、压紧、索引及 5 页阈值。 |
+| [高容量与横滑](board-states/capacity-lowfi.png) | J21 三尺寸、横滑、末页、补位与页点更新。 |
 | [选片与固定](piece-controls/piece-controls-lowfi.png) | 旋转、离页保向、固定、复合撤销和手势中断。 |
 | [提示纸签](hint-drawer/hint-drawer-lowfi.png) | 三层提示、主动揭示、`3→2→1→0`、收起和失效。 |
 | [提示商业化](hint-drawer/hint-monetization-lowfi.png) | 首次免费、分享、广告、补发、免费复核与宿主降级。 |
 | [首教](onboarding/onboarding-lowfi.png) | J01／J03／J07 首教、收起、跳过和回看。 |
 | [五步玩法说明](session-menu/gameplay-guide-lowfi.png) | 暖纸弹层、关键区域截图、滑动页点与页码。 |
 | [完成与出口](completion/completion-lowfi.png) | 全就位、空托盘退场、保存回执和真实恢复点。 |
-| [菜单与恢复](session-menu/session-menu-lowfi.png) | 重玩、写失败、回旧局、离开及坏档新尝试。 |
+| [菜单与恢复](session-menu/session-menu-lowfi.png) | 两档直接重开、撤销恢复、无感续局，以及写失败、离开和坏档。 |
 
 所有 PNG 由生成器从五道代表题的真实切分、合法动作和事务状态全量输出；不得手改。每帧的状态 ID、`stateActions`、`transactionActions`、视口、区域、触区动作和哈希见[低保真 manifest](lowfi-manifest.json)。输出先在临时目录完整生成，再逐个替换生成物，失败不覆盖旧稿，也不触碰同目录的策划文档。
 
@@ -38,12 +38,17 @@
 
 - 静态检查：`design-validation.mjs` 负责规则重放与反例；`star-chart-planning-transactions` 负责提示权益、回执身份与恢复；`star-chart-planning-data` 负责面板来源；`star-chart-planning-render` 负责布局、触区动作、输出保护与字节一致；`star-chart-planning-evidence` 负责玩法链与事务链的独立重放；`star-chart-planning-files` 负责正式文件与本地链接。
 - 先执行临时输出并逐张目检，再写正式 planning。具体命令见[生成器 README](../../../../../demo/tools/star-chart-puzzle-planning/README.md)。
-- 现有运行只有六个旧 Phase A 规则夹具，三级提示、索引、商业阶梯和新恢复流程均未因此实装。静态图通过不等于运行通过。
+- 现有运行只有六个旧 Phase A 规则夹具，三级提示、商业阶梯和新恢复流程均未因此实装。静态图通过不等于运行通过。
 - 历史 93 帧、旧四工具布局与原评审只作归档证据，不与本轮输出混算。既有 `design-atlas/cover.json` 哈希失败独立报告，不修改历史文件。
 - 真机手势、真实最近槽算法、原生安全区、存档 IO、宿主广告／分享、性能、真人体验、22 关生产和用户美术认可均待各自验收。
 - 后续设备与真人执行继续沿用[走查清单](../../../../review/gameplay/star-chart-puzzle/game-design/walkthrough-checklist.md)，分别记录静态、设备和真人证据。
 
-### 本轮实际验证记录（2026-11-14）
+### 当前同步验证
+
+- 低保真全量重导 10 图、116 帧，采用华文黑体。按认可稿对齐托盘横滑、顶部「查看」、顶部首教和提示，并保留两档菜单、直接重开、撤销恢复、无感续局和完成回执。
+- 设计校验 3042 项通过，覆盖 107 个状态，8 个定向变异全部捕获。专用策划测试 52 项通过。保护测试比较导图前后的受保护文件，已存在的设计归档与本地文件不影响该检查。
+
+### 上一版实际验证记录（直接重开调整前）
 
 - `node assets/art/journal-source/play/star-chart-puzzle/design-validation.mjs`：**3101 项通过**，109 个状态，8 个定向变异全部捕获。
 - `node --test demo/tests/star-chart-planning-transactions.test.mjs demo/tests/star-chart-planning-data.test.mjs demo/tests/star-chart-planning-render.test.mjs demo/tests/star-chart-planning-evidence.test.mjs demo/tests/star-chart-planning-files.test.mjs`：全部通过，覆盖事务、导出、渲染、证据重放、正式文件、链接和保护路径。

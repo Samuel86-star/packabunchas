@@ -165,22 +165,29 @@ test('a free step never needs a reward and never leaves a pending entitlement', 
   assert.equal(hintRequirement(rewarded, keyFor('a')), 'free');
 });
 
-test('restart confirmation immediately shows the new in-memory board and can restore the old one', () => {
+test('direct restart is immediate and undo restores the pre-restart board exactly once', () => {
   let flow = initialSessionFlow();
   flow = applySessionEvent(flow, { type: 'edit', board: '7/12' });
-  flow = applySessionEvent(flow, { type: 'restart-request' });
-  assert.equal(flow.board, '7/12');
-  assert.equal(flow.restartConfirm, true);
-  flow = applySessionEvent(flow, { type: 'restart-confirm' });
+  flow = applySessionEvent(flow, { type: 'restart' });
   assert.equal(flow.board, 'initial');
   assert.equal(flow.saveStatus, 'pending');
   assert.equal(flow.previous.board, '7/12');
-  flow = applySessionEvent(flow, { type: 'save-failed' });
-  assert.equal(flow.board, 'initial');
-  assert.equal(flow.saveStatus, 'failed');
-  flow = applySessionEvent(flow, { type: 'restore-old' });
+  const discardedAttempt = flow.attemptId;
+  flow = applySessionEvent(flow, { type: 'undo-restart' });
   assert.equal(flow.board, '7/12');
   assert.equal(flow.previous, null);
+  assert.deepEqual(applySessionEvent(flow, { type: 'undo-restart' }), flow);
+  assert.deepEqual(applySessionEvent(flow, { type: 'save-confirmed', attemptId: discardedAttempt }), flow);
+});
+
+test('after restart write fails, returning to the old save uses the confirmed checkpoint', () => {
+  let flow = initialSessionFlow();
+  for (const action of [
+    { type: 'edit', board: '7/12' }, { type: 'save-confirmed' }, { type: 'edit', board: '8/12' },
+    { type: 'restart' }, { type: 'save-failed' },
+  ]) flow = applySessionEvent(flow, action);
+  assert.equal(applySessionEvent(flow, { type: 'restore-old' }).board, '7/12');
+  assert.equal(applySessionEvent(flow, { type: 'undo-restart' }).board, '8/12');
 });
 
 test('a failed write never advances the confirmed recovery point', () => {
@@ -308,8 +315,7 @@ test('a receipt from an earlier attempt cannot confirm the current attempt', () 
   let flow = initialSessionFlow();
   flow = applySessionEvent(flow, { type: 'complete', board: '12/12' });
   const oldReceipt = { type: 'save-confirmed', attemptId: flow.attemptId, completionId: flow.completionId };
-  flow = applySessionEvent(flow, { type: 'restart-request' });
-  flow = applySessionEvent(flow, { type: 'restart-confirm' });
+  flow = applySessionEvent(flow, { type: 'restart' });
   flow = applySessionEvent(flow, { type: 'complete', board: '12/12' });
   assert.notEqual(flow.completionId, oldReceipt.completionId);
   const late = applySessionEvent(flow, oldReceipt);

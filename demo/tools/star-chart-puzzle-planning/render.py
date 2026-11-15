@@ -11,7 +11,7 @@ import tempfile
 from functools import lru_cache
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parents[3]
 EXPORTER = ROOT / "demo/tools/star-chart-puzzle-planning/export-data.mjs"
@@ -37,59 +37,38 @@ def inset(r, n): return rect(r[0] + n, r[1] + n, r[2] - 2 * n, r[3] - 2 * n)
 
 
 def layout(puzzle, width, height):
-    if width == 320:
-        cell = 38 if puzzle["id"] == "J21" else 58
-        board = rect((width - cell * puzzle["cols"]) / 2, 110, cell * puzzle["cols"], cell * puzzle["rows"])
-        note = rect(board[0], 347 if puzzle["id"] != "J21" else 305, board[2], 17 if puzzle["id"] != "J21" else 59)
-        regions = {
-            "goal": rect(12, 44, 296, 52), "board": board, "note": note,
-            "hint": rect(258 if puzzle["id"] != "J21" else 247, 110, 50 if puzzle["id"] != "J21" else 61, 228),
-            "tray": rect(12, 372, 296, 76), "bottom": rect(12, 452, 296, 104), "capsule": rect(width - 108, 6, 96, 32),
-            "touch:back": rect(12, 0, 44, 44), "touch:menu": rect(64, 0, 44, 44),
-            "touch:tray-0": rect(65, 377, 54, 54), "touch:tray-1": rect(133, 377, 54, 54), "touch:tray-2": rect(201, 377, 54, 54),
-            "touch:page-previous": rect(13, 404, 44, 44), "touch:page-next": rect(263, 404, 44, 44),
-            "touch:hint-next": rect(258 if puzzle["id"] != "J21" else 247, 242, 50 if puzzle["id"] != "J21" else 61, 44),
-            "touch:hint-hide": rect(258 if puzzle["id"] != "J21" else 247, 294, 50 if puzzle["id"] != "J21" else 61, 44),
-            "touch:index": rect(12, 310, 61, 44),
-        }
-        safe, tool_y, reference_y, reference_w = 12, 456, 508, 192
-    elif width == 390:
-        cell = 99 if puzzle["id"] != "J21" else 79.2
-        board = rect((width - cell * puzzle["cols"]) / 2, 142, cell * puzzle["cols"], cell * puzzle["rows"])
-        regions = {
-            "goal": rect(20, 70, 350, 60), "board": board, "note": rect(20, 549, 350, 56), "hint": rect(20, 549, 350, 56),
-            "tray": rect(20, 621, 350, 91), "bottom": rect(20, 720, 350, 104), "capsule": rect(width - 108, 30, 96, 32),
-            "touch:back": rect(20, 24, 44, 44), "touch:menu": rect(72, 24, 44, 44),
-            "touch:tray-0": rect(73, 630, 72, 66), "touch:tray-1": rect(159, 630, 72, 66), "touch:tray-2": rect(245, 630, 72, 66),
-            "touch:page-previous": rect(21, 668, 44, 44), "touch:page-next": rect(325, 668, 44, 44),
-            "touch:hint-next": rect(202, 555, 96, 44), "touch:hint-hide": rect(306, 555, 56, 44),
-            "touch:index": rect(20, 549, 61, 44),
-        }
-        safe, tool_y, reference_y, reference_w = 20, 724, 776, 240
-    elif width == 430:
-        cell = 111 if puzzle["id"] != "J21" else 88.8
-        board = rect((width - cell * puzzle["cols"]) / 2, 142, cell * puzzle["cols"], cell * puzzle["rows"])
-        regions = {
-            "goal": rect(20, 70, 390, 60), "board": board, "note": rect(20, 597, 390, 56), "hint": rect(20, 597, 390, 56),
-            "tray": rect(20, 678, 390, 120), "bottom": rect(20, 808, 390, 104), "capsule": rect(width - 108, 30, 96, 32),
-            "touch:back": rect(20, 24, 44, 44), "touch:menu": rect(72, 24, 44, 44),
-            "touch:tray-0": rect(73, 690, 76, 76), "touch:tray-1": rect(177, 690, 76, 76), "touch:tray-2": rect(281, 690, 76, 76),
-            "touch:page-previous": rect(21, 754, 44, 44), "touch:page-next": rect(365, 754, 44, 44),
-            "touch:hint-next": rect(242, 603, 96, 44), "touch:hint-hide": rect(346, 603, 56, 44),
-            "touch:index": rect(20, 597, 61, 44),
-        }
-        safe, tool_y, reference_y, reference_w = 20, 812, 864, 270
-    else:
-        raise ValueError(f"unsupported viewport: {width}x{height}")
-    bottom_rect = regions["bottom"]
-    tool_w = int((bottom_rect[2] - 16) // 3)
+    profiles = {
+        320: ((12,44,296,52), (12,400,296,72), (12,479,296,53), 108, (84,70,55), 34),
+        390: ((20,70,350,60), (20,621,350,121), (20,753,350,54), 149, (148,113,87), 0),
+        430: ((20,75,390,60), (20,691,390,124), (20,827,390,54), 158, (168,125,98), 20),
+    }
+    goal, tray, bottom_rect, board_y, cells, safe = profiles[width]
+    cell = cells[0 if puzzle["cols"] == 2 else 2 if puzzle["cols"] == 4 else 1]
+    board_w, board_h = puzzle["cols"]*cell, puzzle["rows"]*cell
+    board = rect((width-board_w)/2, board_y, board_w, board_h)
+    small = width == 320
+    close = rect(right(goal)-(48 if small else 55),goal[1]+(goal[3]-44)/2,44,44)
+    action_w = 44 if small else 62
+    regions = {
+        "goal": goal, "board": board, "hint": goal, "tray": tray, "bottom": bottom_rect,
+        "note": rect(tray[0]+10,bottom(tray)-21,tray[2]-20,18),
+        "capsule": rect(width-89,9 if small else 28,67,26),
+        "touch:back": rect(4 if small else 12,0 if small else 19,44,44),
+        "touch:menu": rect(56 if small else 64,0 if small else 19,44,44),
+        "touch:hint-next": rect(close[0]-8-action_w,close[1],action_w,44),
+        "touch:hint-hide": close,
+        "touch:reference": rect(goal[0]+9,goal[1]+(goal[3]-(44 if small else 48))/2,44 if small else 48,44 if small else 48),
+        "gesture:tray-swipe": tray,
+    }
+    step = 68 if small else 86
+    grab = 44 if small else 64
+    for index in range(3):
+        regions[f"touch:tray-{index}"] = rect(width/2+(index-1)*step-grab/2,tray[1]+(7 if small else 18),grab,44 if small else 62)
+    tool_w = (bottom_rect[2]-30)//3
+    tool_x = (width-(3*tool_w+16))/2
     for index, name in enumerate(("rotate", "undo", "hint")):
-        regions[f"touch:{name}"] = rect(bottom_rect[0] + index * (tool_w + 8), tool_y, tool_w, 44)
-    regions["touch:reference"] = rect((width - reference_w) / 2, reference_y, reference_w, 44)
-    if width != 320:
-        # The independent index is a small-screen control; larger layouts do not draw or advertise it.
-        regions.pop("touch:index", None)
-    return {"regions": regions, "cell": cell, "safeBottom": safe, "small": width == 320}
+        regions[f"touch:{name}"] = rect(tool_x+index*(tool_w+8),bottom_rect[1]+4,tool_w,44)
+    return {"regions": regions, "cell": cell, "safeBottom": safe, "small": small}
 
 
 def font_path(bold=False):
@@ -230,7 +209,7 @@ class SceneRenderer:
             result.append((cx + x, cy + y))
         return result
 
-    def draw_scene(self, state, viewport, frame=None):
+    def draw_scene(self, state, viewport, frame=None, session=None):
         width, height = viewport
         puzzle = self.data["puzzles"][state["puzzle"]]
         L = layout(puzzle, width, height)
@@ -247,15 +226,33 @@ class SceneRenderer:
         goal = regions["goal"]
         panel(draw, goal)
         title = f"第{puzzle['globalNo']}关 · {puzzle['title']}"
-        title_box = rect(goal[0] + 8, goal[1] + 4, goal[2] - 78, 23)
-        text(draw, title, title_box, 11 if small else 15, checks, bold=True, align="left", max_lines=1)
+        thumb = regions["touch:reference"]
+        face = ImageOps.fit(self.source(puzzle["id"]),(int(thumb[2]),int(thumb[3])),Image.Resampling.LANCZOS,centering=(.66,.30))
+        image.paste(face,(int(thumb[0]),int(thumb[1])))
+        tag = rect(thumb[0]+3,bottom(thumb)-15,thumb[2]-6,13)
+        panel(draw,tag,fill=TEAL,radius=3)
+        text(draw,"查看",tag,9,checks,fill="#fff5e0")
+        checks.setdefault("controls", []).append({"label":"查看", "rect":thumb, "enabled":state["derived"]["tools"]["reference"], "action":{"type":"open","overlay":"reference"}})
+        left = right(thumb)+8
+        title_box = rect(left,goal[1]+4,right(goal)-76-left,23)
+        text(draw,title,title_box,12 if small else 16,checks,bold=True,align="left",max_lines=1)
         subtitle = state["derived"].get("saveText") or state.get("goalCopy") or "拼合星图 · 拼完这幅航图"
-        text(draw, subtitle, rect(goal[0] + 8, goal[1] + 27, goal[2] - 78, goal[3] - 30), 9 if small else 12, checks, fill=MUTED, align="left", max_lines=2)
-        text(draw, f"{state['derived']['count']}/{state['derived']['total']}", rect(right(goal) - 68, goal[1] + 7, 60, goal[3] - 14), 16 if small else 22, checks, bold=True)
-        self.draw_board(image, state, puzzle, regions["board"], L["cell"], checks)
-        self.draw_tray(image, state, puzzle, regions, L, checks)
-        self.draw_hint(image, state, puzzle, regions, L, checks)
-        self.draw_bottom(image, state, regions, checks)
+        text(draw,subtitle,rect(left,goal[1]+25,title_box[2],goal[3]-28),9 if small else 11,checks,fill=MUTED,align="left",max_lines=2)
+        text(draw,"已拼合",rect(right(goal)-68,goal[1]+3,60,16),9,checks)
+        progress = f"{state['derived']['count']}/{state['derived']['total']}"
+        text(draw,progress,rect(right(goal)-68,goal[1]+18,60,29),17 if small else 23,checks,bold=True)
+        self.draw_board(image,state,puzzle,regions["board"],L["cell"],checks)
+        if state["phase"] == "playing":
+            self.draw_tray(image,state,puzzle,regions,L,checks)
+            self.draw_hint(image,state,puzzle,regions,L,checks)
+            self.draw_bottom(image,state,regions,checks,restart_available=session in ("session-restarted","session-restart-failed"))
+        else:
+            for key in ("touch:reference","touch:rotate","touch:undo","touch:hint","touch:tray-0","touch:tray-1","touch:tray-2","gesture:tray-swipe"):
+                regions.pop(key,None)
+            checks["toolsRetired"] = True
+        if session in ("session-restarted", "session-restart-failed"):
+            progress = f"{state['derived']['count']}/{state['derived']['total']}"
+            self.draw_restart_notice(draw, goal, session, progress, regions, checks)
         if state.get("overlay"):
             self.draw_modal(image, state, puzzle, regions, checks)
         return image, {"regions": regions, "checks": checks}
@@ -302,10 +299,7 @@ class SceneRenderer:
         draw = image.draw
         tray = regions["tray"]
         panel(draw, tray, fill="#dfcfb2")
-        regions["trayTitle"] = rect(tray[0] + 4, tray[1] + 2, 44, 14)
-        tray_label = f"待拼{len(state['derived']['candidateIds'])}片" if state["phase"] == "playing" else "已完成"
-        text(draw, tray_label, regions["trayTitle"], 8 if L["small"] else 10, checks, max_lines=1)
-        unit = 36 if L["small"] else (44 if tray[2] == 350 else 50)
+        unit = (28 if puzzle["cols"] == 4 else 32) if L["small"] else 48
         checks.setdefault("trayImageIds", [])
         checks.setdefault("placeholderIds", [])
         for index, pid in enumerate(state["derived"]["pageIds"]):
@@ -324,79 +318,126 @@ class SceneRenderer:
                 draw.rounded_rectangle(xy(inset(regions[f"touch:tray-{index}"], 2)), radius=5, outline=COPPER, width=2)
             if state["derived"].get("hintMarkerId") == pid and not dragged:
                 self.dashed(draw, inset(regions[f"touch:tray-{index}"], 1), TEAL)
-        for index in range(3):
-            if index >= len(state["derived"]["pageIds"]):
-                draw.rounded_rectangle(xy(inset(regions[f"touch:tray-{index}"], 5)), radius=4, outline="#c2b298", width=1)
-        button(draw, regions["touch:page-previous"], "前页", checks, enabled=state["derived"]["pagePrevious"])
-        button(draw, regions["touch:page-next"], "后页", checks, enabled=state["derived"]["pageNext"])
-        if state["derived"]["pageCount"]:
-            text(draw, f"{state['page']}/{state['derived']['pageCount']}", rect(tray[0] + tray[2] / 2 - 30, bottom(tray) - 20, 60, 18), 10 if L["small"] else 12, checks, max_lines=1)
-        if L["small"] and state["derived"].get("indexAvailable"):
-            button(draw, regions["touch:index"], "索引", checks)
+        sign_w, sign_h = (110,17) if L["small"] else (134,20)
+        sign = rect((image.width-sign_w)/2,tray[1]-7,sign_w,sign_h)
+        regions["trayTitle"] = sign
+        panel(draw,sign,fill=PAPER,radius=6)
+        text(draw,f"待拼{len(state['derived']['candidateIds'])}片",sign,11 if L["small"] else 13,checks,max_lines=1)
+        for x in (sign[0]+8,right(sign)-8):
+            draw.ellipse((x-2,sign[1]+6,x+2,sign[1]+10),fill=COPPER)
+        count = state["derived"]["pageCount"]
+        checks["trayPage"] = {"page":state["page"],"count":count,"dots":count if count>1 else 0,"input":"horizontal-swipe"}
+        if count>1:
+            for i in range(count):
+                x=right(tray)-24-(count-1-i)*8
+                y=tray[1]+12
+                draw.ellipse((x-2,y-2,x+2,y+2),fill=TEAL if i+1==state["page"] else MUTED)
 
-    def draw_bottom(self, image, state, regions, checks):
+    def draw_bottom(self, image, state, regions, checks, restart_available=False):
         draw = image.draw
         panel(draw, regions["bottom"], fill="#d9c5a4")
         for name, label in (("rotate", "旋转"), ("undo", "撤销"), ("hint", "提示")):
-            button(draw, regions[f"touch:{name}"], label, checks, enabled=state["derived"]["tools"][name])
-        button(draw, regions["touch:reference"], "查看全图", checks, enabled=state["derived"]["tools"]["reference"])
+            button(draw, regions[f"touch:{name}"], label, checks, enabled=state["derived"]["tools"][name] or (name == "undo" and restart_available))
 
     def draw_hint(self, image, state, puzzle, regions, L, checks):
         draw = image.draw
+        derived = state["derived"]
         hint = state.get("hint")
-        teaching = state.get("teachingMode") == "open" and state["derived"].get("teachingCopy")
+        teaching = state.get("teachingMode") == "open" and derived.get("teachingCopy")
         checks["teachingVisible"] = bool(teaching)
-        box = regions["hint"] if teaching or (hint and state["derived"]["hintPaperVisible"]) else regions["note"]
-        panel(draw, box, fill=PAPER)
-        if teaching:
-            if L["small"]:
-                text(draw, teaching["title"], rect(box[0] + 4, box[1] + 6, box[2] - 8, 28), 12, checks, bold=True, max_lines=2)
-                text(draw, teaching["text"], rect(box[0] + 4, box[1] + 36, box[2] - 8, regions["touch:hint-next"][1] - box[1] - 42), 10, checks, align="left", max_lines=8)
-            else:
-                content = rect(box[0] + 8, box[1] + 4, regions["touch:hint-next"][0] - box[0] - 16, box[3] - 8)
-                text(draw, f"{teaching['title']}\n{teaching['text']}", content, 13, checks, align="left", max_lines=3)
-            button(draw, regions["touch:hint-next"], "跳过", checks)
-            button(draw, regions["touch:hint-hide"], "收起", checks)
+        note = state.get("error") or ("选中一片 · 可旋转或拖放" if state.get("selected") else
+            "看图案与边缘 · 横滑切换" if derived["pageCount"]>1 else "看图案与边缘。")
+        if state.get("drag"):
+            note = "中性预览 · 松手后才判定"
+        if os.environ.get("SC_LOFI_TEST_LONG_COPY") == "1":
+            note = "用于验证溢出必须拒绝的长文案"*20
+        text(draw,note,regions["note"],10 if L["small"] else 11,checks,fill=MUTED,max_lines=1)
+        if not (teaching or (hint and derived["hintPaperVisible"])):
             return
-        if hint and state["derived"]["hintPaperVisible"]:
-            checks["hintFontSize"] = 10 if L["small"] else 13
-            answer = state["derived"].get("answerVisible")
-            if not L["small"]:
-                content_x = box[0] + (52 if answer else 8)
-                content = rect(content_x, box[1] + 4, regions["touch:hint-next"][0] - content_x - 8, box[3] - 8)
-                text(draw, state["derived"]["hintText"] or "提示", content, 13, checks, align="left", max_lines=3)
-            else:
-                content_y = box[1] + (48 if answer else 6)
-                content = rect(box[0] + 4, content_y, box[2] - 8, regions["touch:hint-next"][1] - content_y - 6)
-                text(draw, state["derived"]["hintText"] or "提示", content, 10, checks, align="left", max_lines=12, line_gap=2)
-            if hint["layer"] < 3:
-                label = "下一层"
-            elif state["derived"]["hintNeedsLocate"]:
-                label = "显示一步" if state["derived"]["hintTargetPage"] == state["page"] else f"去第{state['derived']['hintTargetPage']}页"
-            else:
-                label = None
-            if label:
-                button(draw, regions["touch:hint-next"], label, checks)
-            button(draw, regions["touch:hint-hide"], "收起", checks)
-            if answer:
-                piece = next(p for p in puzzle["pieces"] if p["id"] == hint["target"])
-                sample_x = box[0] + box[2] / 2 if L["small"] else box[0] + 26
-                self.draw_piece(image, puzzle, piece, sample_x, box[1] + 25, 22, 0, outline=TEAL)
+        box = regions["goal"]
+        assert box == regions["hint"]
+        panel(draw,box)
+        regions.pop("touch:reference",None)
+        checks["controls"] = [control for control in checks["controls"] if control.get("action",{}).get("overlay")!="reference"]
+        answer = bool(derived.get("answerVisible") and not teaching)
+        label = None
+        if teaching:
+            title,copy,label = teaching["title"],teaching["text"],"跳过"
         else:
-            note = state.get("error") or ("选中一片 · 可旋转或拖放" if state.get("selected") else "看图案与边缘。")
-            if state.get("drag"):
-                note = "中性预览 · 松手后才判定"
-            if state["phase"] != "playing":
-                note = "航图已拼完整"
-            if os.environ.get("SC_LOFI_TEST_LONG_COPY") == "1":
-                note = "用于验证溢出必须拒绝的长文案" * 20
-            text(draw, note, inset(box, 3), 9 if L["small"] else 13, checks, max_lines=3, line_gap=2)
+            title = ("观察","关系","具体一步")[hint["layer"]-1]
+            copy = derived["hintText"] or "提示"
+            if hint["layer"]<3:
+                label = "下一层"
+            elif derived["hintNeedsLocate"]:
+                label = "显示一步" if derived["hintTargetPage"]==state["page"] else f"去第{derived['hintTargetPage']}页"
+        left = box[0]+10
+        if answer:
+            piece = next(p for p in puzzle["pieces"] if p["id"]==hint["target"])
+            self.draw_piece(image,puzzle,piece,left+13,box[1]+box[3]/2,22,0,outline=TEAL)
+            left += 33
+        checks["hintFontSize"] = 10 if L["small"] else 12
+        control = regions["touch:hint-next" if label else "touch:hint-hide"]
+        width = control[0]-left-8
+        progress = f"{derived['count']}/{derived['total']}"
+        text(draw,f"{title} · {progress}",rect(left,box[1]+3,width,23),12 if L["small"] else 15,checks,bold=True,align="left",max_lines=1)
+        text(draw,copy,rect(left,box[1]+25,width,box[3]-26),checks["hintFontSize"],checks,align="left",max_lines=2,line_gap=1)
+        if label:
+            button(draw,regions["touch:hint-next"],label,checks)
+        button(draw,regions["touch:hint-hide"],"收起",checks)
+        checks["topHint"] = True
+
+    def draw_restart_notice(self, draw, goal, status, progress, regions, checks):
+        panel(draw, goal)
+        x, y, w, h = goal
+        failed = status == "session-restart-failed"
+        text(draw, "保存失败" if failed else "已重开", rect(x+12, y+4, 116, 21), 13, checks, bold=True, align="left")
+        text(draw, "新局仍可继续" if failed else "撤销可回上局", rect(x+12, y+25, 116, 21), 11, checks, align="left")
+        if failed:
+            for key, label, width, offset in (("retry", "重试", 44, 110), ("previous", "回旧局", 50, 58)):
+                box = rect(x+w-offset, y+(h-44)/2, width, 44)
+                regions[f"touch:restart-{key}"] = box
+                button(draw, box, label, checks)
+        else:
+            text(draw, "已拼合", rect(x+w-67, y+3, 58, 16), 9, checks)
+            text(draw, progress, rect(x+w-67, y+17, 58, 29), 16, checks, bold=True)
+
+    def draw_session_menu(self, draw, width, regions, checks):
+        small = width == 320
+        x, y, w, h = (36, 118, 248, 306) if small else (44, 241, 302, 346)
+        padding = 15 if small else 18
+        panel(draw, rect(x, y, w, h))
+        text(draw, "菜单", rect(x, y+10, w, 32), 20, checks, bold=True)
+        row_h = 44 if small else 50
+        for index, (key, label, enabled) in enumerate((("music", "音乐", True), ("sound", "音效", True), ("reduce-motion", "减少动态效果", False))):
+            row_y = y+(46 if small else 58)+index*row_h
+            row = rect(x+padding, row_y, w-2*padding, 44)
+            regions[f"touch:menu-{key}"] = row
+            text(draw, label, inset(row, 5), 13 if small else 15, checks, align="left")
+            draw.line((row[0], row_y, right(row), row_y), fill=COPPER)
+            switch = rect(right(row)-52, row_y+12, 44, 20)
+            panel(draw, switch, fill="#babf9b" if enabled else "#e8ddc7", radius=10)
+            knob_x = right(switch)-18 if enabled else switch[0]+2
+            draw.ellipse(xy(rect(knob_x, switch[1]+2, 16, 16)), fill="#fff3dc", outline=COPPER)
+        actions_y = y+(191 if small else 223)
+        button_h = 44 if small else 48
+        inner_w = w-2*padding
+        column = (inner_w-10)/2
+        for key, label, box in (
+            ("guide", "玩法说明", rect(x+padding, actions_y, column, button_h)),
+            ("restart", "重玩本关", rect(x+padding+column+10, actions_y, column, button_h)),
+            ("continue", "继续游戏", rect(x+padding, actions_y+button_h+12, inner_w, button_h)),
+        ):
+            regions[f"touch:menu-{key}"] = box
+            button(draw, box, label, checks, fill="#d8bf97" if key == "continue" else None)
 
     def draw_modal(self, image, state, puzzle, regions, checks):
         draw = dim(image)
         checks["modalKeepsContext"] = True
         width, height = image.size
         kind = state["overlay"]
+        if kind == "menu":
+            self.draw_session_menu(draw, width, regions, checks)
+            return
         m = rect(18, 54, width - 36, height - 108)
         panel(draw, m)
         close = rect(right(m) - 52, m[1] + 8, 44, 44)
@@ -412,45 +453,19 @@ class SceneRenderer:
             image.paste(resized, (int(area[0] + (area[2] - size[0]) / 2), int(area[1] + (area[3] - size[1]) / 2)))
             text(draw, "免费 · 不限次数", rect(m[0] + 12, bottom(m) - 48, m[2] - 24, 32), 12, checks)
             return
-        if kind == "index":
-            text(draw, "候选索引", rect(m[0] + 12, m[1] + 12, m[2] - 76, 36), 18, checks, bold=True)
-            remaining = state["derived"]["candidateIds"]
-            count = state["derived"]["pageCount"]
-            start_y = m[1] + 68
-            for page in range(1, count + 1):
-                col = (page - 1) % 2
-                row = (page - 1) // 2
-                card = rect(m[0] + 6 + col * 140, start_y + row * 64, 132, 56)
-                regions[f"touch:index-page-{page}"] = card
-                checks.setdefault("controls", []).append({"label": f"第{page}页", "rect": card, "enabled": True, "action": {"type": "index-page", "page": page}})
-                panel(draw, card, fill="#efe0c3", radius=5)
-                text(draw, f"{page}页", rect(card[0] + 3, card[1] + 3, 30, 18), 10, checks)
-                ids = remaining[(page - 1) * 3:page * 3]
-                for index, pid in enumerate(ids):
-                    piece = next(p for p in puzzle["pieces"] if p["id"] == pid)
-                    self.draw_piece(image, puzzle, piece, card[0] + 43 + index * 42, card[1] + 32, 18, state["turns"][pid], outline=COPPER)
-            return
-        titles = {"menu": "旅途小憩", "rules": "玩法", "settings": "设置", "restart": "重玩本关"}
-        text(draw, titles.get(kind, "旅途小憩"), rect(m[0] + 12, m[1] + 12, m[2] - 76, 36), 18, checks, bold=True)
-        if kind == "menu":
-            labels = ["继续", "玩法", "设置", "重玩"]
-        elif kind == "settings":
-            labels = ["音乐", "音效", "重玩"]
-        elif kind == "restart":
-            text(draw, "回到本关开局；保存失败也可回旧局。", rect(m[0] + 22, m[1] + 68, m[2] - 44, 72), 14, checks, max_lines=3)
-            labels = ["取消", "重玩"]
-        else:
-            text(draw, "五步图文说明可从菜单打开。关闭后回到当前拼图。", rect(m[0] + 22, m[1] + 68, m[2] - 44, 72), 14, checks, max_lines=3)
-            labels = ["继续"]
-        for index, label in enumerate(labels):
-            box = rect(m[0] + 26, m[1] + 150 + index * 56, m[2] - 52, 44)
-            regions[f"touch:modal-{index}"] = box
-            button(draw, box, label, checks)
+        text(draw, "玩法", rect(m[0] + 12, m[1] + 12, m[2] - 76, 36), 18, checks, bold=True)
+        text(draw, "五步图文说明可从菜单打开。关闭后回到当前拼图。", rect(m[0] + 22, m[1] + 68, m[2] - 44, 72), 14, checks, max_lines=3)
 
-    def guide_source(self, state, viewport):
-        image, _ = self.draw_scene(state, viewport)
-        w, h = viewport
-        return image.crop((12, 96, w - 12, min(h - 116, 452)))
+    def guide_source(self, state, viewport, page):
+        if page == 1:
+            return self.source(state["puzzle"]).copy()
+        image, evidence = self.draw_scene(state, viewport)
+        regions = evidence["regions"]
+        if page in (2, 3):
+            return image.crop(tuple(map(int, (regions["tray"][0],regions["tray"][1]-7,right(regions["tray"]),bottom(regions["bottom"])))))
+        board = regions["board"]
+        top = regions["goal"][1] if page == 5 else board[1]
+        return image.crop(tuple(map(int, (regions["goal"][0],top,right(regions["goal"]),bottom(board)+5))))
 
     def draw_guide(self, image, state, frame, regions, checks):
         draw = dim(image)
@@ -462,13 +477,13 @@ class SceneRenderer:
         close = rect(right(m) - 54, m[1] + 8, 44, 44)
         regions["touch:guide-close"] = close
         button(draw, close, "收起", checks)
-        source = self.guide_source(state, image.size)
+        source = self.guide_source(state, image.size, frame["guide"]["page"])
         area = rect(m[0] + 14, m[1] + 58, m[2] - 28, 250)
         source.thumbnail((int(area[2]), int(area[3])), Image.Resampling.LANCZOS)
         image.paste(source, (int(area[0] + (area[2] - source.width) / 2), int(area[1] + (area[3] - source.height) / 2)))
         copies = [
             "免费查看完整航图，关闭回到原局。",
-            "点选拼片；翻页找片，朝向会保留。",
+            "点选拼片；横滑找片，朝向会保留。",
             "选中待拼片，顺时针转90°。",
             "拖到原槽；放错回原位，可撤销。",
             "先看观察与关系，再请求具体一步。",
@@ -505,16 +520,13 @@ class SceneRenderer:
             extra = f"已展示 {len(scene['ledger']['revealedKeys'])} 条 · 未接入宿主"
         else:
             flow = scene["flow"]
-            titles = {"session-restarted": "新局已开始", "session-restart-failed": "保存失败", "session-restored-old": "已回旧局", "session-leave": "离开本关", "session-corrupt": "存档需恢复", "completion-pending": "保存确认中", "completion-unknown": "结果待确认", "completion-failed": "保存失败", "completion-confirmed": "成果已确认", "completion-exit-unknown": "可以离开", "completion-late": "回执已确认"}
+            titles = {"session-leave": "离开本关", "session-corrupt": "存档需恢复", "completion-pending": "保存确认中", "completion-unknown": "结果待确认", "completion-failed": "保存失败", "completion-confirmed": "成果已确认", "completion-exit-unknown": "可以离开", "completion-late": "回执已确认"}
             title = titles[scene["status"]]
-            if scene["status"] == "session-restart-failed": copy, label = "新局保留在内存，可继续、重试或回旧局。", "回旧局"
-            elif scene["status"] == "session-restored-old": copy, label = "已恢复最近确认的旧局。", "继续"
-            elif scene["status"] == "session-leave": copy, label = f"离开后可回到最近确认的{scene['boardLabel']}。", "离开"
+            if scene["status"] == "session-leave": copy, label = f"离开后可回到最近确认的{scene['boardLabel']}。", "离开"
             elif scene["status"] == "session-corrupt": copy, label = "原始坏档已保留；以独立新尝试恢复，不覆盖原档。", "重玩"
             elif scene["status"] == "completion-exit-unknown": copy, label = f"保存结果未知；离开将回到{scene['boardLabel']}。", "离开"
             elif scene["status"] == "completion-confirmed" or scene["status"] == "completion-late": copy, label = "同一成果只登记一次。", "返回航线"
             elif scene["status"] == "completion-failed": copy, label = "完整画保留；保存失败不阻断离开。", "重试"
-            elif scene["status"] == "session-restarted": copy, label = "确认后立即显示内存新局，保存继续进行。", "继续"
             else: copy, label = "完整画已显示；尚未宣称保存、解锁或收藏。", "离开"
             extra = "目标规格 · 真实存储IO未接入"
         text(draw, title, rect(m[0] + 14, m[1] + 16, m[2] - 76, 40), 19, checks, bold=True)
@@ -541,8 +553,12 @@ class SceneRenderer:
                 elif board == "7/12": state = self.data["states"]["system-before"]
                 elif board == "11/12": state = self.data["states"]["complete-before"]
                 elif board == "12/12": state = self.data["states"]["complete-reveal"]
-        image, evidence = self.draw_scene(state, frame["viewport"], frame)
-        if frame.get("transactionId"):
+        status = frame.get("transactionId")
+        restart_states = ("session-restarted", "session-restart-undone", "session-restart-failed", "session-restored-old")
+        image, evidence = self.draw_scene(state, frame["viewport"], frame, session=status)
+        if status in restart_states:
+            evidence["checks"]["nonBlockingSession"] = True
+        elif status:
             self.draw_transaction(image, self.data["transactions"][frame["transactionId"]], state, evidence["regions"], evidence["checks"])
         elif frame["region"] == "guide":
             self.draw_guide(image, state, frame, evidence["regions"], evidence["checks"])

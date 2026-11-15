@@ -42,10 +42,10 @@ test('required gameplay, failure, recovery and completion states are represented
   const stateIds = new Set(frames.map(frame => frame.stateId).filter(Boolean));
   for (const id of [
     'j04-initial', 'j04-placed', 'j04-selected', 'j04-fixed', 'complete-reveal',
-    'j21-initial', 'j21-last', 'j21-place20', 'j21-index-open', 'j21-index-five', 'j21-index-four',
+    'j21-initial', 'j21-last', 'j21-place20', 'j21-swipe-two', 'j21-index-five', 'j21-index-four',
     'drag-wrong-slot', 'drag-wrong-turn', 'drag-occupied', 'drag-outside', 'drag-equidistant',
     'hint-locate', 'hint-arrived', 'hint-revealed', 'hint-turn-3', 'hint-turn-2', 'hint-turn-1', 'hint-turn-0',
-    'system-menu', 'system-restart', 'save-failed-error', 'complete-route',
+    'system-menu', 'system-resumed', 'save-failed-error', 'complete-route',
   ]) assert.ok(stateIds.has(id), id);
   assert.deepEqual(data.panels[0].frames.map(frame => frame.viewport), [[320, 568], [390, 844], [430, 932]]);
   for (const frame of frames.filter(frame => frame.stateId)) {

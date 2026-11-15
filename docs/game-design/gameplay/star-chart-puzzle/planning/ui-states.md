@@ -21,7 +21,7 @@
 
 详见[局内母版与过程](board-states/board-states.md)、[选片与固定](piece-controls/piece-controls.md)。
 
-## 2. 高容量与索引
+## 2. 高容量与横滑
 
 | 界面语义 | 状态 ID／图稿 | 必须可见 | 恢复与边界 |
 | --- | --- | --- | --- |
@@ -29,12 +29,8 @@
 | 末页两片与一片 | `j21-last`、`j21-place19` | 固定槽中心，末页不扩张 | 空槽不是进行中的空托盘。 |
 | 压紧补位 | `j21-place20` | 2/20、6/6 | 不出现空页。 |
 | 撤销回末页 | `j21-undo20` | 1/20、7/7、恢复选择和朝向 | 撤销仅成功落位。 |
-| 索引打开 | `j21-index-open` | 七张页卡、真实朝向缩略、当前选择 | 只读浏览，不给答案。 |
-| 选当前页 | `j21-index-current` | 保留选择与朝向 | 不重复跳页。 |
-| 选异页 | `j21-index-other` | 清选择、保朝向 | 不自动揭示或计辅助。 |
-| 5 页阈值 | `j21-index-five` → `j21-index-four` → `j21-index-five-restored` | 出现→隐藏→撤销恢复 | 索引不自动弹出；390／430 不生成该入口。 |
 
-详见[高容量与索引](board-states/board-states.md#j21-高容量与索引)。
+详见[高容量与横滑](board-states/board-states.md#j21-高容量与横滑)。
 
 ## 3. 首教与通用说明
 
@@ -94,11 +90,12 @@
 | 明确保存失败 | `completion-failed` | 可重试或离开 | 完整画保留，不强制阻断。 |
 | 已确认／迟到回执 | `completion-confirmed`、`completion-late` | 同一完成身份登记一次 | 不重复解锁、收藏或交接。 |
 | 未知态离开 | `completion-exit-unknown` | 最近确认的 11/12 或本关开局 | 离开可继续，重新进入按真实记录恢复。 |
-| 菜单 | `system-menu` · [菜单与恢复](session-menu/session-menu-lowfi.png) | 继续／玩法／设置／重玩 | 单层浮层，关闭不透传。 |
-| 重玩确认 | `system-restart` | 整关一次轻确认 | 取消保留原局。 |
-| 内存新局 | `session-restarted` | 确认后立即显示初局 | 不等保存成功才切换。 |
+| 菜单 | `system-menu` · [菜单与恢复](session-menu/session-menu-lowfi.png) | 即时设置／玩法说明／重玩本关／继续游戏 | 单层浮层，关闭不透传。 |
+| 直接重开 | `session-restarted` | 6/12 开局，顶部提示，撤销亮起 | 内存盘面立即切换。 |
+| 撤销重玩 | `session-restart-undone` | 原局 7/12，原页与合法选择 | 恢复朝向及原落位历史，消费该次重玩记录。 |
 | 新局写失败 | `session-restart-failed` | 可继续、重试或回旧局 | 新旧快照都保留。 |
 | 回旧局 | `session-restored-old` | 恢复最近确认旧局 | 旧回执不覆盖新尝试。 |
+| 无感续局 | `system-resumed` | 直接恢复最近确认局面 | 清掉短反馈及弹层。 |
 | 主动离开 | `session-leave` | 最近确认进度说明 | 保存失败不制造无意义阻断。 |
 | 坏档恢复 | `session-corrupt` | 原始字节保留、独立新尝试 | 不宣称覆盖修复，可重玩或离开。 |
 

@@ -68,9 +68,12 @@ function sessionScenes() {
     scenes[id] = { id, kind: 'session', puzzle: 'J04', stateId, status: id, flow, actions, ...extra };
   };
   // A confirmed write is what advances the recovery point, so each leaving scene records one explicitly.
-  add('session-restarted', [{ type: 'edit', board: '7/12' }, { type: 'save-confirmed' }, { type: 'restart-request' }, { type: 'restart-confirm' }]);
-  add('session-restart-failed', [{ type: 'edit', board: '7/12' }, { type: 'save-confirmed' }, { type: 'restart-request' }, { type: 'restart-confirm' }, { type: 'save-failed' }]);
-  add('session-restored-old', [{ type: 'edit', board: '7/12' }, { type: 'save-confirmed' }, { type: 'restart-request' }, { type: 'restart-confirm' }, { type: 'save-failed' }, { type: 'restore-old' }]);
+  const restarted = [{ type: 'edit', board: '7/12' }, { type: 'save-confirmed' }, { type: 'restart' }];
+  const restartFailed = [...restarted, { type: 'save-failed' }];
+  add('session-restarted', restarted);
+  add('session-restart-undone', [...restarted, { type: 'undo-restart' }]);
+  add('session-restart-failed', restartFailed);
+  add('session-restored-old', [...restartFailed, { type: 'restore-old' }]);
   add('session-leave', [{ type: 'edit', board: '7/12' }, { type: 'save-confirmed' }, { type: 'edit', board: '8/12' }, { type: 'save-failed' }, { type: 'leave' }], 'system-before', { boardLabel: '7/12' });
   add('session-corrupt', [{ type: 'edit', board: '8/12' }, { type: 'corrupt-open', raw: '{broken-json', attemptId: 9 }]);
   add('completion-pending', [{ type: 'edit', board: '11/12' }, { type: 'save-confirmed' }, { type: 'complete', board: '12/12' }], 'complete-reveal');

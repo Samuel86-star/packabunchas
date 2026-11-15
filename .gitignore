@@ -13,6 +13,8 @@ __pycache__/
 /spikes/wechat-signal/preview.building/
 /spikes/wechat-bridge/preview/
 /spikes/wechat-bridge/preview.building/
+/spikes/wechat-jigsaw/preview/
+/spikes/wechat-jigsaw/preview.building/
 
 # Local CodeGraph index (machine-local, rebuilt with `codegraph init`).
 /.codegraph/

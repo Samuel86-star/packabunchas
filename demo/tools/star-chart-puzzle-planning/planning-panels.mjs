@@ -19,11 +19,11 @@ export const PANELS = [
     frame('board-equidistant', 'drag-equidistant', '等距不代替玩家选择'), frame('board-return-equidistant', 'return-equidistant', '等距提示再移近'),
     frame('board-reference-open', 'reference-open', '免费查看全图', small, 'modal'), frame('board-reference-closed', 'reference-closed', '关闭回到原局'),
   ] },
-  { file: 'board-states/capacity-lowfi.png', title: '高容量、末页与候选索引', buttons: [...tools, '候选索引'], frames: [
+  { file: 'board-states/capacity-lowfi.png', title: '高容量、横滑与末页', buttons: tools, frames: [
     frame('capacity-j21-320', 'j21-initial', '高容量小屏开局'), frame('capacity-j21-390', 'j21-initial', '高标准屏开局', medium), frame('capacity-j21-430', 'j21-initial', '高大屏开局', large),
     frame('capacity-last', 'j21-last', '末页两片'), frame('capacity-place19', 'j21-place19', '末页一片'), frame('capacity-place20', 'j21-place20', '压紧到前一页'), frame('capacity-undo20', 'j21-undo20', '撤销恢复末页'),
-    frame('capacity-index-open', 'j21-index-open', '索引保留当前选择', small, 'modal'), frame('capacity-index-current', 'j21-index-current', '选当前页不改变选择'), frame('capacity-index-other', 'j21-index-other', '选异页清选择保朝向'),
-    frame('capacity-index-five', 'j21-index-five', '五页显示索引'), frame('capacity-index-four', 'j21-index-four', '四页隐藏索引'), frame('capacity-index-restored', 'j21-index-five-restored', '撤销恢复索引'),
+    frame('capacity-page-two', 'j21-swipe-two', '横滑到第 2 页'),
+    frame('capacity-five-pages', 'j21-index-five', '当前剩五页'), frame('capacity-four-pages', 'j21-index-four', '落位后剩四页'), frame('capacity-undo-five-pages', 'j21-index-five-restored', '撤销回五页'),
   ] },
   { file: 'piece-controls/piece-controls-lowfi.png', title: '选片、旋转、固定与中断', buttons: tools, frames: [
     frame('piece-j07-start', 'j07-initial', '初始错向'), frame('piece-j07-selected', 'j07-selected', '选中后可旋转'), frame('piece-j07-rotated', 'j07-rotated', '顺转后归正'),
@@ -33,8 +33,8 @@ export const PANELS = [
   ] },
   { file: 'hint-drawer/hint-drawer-lowfi.png', title: '观察、关系与具体一步', buttons: [...tools, '显示一步', '收起'], frames: [
     frame('hint-j04-observe-320', 'j04-hint-observe', '观察免费'), frame('hint-j04-relation-320', 'j04-hint-relation', '关系免费'), frame('hint-j04-pending-320', 'j04-hint-pending', '同页仍须主动揭示'), frame('hint-j04-reveal-320', 'j04-hint-revealed', '实际显示才记辅助'),
-    frame('hint-j04-relation-390', 'j04-hint-relation', '标准屏横签关系', medium), frame('hint-j04-reveal-390', 'j04-hint-revealed', '标准屏横签答案', medium),
-    frame('hint-j04-relation-430', 'j04-hint-relation', '大屏横签关系', large), frame('hint-j04-reveal-430', 'j04-hint-revealed', '大屏横签答案', large),
+    frame('hint-j04-relation-390', 'j04-hint-relation', '标准屏顶部纸签关系', medium), frame('hint-j04-reveal-390', 'j04-hint-revealed', '标准屏顶部纸签答案', medium),
+    frame('hint-j04-relation-430', 'j04-hint-relation', '大屏顶部纸签关系', large), frame('hint-j04-reveal-430', 'j04-hint-revealed', '大屏顶部纸签答案', large),
     frame('hint-j21-locate', 'hint-locate', '异页目标尚未揭示'), frame('hint-j21-arrived', 'hint-arrived', '普通到页仍未揭示'), frame('hint-j21-revealed', 'hint-revealed', '主动显示具体一步'),
     frame('hint-turn-3', 'hint-turn-3', '目标转向剩余三次'), frame('hint-turn-2', 'hint-turn-2', '同目标保留剩余两次'), frame('hint-turn-1', 'hint-turn-1', '同目标保留剩余一次'), frame('hint-turn-0', 'hint-turn-0', '归正后答案仍保留'),
     frame('hint-collapsed', 'hint-collapsed', '收起保留已解锁内容'), frame('hint-reopened', 'hint-reopened', '同条免费回看'), frame('hint-away', 'hint-away', '离页暂藏答案'), frame('hint-return', 'hint-return', '回页恢复轻标记'), frame('hint-invalid', 'hint-invalid', '失效时保留免费参考'),
@@ -50,7 +50,7 @@ export const PANELS = [
   ] },
   { file: 'session-menu/gameplay-guide-lowfi.png', title: '五步玩法说明', buttons: ['收起'], frames: [
     frame('guide-1-reference', 'reference-open', '看全图', small, 'guide', { guide: guide(1, 'reference-closed') }),
-    frame('guide-2-page', 'j21-index-other', '选片与翻页', small, 'guide', { guide: guide(2, 'j21-index-other') }),
+    frame('guide-2-page', 'j21-swipe-two', '选片与翻页', small, 'guide', { guide: guide(2, 'j21-swipe-two') }),
     frame('guide-3-rotate', 'j07-rotated', '选中后旋转', small, 'guide', { guide: guide(3, 'j07-rotated') }),
     frame('guide-4-undo', 'j04-undo', '拖放与撤销', small, 'guide', { guide: guide(4, 'j04-undo') }),
     frame('guide-5-hint', 'j04-hint-revealed', '按需使用提示', small, 'guide', { guide: guide(5, 'j04-hint-revealed') }),
@@ -60,10 +60,18 @@ export const PANELS = [
     tx('complete-pending', 'completion-pending', '完整画先于保存回执'), tx('complete-unknown', 'completion-unknown', '结果待确认不谎称解锁'), tx('complete-failed', 'completion-failed', '保存失败仍可离开'), tx('complete-confirmed', 'completion-confirmed', '确认后登记一次'),
     tx('complete-exit-unknown', 'completion-exit-unknown', '离开说明真实恢复点'), tx('complete-late', 'completion-late', '迟到回执不重复登记'), frame('complete-result', 'complete-result', '可跳过短演出'), frame('complete-route', 'complete-route', '主动返回航线'),
   ] },
-  { file: 'session-menu/session-menu-lowfi.png', title: '菜单、重玩与非阻断恢复', buttons: ['继续', '玩法', '设置', '重玩', '取消', '回旧局', '离开'], frames: [
-    frame('session-menu', 'system-menu', '单层菜单', small, 'modal'), frame('session-rules', 'system-rules', '玩法入口', small, 'modal'), frame('session-settings', 'system-settings', '即时设置', small, 'modal'),
-    frame('session-restart-request', 'system-restart', '整关重玩一次确认', small, 'modal'), frame('session-restart-cancel', 'system-cancel-restart', '取消保留原局', small, 'modal'),
-    tx('session-restarted', 'session-restarted', '确认后立即显示内存新局'), tx('session-restart-failed', 'session-restart-failed', '写失败可继续重试或回旧局'), tx('session-restored-old', 'session-restored-old', '恢复旧局'),
+  { file: 'session-menu/session-menu-lowfi.png', title: '菜单、重玩与非阻断恢复', buttons: ['玩法说明', '重玩本关', '继续游戏', '撤销', '重试', '回旧局', '离开'], frames: [
+    ...[small, medium].flatMap((size, i) => {
+      const suffix = i ? '-390' : '';
+      return [
+        frame('session-menu' + suffix, 'system-menu', '单层菜单与即时设置', size, 'modal'),
+        tx('session-restarted' + suffix, 'session-restarted', '直接重开 · 撤销亮起', size, 'full'),
+        tx('session-restart-undone' + suffix, 'session-restart-undone', '撤销一次 · 恢复原 7/12', size, 'full'),
+        tx('session-restart-failed' + suffix, 'session-restart-failed', '写失败 · 可继续、重试或回旧局', size, 'full'),
+        tx('session-restored-old' + suffix, 'session-restored-old', '回到最近确认的旧局', size, 'full'),
+        frame('session-resumed' + suffix, 'system-resumed', '无感续局 · 无弹层', size),
+      ];
+    }),
     frame('session-save-failed', 'save-failed-error', '保存失败不遮盘'), frame('session-save-retry', 'save-retrying', '重试不谎报成功'), frame('session-save-success', 'save-success', '成功后才显示已保存'),
     tx('session-leave', 'session-leave', '离开说明最近确认进度'), tx('session-corrupt', 'session-corrupt', '坏档保留原字节并允许新尝试'),
   ] },

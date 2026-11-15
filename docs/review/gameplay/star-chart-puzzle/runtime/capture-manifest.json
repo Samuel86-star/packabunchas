@@ -1,0 +1,201 @@
+{
+  "build": {
+    "sha256": "89810a0c46b1ea1116ff68f00e31d508f1ea8baf04cf7650a8b167e7dbeb184b",
+    "commit": "3620e60a68ab9d5b34e58c262410411d2ab1b225",
+    "dirty": true
+  },
+  "frames": [
+    {
+      "id": "j04-opening",
+      "level": "J04",
+      "width": 320,
+      "height": 568,
+      "safeBottom": 34,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "adapted": false,
+      "file": "320x568/j04-opening.png",
+      "sha256": "ce39e992e555b6f5206d861911eb61f26ce9a0b6a84beb1a24820715e86a95f3"
+    },
+    {
+      "id": "j04-reference",
+      "level": "J04",
+      "width": 320,
+      "height": 568,
+      "safeBottom": 34,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "adapted": false,
+      "file": "320x568/j04-reference.png",
+      "sha256": "13d086690672aa448aa29c7125542011c9da990dd1cbdd63a86294b94b02e612"
+    },
+    {
+      "id": "j21-page-07",
+      "level": "J21",
+      "width": 320,
+      "height": 568,
+      "safeBottom": 34,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "adapted": false,
+      "file": "320x568/j21-page-07.png",
+      "sha256": "22df3a09b361e3876fab5a59dca6225a8340051af6f7c6fbb7dc166997828e4a"
+    },
+    {
+      "id": "j07-rebound",
+      "level": "J07",
+      "width": 320,
+      "height": 568,
+      "safeBottom": 34,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "adapted": false,
+      "file": "320x568/j07-rebound.png",
+      "sha256": "eebc19d4f456e3175896d10e446b3c644a1b58f4350a7c75d544b05d2fe61f20"
+    },
+    {
+      "id": "j01-step-revealed",
+      "level": "J01",
+      "width": 320,
+      "height": 568,
+      "safeBottom": 34,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "adapted": false,
+      "file": "320x568/j01-step-revealed.png",
+      "sha256": "c67dc47aa1f1ca2db0059ee01035ba0192816a1e97083216a90eb911bae6987e"
+    },
+    {
+      "id": "j04-restart-undone",
+      "level": "J04",
+      "width": 320,
+      "height": 568,
+      "safeBottom": 34,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "adapted": false,
+      "file": "320x568/j04-restart-undone.png",
+      "sha256": "e01d0b030de1bcdaa4ed0ba1138e16944db890012d8ad1e7482fb56fd4486489"
+    },
+    {
+      "id": "j04-cold-resume",
+      "level": "J04",
+      "width": 320,
+      "height": 568,
+      "safeBottom": 34,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "adapted": false,
+      "file": "320x568/j04-cold-resume.png",
+      "sha256": "e01d0b030de1bcdaa4ed0ba1138e16944db890012d8ad1e7482fb56fd4486489"
+    },
+    {
+      "id": "j04-completion-confirmed",
+      "level": "J04",
+      "width": 320,
+      "height": 568,
+      "safeBottom": 34,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "adapted": false,
+      "file": "320x568/j04-completion-confirmed.png",
+      "sha256": "531e8a4c41622e11ac7a624012136c521f0922afef9552a6a2ed4b1d470ed2d6"
+    },
+    {
+      "id": "j04-opening",
+      "level": "J04",
+      "width": 390,
+      "height": 844,
+      "safeBottom": 0,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "adapted": false,
+      "file": "390x844/j04-opening.png",
+      "sha256": "c43b83ff5d8162f52ad32442ad9edcf7683abe8ed6a6a09c3f6c1df37540584f"
+    },
+    {
+      "id": "j04-reference",
+      "level": "J04",
+      "width": 390,
+      "height": 844,
+      "safeBottom": 0,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "adapted": true,
+      "file": "390x844/j04-reference.png",
+      "sha256": "c7c9063e8bc201f0cfca14ed7263e6805f9d44a85c3a0f45724366834f5805f6"
+    },
+    {
+      "id": "j21-page-07",
+      "level": "J21",
+      "width": 390,
+      "height": 844,
+      "safeBottom": 0,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "adapted": true,
+      "file": "390x844/j21-page-07.png",
+      "sha256": "7da0c68dec66158187f60ee6f806614e86b80f4b8b36078b673d9d22ca9d5b74"
+    },
+    {
+      "id": "j07-rebound",
+      "level": "J07",
+      "width": 390,
+      "height": 844,
+      "safeBottom": 0,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "adapted": false,
+      "file": "390x844/j07-rebound.png",
+      "sha256": "ad95ce0672218c08d85b255e4171d0939696c6bfeb35853b9c08f9575523ba45"
+    },
+    {
+      "id": "j01-step-revealed",
+      "level": "J01",
+      "width": 390,
+      "height": 844,
+      "safeBottom": 0,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "adapted": false,
+      "file": "390x844/j01-step-revealed.png",
+      "sha256": "7394c1ef9771410df2a5cfc56722a72ce42fbe2034989cf3c29fcb83a39910dc"
+    },
+    {
+      "id": "j04-restart-undone",
+      "level": "J04",
+      "width": 390,
+      "height": 844,
+      "safeBottom": 0,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "adapted": false,
+      "file": "390x844/j04-restart-undone.png",
+      "sha256": "f4224cb8d910546a11d58c9643bb69b459929c57b408cacfea91f3d338a39f47"
+    },
+    {
+      "id": "j04-cold-resume",
+      "level": "J04",
+      "width": 390,
+      "height": 844,
+      "safeBottom": 0,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "adapted": false,
+      "file": "390x844/j04-cold-resume.png",
+      "sha256": "f4224cb8d910546a11d58c9643bb69b459929c57b408cacfea91f3d338a39f47"
+    },
+    {
+      "id": "j04-completion-confirmed",
+      "level": "J04",
+      "width": 390,
+      "height": 844,
+      "safeBottom": 0,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "adapted": false,
+      "file": "390x844/j04-completion-confirmed.png",
+      "sha256": "304cc5849ddbdf4d612c9c421dcdc3c71a5f4f6c033bcd9688a94b9f0001ee5f"
+    }
+  ]
+}
