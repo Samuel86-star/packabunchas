@@ -59,13 +59,18 @@ test('scene geometry preserves touch targets, gaps, board centering, fixed tray 
     const regions = frame.regions;
     assert.ok(frame.checks.textOverflow === 0, `${frame.id}: ${frame.checks.overflows?.join(', ')}`);
     assert.equal(frame.checks.hostCapabilityClaimed, false);
-    const board = regions.board;
-    assert.ok(Math.abs(board[0] + board[2] / 2 - frame.viewport[0] / 2) < 0.01, frame.id);
     for (const [name, rect] of Object.entries(regions)) {
       if (name.startsWith('touch:')) {
         assert.ok(rect[2] >= 44 && rect[3] >= 44, `${frame.id}/${name}: ${rect}`);
+        assert.ok(bottom(rect) + frame.checks.safeBottom <= frame.viewport[1], `${frame.id}/${name}`);
       }
     }
+    if (frame.checks.standaloneRoute) {
+      assert.ok(regions['touch:enter-J04'], frame.id);
+      continue;
+    }
+    const board = regions.board;
+    assert.ok(Math.abs(board[0] + board[2] / 2 - frame.viewport[0] / 2) < 0.01, frame.id);
     for (const [a, b] of [['touch:back', 'touch:menu'], ['touch:rotate', 'touch:undo'], ['touch:undo', 'touch:hint'], ['touch:hint-next', 'touch:hint-hide']]) {
       if (regions[a] && regions[b]) assert.ok(gap(regions[a], regions[b]) >= 8, `${frame.id}: ${a}/${b}`);
     }
@@ -83,13 +88,13 @@ test('scene geometry preserves touch targets, gaps, board centering, fixed tray 
 
 test('visual review constraints keep labels textual, hints legible, teaching visible and tray titles clear', () => {
   const frames = manifests[0].files.flatMap(file => file.frames);
-  const controls = frames.flatMap(frame => frame.checks.controls ?? []);
+  const controls = frames.filter(frame => !frame.checks.standaloneRoute).flatMap(frame => frame.checks.controls ?? []);
   const labels = new Set(controls.map(control => control.label));
   for (const label of ['返回', '菜单', '查看']) assert.ok(labels.has(label), label);
   for (const label of ['☰', '‹', '›']) assert.ok(!labels.has(label), label);
   for (const control of controls) assert.ok([...control.label].length <= 4, control.label);
   for (const frame of frames) {
-    if (!frame.checks.toolsRetired) {
+    if (!frame.checks.toolsRetired && !frame.checks.standaloneRoute) {
       const [x, , width] = frame.regions.trayTitle;
       assert.ok(Math.abs(x + width / 2 - frame.viewport[0] / 2) < 0.01, frame.id);
     }
@@ -100,7 +105,26 @@ test('visual review constraints keep labels textual, hints legible, teaching vis
     if (frame.stateId?.startsWith('j04-hint-') && frame.viewport[0] === 320) assert.ok(frame.checks.hintFontSize >= 10, frame.id);
     if (['teaching-j01', 'teaching-j03', 'teaching-j07', 'teaching-review'].includes(frame.stateId)) assert.equal(frame.checks.teachingVisible, true, frame.id);
     if (['teaching-collapsed', 'teaching-skipped'].includes(frame.stateId)) assert.equal(frame.checks.teachingVisible, false, frame.id);
-    if ((frame.transactionId && !frame.checks.nonBlockingSession) || ['modal', 'guide'].includes(frame.region)) assert.equal(frame.checks.modalKeepsContext, true, frame.id);
+    if ((frame.transactionId && !frame.checks.nonBlockingSession && !frame.checks.completionReceipt && !frame.checks.standaloneRoute)
+        || ['modal', 'guide'].includes(frame.region)) assert.equal(frame.checks.modalKeepsContext, true, frame.id);
+  }
+  for (const [suffix, opening, labelSize, countSize] of [['', 'master-j04-320', 9, 20], ['-390', 'master-j04-390', 10, 24]]) {
+    const find = id => frames.find(frame => frame.id === id);
+    for (const [id, value] of [[opening, '6/12'], ['session-restarted' + suffix, '6/12'], ['complete-confirmed' + suffix, '12/12']]) {
+      assert.deepEqual(find(id).checks.topProgress, {font: 'storybook-display.ttf', labelSize, countSize, value}, id);
+    }
+    const confirmed = find('complete-confirmed' + suffix);
+    assert.deepEqual(confirmed.checks.completionReceipt, {title: '成果已确认', copy: '第一张航图 · 已拼合 12/12', exit: '返回航线'});
+    assert.ok(confirmed.regions.completionReceipt[1] > bottom(confirmed.regions.board));
+    assert.ok(confirmed.regions['touch:completion-exit'][1] > bottom(confirmed.regions.completionReceipt));
+    for (const id of ['complete-pending', 'complete-unknown', 'complete-failed']) {
+      const frame = find(id + suffix);
+      assert.equal(frame.checks.completionReceipt.exit, '离开');
+      assert.ok(!frame.checks.controls.some(control => control.label === '收起' || control.label === '重试'));
+    }
+    assert.ok(find('session-restart-failed' + suffix).regions['touch:restart-previous']);
+    assert.ok(find('session-save-failed' + suffix).regions['touch:restart-retry']);
+    assert.equal(find('session-save-failed' + suffix).regions['touch:restart-previous'], undefined);
   }
 });
 
@@ -112,7 +136,8 @@ test('tray paging uses horizontal swipe and read-only dots, while guide dots are
     }
     assert.ok(frame.checks.controls.every(control => !['索引', '前页', '后页'].includes(control.label)), frame.id);
   }
-  for (const [id, page] of [['capacity-j21-320', 1], ['capacity-page-two', 2], ['capacity-last', 7]]) {
+  for (const [id, page] of [['capacity-j21-320', 1], ['capacity-page-two', 2], ['capacity-last', 7],
+                           ['capacity-j21-390', 1], ['capacity-page-two-390', 2], ['capacity-last-390', 7]]) {
     const frame = frames.find(entry => entry.id === id);
     assert.deepEqual(frame.checks.trayPage, { page, count: 7, dots: 7, input: 'horizontal-swipe' });
     assert.deepEqual(frame.regions['gesture:tray-swipe'], frame.regions.tray);

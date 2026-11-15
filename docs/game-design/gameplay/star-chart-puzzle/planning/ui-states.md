@@ -8,7 +8,7 @@
 
 | 界面语义 | 状态 ID／图稿 | 必须可见 | 恢复与边界 |
 | --- | --- | --- | --- |
-| 三尺寸开局 | `j04-initial` · [母版](board-states/board-master-lowfi.png) | 320／390／430、6/12、三片候选、无选择、旋转和撤销禁用 | 只验证静态锚点，安全区与触控待实测。 |
+| 三尺寸开局 | `j04-initial` · [母版](board-states/board-master-lowfi.png) | 320／390／430、6/12、三片候选、无选择、旋转和撤销禁用 | 320／390 已有浏览器对照；430 仅为规划适配。 |
 | 部分完成 | `j04-placed` · [落位](board-states/board-states-lowfi.png) | 7/12、真实落位、候选压紧 | 撤销回完整快照，不只改计数。 |
 | 选中与禁用 | `j04-selected`、`j07-away` · [选片](piece-controls/piece-controls-lowfi.png) | 可见选中才能旋转；离页旋转禁用 | 翻页清选择、保留朝向。 |
 | 固定片 | `j04-fixed` | “已固定”短反馈 | 预置与已放片不可拖动、不入撤销历史。 |
@@ -25,7 +25,7 @@
 
 | 界面语义 | 状态 ID／图稿 | 必须可见 | 恢复与边界 |
 | --- | --- | --- | --- |
-| 高容量开局 | `j21-initial` · [容量](board-states/capacity-lowfi.png) | 0/20、1/7、三片／页、实际初向 | 三尺寸只改布局，不改片序。 |
+| 高容量开局 | `j21-initial` · [容量](board-states/capacity-lowfi.png) | 0/20、三片／页、实际初向；两档覆盖第 1／2／7 页 | 三尺寸只改布局，不改片序。 |
 | 末页两片与一片 | `j21-last`、`j21-place19` | 固定槽中心，末页不扩张 | 空槽不是进行中的空托盘。 |
 | 压紧补位 | `j21-place20` | 2/20、6/6 | 不出现空页。 |
 | 撤销回末页 | `j21-undo20` | 1/20、7/7、恢复选择和朝向 | 撤销仅成功落位。 |
@@ -84,19 +84,19 @@
 | 界面语义 | 状态／场景 ID／图稿 | 必须可见 | 恢复与边界 |
 | --- | --- | --- | --- |
 | 最后一片 | `complete-before`、`complete-valid` · [完成](completion/completion-lowfi.png) | 11/12、中性预览 | 未提交不算完成。 |
-| 全就位与空托盘 | `complete-reveal` | 12/12、完整画、候选退场 | 非完成态不得伪造空托盘。 |
-| 保存确认中 | `completion-pending` | 完整画与回执分离 | 不提前宣称保存或解锁。 |
+| 全就位与空托盘 | `complete-reveal` | 12/12、完整画、候选退场，短演出可跳过 | 非完成态不得伪造空托盘。 |
+| 保存确认中 | `completion-pending` | 完整画下方暖纸回执及「离开」 | 不提前宣称保存或解锁。 |
 | 回执未知 | `completion-unknown` | 结果待确认，仍有出口 | 不断言成功或确定丢失。 |
-| 明确保存失败 | `completion-failed` | 可重试或离开 | 完整画保留，不强制阻断。 |
-| 已确认／迟到回执 | `completion-confirmed`、`completion-late` | 同一完成身份登记一次 | 不重复解锁、收藏或交接。 |
-| 未知态离开 | `completion-exit-unknown` | 最近确认的 11/12 或本关开局 | 离开可继续，重新进入按真实记录恢复。 |
+| 明确保存失败 | `completion-failed` | 独立试玩提供「离开」；正式产品目标保留重试 | 完整画保留，不强制阻断。 |
+| 已确认／迟到回执 | `completion-confirmed`、`completion-late` | 「成果已确认／第一张航图 · 已拼合 12/12」，独立「返回航线」 | 同一完成身份只登记一次。 |
+| 未知态离开 | `completion-exit-unknown` | 直接回试玩航线 | 最近确认的 11/12 或本关开局是恢复点，正式产品目标需向玩家说明。 |
 | 菜单 | `system-menu` · [菜单与恢复](session-menu/session-menu-lowfi.png) | 即时设置／玩法说明／重玩本关／继续游戏 | 单层浮层，关闭不透传。 |
 | 直接重开 | `session-restarted` | 6/12 开局，顶部提示，撤销亮起 | 内存盘面立即切换。 |
 | 撤销重玩 | `session-restart-undone` | 原局 7/12，原页与合法选择 | 恢复朝向及原落位历史，消费该次重玩记录。 |
-| 新局写失败 | `session-restart-failed` | 可继续、重试或回旧局 | 新旧快照都保留。 |
+| 新局写失败 | `session-restart-failed` | 顶部「保存失败／新局仍可继续」「重试」，仅有重玩记录时显示「回旧局」 | 一次撤销回内存旧局，「回旧局」读取最近确认快照。 |
 | 回旧局 | `session-restored-old` | 恢复最近确认旧局 | 旧回执不覆盖新尝试。 |
 | 无感续局 | `system-resumed` | 直接恢复最近确认局面 | 清掉短反馈及弹层。 |
-| 主动离开 | `session-leave` | 最近确认进度说明 | 保存失败不制造无意义阻断。 |
+| 主动离开 | `session-leave` | 独立试玩直接返回试玩航线 | 正式产品目标仍保留恢复点说明。 |
 | 坏档恢复 | `session-corrupt` | 原始字节保留、独立新尝试 | 不宣称覆盖修复，可重玩或离开。 |
 
 详见[完成与出口](completion/completion.md)、[菜单、离开与续局](session-menu/session-menu.md)。

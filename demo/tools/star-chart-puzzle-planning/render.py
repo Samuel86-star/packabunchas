@@ -15,6 +15,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parents[3]
 EXPORTER = ROOT / "demo/tools/star-chart-puzzle-planning/export-data.mjs"
+COUNT_FONT = ROOT / "assets/fonts/storybook-display.ttf"
+JOURNAL_FONT = ROOT / "assets/art/journal-source/play/star-chart-puzzle/ui/journal.ttf"
 INK = "#4c3b2a"
 MUTED = "#81735f"
 PAPER = "#fff7e7"
@@ -61,9 +63,10 @@ def layout(puzzle, width, height):
         "gesture:tray-swipe": tray,
     }
     step = 68 if small else 86
-    grab = 44 if small else 64
+    grab = 52 if small else 78
+    slot_y = tray[1] + (29 if small else 49)
     for index in range(3):
-        regions[f"touch:tray-{index}"] = rect(width/2+(index-1)*step-grab/2,tray[1]+(7 if small else 18),grab,44 if small else 62)
+        regions[f"touch:tray-{index}"] = rect(width/2+(index-1)*step-grab/2,slot_y-grab/2,grab,grab)
     tool_w = (bottom_rect[2]-30)//3
     tool_x = (width-(3*tool_w+16))/2
     for index, name in enumerate(("rotate", "undo", "hint")):
@@ -113,6 +116,32 @@ def text(draw, value, box, size, checks, fill=INK, bold=False, align="center", m
         x = box[0] if align == "left" else box[0] + (box[2] - width) / 2
         draw.text((x, y), line, font=f, fill=fill)
         y += line_h
+
+
+@lru_cache(maxsize=24)
+def bundled_font(path, size):
+    return ImageFont.truetype(str(path), size)
+
+
+def bundled_label(draw, value, box, size, path, checks, fill=INK):
+    face = bundled_font(path, size)
+    left, top, end, base = draw.textbbox((0, 0), value, font=face)
+    cx, cy = center(box)
+    if end - left > box[2] or base - top > box[3]:
+        checks["overflows"].append(f"{value} @ {box}")
+    draw.text((cx - (left + end)/2, cy - (top + base)/2), value, font=face, fill=fill)
+
+
+def draw_progress(draw, goal, progress, regions, checks):
+    small = goal[2] == 296
+    offset, width = (64, 54) if small else (69, 65)
+    x, y = right(goal)-offset, goal[1]
+    label_size, count_size = (9, 20) if small else (10, 24)
+    regions["progressLabel"] = rect(x, y+(9 if small else 10), width, 13 if small else 16)
+    regions["progressValue"] = rect(x, y+(21 if small else 24), width, 28 if small else 31)
+    bundled_label(draw, "已拼合", regions["progressLabel"], label_size, COUNT_FONT, checks, fill=MUTED)
+    bundled_label(draw, progress, regions["progressValue"], count_size, COUNT_FONT, checks)
+    checks["topProgress"] = {"font": COUNT_FONT.name, "labelSize": label_size, "countSize": count_size, "value": progress}
 
 
 def panel(draw, box, fill=PAPER, outline=COPPER, radius=8, width=1):
@@ -219,6 +248,9 @@ class SceneRenderer:
         draw = ImageDraw.Draw(image)
         image.draw = draw
         small = L["small"]
+        if (frame or {}).get("region") == "route":
+            self.draw_preview_route(image, puzzle, regions, checks)
+            return image, {"regions": regions, "checks": checks}
         button(draw, regions["touch:back"], "返回", checks, enabled=not state.get("drag"))
         button(draw, regions["touch:menu"], "菜单", checks, enabled=not state.get("drag"))
         panel(draw, regions["capsule"], fill="#63737a", outline="#829198", radius=16)
@@ -236,23 +268,25 @@ class SceneRenderer:
         left = right(thumb)+8
         title_box = rect(left,goal[1]+4,right(goal)-76-left,23)
         text(draw,title,title_box,12 if small else 16,checks,bold=True,align="left",max_lines=1)
-        subtitle = state["derived"].get("saveText") or state.get("goalCopy") or "拼合星图 · 拼完这幅航图"
+        subtitle = state.get("goalCopy") or "拼合星图 · 拼完这幅航图"
         text(draw,subtitle,rect(left,goal[1]+25,title_box[2],goal[3]-28),9 if small else 11,checks,fill=MUTED,align="left",max_lines=2)
-        text(draw,"已拼合",rect(right(goal)-68,goal[1]+3,60,16),9,checks)
         progress = f"{state['derived']['count']}/{state['derived']['total']}"
-        text(draw,progress,rect(right(goal)-68,goal[1]+18,60,29),17 if small else 23,checks,bold=True)
+        draw_progress(draw, goal, progress, regions, checks)
         self.draw_board(image,state,puzzle,regions["board"],L["cell"],checks)
         if state["phase"] == "playing":
+            restart_failed = session == "session-restart-failed"
+            failed = restart_failed or state.get("save") == "failed"
+            notice = failed or session == "session-restarted"
             self.draw_tray(image,state,puzzle,regions,L,checks)
-            self.draw_hint(image,state,puzzle,regions,L,checks)
+            self.draw_hint(image,state,puzzle,regions,L,checks,top_enabled=not notice)
             self.draw_bottom(image,state,regions,checks,restart_available=session in ("session-restarted","session-restart-failed"))
+            if notice:
+                self.draw_restart_notice(draw, goal, progress, regions, checks, failed=failed, restore_old=restart_failed)
         else:
             for key in ("touch:reference","touch:rotate","touch:undo","touch:hint","touch:tray-0","touch:tray-1","touch:tray-2","gesture:tray-swipe"):
                 regions.pop(key,None)
             checks["toolsRetired"] = True
-        if session in ("session-restarted", "session-restart-failed"):
-            progress = f"{state['derived']['count']}/{state['derived']['total']}"
-            self.draw_restart_notice(draw, goal, session, progress, regions, checks)
+            self.draw_completion(draw, puzzle, width, progress, session or state["id"], regions, checks)
         if state.get("overlay"):
             self.draw_modal(image, state, puzzle, regions, checks)
         return image, {"regions": regions, "checks": checks}
@@ -299,7 +333,7 @@ class SceneRenderer:
         draw = image.draw
         tray = regions["tray"]
         panel(draw, tray, fill="#dfcfb2")
-        unit = (28 if puzzle["cols"] == 4 else 32) if L["small"] else 48
+        unit = 34 if L["small"] else 51
         checks.setdefault("trayImageIds", [])
         checks.setdefault("placeholderIds", [])
         for index, pid in enumerate(state["derived"]["pageIds"]):
@@ -339,7 +373,7 @@ class SceneRenderer:
         for name, label in (("rotate", "旋转"), ("undo", "撤销"), ("hint", "提示")):
             button(draw, regions[f"touch:{name}"], label, checks, enabled=state["derived"]["tools"][name] or (name == "undo" and restart_available))
 
-    def draw_hint(self, image, state, puzzle, regions, L, checks):
+    def draw_hint(self, image, state, puzzle, regions, L, checks, *, top_enabled=True):
         draw = image.draw
         derived = state["derived"]
         hint = state.get("hint")
@@ -352,12 +386,15 @@ class SceneRenderer:
         if os.environ.get("SC_LOFI_TEST_LONG_COPY") == "1":
             note = "用于验证溢出必须拒绝的长文案"*20
         text(draw,note,regions["note"],10 if L["small"] else 11,checks,fill=MUTED,max_lines=1)
-        if not (teaching or (hint and derived["hintPaperVisible"])):
+        if not top_enabled or not (teaching or (hint and derived["hintPaperVisible"])):
             return
         box = regions["goal"]
         assert box == regions["hint"]
         panel(draw,box)
         regions.pop("touch:reference",None)
+        for key in ("progressLabel", "progressValue"):
+            regions.pop(key, None)
+        checks.pop("topProgress", None)
         checks["controls"] = [control for control in checks["controls"] if control.get("action",{}).get("overlay")!="reference"]
         answer = bool(derived.get("answerVisible") and not teaching)
         label = None
@@ -386,20 +423,82 @@ class SceneRenderer:
         button(draw,regions["touch:hint-hide"],"收起",checks)
         checks["topHint"] = True
 
-    def draw_restart_notice(self, draw, goal, status, progress, regions, checks):
+    def draw_restart_notice(self, draw, goal, progress, regions, checks, *, failed, restore_old):
         panel(draw, goal)
-        x, y, w, h = goal
-        failed = status == "session-restart-failed"
-        text(draw, "保存失败" if failed else "已重开", rect(x+12, y+4, 116, 21), 13, checks, bold=True, align="left")
-        text(draw, "新局仍可继续" if failed else "撤销可回上局", rect(x+12, y+25, 116, 21), 11, checks, align="left")
+        x, y, w, _ = goal
+        small = w == 296
+        regions.pop("touch:reference", None)
+        regions.pop("touch:hint-next", None)
+        regions.pop("touch:hint-hide", None)
+        checks["controls"] = [control for control in checks["controls"] if control["label"] != "查看"]
+        failed_title_size, restart_title_size = (12, 14) if small else (14, 17)
+        text(draw, "保存失败" if failed else "已重开", rect(x+10, y+2, 116, 21),
+             failed_title_size if failed else restart_title_size, checks, align="left")
+        text(draw, "新局仍可继续" if failed else "撤销可回上局", rect(x+10, y+23, 116, 21),
+             10 if small else 12, checks, fill=MUTED, align="left")
         if failed:
-            for key, label, width, offset in (("retry", "重试", 44, 110), ("previous", "回旧局", 50, 58)):
-                box = rect(x+w-offset, y+(h-44)/2, width, 44)
+            for key in ("progressLabel", "progressValue"):
+                regions.pop(key, None)
+            checks.pop("topProgress", None)
+            retry, old = ((197,48,44,44), (249,48,54,44)) if small else ((230,75,50,44), (292,75,66,44))
+            actions = [("retry", "重试", retry)]
+            if restore_old:
+                actions.append(("previous", "回旧局", old))
+            for key, label, bounds in actions:
+                box = rect(*bounds)
                 regions[f"touch:restart-{key}"] = box
                 button(draw, box, label, checks)
         else:
-            text(draw, "已拼合", rect(x+w-67, y+3, 58, 16), 9, checks)
-            text(draw, progress, rect(x+w-67, y+17, 58, 29), 16, checks, bold=True)
+            draw_progress(draw, goal, progress, regions, checks)
+
+    def draw_completion(self, draw, puzzle, width, progress, status, regions, checks):
+        small = width == 320
+        if status == "complete-reveal":
+            box = rect(*((107,469,106,44) if small else (135,737,120,48)))
+            regions["touch:skip-animation"] = box
+            title = rect(60, 424 if small else 638, width-120, 32)
+            bundled_label(draw, "航图已拼完整", title, 15 if small else 19, JOURNAL_FONT, checks)
+            button(draw, box, "跳过", checks)
+            return
+        confirmed = status in ("completion-confirmed", "completion-late")
+        title, copy = {
+            "completion-unknown": ("结果待确认", "完整航图已拼好"),
+            "completion-failed": ("尚未保存", "完整航图已拼好 · 可以离开"),
+        }.get(status, ("保存确认中", "完整航图已拼好"))
+        if confirmed:
+            title, copy = "成果已确认", f"{puzzle['title']} · 已拼合 {progress}"
+        receipt = rect(*((22,405,276,68) if small else (37,632,316,83)))
+        exit_box = rect(*((57,481,206,44) if small else (75,737,240,48)))
+        regions["completionReceipt"] = receipt
+        regions["touch:completion-exit"] = exit_box
+        panel(draw, receipt, fill="#f3dfbe", outline="#c9a877", radius=8)
+        x, y, w, _ = receipt
+        bundled_label(draw, title, rect(x+10, y+(6 if small else 8), w-20, 26 if small else 34),
+                      16 if small else 21, JOURNAL_FONT, checks)
+        bundled_label(draw, copy, rect(x+10, y+(33 if small else 41), w-20, 22 if small else 28),
+                      12 if small else 14, JOURNAL_FONT, checks, fill=MUTED)
+        label = "返回航线" if confirmed else "离开"
+        panel(draw, exit_box, fill="#8b502c", outline="#9b663e", radius=round(exit_box[3]*.34))
+        bundled_label(draw, label, exit_box, 13, JOURNAL_FONT, checks, fill="#fff5e0")
+        checks["controls"].append({"label": label, "rect": exit_box, "enabled": True, "action": {"type": "leave"}})
+        checks["completionReceipt"] = {"title": title, "copy": copy, "exit": label}
+
+    def draw_preview_route(self, image, puzzle, regions, checks):
+        small = image.width == 320
+        frame = rect(*((18,72,284,424) if small else (28,128,334,570)))
+        x, y, w, h = frame
+        regions.clear()
+        regions["previewRoute"] = frame
+        checks["standaloneRoute"] = True
+        draw = image.draw
+        panel(draw, frame)
+        text(draw, "试玩航线", rect(x+20,y+20,w-40,40), 20 if small else 25, checks)
+        text(draw, "J01 · J04 · J07 · J21", rect(x+20,y+64,w-40,24), 11 if small else 14, checks, fill=MUTED)
+        for index, level_id in enumerate(("J01", "J04", "J07", "J21")):
+            box = rect(x+28, y+(108 if small else 126)+index*(66 if small else 86), w-56, 44 if small else 48)
+            regions[f"touch:enter-{level_id}"] = box
+            button(draw, box, f"{level_id} · {self.data['puzzles'][level_id]['title']}", checks)
+        text(draw, f"{puzzle['id']} 已退出到试玩航线", rect(x+20,y+h-42,w-40,24), 10 if small else 12, checks, fill=MUTED)
 
     def draw_session_menu(self, draw, width, regions, checks):
         small = width == 320
@@ -520,15 +619,10 @@ class SceneRenderer:
             extra = f"已展示 {len(scene['ledger']['revealedKeys'])} 条 · 未接入宿主"
         else:
             flow = scene["flow"]
-            titles = {"session-leave": "离开本关", "session-corrupt": "存档需恢复", "completion-pending": "保存确认中", "completion-unknown": "结果待确认", "completion-failed": "保存失败", "completion-confirmed": "成果已确认", "completion-exit-unknown": "可以离开", "completion-late": "回执已确认"}
-            title = titles[scene["status"]]
-            if scene["status"] == "session-leave": copy, label = f"离开后可回到最近确认的{scene['boardLabel']}。", "离开"
-            elif scene["status"] == "session-corrupt": copy, label = "原始坏档已保留；以独立新尝试恢复，不覆盖原档。", "重玩"
-            elif scene["status"] == "completion-exit-unknown": copy, label = f"保存结果未知；离开将回到{scene['boardLabel']}。", "离开"
-            elif scene["status"] == "completion-confirmed" or scene["status"] == "completion-late": copy, label = "同一成果只登记一次。", "返回航线"
-            elif scene["status"] == "completion-failed": copy, label = "完整画保留；保存失败不阻断离开。", "重试"
-            else: copy, label = "完整画已显示；尚未宣称保存、解锁或收藏。", "离开"
-            extra = "目标规格 · 真实存储IO未接入"
+            assert scene["status"] == "session-corrupt"
+            title = "存档需恢复"
+            copy, label = "原始坏档已保留；以独立新尝试恢复，不覆盖原档。", "重玩"
+            extra = "产品目标 · 试玩使用恢复入口"
         text(draw, title, rect(m[0] + 14, m[1] + 16, m[2] - 76, 40), 19, checks, bold=True)
         text(draw, copy, rect(m[0] + 22, m[1] + 82, m[2] - 44, 110), 14, checks, max_lines=5)
         if scene.get("shareCard"):
@@ -558,7 +652,7 @@ class SceneRenderer:
         image, evidence = self.draw_scene(state, frame["viewport"], frame, session=status)
         if status in restart_states:
             evidence["checks"]["nonBlockingSession"] = True
-        elif status:
+        elif status and frame["region"] == "modal":
             self.draw_transaction(image, self.data["transactions"][frame["transactionId"]], state, evidence["regions"], evidence["checks"])
         elif frame["region"] == "guide":
             self.draw_guide(image, state, frame, evidence["regions"], evidence["checks"])
@@ -718,9 +812,12 @@ def main():
         manifest = {
             "kind": "star-chart-planning-lowfi", "version": data["version"], "designOnly": True,
             "deviceRun": False, "hostVerified": False, "userArtApproval": False,
-            "scope": "五道代表题目标低保真；不是22关生产包、真实运行、宿主或真机验收。",
+            "scope": "五道代表题低保真；两档现行画面按独立试玩同步，未接入状态为产品目标；宿主与真机另验。",
             "sourceContracts": data["sources"]["_contracts"],
-            "fonts": [{"path": font_path(bold), "sha256": sha256(font_path(bold))} for bold in (False, True)],
+            "fonts": [{"role": role, "path": str(path), "sha256": sha256(ROOT / path)}
+                      for role, path in (("diagram", font_path()), ("diagram-bold", font_path(True)),
+                                         ("top-progress", COUNT_FONT.relative_to(ROOT)),
+                                         ("completion-receipt", JOURNAL_FONT.relative_to(ROOT)))],
             "files": files,
         }
         (staging / "lowfi-manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")

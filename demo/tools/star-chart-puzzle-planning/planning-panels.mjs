@@ -23,6 +23,8 @@ export const PANELS = [
     frame('capacity-j21-320', 'j21-initial', '高容量小屏开局'), frame('capacity-j21-390', 'j21-initial', '高标准屏开局', medium), frame('capacity-j21-430', 'j21-initial', '高大屏开局', large),
     frame('capacity-last', 'j21-last', '末页两片'), frame('capacity-place19', 'j21-place19', '末页一片'), frame('capacity-place20', 'j21-place20', '压紧到前一页'), frame('capacity-undo20', 'j21-undo20', '撤销恢复末页'),
     frame('capacity-page-two', 'j21-swipe-two', '横滑到第 2 页'),
+    frame('capacity-page-two-390', 'j21-swipe-two', '标准屏 · 横滑到第 2 页', medium),
+    frame('capacity-last-390', 'j21-last', '标准屏 · 第 7 页剩两片', medium),
     frame('capacity-five-pages', 'j21-index-five', '当前剩五页'), frame('capacity-four-pages', 'j21-index-four', '落位后剩四页'), frame('capacity-undo-five-pages', 'j21-index-five-restored', '撤销回五页'),
   ] },
   { file: 'piece-controls/piece-controls-lowfi.png', title: '选片、旋转、固定与中断', buttons: tools, frames: [
@@ -55,10 +57,22 @@ export const PANELS = [
     frame('guide-4-undo', 'j04-undo', '拖放与撤销', small, 'guide', { guide: guide(4, 'j04-undo') }),
     frame('guide-5-hint', 'j04-hint-revealed', '按需使用提示', small, 'guide', { guide: guide(5, 'j04-hint-revealed') }),
   ] },
-  { file: 'completion/completion-lowfi.png', title: '自然完成、保存回执与出口', buttons: ['跳过', '返回航线', '重试', '离开'], frames: [
-    frame('complete-before', 'complete-before', '最后一片前'), frame('complete-lift', 'complete-lift', '拿起最后一片'), frame('complete-valid', 'complete-valid', '最后一片中性预览'), frame('complete-reveal', 'complete-reveal', '全就位与空托盘退场'),
-    tx('complete-pending', 'completion-pending', '完整画先于保存回执'), tx('complete-unknown', 'completion-unknown', '结果待确认不谎称解锁'), tx('complete-failed', 'completion-failed', '保存失败仍可离开'), tx('complete-confirmed', 'completion-confirmed', '确认后登记一次'),
-    tx('complete-exit-unknown', 'completion-exit-unknown', '离开说明真实恢复点'), tx('complete-late', 'completion-late', '迟到回执不重复登记'), frame('complete-result', 'complete-result', '可跳过短演出'), frame('complete-route', 'complete-route', '主动返回航线'),
+  { file: 'completion/completion-lowfi.png', title: '自然完成、保存回执与出口', buttons: ['跳过', '返回航线', '离开'], frames: [
+    frame('complete-before', 'complete-before', '最后一片前'), frame('complete-lift', 'complete-lift', '拿起最后一片'), frame('complete-valid', 'complete-valid', '最后一片中性预览'),
+    ...[small, medium].flatMap((size, i) => {
+      const suffix = i ? '-390' : '';
+      return [
+        frame('complete-reveal' + suffix, 'complete-reveal', '完整航图 · 短演出可跳过', size),
+        tx('complete-pending' + suffix, 'completion-pending', '保存确认中 · 可离开', size, 'full'),
+        tx('complete-confirmed' + suffix, 'completion-confirmed', '成果已确认 · 返回航线', size, 'full'),
+        tx('complete-unknown' + suffix, 'completion-unknown', '结果待确认 · 可离开', size, 'full'),
+        tx('complete-failed' + suffix, 'completion-failed', '尚未保存 · 可离开', size, 'full'),
+        tx('complete-exit-unknown' + suffix, 'completion-exit-unknown', '未确认离开 · 回试玩航线', size, 'route'),
+      ];
+    }),
+    tx('complete-late', 'completion-late', '迟到确认 · 成果只登记一次', small, 'full'),
+    frame('complete-result', 'complete-result', '跳过演出后进入保存回执'),
+    frame('complete-route', 'complete-route', '返回独立试玩航线', small, 'route'),
   ] },
   { file: 'session-menu/session-menu-lowfi.png', title: '菜单、重玩与非阻断恢复', buttons: ['玩法说明', '重玩本关', '继续游戏', '撤销', '重试', '回旧局', '离开'], frames: [
     ...[small, medium].flatMap((size, i) => {
@@ -72,7 +86,9 @@ export const PANELS = [
         frame('session-resumed' + suffix, 'system-resumed', '无感续局 · 无弹层', size),
       ];
     }),
-    frame('session-save-failed', 'save-failed-error', '保存失败不遮盘'), frame('session-save-retry', 'save-retrying', '重试不谎报成功'), frame('session-save-success', 'save-success', '成功后才显示已保存'),
-    tx('session-leave', 'session-leave', '离开说明最近确认进度'), tx('session-corrupt', 'session-corrupt', '坏档保留原字节并允许新尝试'),
+    frame('session-save-failed', 'save-failed-error', '普通写失败 · 仅重试'),
+    frame('session-save-failed-390', 'save-failed-error', '标准屏 · 普通写失败仅重试', medium),
+    frame('session-save-retry', 'save-retrying', '重试不谎报成功'), frame('session-save-success', 'save-success', '写入确认 · 恢复常态'),
+    tx('session-leave', 'session-leave', '编辑态退出 · 回独立试玩航线', small, 'route'), tx('session-corrupt', 'session-corrupt', '坏档保留原字节并允许新尝试'),
   ] },
 ];
