@@ -251,8 +251,19 @@ class SceneRenderer:
         if (frame or {}).get("region") == "route":
             self.draw_preview_route(image, puzzle, regions, checks)
             return image, {"regions": regions, "checks": checks}
-        button(draw, regions["touch:back"], "返回", checks, enabled=not state.get("drag"))
-        button(draw, regions["touch:menu"], "菜单", checks, enabled=not state.get("drag"))
+        if small:
+            for key, copy in (("back", "返回"), ("menu", "菜单")):
+                bounds = regions[f"touch:{key}"]
+                checks.setdefault("controls", []).append({"label": copy, "rect": bounds, "enabled": not state.get("drag")})
+                x, y = center(bounds)
+                if key == "back":
+                    draw.line([(x+3, y-6.5), (x-4, y), (x+3, y+6.5)], fill=INK, width=2)
+                else:
+                    for dy in (-5, 0, 5):
+                        draw.line([(x-7, y+dy), (x+7, y+dy)], fill=INK, width=2)
+        else:
+            button(draw, regions["touch:back"], "返回", checks, enabled=not state.get("drag"))
+            button(draw, regions["touch:menu"], "菜单", checks, enabled=not state.get("drag"))
         panel(draw, regions["capsule"], fill="#63737a", outline="#829198", radius=16)
         text(draw, "•••  ○", regions["capsule"], 13, checks, fill="#f6f0df")
         goal = regions["goal"]
@@ -385,7 +396,15 @@ class SceneRenderer:
             note = "中性预览 · 松手后才判定"
         if os.environ.get("SC_LOFI_TEST_LONG_COPY") == "1":
             note = "用于验证溢出必须拒绝的长文案"*20
-        text(draw,note,regions["note"],10 if L["small"] else 11,checks,fill=MUTED,max_lines=1)
+        size = 10 if L["small"] else 11
+        quiet = note.startswith("看图案与边缘")
+        text(draw, note, regions["note"], size, checks, fill="#9a8569" if quiet else MUTED, max_lines=1)
+        if quiet:
+            x, y = center(regions["note"])
+            x_span = draw.textlength(note, font=font(size))/2 + 7
+            length = 14 if L["small"] else 18
+            for side in (-1, 1):
+                draw.line([(x+side*x_span, y), (x+side*(x_span+length), y)], fill="#b7a68f")
         if not top_enabled or not (teaching or (hint and derived["hintPaperVisible"])):
             return
         box = regions["goal"]

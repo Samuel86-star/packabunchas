@@ -718,7 +718,7 @@
         }
       ],
       "height": 1064,
-      "sha256": "e9f40b01b70605d222923f6a4bdb0abfb003df3a1a254b6ff08c17439d39eaec",
+      "sha256": "7b671160940e06539308abc6a39daa086fa4e40757a6a95c0de1f86432518347",
       "width": 1212
     },
     {
@@ -5728,7 +5728,7 @@
         }
       ],
       "height": 3790,
-      "sha256": "52e1888d0ddea456dfe0d14afb4430373f952c815d3efadeb8336e1eb0309387",
+      "sha256": "634daebf72efa7667e94da620a29a6df81ade693913326bff097ae3ba0cdeee4",
       "width": 1032
     },
     {
@@ -10323,7 +10323,7 @@
         }
       ],
       "height": 4088,
-      "sha256": "3b05c71bcf5200282d907cd33f2df27b1464ac218fd4442d0f90b2dede7c38a0",
+      "sha256": "dddb1b0bbccfb7995b823cfb10dd2335ebc423e15f1804d7df1b47fb2fb040cc",
       "width": 1282
     },
     {
@@ -13729,7 +13729,7 @@
         }
       ],
       "height": 2554,
-      "sha256": "52ccf0b8f86b40a4a3f08b496996ff5d96e6e9976d079b7f6c2e9b9e1abbc75e",
+      "sha256": "5acb8376701c767c82baf2bac6ad7f80897f64a1d1287ffbb559a255d8a6cbec",
       "width": 1032
     },
     {
@@ -18745,7 +18745,7 @@
         }
       ],
       "height": 5048,
-      "sha256": "3a0d95a5101932bbcc85f9751c62b0e46eb23c6795d23ca6dee873f5caa237a7",
+      "sha256": "bdb0cd58adec8f4574796c463ba2c5aafc7cafc2de8a493312c2c4e053593c8b",
       "width": 1322
     },
     {
@@ -21728,7 +21728,7 @@
         }
       ],
       "height": 2554,
-      "sha256": "d5f45f450dccba5311e9d71cf0d8e09f49f4f0f8b8760eb9efea8e6fd219b993",
+      "sha256": "c62a4a7216ccda2f25aad1ec5380c3c8f46a0e21e0946ce59046ae7e5e257d84",
       "width": 1032
     },
     {
@@ -23794,7 +23794,7 @@
         }
       ],
       "height": 1936,
-      "sha256": "53f53f8200b2fbc36c8907fb063f81f3637446c3c2db1ffa8eeb1d76c4dcdbb6",
+      "sha256": "f9f63b0258fbbfd9deed22c3e5098720ba0a044e0eff2a6796997523ff5c751a",
       "width": 1032
     },
     {
@@ -25879,7 +25879,7 @@
         }
       ],
       "height": 1318,
-      "sha256": "6ee48d8ee527703988d55bc39ea7a9edfe6d6b27728d3f5a7fbebfda03b4f716",
+      "sha256": "c2989430c1221673acc9498932d6b10eededc2151673afd998d158fd7fe46dcc",
       "width": 1032
     },
     {
@@ -33231,7 +33231,7 @@
         }
       ],
       "height": 4342,
-      "sha256": "43f6e09e1e4ad1db737af9770638e63128721bf51ca5b7d369fb8ff347d5ab18",
+      "sha256": "243259168e6e75bb007978cfb23b3a8d0f4b068ed46e1b4e554b9ac69210a21b",
       "width": 1242
     },
     {
@@ -38385,7 +38385,7 @@
         }
       ],
       "height": 4618,
-      "sha256": "d7a4c81d291bf53461dec9b201c5644ac6538158f1746a2669aacb0576420ef6",
+      "sha256": "87a016e01260ee1bb5f1423198ce55b38c2101896aa183be6517a4575021d1a6",
       "width": 1242
     }
   ],
@@ -38441,9 +38441,9 @@
       "sha256": "2f13b3bd02a2abc84f1ab77702eeb93f0c6de46834000643415640073aeeeebf"
     },
     {
-      "bytes": 44836,
+      "bytes": 45829,
       "file": "demo/tools/star-chart-puzzle-planning/render.py",
-      "sha256": "166803d6fce628efe39f447d18be7467768a8b1080add0183c2b2b916834cb8f"
+      "sha256": "4b11ebef3c3eaf1df8cafd99e35ec4b02db3c139e59abca8a768bb2b144dd449"
     },
     {
       "bytes": 46906,

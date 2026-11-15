@@ -9,17 +9,46 @@ async function createPreview(wx,canvas,{levelId:levelIdInput='J04',host={}}={}){
  function makeSession(id){if(!sessions.has(id))sessions.set(id,createStarChartSession({level:getStarChartLevel(id),storage,key:`packabunchas.wechat.jigsaw-preview.v1.${id}`,host:host.write?host:null}));return sessions.get(id);}
  let session=makeSession(levelId);
  const audio=host.audio??(typeof wx.createInnerAudioContext==='function'&&typeof wx.createWebAudioContext==='function'?require('./dist/demo/audio.js').createGameAudio({createAudio:()=>wx.createInnerAudioContext(),createContext:()=>wx.createWebAudioContext(),resolve:file=>'assets/audio/'+file,now:()=>performance.now(),onError:()=>{}}):null);
- const assets=new Map(),ui={pressed:null,drag:null};let frame=null,painted=null,active=null,hidden=false,closed=false,view='play',finishTimer=null,finishRemaining=450,finishStartedAt=0;
+ const assets=new Map(),ui={pressed:null,drag:null,trayOffset:0};let frame=null,painted=null,active=null,hidden=false,closed=false,view='play',finishTimer=null,finishRemaining=450,finishStartedAt=0;
+ const requestFrame=callback=>typeof requestAnimationFrame==='function'?requestAnimationFrame(callback):setTimeout(callback,16);
+ let trayFramePending=false,traySettle=null;
  const commonAssets=Object.entries(STAR_CHART_ART).filter(([,spec])=>!spec.kind).map(([id])=>id);
  function requiredAssets(){return [...commonAssets,`net-${levelId.toLowerCase()}`];}
  function draw(){if(closed||hidden||!frame)return;if(view==='route'){painted=renderRoute(c,frame,['J01','J04','J07','J21'].map(getStarChartLevel),levelId,assets);return;}if(!requiredAssets().every(id=>assets.has(id)))return;const overlay=session.snapshot().state.overlay;if(overlay==='guide'&&!assets.has(`guide-0${session.snapshot().state.guidePage??1}-${frame.width<350||frame.height<700?320:390}`))return;painted=render(c,frame,level,session.snapshot(),ui,assets);}
+ function drawTrayFrame(){
+  if(trayFramePending||hidden||closed)return;
+  trayFramePending=true;requestFrame(()=>{
+   trayFramePending=false;if(hidden||closed)return;
+   if(traySettle){
+    const progress=Math.min(1,(performance.now()-traySettle.started)/140);
+    ui.trayOffset=traySettle.from*(1-progress)**3;
+    if(progress===1)traySettle=null;
+   }
+   draw();if(traySettle)drawTrayFrame();
+  });
+ }
+ function moveTray(dx){
+  const {state,view,layout}=painted,next=state.page+(dx<0?1:-1);
+  ui.trayOffset=view.pageCount<=1?0:next<1||next>view.pageCount?Math.sign(dx)*Math.min(20,Math.abs(dx)*.25):Math.max(-layout.trayPageStride,Math.min(layout.trayPageStride,dx));
+ }
+ function releaseTray(dx,dy){
+  const {state,view,layout}=painted,direction=dx<0?1:-1,next=state.page+direction;
+  moveTray(dx);
+  if(Math.abs(dx)>=28&&Math.abs(dx)>Math.abs(dy)&&next>=1&&next<=view.pageCount){
+   session.dispatch({type:'page',page:next});ui.trayOffset+=direction*layout.trayPageStride;
+  }
+  if(ui.trayOffset&&!session.snapshot().preferences.reducedMotion){
+   traySettle={from:ui.trayOffset,started:performance.now()};drawTrayFrame();
+  }else ui.trayOffset=0;
+  draw();
+ }
  function point(touch){return {x:touch.clientX??touch.x??touch.pageX,y:touch.clientY??touch.y??touch.pageY};}
  function touchOf(event,id,end=false){const matches=touch=>id===undefined||touch.identifier===id;return Array.from(event.changedTouches??[]).find(matches)??(end?undefined:Array.from(event.touches??[]).find(matches));}
  function hitAt(p){return painted?.hits.findLast(hit=>rectContains(p,hit));}
  function clearFinish(reset=true){if(finishTimer!==null){clearTimeout(finishTimer);finishTimer=null;}if(reset)finishRemaining=450;}
  function pauseFinish(){if(finishTimer===null)return;finishRemaining=Math.max(0,finishRemaining-(performance.now()-finishStartedAt));clearFinish(false);}
  function scheduleFinish(){clearFinish(false);if(session.snapshot().state.phase!=='completing'||host.manualCompletion)return;if(session.snapshot().preferences.reducedMotion){session.dispatch({type:'skip-animation'});clearFinish();draw();return;}finishStartedAt=performance.now();finishTimer=setTimeout(()=>{finishTimer=null;finishRemaining=0;if(!closed&&session.snapshot().state.phase==='completing'){session.dispatch({type:'finish'});clearFinish();draw();}},finishRemaining);}
- function cancel(){if(session.snapshot().state.drag)session.cancelDrag();active=null;ui.drag=null;ui.pressed=null;draw();}
+ function cancel(){if(session.snapshot().state.drag)session.cancelDrag();active=null;ui.drag=null;ui.pressed=null;traySettle=null;ui.trayOffset=0;draw();}
  function leave(){cancel();clearFinish();session.dispatch({type:'leave'});view='route';audio?.setScene('route');host.onExit?.(session.snapshot().exit);draw();}
  function enterLevel(id){cancel();clearFinish();levelId=id;level=getStarChartLevel(id);session=makeSession(id);view='play';loadImage(`net-${id.toLowerCase()}`);audio?.setPreferences(session.snapshot().preferences);audio?.setScene('play');draw();}
  async function reveal(){
@@ -53,16 +82,28 @@ async function createPreview(wx,canvas,{levelId:levelIdInput='J04',host={}}={}){
  function endPiece(pointer,p){movePiece(pointer,p);const result=session.dropDrag(ui.drag.center,boardFrame());active=null;ui.drag=null;ui.pressed=null;audio?.play(result.ok?'drop':'reject');draw();if(result.complete)scheduleFinish();}
  const listeners={
   TouchStart(event){
-   if(hidden||closed||!['play','route'].includes(view)||active)return;const touch=touchOf(event);if(!touch)return;audio?.activate();const p=point(touch),hit=hitAt(p);if(!hit)return;
+   if(hidden||closed||!['play','route'].includes(view)||active)return;const touch=touchOf(event);if(!touch)return;
+   if(traySettle){traySettle=null;ui.trayOffset=0;draw();}
+   audio?.activate();const p=point(touch),hit=hitAt(p);if(!hit)return;
    if(hit.kind==='piece'&&!hit.disabled){active={mode:'pending-piece',id:touch.identifier,pieceId:hit.pieceId,start:p,last:p};return;}
-   if(hit.id==='tray-swipe'){active={mode:'tray',id:touch.identifier,start:p,last:p};return;}
+   if(hit.id==='tray-swipe'){active={mode:'pending-tray',id:touch.identifier,start:p,last:p};return;}
    if(hit.id==='guide-swipe'){active={mode:'guide',id:touch.identifier,start:p,last:p};return;}
    if(hit.id.startsWith('fixed-')){active={mode:'fixed',id:touch.identifier,pieceId:hit.id.slice(6),start:p};return;}
    active={mode:'control',id:touch.identifier,start:p,last:p,control:hit,moved:false};ui.pressed=hit.disabled?null:hit.id;draw();
   },
   TouchMove(event){
    if(hidden||!active)return;const touch=touchOf(event,active.id);if(!touch)return;const p=point(touch),dx=p.x-active.start.x,dy=p.y-active.start.y;active.last=p;
-   if(active.mode==='pending-piece'&&Math.hypot(dx,dy)>7){if(Math.abs(dx)>Math.abs(dy)*1.1)active.mode='tray';else beginPiece(active,p);}
+   if((active.mode==='pending-piece'||active.mode==='pending-tray')&&Math.hypot(dx,dy)>=8){
+    active.moved=true;
+    const canPage=painted.view.pageCount>1;
+    if(!canPage&&active.mode==='pending-piece'){
+     if(dy>-8)return;
+     beginPiece(active,p);
+    }else if(canPage&&Math.abs(dx)>Math.abs(dy))active.mode='tray';
+    else if(active.mode==='pending-piece'&&dy<0)beginPiece(active,p);
+    else active.mode='idle';
+   }
+   if(active.mode==='tray'){moveTray(dx);drawTrayFrame();return;}
    if(active.mode==='piece')movePiece(active,p);
    else if(active.mode==='control'){active.moved ||=Math.hypot(dx,dy)>8;if(active.moved)ui.pressed=null;}
    draw();
@@ -72,9 +113,9 @@ async function createPreview(wx,canvas,{levelId:levelIdInput='J04',host={}}={}){
    if(current.mode==='piece'){endPiece(current,p);return;}
    active=null;ui.pressed=null;
    if(current.mode==='control'){const latest=hitAt(p);if(!current.moved&&latest?.id===current.control.id)action(latest.id);else draw();return;}
-   if(current.mode==='pending-piece'){session.dispatch({type:'select',id:current.pieceId});draw();return;}
+   if(current.mode==='pending-piece'){if(!current.moved)session.dispatch({type:'select',id:current.pieceId});draw();return;}
    if(current.mode==='fixed'){session.dispatch({type:'select',id:current.pieceId});draw();return;}
-   if(current.mode==='tray'&&Math.abs(dx)>=30&&Math.abs(dx)>Math.abs(dy))session.dispatch({type:'page',page:session.snapshot().state.page+(dx<0?1:-1)});
+   if(current.mode==='tray'){releaseTray(dx,dy);return;}
    if(current.mode==='guide'&&Math.abs(dx)>=30&&Math.abs(dx)>Math.abs(dy))session.dispatch({type:'guide-page',page:Math.max(1,Math.min(5,(session.snapshot().state.guidePage??1)+(dx<0?1:-1)))});
    draw();
   },
@@ -95,6 +136,6 @@ async function createPreview(wx,canvas,{levelId:levelIdInput='J04',host={}}={}){
   try{const family=wx.loadFont?.(STAR_CHART_ART[id].target);if(typeof family==='string'&&family)assets.set(key,family);}catch{}
  }
  resize();audio?.setPreferences(session.snapshot().preferences);audio?.setScene('play');if(session.snapshot().state.phase==='completing')scheduleFinish();
- return {state:()=>({view,currentGame:{id:levelId},session:session.snapshot(),ui:{pressed:ui.pressed,drag:ui.drag,panel:session.snapshot().state.overlay,guidePage:session.snapshot().state.guidePage},painted,frame}),receiveReceipt(receipt){const result=session.receiveReceipt(receipt);draw();return result;},advanceTime(ms){finishRemaining=Math.max(0,finishRemaining-ms);if(finishRemaining===0&&session.snapshot().state.phase==='completing'){clearFinish();session.dispatch({type:'finish'});draw();}},destroy(){closed=true;clearFinish();cancel();session.flush();audio?.destroy();for(const [name,listener]of Object.entries(listeners))wx['off'+name]?.(listener);}};
+ return {state:()=>({view,currentGame:{id:levelId},session:session.snapshot(),ui:{pressed:ui.pressed,drag:ui.drag,trayOffset:ui.trayOffset,panel:session.snapshot().state.overlay,guidePage:session.snapshot().state.guidePage},painted,frame}),receiveReceipt(receipt){const result=session.receiveReceipt(receipt);draw();return result;},advanceTime(ms){finishRemaining=Math.max(0,finishRemaining-ms);if(finishRemaining===0&&session.snapshot().state.phase==='completing'){clearFinish();session.dispatch({type:'finish'});draw();}},destroy(){closed=true;clearFinish();cancel();session.flush();audio?.destroy();for(const [name,listener]of Object.entries(listeners))wx['off'+name]?.(listener);}};
 }
 module.exports={createPreview};

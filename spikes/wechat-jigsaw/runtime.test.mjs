@@ -77,7 +77,16 @@ test('menu preferences update the real audio boundary and successful drop plays 
 
 test('pending completion can leave and reports only the confirmed 11/12 recovery point',async()=>{const h=await open('J04');for(const id of h.state().painted.layout.level.trayOrder.filter(id=>id!=='J04-r3c0'))drag(h,id);h.fault.writeMode='pending';drag(h,'J04-r3c0');h.game.advanceTime(500);assert.equal(h.state().session.resultStatus,'pending');tap(h,'leave');assert.equal(h.state().view,'route');assert.equal(h.state().session.exit.recoveryPoint.count,11);});
 
-test('last piece separates preview, full chart, pending receipt and one confirmed result',async()=>{
- const h=await open('J04',{writeMode:'pending'});for(const id of h.state().painted.layout.level.trayOrder.filter(id=>id!=='J04-r3c0'))drag(h,id);assert.equal(h.state().session.view.count,11);const before=drag(h,'J04-r3c0');assert.equal(before.session.view.count,11);assert.equal(h.state().session.view.count,12);assert.equal(h.state().session.state.phase,'completing');assert.equal(h.state().painted.hits.some(hit=>hit.id==='rotate'),false);h.game.advanceTime(500);assert.equal(h.state().session.state.phase,'complete');assert.equal(h.state().session.resultStatus,'pending');assert.ok(h.state().painted.hits.some(hit=>hit.id==='leave'));
+test('last piece lifts after a sideways start and reaches the confirmed receipt',async()=>{
+ const h=await open('J04',{writeMode:'pending'}),last='J04-r3c0';
+ for(const id of h.state().painted.layout.level.trayOrder.filter(id=>id!==last))drag(h,id);
+ assert.equal(h.state().session.view.count,11);assert.equal(h.state().session.view.pageCount,1);
+ const from=pieceCenter(h,last),side={x:from.x+24,y:from.y};
+ start(h,from);move(h,side);end(h,side);
+ assert.equal(h.state().session.state.selected,null);assert.equal(h.state().session.view.count,11);
+ start(h,from);move(h,side);move(h,{x:side.x,y:side.y-12});
+ assert.equal(h.state().session.state.drag?.id,last);
+ const to=boardCenter(h,last);move(h,to);assert.equal(h.state().session.view.count,11);end(h,to);
+ assert.equal(h.state().session.view.count,12);assert.equal(h.state().session.state.phase,'completing');assert.equal(h.state().painted.hits.some(hit=>hit.id==='rotate'),false);h.game.advanceTime(500);assert.equal(h.state().session.state.phase,'complete');assert.equal(h.state().session.resultStatus,'pending');assert.ok(h.state().painted.hits.some(hit=>hit.id==='leave'));
  const completionId=h.state().session.completionId,attemptId=h.state().session.attemptId,sequence=h.state().session.sequence;assert.equal(h.game.receiveReceipt({status:'confirmed',attemptId:attemptId+1,completionId,sequence}),false);assert.equal(h.game.receiveReceipt({status:'confirmed',attemptId,completionId,sequence}),true);assert.equal(h.state().session.resultStatus,'confirmed');assert.equal(h.state().session.registeredCompletions.length,1);tap(h,'leave');assert.equal(h.state().view,'route');assert.equal(h.state().session.exit.recoveryPoint.count,12);
 });

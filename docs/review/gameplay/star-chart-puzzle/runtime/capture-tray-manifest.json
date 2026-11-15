@@ -1,0 +1,97 @@
+{
+  "build": {
+    "sha256": "6bcfdabf1f69597ed16ba0042bdb338d60a27efb8876d59c2265e08c38f2dddd",
+    "commit": "f378856a286d582ba5581057c40dc45229d80dc3",
+    "dirty": true
+  },
+  "frames": [
+    {
+      "id": "j04-tray-caption",
+      "level": "J04",
+      "width": 320,
+      "height": 568,
+      "safeBottom": 34,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "file": "320x568/j04-opening.png",
+      "sha256": "71f29295ab2e4516a876a91d688e519d91231f622031681fbc75d79e88cb42d2"
+    },
+    {
+      "id": "j21-swipe-mid",
+      "level": "J21",
+      "width": 320,
+      "height": 568,
+      "safeBottom": 34,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "file": "320x568/j21-swipe-mid.png",
+      "sha256": "d75cf7c636a3dec60f3e2607b8035ad8260c2839ebd76a5dc071e5b6a3e7c9c3"
+    },
+    {
+      "id": "j21-swipe-settled",
+      "level": "J21",
+      "width": 320,
+      "height": 568,
+      "safeBottom": 34,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "file": "320x568/j21-swipe-settled.png",
+      "sha256": "176178a66b3f486ac78586dac46710638e1b66c40f8a3c8f9832692e6ea3fb4d"
+    },
+    {
+      "id": "j04-last-piece-drag",
+      "level": "J04",
+      "width": 320,
+      "height": 568,
+      "safeBottom": 34,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "file": "320x568/j04-last-piece-drag.png",
+      "sha256": "832e60459ca0e722318749bfa2ab3dd594aadeb93bdc8dcc51cd81a8c597279c"
+    },
+    {
+      "id": "j04-tray-caption",
+      "level": "J04",
+      "width": 390,
+      "height": 844,
+      "safeBottom": 0,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "file": "390x844/j04-opening.png",
+      "sha256": "edd5fe4c702acf94a74b707237607872d0b91244d4f1836a76a585df456046c7"
+    },
+    {
+      "id": "j21-swipe-mid",
+      "level": "J21",
+      "width": 390,
+      "height": 844,
+      "safeBottom": 0,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "file": "390x844/j21-swipe-mid.png",
+      "sha256": "b7d048c0e9056450618605875bfff7fa3f6d1fdd16f62c1f55826cc876bf1c7c"
+    },
+    {
+      "id": "j21-swipe-settled",
+      "level": "J21",
+      "width": 390,
+      "height": 844,
+      "safeBottom": 0,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "file": "390x844/j21-swipe-settled.png",
+      "sha256": "4b150336fcf0b477a21b7a16aa196ec20746bf2ba928ce3df7404e2788995f3a"
+    },
+    {
+      "id": "j04-last-piece-drag",
+      "level": "J04",
+      "width": 390,
+      "height": 844,
+      "safeBottom": 0,
+      "dpr": 1,
+      "host": "Chromium / wx adapter",
+      "file": "390x844/j04-last-piece-drag.png",
+      "sha256": "03867084e1f03fdaefe721d7143424a0f15494734b7070c175d1a900fba7895a"
+    }
+  ]
+}

@@ -28,7 +28,7 @@ export async function openScenario(browser,name,{width,height,safeBottom,level='
  async function touchMove(p){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{id:1,...p}]});}
  async function touchEnd(cancel=false){await cdp.send('Input.dispatchTouchEvent',{type:cancel?'touchCancel':'touchEnd',touchPoints:[]});await page.waitForTimeout(25);}
  async function capture(id,adapted=false){
-  await page.evaluate(()=>document.fonts.ready);await page.waitForFunction(()=>window.__jigsawImagesPending()===0);await page.waitForTimeout(35);const current=await state();assert.ok(current.painted,`${name}/${id}: no painted frame`);assert.deepEqual(current.painted.textIssues,[],`${name}/${id}: text overflow`);
+  await page.evaluate(()=>document.fonts.ready);await page.waitForFunction(()=>window.__jigsawImagesPending()===0&&window.__jigsawPreview.state().ui.trayOffset===0);await page.waitForTimeout(35);const current=await state();assert.ok(current.painted,`${name}/${id}: no painted frame`);assert.deepEqual(current.painted.textIssues,[],`${name}/${id}: text overflow`);
   for(const button of current.painted.layout.toolbar?.buttons??[]){assert.ok(button.touch.w>=44&&button.touch.h>=44);assert.ok(button.touch.y+button.touch.h<=current.frame.height-current.frame.safeBottom);}
   for(const target of current.painted.hits)assert.ok(target.y+target.h<=current.frame.height-current.frame.safeBottom,`${name}/${id}: ${target.id} crosses safe line`);
   const directory=path.join(output,'states',String(width));await fs.mkdir(directory,{recursive:true});const file=path.join(directory,`${id}.png`);await page.screenshot({path:file});
@@ -37,9 +37,12 @@ export async function openScenario(browser,name,{width,height,safeBottom,level='
  async function swipe(direction=1){const tray=(await state()).painted.layout.tray,from={x:tray.x+tray.w-24,y:tray.y+tray.h*.58},to={x:from.x-direction*100,y:from.y};actions.push({type:'swipe-tray',direction});await touchStart(from);for(let index=1;index<=5;index++)await touchMove({x:from.x+(to.x-from.x)*index/5,y:from.y});await touchEnd();}
  async function ensurePiece(id){for(let guard=0;guard<12;guard++){const current=await state();if(current.painted.hits.some(hit=>hit.id===`piece-${id}`))return;const index=current.session.view.candidateIds.indexOf(id);assert.ok(index>=0,`${name}: ${id} already placed`);const target=Math.floor(index/3)+1,delta=target-current.session.state.page;assert.ok(delta,`${name}: ${id} missing on current page`);await swipe(Math.sign(delta));}throw Error(`${name}: unable to reveal ${id}`);}
  async function select(id){await ensurePiece(id);await tap(`piece-${id}`);}
- async function dragPiece(id,{previewId=null,cancel=false,diagonal=false,fromOffset={x:0,y:0}}={}){
+ async function dragPiece(id,{previewId=null,cancel=false,diagonal=false,horizontalStart=false,fromOffset={x:0,y:0}}={}){
   await ensurePiece(id);const current=await state(),piece=current.painted.layout.level.pieces.find(item=>item.id===id),board=current.painted.layout.board,u=current.painted.layout.cell,slot=center(await hit(`piece-${id}`)),from={x:slot.x+fromOffset.x,y:slot.y+fromOffset.y},to={x:board.x+(piece.col+.5)*u+fromOffset.x*u/current.painted.layout.slots[0].unit,y:board.y+(piece.row+.5)*u+fromOffset.y*u/current.painted.layout.slots[0].unit};
-  actions.push({type:'drag',id,from,to,cancel,diagonal});await touchStart(from);const first=diagonal?{x:from.x+8,y:from.y-12}:{x:from.x,y:from.y-12};await touchMove(first);for(let index=1;index<=5;index++)await touchMove({x:first.x+(to.x-first.x)*index/5,y:first.y+(to.y-first.y)*index/5});await page.waitForTimeout(25);const preview=await state();if(previewId)await capture(previewId);await touchEnd(cancel);return preview;
+  actions.push({type:'drag',id,from,to,cancel,diagonal,horizontalStart});await touchStart(from);
+  const initialDx=horizontalStart?24:diagonal?8:0;
+  if(horizontalStart)await touchMove({x:from.x+initialDx,y:from.y});
+  const first={x:from.x+initialDx,y:from.y-12};await touchMove(first);for(let index=1;index<=5;index++)await touchMove({x:first.x+(to.x-first.x)*index/5,y:first.y+(to.y-first.y)*index/5});await page.waitForTimeout(25);const preview=await state();if(previewId)await capture(previewId);await touchEnd(cancel);return preview;
  }
  async function setWriteMode(writeMode){await page.evaluate(value=>{window.__jigsawHost.control.writeMode=value;},writeMode);}
  async function confirmLast(){await page.evaluate(()=>{const receipt=window.__jigsawHost.control.receipts.at(-1);window.__jigsawPreview.receiveReceipt({...receipt,status:'confirmed'});});await page.waitForTimeout(25);}

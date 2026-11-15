@@ -18,7 +18,7 @@ export function createStarChartLayout({width,height,safeBottom=0,capsuleCenter=3
   nav:{back:compact?rect(4,0,44,44):rect(12,19,44,44),menu:compact?rect(56,0,44,44):rect(64,19,44,44)},
   capsule:{left:capsuleLeft,center:capsuleCenter,bounds:rect(capsuleLeft,capsuleCenter-13,67,26)},
   target:compact?rect(12,44,296,52):rect(20,70,350,60),thumbnail:compact?rect(21,48,44,44):rect(29,76,48,48),board,cell:board.w/level.cols,
-  tray,traySwipe:{...tray},plaque,slots,
+  tray,traySwipe:{...tray},trayPageStride:(slotX[1]-slotX[0])*slots.length,plaque,slots,
   pageDots(count){if(count<=1)return [];const last=compact?284:346,y=compact?412:633;return Array.from({length:count},(_,index)=>({x:last-(count-1-index)*8,y,r:1.8}));},
   trayHint:{center:{x:compact?160:195,y:compact?461:729},size:compact?10:11},
   toolbar:{bounds:toolbarBounds,buttons},

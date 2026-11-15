@@ -6,18 +6,6 @@
   },
   "frames": [
     {
-      "id": "j04-opening",
-      "level": "J04",
-      "width": 320,
-      "height": 568,
-      "safeBottom": 34,
-      "dpr": 1,
-      "host": "Chromium / wx adapter",
-      "adapted": false,
-      "file": "320x568/j04-opening.png",
-      "sha256": "ce39e992e555b6f5206d861911eb61f26ce9a0b6a84beb1a24820715e86a95f3"
-    },
-    {
       "id": "j04-reference",
       "level": "J04",
       "width": 320,
@@ -100,18 +88,6 @@
       "adapted": false,
       "file": "320x568/j04-completion-confirmed.png",
       "sha256": "531e8a4c41622e11ac7a624012136c521f0922afef9552a6a2ed4b1d470ed2d6"
-    },
-    {
-      "id": "j04-opening",
-      "level": "J04",
-      "width": 390,
-      "height": 844,
-      "safeBottom": 0,
-      "dpr": 1,
-      "host": "Chromium / wx adapter",
-      "adapted": false,
-      "file": "390x844/j04-opening.png",
-      "sha256": "c43b83ff5d8162f52ad32442ad9edcf7683abe8ed6a6a09c3f6c1df37540584f"
     },
     {
       "id": "j04-reference",

@@ -86,16 +86,32 @@ export function render(c,frame,level,snapshot,ui,assets){
   const r=layout.tray;nine(c,'leather-base',r,assets);nine(c,'tray-paper-inlay',{x:r.x+4,y:r.y+4,w:r.w-8,h:r.h-8},assets);
   hit('tray-swipe',layout.traySwipe,{kind:'swipe'});
   for(const [x,y]of [[r.x+8,r.y+8],[r.x+r.w-8,r.y+8],[r.x+8,r.y+r.h-8],[r.x+r.w-8,r.y+r.h-8]]){c.drawImage(assets.get('tray-rivet'),x-8,y-8,16,16);parts.trayRivets.push({x,y,kind:'corner'});}
+  const offset=ui.trayOffset??0,neighbor=state.page+(offset<0?1:-1),stride=layout.trayPageStride;
+  const clip={x:r.x+(r.w-stride)/2,y:r.y+2,w:stride,h:layout.trayHint.center.y-7-r.y-2};
+  c.save();c.beginPath();c.rect(clip.x,clip.y,clip.w,clip.h);c.clip();
+  if(offset&&neighbor>=1&&neighbor<=view.pageCount) drawTrayPage(view.candidateIds.slice((neighbor-1)*layout.slots.length,neighbor*layout.slots.length),neighbor,offset+(neighbor-state.page)*stride);
+  drawTrayPage(view.pageIds,state.page,offset);
+  c.restore();
+  function drawTrayPage(ids,page,shift){
+   ids.forEach((id,index)=>{
+    const piece=level.pieces.find(item=>item.id===id),slot=layout.slots[index],turn=state.turns[id],dragged=state.drag?.id===id,selected=state.selected===id,x=slot.center.x+shift;
+    drawPiece(c,picture,level,piece,x,slot.center.y,slot.unit,turn,{shadow:!dragged,fill:dragged?'#dbc49b':null,stroke:'#765332',lineWidth:.75,dash:dragged?[3,3]:[],selected,hint:view.hintMarkerId===id});
+    if(page===state.page){
+     drawnPieces.push({id,zone:dragged?'placeholder':'tray',slot:index,page,turn,selected,center:{x,y:slot.center.y}});
+     hit(`piece-${id}`,slot.touch,{pieceId:id,kind:'piece'});
+    }
+   });
+  }
   nine(c,'tray-plaque-blank',layout.plaque,assets);for(const x of [layout.plaque.x+10,layout.plaque.x+layout.plaque.w-10]){const y=layout.plaque.y+layout.plaque.h/2;c.drawImage(assets.get('tray-rivet'),x-6,y-6,12,12);parts.trayRivets.push({x,y,kind:'plaque'});}
   parts.plaqueCopy=`待拼${view.candidateIds.length}片`;label(parts.plaqueCopy,{x:layout.plaque.x+17,y:layout.plaque.y,w:layout.plaque.w-34,h:layout.plaque.h},compact?11:13);
-  view.pageIds.forEach((id,index)=>{
-   const piece=level.pieces.find(item=>item.id===id),slot=layout.slots[index],turn=state.turns[id],dragged=state.drag?.id===id,selected=state.selected===id;
-   drawPiece(c,picture,level,piece,slot.center.x,slot.center.y,slot.unit,turn,{shadow:!dragged,fill:dragged?'#dbc49b':null,stroke:'#765332',lineWidth:.75,dash:dragged?[3,3]:[],selected,hint:view.hintMarkerId===id});
-   drawnPieces.push({id,zone:dragged?'placeholder':'tray',slot:index,page:state.page,turn,selected});hit(`piece-${id}`,slot.touch,{pieceId:id,kind:'piece'});
-  });
   const dots=layout.pageDots(view.pageCount);dots.forEach((dot,index)=>{c.save();c.beginPath();c.arc(dot.x,dot.y,dot.r,0,Math.PI*2);c.fillStyle=index===state.page-1?TEAL:'#b69b72';c.fill();c.restore();parts.pageDots.push({...dot,active:index===state.page-1});});
-  const note=state.error??(state.drag?'中性预览 · 松手后才判定':state.selected?'选中一片 · 可旋转或拖放':view.pageCount>1?'看图案与边缘 · 横滑切换':'看图案与边缘。');
-  label(note,{x:r.x+32,y:layout.trayHint.center.y-(compact?8:9),w:r.w-64,h:compact?16:18},layout.trayHint.size,{color:state.error?'#914d35':MUTED,minSize:compact?8.5:10});
+  const feedback=state.error??(state.drag?'中性预览 · 松手后才判定':state.selected?'选中一片 · 可旋转或拖放':null);
+  const note=feedback??(view.pageCount>1?'看图案与边缘 · 横滑切换':'看图案与边缘。'),y=layout.trayHint.center.y;
+  const metric=label(note,{x:r.x+32,y:y-(compact?8:9),w:r.w-64,h:compact?16:18},layout.trayHint.size,{color:state.error?'#914d35':feedback?MUTED:'#9a8569',minSize:compact?8.5:10});
+  if(!feedback){
+   const gap=7,length=compact?14:18,left=metric.bounds.left-gap,right=metric.bounds.right+gap;
+   c.save();c.strokeStyle='#9b8060a6';c.lineWidth=.8;c.beginPath();c.moveTo(left-length,y+.5);c.lineTo(left,y+.5);c.moveTo(right,y+.5);c.lineTo(right+length,y+.5);c.stroke();c.restore();
+  }
  }
  function drawTools(){nine(c,'leather-base',layout.toolbar.bounds,assets,.23);for(const buttonLayout of layout.toolbar.buttons){const id=buttonLayout.id,disabled=!view.tools[id];parts.tools.push(button(id,buttonLayout.face,{rotate:'旋转',undo:'撤销',hint:'提示'}[id],{style:'tool',tool:true,disabled,iconId:`tool-${id==='hint'?'hint':id==='undo'?'undo':'rotate'}`}));}}
  function drawCompletion(){
@@ -119,7 +135,12 @@ export function render(c,frame,level,snapshot,ui,assets){
  function drawReference(){
   const r=layout.reference;paper(c,r.bounds,assets);label('查看全图',{x:r.bounds.x+20,y:r.bounds.y+5,w:r.bounds.w-40,h:44},compact?17:20);button('close',r.close,'收起');c.save();rounded(c,r.image,4);c.clip();contain(c,picture,r.image);c.restore();rounded(c,r.image,4);c.strokeStyle=COPPER;c.lineWidth=1;c.stroke();parts.referenceImage=`net-${level.id.toLowerCase()}`;parts.referenceFree=true;label('免费 · 不限次数',{x:r.bounds.x+20,y:r.bounds.y+r.bounds.h-45,w:r.bounds.w-40,h:26},compact?11:13,{color:MUTED});
  }
- cover(c,assets.get('background'),{x:0,y:0,w:layout.width,h:layout.height},.52,.18);icon(c,'back',layout.nav.back);icon(c,'menu',layout.nav.menu);hit('back',layout.nav.back);hit('menu',layout.nav.menu);
+ cover(c,assets.get('background'),{x:0,y:0,w:layout.width,h:layout.height},.52,.18);
+ for(const id of ['back','menu']){
+  const touch=layout.nav[id],w=id==='back'?26:34,h=26;
+  const face=compact?{x:touch.x+(touch.w-w)/2,y:touch.y+(touch.h-h)/2,w,h}:touch;
+  icon(c,id,face);hit(id,touch);
+ }
  drawTarget();drawBoard();
  if(state.phase==='playing'){drawTray();drawTools();}else drawCompletion();
  if(ui.drag&&state.phase==='playing'){

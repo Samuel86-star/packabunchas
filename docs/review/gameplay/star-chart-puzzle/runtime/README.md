@@ -4,11 +4,14 @@
 
 ## 最终认可构建
 
-本批实采来自独立试玩包在 Chromium 微信 API 适配宿主中的运行画面。两档均为 DPR 1，320×568 的底部安全区为 34 px，390×844 为 0 px。[采图清单](capture-manifest.json)记录构建身份、帧尺寸和原图 SHA-256。
+实采来自独立试玩包在 Chromium 微信 API 适配宿主中的运行画面。两档均为 DPR 1，320×568 的底部安全区为 34 px，390×844 为 0 px。[本轮托盘与拖放采图清单](capture-tray-manifest.json)和[此前认可状态清单](capture-manifest.json)分别记录构建身份、帧尺寸和原图 SHA-256。
 
 | 实采状态 | 320×568 | 390×844 |
 | --- | --- | --- |
-| J04 开局，已拼合 6/12 | [小屏](320x568/j04-opening.png) | [标准屏](390x844/j04-opening.png) |
+| J04 开局 6/12，浅色横线提示与导航 | [小屏](320x568/j04-opening.png) | [标准屏](390x844/j04-opening.png) |
+| J21 第一页横滑中，拼片跟手 | [小屏](320x568/j21-swipe-mid.png) | [标准屏](390x844/j21-swipe-mid.png) |
+| J21 横滑松手后，第 2 页归位 | [小屏](320x568/j21-swipe-settled.png) | [标准屏](390x844/j21-swipe-settled.png) |
+| J04 11/12，最后一片横移起手后拖到棋盘 | [小屏](320x568/j04-last-piece-drag.png) | [标准屏](390x844/j04-last-piece-drag.png) |
 | J04 查看全图 | [小屏](320x568/j04-reference.png) | [标准屏适配](390x844/j04-reference.png) |
 | J21 横滑到第 7 页 | [小屏](320x568/j21-page-07.png) | [标准屏适配](390x844/j21-page-07.png) |
 | J07 错向回弹 | [小屏](320x568/j07-rebound.png) | [标准屏](390x844/j07-rebound.png) |
@@ -17,7 +20,9 @@
 | J04 冷启动续局 | [小屏](320x568/j04-cold-resume.png) | [标准屏](390x844/j04-cold-resume.png) |
 | J04 完成回执 | [小屏](320x568/j04-completion-confirmed.png) | [标准屏](390x844/j04-completion-confirmed.png) |
 
-顶部「已拼合」及数字改用随包的 `storybook-display.ttf`，回执标题、说明及按钮继续用随包文楷。[计数与认可稿并排局部](count-detail-paired.png)包含开局和完成两档对照。以下各节保留接入和历轮复验记录，图像与构建身份以上表为准。
+本轮两档共 12 组触控回归通过，覆盖 J21 横滑、归位、首末页、反向与取消，以及 J04 最后一片横移起手后上拖、11/12→12/12、完成回执及退出。小屏返回与菜单触区保持 44×44 px。
+
+顶部「已拼合」及数字使用随包的 `storybook-display.ttf`，回执标题、说明及按钮使用随包文楷。[计数与认可稿并排局部](count-detail-paired.png)记录此前字体核对。以下各节保留接入和历轮复验记录。
 
 ## 当前范围与构建身份
 
