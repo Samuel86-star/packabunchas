@@ -47,9 +47,9 @@ try{for(const native of [true,false])for(const [width,height]of [[320,568],[390,
  await tap('rules');const helpRemaining=(await read()).challenge.remaining;
  assert.equal((await read()).modal,'rules');await page.waitForTimeout(300);
  assert.equal((await read()).challenge.remaining,helpRemaining);await tap('modal-close');
- await tap('menu');assert(!(await read()).buttons.some(b=>['modal-home','modal-chapter','modal-rules'].includes(b.id)));
+ await tap('menu');assert(!(await read()).buttons.some(b=>['modal-home','modal-chapter'].includes(b.id)));
  const remaining=(await read()).challenge.remaining;await page.waitForTimeout(1100);assert.equal((await read()).challenge.remaining,remaining);
- await tap('modal-dismiss');await page.waitForTimeout(1100);assert((await read()).challenge.remaining<remaining-1000);
+ await tap('modal-resume');await page.waitForTimeout(1100);assert((await read()).challenge.remaining<remaining-1000);
  await tap('menu');await tap('modal-restart-confirm');await tap('modal-restart');await page.waitForTimeout(1100);const retry=(await read()).challenge;assert(retry.started&&retry.remaining<149000&&retry.remaining>147500);
  // Return through visible controls, then activate the same destination by keyboard
  // on the web. Reopening an already-started challenge must also finish the

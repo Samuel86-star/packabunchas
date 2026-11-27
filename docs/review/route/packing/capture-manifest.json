@@ -1,0 +1,229 @@
+{
+  "captured_at": "2026-11-24T13:53:21.234Z",
+  "host": "Chromium static layered Canvas preview",
+  "production_client": false,
+  "device_verified": false,
+  "git_head": "9d6ea22fcf9fd00228b9e2ff38ba757b26db89ab",
+  "shared_ui": "PLACEHOLDER: approved legacy Canvas badge bases, green-gold check, locks, action tags, navigation, simulated capsule; no shared production handoff",
+  "source_sha256": {
+    "demo/tools/packing-route-recompose/index.html": "0335ecbd4398d4f860a899738e0a60cb60669fe80d26285b8b3918b1d025d0f8",
+    "demo/tools/packing-route-recompose/route-preview.js": "fc5133efa444b48705b6567a775558140d32e0b81456d027042361f951c00bd3",
+    "art/ui/route/packing/source.mjs": "24e130fa76624b106006bc4e8c0accb23d6b50f9313f9c045f074f3209b597f6",
+    "assets/fonts/storybook-display.ttf": "fda003c2047fc1a6d9a5f8fc2a87211aad81df3ca1ba3909c85195e1c08d314d",
+    "art/backgrounds/route/packing/recompose-layers.json": "c1ddc5e9eedbca160553bbbac8c9f21da003bdd5a02dd07fba313acbebc3c9ad",
+    "art/backgrounds/route/packing/berth-lantern-static.png": "8bfe91bfda130ef1a099287e194f5ead68e00214ad549678b58317e9d7497bb7",
+    "art/backgrounds/route/packing/paint_rocket_panel.png": "08ae1f570879ce9f44049d8ca285e6635bfe9f0ac172be396903e50e9e8eea8d",
+    "art/backgrounds/route/packing/paint_rocket_hatch_interior.png": "d2e5274b541f54927fee561a19afece519637eaec1e056176c62a418134956cf",
+    "art/backgrounds/route/packing/paint_rocket_porthole_glass.png": "70ed48f179fd3389ce33290b6703bdceffa2736ce3d00bd827d599816f25246d",
+    "art/backgrounds/route/packing/rocket_porthole_light.png": "a7b92a19bd85c54545ad30e0d30afda8be7bb707315736195cd732820deda842",
+    "art/backgrounds/route/packing/occluder_hatch_frame.png": "254851aa49e961af34b74e3049108561280a7e69d9d558bf6bc2a2a8c441db63",
+    "art/backgrounds/route/packing/rocket_movable_glow.png": "c2996fb10a0f320e66e92ce50c60be5910b2db9fe3224681d6ac6d907062598f",
+    "art/backgrounds/route/packing/occluder_ramp.png": "823a86ca673d6a6f630a0c5d1c8d04f12a5c45895f3107e129ba4ae0e484b8b8",
+    "art/backgrounds/route/packing/paint_rocket_fixed_body.png": "3d790193ba66f7a8709fb9cdfba7f8a6f540206673dfd601271dbca653f9d281",
+    "art/backgrounds/route/packing/scene_tile.png": "a04e03715453d6971c2686e21f0ff2a9e94cac48302da45c549772f24bf3fe95",
+    "art/ui/route/starport/back.png": "f8f0f135907a1e4dca1e44f1b7d195daddd3cbdef1e47e3a468d75bcb37b28a1",
+    "art/ui/home/lobby-plaques/settings.png": "f33b2dded131f712769a3f4b43bdbd921dd219e7713f7a32c676aa8152447c8e",
+    "demo/tools/packing-route-recompose/tiles.html": "ea9c740aebf0eb3b387e0e65c94fb693438cfb9d3d947433be2212be0257213a"
+  },
+  "errors": [],
+  "records": [
+    {
+      "file": "390-continue.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scenario": "continue",
+      "state_file": "390-continue.json"
+    },
+    {
+      "file": "390-seam-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scenario": "seam-1",
+      "scroll": 752.6753528125
+    },
+    {
+      "file": "390-seam-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scenario": "seam-2",
+      "scroll": 1690.5711861458335
+    },
+    {
+      "file": "390-depart.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scenario": "depart",
+      "state_file": "390-depart.json"
+    },
+    {
+      "file": "390-three-digits.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scenario": "three-digits",
+      "state_file": "390-three-digits.json"
+    },
+    {
+      "file": "390-empty.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scenario": "empty",
+      "state_file": "390-empty.json"
+    },
+    {
+      "file": "390-lights-off.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scenario": "lights-off",
+      "state_file": "390-lights-off.json"
+    },
+    {
+      "file": "390-hatch-off.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scenario": "hatch-off",
+      "state_file": "390-hatch-off.json"
+    },
+    {
+      "file": "390-ramp-off.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scenario": "ramp-off",
+      "state_file": "390-ramp-off.json"
+    },
+    {
+      "file": "390-frame-off.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scenario": "frame-off",
+      "state_file": "390-frame-off.json"
+    },
+    {
+      "file": "320-continue.png",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "scenario": "continue",
+      "state_file": "320-continue.json"
+    },
+    {
+      "file": "320-seam-1.png",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "scenario": "seam-1",
+      "scroll": 688.2464433333332
+    },
+    {
+      "file": "320-seam-2.png",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "scenario": "seam-2",
+      "scroll": 1457.8019988888889
+    },
+    {
+      "file": "320-depart.png",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "scenario": "depart",
+      "state_file": "320-depart.json"
+    },
+    {
+      "file": "320-three-digits.png",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "scenario": "three-digits",
+      "state_file": "320-three-digits.json"
+    },
+    {
+      "file": "320-empty.png",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "scenario": "empty",
+      "state_file": "320-empty.json"
+    },
+    {
+      "file": "320-lights-off.png",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "scenario": "lights-off",
+      "state_file": "320-lights-off.json"
+    },
+    {
+      "file": "320-hatch-off.png",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "scenario": "hatch-off",
+      "state_file": "320-hatch-off.json"
+    },
+    {
+      "file": "320-ramp-off.png",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "scenario": "ramp-off",
+      "state_file": "320-ramp-off.json"
+    },
+    {
+      "file": "320-frame-off.png",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "scenario": "frame-off",
+      "state_file": "320-frame-off.json"
+    },
+    {
+      "file": "scene-three-tiles.png",
+      "scenario": "three-original-tiles",
+      "stage": "scene",
+      "viewport": {
+        "width": 480,
+        "height": 3463
+      }
+    },
+    {
+      "file": "full-three-tiles.png",
+      "scenario": "three-original-tiles",
+      "stage": "full",
+      "viewport": {
+        "width": 480,
+        "height": 3463
+      }
+    }
+  ]
+}

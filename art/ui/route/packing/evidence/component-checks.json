@@ -1,0 +1,95 @@
+{
+  "browser": "156.0.8078.4",
+  "comparisons": [
+    {
+      "kind": "badge",
+      "state": "done",
+      "changed_channels": 0,
+      "max_channel_delta": 0
+    },
+    {
+      "kind": "badge",
+      "state": "current",
+      "changed_channels": 0,
+      "max_channel_delta": 0
+    },
+    {
+      "kind": "badge",
+      "state": "locked",
+      "changed_channels": 0,
+      "max_channel_delta": 0
+    },
+    {
+      "kind": "badge",
+      "state": "section",
+      "changed_channels": 0,
+      "max_channel_delta": 0
+    },
+    {
+      "kind": "rail",
+      "width": 390,
+      "reached": true,
+      "changed_channels": 0,
+      "max_channel_delta": 0
+    },
+    {
+      "kind": "joint",
+      "width": 390,
+      "reached": true,
+      "changed_channels": 0,
+      "max_channel_delta": 0
+    },
+    {
+      "kind": "rail",
+      "width": 390,
+      "reached": false,
+      "changed_channels": 0,
+      "max_channel_delta": 0
+    },
+    {
+      "kind": "joint",
+      "width": 390,
+      "reached": false,
+      "changed_channels": 0,
+      "max_channel_delta": 0
+    },
+    {
+      "kind": "rail",
+      "width": 320,
+      "reached": true,
+      "changed_channels": 0,
+      "max_channel_delta": 0
+    },
+    {
+      "kind": "joint",
+      "width": 320,
+      "reached": true,
+      "changed_channels": 0,
+      "max_channel_delta": 0
+    },
+    {
+      "kind": "rail",
+      "width": 320,
+      "reached": false,
+      "changed_channels": 0,
+      "max_channel_delta": 0
+    },
+    {
+      "kind": "joint",
+      "width": 320,
+      "reached": false,
+      "changed_channels": 0,
+      "max_channel_delta": 0
+    }
+  ],
+  "measured_exports": [
+    "badge_trim_hinge",
+    "badge_trim_latch",
+    "badge_trim_rivet",
+    "badge_trim_checkpoint_key",
+    "path_reached_rail",
+    "path_locked_rail",
+    "path_reached_joint",
+    "path_locked_joint"
+  ]
+}

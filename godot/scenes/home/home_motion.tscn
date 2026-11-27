@@ -1,0 +1,82 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/home/home_motion.gd" id="Controller"]
+[ext_resource type="Script" path="res://scenes/home/home_sky.gd" id="Sky"]
+[ext_resource type="Script" path="res://scenes/home/home_water.gd" id="Water"]
+[ext_resource type="PackedScene" path="res://scenes/home/home_skiff.tscn" id="Skiff"]
+[ext_resource type="PackedScene" path="res://scenes/home/home_actors.tscn" id="Actors"]
+[ext_resource type="Shader" path="res://scenes/home/home_sky.gdshader" id="SkyMask"]
+[ext_resource type="Shader" path="res://scenes/home/home_water.gdshader" id="WaterShader"]
+[ext_resource type="Shader" path="res://scenes/home/home_water_lamps.gdshader" id="LampShader"]
+[ext_resource type="Shader" path="res://scenes/home/home_upper_windows.gdshader" id="UpperWindowsShader"]
+[ext_resource type="Texture2D" path="res://assets/sky-opening.png" id="sky-opening"]
+[ext_resource type="Texture2D" path="res://assets/cloud-opening.png" id="cloud-opening"]
+[ext_resource type="Texture2D" path="res://assets/sky-extension-opening.png" id="sky-extension-opening"]
+[ext_resource type="Texture2D" path="res://assets/cloud-1.png" id="cloud-1"]
+[ext_resource type="Texture2D" path="res://assets/cloud-2.png" id="cloud-2"]
+[ext_resource type="Texture2D" path="res://assets/cloud-3.png" id="cloud-3"]
+[ext_resource type="Texture2D" path="res://assets/cloud-4.png" id="cloud-4"]
+[ext_resource type="Texture2D" path="res://assets/water-mask.png" id="water-mask"]
+[ext_resource type="Texture2D" path="res://assets/warm-reflections.png" id="warm-reflections"]
+[ext_resource type="Texture2D" path="res://assets/skiff-return-water.png" id="skiff-return-water"]
+[ext_resource type="Texture2D" path="res://assets/cargo-skiff.png" id="cargo-skiff"]
+[ext_resource type="Texture2D" path="res://assets/skiff-empty.png" id="skiff-empty"]
+
+[sub_resource type="ShaderMaterial" id="SignalWindowMaterial"]
+resource_local_to_scene = true
+shader = ExtResource("UpperWindowsShader")
+
+[sub_resource type="ShaderMaterial" id="ChartWindowMaterial"]
+resource_local_to_scene = true
+shader = ExtResource("UpperWindowsShader")
+shader_parameter/chart = true
+
+[node name="HomeMotion" type="Node2D"]
+scale = Vector2(0.76433121, 0.76646707)
+script = ExtResource("Controller")
+motion_art = Dictionary[String, Texture2D]({
+"sky-opening": ExtResource("sky-opening"),
+"cloud-opening": ExtResource("cloud-opening"),
+"sky-extension-opening": ExtResource("sky-extension-opening"),
+"cloud-1": ExtResource("cloud-1"),
+"cloud-2": ExtResource("cloud-2"),
+"cloud-3": ExtResource("cloud-3"),
+"cloud-4": ExtResource("cloud-4"),
+"water-mask": ExtResource("water-mask"),
+"warm-reflections": ExtResource("warm-reflections"),
+"skiff-return-water": ExtResource("skiff-return-water"),
+"cargo-skiff": ExtResource("cargo-skiff"),
+"skiff-empty": ExtResource("skiff-empty")
+})
+
+[node name="Sky" type="Node2D" parent="."]
+script = ExtResource("Sky")
+mask_shader = ExtResource("SkyMask")
+
+[node name="Water" type="Node2D" parent="."]
+script = ExtResource("Water")
+water_shader = ExtResource("WaterShader")
+lamp_shader = ExtResource("LampShader")
+
+[node name="Skiff" parent="." instance=ExtResource("Skiff")]
+
+[node name="Actors" parent="." instance=ExtResource("Actors")]
+
+[node name="UpperWindows" type="Node2D" parent="."]
+scale = Vector2(1.30833333, 1.3046875)
+
+[node name="SignalWindow" type="ColorRect" parent="UpperWindows"]
+material = SubResource("SignalWindowMaterial")
+offset_left = 45.0
+offset_top = 370.0
+offset_right = 78.0
+offset_bottom = 417.0
+mouse_filter = 2
+
+[node name="ChartWindow" type="ColorRect" parent="UpperWindows"]
+material = SubResource("ChartWindowMaterial")
+offset_left = 497.0
+offset_top = 365.0
+offset_right = 621.0
+offset_bottom = 412.0
+mouse_filter = 2

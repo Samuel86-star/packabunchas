@@ -1,0 +1,13 @@
+lobby/hd/cart-red.png
+size: 599,389
+filter: Linear,Linear
+pma: false
+cart-red
+  bounds: 0,0,599,389
+
+lobby/hd/cart-gold.png
+size: 599,389
+filter: Linear,Linear
+pma: false
+cart-gold
+  bounds: 0,0,599,389

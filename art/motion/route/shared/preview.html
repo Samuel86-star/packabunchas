@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>Shared node · Spine 4.2 independent preview</title>
+<style>body{margin:0;background:#e6dbc6;color:#493d30;font:14px system-ui}header{padding:16px}button{margin:4px}canvas{display:block}small{display:block}</style>
+<header>共用节点 · 独立 Spine 4.2 动效取证，未接入游戏
+<small>原生 .spine 工程待交付；当前为可编辑 JSON 导入源与运行导出</small>
+<button data-animation="node_check_reveal">通关勾记</button><button data-animation="node_unlock">解锁</button>
+<button data-animation="stable_complete">静态完成</button><button data-animation="stable_locked">静态锁定</button><button data-animation="stable_available">静态可玩</button>
+<button id="interrupt">中断 → 最新稳定态</button><label><input id="reduce" type="checkbox">减少动态效果</label>
+<output id="time"></output></header><canvas id="stage"></canvas>
+<script type="module" src="preview.mjs"></script>

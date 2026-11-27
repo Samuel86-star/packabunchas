@@ -1,6 +1,6 @@
 // Built WeChat Canvas, isolated browser storage, actual touch navigation.
 // Default output is temporary. Publish only by explicitly selecting
-// HOME_LOBBY_OUTPUT=docs/game-design/home/implementation after reviewing captures.
+// HOME_LOBBY_OUTPUT=docs/review/home/runtime after reviewing captures.
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -20,8 +20,7 @@ import {waitForResources} from './resource-ready.mjs';
 const root=path.resolve(fileURLToPath(new URL('../../',import.meta.url)));
 const output=path.resolve(process.env.HOME_LOBBY_OUTPUT??'/tmp/home-lobby-run');
 const design=path.join(root,'docs/game-design/home');
-const implementation=path.join(design,'implementation');
-assert(!output.startsWith(design+path.sep)||output===implementation,'Only home/implementation may receive runtime captures; design atlases are protected');
+assert(output!==design&&!output.startsWith(design+path.sep),'Runtime captures belong outside the home design directory');
 const staging=await fs.mkdtemp(path.join(os.tmpdir(),'home-lobby-staging-'));
 const sizes=[[320,568],[390,844],[430,932]],checks=[],images=[],states=[],errors=[],networkErrors=[],consoleErrors=[];
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');

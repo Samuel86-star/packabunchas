@@ -20,6 +20,8 @@
 - `spikes/wechat-signal/framing.js` 给出本轮 S01 取景：普通 A 列顶边在纸面内 14 px，320 首教使用 7 px 并完整预留 E 的 `(0,12)` 落点。5/7 保持首张 E 的 `(144,300,32,48)`，不在首步自动移镜头；F/G 后续空间调整沿用 PRD。存档镜头保持整数，子格偏差由绘制与命中共用。
 - `art.js`、`board.js` 读取真实牌组、朝向、接缝和诊断，绘制暖纸卡、六符号、固定底部移纸提示、双铜夹、真实接触格轮廓／×／引线、占格分组与真实七卡缩图；候选卡有独立外框、落影和居中卡号。320／390／430 托盘共用中轴暖纸铭牌、双铆钉、本体四角铆钉和动态数量。`presentation.js` 绘制主标题徽记、「星讯」小铭牌、右栏「已接入」及动态计数，并投影首教、分层提示、翻牌、来信、菜单和恢复状态；工具图标在上、文字在下，触区与视觉面独立。`runtime.js` 复用共用规则、提示求证、会话和手势复核。
 - 四张 JPEG、18 张透明成品 PNG、两份 TTF、许可证、既有水彩背景和三份既有音频由 `build.mjs` 显式复制到预览包。`finish-components.js` 同时提供源目录与预览包使用的 id、文件、像素尺寸和九切片映射；`wx.loadFont` 的同步 family 与浏览器 `FontFace` 使用同一批文件，并规范化宿主返回的带引号 family，避免 Canvas 回退默认字体。
+- 局内菜单调用 `demo/settings-panel.js` 的共用绘制器、触区和 `activate`，复用已认可的罗盘铜框、皮革滑钮和三枚动作图标。音乐、音效、减少动态效果仍写入独立试玩的 `.preferences` 键；本地偏好不与正式船坞存档混用。三步公开样例、直接重玩、继续游戏绑定原会话动作。原顶部无法容纳的「定位问题」保留为菜单下方独立胶囊，整组一起避让安全区，不挤压共用主按钮。
+- 菜单按需载入 `settings-assets/` 子包，只包含共用局内菜单需要的十件 PNG；两份字体继续复用主包现有文件，不重复打包。分包或图片载入失败保留「继续游戏」，关闭后再开菜单重试；加载中、失败时和菜单展示时均阻止底层纸面误触。菜单用实际屏幕像素排布，保留 44 px 整行触区和胶囊／底部安全区。
 - 直接重玩在会话内保留一次重玩前快照；第一次新摆放、转向、收回或撤销消耗恢复。`openJourney({quiet:true})` 只在独立试玩启用，一期切片默认保存事务不变。
 
 ### 浏览器运行证据（非实体微信）
@@ -34,7 +36,7 @@ node spikes/wechat-signal/build.mjs
 node spikes/wechat-signal/capture.mjs
 ```
 
-`browser-harness.html` 加载预览包的实际 CommonJS、Canvas、字体和资源。`capture.mjs` 用 CDP 触摸与隔离 localStorage 采集 S01、S03、菜单、三步说明、重玩恢复和冷启动续局；输出到系统临时目录 `packabunchas-star-letter-runtime-*`。可用 `SIGNAL_URL`、`SIGNAL_SCREEN_DIR`、`PLAYWRIGHT_MODULE` 和 `CHROMIUM_EXECUTABLE` 指定环境。浏览器宿主胶囊覆盖层不代表微信原生行为。
+`browser-harness.html` 加载预览包的实际 CommonJS、Canvas、字体和资源（浏览器模拟分包成功，实际素材仍来自对应子包目录）。`capture.mjs` 用 CDP 触摸与隔离 localStorage 采集 S01、S03、菜单、三步说明、重玩恢复和冷启动续局；同时实点 320×568／34 px 与 390×844 的共用菜单、三行偏好、卡外阻断和原盘面恢复；输出到系统临时目录 `packabunchas-star-letter-runtime-*`。可用 `SIGNAL_URL`、`SIGNAL_SCREEN_DIR`、`PLAYWRIGHT_MODULE` 和 `CHROMIUM_EXECUTABLE` 指定环境。菜单局部复验可设 `SIGNAL_SCENARIOS=session,shared-menu-320,shared-menu-390,s03-safe42-locate`，报告会明确列出本次筛选，不能当成全套回归。浏览器宿主胶囊覆盖层不代表微信原生行为。
 
 本次部件验收从真实选关入口进入 S01，点击 `guide-close` 后再采 4/7 普通编辑态；必采 390×844／0 px 普通态、320×568／34 px 普通态、首教 4/7 与真实 E 落下后的 5/7，另补 320／0 px 普通和首教。首教另采 34 px 安全区的合法虚影，交付「目标六格 → 合法虚影 → E 已接入」局部三连图。其余场景覆盖首教后续、390 主动提示、转向、托盘第二页、合法虚影、重叠、七卡符号错配、移纸／定位、三格接触和七卡分组。采集等待实际字体与全部图片加载，逐图记录视口、底部安全区和胶囊参数，并用断言检查信签字形避让、铭牌中轴与双铆钉、候选外框与裁切、真实错格、两排触区和安全线。最终两档实采与点按记录见[当前运行验收](../../../review/gameplay/star-letter-weaving/runtime-tray-footer/README.md)。
 
@@ -44,11 +46,13 @@ node spikes/wechat-signal/capture.mjs
 
 ## 回归与验收
 
-原生适配回归入口为 `node --test spikes/wechat-signal/runtime.test.mjs`，运行前先构建试玩工程。布局、Canvas 投影、资源和实际主包预算另跑：
+原生适配回归入口为 `node --test spikes/wechat-signal/runtime.test.mjs`，运行前先构建试玩工程。布局、Canvas 投影、资源、实际主包预算与菜单独立子包另跑：
 
 ```sh
 node --test spikes/wechat-signal/layout.test.mjs spikes/wechat-signal/board.test.mjs spikes/wechat-signal/presentation.test.mjs spikes/wechat-signal/resources.test.mjs
 ```
+
+当前共用菜单接入已完成浏览器验收：全量 Node 回归 77 项通过、完整浏览器采集 53 个画面无脚本或控制台错误；末轮按菜单影响范围复验 Canvas／资源／会话 30 项及 13 个画面通过。实看 320×568／34 px、390×844 菜单和开关两态，以及 320 胶囊中心 42 px 的定位兜底；三步说明、直接重玩一次恢复、独立偏好冷启动、遮罩与滑出触区、加载失败后退出／重开均覆盖。当前运行源码 SHA-256 前缀为 `runtime.js: 7829c7ee1747`、`presentation.js: 4a5d5d1e6629`、共用 `settings-panel.js: e4839a98e287`，完整指纹及每图参数由采集报告记录。主包 1,753,547 B（限 2 MiB），菜单子包 545,975 B。对应产品宪章的可控操作与中断后继续：菜单不会改盘，玩家可随时回到原排布；实体微信分包加载、字体与触摸仍待真机验证，未上传或发布。
 
 关卡注册、旧档升级与共用校验的回归在 `demo/tests/phase-one-signal-registry.test.js` 与 `demo/tests/phase-one-signal-legacy-save.test.js`，分页容量另有 `phase-one-signal-pagination.test.js`。全部使用隔离存档。
 

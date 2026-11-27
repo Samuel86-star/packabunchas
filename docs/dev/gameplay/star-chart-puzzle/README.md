@@ -2,6 +2,10 @@
 
 [玩法入口](../../../game-design/gameplay/star-chart-puzzle/README.md) · [产品 PRD](../../../game-design/gameplay/star-chart-puzzle/planning/PRD.md) · [界面速查](../../../game-design/gameplay/star-chart-puzzle/planning/ui-states.md) · [历史设计证据](../../../review/gameplay/star-chart-puzzle/design-atlas/README.md)
 
+## Godot 客户端
+
+J01、J03、J04、J07、J21 由 Godot 大厅经选关进入原生局内，读取同一份切分目录。客户端规则、自动化入口、2× 资源同步与双尺寸实跑见对应交付记录。 [Godot 验收与复现](../../../review/gameplay/star-chart-puzzle/godot/README.md)
+
 ## 最新美术交接
 
 [两档认可稿与交接包](ui-handoff/README.md)包含布局、触区、素材和逐项验收。横滑分页、顶部提示和查看全图的接入以该包记录的已认可变更为准。
@@ -27,6 +31,8 @@ node --test demo/tests/star-chart-planning-files.test.mjs
 生成器说明、输出清单和 manifest 见[低保真生成源](../../../../demo/tools/star-chart-puzzle-planning/README.md)。生成过程不修改 `ui-art`、运行代码、存档或历史图册。
 
 ## 当前独立运行入口
+
+船坞隔离构建另由 `spikes/working-dock-static/build.mjs` 生成。它复用本玩法的题面、裁片、判定与会话，把 J01 草稿和完成身份 `jigsaw:01` 写入隔离大厅的路线存档。地图当前只注册 J01。[隔离宿主实测与复验命令](../../../review/home/chart-save/README.md)
 
 共享运行模块位于 `demo/star-chart-puzzle/`；`spikes/wechat-jigsaw/build.mjs` 生成独立微信试玩包 `spikes/wechat-jigsaw/preview/`。浏览器通过 `spikes/wechat-jigsaw/browser-harness.html` 加载同一 CommonJS 构建、生产资源和随包文楷。旧 Phase A 的六个规则夹具继续保留作历史对照，不替代本次真实题面与手势。
 

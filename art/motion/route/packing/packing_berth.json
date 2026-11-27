@@ -1,0 +1,454 @@
+{
+  "skeleton": {
+    "spine": "4.2.00",
+    "fps": 30,
+    "images": "./images/",
+    "x": -164.75,
+    "y": -557.875,
+    "width": 311,
+    "height": 1528
+  },
+  "bones": [
+    {
+      "name": "rocket_root"
+    },
+    {
+      "name": "hinge_01",
+      "parent": "rocket_root",
+      "x": -103.75,
+      "y": -165.875
+    },
+    {
+      "name": "closure_clip",
+      "parent": "rocket_root",
+      "x": -7.25,
+      "y": -236.375
+    },
+    {
+      "name": "berth",
+      "parent": "rocket_root",
+      "x": 14.25,
+      "y": 856.125
+    }
+  ],
+  "slots": [
+    {
+      "name": "rocket_body",
+      "bone": "rocket_root",
+      "attachment": "rocket_body"
+    },
+    {
+      "name": "hatch_interior",
+      "bone": "rocket_root",
+      "attachment": "hatch_interior"
+    },
+    {
+      "name": "panel_01",
+      "bone": "hinge_01",
+      "attachment": "panel_01"
+    },
+    {
+      "name": "closure_clip",
+      "bone": "closure_clip",
+      "attachment": "closure_clip"
+    },
+    {
+      "name": "window_glass",
+      "bone": "rocket_root",
+      "attachment": "window_glass"
+    },
+    {
+      "name": "window_warm",
+      "bone": "rocket_root",
+      "attachment": "window_warm",
+      "color": "ffffff00"
+    },
+    {
+      "name": "berth_casing",
+      "bone": "berth",
+      "attachment": "berth_casing"
+    },
+    {
+      "name": "berth_core",
+      "bone": "berth",
+      "attachment": "berth_core"
+    },
+    {
+      "name": "berth_warm",
+      "bone": "berth",
+      "attachment": "berth_warm",
+      "color": "ffffff0d"
+    }
+  ],
+  "skins": [
+    {
+      "name": "default",
+      "attachments": {
+        "rocket_body": {
+          "rocket_body": {
+            "type": "region",
+            "path": "rocket_body",
+            "x": -9.25,
+            "y": -23.875,
+            "width": 311,
+            "height": 1068
+          }
+        },
+        "hatch_interior": {
+          "hatch_interior": {
+            "type": "region",
+            "path": "hatch_interior",
+            "x": -60.75,
+            "y": -380.375,
+            "width": 106,
+            "height": 171
+          }
+        },
+        "panel_01": {
+          "panel_01": {
+            "type": "region",
+            "path": "panel_01",
+            "x": 48.5,
+            "y": -24.0,
+            "width": 131,
+            "height": 136
+          }
+        },
+        "closure_clip": {
+          "closure_clip": {
+            "type": "region",
+            "path": "closure_clip",
+            "x": 0.0,
+            "y": 0.0,
+            "width": 21,
+            "height": 23
+          }
+        },
+        "window_glass": {
+          "window_glass": {
+            "type": "region",
+            "path": "window_glass",
+            "x": 0.25,
+            "y": 2.625,
+            "width": 134,
+            "height": 133
+          }
+        },
+        "window_warm": {
+          "window_warm": {
+            "type": "region",
+            "path": "window_warm",
+            "x": 0.25,
+            "y": 2.625,
+            "width": 134,
+            "height": 133
+          }
+        },
+        "berth_casing": {
+          "berth_casing": {
+            "type": "region",
+            "path": "berth_casing",
+            "x": 1.5,
+            "y": 12.5,
+            "width": 199,
+            "height": 203
+          }
+        },
+        "berth_core": {
+          "berth_core": {
+            "type": "region",
+            "path": "berth_core",
+            "x": 1.5,
+            "y": 12.5,
+            "width": 199,
+            "height": 203
+          }
+        },
+        "berth_warm": {
+          "berth_warm": {
+            "type": "region",
+            "path": "berth_warm",
+            "x": 1.5,
+            "y": 12.5,
+            "width": 199,
+            "height": 203
+          }
+        }
+      }
+    }
+  ],
+  "animations": {
+    "ambient_idle": {
+      "slots": {
+        "berth_warm": {
+          "alpha": [
+            {
+              "time": 0.0,
+              "value": 0.05
+            },
+            {
+              "time": 1.8,
+              "value": 0.11
+            },
+            {
+              "time": 3.0,
+              "value": 0.08
+            },
+            {
+              "time": 4.6,
+              "value": 0.05
+            },
+            {
+              "time": 6.0,
+              "value": 0.05
+            }
+          ]
+        },
+        "window_warm": {
+          "alpha": [
+            {
+              "time": 0.0,
+              "value": 0.16
+            },
+            {
+              "time": 1.8,
+              "value": 0.18
+            },
+            {
+              "time": 3.0,
+              "value": 0.22
+            },
+            {
+              "time": 4.6,
+              "value": 0.16
+            },
+            {
+              "time": 6.0,
+              "value": 0.16
+            }
+          ]
+        }
+      }
+    },
+    "packing_advance_module": {
+      "bones": {
+        "hinge_01": {
+          "translate": [
+            {
+              "time": 0.0,
+              "x": 0,
+              "y": 4
+            },
+            {
+              "time": 0.13333333333333333,
+              "x": 0,
+              "y": 4
+            },
+            {
+              "time": 0.4,
+              "x": 0,
+              "y": 0.5
+            },
+            {
+              "time": 0.6,
+              "x": 0,
+              "y": 0
+            }
+          ]
+        },
+        "closure_clip": {
+          "translate": [
+            {
+              "time": 0.0,
+              "x": 0,
+              "y": 4
+            },
+            {
+              "time": 0.13333333333333333,
+              "x": -1,
+              "y": 5
+            },
+            {
+              "time": 0.4,
+              "x": 0,
+              "y": 0.5
+            },
+            {
+              "time": 0.6,
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "rotate": [
+            {
+              "time": 0.0,
+              "value": 0
+            },
+            {
+              "time": 0.13333333333333333,
+              "value": -7
+            },
+            {
+              "time": 0.4,
+              "value": -2
+            },
+            {
+              "time": 0.6,
+              "value": 0
+            }
+          ]
+        }
+      }
+    },
+    "packing_close_and_light": {
+      "bones": {
+        "hinge_01": {
+          "translate": [
+            {
+              "time": 0.0,
+              "x": 0,
+              "y": 4
+            },
+            {
+              "time": 0.4,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 0.6333333333333333,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 0.8666666666666667,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 1.1333333333333333,
+              "x": 0,
+              "y": 0
+            }
+          ]
+        },
+        "closure_clip": {
+          "translate": [
+            {
+              "time": 0.0,
+              "x": -1,
+              "y": 5
+            },
+            {
+              "time": 0.4,
+              "x": -1,
+              "y": 1
+            },
+            {
+              "time": 0.6333333333333333,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 0.8666666666666667,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 1.1333333333333333,
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "rotate": [
+            {
+              "time": 0.0,
+              "value": -7
+            },
+            {
+              "time": 0.4,
+              "value": -7
+            },
+            {
+              "time": 0.6333333333333333,
+              "value": 0
+            },
+            {
+              "time": 0.8666666666666667,
+              "value": 0
+            },
+            {
+              "time": 1.1333333333333333,
+              "value": 0
+            }
+          ]
+        }
+      },
+      "slots": {
+        "window_warm": {
+          "alpha": [
+            {
+              "time": 0.0,
+              "value": 0
+            },
+            {
+              "time": 0.4,
+              "value": 0
+            },
+            {
+              "time": 0.6333333333333333,
+              "value": 0
+            },
+            {
+              "time": 0.8666666666666667,
+              "value": 0.16
+            },
+            {
+              "time": 1.1333333333333333,
+              "value": 0.16
+            }
+          ]
+        }
+      }
+    },
+    "stable_unpowered": {
+      "slots": {
+        "window_warm": {
+          "alpha": [
+            {
+              "time": 0.0,
+              "value": 0
+            }
+          ]
+        },
+        "berth_warm": {
+          "alpha": [
+            {
+              "time": 0.0,
+              "value": 0.05
+            }
+          ]
+        }
+      }
+    },
+    "stable_complete": {
+      "slots": {
+        "window_warm": {
+          "alpha": [
+            {
+              "time": 0.0,
+              "value": 0.16
+            }
+          ]
+        },
+        "berth_warm": {
+          "alpha": [
+            {
+              "time": 0.0,
+              "value": 0.05
+            }
+          ]
+        }
+      }
+    }
+  }
+}

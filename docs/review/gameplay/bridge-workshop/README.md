@@ -2,6 +2,10 @@
 
 [研发接入](../../../dev/gameplay/bridge-workshop/README.md) · [旧设计图册哈希](design-atlas-evidence.json) · [共用开场与专项验收](../../../game-design/gameplay/opening-development.md)
 
+## Godot B01–B04
+
+[原生局内、试跑、回执和双尺寸演出验收](godot/README.md)。
+
 ## B01／B04 第一批运行验收
 
 本次基于 `9c2ebe52` 与陨石立交接入改动，实际构建为 `spikes/wechat-bridge/preview/`。Chromium 加载该构建、随包字体与生产资源。[两档实采图与测量记录](runtime/README.md)收录本次阶段验收关键帧、默认视角并排图、四角度红叉、构建与图片哈希。完整 114 帧及逐帧状态可按[研发入口](../../../dev/gameplay/bridge-workshop/README.md#b01b04-独立微信试玩接入)重采，默认输出到 `/tmp/bridge-workshop-runtime/`。

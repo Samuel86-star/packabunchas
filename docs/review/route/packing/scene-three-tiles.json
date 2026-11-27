@@ -1,0 +1,23 @@
+{
+  "mode": "scene",
+  "repeat": 3,
+  "source_size_px": [
+    1440,
+    3463
+  ],
+  "full_canvas_px": [
+    1440,
+    10389
+  ],
+  "display_size_px": [
+    480,
+    3463
+  ],
+  "seams_px": [
+    3463,
+    6926
+  ],
+  "keys": [
+    "scene_tile"
+  ]
+}

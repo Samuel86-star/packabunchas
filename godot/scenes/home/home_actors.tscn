@@ -1,0 +1,241 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/home/home_actors.gd" id="ActorScript"]
+[ext_resource type="Shader" path="res://scenes/home/home_actor_shadow.gdshader" id="Shadow"]
+[ext_resource type="Shader" path="res://scenes/home/home_actor_light.gdshader" id="Light"]
+[ext_resource type="Texture2D" path="res://assets/packing.png" id="packing"]
+[ext_resource type="Texture2D" path="res://assets/packing-actor-backfill.png" id="packing-actor-backfill"]
+[ext_resource type="Texture2D" path="res://assets/packing-doorframe-occlusion.png" id="packing-doorframe-occlusion"]
+[ext_resource type="Texture2D" path="res://assets/packing-ramp.png" id="packing-ramp"]
+[ext_resource type="Texture2D" path="res://assets/packing-ramp-backfill.png" id="packing-ramp-backfill"]
+[ext_resource type="Texture2D" path="res://assets/platform-clean.png" id="platform-clean"]
+[ext_resource type="Texture2D" path="res://assets/cart-red.png" id="cart-red"]
+[ext_resource type="Texture2D" path="res://assets/cart-gold.png" id="cart-gold"]
+
+[sub_resource type="AtlasTexture" id="mint_and_parcel_contact_shadow"]
+atlas = ExtResource("packing")
+region = Rect2(3, 3, 173, 30)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="coral_contact_shadow"]
+atlas = ExtResource("packing")
+region = Rect2(183, 3, 97, 24)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="trolley_contact_shadow"]
+atlas = ExtResource("packing")
+region = Rect2(287, 3, 152, 31)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="orange_trolley"]
+atlas = ExtResource("packing")
+region = Rect2(446, 3, 152, 102)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="mint_and_parcel"]
+atlas = ExtResource("packing")
+region = Rect2(3, 111, 180, 119)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="coral_body"]
+atlas = ExtResource("packing")
+region = Rect2(190, 111, 119, 115)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="coral_expression"]
+atlas = ExtResource("packing")
+region = Rect2(316, 111, 65, 44)
+filter_clip = true
+
+[sub_resource type="Animation" id="Berth"]
+resource_name = "prepare_loading"
+length = 3.68
+tracks/0/type = "bezier"
+tracks/0/path = NodePath("Berth/mint:position:x")
+tracks/0/keys = {"times": PackedFloat32Array(0, 2.32, 2.69, 2.92, 3.16, 3.57, 3.68), "points": PackedFloat32Array(255, 0, 0, 0.696, 0, 255, -0.696, 0, 0.111, 0, 259, -0.111, 0, 0.069, 0, 260, -0.069, 0, 0.072, 0, 258, -0.072, 0, 0.123, 0, 255, -0.123, 0, 0.033, 0, 255, -0.033, 0, 0, 0), "handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0, 0)}
+tracks/1/type = "bezier"
+tracks/1/path = NodePath("Berth/mint:position:y")
+tracks/1/keys = {"times": PackedFloat32Array(0, 2.32, 2.69, 2.92, 3.16, 3.57, 3.68), "points": PackedFloat32Array(307, 0, 0, 0.696, 0, 307, -0.696, 0, 0.111, 0, 307, -0.111, 0, 0.069, 0, 307, -0.069, 0, 0.072, 0, 307, -0.072, 0, 0.123, 0, 307, -0.123, 0, 0.033, 0, 307, -0.033, 0, 0, 0), "handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0, 0)}
+tracks/2/type = "bezier"
+tracks/2/path = NodePath("Berth/coral:position:x")
+tracks/2/keys = {"times": PackedFloat32Array(0, 2.36, 2.67, 2.9, 3.2, 3.57, 3.68), "points": PackedFloat32Array(421, 0, 0, 0.708, 0, 421, -0.708, 0, 0.093, 0, 420, -0.093, 0, 0.069, 0, 420, -0.069, 0, 0.09, 0, 421, -0.09, 0, 0.111, 0, 421, -0.111, 0, 0.033, 0, 421, -0.033, 0, 0, 0), "handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0, 0)}
+tracks/3/type = "bezier"
+tracks/3/path = NodePath("Berth/coral:position:y")
+tracks/3/keys = {"times": PackedFloat32Array(0, 2.36, 2.67, 2.9, 3.2, 3.57, 3.68), "points": PackedFloat32Array(280, 0, 0, 0.708, 0, 280, -0.708, 0, 0.093, 0, 276, -0.093, 0, 0.069, 0, 276, -0.069, 0, 0.09, 0, 278, -0.09, 0, 0.111, 0, 280, -0.111, 0, 0.033, 0, 280, -0.033, 0, 0, 0), "handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0, 0)}
+tracks/4/type = "bezier"
+tracks/4/path = NodePath("Berth/coral:rotation")
+tracks/4/keys = {"times": PackedFloat32Array(0, 2.36, 2.67, 2.9, 3.2, 3.57, 3.68), "points": PackedFloat32Array(0, 0, 0, 0.6608, 0, 0, -0.6608, 0, 0.0868, 0, -0.1396263, -0.0868, 0, 0.0644, 0, -0.122173, -0.0644, 0, 0.084, 0, -0.0698132, -0.084, 0, 0.1036, 0, 0, -0.1036, 0, 0.0308, 0, 0, -0.0308, 0, 0, 0), "handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0, 0)}
+tracks/5/type = "bezier"
+tracks/5/path = NodePath("Berth/trolley:position:x")
+tracks/5/keys = {"times": PackedFloat32Array(0, 0.09, 0.46, 0.72, 1.16, 3.68), "points": PackedFloat32Array(145, 0, 0, 0.027, 0, 145, -0.027, 0, 0.111, 0, 133, -0.111, 0, 0.078, 0, 133, -0.078, 0, 0.132, 0, 145, -0.132, 0, 0.756, 0, 145, -0.756, 0, 0, 0), "handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0)}
+tracks/6/type = "bezier"
+tracks/6/path = NodePath("Berth/trolley:position:y")
+tracks/6/keys = {"times": PackedFloat32Array(0, 0.09, 0.46, 0.72, 1.16, 3.68), "points": PackedFloat32Array(298, 0, 0, 0.027, 0, 298, -0.027, 0, 0.111, 0, 299, -0.111, 0, 0.078, 0, 299, -0.078, 0, 0.132, 0, 298, -0.132, 0, 0.756, 0, 298, -0.756, 0, 0, 0), "handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0)}
+tracks/7/type = "bezier"
+tracks/7/path = NodePath("Berth/mint-shadow:position:x")
+tracks/7/keys = {"times": PackedFloat32Array(0, 2.32, 2.69, 2.92, 3.16, 3.57, 3.68), "points": PackedFloat32Array(255, 0, 0, 0.696, 0, 255, -0.696, 0, 0.111, 0, 259, -0.111, 0, 0.069, 0, 260, -0.069, 0, 0.072, 0, 258, -0.072, 0, 0.123, 0, 255, -0.123, 0, 0.033, 0, 255, -0.033, 0, 0, 0), "handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0, 0)}
+tracks/8/type = "bezier"
+tracks/8/path = NodePath("Berth/mint-shadow:position:y")
+tracks/8/keys = {"times": PackedFloat32Array(0, 2.32, 2.69, 2.92, 3.16, 3.57, 3.68), "points": PackedFloat32Array(307, 0, 0, 0.696, 0, 307, -0.696, 0, 0.111, 0, 307, -0.111, 0, 0.069, 0, 307, -0.069, 0, 0.072, 0, 307, -0.072, 0, 0.123, 0, 307, -0.123, 0, 0.033, 0, 307, -0.033, 0, 0, 0), "handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0, 0)}
+tracks/9/type = "bezier"
+tracks/9/path = NodePath("Berth/coral-shadow:position:x")
+tracks/9/keys = {"times": PackedFloat32Array(0, 2.36, 2.67, 2.9, 3.57, 3.68), "points": PackedFloat32Array(421, 0, 0, 0.708, 0, 421, -0.708, 0, 0.093, 0, 420, -0.093, 0, 0.069, 0, 420, -0.069, 0, 0.201, 0, 421, -0.201, 0, 0.033, 0, 421, -0.033, 0, 0, 0), "handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0)}
+tracks/10/type = "bezier"
+tracks/10/path = NodePath("Berth/coral-shadow:position:y")
+tracks/10/keys = {"times": PackedFloat32Array(0, 2.36, 2.67, 2.9, 3.57, 3.68), "points": PackedFloat32Array(280, 0, 0, 0.708, 0, 280, -0.708, 0, 0.093, 0, 280, -0.093, 0, 0.069, 0, 280, -0.069, 0, 0.201, 0, 280, -0.201, 0, 0.033, 0, 280, -0.033, 0, 0, 0), "handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0)}
+tracks/11/type = "bezier"
+tracks/11/path = NodePath("Berth/trolley-shadow:position:x")
+tracks/11/keys = {"times": PackedFloat32Array(0, 0.09, 0.46, 0.72, 1.16, 3.68), "points": PackedFloat32Array(145, 0, 0, 0.027, 0, 145, -0.027, 0, 0.111, 0, 133, -0.111, 0, 0.078, 0, 133, -0.078, 0, 0.132, 0, 145, -0.132, 0, 0.756, 0, 145, -0.756, 0, 0, 0), "handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0)}
+tracks/12/type = "bezier"
+tracks/12/path = NodePath("Berth/trolley-shadow:position:y")
+tracks/12/keys = {"times": PackedFloat32Array(0, 0.09, 0.46, 0.72, 1.16, 3.68), "points": PackedFloat32Array(298, 0, 0, 0.027, 0, 298, -0.027, 0, 0.111, 0, 299, -0.111, 0, 0.078, 0, 299, -0.078, 0, 0.132, 0, 298, -0.132, 0, 0.756, 0, 298, -0.756, 0, 0, 0), "handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0)}
+
+[sub_resource type="AnimationLibrary" id="BerthLibrary"]
+_data = {&"prepare_loading": SubResource("Berth")}
+
+[sub_resource type="Animation" id="Freight"]
+resource_name = "freight_loop"
+length = 16
+tracks/0/type = "bezier"
+tracks/0/path = NodePath("Freight/cart-red:position:x")
+tracks/0/keys = {"times": PackedFloat32Array(0, 4.8, 5.5625, 6.325, 7.0875, 7.85, 10.33, 11.28, 12.23, 13.18, 14.13, 16), "points": PackedFloat32Array(0, 0, 0, 1.6, 0, 0, -1.6, 0, 0.2541667, 0, 49.6875, -0.2541667, -29.8125, 0.2541667, 29.8125, 159, -0.2541667, -39.75, 0.2541667, 39.75, 268.3125, -0.2541667, -29.8125, 0.2541667, 29.8125, 318, -0.2541667, 0, 0.8266667, 0, 318, -0.8266667, 0, 0.3166667, 0, 268.3125, -0.3166667, 29.8125, 0.3166667, -29.8125, 159, -0.3166667, 39.75, 0.3166667, -39.75, 49.6875, -0.3166667, 29.8125, 0.3166667, -29.8125, 0, -0.3166667, 0, 0.6233333, 0, 0, -0.6233333, 0, 0, 0), "handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)}
+tracks/1/type = "bezier"
+tracks/1/path = NodePath("Freight/cart-red:position:y")
+tracks/1/keys = {"times": PackedFloat32Array(0, 4.8, 5.5625, 6.325, 7.0875, 7.85, 10.33, 11.28, 12.23, 13.18, 14.13, 16), "points": PackedFloat32Array(0, 0, 0, 1.6, 0, 0, -1.6, 0, 0.2541667, 0, 6.55875, -0.2541667, -3.93525, 0.2541667, 3.93525, 20.988, -0.2541667, -5.247, 0.2541667, 5.247, 35.41725, -0.2541667, -3.93525, 0.2541667, 3.93525, 41.976, -0.2541667, 0, 0.8266667, 0, 41.976, -0.8266667, 0, 0.3166667, 0, 35.41725, -0.3166667, 3.93525, 0.3166667, -3.93525, 20.988, -0.3166667, 5.247, 0.3166667, -5.247, 6.55875, -0.3166667, 3.93525, 0.3166667, -3.93525, 0, -0.3166667, 0, 0.6233333, 0, 0, -0.6233333, 0, 0, 0), "handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)}
+tracks/2/type = "bezier"
+tracks/2/path = NodePath("Freight/cart-gold:position:x")
+tracks/2/keys = {"times": PackedFloat32Array(0, 4.97, 5.7325, 6.495, 7.2575, 8.02, 10.08, 11.03, 11.98, 12.93, 13.88, 16), "points": PackedFloat32Array(0, 0, 0, 1.6566667, 0, 0, -1.6566667, 0, 0.2541667, 0, 49.6875, -0.2541667, -29.8125, 0.2541667, 29.8125, 159, -0.2541667, -39.75, 0.2541667, 39.75, 268.3125, -0.2541667, -29.8125, 0.2541667, 29.8125, 318, -0.2541667, 0, 0.6866667, 0, 318, -0.6866667, 0, 0.3166667, 0, 268.3125, -0.3166667, 29.8125, 0.3166667, -29.8125, 159, -0.3166667, 39.75, 0.3166667, -39.75, 49.6875, -0.3166667, 29.8125, 0.3166667, -29.8125, 0, -0.3166667, 0, 0.7066667, 0, 0, -0.7066667, 0, 0, 0), "handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)}
+tracks/3/type = "bezier"
+tracks/3/path = NodePath("Freight/cart-gold:position:y")
+tracks/3/keys = {"times": PackedFloat32Array(0, 4.97, 5.7325, 6.495, 7.2575, 8.02, 10.08, 11.03, 11.98, 12.93, 13.88, 16), "points": PackedFloat32Array(0, 0, 0, 1.6566667, 0, 0, -1.6566667, 0, 0.2541667, 0, 6.55875, -0.2541667, -3.93525, 0.2541667, 3.93525, 20.988, -0.2541667, -5.247, 0.2541667, 5.247, 35.41725, -0.2541667, -3.93525, 0.2541667, 3.93525, 41.976, -0.2541667, 0, 0.6866667, 0, 41.976, -0.6866667, 0, 0.3166667, 0, 35.41725, -0.3166667, 3.93525, 0.3166667, -3.93525, 20.988, -0.3166667, 5.247, 0.3166667, -5.247, 6.55875, -0.3166667, 3.93525, 0.3166667, -3.93525, 0, -0.3166667, 0, 0.7066667, 0, 0, -0.7066667, 0, 0, 0), "handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)}
+
+[sub_resource type="AnimationLibrary" id="FreightLibrary"]
+_data = {&"freight_loop": SubResource("Freight")}
+
+[node name="Actors" type="Node2D"]
+texture_filter = 4
+script = ExtResource("ActorScript")
+shadow_shader = ExtResource("Shadow")
+light_shader = ExtResource("Light")
+
+[node name="Freight" type="Node2D" parent="."]
+position = Vector2(550, 1240)
+
+[node name="EmptyPlatform" type="Sprite2D" parent="Freight"]
+texture = ExtResource("platform-clean")
+position = Vector2(0, 0)
+scale = Vector2(0.654424, 0.6529563)
+centered = false
+
+[node name="cart-red" type="Node2D" parent="Freight"]
+
+[node name="Car" type="Sprite2D" parent="Freight/cart-red"]
+texture = ExtResource("cart-red")
+position = Vector2(0, 0)
+scale = Vector2(0.654424, 0.6529563)
+centered = false
+
+[node name="cart-gold" type="Node2D" parent="Freight"]
+
+[node name="Car" type="Sprite2D" parent="Freight/cart-gold"]
+texture = ExtResource("cart-gold")
+position = Vector2(0, 0)
+scale = Vector2(0.654424, 0.6529563)
+centered = false
+
+[node name="Berth" type="Node2D" parent="."]
+position = Vector2(39, 1070)
+
+[node name="ActorBackfill" type="Sprite2D" parent="Berth"]
+texture = ExtResource("packing-actor-backfill")
+position = Vector2(0, 0)
+scale = Vector2(0.6537983, 0.6521739)
+centered = false
+
+[node name="RampBackfill" type="Sprite2D" parent="Berth"]
+texture = ExtResource("packing-ramp-backfill")
+position = Vector2(0, 0)
+scale = Vector2(0.6537983, 0.6521739)
+centered = false
+
+[node name="Ramp" type="Node2D" parent="Berth"]
+
+[node name="Board" type="Sprite2D" parent="Berth/Ramp"]
+texture = ExtResource("packing-ramp")
+position = Vector2(0, 0)
+scale = Vector2(0.6537983, 0.6521739)
+centered = false
+
+[node name="mint-shadow" type="Node2D" parent="Berth"]
+position = Vector2(255, 307)
+
+[node name="mint-and-parcel-contact-shadow" type="Sprite2D" parent="Berth/mint-shadow"]
+texture = SubResource("mint_and_parcel_contact_shadow")
+position = Vector2(10.115193, 2.1304348)
+scale = Vector2(0.6537983, 0.6521739)
+centered = true
+
+[node name="coral-shadow" type="Node2D" parent="Berth"]
+position = Vector2(421, 280)
+
+[node name="coral-contact-shadow" type="Sprite2D" parent="Berth/coral-shadow"]
+texture = SubResource("coral_contact_shadow")
+position = Vector2(10.1799502, 6.9565217)
+scale = Vector2(0.6537983, 0.6521739)
+centered = true
+
+[node name="trolley-shadow" type="Node2D" parent="Berth"]
+position = Vector2(145, 298)
+
+[node name="trolley-contact-shadow" type="Sprite2D" parent="Berth/trolley-shadow"]
+texture = SubResource("trolley_contact_shadow")
+position = Vector2(-1.8181818, 17.9782609)
+scale = Vector2(0.6537983, 0.6521739)
+centered = true
+
+[node name="trolley" type="Node2D" parent="Berth"]
+position = Vector2(145, 298)
+
+[node name="orange-trolley" type="Sprite2D" parent="Berth/trolley"]
+texture = SubResource("orange_trolley")
+position = Vector2(-2.4719801, -7.1304348)
+scale = Vector2(0.6537983, 0.6521739)
+centered = true
+
+[node name="mint" type="Node2D" parent="Berth"]
+position = Vector2(255, 307)
+
+[node name="mint-and-parcel" type="Sprite2D" parent="Berth/mint"]
+texture = SubResource("mint_and_parcel")
+position = Vector2(8.4806974, -29.5)
+scale = Vector2(0.6537983, 0.6521739)
+centered = true
+
+[node name="coral" type="Node2D" parent="Berth"]
+position = Vector2(421, 280)
+
+[node name="coral-body" type="Sprite2D" parent="Berth/coral"]
+texture = SubResource("coral_body")
+position = Vector2(5.6033624, -22.0652174)
+scale = Vector2(0.6537983, 0.6521739)
+centered = true
+
+[node name="coral-expression" type="Sprite2D" parent="Berth/coral"]
+texture = SubResource("coral_expression")
+position = Vector2(-6.1650062, -34.7826087)
+scale = Vector2(0.6537983, 0.6521739)
+centered = true
+
+[node name="Doorframe" type="Sprite2D" parent="Berth"]
+texture = ExtResource("packing-doorframe-occlusion")
+position = Vector2(0, 0)
+scale = Vector2(0.6537983, 0.6521739)
+centered = false
+
+[node name="BerthMotion" type="AnimationPlayer" parent="."]
+callback_mode_process = 2
+libraries = {&"": SubResource("BerthLibrary")}
+
+[node name="FreightMotion" type="AnimationPlayer" parent="."]
+callback_mode_process = 2
+libraries = {&"": SubResource("FreightLibrary")}

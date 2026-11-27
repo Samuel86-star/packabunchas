@@ -62,7 +62,7 @@ for(const host of ['web','native','ios']){
   await page.waitForFunction(()=>handoffFault.fired&&handoffFault.recovered&&handoffFault.player.currentTime>handoffFault.at+.5);
   handoffRecovery=await page.evaluate(()=>({stalledAt:handoffFault.at,resumedAt:handoffFault.player.currentTime}));
   // A fresh gesture renews the separate one-retry budget for the pause test below.
-  await click('menu');await click('modal-dismiss');
+  await click('menu');await click('modal-resume');
  }
  const audio=await page.evaluate(()=>testAudio.filter(a=>a.loop).map(a=>({src:a.src,duration:a.duration,loop:a.loop,volume:a.volume,paused:a.paused})));
  assert(audio.every(a=>Math.abs(a.duration-18.82353)<.1&&a.loop));

@@ -1,6 +1,10 @@
+import {PACKING_ROUTE_ASSETS,PACKING_ROUTE_LAYERS} from './packing-route.js';
+import {PACKING_ROUTE_MOTION_ASSETS} from './packing-route-spine.js';
 import {JOURNAL_ART_ASSETS} from './journal-art.js';
 import {PACKING_ART_ASSETS} from './packing-art.js';
+import {PACKING_HANGAR_ASSETS} from './packing-hangar.js';
 import {roundedRectPath} from './canvas-path.js';
+import {settingsResourceIds} from './settings-art.js';
 
 // Bootstrap art is in the main package, independent of every UI subpackage.
 // Progress counts completed required resources; it is never a pretend timer.
@@ -67,7 +71,7 @@ export function paintResourceLoading(ctx,canvas,viewport,art,state,font){
 
 // Every visible layer is declared here, including swipe neighbors and overlays.
 // This list changes only at scene boundaries, not with animation frame time.
-export function pageResourceIds(ui,catalog){
+export function pageResourceIds(ui,catalog,packingSpine=false){
  const ids=new Set(['loading-plate','loading-button','journal-font','journal-play-sky','journal-friends-ui']);
  const add=(...names)=>names.forEach(id=>ids.add(id));
  const buddy=n=>{if(catalog.friends.some(f=>f.level===n))add('journal-buddy-'+String(n).padStart(2,'0'));};
@@ -78,12 +82,18 @@ export function pageResourceIds(ui,catalog){
  if(['home','chapter','preview-route'].includes(mode))add('pk-paper-panel');
  if(['play','launch'].includes(mode)){
   add(...PACKING_ART_ASSETS.map(asset=>asset.id),'packing-font','storybook-font','journal-crumpled-paper','journal-washes');
+  if(ui.level&&ui.level.id===catalog.hangarLevel)add(...PACKING_HANGAR_ASSETS.map(asset=>asset.id));
  }
  if(mode==='launch')add('boarding-console');
  if(['chapter','preview-route'].includes(mode)){
-  add('journal-route-ui','journal-route-islands','journal-settings-panel');
+  if(mode==='chapter'&&catalog.packingRuntime){
+   const staticPoseIds=packingSpine?new Set(PACKING_ROUTE_LAYERS.filter(layer=>layer.z===10).map(layer=>layer.id)):new Set();
+   add(...PACKING_ROUTE_ASSETS.map(a=>a.id).filter(id=>!staticPoseIds.has(id)),'storybook-font');
+   if(packingSpine)add(...PACKING_ROUTE_MOTION_ASSETS.map(a=>a.id));
+  }
+  else add('journal-route-ui','journal-route-islands','journal-settings-panel');
   const chapter=catalog.chapters.find(c=>c.id===ui.chapterId);
-  if(chapter&&catalog.chapterLevels(chapter).length===6)add('journal-route-ring');
+  if(!(mode==='chapter'&&catalog.packingRuntime)&&chapter&&catalog.chapterLevels(chapter).length===6)add('journal-route-ring');
  }
  if(mode==='friends'){
   add('journal-crumpled-paper');
@@ -110,8 +120,11 @@ export function pageResourceIds(ui,catalog){
   add('journal-settings-panel');postcard(catalog.chapterFor(ui.completionReward.levelId)?.id);
  }
  if(ui.modal){
-  add('journal-settings-panel');
-  if(ui.modal==='menu')add('journal-settings-ui');
+  if(ui.modal==='menu'){
+   const playing=ui.settingsPanel?!ui.settingsPanel.layout.dismissOutside:['play','launch'].includes(mode);
+   add(...settingsResourceIds(playing?'play':'browse'));
+  }
+  else add('journal-settings-panel');
   if(ui.modal==='challenge-failed')buddy(4);
   if(['hint','hint-used','rules'].includes(ui.modal))add('journal-washes');
  }

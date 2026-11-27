@@ -1,0 +1,18 @@
+[gd_resource type="AnimationLibrary" format=3]
+
+[sub_resource type="Animation" id="SignalReturn"]
+resource_name = "signal_return"
+length = 0.9
+step = 0.033333333
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:_return_clear_glow")
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.1, 0.3), "transitions": PackedFloat32Array(1, -2, 1), "update": 0, "values": [0.0, 1.0, 0.0]}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:_return_path_phase")
+tracks/1/keys = {"times": PackedFloat32Array(0, 0.3, 0.7), "transitions": PackedFloat32Array(1, 1, 1), "update": 0, "values": [0.0, 0.0, 1.0]}
+tracks/2/type = "value"
+tracks/2/path = NodePath(".:_return_arrival_glow")
+tracks/2/keys = {"times": PackedFloat32Array(0, 0.7, 0.77, 0.9), "transitions": PackedFloat32Array(1, -2, -2, 1), "update": 0, "values": [0.0, 0.0, 1.0, 0.0]}
+
+[resource]
+_data = {&"signal_return": SubResource("SignalReturn")}

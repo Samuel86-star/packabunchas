@@ -1,0 +1,160 @@
+{
+  "scene_tile": {
+    "source_file": "art/backgrounds/route/packing/scene-source.ora",
+    "source_layers": [
+      "Left canal and warm reflections",
+      "Stone quay and fixed fixtures",
+      "Warm paver aisle",
+      "Petrol steel berth and retained props",
+      "Empty berth steel and rivets",
+      "Lower rail bed and ramp contact"
+    ],
+    "size_px": [
+      1440,
+      3463
+    ],
+    "anchor_px": [
+      0,
+      0
+    ],
+    "recompose_rect_px": [
+      0,
+      0,
+      1440,
+      3463
+    ],
+    "export_file": "art/backgrounds/route/packing/scene_tile.png",
+    "sha256": "a04e03715453d6971c2686e21f0ff2a9e94cac48302da45c549772f24bf3fe95",
+    "evidence": "docs/review/route/packing/README.md",
+    "status": "ready",
+    "source_gap": null
+  },
+  "backfill_berth": {
+    "source_file": "art/backgrounds/route/packing/scene-source.ora",
+    "source_layers": [
+      "Empty berth steel and rivets"
+    ],
+    "size_px": [
+      304,
+      1069
+    ],
+    "anchor_px": [
+      1,
+      1
+    ],
+    "recompose_rect_px": [
+      1094,
+      685,
+      304,
+      1069
+    ],
+    "export_file": "art/backgrounds/route/packing/backfill_berth.png",
+    "sha256": "70a38506ac28eefd248ac0f3f964406a53151e86f063b7f5b3ea035518b2b688",
+    "evidence": "docs/review/route/packing/README.md",
+    "status": "ready",
+    "source_gap": null
+  },
+  "backfill_railbed": {
+    "source_file": "art/backgrounds/route/packing/scene-source.ora",
+    "source_layers": [
+      "Lower rail bed and ramp contact"
+    ],
+    "size_px": [
+      349,
+      304
+    ],
+    "anchor_px": [
+      1,
+      1
+    ],
+    "recompose_rect_px": [
+      1049,
+      1752,
+      349,
+      304
+    ],
+    "export_file": "art/backgrounds/route/packing/backfill_railbed.png",
+    "sha256": "4c66ac7f83f5c2b2e93e4e9792d28cf204134d16da324639807c7fc13b05f86b",
+    "evidence": "docs/review/route/packing/README.md",
+    "status": "ready",
+    "source_gap": null
+  },
+  "backfill_rack": {
+    "source_file": "art/backgrounds/route/packing/scene-source.ora",
+    "source_layers": [
+      "Petrol steel berth and retained props"
+    ],
+    "size_px": null,
+    "anchor_px": null,
+    "recompose_rect_px": null,
+    "export_file": null,
+    "sha256": null,
+    "evidence": "docs/review/route/packing/tile-retained-rack.png",
+    "status": "retained",
+    "source_gap": null
+  },
+  "backfill_tools": {
+    "source_file": "art/backgrounds/route/packing/scene-source.ora",
+    "source_layers": [
+      "Petrol steel berth and retained props"
+    ],
+    "size_px": null,
+    "anchor_px": null,
+    "recompose_rect_px": null,
+    "export_file": null,
+    "sha256": null,
+    "evidence": "docs/review/route/packing/tile-retained-tools.png",
+    "status": "retained",
+    "source_gap": null
+  },
+  "occluder_ramp": {
+    "source_file": "art/backgrounds/route/packing/rocket-source.svg",
+    "source_layers": [
+      "occluder_ramp"
+    ],
+    "size_px": [
+      263,
+      362
+    ],
+    "anchor_px": [
+      75.375,
+      310.125
+    ],
+    "recompose_rect_px": [
+      1044,
+      1533,
+      263,
+      362
+    ],
+    "export_file": "art/backgrounds/route/packing/occluder_ramp.png",
+    "sha256": "823a86ca673d6a6f630a0c5d1c8d04f12a5c45895f3107e129ba4ae0e484b8b8",
+    "evidence": "docs/review/route/packing/README.md",
+    "status": "ready",
+    "source_gap": null
+  },
+  "occluder_hatch_frame": {
+    "source_file": "art/backgrounds/route/packing/rocket-paint-source.ora",
+    "source_layers": [
+      "Foreground bronze frame"
+    ],
+    "size_px": [
+      137,
+      208
+    ],
+    "anchor_px": [
+      62,
+      24.25
+    ],
+    "recompose_rect_px": [
+      1168,
+      1457,
+      137,
+      208
+    ],
+    "export_file": "art/backgrounds/route/packing/occluder_hatch_frame.png",
+    "sha256": "254851aa49e961af34b74e3049108561280a7e69d9d558bf6bc2a2a8c441db63",
+    "evidence": "docs/review/route/packing/README.md",
+    "status": "ready",
+    "source_gap": null
+  }
+}

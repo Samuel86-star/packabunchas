@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createWechatGame} from '../runtime.js';
 import {createFixture,harness,click,touchPoint} from './runtime-harness.mjs';
 
 // Model a host replacing the surface while hidden. This is not a device test.
@@ -30,5 +31,23 @@ test('show rebinds a replaced context, rebuilds cloth patterns and preserves inp
    assert.equal(game.getState().drag?.id,piece.id,'input still maps to the restored surface');
    h.trigger('TouchCancel');h.flushFrame();
   }
+ }finally{game.destroy();}
+});
+
+test('taking over an already sized loading canvas preserves its pixels until the first game frame',()=>{
+ const h=harness({windowInfo:{windowWidth:320,windowHeight:568,pixelRatio:2}});
+ const assignments=[];
+ for(const [axis,size] of [['width',640],['height',1136]]){
+  let pixels=size;
+  Object.defineProperty(h.canvas,axis,{get:()=>pixels,set:value=>{pixels=value;assignments.push([axis,value]);}});
+ }
+ const game=createWechatGame(h);
+ try{
+  assert.deepEqual(assignments,[],'boot must preserve the last loading frame before RAF');
+  h.trigger('WindowResize');
+  assert.deepEqual(assignments,[],'writing an unchanged dimension would clear the visible frame');
+  h.setWindowInfo({windowWidth:320,windowHeight:620,pixelRatio:2});
+  h.trigger('WindowResize');
+  assert.deepEqual(assignments,[['height',1240]]);
  }finally{game.destroy();}
 });

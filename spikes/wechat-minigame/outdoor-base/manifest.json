@@ -1,0 +1,10 @@
+[
+  {
+    "source": "art/backgrounds/home/lobby-master.png",
+    "target": "outdoor-base/base.jpg",
+    "bytes": 1842749,
+    "sourceSha256": "a471ff6085651bbd40d9ca9062a128a16dc7fcab56ce3bb8d98142c76233bf77",
+    "derived": "Master crop [0, 352, 1440, 2560], JPEG quality 94, optimized, 4:4:4",
+    "sha256": "6754c4bda038a92a54ce7caa78b315397f7d902e0f86e2b3b311836e122d8464"
+  }
+]

@@ -1,0 +1,82 @@
+[
+  {
+    "id": "guide-01-320",
+    "source": "assets/art/journal-source/play/star-chart-puzzle/production/guide-01-320.png",
+    "target": "chart-guides/guide-01-320.png",
+    "bytes": 104958,
+    "sourceSha256": "d2e59e80660814ee2468c0a03b36850cc11e56edaef2492b308bc8048a5830c5",
+    "sha256": "d2e59e80660814ee2468c0a03b36850cc11e56edaef2492b308bc8048a5830c5"
+  },
+  {
+    "id": "guide-02-320",
+    "source": "assets/art/journal-source/play/star-chart-puzzle/production/guide-02-320.png",
+    "target": "chart-guides/guide-02-320.png",
+    "bytes": 83086,
+    "sourceSha256": "e58608ba149a181a0a1d101d879172e31a358fb0a42d16de624f50cdc6c0c802",
+    "sha256": "e58608ba149a181a0a1d101d879172e31a358fb0a42d16de624f50cdc6c0c802"
+  },
+  {
+    "id": "guide-03-320",
+    "source": "assets/art/journal-source/play/star-chart-puzzle/production/guide-03-320.png",
+    "target": "chart-guides/guide-03-320.png",
+    "bytes": 84392,
+    "sourceSha256": "73acad6ca5cc5ab3d59c51c503d7c2aed9e605d475c9405221f7284728774060",
+    "sha256": "73acad6ca5cc5ab3d59c51c503d7c2aed9e605d475c9405221f7284728774060"
+  },
+  {
+    "id": "guide-04-320",
+    "source": "assets/art/journal-source/play/star-chart-puzzle/production/guide-04-320.png",
+    "target": "chart-guides/guide-04-320.png",
+    "bytes": 90135,
+    "sourceSha256": "9c395fbdab8acb923bdcd30bdc81b748d0d4291713057fbfe62f90d43f4b2204",
+    "sha256": "9c395fbdab8acb923bdcd30bdc81b748d0d4291713057fbfe62f90d43f4b2204"
+  },
+  {
+    "id": "guide-05-320",
+    "source": "assets/art/journal-source/play/star-chart-puzzle/production/guide-05-320.png",
+    "target": "chart-guides/guide-05-320.png",
+    "bytes": 96576,
+    "sourceSha256": "6dafa9776dbb3aa4e50525a4a2fe24a97f875e450a41edac700780b7dc497765",
+    "sha256": "6dafa9776dbb3aa4e50525a4a2fe24a97f875e450a41edac700780b7dc497765"
+  },
+  {
+    "id": "guide-01-390",
+    "source": "assets/art/journal-source/play/star-chart-puzzle/production/guide-01-390.png",
+    "target": "chart-guides/guide-01-390.png",
+    "bytes": 210727,
+    "sourceSha256": "062cc4702e9bd8c2b01a0efa6ed483c3e76cbe3e380e170be62f4b58a79a647c",
+    "sha256": "062cc4702e9bd8c2b01a0efa6ed483c3e76cbe3e380e170be62f4b58a79a647c"
+  },
+  {
+    "id": "guide-02-390",
+    "source": "assets/art/journal-source/play/star-chart-puzzle/production/guide-02-390.png",
+    "target": "chart-guides/guide-02-390.png",
+    "bytes": 157680,
+    "sourceSha256": "2759e764c8391ba7b55c00a793b8d9d55ed1c04023c15a0c52577efca98a1ada",
+    "sha256": "2759e764c8391ba7b55c00a793b8d9d55ed1c04023c15a0c52577efca98a1ada"
+  },
+  {
+    "id": "guide-03-390",
+    "source": "assets/art/journal-source/play/star-chart-puzzle/production/guide-03-390.png",
+    "target": "chart-guides/guide-03-390.png",
+    "bytes": 154474,
+    "sourceSha256": "6a98e4999d7d5c12aa83beb6e3b4de62760c231fc8cdc675a7b0e9dc52b3fb1a",
+    "sha256": "6a98e4999d7d5c12aa83beb6e3b4de62760c231fc8cdc675a7b0e9dc52b3fb1a"
+  },
+  {
+    "id": "guide-04-390",
+    "source": "assets/art/journal-source/play/star-chart-puzzle/production/guide-04-390.png",
+    "target": "chart-guides/guide-04-390.png",
+    "bytes": 162146,
+    "sourceSha256": "b5853b08a74ff25798941de91dc9834de23d0a57f889a1838fbf5f3c74cb7887",
+    "sha256": "b5853b08a74ff25798941de91dc9834de23d0a57f889a1838fbf5f3c74cb7887"
+  },
+  {
+    "id": "guide-05-390",
+    "source": "assets/art/journal-source/play/star-chart-puzzle/production/guide-05-390.png",
+    "target": "chart-guides/guide-05-390.png",
+    "bytes": 177724,
+    "sourceSha256": "6c7619a4a1493cceeec43cbc9f25d8e4d59297935c33d775851fc4d8fc59884f",
+    "sha256": "6c7619a4a1493cceeec43cbc9f25d8e4d59297935c33d775851fc4d8fc59884f"
+  }
+]

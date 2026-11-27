@@ -5,11 +5,12 @@ import {layout,boardGeometry,pocketGeometry,render,clearPackingDrawingCache} fro
 
 // Physical CSS pixels own the production composition; the existing controller
 // still uses its 390-wide game space. Both drawing and hit tests use this map.
-export function packingViewport(viewport={}) {
+export function packingViewport(viewport={},hangar=false) {
  const scale=viewport.scale||1,offsetX=viewport.offsetX||0,offsetY=viewport.offsetY||0;
  const width=viewport.width||390,height=viewport.height||844;
  const native=viewport.navigation;
- let navCenterY=native?.center??Math.max(24,viewport.insetTop||0)+22;
+ const fallbackCenter=hangar?Math.max(height/width<2?35:42,(viewport.insetTop||0)+22):Math.max(24,viewport.insetTop||0)+22;
+ let navCenterY=native?.center??fallbackCenter;
  let safeTop=Math.max(native?.top??0,navCenterY-22);
  const capsuleLeft=viewport.navigation?.right;
  if(Number.isFinite(capsuleLeft)&&112+12>capsuleLeft){safeTop=Math.max(safeTop,navCenterY+(native.height??32)/2)+8;navCenterY=safeTop+22;}
@@ -26,13 +27,13 @@ function toLogical(box,v){return {...box,x:(box.x-v.offsetX)/v.scale,y:(box.y-v.
 function recordFor(level,a){
  return {level,state:a,slots:slotsFor(level),placed:Object.fromEntries(level.pieces.filter(p=>a.placements[p.id]).map(p=>[p.id,occupied(p,a.placements[p.id])])),waiting:level.pieces.filter(p=>!p.locked&&!a.placements[p.id]).map(p=>({id:p.id,cells:orient(p.cells,a.rotations[p.id])}))};
 }
-export function packingLayout(level,a,viewport={},page=0){
- const v=packingViewport(viewport),L=layout(v),r={level,slots:slotsFor(level)};
+export function packingLayout(level,a,viewport={},page=0,hangar=false){
+ const v=packingViewport(viewport,hangar),L=layout(v,hangar),r={level,slots:slotsFor(level)};
  const {board}=boardGeometry(level,L,{},PACKING_DRAWING_SPECS),pocket=pocketGeometry(r,L,page+1);
  const pieces=level.pieces.map(p=>{
   const pose=a.placements[p.id],rotation=pose?.r??a.rotations[p.id]??0,cells=orient(p.cells,rotation);
   const cw=Math.max(...cells.map(c=>c[0]))+1,ch=Math.max(...cells.map(c=>c[1]))+1,slot=r.slots.find(s=>s.id===p.id);
-  const b={x:pocket.slotArea.x+(slot?.slot??0)*pocket.slotW,y:pocket.slotArea.y,w:pocket.slotW,h:pocket.slotArea.h};
+  const b=pocket.slotRects?.[slot?.slot]??{x:pocket.slotArea.x+(slot?.slot??0)*pocket.slotW,y:pocket.slotArea.y,w:pocket.slotW,h:pocket.slotArea.h};
   const u=pocket.pocketUnit,tray=toLogical({x:b.x+(b.w-cw*u)/2,y:b.y+(b.h-ch*u)/2,w:cw*u,h:ch*u,u},v);
   const view=pose?toLogical({x:board.x+pose.x*board.cell,y:board.y+pose.y*board.cell,w:cw*board.cell,h:ch*board.cell,u:board.cell},v):tray;
   return {...p,oriented:cells,r:rotation,tray,view,placed:!!pose,visible:!!pose||slot?.page===pocket.page,originalPage:slot?slot.page-1:null,originalSlot:slot?.slot??null};
@@ -59,9 +60,10 @@ function actionFor(control,modal){
  if(id==='back')return 'chapter';
  if(id==='page-prev'||id==='page-next')return `packing-${id}`;
  if(id==='skip'||id==='packing-return')return 'result';
- if(id==='modal-close')return modal==='settings'?'packing-settings-close':modal==='restart'?'packing-restart-cancel':'close';
+ if(id==='modal-close')return modal==='restart'?'packing-restart-cancel':'close';
  if(id.startsWith('modal-save-'))return id.replace('modal-save-','packing-save-');
- if(id.startsWith('modal-'))return (modal==='restart'?['packing-restart-cancel','restart']:modal==='settings'?['music','sound','motion','packing-settings-close']:['close','rules','settings','restart-confirm'])[Number(id.slice(6))];
+ if(modal==='restart'&&id==='modal-0')return 'packing-restart-cancel';
+ if(modal==='restart'&&id==='modal-1')return 'restart';
  return id;
 }
 export function createPackingView({context,art,viewport,font=()=>'"Packing Journal"',displayFont=font,createSurface}){
@@ -69,20 +71,20 @@ export function createPackingView({context,art,viewport,font=()=>'"Packing Journ
  const plushPainter=createPlushPainter({createSurface,pixelRatio:()=>viewport().pixelRatio??1});
  const clear=()=>{metrics=null;cached=null;plushPainter.clear();clearPackingDrawingCache();};
  function draw(ui){
-  const v=packingViewport(viewport()),p=ui.packing??{},a=ui.a,level=ui.level;
+  const p=ui.packing??{},v=packingViewport(viewport(),p.hangar),a=ui.a,level=ui.level;
   // A revision belongs to a unique edit, including undo. No history copies or
   // solver calls occur here, and immutable cell projections are reused per frame.
   if(!cached||cached.level!==level||cached.attempt!==a||cached.revision!==p.revision){cached={level,attempt:a,revision:p.revision,record:recordFor(level,a)};}
   const guidance=p.guidance??null,cp=p.cabinPreview,rotation=p.rotationActions?.[ui.selected];
   const rotationGhost=!ui.drag&&rotation?.allowed===false&&rotation.pose?{id:ui.selected,pose:rotation.pose,valid:false}:null;
-  const modal=ui.modal==='restart-confirm'?'restart':['menu','settings','restart','packing-inspect','packing-save-exit'].includes(ui.modal)?ui.modal:null;
+  const modal=ui.modal==='restart-confirm'?'restart':['packing-inspect','packing-save-exit'].includes(ui.modal)?ui.modal:null;
   const drag=ui.drag?(ui.drag.display??ui.drag):null,selectedPiece=level.pieces.find(piece=>piece.id===ui.selected);
   const currentPage=(p.page??0)+1,pageHasWaiting=cached.record.waiting.some(piece=>cached.record.slots.some(slot=>slot.id===piece.id&&slot.page===currentPage));
   const selectionNote=selectedPiece?.heavy?'重型伙伴可移动，不能单独旋转':selectedPiece?.locked?'固定伙伴随船舱转动':rotation?.allowed===false?rotation.text:undefined;
   const pageNote=!pageHasWaiting&&cached.record.waiting.length?'本页已登船，其他页仍有伙伴':undefined;
   const record={...cached.record,revision:p.revision,context:p.context,globalNo:p.context?.globalNo,rotationActions:p.rotationActions??{},cabinActions:ui.cabinStatuses,
    motion:ui.cabinMotion?{before:ui.cabinMotion.before,groups:ui.cabinMotion.groups,progress:1-(1-Math.min(1,ui.cabinMotion.elapsed/ui.cabinMotion.duration))**3}:null,
-   preferences:ui.save,notice:typeof p.notice==='string'?p.notice:p.notice?.text,
+    notice:typeof p.notice==='string'?p.notice:p.notice?.text,
    saveStatus:ui.saveWarning&&!p.completion?{text:'进度未保存 · 请勿关闭'}:null,
    preview:cp?.placements?{placed:Object.fromEntries(level.pieces.filter(piece=>cp.placements[piece.id]).map(piece=>[piece.id,occupied(piece,cp.placements[piece.id])]))}:null,
    blocked:cp?.blocked??ui.notice?.rejection?.blocked,
@@ -93,11 +95,15 @@ export function createPackingView({context,art,viewport,font=()=>'"Packing Journ
   const completion=p.completion,completionText=completion?(completion.checkpointSaved?
    '满载盘面已保存\n'+(completion.failed?'成果待登记':'成果待登记 · 正在保存'):
    completion.failed?'本次打开期间暂留\n成果未保存':'正在保存成果'):null;
-  const mode={selectedId:ui.selected,page:(p.page??0)+1,guidance,modal,completion,...phaseFor(ui),busy:!!ui.cabinMotion||!!p.savingCompletion,dragging:!!drag,placementPreview:!!ui.preview||!!rotationGhost,
+  const mode={hangar:p.hangar,selectedId:ui.selected,page:(p.page??0)+1,guidance,modal,completion,...phaseFor(ui),busy:!!ui.cabinMotion||!!p.savingCompletion,dragging:!!drag,placementPreview:!!ui.preview||!!rotationGhost,
    drag:drag?{...drag,x:drag.x*v.scale+v.offsetX,y:drag.y*v.scale+v.offsetY}:null,preview:!!cp,
    note:completionText??ui.preview?.feedback?.text??cp?.rejection?.text??ui.notice?.text??(guidance?.expanded&&guidance.revision===p.revision?guidanceText:undefined)??selectionNote??pageNote};
   ctx.save();ctx.translate(-v.offsetX/v.scale,-v.offsetY/v.scale);ctx.scale(1/v.scale,1/v.scale);
   metrics=render(ctx,{...v,record,mode,paintBody:plushPainter.paint,images:art,manifest:PACKING_DRAWING_SPECS,ambientTime:ui.mode==='play'&&!ui.reduced&&!ui.modal?(ui.ambientTime??ui.time??0):null,font:font(),displayFont:displayFont(),now:ui.time??0});ctx.restore();
+  if(ui.modal==='menu'){
+   for(const c of metrics.controls)c.obscured=true;
+   return [];
+  }
   return metrics.controls.filter(c=>!c.obscured).map(c=>({...toLogical(c,v),disabled:!c.enabled,action:actionFor(c,modal),label:c.label||({back:p.context?.returnMode==='home'?'返回大厅':'返回航线',menu:'局内菜单','rotate-near':'旋转伙伴','page-prev':'上一页','page-next':'下一页'}[c.id]??c.id)}));
  }
  return {draw,clear,setContext(next){ctx=next;clear();},getMetrics:()=>metrics};

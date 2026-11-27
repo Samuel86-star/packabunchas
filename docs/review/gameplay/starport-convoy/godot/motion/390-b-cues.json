@@ -1,0 +1,18 @@
+[
+  {
+    "id": "convoy_signal_green",
+    "time": 0.0
+  },
+  {
+    "id": "convoy_couple",
+    "time": 0.75
+  },
+  {
+    "id": "convoy_dispatch_whistle",
+    "time": 1.5
+  },
+  {
+    "id": "convoy_seal_stamp",
+    "time": 3.48
+  }
+]

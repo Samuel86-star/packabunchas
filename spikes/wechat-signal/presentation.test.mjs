@@ -10,7 +10,7 @@ const {render,guideSample}=require('./preview/presentation.js');
 
 function context(){
  const copy=[],images=[],strokes=[],fontRuns=[];let path=[];
- const target={measureText:value=>({width:String(value).length*7,actualBoundingBoxLeft:0,actualBoundingBoxRight:String(value).length*7,actualBoundingBoxAscent:7,actualBoundingBoxDescent:2}),fillText:value=>{const text=String(value);copy.push(text);fontRuns.push({value:text,font:target.font});},drawImage:(image,...args)=>images.push({id:image.id,args}),beginPath:()=>{path=[];},moveTo:(x,y)=>path.push([x,y]),lineTo:(x,y)=>path.push([x,y]),stroke:()=>strokes.push({path:[...path],style:target.strokeStyle})};
+ const target={getTransform:()=>({a:1}),createLinearGradient:()=>({addColorStop(){}}),measureText:value=>({width:String(value).length*7,actualBoundingBoxLeft:0,actualBoundingBoxRight:String(value).length*7,actualBoundingBoxAscent:7,actualBoundingBoxDescent:2}),fillText:value=>{const text=String(value);copy.push(text);fontRuns.push({value:text,font:target.font});},drawImage:(image,...args)=>images.push({id:image.id,args}),beginPath:()=>{path=[];},moveTo:(x,y)=>path.push([x,y]),lineTo:(x,y)=>path.push([x,y]),stroke:()=>strokes.push({path:[...path],style:target.strokeStyle})};
  return {copy,images,strokes,fontRuns,ctx:new Proxy(target,{get:(object,key)=>object[key]??(()=>{}),set:(object,key,value)=>{object[key]=value;return true;}})};
 }
 function fixture(id='signal:01'){
@@ -22,6 +22,7 @@ function fixture(id='signal:01'){
  return {game,session,data,frame,layout};
 }
 function paint(f,ui={},assets=new Map()){
+ if(ui.panel==='menu')for(const {id}of require('./preview/dist/settings-art.js').SETTINGS_ART_ASSETS)assets.set(id,{id,width:260,height:346});
  const {ctx,copy,images,strokes,fontRuns}=context();
  const journey={data:f.data,currentGame:f.game,session:f.session,view:f.data.view,saveIssue:null,saveStatus:null,warning:''};
  const painted=render(ctx,f.frame,journey,{preferences:{music:true,sound:true,reducedMotion:false},...ui},assets,()=>true);
@@ -132,7 +133,7 @@ test('tool touch covers the full visible button and clears the tray and reading 
 test('menu is flat and rules are an independent swipeable three-step layer',()=>{
  const f=fixture(),menu=paint(f,{panel:'menu'});
  assert.deepEqual(menu.painted.hits.map(hit=>hit.id),['toggle-music','toggle-sound','toggle-motion','rules','reset','continue']);
- assert.ok(menu.copy.includes('音乐')&&menu.copy.includes('音效')&&menu.copy.includes('轻动效'));
+ assert.ok(menu.copy.includes('音乐')&&menu.copy.includes('音效')&&menu.copy.includes('减少动态效果'));
  const rules=paint(f,{panel:'rules',rulesPage:1});
  assert.deepEqual(rules.painted.hits.map(hit=>hit.id),['rules-close','continue']);
  assert.ok(rules.copy.includes('第 2 步 · 对齐接缝'));
@@ -247,4 +248,17 @@ test('capsule and open hint never create overlapping locate and hint-more hit ar
 test('locator moves into the menu when the top bar lacks room',()=>{
  const f=fixture('signal:03');for(const action of f.game.level.counterexamples[0].actions)f.session=f.game.rules.applyAction(f.session,action).session;
  f.frame={...f.frame,capsuleLeft:140};const {painted}=paint(f,{panel:'menu'});assert.ok(painted.hits.some(hit=>hit.id==='locate'));assert.equal(painted.layout.locator,null);
+});
+
+test('shared menu keeps physical touch sizes and safe-area bounds without rescaling the board',()=>{
+ for(const frame of [
+  {width:320,height:568,safeBottom:34,capsuleBottom:58,safeTop:16,safeLeft:0,safeRight:0},
+  {width:390,height:844,safeBottom:34,capsuleBottom:74,safeTop:44,safeLeft:12,safeRight:8},
+ ]){
+  const f=fixture();f.frame={...f.frame,...frame};const {painted}=paint(f,{panel:'menu'}),rect=painted.panelRect;
+  assert.equal(rect.x,frame.safeLeft+(frame.width-frame.safeLeft-frame.safeRight-rect.w)/2);
+  assert.ok(rect.y>=frame.capsuleBottom+8);assert.ok(rect.y+rect.h<=frame.height-frame.safeBottom-8);
+  for(const hit of painted.hits){assert.ok(hit.w>=44&&hit.h>=44);assert.ok(hit.x>=rect.x&&hit.x+hit.w<=rect.x+rect.w);assert.ok(hit.y>=rect.y&&hit.y+hit.h<=rect.y+rect.h);}
+  assert.equal(painted.layout.paper.h,createSignalLayout(f.frame).paper.h);
+ }
 });

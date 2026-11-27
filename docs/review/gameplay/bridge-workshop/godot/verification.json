@@ -1,0 +1,430 @@
+{
+  "baseHead": "9d6ea22fcf9fd00228b9e2ff38ba757b26db89ab",
+  "scope": "Godot macOS Compatibility 4.7.2, isolated native 2x viewports, fixed 30 fps. Centered tray labels and projected route endpoint badges after art sign-off.",
+  "approvedHeroHashes": {
+    "bridge_truck_iso": "1842646f02194762df279f01d736d416dee749dd9af986ab888413d3ff1b3770",
+    "bridge_skiff_iso": "412e1b1b3aded66c97378a0c4866e2a363cdc48542ff5451575753b4e68886ea",
+    "bridge_pass_seal": "280a0866fd76daa86e06a55b64a53463aa781ac3cb71518d30e2b4048ec2110d"
+  },
+  "preservedRulesAndSaveSha256": "8542662e8250d07bdb104a8cf2e5e65118d1ba104839ca6fcae1678ba49576b1",
+  "runtimeFileCount": 25,
+  "totalManifestFilesChecked": 228,
+  "protectedSourceSha256": {
+    "godot/scenes/bridge-workshop/bridge_attempt.gd": "8542662e8250d07bdb104a8cf2e5e65118d1ba104839ca6fcae1678ba49576b1",
+    "godot/scenes/bridge-workshop/bridge_ceremony.gd": "cb2655212b792586952c0e43014c569855ebcae19adbcb589fc9657c090d75f9",
+    "godot/scenes/bridge-workshop/bridge_motion.tres": "2f3271b8b7d139e7dfb5e3f85136c52a52bd35df272f7e3383b976810666eae6",
+    "godot/scenes/bridge-workshop/bridge_projection.gd": "bec141c701f38e134d88b138a9aedc0540c2b225b35062dabba2bb31471763e7",
+    "godot/scenes/bridge-workshop/bridge_burst.gdshader": "f509df0de80e9e8357f43198461cd97a576cbec2f30e1be25f4ced9eca1eb079",
+    "godot/scenes/bridge-workshop/bridge_theatre.gdshader": "adad7ba55121973b19929f7b653f5c2adbf49b4423875665935025e969b883c0"
+  },
+  "obsoleteAssetsRemoved": [
+    "bridge_approach_foreground",
+    "landing_idle",
+    "landing_active"
+  ],
+  "orphanImportMetadata": [],
+  "nativeImageCount": 98,
+  "testResults": {
+    "boot_test": "PASS: cold start, real resource failure and retry, single shared view, and reduced motion",
+    "bridge_attempt_test": "PASS: bridge four witnesses/counterexamples, 3D rotation/collision/routes, undo/restart, isolated progress, receipts, cold recovery and corrupt/stale/failed saves",
+    "bridge_board_test": "PASS: bridge Home/map B01–B04, picking/drop/orbit/slider/turn/undo/guide, paging, completion guard and receipt",
+    "bridge_motion_test": "Bridge motion contract: PASS",
+    "chart_attempt_test": "PASS: chart authored rules, invalid drops, full undo/restart, paging, explicit hints, completion receipts, resume, failed/stale/corrupt save isolation",
+    "chart_board_test": "PASS: chart Boot/Home/map touch entry, authored layouts and cuts, drag/turn/page/hints/modal, A/B/C completion, skip/reduced/lifecycle and once-only returns",
+    "home_interaction_test": "PASS: both viewport sizes register buildings, plaques, recommendation and settings; cancelled input stays in Home",
+    "home_motion_test": "PASS: frozen F0 during arrival, one clock, ramp hinge, packing poses, freight offsets, 48-second loop and reduced motion",
+    "home_settings_layout_test": "PASS: settings artwork keeps its minimum on both phones and grows on the desktop preview",
+    "home_skiff_test": "HOME skiff passed: native key poses, 48s schedule, cross-loop continuity, reduced motion and deterministic seeking (scene and script APIs).",
+    "home_sky_test": "PASS: sky timing, continuous cloud entry, seeded meteor parity, upper seam and reduced motion",
+    "home_water_test": "PASS HOME water: arrival relay, shared phases, startup, seams, reduced motion, foreground composition",
+    "packing_attempt_test": "PASS: 60 native initial states, P04 placement, P39 witness, P51 clutch/undo, legacy/multi-level saves and corruption protection",
+    "packing_menu_test": "PASS: Packing menus, moves, preferences, completed-level replay and mainline recovery",
+    "packing_motion_test": "PASS: packing motion, standard P04 and grand P12/P40 takeoff, replay, skip and reduced motion in both viewports",
+    "packing_route_test": "PASS: Godot Packing navigation, real 60-level catalog, four states, touches and scroll limits in both views",
+    "settings_test": "PASS: settings pointer and Back, UI dimensions, modal clock, saved preferences and fresh-load reduction",
+    "signal_attempt_test": "PASS: S01 geometry, mixed diagnostics, witness, undo/resume, first-clear receipts, save corruption/failure/stale protection",
+    "signal_board_test": "PASS: S01 touch routing, two layouts, auto-read/diagnostics, letter timeline, replay, return and reduced motion",
+    "station_routes_test": "PASS: Five shared guides plus four station catalogs, 52 px targets, scrolling and reduced motion on two sizes"
+  },
+  "priorRoundBridgeWebRules": {
+    "passed": 19,
+    "failed": 0
+  },
+  "priorRoundWebFull": {
+    "passed": 1022,
+    "failed": 16,
+    "reproducedWithBridgeArtifactsBlocked": true,
+    "failures": {
+      "journal-interface.test.js": 14,
+      "working-dock-cart.test.js": 1,
+      "working-dock-motion.test.js": 1
+    }
+  },
+  "sourceSha256": {
+    "art/backgrounds/bridge-workshop/source/build.py": "82466c9ce82bc5a3a20486da3a0c072ce248e6013859fc6bc820b50c05de199e",
+    "godot/app/boot.gd": "c96206c6ac51774cdb5a5f393b1940d81e4de7c6d8b508f4faf2692b1ad1b51b",
+    "godot/scenes/bridge-workshop/bridge_attempt.gd": "8542662e8250d07bdb104a8cf2e5e65118d1ba104839ca6fcae1678ba49576b1",
+    "godot/scenes/bridge-workshop/bridge_board.gd": "87bb604087104ac441b7771e88f989c1372fb67684bc9963f4d5c0c9ec5c218f",
+    "godot/scenes/bridge-workshop/bridge_board.tscn": "e1ee75292a95112c19144a3b9218d94ce7e1a18c3ab937e0c565075399168755",
+    "godot/scenes/bridge-workshop/bridge_burst.gdshader": "f509df0de80e9e8357f43198461cd97a576cbec2f30e1be25f4ced9eca1eb079",
+    "godot/scenes/bridge-workshop/bridge_ceremony.gd": "cb2655212b792586952c0e43014c569855ebcae19adbcb589fc9657c090d75f9",
+    "godot/scenes/bridge-workshop/bridge_layout.gd": "be966353bb3a81e3f9ff52d1438a550a53cd93502e9f85202b6ad15e43dab0be",
+    "godot/scenes/bridge-workshop/bridge_motion.tres": "2f3271b8b7d139e7dfb5e3f85136c52a52bd35df272f7e3383b976810666eae6",
+    "godot/scenes/bridge-workshop/bridge_paint.gd": "2c70aa5b79ddd3818e836a1e7922f699915fca99d803c174152c38af319b5e8f",
+    "godot/scenes/bridge-workshop/bridge_projection.gd": "bec141c701f38e134d88b138a9aedc0540c2b225b35062dabba2bb31471763e7",
+    "godot/scenes/bridge-workshop/bridge_theatre.gdshader": "adad7ba55121973b19929f7b653f5c2adbf49b4423875665935025e969b883c0",
+    "godot/scenes/guides/station_guide.gd": "202a80276c2ad7b91c5b20e1af693f53379d2a01f796137c55f159cae8ac1adf",
+    "godot/shared/paper_dialog.gd": "fb9cc7408fb20bf3a40789086cd508ddce7836b1e5c486d98c9053068b64cff7",
+    "godot/tests/bridge_board_test.gd": "3db74ef87eee43115a545379828b88d3a991f05e2a31e8bee8a32f4b59258fed",
+    "godot/tests/bridge_motion_test.gd": "a02951fb4cbcbecf2aeaf6152962518a0b3115262614c802a79fe0fe7a7a3d6d",
+    "godot/tests/capture_bridge.gd": "262647a4e74bc7e13d5ffa402e536f98cd98ef54fe63b497402f23828098e407",
+    "godot/tools/package_bridge_capture.py": "de92dabf0a799eee74a357b1b550aeed129ce4d82d61e54706a159e86921502a",
+    "godot/tools/sync_assets.mjs": "71fe56ae60ef05ad5956833315ce288429b8267d3339db956da6a0aec9f020d6"
+  },
+  "runtime": {
+    "bridge-play/bridge_canyon_workshop.png": {
+      "source": "art/backgrounds/bridge-workshop/bridge_canyon_workshop@2x.png",
+      "sha256": "b3d9d5b18f008ae3ae31ca846258fccd88d2061ac98d7e67f8cddea2c624e7d6",
+      "sourceSha256": "b3d9d5b18f008ae3ae31ca846258fccd88d2061ac98d7e67f8cddea2c624e7d6",
+      "pixels": [
+        1440,
+        3116
+      ]
+    },
+    "bridge-play/bridge_lantern_glow.png": {
+      "source": "art/backgrounds/bridge-workshop/bridge_lantern_glow@2x.png",
+      "sha256": "b5586e58321c257c8a8dffbd441210d841b8fba25d2f8dac9816056f73b4a80a",
+      "sourceSha256": "b5586e58321c257c8a8dffbd441210d841b8fba25d2f8dac9816056f73b4a80a",
+      "pixels": [
+        1440,
+        3116
+      ]
+    },
+    "bridge-play/canal_water_shimmer.png": {
+      "source": "art/backgrounds/bridge-workshop/canal_water_shimmer@2x.png",
+      "sha256": "66a6ff4db2b790a1986371b8f3804ac72f30bebbf4556c6dfa660b6cfa8d0d11",
+      "sourceSha256": "66a6ff4db2b790a1986371b8f3804ac72f30bebbf4556c6dfa660b6cfa8d0d11",
+      "pixels": [
+        1440,
+        3116
+      ]
+    },
+    "bridge-play/bridge_truck_iso.png": {
+      "source": "art/ui/bridge-workshop/bridge_truck_iso@2x.png",
+      "sha256": "1842646f02194762df279f01d736d416dee749dd9af986ab888413d3ff1b3770",
+      "sourceSha256": "1842646f02194762df279f01d736d416dee749dd9af986ab888413d3ff1b3770",
+      "pixels": [
+        256,
+        216
+      ]
+    },
+    "bridge-play/bridge_skiff_iso.png": {
+      "source": "art/ui/bridge-workshop/bridge_skiff_iso@2x.png",
+      "sha256": "412e1b1b3aded66c97378a0c4866e2a363cdc48542ff5451575753b4e68886ea",
+      "sourceSha256": "412e1b1b3aded66c97378a0c4866e2a363cdc48542ff5451575753b4e68886ea",
+      "pixels": [
+        256,
+        216
+      ]
+    },
+    "bridge-play/bridge_pass_seal.png": {
+      "source": "art/ui/bridge-workshop/bridge_pass_seal@2x.png",
+      "sha256": "280a0866fd76daa86e06a55b64a53463aa781ac3cb71518d30e2b4048ec2110d",
+      "sourceSha256": "280a0866fd76daa86e06a55b64a53463aa781ac3cb71518d30e2b4048ec2110d",
+      "pixels": [
+        256,
+        256
+      ]
+    },
+    "bridge-play/bridge_emblem.png": {
+      "source": "art/ui/bridge-workshop/bridge_emblem@2x.png",
+      "sha256": "4b7898bc3d87ae0a41df791832b3d5d853d1033d6bba31472d0f31f2ba836b80",
+      "sourceSha256": "4b7898bc3d87ae0a41df791832b3d5d853d1033d6bba31472d0f31f2ba836b80",
+      "pixels": [
+        128,
+        128
+      ]
+    },
+    "bridge-play/straighten_enamel_idle.png": {
+      "source": "art/ui/bridge-workshop/straighten_enamel_idle@2x.png",
+      "sha256": "6e9bc0a92571d07301ab9e2d8a647aa4e01f8062fdf8727e6672091ff3dfbf73",
+      "sourceSha256": "6e9bc0a92571d07301ab9e2d8a647aa4e01f8062fdf8727e6672091ff3dfbf73",
+      "pixels": [
+        176,
+        72
+      ]
+    },
+    "bridge-play/straighten_enamel_pressed.png": {
+      "source": "art/ui/bridge-workshop/straighten_enamel_pressed@2x.png",
+      "sha256": "c9b2e5ae5b4c0f3a30e55f97d6e42dbd76922f46349c93abd2c6d71c36015dbb",
+      "sourceSha256": "c9b2e5ae5b4c0f3a30e55f97d6e42dbd76922f46349c93abd2c6d71c36015dbb",
+      "pixels": [
+        176,
+        72
+      ]
+    },
+    "bridge-play/observation_thumb.png": {
+      "source": "art/ui/bridge-workshop/observation_thumb@2x.png",
+      "sha256": "279ad65609cc239237421f6fd3efafaa189ddcd7295e08da5a45d96786e42bb7",
+      "sourceSha256": "279ad65609cc239237421f6fd3efafaa189ddcd7295e08da5a45d96786e42bb7",
+      "pixels": [
+        64,
+        64
+      ]
+    },
+    "bridge-play/feedback_paper.png": {
+      "source": "art/ui/bridge-workshop/feedback_paper@2x.png",
+      "sha256": "612d96e4a619d2d93936fa317d1774896b089cb8eb30b15877563b393f2b4fee",
+      "sourceSha256": "612d96e4a619d2d93936fa317d1774896b089cb8eb30b15877563b393f2b4fee",
+      "pixels": [
+        600,
+        120
+      ]
+    },
+    "bridge-play/trial_triangle.png": {
+      "source": "art/ui/bridge-workshop/trial_triangle@2x.png",
+      "sha256": "6a40cd52dc1bd5bf0e937293d0de968f126c8011648ebfbaccfd72ac83baedda",
+      "sourceSha256": "6a40cd52dc1bd5bf0e937293d0de968f126c8011648ebfbaccfd72ac83baedda",
+      "pixels": [
+        60,
+        60
+      ]
+    },
+    "bridge-play/observation_rail.png": {
+      "source": "art/ui/bridge-workshop/observation_rail@2x.png",
+      "sha256": "a6e8b01a466f9de916d9c023cc5cde29f0aeb4117bbf22252fb6ac0c7e864e11",
+      "sourceSha256": "a6e8b01a466f9de916d9c023cc5cde29f0aeb4117bbf22252fb6ac0c7e864e11",
+      "pixels": [
+        308,
+        16
+      ]
+    },
+    "bridge-play/bridge_pickup.wav": {
+      "source": "art/motion/bridge-workshop/audio/bridge_pickup.wav",
+      "sha256": "f249d15f7fe35db356b7421b64bc191c9780b8c3fde5586b440d907fdc12d05e",
+      "sourceSha256": "f249d15f7fe35db356b7421b64bc191c9780b8c3fde5586b440d907fdc12d05e"
+    },
+    "bridge-play/bridge_rotate.wav": {
+      "source": "art/motion/bridge-workshop/audio/bridge_rotate.wav",
+      "sha256": "d72f1ece06d29fa5693d9b6397aaf81cb7148c8d1878c4a1b2ed01442ca0c65d",
+      "sourceSha256": "d72f1ece06d29fa5693d9b6397aaf81cb7148c8d1878c4a1b2ed01442ca0c65d"
+    },
+    "bridge-play/bridge_place.wav": {
+      "source": "art/motion/bridge-workshop/audio/bridge_place.wav",
+      "sha256": "af44a8d6148eb9b79ef8b02ae76836fa10406a68227eb50a0f263dba7d9406e3",
+      "sourceSha256": "af44a8d6148eb9b79ef8b02ae76836fa10406a68227eb50a0f263dba7d9406e3"
+    },
+    "bridge-play/bridge_reject.wav": {
+      "source": "art/motion/bridge-workshop/audio/bridge_reject.wav",
+      "sha256": "dac9235c4465c8e23da1e038e94fcb0e518d617a3acb50d5cb4ea7b46789c3e9",
+      "sourceSha256": "dac9235c4465c8e23da1e038e94fcb0e518d617a3acb50d5cb4ea7b46789c3e9"
+    },
+    "bridge-play/bridge_layer.wav": {
+      "source": "art/motion/bridge-workshop/audio/bridge_layer.wav",
+      "sha256": "d8d00f24a5f25310e16ed9eecef20cfc2b3aef25836fe48ab1460c6cb42b926c",
+      "sourceSha256": "d8d00f24a5f25310e16ed9eecef20cfc2b3aef25836fe48ab1460c6cb42b926c"
+    },
+    "bridge-play/bridge_truck_go.wav": {
+      "source": "art/motion/bridge-workshop/audio/bridge_truck_go.wav",
+      "sha256": "85b7db44871a0362108b507dbbf25dd4875f1da1be352146d2e9ea4498a50ab7",
+      "sourceSha256": "85b7db44871a0362108b507dbbf25dd4875f1da1be352146d2e9ea4498a50ab7"
+    },
+    "bridge-play/bridge_skiff_go.wav": {
+      "source": "art/motion/bridge-workshop/audio/bridge_skiff_go.wav",
+      "sha256": "44a7a874f7df41da725b5e7de0d53cf23e9d26cb53e71e5935309adef01575f0",
+      "sourceSha256": "44a7a874f7df41da725b5e7de0d53cf23e9d26cb53e71e5935309adef01575f0"
+    },
+    "bridge-play/bridge_trial_fail.wav": {
+      "source": "art/motion/bridge-workshop/audio/bridge_trial_fail.wav",
+      "sha256": "46b632cd08e2e271bf92995a1cbb41eae17bc25da052a2e8ce38b6350592897e",
+      "sourceSha256": "46b632cd08e2e271bf92995a1cbb41eae17bc25da052a2e8ce38b6350592897e"
+    },
+    "bridge-play/bridge_cross_climax.wav": {
+      "source": "art/motion/bridge-workshop/audio/bridge_cross_climax.wav",
+      "sha256": "d171b070fe43e3155769bb24862f7af4e9ed4f03f877ed2caeb176b4d3db9190",
+      "sourceSha256": "d171b070fe43e3155769bb24862f7af4e9ed4f03f877ed2caeb176b4d3db9190"
+    },
+    "bridge-play/bridge_seal_stamp.wav": {
+      "source": "art/motion/bridge-workshop/audio/bridge_seal_stamp.wav",
+      "sha256": "c8c692d462352930943fd372843b015b05d93318300f8dcc78776876b5f4efc5",
+      "sourceSha256": "c8c692d462352930943fd372843b015b05d93318300f8dcc78776876b5f4efc5"
+    },
+    "bridge-play/bridge_steam_puff.png": {
+      "source": "assets/art/journal-source/play/packing/takeoff/steam_puff.png",
+      "sha256": "e129c44742741cdc9bb001e58e4ce408de420554d29fb6f98f79d47d3207390f",
+      "sourceSha256": "e129c44742741cdc9bb001e58e4ce408de420554d29fb6f98f79d47d3207390f",
+      "pixels": [
+        246,
+        80
+      ]
+    },
+    "bridge-play/levels.tres": {
+      "source": "demo/phase-one/bridge-levels.js",
+      "sha256": "586c4a3c05ab01eab459737bc36915ec2240aa9d053c6a291f30513894539436",
+      "sourceSha256": "91ffab18faf56e35f2971f04cba656b4ec46bdbf8f4ab9bc0c02ae97c2126ee0"
+    }
+  },
+  "films": {
+    "320-b01": {
+      "frames": 103,
+      "fps": 30,
+      "pixels": [
+        640,
+        1136
+      ],
+      "audio": "AAC",
+      "observedStampCueSeconds": 3.06666642129421,
+      "sha256": "4524a77a755f19e311dbf65a62d748987cd7564dc45546e7da0fef4a8f2bd2d7",
+      "sheetSha256": "271245c7074b7dedf6a2764a4e8a6ffce441fe013313489004abb56d60fe18ff"
+    },
+    "320-b04": {
+      "frames": 117,
+      "fps": 30,
+      "pixels": [
+        640,
+        1136
+      ],
+      "audio": "AAC",
+      "observedStampCueSeconds": 3.50000016689301,
+      "sha256": "6f742cb326c6ccb0c6ce92ab7a05f32333dff7c82510948627738ff0058bfb72",
+      "sheetSha256": "0fe37de43ab77e6934cb576d29f2e302bf16a873170be3618b5654997c542090"
+    },
+    "390-b01": {
+      "frames": 103,
+      "fps": 30,
+      "pixels": [
+        780,
+        1688
+      ],
+      "audio": "AAC",
+      "observedStampCueSeconds": 3.06666642129421,
+      "sha256": "bf4658339374fb120e1ad479592712251a57ff1647f97a17848422f79c737b70",
+      "sheetSha256": "f41cc9674980afe3f7ac287458d6dbdb0a4ee2df47f3c05e72290647519ee13e"
+    },
+    "390-b04": {
+      "frames": 117,
+      "fps": 30,
+      "pixels": [
+        780,
+        1688
+      ],
+      "audio": "AAC",
+      "observedStampCueSeconds": 3.50000016689301,
+      "sha256": "58120254ca7a08af7346a21bc032c607b40ad517628bc9e070ef424ce1c6291c",
+      "sheetSha256": "0654293b7cb81c77dbb48d8a785473b1a7d9e53408632c53ac57fd0ce5a1e8c0"
+    }
+  },
+  "routeAndTrayChecks": {
+    "orbitAnglesPerViewport": 72,
+    "orbitPitchesPerAngle": [
+      0.18,
+      0.505,
+      1.0
+    ],
+    "selectedCompactLetterFadeSeconds": 0.1,
+    "trayBodyCenterShiftLogicalPx": -3.5,
+    "trayLetterGapLogicalPx": 4.5
+  },
+  "pixelReview": {
+    "320": {
+      "sha256": "29012999a0105ccf8dc3907cfe125b3a26f00d46caf2358b1db4b050876bd61b",
+      "measurements": {
+        "exteriorEdgesByRow": [
+          [
+            12.0,
+            308.0
+          ],
+          [
+            12.0,
+            308.0
+          ],
+          [
+            12.0,
+            308.0
+          ],
+          [
+            12.0,
+            308.0
+          ],
+          [
+            12.0,
+            308.0
+          ]
+        ],
+        "observationThumbGap": 6.0,
+        "observationSideGaps": [
+          16.5,
+          16.5
+        ],
+        "landingInkCenterError": [
+          [
+            0.0,
+            0.25
+          ],
+          [
+            0.25,
+            0.25
+          ],
+          [
+            0.0,
+            0.25
+          ],
+          [
+            0.25,
+            0.25
+          ]
+        ]
+      }
+    },
+    "390": {
+      "sha256": "127cbbb6e024b36ff8d5d061a562b0a3cfd6d0379eb81745a14d55420cdf931f",
+      "measurements": {
+        "exteriorEdgesByRow": [
+          [
+            20.0,
+            370.0
+          ],
+          [
+            20.0,
+            370.0
+          ],
+          [
+            20.0,
+            370.0
+          ],
+          [
+            20.0,
+            370.0
+          ],
+          [
+            20.0,
+            370.0
+          ]
+        ],
+        "observationThumbGap": 5.5,
+        "observationSideGaps": [
+          16.5,
+          16.5
+        ],
+        "landingInkCenterError": [
+          [
+            0.25,
+            0.25
+          ],
+          [
+            0.25,
+            0.25
+          ],
+          [
+            0.0,
+            0.25
+          ],
+          [
+            0.25,
+            0.0
+          ]
+        ]
+      }
+    }
+  }
+}

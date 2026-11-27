@@ -34,6 +34,6 @@ try{for(const native of [true,false])for(const [width,height,id]of [[320,568,4],
  await page.screenshot({path:`${out}/${tag}-drag.png`});await touch('touchEnd',point.x,point.y);await page.waitForTimeout(400);
  assert.equal((await read()).drag,null);assert.equal((await read()).pieces.find(p=>p.id===point.id).placed,null);
  await tap('menu');await page.waitForTimeout(150);const paused=(await read()).ambient.time;await page.waitForTimeout(250);assert.equal((await read()).ambient.time,paused);
- await tap('modal-motion');await tap('modal-dismiss');await page.waitForTimeout(200);await page.evaluate(()=>paints=[]);await page.waitForTimeout(300);assert.equal((await page.evaluate(()=>paints)).length,0);
+ await tap('modal-motion');await tap('modal-resume');await page.waitForTimeout(200);await page.evaluate(()=>paints=[]);await page.waitForTimeout(300);assert.equal((await page.evaluate(()=>paints)).length,0);
  assert.deepEqual(errors,[]);reports.push({tag,idle,drag,stableGeometry:true,reducedStops:true,errors});await context.close();
 }console.log(JSON.stringify(reports));await fs.writeFile(out+'/performance.json',JSON.stringify(reports,null,2));}finally{await browser.close();}

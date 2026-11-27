@@ -24,16 +24,68 @@ test('coverage paths resolve from the documented base and match the generator ca
  assert.deepEqual(coverage.groups.map(g=>g.directory),RUNTIME_GUIDE_SYSTEMS.map(s=>s.directory));
  for(const entry of coverage.entries)for(const image of entry.images)await fs.access(new URL(image,root));
 });
-test('root gallery displays only lobby and map screenshots, linking to all five gameplay folders',()=>{
+test('root gallery displays the approved lobby and map art, linking to all five gameplay folders',async()=>{
  const html=renderGuide(manifest);
  const images=[...html.matchAll(/<img src="([^"]+)"/g)].map(m=>m[1]);
- assert.equal(images.length,2);assert(images.some(p=>p.startsWith('home/')));assert(images.some(p=>p.startsWith('route/')));
- assert(images.includes('home/concepts/clean-lobby.png'));assert(html.includes('home/runtime/index.html'));
- assert.equal(GUIDE_SYSTEMS.find(s=>s.id==='home').directory,'home/runtime');
+ const homeCapture='../review/home/godot/home-390.png';
+ const routeCapture='../review/route/godot/packing-390.png';
+ assert.equal(images.length,2);assert(images.includes(homeCapture));assert(images.includes(routeCapture));
+ await fs.access(new URL(routeCapture,root));
+ assert(html.includes('home/README.md'));
+ await fs.access(new URL(homeCapture,root));
+ assert.equal(GUIDE_SYSTEMS.find(s=>s.id==='home').directory,'home');
+ const homeArt=new URL('../review/home/legacy-art/',root);
+ const concepts=['lobby-first-visit.png','lobby-return-visit.png'];
+ const guide=await fs.readFile(new URL('README.md',homeArt),'utf8');
+ const art=JSON.parse(await fs.readFile(new URL('manifest.json',homeArt),'utf8'));
+ assert.equal(art.deviceRun,false);
+ assert.deepEqual(art.frames.map(({file,visit})=>[file,visit]),[[concepts[0],'first'],[concepts[1],'return']]);
+ await assert.rejects(fs.access(new URL('index.html',homeArt)),{code:'ENOENT'});
+ await assert.rejects(fs.access(new URL('sizes/',homeArt)),{code:'ENOENT'});
+ assert.deepEqual((await fs.readdir(homeArt)).filter(file=>file.endsWith('-visit.png')).sort(),concepts);
+ for(const {file,width,height,sha256,kind,userArtApproval} of art.frames) {
+  assert.equal(kind,'approved-art-concept',file);
+  assert.equal(userArtApproval,true,file);
+  assert(height>width,file);
+  const bytes=await fs.readFile(new URL(file,homeArt));
+  assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20)],[width,height],file);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),sha256,file);
+  assert(guide.includes(`](${file})`),file);
+ }
+ assert.match(html,/<img src="\.\.\/review\/home\/godot\/home-390\.png"[^>]* width="390" height="844">/);
+ const homeFiles=await fs.readdir(new URL('home/',root),{withFileTypes:true});
+ assert.equal(homeFiles.some(entry=>entry.isDirectory()),false);
+ for(const name of ['PRD.md','lobby-flow.md','route-migration.md','route-mapping.csv']){
+  assert(homeFiles.some(entry=>entry.isFile()&&entry.name===name),name);
+ }
+ for(const file of ['home/README.md','home/lobby-flow.md','../review/home/godot/README.md']) {
+  assert(html.includes(`href="${file}"`));
+  await fs.access(new URL(file.split('#')[0],root));
+ }
  for(const name of ['packing','bridge-workshop','star-letter-weaving','star-chart-puzzle','starport-convoy'])assert(html.includes(`gameplay/${name}/README.md`));
  assert(!html.includes('href="screens/'));assert(!html.includes('src="screenshots/'));
 });
-test('gameplay UI art and moved route concepts retain their provenance hashes',async()=>{
+test('the archived three-island sheets preserve crop geometry and idle-preview provenance',async()=>{
+ const archive=new URL('../review/home/concept-archive/',root);
+ const repo=new URL('../../',root);
+ const archiveManifest=JSON.parse(await fs.readFile(new URL('manifest.json',archive),'utf8'));
+ const idle=JSON.parse(await fs.readFile(new URL('assets/art/journal-source/home/handmade/lobby-idle/manifest.json',repo),'utf8'));
+ assert.deepEqual(archiveManifest.frames.map(frame=>frame.file),['lobby-first-visit.png','lobby-return-visit.png']);
+ assert.deepEqual(idle.sources,archiveManifest.frames.map(({file,sha256})=>({file:`docs/review/home/concept-archive/${file}`,sha256})));
+ for(const {file,width,height,sha256,sourceMaster,panels} of archiveManifest.frames){
+  const bytes=await fs.readFile(new URL(file,archive));
+  assert.deepEqual([width,height],[1220,1004],file);
+  assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20)],[width,height],file);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),sha256,file);
+  assert.deepEqual([sourceMaster.width,sourceMaster.height],[941,1671],file);
+  assert.match(sourceMaster.sha256,/^[a-f0-9]{64}$/,file);
+  assert.deepEqual(panels.map(panel=>panel.viewport),[[320,568],[390,844],[430,932]],file);
+  assert.deepEqual(panels.map(panel=>panel.sheetBox),[[20,52,320,568],[360,52,390,844],[770,52,430,932]],file);
+  assert.deepEqual(panels.map(panel=>panel.contentBox),[[0,0,320,568],[0,63,390,693],[0,71,430,764]],file);
+  for(const panel of panels)assert.match(panel.sourceSha256,/^[a-f0-9]{64}$/,file);
+ }
+});
+test('gameplay UI art retains its provenance hashes',async()=>{
  for(const name of ['bridge-workshop','star-letter-weaving','star-chart-puzzle','starport-convoy']){
   const directory=new URL(`gameplay/${name}/ui-art/`,root);
   const source=JSON.parse(await fs.readFile(new URL('manifest.json',directory),'utf8'));
@@ -43,19 +95,20 @@ test('gameplay UI art and moved route concepts retain their provenance hashes',a
   }
  }
 });
-test('home atlas keeps six states at two sizes, with generated sources separate from runtime captures',async()=>{
+test('the archived home atlas keeps six states at two sizes outside current design and runtime captures',async()=>{
  const home=GUIDE_SYSTEMS.find(s=>s.id==='home');
  assert.equal(home.source,'design-concept');
  assert(!RUNTIME_GUIDE_SYSTEMS.some(s=>s.id==='home'));
- assert(!manifest.images.some(r=>home.scenes.some(s=>r.file===`390-${s}.png`||r.file===`320-${s}.png`)));
- const directory=new URL('home/runtime/',root);
+ const scenes=['home','home-living','home-progress','home-chapter','home-complete','home-save-protected'];
+ assert(!manifest.images.some(r=>scenes.some(s=>r.file===`390-${s}.png`||r.file===`320-${s}.png`)));
+ const directory=new URL('../review/home/design-atlas/',root);
  const design=JSON.parse(await fs.readFile(new URL('manifest.json',directory),'utf8'));
  assert.equal(design.kind,'generated-design');assert.equal(design.capturedAt,undefined);
- assert.equal(design.images.length,home.scenes.length*2);
+ assert.equal(design.images.length,scenes.length*2);
  assert.equal(new Set(design.images.map(r=>r.source)).size,12);
  const base=await fs.readFile(new URL(design.approvedBase,directory));
  assert.equal(createHash('sha256').update(base).digest('hex'),design.baseSha256);
- for(const scene of home.scenes)for(const width of [390,320]){
+ for(const scene of scenes)for(const width of [390,320]){
   const r=design.images.find(r=>r.file===`${width}-${scene}.png`);assert(r);
   const bytes=await fs.readFile(new URL('screenshots/'+r.file,directory));
   assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20)],[width*2,(width===390?844:568)*2]);
@@ -71,33 +124,35 @@ test('home atlas keeps six states at two sizes, with generated sources separate 
  }
 });
 
-test('route atlas replaces old states without changing the shared master or runtime provenance',async()=>{
+test('route and settings keep their current flows and two sizes at the module root',async()=>{
  const system=GUIDE_SYSTEMS.find(s=>s.id==='route');
  assert.equal(system.source,'design-concept');
+ assert.equal(system.directory,'route');
  assert(!RUNTIME_GUIDE_SYSTEMS.some(s=>s.id==='route'));
  assert(!manifest.images.some(r=>/^(390|320)-route-/.test(r.file)));
- const directory=new URL('route/',root);
- const design=JSON.parse(await fs.readFile(new URL('manifest.json',directory),'utf8'));
- assert.equal(design.kind,'composed-design');assert.equal(design.deviceRun,false);assert.equal(design.capturedAt,undefined);
- assert.equal(design.images.length,32);
- for(const scene of system.scenes)for(const w of [390,320])assert(design.images.some(r=>r.file===`${w}-${scene}.png`));
+ const html=renderGuide(manifest);
+ for(const file of ['README.md','map-layout.md','route-flow.md']){
+  assert(html.includes(`"route/${file}"`),file);
+  await fs.access(new URL(`route/${file}`,root));
+ }
+ for(const [module,prefix,panels] of [['route','shared-selection',5],['settings','settings-context',4]]){
+  const directory=new URL(`${module}/`,root);
+  const entries=await fs.readdir(directory,{withFileTypes:true});
+  assert(!entries.some(entry=>entry.isDirectory()),module);
+  for(const [width,height] of [[320,568],[390,844]]){
+   const file=`${prefix}-${width}.png`;
+   const bytes=await fs.readFile(new URL(file,directory));
+   assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20)],[panels*(width+18)+18,height+54],file);
+  }
+ }
+ await fs.access(new URL('settings/flow.md',root));
  const repo=new URL('../../',root);
- for(const [file,hash]of Object.entries(design.assetHashes))assert.equal(createHash('sha256').update(await fs.readFile(new URL(file,repo))).digest('hex'),hash,file);
- for(const r of design.images){
-  const bytes=await fs.readFile(new URL('screenshots/'+r.file,directory));
-  assert.equal(createHash('sha256').update(bytes).digest('hex'),r.sha256);
-  assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20)],[r.width*2,r.height*2]);
+ const departure=JSON.parse(await fs.readFile(new URL('assets/art/reference/route-packing-departure/manifest.json',repo),'utf8'));
+ for(const exportFile of departure.exports){
+  assert(exportFile.file.startsWith('art/concepts/route/packing/departure/'));
+  const bytes=await fs.readFile(new URL(exportFile.file,repo));
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),exportFile.sha256,exportFile.file);
  }
- for(const width of [390,320]){
-  const checks=design.geometryChecks.filter(c=>c.width===width);
-  for(const check of checks){assert.deepEqual(check.fixed,checks[0].fixed);assert.equal(check.fixed.return[1]+22,check.fixed.capsule[1]+16);}
-  const variants=checks.filter(c=>c.scene.endsWith('-selected'));
-  assert.equal(variants.length,5);
-  for(const variant of variants)assert.deepEqual(variant.slots,variants[0].slots,'Gameplay must not change island slots');
- }
- const cover=JSON.parse(await fs.readFile(new URL('cover.json',directory),'utf8'));
- assert.equal(cover.kind,'composed-design');
- assert.deepEqual(await fs.readFile(new URL('cover.png',directory)),await fs.readFile(new URL(cover.source,directory)));
 });
 
 test('three extension atlases use original art and same-state scale checks outside design folders',async()=>{

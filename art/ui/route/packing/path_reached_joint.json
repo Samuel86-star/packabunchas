@@ -1,0 +1,52 @@
+{
+  "key": "path_reached_joint",
+  "size_px": [
+    46,
+    22
+  ],
+  "anchor_px": [
+    23,
+    11
+  ],
+  "recompose_rect_px": [
+    -23,
+    -11,
+    46,
+    22
+  ],
+  "geometry": {
+    "coordinate_space": "path_segment_2x",
+    "pixel_scale": 2,
+    "unrotated_size": [
+      40.4,
+      16.8
+    ],
+    "anchor": [
+      0,
+      0
+    ],
+    "rivet_centers": [
+      [
+        -13.8,
+        0.8
+      ],
+      [
+        13.8,
+        0.8
+      ]
+    ],
+    "rotation_rule": "-atan(1.5 * dx / (0.765 * dy)); local long axis crosses track tangent"
+  },
+  "material": {
+    "opacity": 0.94,
+    "body": "#8d6a49",
+    "upper": "#b58e62",
+    "highlight": "#e2bb87",
+    "slot": "#704c34",
+    "slot_insert": "#d6a46a",
+    "powered_insert": "#f5d4a0"
+  },
+  "renderer": "art/ui/route/packing/source.mjs",
+  "draw_method": "drawJoint",
+  "reached": true
+}

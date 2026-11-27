@@ -1,0 +1,202 @@
+[
+  {
+    "id": "background",
+    "source": "assets/art/journal-source/play/handmade/watercolor-sky.png",
+    "target": "chart-assets/background.jpg",
+    "bytes": 529950,
+    "sourceSha256": "8d1eb4849c3f1e47c28fa1d713a1441b221ef132159aaef728411971fb2420d3",
+    "sha256": "070cb4d058f1540744bcdac4bfe4c097b7b7d6fba0fba0f637144409223ce7bd"
+  },
+  {
+    "id": "warm-paper-panel",
+    "source": "assets/art/journal-native/pk-paper-panel.png",
+    "target": "chart-assets/warm-paper-panel.png",
+    "bytes": 24900,
+    "sourceSha256": "00de8d62e39f4ff2f47b5341d9f3eabfd49ac6613b0a6a542690ee7f066cc1d9",
+    "sha256": "00de8d62e39f4ff2f47b5341d9f3eabfd49ac6613b0a6a542690ee7f066cc1d9"
+  },
+  {
+    "id": "board-shadow",
+    "source": "assets/art/journal-source/play/star-chart-puzzle/production/board-shadow.png",
+    "target": "chart-assets/board-shadow.png",
+    "bytes": 4481,
+    "sourceSha256": "41439a82a4b0d07b43ac476cc86646f45a80aac7e2c545485811b64fca317eb8",
+    "sha256": "41439a82a4b0d07b43ac476cc86646f45a80aac7e2c545485811b64fca317eb8"
+  },
+  {
+    "id": "board-copper-rim",
+    "source": "assets/art/journal-source/play/star-chart-puzzle/production/board-copper-rim.png",
+    "target": "chart-assets/board-copper-rim.png",
+    "bytes": 1262,
+    "sourceSha256": "225f2f2f2aa845ad2b9caf17bd323ddbdf93d1519b7ad20f19684dbd401e4b59",
+    "sha256": "225f2f2f2aa845ad2b9caf17bd323ddbdf93d1519b7ad20f19684dbd401e4b59"
+  },
+  {
+    "id": "board-warm-paper",
+    "source": "assets/art/journal-source/play/star-chart-puzzle/production/board-warm-paper.png",
+    "target": "chart-assets/board-warm-paper.png",
+    "bytes": 192376,
+    "sourceSha256": "2b11ecf6e8940bb6b3a505624c7647f4f5a31c7b32850f5a0b013b7bc0a010c6",
+    "sha256": "2b11ecf6e8940bb6b3a505624c7647f4f5a31c7b32850f5a0b013b7bc0a010c6"
+  },
+  {
+    "id": "tray-paper-inlay",
+    "source": "assets/art/journal-source/play/star-chart-puzzle/production/tray-paper-inlay.png",
+    "target": "chart-assets/tray-paper-inlay.png",
+    "bytes": 35768,
+    "sourceSha256": "12b18c1a0b5a6d29c0d9de73ca21a7abd59d93e51b74ff147980f92f6351462e",
+    "sha256": "12b18c1a0b5a6d29c0d9de73ca21a7abd59d93e51b74ff147980f92f6351462e"
+  },
+  {
+    "id": "tray-plaque-blank",
+    "source": "assets/art/journal-source/play/star-chart-puzzle/production/tray-plaque-blank.png",
+    "target": "chart-assets/tray-plaque-blank.png",
+    "bytes": 4578,
+    "sourceSha256": "01ee1f7c32f7a4c786977805075bef67a6be5f54c617cb1d82b690dcd11ae700",
+    "sha256": "01ee1f7c32f7a4c786977805075bef67a6be5f54c617cb1d82b690dcd11ae700"
+  },
+  {
+    "id": "tray-rivet",
+    "source": "assets/art/journal-source/play/star-chart-puzzle/production/tray-rivet.png",
+    "target": "chart-assets/tray-rivet.png",
+    "bytes": 191,
+    "sourceSha256": "9d5448e9a0b5110ec7364fb099f25aa44ac7c7ea0ddd237f74d919eddce0478c",
+    "sha256": "9d5448e9a0b5110ec7364fb099f25aa44ac7c7ea0ddd237f74d919eddce0478c"
+  },
+  {
+    "id": "menu-switch-on",
+    "source": "assets/art/journal-source/play/star-chart-puzzle/production/menu-switch-on.png",
+    "target": "chart-assets/menu-switch-on.png",
+    "bytes": 521,
+    "sourceSha256": "cc1dd0e00c0b749f3ad650c12463336d28e5d0df932f9de816c94c00984a93f0",
+    "sha256": "cc1dd0e00c0b749f3ad650c12463336d28e5d0df932f9de816c94c00984a93f0"
+  },
+  {
+    "id": "menu-switch-off",
+    "source": "assets/art/journal-source/play/star-chart-puzzle/production/menu-switch-off.png",
+    "target": "chart-assets/menu-switch-off.png",
+    "bytes": 507,
+    "sourceSha256": "0c82a32346b047e3f2613a20d8a84b96f0442a9b18b4743c3e4131bdc7b9a346",
+    "sha256": "0c82a32346b047e3f2613a20d8a84b96f0442a9b18b4743c3e4131bdc7b9a346"
+  },
+  {
+    "id": "leather-base",
+    "source": "assets/art/journal-source/play/star-letter-weaving/finish-components/leather-base.png",
+    "target": "chart-assets/leather-base.png",
+    "bytes": 37747,
+    "sourceSha256": "e0217f9c20e11543b60fd29efd4810d102f9666b5df29c702c6c7d3be8ddfe58",
+    "sha256": "e0217f9c20e11543b60fd29efd4810d102f9666b5df29c702c6c7d3be8ddfe58"
+  },
+  {
+    "id": "leather-tool",
+    "source": "assets/art/journal-source/play/star-letter-weaving/finish-components/leather-tool.png",
+    "target": "chart-assets/leather-tool.png",
+    "bytes": 10067,
+    "sourceSha256": "d0b39b28d0d6792770412eb994e2def89f6f1ae7987a4cbbec74736e17db4c1e",
+    "sha256": "d0b39b28d0d6792770412eb994e2def89f6f1ae7987a4cbbec74736e17db4c1e"
+  },
+  {
+    "id": "leather-tool-pressed",
+    "source": "assets/art/journal-source/play/star-letter-weaving/finish-components/leather-tool-pressed.png",
+    "target": "chart-assets/leather-tool-pressed.png",
+    "bytes": 5019,
+    "sourceSha256": "a61569873d192b2f3b59fbea3931dda699e92c403f825f682505b8c79fe9a4a3",
+    "sha256": "a61569873d192b2f3b59fbea3931dda699e92c403f825f682505b8c79fe9a4a3"
+  },
+  {
+    "id": "leather-tool-disabled",
+    "source": "assets/art/journal-source/play/star-letter-weaving/finish-components/leather-tool-disabled.png",
+    "target": "chart-assets/leather-tool-disabled.png",
+    "bytes": 3646,
+    "sourceSha256": "fcb0d7ec463b32586386f8b58ab4e03f5319dc63fa3818fecc2b7d4f25244c74",
+    "sha256": "fcb0d7ec463b32586386f8b58ab4e03f5319dc63fa3818fecc2b7d4f25244c74"
+  },
+  {
+    "id": "leather-primary",
+    "source": "assets/art/journal-source/play/star-letter-weaving/finish-components/leather-primary.png",
+    "target": "chart-assets/leather-primary.png",
+    "bytes": 17515,
+    "sourceSha256": "380b8309c45f6eb696f85617823487f0aeee890c3581c9044bac43b404f623a9",
+    "sha256": "380b8309c45f6eb696f85617823487f0aeee890c3581c9044bac43b404f623a9"
+  },
+  {
+    "id": "leather-primary-pressed",
+    "source": "assets/art/journal-source/play/star-letter-weaving/finish-components/leather-primary-pressed.png",
+    "target": "chart-assets/leather-primary-pressed.png",
+    "bytes": 7750,
+    "sourceSha256": "65af424fd0882e3d2c2d94e9073685d204d28e059bd0061811c1d5efa97c97d0",
+    "sha256": "65af424fd0882e3d2c2d94e9073685d204d28e059bd0061811c1d5efa97c97d0"
+  },
+  {
+    "id": "leather-primary-disabled",
+    "source": "assets/art/journal-source/play/star-letter-weaving/finish-components/leather-primary-disabled.png",
+    "target": "chart-assets/leather-primary-disabled.png",
+    "bytes": 5238,
+    "sourceSha256": "9931af73ef58b56d4e007f7bdd562b198864f5699bd1053e67d91f8ae4a16a71",
+    "sha256": "9931af73ef58b56d4e007f7bdd562b198864f5699bd1053e67d91f8ae4a16a71"
+  },
+  {
+    "id": "leather-receipt",
+    "source": "assets/art/journal-source/play/star-chart-puzzle/production/leather-receipt.png",
+    "target": "chart-assets/leather-receipt.png",
+    "bytes": 47453,
+    "sourceSha256": "3d463a6061b484aad4921a5a158e11b0f6619c9d66298f3732efef4c7ce7d0dc",
+    "sha256": "3d463a6061b484aad4921a5a158e11b0f6619c9d66298f3732efef4c7ce7d0dc"
+  },
+  {
+    "id": "leather-receipt-pressed",
+    "source": "assets/art/journal-source/play/star-chart-puzzle/production/leather-receipt-pressed.png",
+    "target": "chart-assets/leather-receipt-pressed.png",
+    "bytes": 18347,
+    "sourceSha256": "56ce6c07ff5c525911779e2a7fced0878ad4db52796ed0d133d3b0f506d6621a",
+    "sha256": "56ce6c07ff5c525911779e2a7fced0878ad4db52796ed0d133d3b0f506d6621a"
+  },
+  {
+    "id": "tool-rotate",
+    "source": "assets/art/journal-source/play/star-letter-weaving/finish-components/tool-rotate.png",
+    "target": "chart-assets/tool-rotate.png",
+    "bytes": 1520,
+    "sourceSha256": "b9b6b03add9a881479ea5b9aba9ce3a592e26101adfabbd2f1a6b1f2a11faecb",
+    "sha256": "b9b6b03add9a881479ea5b9aba9ce3a592e26101adfabbd2f1a6b1f2a11faecb"
+  },
+  {
+    "id": "tool-undo",
+    "source": "assets/art/journal-source/play/star-letter-weaving/finish-components/tool-undo.png",
+    "target": "chart-assets/tool-undo.png",
+    "bytes": 1029,
+    "sourceSha256": "81c9f0056034645bc92e973fe2f58c14492dca18c1c5fd0e76ea5abeeb3167bc",
+    "sha256": "81c9f0056034645bc92e973fe2f58c14492dca18c1c5fd0e76ea5abeeb3167bc"
+  },
+  {
+    "id": "tool-hint",
+    "source": "assets/art/journal-source/play/star-letter-weaving/finish-components/tool-hint.png",
+    "target": "chart-assets/tool-hint.png",
+    "bytes": 2238,
+    "sourceSha256": "a7699fae7cbeadfa25225f2d9b32dff8d3058eca3a51898f85aa0bc03aa065b5",
+    "sha256": "a7699fae7cbeadfa25225f2d9b32dff8d3058eca3a51898f85aa0bc03aa065b5"
+  },
+  {
+    "id": "journal",
+    "source": "assets/art/journal-source/play/star-chart-puzzle/ui/journal.ttf",
+    "target": "chart-assets/journal.ttf",
+    "bytes": 185824,
+    "sourceSha256": "f05fefde2285af5be57c7d19929189cf4a3c8585a8614eba50a212f555d01e6b",
+    "sha256": "f05fefde2285af5be57c7d19929189cf4a3c8585a8614eba50a212f555d01e6b"
+  },
+  {
+    "id": "count-font",
+    "source": "assets/fonts/storybook-display.ttf",
+    "target": "chart-assets/count-font.ttf",
+    "bytes": 72484,
+    "sourceSha256": "fda003c2047fc1a6d9a5f8fc2a87211aad81df3ca1ba3909c85195e1c08d314d",
+    "sha256": "fda003c2047fc1a6d9a5f8fc2a87211aad81df3ca1ba3909c85195e1c08d314d"
+  },
+  {
+    "id": "net-j01",
+    "source": "assets/art/journal-source/play/star-chart-puzzle/j01.png",
+    "target": "chart-assets/net-j01.jpg",
+    "bytes": 286890,
+    "sourceSha256": "430c6da3e8c194c4d6116fcdc888e112318433ce817ad9c66ae61b4bd2130540",
+    "sha256": "6d1a70ce8dc3b22123c68a2cd344da01bf89af90add27f01f55f2574110cb07b"
+  }
+]

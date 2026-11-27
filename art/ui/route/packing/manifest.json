@@ -1,0 +1,224 @@
+{
+  "pixel_scale": 2,
+  "draw_units": "viewport_css_px",
+  "source_file": "art/ui/route/packing/source.mjs",
+  "png_state": "done; source renderer provides done/current/locked/section",
+  "png_placement": "drawImage at (parent + recompose_rect_px.xy / 2), dimensions size_px / 2; no width/720 scaling",
+  "source_sha256": "24e130fa76624b106006bc4e8c0accb23d6b50f9313f9c045f074f3209b597f6",
+  "assets": {
+    "badge_trim_hinge": {
+      "source_file": "art/ui/route/packing/source.mjs",
+      "source_layers": [
+        "drawHinge"
+      ],
+      "size_px": [
+        38,
+        132
+      ],
+      "anchor_px": [
+        19,
+        66
+      ],
+      "recompose_rect_px": [
+        -19,
+        -66,
+        38,
+        132
+      ],
+      "export_file": "art/ui/route/packing/badge_trim_hinge.png",
+      "sha256": "95e44197754aaa9d9d69dc584d895e09e7afdc7e27095948dec58239aa93b2b6",
+      "evidence": "art/ui/route/packing/evidence/README.md",
+      "status": "ready",
+      "source_gap": null,
+      "placement_space": "badge_2x"
+    },
+    "badge_trim_latch": {
+      "source_file": "art/ui/route/packing/source.mjs",
+      "source_layers": [
+        "drawLatch",
+        "drawCurrentLatch"
+      ],
+      "size_px": [
+        138,
+        40
+      ],
+      "anchor_px": [
+        69,
+        20
+      ],
+      "recompose_rect_px": [
+        -69,
+        -20,
+        138,
+        40
+      ],
+      "export_file": "art/ui/route/packing/badge_trim_latch.png",
+      "sha256": "a52ac2e5b2a7b5943fa01bdefa29494d2a30bffff6089441ff313d7f172cf57b",
+      "evidence": "art/ui/route/packing/evidence/README.md",
+      "status": "ready",
+      "source_gap": null,
+      "placement_space": "badge_2x"
+    },
+    "badge_trim_rivet": {
+      "source_file": "art/ui/route/packing/source.mjs",
+      "source_layers": [
+        "drawRivet",
+        "drawRivets"
+      ],
+      "size_px": [
+        12,
+        12
+      ],
+      "anchor_px": [
+        6,
+        6
+      ],
+      "recompose_rect_px": [
+        -6,
+        -6,
+        12,
+        12
+      ],
+      "export_file": "art/ui/route/packing/badge_trim_rivet.png",
+      "sha256": "cb8b9cd91da04c42ea8b12079309fec8b8ae0cc4f4c6dd9b0035c61ae4e3bde1",
+      "evidence": "art/ui/route/packing/evidence/README.md",
+      "status": "ready",
+      "source_gap": null,
+      "placement_space": "badge_2x"
+    },
+    "badge_trim_checkpoint_key": {
+      "source_file": "art/ui/route/packing/source.mjs",
+      "source_layers": [
+        "sectionMarks"
+      ],
+      "size_px": [
+        62,
+        120
+      ],
+      "anchor_px": [
+        31,
+        62
+      ],
+      "recompose_rect_px": [
+        -31,
+        -62,
+        62,
+        120
+      ],
+      "export_file": "art/ui/route/packing/badge_trim_checkpoint_key.png",
+      "sha256": "fb79371913cef438b3e615256d9ff21b0429b8808afd155e9d4a2972445ef024",
+      "evidence": "art/ui/route/packing/evidence/README.md",
+      "status": "ready",
+      "source_gap": null,
+      "placement_space": "badge_2x"
+    },
+    "path_reached_rail": {
+      "source_file": "art/ui/route/packing/source.mjs",
+      "source_layers": [
+        "guidePath",
+        "drawRail"
+      ],
+      "size_px": [
+        155,
+        263
+      ],
+      "anchor_px": [
+        19,
+        17
+      ],
+      "recompose_rect_px": [
+        -19,
+        -17,
+        155,
+        263
+      ],
+      "export_file": "art/ui/route/packing/path_reached_rail.json",
+      "sha256": "9c580f376ba21b86ddddeb33bca0fe693f4c6094dc7165ab48f05d93b9428723",
+      "evidence": "art/ui/route/packing/evidence/README.md",
+      "status": "ready",
+      "source_gap": null,
+      "placement_space": "path_segment_2x"
+    },
+    "path_locked_rail": {
+      "source_file": "art/ui/route/packing/source.mjs",
+      "source_layers": [
+        "guidePath",
+        "drawRail"
+      ],
+      "size_px": [
+        155,
+        263
+      ],
+      "anchor_px": [
+        19,
+        17
+      ],
+      "recompose_rect_px": [
+        -19,
+        -17,
+        155,
+        263
+      ],
+      "export_file": "art/ui/route/packing/path_locked_rail.json",
+      "sha256": "1a7aa602f891e1426b5e2455d409f84cc4ee02f0174ddcbf8dd13752a21f8642",
+      "evidence": "art/ui/route/packing/evidence/README.md",
+      "status": "ready",
+      "source_gap": null,
+      "placement_space": "path_segment_2x"
+    },
+    "path_reached_joint": {
+      "source_file": "art/ui/route/packing/source.mjs",
+      "source_layers": [
+        "joiningShoe",
+        "fastener"
+      ],
+      "size_px": [
+        46,
+        22
+      ],
+      "anchor_px": [
+        23,
+        11
+      ],
+      "recompose_rect_px": [
+        -23,
+        -11,
+        46,
+        22
+      ],
+      "export_file": "art/ui/route/packing/path_reached_joint.json",
+      "sha256": "e29ef8fe2405e04f838fe2f7d777ae6b8be3a678eceddfab6c0f857435941c06",
+      "evidence": "art/ui/route/packing/evidence/README.md",
+      "status": "ready",
+      "source_gap": null,
+      "placement_space": "path_segment_2x"
+    },
+    "path_locked_joint": {
+      "source_file": "art/ui/route/packing/source.mjs",
+      "source_layers": [
+        "joiningShoe",
+        "fastener"
+      ],
+      "size_px": [
+        46,
+        22
+      ],
+      "anchor_px": [
+        23,
+        11
+      ],
+      "recompose_rect_px": [
+        -23,
+        -11,
+        46,
+        22
+      ],
+      "export_file": "art/ui/route/packing/path_locked_joint.json",
+      "sha256": "ce77ae568ec8f29e06e7decb84b3c3dd630daa4fa2327589d699addd5d4ce97d",
+      "evidence": "art/ui/route/packing/evidence/README.md",
+      "status": "ready",
+      "source_gap": null,
+      "placement_space": "path_segment_2x"
+    }
+  }
+}

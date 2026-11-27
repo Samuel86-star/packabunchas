@@ -37,7 +37,10 @@ test('background and resize cancel the focus without an accidental delayed entry
 });
 test('reduced motion starts directly and locked nodes stay inert',()=>{
  const {h,game}=fixture({reduced:true});try{
-  click(h,game,'level-7');assert.equal(game.getState().mode,'chapter');
+  const state=game.getState(),locked=state.route.points.find(point=>point.id===7);
+  assert.equal(locked.state,'locked');assert(!state.buttons.some(button=>button.id==='level-7'));
+  touchPoint(h,game,'TouchStart',{x:locked.x,y:locked.y});touchPoint(h,game,'TouchEnd',{x:locked.x,y:locked.y});
+  assert.equal(game.getState().mode,'chapter');
   click(h,game,'level-6',1,{settleRoute:false});assert.equal(game.getState().mode,'play');assert.equal(game.getState().routeDeparture,null);
  }finally{game.destroy();}
 });

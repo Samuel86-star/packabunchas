@@ -12,11 +12,11 @@ function progressStorage(cleared=2){
  const done=Object.fromEntries(ids.slice(0,cleared).map(id=>[id,true]));
  return new Map([[SAVE,JSON.stringify({schema:1,scope:'phase-one-development-slice',ids,cleared:done,independent:{},assisted:{},sessions:{},current:null,pendingResult:null,view:'route',importedFoundation:null})]]);
 }
-async function boot({storage=new Map(),width=320,height=568,safeBottom=0,capsuleCenter=null,fail=()=>false,audio=false}={}){
+async function boot({storage=new Map(),width=320,height=568,safeBottom=0,capsuleCenter=null,fail=()=>false,audio=false,settingsFailure=false,settingsImageFailure=false}={}){
  const listeners=new Map(),copy=[],audioPlayers=[],requestedImages=[];
- const ctx=new Proxy({measureText:value=>({width:String(value).length*7,actualBoundingBoxAscent:7,actualBoundingBoxDescent:2}),fillText:value=>copy.push(String(value)),createLinearGradient:()=>({addColorStop(){}})},{
+ const ctx=new Proxy({measureText:value=>({width:String(value).length*7,actualBoundingBoxAscent:7,actualBoundingBoxDescent:2}),fillText:value=>copy.push(String(value)),getTransform:()=>({a:1}),createLinearGradient:()=>({addColorStop(){}})},{
   get:(target,key)=>target[key]??(()=>{}),set:(target,key,value)=>{target[key]=value;return true;},
- });
+});
  function makeAudioPlayer(){const player={plays:0,pauses:0,paused:true,play(){this.plays++;this.paused=false;this.onPlayCallback?.();return Promise.resolve();},pause(){this.pauses++;this.paused=true;this.onPauseCallback?.();}};for(const name of ['Error','Play','Pause','Stop','Ended','TimeUpdate','Waiting'])player['on'+name]=callback=>{player['on'+name+'Callback']=callback;};audioPlayers.push(player);return player;}
  const audioHost=audio?{createInnerAudioContext:makeAudioPlayer,createWebAudioContext:()=>{throw Error('test has no WebAudio');}}:{};
  const capsuleY=capsuleCenter??(width>=390?42:32);
@@ -26,7 +26,8 @@ async function boot({storage=new Map(),width=320,height=568,safeBottom=0,capsule
   getStorageSync:key=>storage.get(key)||null,
   setStorageSync:(key,value)=>{if(fail(key))throw Error('injected storage failure');storage.set(key,value);},
   loadFont:path=>path.includes('storybook')?'Storybook Display':'Star Journal',
-  createImage:()=>{let src='';return {set src(value){src=value;requestedImages.push(value);},get src(){return src;}};},
+  loadSubpackage:options=>(typeof settingsFailure==='function'?settingsFailure():settingsFailure)?options.fail():options.success(),
+  createImage:()=>{let src='';return {width:260,height:346,set src(value){src=value;requestedImages.push(value);if(value.startsWith('settings-assets/')){if(typeof settingsImageFailure==='function'?settingsImageFailure(value):settingsImageFailure)this.onerror?.();else this.onload?.();}},get src(){return src;}};},
   ...audioHost,
  },{get:(target,key)=>target[key]??(key.startsWith('on')?listener=>listeners.set(key.slice(2),listener):undefined)});
  const runtime=await createPreview(wx,{getContext:()=>ctx}),state=runtime.state;
@@ -271,3 +272,30 @@ test('S03 failure location, offscreen focus and successful letter use the real s
 });
 
 export {boot,progressStorage,SAVE,wait};
+
+test('shared menu preserves preferences and board across cold launch, shields stray and dragged touches',async()=>{
+ const storage=new Map();let h=await boot({storage});
+ try{
+  await h.open('signal:01');h.drop('E',0,12);h.tap('menu');const before=h.state().session;
+  h.tap('toggle-music');h.tap('toggle-motion');
+  const sound=h.state().painted.hits.find(hit=>hit.id==='toggle-sound'),from={x:sound.x+10,y:sound.y+22};
+  h.drag(from,{x:from.x+30,y:from.y});assert.equal(h.state().ui.preferences.sound,true);
+  h.tapAt({x:10,y:250});assert.equal(h.state().ui.panel,'menu');assert.deepEqual(h.state().session,before);
+  h.listeners.get('Hide')();h.listeners.get('Show')();assert.equal(h.state().ui.panel,null);assert.deepEqual(h.state().session,before);
+  h.runtime.destroy();h=await boot({storage});assert.deepEqual(h.state().ui.preferences,{music:false,sound:true,reducedMotion:true});assert.deepEqual(h.state().session,before);
+  h.tap('menu');assert.equal(h.state().painted.settingsReady,true);h.tap('continue');assert.deepEqual(h.state().session,before);
+ }finally{h.runtime.destroy();}
+});
+
+test('shared menu package and image failures retain a safe exit and retry on reopen',async()=>{
+ for(const option of ['settingsFailure','settingsImageFailure']){
+  let failed=true;const h=await boot({[option]:()=>failed});
+  try{
+   await h.open('signal:01');const before=h.state().session;h.tap('menu');
+   assert.equal(h.state().painted.settingsReady,false);assert.equal(h.state().ui.settingsFailed,true);
+   assert.deepEqual(h.state().painted.hits.map(hit=>hit.id),['continue']);h.tapAt({x:12,y:240});assert.deepEqual(h.state().session,before);
+   h.tap('continue');failed=false;h.tap('menu');assert.equal(h.state().painted.settingsReady,true);assert.equal(h.state().ui.settingsFailed,false);
+   h.tap('toggle-sound');assert.equal(h.state().ui.preferences.sound,false);h.tap('continue');assert.deepEqual(h.state().session,before);
+  }finally{h.runtime.destroy();}
+ }
+});

@@ -72,7 +72,7 @@ legacyTest('route camera and fade never spend time, including resumed attempts',
 legacyTest('settings, hints, background and home pause time and reload preserves the remaining allowance',()=>{
   const f=boot(17),{h,game}=f;select(f);game.advanceTime(1200);
   for(const panel of ['menu','hint']){
-    click(h,game,panel);const remaining=game.getState().challenge.remaining;game.advanceTime(60000);assert.equal(game.getState().challenge.remaining,remaining);click(h,game,'modal-dismiss');
+    click(h,game,panel);const remaining=game.getState().challenge.remaining;game.advanceTime(60000);assert.equal(game.getState().challenge.remaining,remaining);click(h,game,panel==='menu'?'modal-resume':'modal-dismiss');
   }
   h.trigger('Hide');const left=game.getState().challenge.remaining;h.advanceTimers(60000);game.advanceTime(60000);assert.equal(game.getState().challenge.remaining,left);assert.equal(h.frames.size,game.getState().ambient.active?1:0);h.trigger('Show');h.flushFrame();
   click(h,game,'menu');returnHome(h,game);const homeLeft=game.getState().challenge.remaining;game.advanceTime(60000);assert.equal(game.getState().challenge.remaining,homeLeft);

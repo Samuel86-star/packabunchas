@@ -48,9 +48,9 @@ try{
   await tap('friends');await sample('friends');await tap('page-home');await page.waitForTimeout(550);
   await tap('home-album');await sample('album');await tap('album-card-1');await sample('postcard');
   await tap('page-home');await page.waitForTimeout(550);await tap('home-continue');await sample('play');
-  await tap('menu');await tap('modal-motion');await tap('modal-dismiss');await page.waitForTimeout(200);
+  await tap('menu');await tap('modal-motion');await tap('modal-resume');await page.waitForTimeout(200);
   const still=await page.screenshot();await page.waitForTimeout(600);assert(still.equals(await page.screenshot()),'reduced motion must stop all idle painting');
-  assert(!(await state()).ambient.active);await tap('menu');await tap('modal-motion');await tap('modal-dismiss');await page.waitForTimeout(100);
+  assert(!(await state()).ambient.active);await tap('menu');await tap('modal-motion');await tap('modal-resume');await page.waitForTimeout(100);
   assert((await state()).ambient.active);
   const video=page.video();await context.close();if(video)await video.saveAs(`${out}/${tag}-motion.webm`);
  }

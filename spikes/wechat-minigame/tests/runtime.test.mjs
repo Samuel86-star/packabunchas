@@ -85,7 +85,7 @@ test('canvas buttons bind to the pressing finger and rotate, undo and confirmed 
   const rotate=game.getState().buttons.find(button=>button.id==='rotate'),center={x:rotate.x+rotate.w/2,y:rotate.y+rotate.h/2},before=game.getState().pieces[0].rotation;
   touchPoint(h,game,'TouchStart',center,3);touchPoint(h,game,'TouchEnd',center,4);assert.equal(game.getState().pieces[0].rotation,before);touchPoint(h,game,'TouchEnd',center,3);h.flushFrame();assert.equal(game.getState().pieces[0].rotation,(before+1)%4);
   while(game.getState().pieces[0].rotation!==0)click(h,game,'rotate');dragPiece(h,game,'A',LEVELS[0].solution.A);click(h,game,'undo');assert.equal(game.getState().pieces[0].placed,null);
-  dragPiece(h,game,'A',LEVELS[0].solution.A);click(h,game,'menu');click(h,game,'modal-3');click(h,game,'modal-1');assert.equal(game.getState().pieces[0].placed,null);assert.equal(game.getState().undoCount,0);
+  dragPiece(h,game,'A',LEVELS[0].solution.A);click(h,game,'menu');click(h,game,'modal-restart-confirm');click(h,game,'modal-1');assert.equal(game.getState().pieces[0].placed,null);assert.equal(game.getState().undoCount,0);
   assert(h.audioStarts>0);assert(h.audioDisconnects>0);game.destroy();
 });
 

@@ -54,6 +54,7 @@ test('J07 first teaching uses its authored rotation copy',()=>{const session=fix
 
 test('J01 top teaching and hints never reveal before active display, then share one real 0 degree sample and target',()=>{
  const session=fixture('J01');let {out}=draw(session);assert.equal(out.parts.topKind,'teaching');assert.ok(out.hits.some(hit=>hit.id==='teaching-skip'));assert.equal(out.view.count,3);
+ for(const [w,h]of [[320,568],[390,844]]){const {out:teaching}=draw(session,w,h),skip=teaching.hits.find(hit=>hit.id==='teaching-skip'),copy=teaching.textMetrics.find(item=>item.text===teaching.view.teachingCopy.text);assert.ok(copy.rect.x+copy.rect.w<=skip.x-8,'Teaching copy reserves its skip button');}
  session.dispatch({type:'teaching-hide',skip:true});session.dispatch({type:'hint'});session.dispatch({type:'hint-next'});session.dispatch({type:'hint-next'});({out}=draw(session));assert.equal(out.parts.topKind,'hint');assert.equal(out.parts.hintSample,null);assert.equal(out.parts.answerSlot,null);assert.ok(out.hits.some(hit=>hit.id==='hint-reveal'));
  session.dispatch({type:'hint-reveal'});({out}=draw(session));assert.equal(out.parts.hintSample.id,'J01-r0c1');assert.equal(out.parts.hintSample.turn,0);assert.deepEqual(out.parts.answerSlot,{row:0,col:1});assert.equal(out.hits.some(hit=>hit.id==='hint-reveal'),false);assert.equal(out.view.count,3);
 });

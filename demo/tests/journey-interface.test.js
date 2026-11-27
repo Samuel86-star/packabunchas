@@ -35,7 +35,8 @@ for(const [w,h]of [[320,480],[320,568],[375,667],[390,844],[428,926]])test(`${w}
       checkTargets(s,[id>1?'chapter-'+(id-1):'chapter-edge--1',id<6?'chapter-'+(id+1):'chapter-edge-1']);
     }
     s.game.action('menu');checkTargets(s,['modal-sound','modal-motion','modal-dismiss']);assert(!s.game.getState().buttons.some(b=>['preview-route','modal-home'].includes(b.id)));
-    s.game.action('preview-route');assert.equal(s.game.getState().mode,'preview-route');
+    s.game.action('preview-route');assert.equal(s.game.getState().mode,'chapter','settings blocks hidden navigation');
+    s.game.action('close');s.game.action('preview-route');assert.equal(s.game.getState().mode,'preview-route');
     s.game.action('preview-exit');s.game.action('close');
     s.game.action('chapter:2');assert(!s.game.getState().buttons.find(b=>b.id==='chapter-3').disabled);
     s.game.action('chapter:6');assert(s.game.getState().buttons.find(b=>b.id==='level-51').disabled);assert(!s.game.getState().buttons.find(b=>b.id==='postcard').disabled);

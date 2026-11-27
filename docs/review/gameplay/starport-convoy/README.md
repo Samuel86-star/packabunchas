@@ -1,4 +1,8 @@
-# 星港编队 · 原型验收
+# 星港编队 · 验收
+
+[Godot 双尺寸图册、三档有声演出与回归，待主美复核](godot/README.md)
+
+## 独立网页原型
 
 [研发接入](../../../dev/gameplay/starport-convoy/README.md) · [旧设计图册哈希](design-atlas-evidence.json) · [共用开场与专项验收](../../../game-design/gameplay/opening-development.md)
 

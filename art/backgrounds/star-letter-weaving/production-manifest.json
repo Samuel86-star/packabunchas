@@ -1,0 +1,212 @@
+{
+  "kind": "s01-layered-workbench-production-draft",
+  "status": "native-assets-delivered-art-signoff-pending",
+  "productionSizePx": [
+    1440,
+    3116
+  ],
+  "pixelRatio": 2,
+  "coreRectPx": [
+    0,
+    96,
+    1440,
+    2560
+  ],
+  "sourceProof": {
+    "geometry": "independent authored vector underpainting, 18 planks, 3 uprights, diagonal brace and hardware groups at actual 1440x3116 coordinates",
+    "fullImageUpscaling": false,
+    "grainCrop": {
+      "file": "source/timber-grain-native.png",
+      "source": "source/timber-material-study-native.png",
+      "sourceNativeSize": [
+        718,
+        2188
+      ],
+      "rectXYWH": [
+        100,
+        350,
+        480,
+        64
+      ],
+      "sampling": "1:1; mirrored 960x128 native pattern; no enlargement"
+    },
+    "generationLimitation": "Native image-generation output did not satisfy requested resolution/aspect. The full study is material provenance only, not the production background. Final background is an explicitly authorized editable reconstruction, not a claimed native generative painting.",
+    "lampNative": {
+      "file": "source/lamp-body-generated.png",
+      "pixelSize": [
+        1254,
+        1254
+      ],
+      "exportSampling": "reduction only; SVG preserves native source pixels and editable pane alpha masks"
+    }
+  },
+  "lampRegistration": {
+    "allCanvasesPx": [
+      320,
+      320
+    ],
+    "sharedAnchorPx": [
+      288,
+      149
+    ],
+    "drawOrder": [
+      "lamp_wood_light",
+      "lamp_body",
+      "lamp_wick"
+    ],
+    "woodLightAlphaOutsideCanvas": 0,
+    "hostExclusions": "The Godot wood-light layer is clipped above the objective panel. Native WeChat capsule placement requires device verification.",
+    "referenceFullCanvasPlacement": {
+      "topLeftPx": [
+        1144,
+        -10
+      ],
+      "sizePx": [
+        240,
+        240
+      ]
+    },
+    "placementPolicy": "Independent UI anchor; never inherit background crop shift."
+  },
+  "assets": [
+    {
+      "id": "workbench_clean",
+      "file": "workbench_clean@2x.png",
+      "pixelSize": [
+        1440,
+        3116
+      ],
+      "bytes": 3964293,
+      "sha256": "918d82b1faa931dadc5cabb26555a2559598c98eba1f7ec5a04c44691c784b43",
+      "hasAlpha": true,
+      "source": "s01-workbench-layered.svg",
+      "sourceKind": "native-vector-reconstruction-with-native-raster-grain",
+      "anchorPx": [
+        0,
+        0
+      ],
+      "sourceSha256": "bfafc55c68b2770b08b5151e6e98d1f2c97135e7f225986c4714fbd02e3a3cf7"
+    },
+    {
+      "id": "lamp_body",
+      "file": "lamp_body@2x.png",
+      "pixelSize": [
+        320,
+        320
+      ],
+      "bytes": 114901,
+      "sha256": "6c250bdc6c53b2eae23900a5ae2e884412338b554f895f987bdd05be187bdb42",
+      "hasAlpha": true,
+      "source": "lamp_body.svg",
+      "sourceKind": "generated-native-shell-with-editable-glass-opacity-mask",
+      "anchorPx": [
+        288,
+        149
+      ],
+      "sourceSha256": "807498fec335b6f967a9cf16649724fe5a1d24aca2cb02aa18f308bbbd45cd8f"
+    },
+    {
+      "id": "lamp_wick",
+      "file": "lamp_wick@2x.png",
+      "pixelSize": [
+        320,
+        320
+      ],
+      "bytes": 23108,
+      "sha256": "73f7a4a954f90ac55aae988ca80985ccee18c301667e7165567cd3c1a33c47c7",
+      "hasAlpha": true,
+      "source": "lamp_wick.svg",
+      "sourceKind": "native-vector-light-layer",
+      "anchorPx": [
+        288,
+        149
+      ],
+      "sourceSha256": "86ffa7392cbda83d65dde6cc638bd413cd499a876da9ffcaf485b5f8ba97cba4"
+    },
+    {
+      "id": "lamp_wood_light",
+      "file": "lamp_wood_light@2x.png",
+      "pixelSize": [
+        320,
+        320
+      ],
+      "bytes": 27670,
+      "sha256": "cc135dd8e0b68ba0bece6ecad7b73c3e16c5b2a995fecc016b5ecc28e0e05f48",
+      "hasAlpha": true,
+      "source": "lamp_wood_light.svg",
+      "sourceKind": "polished-local-amber-falloff-editable-svg",
+      "anchorPx": [
+        288,
+        149
+      ],
+      "sourceSha256": "f996008dd152bc8a209f68a3b8791834421776721da643e24d34da27c7cc7526",
+      "pixelRatio": 2,
+      "visibleBoundsLTRB": [
+        1,
+        1,
+        302,
+        315
+      ]
+    }
+  ],
+  "limitations": [
+    "Reconstructed beam and rivet edges are cleaner than painterly master; needs art signoff at both runtime viewports.",
+    "Lamp shell is separately generated, not an exact crop of master; silhouette identity requires final visual signoff.",
+    "No native WeChat or runtime verification performed by asset author."
+  ],
+  "validation": {
+    "checks": [
+      {
+        "id": "workbench_clean",
+        "dimensions": true,
+        "hash": true,
+        "sourceExportPixelsIdentical": true,
+        "alphaRange": [
+          255,
+          255
+        ]
+      },
+      {
+        "id": "lamp_body",
+        "dimensions": true,
+        "hash": true,
+        "sourceExportPixelsIdentical": true,
+        "alphaRange": [
+          0,
+          254
+        ]
+      },
+      {
+        "id": "lamp_wick",
+        "dimensions": true,
+        "hash": true,
+        "sourceExportPixelsIdentical": true,
+        "alphaRange": [
+          0,
+          255
+        ]
+      },
+      {
+        "id": "lamp_wood_light",
+        "dimensions": true,
+        "hash": true,
+        "sourceExportPixelsIdentical": true,
+        "alphaRange": [
+          0,
+          117
+        ]
+      }
+    ],
+    "sourceExportRoundtrip": "all pixel-identical",
+    "visualInspectedBackgroundViewports": [
+      [
+        320,
+        568
+      ],
+      [
+        390,
+        844
+      ]
+    ]
+  }
+}

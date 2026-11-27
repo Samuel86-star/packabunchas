@@ -2,21 +2,21 @@
 
 [返回设计目录](../README.md) · [浏览完整界面总览](../index.html) · [星港编队设计稿](../gameplay/starport-convoy/ui-art/README.md)
 
-本页整理当前图册；大厅认可母版与关卡地图新稿保持设计身份；大厅拼装实装另见[真实图册](../home/implementation/index.html)；船舱已接正式生产界面，设计母版与真实运行图分开；其余系统保留当前运行截图。正式内容为60关；图册按系统和关键状态组织，**不是每一关各一张截图**。
+本页整理当前图册；大厅、五站选关及共用设置以已确认的 Godot 实现为准；旧客户端的大厅记录另见[微信运行图册](../../review/home/runtime/index.html)；船舱已接正式生产界面，设计母版与真实运行图分开；其余系统保留当前运行截图。正式内容为60关；图册按系统和关键状态组织，**不是每一关各一张截图**。
 
-共用系统30个场景、60张运行截图的最新采集时间与哈希见[采集清单](screenshots.json)；packing另有三尺寸90张代表图，见[运行验证记录](../../review/gameplay/packing/runtime/verification.json)。大厅12张生成式设计图、地图32张共用母版设计图与packing生产母版均不计作运行证据。运行截图来自当前微信构建的Chromium Canvas适配层、隔离存档，非实体微信手机。
+共用系统原采集的30个场景、60张运行截图及哈希见[采集清单](screenshots.json)；其中设置已由[当前共用设置验收](../../review/settings/README.md)替换，旧清单不代表新版菜单；packing另有三尺寸90张代表图，见[运行验证记录](../../review/gameplay/packing/runtime/verification.json)。大厅与船舱的认可美术母版各自链接运行验收。运行截图来自当前微信构建的Chromium Canvas适配层、隔离存档，非实体微信手机。
 
 ## 八个系统图册
 
 | 系统 | 图册 | 核心状态图 | 尺寸对照 |
 | --- | --- | --- | --- |
 | 资源加载与重试 | [浏览](../systems/loading/index.html) | [状态总图](../systems/loading/states-sheet.png) | [标准屏／小屏](../systems/loading/sizes-sheet.png) |
-| 大厅母版（设计示意，与实装分开） | [浏览](../home/runtime/index.html) | [状态总图](../home/runtime/states-sheet.png) | [标准屏／小屏](../home/runtime/sizes-sheet.png) |
-| 星际航线 | [浏览](../route/index.html) | [状态总图](../route/states-sheet.png) | [标准屏／小屏](../route/sizes-sheet.png) |
+| 暖光船坞首页 | [入口与状态规则](../home/PRD.md) | [正式母版与挂点](../../../art/backgrounds/home/lobby-master.md) | [Godot 两档实采](../../review/home/godot/README.md) |
+| 关卡地图 | [五站接入](../route/README.md) | [封板构图与四态](../route/map-layout.md#五张地图并排对照) | [双尺寸低保真](../route/map-layout.md#百关选关页低保真) |
 | 船舱拼装 · 慢想 | [运行图册](../../review/gameplay/packing/runtime/index.html) | [状态记录](../../review/gameplay/packing/runtime/states.json) | [三尺寸证据](../../review/gameplay/packing/runtime/verification.json) |
 | 伙伴手记与归队 | [浏览](../systems/friends/index.html) | [状态总图](../systems/friends/states-sheet.png) | [标准屏／小屏](../systems/friends/sizes-sheet.png) |
 | 旅途相册与明信片 | [浏览](../systems/album/index.html) | [状态总图](../systems/album/states-sheet.png) | [标准屏／小屏](../systems/album/sizes-sheet.png) |
-| 设置与玩法说明 | [浏览](../systems/settings/index.html) | [状态总图](../systems/settings/states-sheet.png) | [标准屏／小屏](../systems/settings/sizes-sheet.png) |
+| 设置与玩法说明 | [设置入口](../settings/README.md) | [美术与素材](../settings/README.md#美术与素材) | [当前标准屏／小屏实采](../../review/settings/README.md) |
 | 跨星飞行 | [浏览](../systems/travel/index.html) | [状态总图](../systems/travel/states-sheet.png) | [标准屏／小屏](../systems/travel/sizes-sheet.png) |
 
 ## 资源加载与重试
@@ -26,34 +26,13 @@
 | 资源加载 · 准备旅途 | [查看](../systems/loading/screenshots/390-loading.png) | [查看](../systems/loading/screenshots/320-loading.png) |
 | 资源加载失败 · 重试 | [查看](../systems/loading/screenshots/390-loading-failed.png) | [查看](../systems/loading/screenshots/320-loading-failed.png) |
 
-## 首页 · 新视觉设计示意
+## 首页 · 五玩法美术母版
 
-以下12张由 imagegen 按旧状态内容重绘；不属于运行截图。小屏独立生成，不代表触区或微信实机验证。
+[当前产品规则](../home/PRD.md) · [正式母版](../../../art/backgrounds/home/lobby-master.md) · [旧环形档案](../../review/home/legacy-art/README.md)
 
-| 场景 | 标准屏390×844 | 小屏320×568 |
-| --- | --- | --- |
-| 首页 | [查看](../home/runtime/screenshots/390-home.png) | [查看](../home/runtime/screenshots/320-home.png) |
-| 首页 · 待机表情与暖光示意 | [查看](../home/runtime/screenshots/390-home-living.png) | [查看](../home/runtime/screenshots/320-home-living.png) |
-| 首页 · 旅途中 | [查看](../home/runtime/screenshots/390-home-progress.png) | [查看](../home/runtime/screenshots/320-home-progress.png) |
-| 首页 · 完成12关，继续13关 | [查看](../home/runtime/screenshots/390-home-chapter.png) | [查看](../home/runtime/screenshots/320-home-chapter.png) |
-| 首页 · 全部通关 | [查看](../home/runtime/screenshots/390-home-complete.png) | [查看](../home/runtime/screenshots/320-home-complete.png) |
-| 首页 · 原始记录保护 | [查看](../home/runtime/screenshots/390-home-save-protected.png) | [查看](../home/runtime/screenshots/320-home-save-protected.png) |
+## 五站独立选关
 
-## 星际航线（共用母版设计示意，未实装）
-
-| 场景 | 标准屏390×844 | 小屏320×568 |
-| --- | --- | --- |
-| 航线 · 初次出发 | [查看](../route/screenshots/390-route-fresh.png) | [查看](../route/screenshots/320-route-fresh.png) |
-| 航线 · 旅途中 | [查看](../route/screenshots/390-route-progress.png) | [查看](../route/screenshots/320-route-progress.png) |
-| 航线 · 当前17关与未来关卡 | [查看](../route/screenshots/390-route-hierarchy.png) | [查看](../route/screenshots/320-route-hierarchy.png) |
-| 航线 · 已通关、出发与未解锁 | [查看](../route/screenshots/390-route-status.png) | [查看](../route/screenshots/320-route-status.png) |
-| 航线 · 15与16关岛屿间距 | [查看](../route/screenshots/390-route-spacing.png) | [查看](../route/screenshots/320-route-spacing.png) |
-| 航线 · 出发镜头推进 | [查看](../route/screenshots/390-route-focus.png) | [查看](../route/screenshots/320-route-focus.png) |
-| 航线 · 章节未解锁 | [查看](../route/screenshots/390-route-locked.png) | [查看](../route/screenshots/320-route-locked.png) |
-| 航线 · 星环终点 | [查看](../route/screenshots/390-route-ring.png) | [查看](../route/screenshots/320-route-ring.png) |
-| 薄荷星航线 | [查看](../route/screenshots/390-route-1.png) | [查看](../route/screenshots/320-route-1.png) |
-| 双子星航线 | [查看](../route/screenshots/390-route-5.png) | [查看](../route/screenshots/320-route-5.png) |
-| 晨光星航线 | [查看](../route/screenshots/390-route-6.png) | [查看](../route/screenshots/320-route-6.png) |
+[双尺寸低保真与定稿](../route/map-layout.md) · [选关与返回流程](../route/route-flow.md) · [现行 Godot 实采](../route/README.md)
 
 ## 船舱拼装 · 慢想
 
@@ -103,13 +82,7 @@
 
 ## 设置与玩法说明
 
-| 场景 | 标准屏390×844 | 小屏320×568 |
-| --- | --- | --- |
-| 首页设置 | [查看](../systems/settings/screenshots/390-settings-home.png) | [查看](../systems/settings/screenshots/320-settings-home.png) |
-| 航线设置 | [查看](../systems/settings/screenshots/390-settings-route.png) | [查看](../systems/settings/screenshots/320-settings-route.png) |
-| 局内设置 | [查看](../systems/settings/screenshots/390-settings-play.png) | [查看](../systems/settings/screenshots/320-settings-play.png) |
-| 玩法说明 | [查看](../systems/settings/screenshots/390-rules.png) | [查看](../systems/settings/screenshots/320-rules.png) |
-| 重开确认 | [查看](../systems/settings/screenshots/390-restart.png) | [查看](../systems/settings/screenshots/320-restart.png) |
+正式大厅、船舱、现有 B／J／C 地图与局内，以及独立星讯试玩的共用菜单、真实偏好与返回行为，统一查看[当前运行验收](../../review/settings/README.md)。认可设计另见[设置美术](../settings/README.md)；实体微信手机仍待验收。
 
 ## 跨星飞行
 

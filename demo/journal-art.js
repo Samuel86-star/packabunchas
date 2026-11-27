@@ -1,11 +1,13 @@
 import {loadGameArt} from './art-assets.js';
 import {PACKING_ART_ASSETS} from './packing-art.js';
+import {SETTINGS_ART_ASSETS} from './settings-art.js';
 
 // Blank material layers only; live labels, numbers, icons and puzzle states are painted separately.
 // keepRegions removes unused atlas artwork without changing crop coordinates.
 // Source dimensions are retained so approved mockup crop coordinates survive packaging.
 export const JOURNAL_ART_ASSETS=Object.freeze([
   ...PACKING_ART_ASSETS,
+  ...SETTINGS_ART_ASSETS,
   {id:'journal-home-ui',file:'home-ui.png',source:'assets/art/journal-source/home/handmade/lobby-material-components.png',sourceWidth:1024,sourceHeight:1536,keepRegions:[[180,14,730,265],[36,282,950,637],[65,926,890,204],[162,1138,690,204],[42,1354,938,171],[48,26,116,116]],maxEdge:944,pngColors:128},
   {id:'journal-home-icons',file:'home-icons.png',source:'assets/art/journal-source/home/handmade/approved-lobby-reference.png',sourceWidth:854,sourceHeight:1842,keepRegions:[[130,1610,135,110],[350,1610,120,110],[590,1610,125,110]],crop:[130,1610,590,110],maxEdge:590},
   {id:'journal-play-sky',file:'play-sky.jpg',source:'assets/art/journal-source/play/handmade/watercolor-sky.png',sourceWidth:941,sourceHeight:1672,maxEdge:1280,jpegQuality:72,jpegOptimized:true},

@@ -1,5 +1,7 @@
 # 审计记录
 
+[加载页与环形工作船坞的真机适配复盘](loading-home-device-fit.md)记录了长屏露底和动效后入口消失的发现过程、复测范围，以及下一页的验收做法。
+
 ## Linear 跟踪映射
 
 2026-10-30 已同步到 [packabunchas · 星际拼客](https://linear.app/maerun/project/packabunchas-136f861352aa)。同步前读取项目全部任务（含归档），当时只有既有加固任务MAE-70；本次新增5项，保留并关联MAE-70，未重复创建。后续按下表ID更新，不仅按标题另建。

@@ -1,0 +1,226 @@
+{
+  "route": "packing",
+  "stationName": "船舱拼装",
+  "stage": "ramp-off",
+  "actionLabel": "继续",
+  "sharedPlaceholder": [
+    "four-state badge base",
+    "green-gold check",
+    "padlock",
+    "action tag",
+    "back/settings navigation",
+    "host capsule"
+  ],
+  "productionLayers": [
+    {
+      "key": "scene_tile",
+      "export_file": "art/backgrounds/route/packing/scene_tile.png",
+      "recompose_rect_px": [
+        0,
+        0,
+        1440,
+        3463
+      ],
+      "z_order": 0,
+      "group": "scene"
+    },
+    {
+      "key": "berth_lantern_static",
+      "export_file": "art/backgrounds/route/packing/berth-lantern-static.png",
+      "recompose_rect_px": [
+        1210,
+        213,
+        199,
+        203
+      ],
+      "z_order": 10,
+      "group": "light"
+    },
+    {
+      "key": "rocket_fixed_body",
+      "export_file": "art/backgrounds/route/packing/paint_rocket_fixed_body.png",
+      "recompose_rect_px": [
+        1129,
+        673,
+        311,
+        1068
+      ],
+      "z_order": 10,
+      "group": "rocket"
+    },
+    {
+      "key": "rocket_panel",
+      "export_file": "art/backgrounds/route/packing/paint_rocket_panel.png",
+      "recompose_rect_px": [
+        1173,
+        1305,
+        131,
+        136
+      ],
+      "z_order": 10,
+      "group": "rocket"
+    },
+    {
+      "key": "rocket_porthole_glass",
+      "export_file": "art/backgrounds/route/packing/paint_rocket_porthole_glass.png",
+      "recompose_rect_px": [
+        1227,
+        1114,
+        134,
+        133
+      ],
+      "z_order": 10,
+      "group": "rocket"
+    },
+    {
+      "key": "rocket_porthole_light",
+      "export_file": "art/backgrounds/route/packing/rocket_porthole_light.png",
+      "recompose_rect_px": [
+        1236,
+        1124,
+        116,
+        127
+      ],
+      "z_order": 10,
+      "group": "light"
+    },
+    {
+      "key": "rocket_movable_glow",
+      "export_file": "art/backgrounds/route/packing/rocket_movable_glow.png",
+      "recompose_rect_px": [
+        1198,
+        1084,
+        191,
+        199
+      ],
+      "z_order": 10,
+      "group": "light"
+    },
+    {
+      "key": "rocket_hatch_interior",
+      "export_file": "art/backgrounds/route/packing/paint_rocket_hatch_interior.png",
+      "recompose_rect_px": [
+        1180,
+        1478,
+        106,
+        171
+      ],
+      "z_order": 10,
+      "group": "rocket"
+    },
+    {
+      "key": "occluder_hatch_frame",
+      "export_file": "art/backgrounds/route/packing/occluder_hatch_frame.png",
+      "recompose_rect_px": [
+        1168,
+        1457,
+        137,
+        208
+      ],
+      "z_order": 30,
+      "group": "frame"
+    }
+  ],
+  "viewport": {
+    "width": 320,
+    "height": 568
+  },
+  "total": 24,
+  "current": 18,
+  "offset": 322.74666666666667,
+  "tileHeight": 769.5555555555555,
+  "pitch": 92.39999999999999,
+  "navigation": {
+    "backY": 49,
+    "settingsY": 49,
+    "capsuleY": 49,
+    "titleY": 49,
+    "titleCenter": 164.0487804878049,
+    "settingsInkRight": 105.59756097560975,
+    "capsuleInkLeft": 222.5,
+    "capsuleX": 223
+  },
+  "centerWorld": 0.8404158244296852,
+  "focusY": 324,
+  "scene": {
+    "x": 0,
+    "y": 0,
+    "w": 320,
+    "h": 568
+  },
+  "maxOffset": 1742,
+  "modal": null,
+  "lastAction": null,
+  "backgroundPhase": -0.315365,
+  "stageLane": {
+    "left": 89.60000000000001,
+    "right": 230.39999999999998
+  },
+  "currentCue": null,
+  "faceLoaded": true,
+  "navShadeBottom": 112,
+  "badgeExtent": 34,
+  "sectionNode": 20,
+  "seams": [],
+  "visible": [
+    {
+      "n": 16,
+      "status": "已通关",
+      "x": 184,
+      "y": 508.79999999999995
+    },
+    {
+      "n": 17,
+      "status": "已通关",
+      "x": 136,
+      "y": 416.4
+    },
+    {
+      "n": 18,
+      "status": "继续",
+      "x": 184,
+      "y": 324
+    },
+    {
+      "n": 19,
+      "status": "锁定",
+      "x": 136,
+      "y": 231.5999999999999
+    },
+    {
+      "n": 20,
+      "status": "锁定",
+      "x": 184,
+      "y": 139.19999999999993
+    },
+    {
+      "n": 21,
+      "status": "锁定",
+      "x": 136,
+      "y": 46.799999999999955
+    }
+  ],
+  "hits": [
+    {
+      "id": "level-16",
+      "x": 158,
+      "y": 482.79999999999995,
+      "w": 52,
+      "h": 52
+    },
+    {
+      "id": "level-17",
+      "x": 110,
+      "y": 390.4,
+      "w": 52,
+      "h": 52
+    },
+    {
+      "id": "level-18",
+      "x": 158,
+      "y": 298,
+      "w": 52,
+      "h": 52
+    }
+  ]
+}

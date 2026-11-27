@@ -73,8 +73,8 @@ try{for(const native of [false,true]){
   if(scene==='play'){await tap('page-home');await tap('home-continue');}
   await sample(scene,'normal',duration);
   await tap('menu');await sample(scene,'modal',1000);
-  await tap('modal-motion');await tap('modal-dismiss');await sample(scene,'reduced',1000);
-  await tap('menu');await tap('modal-motion');await tap('modal-dismiss');
+  await tap('modal-motion');await tap(scene==='play'?'modal-resume':'modal-dismiss');await sample(scene,'reduced',1000);
+  await tap('menu');await tap('modal-motion');await tap(scene==='play'?'modal-resume':'modal-dismiss');
  }
  await context.close();
 }}finally{await browser.close();}

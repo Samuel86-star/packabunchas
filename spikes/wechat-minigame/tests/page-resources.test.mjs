@@ -56,6 +56,29 @@ test('packing material atlases resolve from journey and a failed texture retries
  }finally{game.destroy();}
 });
 
+test('P04 gates the first playable frame on both on-demand hangar textures',()=>{
+ const saved=saveForLevel(catalog.levels[3]);
+ const {h,game}=createFixture({loadArt:false,seed:new Map([[SAVE_KEY,JSON.stringify(saved)]])});
+ try{
+  complete(h,game);
+  assert(!h.images.some(i=>i.src.includes('packing-hangar-assets/')));
+  click(h,game,'home-continue');
+  const scene=h.images.find(i=>i.src.endsWith('hangar-scene.jpg'));
+  assert(scene&&h.images.some(i=>i.src.endsWith('hangar-hull.png')));
+  assert(!game.getState().buttons.some(b=>b.id==='hint'));
+  scene.onerror();h.completeImages();h.flushFrame(0);
+  assert.deepEqual(game.getState().resources.failed,['pk-hangar-scene']);
+  const imageCount=h.images.length;
+  click(h,game,'retry-art');assert.equal(h.images.length,imageCount+1);
+  complete(h,game);
+  const ready=game.getState();
+  assert.equal(ready.level.id,4);
+  assert.deepEqual(ready.packingMetrics.missingAssets,[]);
+  assert(ready.buttons.some(b=>b.id==='hint'));
+  assert(!ready.buttons.some(b=>b.id==='packing-inspect'));
+ }finally{game.destroy();}
+});
+
 test('pending old result starts with its postcard demand, never waits for unrelated home art',()=>{
  const level=catalog.levels[11],saved=saveForLevel(level,{placements:level.solution});saved.cleared[12]=true;saved.pendingResult={levelId:12,first:true,independent:true,stage:'postcard'};
  const {h,game}=createFixture({loadArt:false,seed:new Map([[SAVE_KEY,JSON.stringify(saved)]])});

@@ -1,0 +1,156 @@
+{
+  "styleAnchor": "art/concepts/bridge-workshop/board/style-anchor-concept.png",
+  "production": "ImageGen painted sources with deterministic layer and cutout exports",
+  "assets": [
+    {
+      "id": "bridge_truck_iso",
+      "file": "art/ui/bridge-workshop/bridge_truck_iso@2x.png",
+      "target_path": "art/ui/bridge-workshop/bridge_truck_iso@2x.png",
+      "raw_path": "art/ui/bridge-workshop/source/props-generation.png",
+      "dimensions": [
+        256,
+        216
+      ],
+      "format": "png",
+      "transparent": true,
+      "alpha_strategy": "native alpha",
+      "sha256": "1842646f02194762df279f01d736d416dee749dd9af986ab888413d3ff1b3770",
+      "promptFile": "art/ui/bridge-workshop/source/prompt.txt"
+    },
+    {
+      "id": "bridge_skiff_iso",
+      "file": "art/ui/bridge-workshop/bridge_skiff_iso@2x.png",
+      "target_path": "art/ui/bridge-workshop/bridge_skiff_iso@2x.png",
+      "raw_path": "art/ui/bridge-workshop/source/props-generation.png",
+      "dimensions": [
+        256,
+        216
+      ],
+      "format": "png",
+      "transparent": true,
+      "alpha_strategy": "native alpha",
+      "sha256": "412e1b1b3aded66c97378a0c4866e2a363cdc48542ff5451575753b4e68886ea",
+      "promptFile": "art/ui/bridge-workshop/source/prompt.txt"
+    },
+    {
+      "id": "bridge_pass_seal",
+      "file": "art/ui/bridge-workshop/bridge_pass_seal@2x.png",
+      "target_path": "art/ui/bridge-workshop/bridge_pass_seal@2x.png",
+      "raw_path": "art/ui/bridge-workshop/source/props-generation.png",
+      "dimensions": [
+        256,
+        256
+      ],
+      "format": "png",
+      "transparent": true,
+      "alpha_strategy": "native alpha",
+      "sha256": "280a0866fd76daa86e06a55b64a53463aa781ac3cb71518d30e2b4048ec2110d",
+      "promptFile": "art/ui/bridge-workshop/source/prompt.txt"
+    },
+    {
+      "id": "bridge_emblem",
+      "file": "art/ui/bridge-workshop/bridge_emblem@2x.png",
+      "target_path": "art/ui/bridge-workshop/bridge_emblem@2x.png",
+      "raw_path": "art/ui/bridge-workshop/source/props-generation.png",
+      "dimensions": [
+        128,
+        128
+      ],
+      "format": "png",
+      "transparent": true,
+      "alpha_strategy": "native alpha",
+      "sha256": "4b7898bc3d87ae0a41df791832b3d5d853d1033d6bba31472d0f31f2ba836b80",
+      "promptFile": "art/ui/bridge-workshop/source/prompt.txt"
+    },
+    {
+      "id": "straighten_enamel_idle",
+      "file": "art/ui/bridge-workshop/straighten_enamel_idle@2x.png",
+      "target_path": "art/ui/bridge-workshop/straighten_enamel_idle@2x.png",
+      "raw_path": "art/ui/bridge-workshop/source/controls-generation.png",
+      "dimensions": [
+        176,
+        72
+      ],
+      "format": "png",
+      "transparent": true,
+      "alpha_strategy": "native alpha",
+      "sha256": "6e9bc0a92571d07301ab9e2d8a647aa4e01f8062fdf8727e6672091ff3dfbf73",
+      "promptFile": "art/ui/bridge-workshop/source/controls-prompt.txt"
+    },
+    {
+      "id": "straighten_enamel_pressed",
+      "file": "art/ui/bridge-workshop/straighten_enamel_pressed@2x.png",
+      "target_path": "art/ui/bridge-workshop/straighten_enamel_pressed@2x.png",
+      "raw_path": "art/ui/bridge-workshop/source/controls-generation.png",
+      "dimensions": [
+        176,
+        72
+      ],
+      "format": "png",
+      "transparent": true,
+      "alpha_strategy": "native alpha",
+      "sha256": "c9b2e5ae5b4c0f3a30e55f97d6e42dbd76922f46349c93abd2c6d71c36015dbb",
+      "promptFile": "art/ui/bridge-workshop/source/controls-prompt.txt"
+    },
+    {
+      "id": "observation_thumb",
+      "file": "art/ui/bridge-workshop/observation_thumb@2x.png",
+      "target_path": "art/ui/bridge-workshop/observation_thumb@2x.png",
+      "raw_path": "art/ui/bridge-workshop/source/controls-generation.png",
+      "dimensions": [
+        64,
+        64
+      ],
+      "format": "png",
+      "transparent": true,
+      "alpha_strategy": "native alpha",
+      "sha256": "279ad65609cc239237421f6fd3efafaa189ddcd7295e08da5a45d96786e42bb7",
+      "promptFile": "art/ui/bridge-workshop/source/controls-prompt.txt"
+    },
+    {
+      "id": "feedback_paper",
+      "file": "art/ui/bridge-workshop/feedback_paper@2x.png",
+      "target_path": "art/ui/bridge-workshop/feedback_paper@2x.png",
+      "raw_path": "art/ui/bridge-workshop/source/controls-generation.png",
+      "dimensions": [
+        600,
+        120
+      ],
+      "format": "png",
+      "transparent": true,
+      "alpha_strategy": "native alpha",
+      "sha256": "612d96e4a619d2d93936fa317d1774896b089cb8eb30b15877563b393f2b4fee",
+      "promptFile": "art/ui/bridge-workshop/source/controls-prompt.txt"
+    },
+    {
+      "id": "trial_triangle",
+      "file": "art/ui/bridge-workshop/trial_triangle@2x.png",
+      "target_path": "art/ui/bridge-workshop/trial_triangle@2x.png",
+      "raw_path": "art/backgrounds/bridge-workshop/source/build.py",
+      "dimensions": [
+        60,
+        60
+      ],
+      "format": "png",
+      "transparent": true,
+      "alpha_strategy": "native alpha",
+      "sha256": "6a40cd52dc1bd5bf0e937293d0de968f126c8011648ebfbaccfd72ac83baedda",
+      "production": "Hand-drawn ivory-gold triangle, bronze bevel and directional wash"
+    },
+    {
+      "id": "observation_rail",
+      "file": "art/ui/bridge-workshop/observation_rail@2x.png",
+      "target_path": "art/ui/bridge-workshop/observation_rail@2x.png",
+      "raw_path": "art/ui/bridge-workshop/source/controls-generation.png",
+      "dimensions": [
+        308,
+        16
+      ],
+      "format": "png",
+      "transparent": true,
+      "alpha_strategy": "native alpha",
+      "sha256": "a6e8b01a466f9de916d9c023cc5cde29f0aeb4117bbf22252fb6ac0c7e864e11",
+      "promptFile": "art/ui/bridge-workshop/source/controls-prompt.txt"
+    }
+  ]
+}

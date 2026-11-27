@@ -1,0 +1,5167 @@
+{
+  "host": "production WeChat game.js in Chromium browser adapter; not physical WeChat",
+  "entry": "/spikes/wechat-minigame/tests/browser-harness.html?production&clock=manual",
+  "clock": "manual game time, 20 fps capture; each frame advances 50 ms",
+  "isolatedStorage": true,
+  "candidate": "/private/tmp/packing-p5-candidate.iWq5KH",
+  "fixture": "real catalog solution minus final D; all seed moves validated through core.move; final D via touch drag",
+  "screenshots": [
+    "390-p18-advance.png",
+    "320-p18-advance.png",
+    "390-p24-advance.png",
+    "390-p24-close.png",
+    "390-p24-stable.png",
+    "320-p24-advance.png",
+    "320-p24-close.png",
+    "320-p24-stable.png",
+    "390-p24-reduced-stable.png",
+    "320-p24-reduced-stable.png"
+  ],
+  "cases": [
+    {
+      "levelId": 18,
+      "width": 390,
+      "height": 844,
+      "reducedMotion": false,
+      "from": {
+        "x": 61.666666666666664,
+        "y": 600.3333333333333
+      },
+      "to": {
+        "x": 153.9330288239645,
+        "y": 375.7519845625
+      },
+      "pose": {
+        "x": 1,
+        "y": 2,
+        "r": 0
+      },
+      "undoBefore": 12,
+      "completedLevel": 18,
+      "nextLevel": 19,
+      "returned": {
+        "motion": {
+          "receipt": {
+            "receiptId": 3,
+            "levelId": 18,
+            "nextLevelId": 19,
+            "chapterId": 2,
+            "sectionCompleted": false,
+            "modules": 6,
+            "total": 12
+          },
+          "elapsed": 0,
+          "berthElapsed": 0,
+          "berthIndex": 0
+        },
+        "paint": {
+          "tiles": [
+            {
+              "index": -1,
+              "chapterId": 3,
+              "visible": false,
+              "animation": "ambient_idle",
+              "frame": 0,
+              "time": 0,
+              "total": 6,
+              "modules": 0,
+              "powered": false,
+              "stable": false,
+              "stepPx": 3.3333333333333335,
+              "remainingPx": 20,
+              "windowAlpha": 0,
+              "berthAlpha": 0.05000000074505806,
+              "hingeY": -145.875,
+              "clipY": -216.375,
+              "clipRotation": 0
+            },
+            {
+              "index": 0,
+              "chapterId": 2,
+              "visible": true,
+              "animation": "packing_advance_module",
+              "frame": 0,
+              "time": 0,
+              "total": 12,
+              "modules": 6,
+              "powered": false,
+              "stable": false,
+              "stepPx": 1.6666666666666667,
+              "remainingPx": 10,
+              "windowAlpha": 0,
+              "berthAlpha": 0.050980392156862744,
+              "hingeY": -154.20833333333334,
+              "clipY": -224.70833333333334,
+              "clipRotation": 0
+            }
+          ],
+          "badges": [
+            {
+              "id": 16,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 17,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 18,
+              "animation": "node_check_reveal",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 19,
+              "animation": "node_unlock",
+              "frame": 0,
+              "checkAlpha": 0,
+              "lockAlpha": 1
+            },
+            {
+              "id": 20,
+              "animation": "stable_locked",
+              "frame": 0,
+              "checkAlpha": 0,
+              "lockAlpha": 1
+            },
+            {
+              "id": 21,
+              "animation": "stable_locked",
+              "frame": 0,
+              "checkAlpha": 0,
+              "lockAlpha": 1
+            },
+            {
+              "id": 22,
+              "animation": "stable_locked",
+              "frame": 0,
+              "checkAlpha": 0,
+              "lockAlpha": 1
+            },
+            {
+              "id": 23,
+              "animation": "stable_locked",
+              "frame": 0,
+              "checkAlpha": 0,
+              "lockAlpha": 1
+            }
+          ]
+        },
+        "route": {
+          "offset": 4292.959999999999,
+          "tiles": [
+            {
+              "index": -1,
+              "y": -836.4638138541661,
+              "anchorWorldY": 6887.027766730769,
+              "sectionId": 3,
+              "completed": 0,
+              "total": 6,
+              "fraction": 0,
+              "phase": "initial",
+              "powered": false
+            },
+            {
+              "index": 0,
+              "y": 101.43201947916714,
+              "anchorWorldY": 8618.52776673077,
+              "sectionId": 2,
+              "completed": 6,
+              "total": 12,
+              "fraction": 0.5,
+              "phase": "partial",
+              "powered": false
+            }
+          ]
+        }
+      },
+      "samples": [
+        {
+          "frame": 0,
+          "ms": 0,
+          "motion": {
+            "receipt": {
+              "receiptId": 3,
+              "levelId": 18,
+              "nextLevelId": 19,
+              "chapterId": 2,
+              "sectionCompleted": false,
+              "modules": 6,
+              "total": 12
+            },
+            "elapsed": 0,
+            "berthElapsed": 0,
+            "berthIndex": 0
+          },
+          "paint": {
+            "tiles": [
+              {
+                "index": -1,
+                "chapterId": 3,
+                "visible": false,
+                "animation": "ambient_idle",
+                "frame": 0,
+                "time": 0,
+                "total": 6,
+                "modules": 0,
+                "powered": false,
+                "stable": false,
+                "stepPx": 3.3333333333333335,
+                "remainingPx": 20,
+                "windowAlpha": 0,
+                "berthAlpha": 0.05000000074505806,
+                "hingeY": -145.875,
+                "clipY": -216.375,
+                "clipRotation": 0
+              },
+              {
+                "index": 0,
+                "chapterId": 2,
+                "visible": true,
+                "animation": "packing_advance_module",
+                "frame": 0,
+                "time": 0,
+                "total": 12,
+                "modules": 6,
+                "powered": false,
+                "stable": false,
+                "stepPx": 1.6666666666666667,
+                "remainingPx": 10,
+                "windowAlpha": 0,
+                "berthAlpha": 0.050980392156862744,
+                "hingeY": -154.20833333333334,
+                "clipY": -224.70833333333334,
+                "clipRotation": 0
+              }
+            ],
+            "badges": [
+              {
+                "id": 16,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 17,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 18,
+                "animation": "node_check_reveal",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 19,
+                "animation": "node_unlock",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 20,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 21,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 22,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 23,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 24,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              }
+            ]
+          },
+          "route": {
+            "offset": 4250.621743164062,
+            "tiles": [
+              {
+                "index": -1,
+                "y": -794.1255570182286,
+                "anchorWorldY": 6887.027766730769,
+                "sectionId": 3,
+                "completed": 0,
+                "total": 6,
+                "fraction": 0,
+                "phase": "initial",
+                "powered": false
+              },
+              {
+                "index": 0,
+                "y": 143.77027631510464,
+                "anchorWorldY": 8618.52776673077,
+                "sectionId": 2,
+                "completed": 6,
+                "total": 12,
+                "fraction": 0.5,
+                "phase": "partial",
+                "powered": false
+              }
+            ]
+          }
+        },
+        {
+          "frame": 6,
+          "ms": 300,
+          "motion": {
+            "receipt": {
+              "receiptId": 3,
+              "levelId": 18,
+              "nextLevelId": 19,
+              "chapterId": 2,
+              "sectionCompleted": false,
+              "modules": 6,
+              "total": 12
+            },
+            "elapsed": 300,
+            "berthElapsed": 300,
+            "berthIndex": 0
+          },
+          "paint": {
+            "tiles": [
+              {
+                "index": -1,
+                "chapterId": 3,
+                "visible": false,
+                "animation": "ambient_idle",
+                "frame": 9,
+                "time": 0.3,
+                "total": 6,
+                "modules": 0,
+                "powered": false,
+                "stable": false,
+                "stepPx": 3.3333333333333335,
+                "remainingPx": 20,
+                "windowAlpha": 0,
+                "berthAlpha": 0.060000000786450174,
+                "hingeY": -145.875,
+                "clipY": -216.375,
+                "clipRotation": 0
+              },
+              {
+                "index": 0,
+                "chapterId": 2,
+                "visible": true,
+                "animation": "packing_advance_module",
+                "frame": 9,
+                "time": 0.3,
+                "total": 12,
+                "modules": 6,
+                "powered": false,
+                "stable": false,
+                "stepPx": 1.6666666666666667,
+                "remainingPx": 10,
+                "windowAlpha": 0,
+                "berthAlpha": 0.050980392156862744,
+                "hingeY": -155.1197916320331,
+                "clipY": -225.4635416221378,
+                "clipRotation": -3.8750001187436287
+              }
+            ],
+            "badges": [
+              {
+                "id": 16,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 17,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 18,
+                "animation": "node_check_reveal",
+                "frame": 9,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 19,
+                "animation": "node_unlock",
+                "frame": 9,
+                "checkAlpha": 0,
+                "lockAlpha": 0.16666671385367648
+              },
+              {
+                "id": 20,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 21,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 22,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 23,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 24,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              }
+            ]
+          },
+          "route": {
+            "offset": 4250.621743164062,
+            "tiles": [
+              {
+                "index": -1,
+                "y": -794.1255570182286,
+                "anchorWorldY": 6887.027766730769,
+                "sectionId": 3,
+                "completed": 0,
+                "total": 6,
+                "fraction": 0,
+                "phase": "initial",
+                "powered": false
+              },
+              {
+                "index": 0,
+                "y": 143.77027631510464,
+                "anchorWorldY": 8618.52776673077,
+                "sectionId": 2,
+                "completed": 6,
+                "total": 12,
+                "fraction": 0.5,
+                "phase": "partial",
+                "powered": false
+              }
+            ]
+          }
+        },
+        {
+          "frame": 12,
+          "ms": 600,
+          "motion": {
+            "receipt": {
+              "receiptId": 3,
+              "levelId": 18,
+              "nextLevelId": 19,
+              "chapterId": 2,
+              "sectionCompleted": false,
+              "modules": 6,
+              "total": 12
+            },
+            "elapsed": 600,
+            "berthElapsed": 600,
+            "berthIndex": 0
+          },
+          "paint": {
+            "tiles": [
+              {
+                "index": -1,
+                "chapterId": 3,
+                "visible": false,
+                "animation": "ambient_idle",
+                "frame": 18,
+                "time": 0.6,
+                "total": 6,
+                "modules": 0,
+                "powered": false,
+                "stable": false,
+                "stepPx": 3.3333333333333335,
+                "remainingPx": 20,
+                "windowAlpha": 0,
+                "berthAlpha": 0.07000000082784229,
+                "hingeY": -145.875,
+                "clipY": -216.375,
+                "clipRotation": 0
+              },
+              {
+                "index": 0,
+                "chapterId": 2,
+                "visible": true,
+                "animation": "ambient_idle",
+                "frame": 1.5,
+                "time": 0.05,
+                "total": 12,
+                "modules": 6,
+                "powered": false,
+                "stable": false,
+                "stepPx": 1.6666666666666667,
+                "remainingPx": 10,
+                "windowAlpha": 0,
+                "berthAlpha": 0.05166666741862341,
+                "hingeY": -155.875,
+                "clipY": -226.375,
+                "clipRotation": 0
+              }
+            ],
+            "badges": [
+              {
+                "id": 16,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 17,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 18,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 19,
+                "animation": "stable_available",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 0
+              },
+              {
+                "id": 20,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 21,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 22,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 23,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 24,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              }
+            ]
+          },
+          "route": {
+            "offset": 4250.621743164062,
+            "tiles": [
+              {
+                "index": -1,
+                "y": -794.1255570182286,
+                "anchorWorldY": 6887.027766730769,
+                "sectionId": 3,
+                "completed": 0,
+                "total": 6,
+                "fraction": 0,
+                "phase": "initial",
+                "powered": false
+              },
+              {
+                "index": 0,
+                "y": 143.77027631510464,
+                "anchorWorldY": 8618.52776673077,
+                "sectionId": 2,
+                "completed": 6,
+                "total": 12,
+                "fraction": 0.5,
+                "phase": "partial",
+                "powered": false
+              }
+            ]
+          }
+        },
+        {
+          "frame": 24,
+          "ms": 1200,
+          "motion": {
+            "receipt": null,
+            "elapsed": 0
+          },
+          "paint": {
+            "tiles": [
+              {
+                "index": -1,
+                "chapterId": 3,
+                "visible": false,
+                "animation": "ambient_idle",
+                "frame": 36,
+                "time": 1.2,
+                "total": 6,
+                "modules": 0,
+                "powered": false,
+                "stable": false,
+                "stepPx": 3.3333333333333335,
+                "remainingPx": 20,
+                "windowAlpha": 0,
+                "berthAlpha": 0.09000000091062652,
+                "hingeY": -145.875,
+                "clipY": -216.375,
+                "clipRotation": 0
+              },
+              {
+                "index": 0,
+                "chapterId": 2,
+                "visible": true,
+                "animation": "ambient_idle",
+                "frame": 19.5,
+                "time": 0.65,
+                "total": 12,
+                "modules": 6,
+                "powered": false,
+                "stable": false,
+                "stepPx": 1.6666666666666667,
+                "remainingPx": 10,
+                "windowAlpha": 0,
+                "berthAlpha": 0.07166666750140764,
+                "hingeY": -155.875,
+                "clipY": -226.375,
+                "clipRotation": 0
+              }
+            ],
+            "badges": [
+              {
+                "id": 16,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 17,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 18,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 19,
+                "animation": "stable_available",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 0
+              },
+              {
+                "id": 20,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 21,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 22,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 23,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 24,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              }
+            ]
+          },
+          "route": {
+            "offset": 4250.621743164062,
+            "tiles": [
+              {
+                "index": -1,
+                "y": -794.1255570182286,
+                "anchorWorldY": 6887.027766730769,
+                "sectionId": 3,
+                "completed": 0,
+                "total": 6,
+                "fraction": 0,
+                "phase": "initial",
+                "powered": false
+              },
+              {
+                "index": 0,
+                "y": 143.77027631510464,
+                "anchorWorldY": 8618.52776673077,
+                "sectionId": 2,
+                "completed": 6,
+                "total": 12,
+                "fraction": 0.5,
+                "phase": "partial",
+                "powered": false
+              }
+            ]
+          }
+        },
+        {
+          "frame": 34,
+          "ms": 1700,
+          "motion": {
+            "receipt": null,
+            "elapsed": 0
+          },
+          "paint": {
+            "tiles": [
+              {
+                "index": -1,
+                "chapterId": 3,
+                "visible": false,
+                "animation": "ambient_idle",
+                "frame": 51,
+                "time": 1.7,
+                "total": 6,
+                "modules": 0,
+                "powered": false,
+                "stable": false,
+                "stepPx": 3.3333333333333335,
+                "remainingPx": 20,
+                "windowAlpha": 0,
+                "berthAlpha": 0.10666666764628005,
+                "hingeY": -145.875,
+                "clipY": -216.375,
+                "clipRotation": 0
+              },
+              {
+                "index": 0,
+                "chapterId": 2,
+                "visible": true,
+                "animation": "ambient_idle",
+                "frame": 34.5,
+                "time": 1.15,
+                "total": 12,
+                "modules": 6,
+                "powered": false,
+                "stable": false,
+                "stepPx": 1.6666666666666667,
+                "remainingPx": 10,
+                "windowAlpha": 0,
+                "berthAlpha": 0.08833333423706116,
+                "hingeY": -155.875,
+                "clipY": -226.375,
+                "clipRotation": 0
+              }
+            ],
+            "badges": [
+              {
+                "id": 16,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 17,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 18,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 19,
+                "animation": "stable_available",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 0
+              },
+              {
+                "id": 20,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 21,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 22,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 23,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 24,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              }
+            ]
+          },
+          "route": {
+            "offset": 4250.621743164062,
+            "tiles": [
+              {
+                "index": -1,
+                "y": -794.1255570182286,
+                "anchorWorldY": 6887.027766730769,
+                "sectionId": 3,
+                "completed": 0,
+                "total": 6,
+                "fraction": 0,
+                "phase": "initial",
+                "powered": false
+              },
+              {
+                "index": 0,
+                "y": 143.77027631510464,
+                "anchorWorldY": 8618.52776673077,
+                "sectionId": 2,
+                "completed": 6,
+                "total": 12,
+                "fraction": 0.5,
+                "phase": "partial",
+                "powered": false
+              }
+            ]
+          }
+        },
+        {
+          "frame": 48,
+          "ms": 2400,
+          "motion": {
+            "receipt": null,
+            "elapsed": 0
+          },
+          "paint": {
+            "tiles": [
+              {
+                "index": -1,
+                "chapterId": 3,
+                "visible": false,
+                "animation": "ambient_idle",
+                "frame": 72,
+                "time": 2.4,
+                "total": 6,
+                "modules": 0,
+                "powered": false,
+                "stable": false,
+                "stepPx": 3.3333333333333335,
+                "remainingPx": 20,
+                "windowAlpha": 0,
+                "berthAlpha": 0.09499999821186066,
+                "hingeY": -145.875,
+                "clipY": -216.375,
+                "clipRotation": 0
+              },
+              {
+                "index": 0,
+                "chapterId": 2,
+                "visible": true,
+                "animation": "ambient_idle",
+                "frame": 55.5,
+                "time": 1.85,
+                "total": 12,
+                "modules": 6,
+                "powered": false,
+                "stable": false,
+                "stepPx": 1.6666666666666667,
+                "remainingPx": 10,
+                "windowAlpha": 0,
+                "berthAlpha": 0.10874999821186065,
+                "hingeY": -155.875,
+                "clipY": -226.375,
+                "clipRotation": 0
+              }
+            ],
+            "badges": [
+              {
+                "id": 16,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 17,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 18,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 19,
+                "animation": "stable_available",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 0
+              },
+              {
+                "id": 20,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 21,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 22,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 23,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 24,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              }
+            ]
+          },
+          "route": {
+            "offset": 4250.621743164062,
+            "tiles": [
+              {
+                "index": -1,
+                "y": -794.1255570182286,
+                "anchorWorldY": 6887.027766730769,
+                "sectionId": 3,
+                "completed": 0,
+                "total": 6,
+                "fraction": 0,
+                "phase": "initial",
+                "powered": false
+              },
+              {
+                "index": 0,
+                "y": 143.77027631510464,
+                "anchorWorldY": 8618.52776673077,
+                "sectionId": 2,
+                "completed": 6,
+                "total": 12,
+                "fraction": 0.5,
+                "phase": "partial",
+                "powered": false
+              }
+            ]
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "levelId": 18,
+      "width": 320,
+      "height": 568,
+      "reducedMotion": false,
+      "from": {
+        "x": 88.66666666666666,
+        "y": 400.33333333333337
+      },
+      "to": {
+        "x": 133.90136411242605,
+        "y": 253.11341074999999
+      },
+      "pose": {
+        "x": 1,
+        "y": 2,
+        "r": 0
+      },
+      "undoBefore": 12,
+      "completedLevel": 18,
+      "nextLevel": 19,
+      "returned": {
+        "motion": {
+          "receipt": {
+            "receiptId": 3,
+            "levelId": 18,
+            "nextLevelId": 19,
+            "chapterId": 2,
+            "sectionCompleted": false,
+            "modules": 6,
+            "total": 12
+          },
+          "elapsed": 0,
+          "berthElapsed": 0,
+          "berthIndex": 0
+        },
+        "paint": {
+          "tiles": [
+            {
+              "index": -1,
+              "chapterId": 3,
+              "visible": false,
+              "animation": "ambient_idle",
+              "frame": 0,
+              "time": 0,
+              "total": 6,
+              "modules": 0,
+              "powered": false,
+              "stable": false,
+              "stepPx": 3.3333333333333335,
+              "remainingPx": 20,
+              "windowAlpha": 0,
+              "berthAlpha": 0.05000000074505806,
+              "hingeY": -145.875,
+              "clipY": -216.375,
+              "clipRotation": 0
+            },
+            {
+              "index": 0,
+              "chapterId": 2,
+              "visible": true,
+              "animation": "packing_advance_module",
+              "frame": 0,
+              "time": 0,
+              "total": 12,
+              "modules": 6,
+              "powered": false,
+              "stable": false,
+              "stepPx": 1.6666666666666667,
+              "remainingPx": 10,
+              "windowAlpha": 0,
+              "berthAlpha": 0.050980392156862744,
+              "hingeY": -154.20833333333334,
+              "clipY": -224.70833333333334,
+              "clipRotation": 0
+            }
+          ],
+          "badges": [
+            {
+              "id": 16,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 17,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 18,
+              "animation": "node_check_reveal",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 19,
+              "animation": "node_unlock",
+              "frame": 0,
+              "checkAlpha": 0,
+              "lockAlpha": 1
+            },
+            {
+              "id": 20,
+              "animation": "stable_locked",
+              "frame": 0,
+              "checkAlpha": 0,
+              "lockAlpha": 1
+            },
+            {
+              "id": 21,
+              "animation": "stable_locked",
+              "frame": 0,
+              "checkAlpha": 0,
+              "lockAlpha": 1
+            },
+            {
+              "id": 22,
+              "animation": "stable_locked",
+              "frame": 0,
+              "checkAlpha": 0,
+              "lockAlpha": 1
+            },
+            {
+              "id": 23,
+              "animation": "stable_locked",
+              "frame": 0,
+              "checkAlpha": 0,
+              "lockAlpha": 1
+            }
+          ]
+        },
+        "route": {
+          "offset": 4391.643749999999,
+          "tiles": [
+            {
+              "index": -1,
+              "y": -757.2113344444446,
+              "anchorWorldY": 6890.516997499999,
+              "sectionId": 3,
+              "completed": 0,
+              "total": 6,
+              "fraction": 0,
+              "phase": "initial",
+              "powered": false
+            },
+            {
+              "index": 0,
+              "y": 12.344221111110983,
+              "anchorWorldY": 8622.016997499999,
+              "sectionId": 2,
+              "completed": 6,
+              "total": 12,
+              "fraction": 0.5,
+              "phase": "partial",
+              "powered": false
+            }
+          ]
+        }
+      },
+      "samples": [
+        {
+          "frame": 0,
+          "ms": 0,
+          "motion": {
+            "receipt": {
+              "receiptId": 3,
+              "levelId": 18,
+              "nextLevelId": 19,
+              "chapterId": 2,
+              "sectionCompleted": false,
+              "modules": 6,
+              "total": 12
+            },
+            "elapsed": 0,
+            "berthElapsed": 0,
+            "berthIndex": 0
+          },
+          "paint": {
+            "tiles": [
+              {
+                "index": -1,
+                "chapterId": 3,
+                "visible": false,
+                "animation": "ambient_idle",
+                "frame": 0,
+                "time": 0,
+                "total": 6,
+                "modules": 0,
+                "powered": false,
+                "stable": false,
+                "stepPx": 3.3333333333333335,
+                "remainingPx": 20,
+                "windowAlpha": 0,
+                "berthAlpha": 0.05000000074505806,
+                "hingeY": -145.875,
+                "clipY": -216.375,
+                "clipRotation": 0
+              },
+              {
+                "index": 0,
+                "chapterId": 2,
+                "visible": true,
+                "animation": "packing_advance_module",
+                "frame": 0,
+                "time": 0,
+                "total": 12,
+                "modules": 6,
+                "powered": false,
+                "stable": false,
+                "stepPx": 1.6666666666666667,
+                "remainingPx": 10,
+                "windowAlpha": 0,
+                "berthAlpha": 0.050980392156862744,
+                "hingeY": -154.20833333333334,
+                "clipY": -224.70833333333334,
+                "clipRotation": 0
+              }
+            ],
+            "badges": [
+              {
+                "id": 16,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 17,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 18,
+                "animation": "node_check_reveal",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 19,
+                "animation": "node_unlock",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 20,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 21,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 22,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 23,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              }
+            ]
+          },
+          "route": {
+            "offset": 4346.380472946166,
+            "tiles": [
+              {
+                "index": -1,
+                "y": -720.0722353233508,
+                "anchorWorldY": 6890.516997499999,
+                "sectionId": 3,
+                "completed": 0,
+                "total": 6,
+                "fraction": 0,
+                "phase": "initial",
+                "powered": false
+              },
+              {
+                "index": 0,
+                "y": 49.48332023220473,
+                "anchorWorldY": 8622.016997499999,
+                "sectionId": 2,
+                "completed": 6,
+                "total": 12,
+                "fraction": 0.5,
+                "phase": "partial",
+                "powered": false
+              }
+            ]
+          }
+        },
+        {
+          "frame": 6,
+          "ms": 300,
+          "motion": {
+            "receipt": {
+              "receiptId": 3,
+              "levelId": 18,
+              "nextLevelId": 19,
+              "chapterId": 2,
+              "sectionCompleted": false,
+              "modules": 6,
+              "total": 12
+            },
+            "elapsed": 300,
+            "berthElapsed": 300,
+            "berthIndex": 0
+          },
+          "paint": {
+            "tiles": [
+              {
+                "index": -1,
+                "chapterId": 3,
+                "visible": false,
+                "animation": "ambient_idle",
+                "frame": 9,
+                "time": 0.3,
+                "total": 6,
+                "modules": 0,
+                "powered": false,
+                "stable": false,
+                "stepPx": 3.3333333333333335,
+                "remainingPx": 20,
+                "windowAlpha": 0,
+                "berthAlpha": 0.060000000786450174,
+                "hingeY": -145.875,
+                "clipY": -216.375,
+                "clipRotation": 0
+              },
+              {
+                "index": 0,
+                "chapterId": 2,
+                "visible": true,
+                "animation": "packing_advance_module",
+                "frame": 9,
+                "time": 0.3,
+                "total": 12,
+                "modules": 6,
+                "powered": false,
+                "stable": false,
+                "stepPx": 1.6666666666666667,
+                "remainingPx": 10,
+                "windowAlpha": 0,
+                "berthAlpha": 0.050980392156862744,
+                "hingeY": -155.1197916320331,
+                "clipY": -225.4635416221378,
+                "clipRotation": -3.8750001187436287
+              }
+            ],
+            "badges": [
+              {
+                "id": 16,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 17,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 18,
+                "animation": "node_check_reveal",
+                "frame": 9,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 19,
+                "animation": "node_unlock",
+                "frame": 9,
+                "checkAlpha": 0,
+                "lockAlpha": 0.16666671385367648
+              },
+              {
+                "id": 20,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 21,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 22,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 23,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              }
+            ]
+          },
+          "route": {
+            "offset": 4346.380472946166,
+            "tiles": [
+              {
+                "index": -1,
+                "y": -720.0722353233508,
+                "anchorWorldY": 6890.516997499999,
+                "sectionId": 3,
+                "completed": 0,
+                "total": 6,
+                "fraction": 0,
+                "phase": "initial",
+                "powered": false
+              },
+              {
+                "index": 0,
+                "y": 49.48332023220473,
+                "anchorWorldY": 8622.016997499999,
+                "sectionId": 2,
+                "completed": 6,
+                "total": 12,
+                "fraction": 0.5,
+                "phase": "partial",
+                "powered": false
+              }
+            ]
+          }
+        },
+        {
+          "frame": 12,
+          "ms": 600,
+          "motion": {
+            "receipt": {
+              "receiptId": 3,
+              "levelId": 18,
+              "nextLevelId": 19,
+              "chapterId": 2,
+              "sectionCompleted": false,
+              "modules": 6,
+              "total": 12
+            },
+            "elapsed": 600,
+            "berthElapsed": 600,
+            "berthIndex": 0
+          },
+          "paint": {
+            "tiles": [
+              {
+                "index": -1,
+                "chapterId": 3,
+                "visible": false,
+                "animation": "ambient_idle",
+                "frame": 18,
+                "time": 0.6,
+                "total": 6,
+                "modules": 0,
+                "powered": false,
+                "stable": false,
+                "stepPx": 3.3333333333333335,
+                "remainingPx": 20,
+                "windowAlpha": 0,
+                "berthAlpha": 0.07000000082784229,
+                "hingeY": -145.875,
+                "clipY": -216.375,
+                "clipRotation": 0
+              },
+              {
+                "index": 0,
+                "chapterId": 2,
+                "visible": true,
+                "animation": "ambient_idle",
+                "frame": 1.5,
+                "time": 0.05,
+                "total": 12,
+                "modules": 6,
+                "powered": false,
+                "stable": false,
+                "stepPx": 1.6666666666666667,
+                "remainingPx": 10,
+                "windowAlpha": 0,
+                "berthAlpha": 0.05166666741862341,
+                "hingeY": -155.875,
+                "clipY": -226.375,
+                "clipRotation": 0
+              }
+            ],
+            "badges": [
+              {
+                "id": 16,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 17,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 18,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 19,
+                "animation": "stable_available",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 0
+              },
+              {
+                "id": 20,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 21,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 22,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 23,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              }
+            ]
+          },
+          "route": {
+            "offset": 4346.380472946166,
+            "tiles": [
+              {
+                "index": -1,
+                "y": -720.0722353233508,
+                "anchorWorldY": 6890.516997499999,
+                "sectionId": 3,
+                "completed": 0,
+                "total": 6,
+                "fraction": 0,
+                "phase": "initial",
+                "powered": false
+              },
+              {
+                "index": 0,
+                "y": 49.48332023220473,
+                "anchorWorldY": 8622.016997499999,
+                "sectionId": 2,
+                "completed": 6,
+                "total": 12,
+                "fraction": 0.5,
+                "phase": "partial",
+                "powered": false
+              }
+            ]
+          }
+        },
+        {
+          "frame": 24,
+          "ms": 1200,
+          "motion": {
+            "receipt": null,
+            "elapsed": 0
+          },
+          "paint": {
+            "tiles": [
+              {
+                "index": -1,
+                "chapterId": 3,
+                "visible": false,
+                "animation": "ambient_idle",
+                "frame": 36,
+                "time": 1.2,
+                "total": 6,
+                "modules": 0,
+                "powered": false,
+                "stable": false,
+                "stepPx": 3.3333333333333335,
+                "remainingPx": 20,
+                "windowAlpha": 0,
+                "berthAlpha": 0.09000000091062652,
+                "hingeY": -145.875,
+                "clipY": -216.375,
+                "clipRotation": 0
+              },
+              {
+                "index": 0,
+                "chapterId": 2,
+                "visible": true,
+                "animation": "ambient_idle",
+                "frame": 19.5,
+                "time": 0.65,
+                "total": 12,
+                "modules": 6,
+                "powered": false,
+                "stable": false,
+                "stepPx": 1.6666666666666667,
+                "remainingPx": 10,
+                "windowAlpha": 0,
+                "berthAlpha": 0.07166666750140764,
+                "hingeY": -155.875,
+                "clipY": -226.375,
+                "clipRotation": 0
+              }
+            ],
+            "badges": [
+              {
+                "id": 16,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 17,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 18,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 19,
+                "animation": "stable_available",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 0
+              },
+              {
+                "id": 20,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 21,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 22,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 23,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              }
+            ]
+          },
+          "route": {
+            "offset": 4346.380472946166,
+            "tiles": [
+              {
+                "index": -1,
+                "y": -720.0722353233508,
+                "anchorWorldY": 6890.516997499999,
+                "sectionId": 3,
+                "completed": 0,
+                "total": 6,
+                "fraction": 0,
+                "phase": "initial",
+                "powered": false
+              },
+              {
+                "index": 0,
+                "y": 49.48332023220473,
+                "anchorWorldY": 8622.016997499999,
+                "sectionId": 2,
+                "completed": 6,
+                "total": 12,
+                "fraction": 0.5,
+                "phase": "partial",
+                "powered": false
+              }
+            ]
+          }
+        },
+        {
+          "frame": 34,
+          "ms": 1700,
+          "motion": {
+            "receipt": null,
+            "elapsed": 0
+          },
+          "paint": {
+            "tiles": [
+              {
+                "index": -1,
+                "chapterId": 3,
+                "visible": false,
+                "animation": "ambient_idle",
+                "frame": 51,
+                "time": 1.7,
+                "total": 6,
+                "modules": 0,
+                "powered": false,
+                "stable": false,
+                "stepPx": 3.3333333333333335,
+                "remainingPx": 20,
+                "windowAlpha": 0,
+                "berthAlpha": 0.10666666764628005,
+                "hingeY": -145.875,
+                "clipY": -216.375,
+                "clipRotation": 0
+              },
+              {
+                "index": 0,
+                "chapterId": 2,
+                "visible": true,
+                "animation": "ambient_idle",
+                "frame": 34.5,
+                "time": 1.15,
+                "total": 12,
+                "modules": 6,
+                "powered": false,
+                "stable": false,
+                "stepPx": 1.6666666666666667,
+                "remainingPx": 10,
+                "windowAlpha": 0,
+                "berthAlpha": 0.08833333423706116,
+                "hingeY": -155.875,
+                "clipY": -226.375,
+                "clipRotation": 0
+              }
+            ],
+            "badges": [
+              {
+                "id": 16,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 17,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 18,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 19,
+                "animation": "stable_available",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 0
+              },
+              {
+                "id": 20,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 21,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 22,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 23,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              }
+            ]
+          },
+          "route": {
+            "offset": 4346.380472946166,
+            "tiles": [
+              {
+                "index": -1,
+                "y": -720.0722353233508,
+                "anchorWorldY": 6890.516997499999,
+                "sectionId": 3,
+                "completed": 0,
+                "total": 6,
+                "fraction": 0,
+                "phase": "initial",
+                "powered": false
+              },
+              {
+                "index": 0,
+                "y": 49.48332023220473,
+                "anchorWorldY": 8622.016997499999,
+                "sectionId": 2,
+                "completed": 6,
+                "total": 12,
+                "fraction": 0.5,
+                "phase": "partial",
+                "powered": false
+              }
+            ]
+          }
+        },
+        {
+          "frame": 48,
+          "ms": 2400,
+          "motion": {
+            "receipt": null,
+            "elapsed": 0
+          },
+          "paint": {
+            "tiles": [
+              {
+                "index": -1,
+                "chapterId": 3,
+                "visible": false,
+                "animation": "ambient_idle",
+                "frame": 72,
+                "time": 2.4,
+                "total": 6,
+                "modules": 0,
+                "powered": false,
+                "stable": false,
+                "stepPx": 3.3333333333333335,
+                "remainingPx": 20,
+                "windowAlpha": 0,
+                "berthAlpha": 0.09499999821186066,
+                "hingeY": -145.875,
+                "clipY": -216.375,
+                "clipRotation": 0
+              },
+              {
+                "index": 0,
+                "chapterId": 2,
+                "visible": true,
+                "animation": "ambient_idle",
+                "frame": 55.5,
+                "time": 1.85,
+                "total": 12,
+                "modules": 6,
+                "powered": false,
+                "stable": false,
+                "stepPx": 1.6666666666666667,
+                "remainingPx": 10,
+                "windowAlpha": 0,
+                "berthAlpha": 0.10874999821186065,
+                "hingeY": -155.875,
+                "clipY": -226.375,
+                "clipRotation": 0
+              }
+            ],
+            "badges": [
+              {
+                "id": 16,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 17,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 18,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 19,
+                "animation": "stable_available",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 0
+              },
+              {
+                "id": 20,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 21,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 22,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              },
+              {
+                "id": 23,
+                "animation": "stable_locked",
+                "frame": 0,
+                "checkAlpha": 0,
+                "lockAlpha": 1
+              }
+            ]
+          },
+          "route": {
+            "offset": 4346.380472946166,
+            "tiles": [
+              {
+                "index": -1,
+                "y": -720.0722353233508,
+                "anchorWorldY": 6890.516997499999,
+                "sectionId": 3,
+                "completed": 0,
+                "total": 6,
+                "fraction": 0,
+                "phase": "initial",
+                "powered": false
+              },
+              {
+                "index": 0,
+                "y": 49.48332023220473,
+                "anchorWorldY": 8622.016997499999,
+                "sectionId": 2,
+                "completed": 6,
+                "total": 12,
+                "fraction": 0.5,
+                "phase": "partial",
+                "powered": false
+              }
+            ]
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "levelId": 24,
+      "width": 390,
+      "height": 844,
+      "reducedMotion": false,
+      "from": {
+        "x": 85,
+        "y": 600.3333333333333
+      },
+      "to": {
+        "x": 234.55972232396448,
+        "y": 375.7519845625
+      },
+      "pose": {
+        "x": 2,
+        "y": 2,
+        "r": 0
+      },
+      "undoBefore": 12,
+      "completedLevel": 24,
+      "nextLevel": 25,
+      "returned": {
+        "motion": {
+          "receipt": {
+            "receiptId": 3,
+            "levelId": 24,
+            "nextLevelId": 25,
+            "chapterId": 2,
+            "sectionCompleted": true,
+            "modules": 12,
+            "total": 12
+          },
+          "elapsed": 0,
+          "berthElapsed": null,
+          "berthIndex": null
+        },
+        "paint": {
+          "tiles": [
+            {
+              "index": -1,
+              "chapterId": 3,
+              "visible": true,
+              "animation": "ambient_idle",
+              "frame": 0,
+              "time": 0,
+              "total": 6,
+              "modules": 0,
+              "powered": false,
+              "stable": false,
+              "stepPx": 3.3333333333333335,
+              "remainingPx": 20,
+              "windowAlpha": 0,
+              "berthAlpha": 0.05000000074505806,
+              "hingeY": -145.875,
+              "clipY": -216.375,
+              "clipRotation": 0
+            },
+            {
+              "index": 0,
+              "chapterId": 2,
+              "visible": false,
+              "animation": "packing_advance_module",
+              "frame": 0,
+              "time": 0,
+              "total": 12,
+              "modules": 12,
+              "powered": false,
+              "stable": false,
+              "stepPx": 1.6666666666666667,
+              "remainingPx": 0,
+              "windowAlpha": 0,
+              "berthAlpha": 0.050980392156862744,
+              "hingeY": -164.20833333333334,
+              "clipY": -234.70833333333334,
+              "clipRotation": 0
+            }
+          ],
+          "badges": [
+            {
+              "id": 22,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 23,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 24,
+              "animation": "node_check_reveal",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 25,
+              "animation": "node_unlock",
+              "frame": 0,
+              "checkAlpha": 0,
+              "lockAlpha": 1
+            },
+            {
+              "id": 26,
+              "animation": "stable_locked",
+              "frame": 0,
+              "checkAlpha": 0,
+              "lockAlpha": 1
+            },
+            {
+              "id": 27,
+              "animation": "stable_locked",
+              "frame": 0,
+              "checkAlpha": 0,
+              "lockAlpha": 1
+            },
+            {
+              "id": 28,
+              "animation": "stable_locked",
+              "frame": 0,
+              "checkAlpha": 0,
+              "lockAlpha": 1
+            },
+            {
+              "id": 29,
+              "animation": "stable_locked",
+              "frame": 0,
+              "checkAlpha": 0,
+              "lockAlpha": 1
+            }
+          ]
+        },
+        "route": {
+          "offset": 3617.6,
+          "tiles": [
+            {
+              "index": -1,
+              "y": -161.10381385416736,
+              "anchorWorldY": 6887.027766730769,
+              "sectionId": 3,
+              "completed": 0,
+              "total": 6,
+              "fraction": 0,
+              "phase": "initial",
+              "powered": false
+            },
+            {
+              "index": 0,
+              "y": 776.7920194791659,
+              "anchorWorldY": 8618.52776673077,
+              "sectionId": 2,
+              "completed": 12,
+              "total": 12,
+              "fraction": 1,
+              "phase": "complete",
+              "powered": true
+            }
+          ]
+        }
+      },
+      "samples": [
+        {
+          "frame": 0,
+          "ms": 0,
+          "motion": {
+            "receipt": {
+              "receiptId": 3,
+              "levelId": 24,
+              "nextLevelId": 25,
+              "chapterId": 2,
+              "sectionCompleted": true,
+              "modules": 12,
+              "total": 12
+            },
+            "elapsed": 0,
+            "berthElapsed": 0,
+            "berthIndex": 0
+          },
+          "paint": {
+            "tiles": [
+              {
+                "index": -1,
+                "chapterId": 3,
+                "visible": false,
+                "animation": "ambient_idle",
+                "frame": 0,
+                "time": 0,
+                "total": 6,
+                "modules": 0,
+                "powered": false,
+                "stable": false,
+                "stepPx": 3.3333333333333335,
+                "remainingPx": 20,
+                "windowAlpha": 0,
+                "berthAlpha": 0.05000000074505806,
+                "hingeY": -145.875,
+                "clipY": -216.375,
+                "clipRotation": 0
+              },
+              {
+                "index": 0,
+                "chapterId": 2,
+                "visible": true,
+                "animation": "packing_advance_module",
+                "frame": 0,
+                "time": 0,
+                "total": 12,
+                "modules": 12,
+                "powered": false,
+                "stable": false,
+                "stepPx": 1.6666666666666667,
+                "remainingPx": 0,
+                "windowAlpha": 0,
+                "berthAlpha": 0.050980392156862744,
+                "hingeY": -164.20833333333334,
+                "clipY": -234.70833333333334,
+                "clipRotation": 0
+              }
+            ],
+            "badges": [
+              {
+                "id": 16,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 17,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 18,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 19,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 20,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 21,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 22,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 23,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 24,
+                "animation": "node_check_reveal",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              }
+            ]
+          },
+          "route": {
+            "offset": 4250.621728515625,
+            "tiles": [
+              {
+                "index": -1,
+                "y": -794.1255423697924,
+                "anchorWorldY": 6887.027766730769,
+                "sectionId": 3,
+                "completed": 0,
+                "total": 6,
+                "fraction": 0,
+                "phase": "initial",
+                "powered": false
+              },
+              {
+                "index": 0,
+                "y": 143.7702909635409,
+                "anchorWorldY": 8618.52776673077,
+                "sectionId": 2,
+                "completed": 12,
+                "total": 12,
+                "fraction": 1,
+                "phase": "complete",
+                "powered": true
+              }
+            ]
+          }
+        },
+        {
+          "frame": 6,
+          "ms": 300,
+          "motion": {
+            "receipt": {
+              "receiptId": 3,
+              "levelId": 24,
+              "nextLevelId": 25,
+              "chapterId": 2,
+              "sectionCompleted": true,
+              "modules": 12,
+              "total": 12
+            },
+            "elapsed": 300,
+            "berthElapsed": 300,
+            "berthIndex": 0
+          },
+          "paint": {
+            "tiles": [
+              {
+                "index": -1,
+                "chapterId": 3,
+                "visible": false,
+                "animation": "ambient_idle",
+                "frame": 9,
+                "time": 0.3,
+                "total": 6,
+                "modules": 0,
+                "powered": false,
+                "stable": false,
+                "stepPx": 3.3333333333333335,
+                "remainingPx": 20,
+                "windowAlpha": 0,
+                "berthAlpha": 0.060000000786450174,
+                "hingeY": -145.875,
+                "clipY": -216.375,
+                "clipRotation": 0
+              },
+              {
+                "index": 0,
+                "chapterId": 2,
+                "visible": true,
+                "animation": "packing_advance_module",
+                "frame": 9,
+                "time": 0.3,
+                "total": 12,
+                "modules": 12,
+                "powered": false,
+                "stable": false,
+                "stepPx": 1.6666666666666667,
+                "remainingPx": 0,
+                "windowAlpha": 0,
+                "berthAlpha": 0.050980392156862744,
+                "hingeY": -165.1197916320331,
+                "clipY": -235.4635416221378,
+                "clipRotation": -3.8750001187436287
+              }
+            ],
+            "badges": [
+              {
+                "id": 16,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 17,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 18,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 19,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 20,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 21,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 22,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 23,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 24,
+                "animation": "node_check_reveal",
+                "frame": 9,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              }
+            ]
+          },
+          "route": {
+            "offset": 4250.621728515625,
+            "tiles": [
+              {
+                "index": -1,
+                "y": -794.1255423697924,
+                "anchorWorldY": 6887.027766730769,
+                "sectionId": 3,
+                "completed": 0,
+                "total": 6,
+                "fraction": 0,
+                "phase": "initial",
+                "powered": false
+              },
+              {
+                "index": 0,
+                "y": 143.7702909635409,
+                "anchorWorldY": 8618.52776673077,
+                "sectionId": 2,
+                "completed": 12,
+                "total": 12,
+                "fraction": 1,
+                "phase": "complete",
+                "powered": true
+              }
+            ]
+          }
+        },
+        {
+          "frame": 12,
+          "ms": 600,
+          "motion": {
+            "receipt": {
+              "receiptId": 3,
+              "levelId": 24,
+              "nextLevelId": 25,
+              "chapterId": 2,
+              "sectionCompleted": true,
+              "modules": 12,
+              "total": 12
+            },
+            "elapsed": 600,
+            "berthElapsed": 600,
+            "berthIndex": 0
+          },
+          "paint": {
+            "tiles": [
+              {
+                "index": -1,
+                "chapterId": 3,
+                "visible": false,
+                "animation": "ambient_idle",
+                "frame": 18,
+                "time": 0.6,
+                "total": 6,
+                "modules": 0,
+                "powered": false,
+                "stable": false,
+                "stepPx": 3.3333333333333335,
+                "remainingPx": 20,
+                "windowAlpha": 0,
+                "berthAlpha": 0.07000000082784229,
+                "hingeY": -145.875,
+                "clipY": -216.375,
+                "clipRotation": 0
+              },
+              {
+                "index": 0,
+                "chapterId": 2,
+                "visible": true,
+                "animation": "packing_close_and_light",
+                "frame": 0,
+                "time": 0,
+                "total": 12,
+                "modules": 12,
+                "powered": true,
+                "stable": false,
+                "stepPx": 1.6666666666666667,
+                "remainingPx": 0,
+                "windowAlpha": 0,
+                "berthAlpha": 0.050980392156862744,
+                "hingeY": -165.875,
+                "clipY": -236.375,
+                "clipRotation": 0
+              }
+            ],
+            "badges": [
+              {
+                "id": 16,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 17,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 18,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 19,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 20,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 21,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 22,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 23,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 24,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              }
+            ]
+          },
+          "route": {
+            "offset": 4250.621728515625,
+            "tiles": [
+              {
+                "index": -1,
+                "y": -794.1255423697924,
+                "anchorWorldY": 6887.027766730769,
+                "sectionId": 3,
+                "completed": 0,
+                "total": 6,
+                "fraction": 0,
+                "phase": "initial",
+                "powered": false
+              },
+              {
+                "index": 0,
+                "y": 143.7702909635409,
+                "anchorWorldY": 8618.52776673077,
+                "sectionId": 2,
+                "completed": 12,
+                "total": 12,
+                "fraction": 1,
+                "phase": "complete",
+                "powered": true
+              }
+            ]
+          }
+        },
+        {
+          "frame": 24,
+          "ms": 1200,
+          "motion": {
+            "receipt": {
+              "receiptId": 3,
+              "levelId": 24,
+              "nextLevelId": 25,
+              "chapterId": 2,
+              "sectionCompleted": true,
+              "modules": 12,
+              "total": 12
+            },
+            "elapsed": 1200,
+            "berthElapsed": 1200,
+            "berthIndex": 0
+          },
+          "paint": {
+            "tiles": [
+              {
+                "index": -1,
+                "chapterId": 3,
+                "visible": false,
+                "animation": "ambient_idle",
+                "frame": 36,
+                "time": 1.2,
+                "total": 6,
+                "modules": 0,
+                "powered": false,
+                "stable": false,
+                "stepPx": 3.3333333333333335,
+                "remainingPx": 20,
+                "windowAlpha": 0,
+                "berthAlpha": 0.09000000091062652,
+                "hingeY": -145.875,
+                "clipY": -216.375,
+                "clipRotation": 0
+              },
+              {
+                "index": 0,
+                "chapterId": 2,
+                "visible": true,
+                "animation": "packing_close_and_light",
+                "frame": 18,
+                "time": 0.6,
+                "total": 12,
+                "modules": 12,
+                "powered": true,
+                "stable": false,
+                "stepPx": 1.6666666666666667,
+                "remainingPx": 0,
+                "windowAlpha": 0,
+                "berthAlpha": 0.050980392156862744,
+                "hingeY": -165.875,
+                "clipY": -236.2321428826877,
+                "clipRotation": -0.9999998211860559
+              }
+            ],
+            "badges": [
+              {
+                "id": 16,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 17,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 18,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 19,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 20,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 21,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 22,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 23,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 24,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              }
+            ]
+          },
+          "route": {
+            "offset": 4250.621728515625,
+            "tiles": [
+              {
+                "index": -1,
+                "y": -794.1255423697924,
+                "anchorWorldY": 6887.027766730769,
+                "sectionId": 3,
+                "completed": 0,
+                "total": 6,
+                "fraction": 0,
+                "phase": "initial",
+                "powered": false
+              },
+              {
+                "index": 0,
+                "y": 143.7702909635409,
+                "anchorWorldY": 8618.52776673077,
+                "sectionId": 2,
+                "completed": 12,
+                "total": 12,
+                "fraction": 1,
+                "phase": "complete",
+                "powered": true
+              }
+            ]
+          }
+        },
+        {
+          "frame": 34,
+          "ms": 1700,
+          "motion": {
+            "receipt": {
+              "receiptId": 3,
+              "levelId": 24,
+              "nextLevelId": 25,
+              "chapterId": 2,
+              "sectionCompleted": true,
+              "modules": 12,
+              "total": 12
+            },
+            "elapsed": 1700,
+            "berthElapsed": 1700,
+            "berthIndex": 0
+          },
+          "paint": {
+            "tiles": [
+              {
+                "index": -1,
+                "chapterId": 3,
+                "visible": false,
+                "animation": "ambient_idle",
+                "frame": 51,
+                "time": 1.7,
+                "total": 6,
+                "modules": 0,
+                "powered": false,
+                "stable": false,
+                "stepPx": 3.3333333333333335,
+                "remainingPx": 20,
+                "windowAlpha": 0,
+                "berthAlpha": 0.10666666764628005,
+                "hingeY": -145.875,
+                "clipY": -216.375,
+                "clipRotation": 0
+              },
+              {
+                "index": 0,
+                "chapterId": 2,
+                "visible": true,
+                "animation": "packing_close_and_light",
+                "frame": 33,
+                "time": 1.1,
+                "total": 12,
+                "modules": 12,
+                "powered": true,
+                "stable": false,
+                "stepPx": 1.6666666666666667,
+                "remainingPx": 0,
+                "windowAlpha": 0.1599999964237213,
+                "berthAlpha": 0.050980392156862744,
+                "hingeY": -165.875,
+                "clipY": -236.375,
+                "clipRotation": 0
+              }
+            ],
+            "badges": [
+              {
+                "id": 16,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 17,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 18,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 19,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 20,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 21,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 22,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 23,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 24,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              }
+            ]
+          },
+          "route": {
+            "offset": 4250.621728515625,
+            "tiles": [
+              {
+                "index": -1,
+                "y": -794.1255423697924,
+                "anchorWorldY": 6887.027766730769,
+                "sectionId": 3,
+                "completed": 0,
+                "total": 6,
+                "fraction": 0,
+                "phase": "initial",
+                "powered": false
+              },
+              {
+                "index": 0,
+                "y": 143.7702909635409,
+                "anchorWorldY": 8618.52776673077,
+                "sectionId": 2,
+                "completed": 12,
+                "total": 12,
+                "fraction": 1,
+                "phase": "complete",
+                "powered": true
+              }
+            ]
+          }
+        },
+        {
+          "frame": 48,
+          "ms": 2400,
+          "motion": {
+            "receipt": null,
+            "elapsed": 0
+          },
+          "paint": {
+            "tiles": [
+              {
+                "index": -1,
+                "chapterId": 3,
+                "visible": false,
+                "animation": "ambient_idle",
+                "frame": 72,
+                "time": 2.4,
+                "total": 6,
+                "modules": 0,
+                "powered": false,
+                "stable": false,
+                "stepPx": 3.3333333333333335,
+                "remainingPx": 20,
+                "windowAlpha": 0,
+                "berthAlpha": 0.09499999821186066,
+                "hingeY": -145.875,
+                "clipY": -216.375,
+                "clipRotation": 0
+              },
+              {
+                "index": 0,
+                "chapterId": 2,
+                "visible": true,
+                "animation": "ambient_idle",
+                "frame": 21,
+                "time": 0.7,
+                "total": 12,
+                "modules": 12,
+                "powered": true,
+                "stable": false,
+                "stepPx": 1.6666666666666667,
+                "remainingPx": 0,
+                "windowAlpha": 0.1677777785798651,
+                "berthAlpha": 0.073333334174973,
+                "hingeY": -165.875,
+                "clipY": -236.375,
+                "clipRotation": 0
+              }
+            ],
+            "badges": [
+              {
+                "id": 16,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 17,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 18,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 19,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 20,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 21,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 22,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 23,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 24,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              }
+            ]
+          },
+          "route": {
+            "offset": 4250.621728515625,
+            "tiles": [
+              {
+                "index": -1,
+                "y": -794.1255423697924,
+                "anchorWorldY": 6887.027766730769,
+                "sectionId": 3,
+                "completed": 0,
+                "total": 6,
+                "fraction": 0,
+                "phase": "initial",
+                "powered": false
+              },
+              {
+                "index": 0,
+                "y": 143.7702909635409,
+                "anchorWorldY": 8618.52776673077,
+                "sectionId": 2,
+                "completed": 12,
+                "total": 12,
+                "fraction": 1,
+                "phase": "complete",
+                "powered": true
+              }
+            ]
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "levelId": 24,
+      "width": 320,
+      "height": 568,
+      "reducedMotion": false,
+      "from": {
+        "x": 104,
+        "y": 400.33333333333337
+      },
+      "to": {
+        "x": 185.14075811242606,
+        "y": 253.11341074999999
+      },
+      "pose": {
+        "x": 2,
+        "y": 2,
+        "r": 0
+      },
+      "undoBefore": 12,
+      "completedLevel": 24,
+      "nextLevel": 25,
+      "returned": {
+        "motion": {
+          "receipt": {
+            "receiptId": 3,
+            "levelId": 24,
+            "nextLevelId": 25,
+            "chapterId": 2,
+            "sectionCompleted": true,
+            "modules": 12,
+            "total": 12
+          },
+          "elapsed": 0,
+          "berthElapsed": null,
+          "berthIndex": null
+        },
+        "paint": {
+          "tiles": [
+            {
+              "index": -1,
+              "chapterId": 3,
+              "visible": false,
+              "animation": "ambient_idle",
+              "frame": 0,
+              "time": 0,
+              "total": 6,
+              "modules": 0,
+              "powered": false,
+              "stable": false,
+              "stepPx": 3.3333333333333335,
+              "remainingPx": 20,
+              "windowAlpha": 0,
+              "berthAlpha": 0.05000000074505806,
+              "hingeY": -145.875,
+              "clipY": -216.375,
+              "clipRotation": 0
+            },
+            {
+              "index": 0,
+              "chapterId": 2,
+              "visible": false,
+              "animation": "packing_advance_module",
+              "frame": 0,
+              "time": 0,
+              "total": 12,
+              "modules": 12,
+              "powered": false,
+              "stable": false,
+              "stepPx": 1.6666666666666667,
+              "remainingPx": 0,
+              "windowAlpha": 0,
+              "berthAlpha": 0.050980392156862744,
+              "hingeY": -164.20833333333334,
+              "clipY": -234.70833333333334,
+              "clipRotation": 0
+            }
+          ],
+          "badges": [
+            {
+              "id": 22,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 23,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 24,
+              "animation": "node_check_reveal",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 25,
+              "animation": "node_unlock",
+              "frame": 0,
+              "checkAlpha": 0,
+              "lockAlpha": 1
+            },
+            {
+              "id": 26,
+              "animation": "stable_locked",
+              "frame": 0,
+              "checkAlpha": 0,
+              "lockAlpha": 1
+            },
+            {
+              "id": 27,
+              "animation": "stable_locked",
+              "frame": 0,
+              "checkAlpha": 0,
+              "lockAlpha": 1
+            },
+            {
+              "id": 28,
+              "animation": "stable_locked",
+              "frame": 0,
+              "checkAlpha": 0,
+              "lockAlpha": 1
+            },
+            {
+              "id": 29,
+              "animation": "stable_locked",
+              "frame": 0,
+              "checkAlpha": 0,
+              "lockAlpha": 1
+            }
+          ]
+        },
+        "route": {
+          "offset": 3715.9687499999995,
+          "tiles": [
+            {
+              "index": -1,
+              "y": -202.81133444444492,
+              "anchorWorldY": 6890.516997499999,
+              "sectionId": 3,
+              "completed": 0,
+              "total": 6,
+              "fraction": 0,
+              "phase": "initial",
+              "powered": false
+            },
+            {
+              "index": 0,
+              "y": 566.7442211111106,
+              "anchorWorldY": 8622.016997499999,
+              "sectionId": 2,
+              "completed": 12,
+              "total": 12,
+              "fraction": 1,
+              "phase": "complete",
+              "powered": true
+            }
+          ]
+        }
+      },
+      "samples": [
+        {
+          "frame": 0,
+          "ms": 0,
+          "motion": {
+            "receipt": {
+              "receiptId": 3,
+              "levelId": 24,
+              "nextLevelId": 25,
+              "chapterId": 2,
+              "sectionCompleted": true,
+              "modules": 12,
+              "total": 12
+            },
+            "elapsed": 0,
+            "berthElapsed": 0,
+            "berthIndex": 0
+          },
+          "paint": {
+            "tiles": [
+              {
+                "index": -1,
+                "chapterId": 3,
+                "visible": false,
+                "animation": "ambient_idle",
+                "frame": 0,
+                "time": 0,
+                "total": 6,
+                "modules": 0,
+                "powered": false,
+                "stable": false,
+                "stepPx": 3.3333333333333335,
+                "remainingPx": 20,
+                "windowAlpha": 0,
+                "berthAlpha": 0.05000000074505806,
+                "hingeY": -145.875,
+                "clipY": -216.375,
+                "clipRotation": 0
+              },
+              {
+                "index": 0,
+                "chapterId": 2,
+                "visible": true,
+                "animation": "packing_advance_module",
+                "frame": 0,
+                "time": 0,
+                "total": 12,
+                "modules": 12,
+                "powered": false,
+                "stable": false,
+                "stepPx": 1.6666666666666667,
+                "remainingPx": 0,
+                "windowAlpha": 0,
+                "berthAlpha": 0.050980392156862744,
+                "hingeY": -164.20833333333334,
+                "clipY": -234.70833333333334,
+                "clipRotation": 0
+              }
+            ],
+            "badges": [
+              {
+                "id": 16,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 17,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 18,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 19,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 20,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 21,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 22,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 23,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              }
+            ]
+          },
+          "route": {
+            "offset": 4346.380465507507,
+            "tiles": [
+              {
+                "index": -1,
+                "y": -720.072229219836,
+                "anchorWorldY": 6890.516997499999,
+                "sectionId": 3,
+                "completed": 0,
+                "total": 6,
+                "fraction": 0,
+                "phase": "initial",
+                "powered": false
+              },
+              {
+                "index": 0,
+                "y": 49.48332633571954,
+                "anchorWorldY": 8622.016997499999,
+                "sectionId": 2,
+                "completed": 12,
+                "total": 12,
+                "fraction": 1,
+                "phase": "complete",
+                "powered": true
+              }
+            ]
+          }
+        },
+        {
+          "frame": 6,
+          "ms": 300,
+          "motion": {
+            "receipt": {
+              "receiptId": 3,
+              "levelId": 24,
+              "nextLevelId": 25,
+              "chapterId": 2,
+              "sectionCompleted": true,
+              "modules": 12,
+              "total": 12
+            },
+            "elapsed": 300,
+            "berthElapsed": 300,
+            "berthIndex": 0
+          },
+          "paint": {
+            "tiles": [
+              {
+                "index": -1,
+                "chapterId": 3,
+                "visible": false,
+                "animation": "ambient_idle",
+                "frame": 9,
+                "time": 0.3,
+                "total": 6,
+                "modules": 0,
+                "powered": false,
+                "stable": false,
+                "stepPx": 3.3333333333333335,
+                "remainingPx": 20,
+                "windowAlpha": 0,
+                "berthAlpha": 0.060000000786450174,
+                "hingeY": -145.875,
+                "clipY": -216.375,
+                "clipRotation": 0
+              },
+              {
+                "index": 0,
+                "chapterId": 2,
+                "visible": true,
+                "animation": "packing_advance_module",
+                "frame": 9,
+                "time": 0.3,
+                "total": 12,
+                "modules": 12,
+                "powered": false,
+                "stable": false,
+                "stepPx": 1.6666666666666667,
+                "remainingPx": 0,
+                "windowAlpha": 0,
+                "berthAlpha": 0.050980392156862744,
+                "hingeY": -165.1197916320331,
+                "clipY": -235.4635416221378,
+                "clipRotation": -3.8750001187436287
+              }
+            ],
+            "badges": [
+              {
+                "id": 16,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 17,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 18,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 19,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 20,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 21,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 22,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 23,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              }
+            ]
+          },
+          "route": {
+            "offset": 4346.380465507507,
+            "tiles": [
+              {
+                "index": -1,
+                "y": -720.072229219836,
+                "anchorWorldY": 6890.516997499999,
+                "sectionId": 3,
+                "completed": 0,
+                "total": 6,
+                "fraction": 0,
+                "phase": "initial",
+                "powered": false
+              },
+              {
+                "index": 0,
+                "y": 49.48332633571954,
+                "anchorWorldY": 8622.016997499999,
+                "sectionId": 2,
+                "completed": 12,
+                "total": 12,
+                "fraction": 1,
+                "phase": "complete",
+                "powered": true
+              }
+            ]
+          }
+        },
+        {
+          "frame": 12,
+          "ms": 600,
+          "motion": {
+            "receipt": {
+              "receiptId": 3,
+              "levelId": 24,
+              "nextLevelId": 25,
+              "chapterId": 2,
+              "sectionCompleted": true,
+              "modules": 12,
+              "total": 12
+            },
+            "elapsed": 600,
+            "berthElapsed": 600,
+            "berthIndex": 0
+          },
+          "paint": {
+            "tiles": [
+              {
+                "index": -1,
+                "chapterId": 3,
+                "visible": false,
+                "animation": "ambient_idle",
+                "frame": 18,
+                "time": 0.6,
+                "total": 6,
+                "modules": 0,
+                "powered": false,
+                "stable": false,
+                "stepPx": 3.3333333333333335,
+                "remainingPx": 20,
+                "windowAlpha": 0,
+                "berthAlpha": 0.07000000082784229,
+                "hingeY": -145.875,
+                "clipY": -216.375,
+                "clipRotation": 0
+              },
+              {
+                "index": 0,
+                "chapterId": 2,
+                "visible": true,
+                "animation": "packing_close_and_light",
+                "frame": 0,
+                "time": 0,
+                "total": 12,
+                "modules": 12,
+                "powered": true,
+                "stable": false,
+                "stepPx": 1.6666666666666667,
+                "remainingPx": 0,
+                "windowAlpha": 0,
+                "berthAlpha": 0.050980392156862744,
+                "hingeY": -165.875,
+                "clipY": -236.375,
+                "clipRotation": 0
+              }
+            ],
+            "badges": [
+              {
+                "id": 16,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 17,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 18,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 19,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 20,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 21,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 22,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 23,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              }
+            ]
+          },
+          "route": {
+            "offset": 4346.380465507507,
+            "tiles": [
+              {
+                "index": -1,
+                "y": -720.072229219836,
+                "anchorWorldY": 6890.516997499999,
+                "sectionId": 3,
+                "completed": 0,
+                "total": 6,
+                "fraction": 0,
+                "phase": "initial",
+                "powered": false
+              },
+              {
+                "index": 0,
+                "y": 49.48332633571954,
+                "anchorWorldY": 8622.016997499999,
+                "sectionId": 2,
+                "completed": 12,
+                "total": 12,
+                "fraction": 1,
+                "phase": "complete",
+                "powered": true
+              }
+            ]
+          }
+        },
+        {
+          "frame": 24,
+          "ms": 1200,
+          "motion": {
+            "receipt": {
+              "receiptId": 3,
+              "levelId": 24,
+              "nextLevelId": 25,
+              "chapterId": 2,
+              "sectionCompleted": true,
+              "modules": 12,
+              "total": 12
+            },
+            "elapsed": 1200,
+            "berthElapsed": 1200,
+            "berthIndex": 0
+          },
+          "paint": {
+            "tiles": [
+              {
+                "index": -1,
+                "chapterId": 3,
+                "visible": false,
+                "animation": "ambient_idle",
+                "frame": 36,
+                "time": 1.2,
+                "total": 6,
+                "modules": 0,
+                "powered": false,
+                "stable": false,
+                "stepPx": 3.3333333333333335,
+                "remainingPx": 20,
+                "windowAlpha": 0,
+                "berthAlpha": 0.09000000091062652,
+                "hingeY": -145.875,
+                "clipY": -216.375,
+                "clipRotation": 0
+              },
+              {
+                "index": 0,
+                "chapterId": 2,
+                "visible": true,
+                "animation": "packing_close_and_light",
+                "frame": 18,
+                "time": 0.6,
+                "total": 12,
+                "modules": 12,
+                "powered": true,
+                "stable": false,
+                "stepPx": 1.6666666666666667,
+                "remainingPx": 0,
+                "windowAlpha": 0,
+                "berthAlpha": 0.050980392156862744,
+                "hingeY": -165.875,
+                "clipY": -236.2321428826877,
+                "clipRotation": -0.9999998211860559
+              }
+            ],
+            "badges": [
+              {
+                "id": 16,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 17,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 18,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 19,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 20,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 21,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 22,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 23,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              }
+            ]
+          },
+          "route": {
+            "offset": 4346.380465507507,
+            "tiles": [
+              {
+                "index": -1,
+                "y": -720.072229219836,
+                "anchorWorldY": 6890.516997499999,
+                "sectionId": 3,
+                "completed": 0,
+                "total": 6,
+                "fraction": 0,
+                "phase": "initial",
+                "powered": false
+              },
+              {
+                "index": 0,
+                "y": 49.48332633571954,
+                "anchorWorldY": 8622.016997499999,
+                "sectionId": 2,
+                "completed": 12,
+                "total": 12,
+                "fraction": 1,
+                "phase": "complete",
+                "powered": true
+              }
+            ]
+          }
+        },
+        {
+          "frame": 34,
+          "ms": 1700,
+          "motion": {
+            "receipt": {
+              "receiptId": 3,
+              "levelId": 24,
+              "nextLevelId": 25,
+              "chapterId": 2,
+              "sectionCompleted": true,
+              "modules": 12,
+              "total": 12
+            },
+            "elapsed": 1700,
+            "berthElapsed": 1700,
+            "berthIndex": 0
+          },
+          "paint": {
+            "tiles": [
+              {
+                "index": -1,
+                "chapterId": 3,
+                "visible": false,
+                "animation": "ambient_idle",
+                "frame": 51,
+                "time": 1.7,
+                "total": 6,
+                "modules": 0,
+                "powered": false,
+                "stable": false,
+                "stepPx": 3.3333333333333335,
+                "remainingPx": 20,
+                "windowAlpha": 0,
+                "berthAlpha": 0.10666666764628005,
+                "hingeY": -145.875,
+                "clipY": -216.375,
+                "clipRotation": 0
+              },
+              {
+                "index": 0,
+                "chapterId": 2,
+                "visible": true,
+                "animation": "packing_close_and_light",
+                "frame": 33,
+                "time": 1.1,
+                "total": 12,
+                "modules": 12,
+                "powered": true,
+                "stable": false,
+                "stepPx": 1.6666666666666667,
+                "remainingPx": 0,
+                "windowAlpha": 0.1599999964237213,
+                "berthAlpha": 0.050980392156862744,
+                "hingeY": -165.875,
+                "clipY": -236.375,
+                "clipRotation": 0
+              }
+            ],
+            "badges": [
+              {
+                "id": 16,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 17,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 18,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 19,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 20,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 21,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 22,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 23,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              }
+            ]
+          },
+          "route": {
+            "offset": 4346.380465507507,
+            "tiles": [
+              {
+                "index": -1,
+                "y": -720.072229219836,
+                "anchorWorldY": 6890.516997499999,
+                "sectionId": 3,
+                "completed": 0,
+                "total": 6,
+                "fraction": 0,
+                "phase": "initial",
+                "powered": false
+              },
+              {
+                "index": 0,
+                "y": 49.48332633571954,
+                "anchorWorldY": 8622.016997499999,
+                "sectionId": 2,
+                "completed": 12,
+                "total": 12,
+                "fraction": 1,
+                "phase": "complete",
+                "powered": true
+              }
+            ]
+          }
+        },
+        {
+          "frame": 48,
+          "ms": 2400,
+          "motion": {
+            "receipt": null,
+            "elapsed": 0
+          },
+          "paint": {
+            "tiles": [
+              {
+                "index": -1,
+                "chapterId": 3,
+                "visible": false,
+                "animation": "ambient_idle",
+                "frame": 72,
+                "time": 2.4,
+                "total": 6,
+                "modules": 0,
+                "powered": false,
+                "stable": false,
+                "stepPx": 3.3333333333333335,
+                "remainingPx": 20,
+                "windowAlpha": 0,
+                "berthAlpha": 0.09499999821186066,
+                "hingeY": -145.875,
+                "clipY": -216.375,
+                "clipRotation": 0
+              },
+              {
+                "index": 0,
+                "chapterId": 2,
+                "visible": true,
+                "animation": "ambient_idle",
+                "frame": 21,
+                "time": 0.7,
+                "total": 12,
+                "modules": 12,
+                "powered": true,
+                "stable": false,
+                "stepPx": 1.6666666666666667,
+                "remainingPx": 0,
+                "windowAlpha": 0.1677777785798651,
+                "berthAlpha": 0.073333334174973,
+                "hingeY": -165.875,
+                "clipY": -236.375,
+                "clipRotation": 0
+              }
+            ],
+            "badges": [
+              {
+                "id": 16,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 17,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 18,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 19,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 20,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 21,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 22,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              },
+              {
+                "id": 23,
+                "animation": "stable_complete",
+                "frame": 0,
+                "checkAlpha": 1,
+                "lockAlpha": 0
+              }
+            ]
+          },
+          "route": {
+            "offset": 4346.380465507507,
+            "tiles": [
+              {
+                "index": -1,
+                "y": -720.072229219836,
+                "anchorWorldY": 6890.516997499999,
+                "sectionId": 3,
+                "completed": 0,
+                "total": 6,
+                "fraction": 0,
+                "phase": "initial",
+                "powered": false
+              },
+              {
+                "index": 0,
+                "y": 49.48332633571954,
+                "anchorWorldY": 8622.016997499999,
+                "sectionId": 2,
+                "completed": 12,
+                "total": 12,
+                "fraction": 1,
+                "phase": "complete",
+                "powered": true
+              }
+            ]
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "levelId": 24,
+      "width": 390,
+      "height": 844,
+      "reducedMotion": true,
+      "completedLevel": 24,
+      "nextLevel": 25,
+      "initial": {
+        "motion": null,
+        "paint": {
+          "tiles": [
+            {
+              "index": -1,
+              "chapterId": 3,
+              "visible": false,
+              "animation": "stable_unpowered",
+              "frame": 0,
+              "time": 0,
+              "total": 6,
+              "modules": 0,
+              "powered": false,
+              "stable": true,
+              "stepPx": 3.3333333333333335,
+              "remainingPx": 20,
+              "windowAlpha": 0,
+              "berthAlpha": 0.05000000074505806,
+              "hingeY": -145.875,
+              "clipY": -216.375,
+              "clipRotation": 0
+            },
+            {
+              "index": 0,
+              "chapterId": 2,
+              "visible": true,
+              "animation": "stable_complete",
+              "frame": 0,
+              "time": 0,
+              "total": 12,
+              "modules": 12,
+              "powered": true,
+              "stable": true,
+              "stepPx": 1.6666666666666667,
+              "remainingPx": 0,
+              "windowAlpha": 0.16,
+              "berthAlpha": 0.05000000074505806,
+              "hingeY": -165.875,
+              "clipY": -236.375,
+              "clipRotation": 0
+            }
+          ],
+          "badges": [
+            {
+              "id": 16,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 17,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 18,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 19,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 20,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 21,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 22,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 23,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 24,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            }
+          ]
+        },
+        "route": {
+          "offset": 4250.621728515625,
+          "tiles": [
+            {
+              "index": -1,
+              "y": -794.1255423697924,
+              "anchorWorldY": 6887.027766730769,
+              "sectionId": 3,
+              "completed": 0,
+              "total": 6,
+              "fraction": 0,
+              "phase": "initial",
+              "powered": false
+            },
+            {
+              "index": 0,
+              "y": 143.7702909635409,
+              "anchorWorldY": 8618.52776673077,
+              "sectionId": 2,
+              "completed": 12,
+              "total": 12,
+              "fraction": 1,
+              "phase": "complete",
+              "powered": true
+            }
+          ]
+        }
+      },
+      "later": {
+        "motion": null,
+        "paint": {
+          "tiles": [
+            {
+              "index": -1,
+              "chapterId": 3,
+              "visible": false,
+              "animation": "stable_unpowered",
+              "frame": 0,
+              "time": 0,
+              "total": 6,
+              "modules": 0,
+              "powered": false,
+              "stable": true,
+              "stepPx": 3.3333333333333335,
+              "remainingPx": 20,
+              "windowAlpha": 0,
+              "berthAlpha": 0.05000000074505806,
+              "hingeY": -145.875,
+              "clipY": -216.375,
+              "clipRotation": 0
+            },
+            {
+              "index": 0,
+              "chapterId": 2,
+              "visible": true,
+              "animation": "stable_complete",
+              "frame": 0,
+              "time": 0,
+              "total": 12,
+              "modules": 12,
+              "powered": true,
+              "stable": true,
+              "stepPx": 1.6666666666666667,
+              "remainingPx": 0,
+              "windowAlpha": 0.16,
+              "berthAlpha": 0.05000000074505806,
+              "hingeY": -165.875,
+              "clipY": -236.375,
+              "clipRotation": 0
+            }
+          ],
+          "badges": [
+            {
+              "id": 16,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 17,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 18,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 19,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 20,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 21,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 22,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 23,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 24,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            }
+          ]
+        },
+        "route": {
+          "offset": 4250.621728515625,
+          "tiles": [
+            {
+              "index": -1,
+              "y": -794.1255423697924,
+              "anchorWorldY": 6887.027766730769,
+              "sectionId": 3,
+              "completed": 0,
+              "total": 6,
+              "fraction": 0,
+              "phase": "initial",
+              "powered": false
+            },
+            {
+              "index": 0,
+              "y": 143.7702909635409,
+              "anchorWorldY": 8618.52776673077,
+              "sectionId": 2,
+              "completed": 12,
+              "total": 12,
+              "fraction": 1,
+              "phase": "complete",
+              "powered": true
+            }
+          ]
+        }
+      },
+      "errors": []
+    },
+    {
+      "levelId": 24,
+      "width": 320,
+      "height": 568,
+      "reducedMotion": true,
+      "completedLevel": 24,
+      "nextLevel": 25,
+      "initial": {
+        "motion": null,
+        "paint": {
+          "tiles": [
+            {
+              "index": -1,
+              "chapterId": 3,
+              "visible": false,
+              "animation": "stable_unpowered",
+              "frame": 0,
+              "time": 0,
+              "total": 6,
+              "modules": 0,
+              "powered": false,
+              "stable": true,
+              "stepPx": 3.3333333333333335,
+              "remainingPx": 20,
+              "windowAlpha": 0,
+              "berthAlpha": 0.05000000074505806,
+              "hingeY": -145.875,
+              "clipY": -216.375,
+              "clipRotation": 0
+            },
+            {
+              "index": 0,
+              "chapterId": 2,
+              "visible": true,
+              "animation": "stable_complete",
+              "frame": 0,
+              "time": 0,
+              "total": 12,
+              "modules": 12,
+              "powered": true,
+              "stable": true,
+              "stepPx": 1.6666666666666667,
+              "remainingPx": 0,
+              "windowAlpha": 0.16,
+              "berthAlpha": 0.05000000074505806,
+              "hingeY": -165.875,
+              "clipY": -236.375,
+              "clipRotation": 0
+            }
+          ],
+          "badges": [
+            {
+              "id": 16,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 17,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 18,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 19,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 20,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 21,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 22,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 23,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            }
+          ]
+        },
+        "route": {
+          "offset": 4346.380465507507,
+          "tiles": [
+            {
+              "index": -1,
+              "y": -720.072229219836,
+              "anchorWorldY": 6890.516997499999,
+              "sectionId": 3,
+              "completed": 0,
+              "total": 6,
+              "fraction": 0,
+              "phase": "initial",
+              "powered": false
+            },
+            {
+              "index": 0,
+              "y": 49.48332633571954,
+              "anchorWorldY": 8622.016997499999,
+              "sectionId": 2,
+              "completed": 12,
+              "total": 12,
+              "fraction": 1,
+              "phase": "complete",
+              "powered": true
+            }
+          ]
+        }
+      },
+      "later": {
+        "motion": null,
+        "paint": {
+          "tiles": [
+            {
+              "index": -1,
+              "chapterId": 3,
+              "visible": false,
+              "animation": "stable_unpowered",
+              "frame": 0,
+              "time": 0,
+              "total": 6,
+              "modules": 0,
+              "powered": false,
+              "stable": true,
+              "stepPx": 3.3333333333333335,
+              "remainingPx": 20,
+              "windowAlpha": 0,
+              "berthAlpha": 0.05000000074505806,
+              "hingeY": -145.875,
+              "clipY": -216.375,
+              "clipRotation": 0
+            },
+            {
+              "index": 0,
+              "chapterId": 2,
+              "visible": true,
+              "animation": "stable_complete",
+              "frame": 0,
+              "time": 0,
+              "total": 12,
+              "modules": 12,
+              "powered": true,
+              "stable": true,
+              "stepPx": 1.6666666666666667,
+              "remainingPx": 0,
+              "windowAlpha": 0.16,
+              "berthAlpha": 0.05000000074505806,
+              "hingeY": -165.875,
+              "clipY": -236.375,
+              "clipRotation": 0
+            }
+          ],
+          "badges": [
+            {
+              "id": 16,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 17,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 18,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 19,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 20,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 21,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 22,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            },
+            {
+              "id": 23,
+              "animation": "stable_complete",
+              "frame": 0,
+              "checkAlpha": 1,
+              "lockAlpha": 0
+            }
+          ]
+        },
+        "route": {
+          "offset": 4346.380465507507,
+          "tiles": [
+            {
+              "index": -1,
+              "y": -720.072229219836,
+              "anchorWorldY": 6890.516997499999,
+              "sectionId": 3,
+              "completed": 0,
+              "total": 6,
+              "fraction": 0,
+              "phase": "initial",
+              "powered": false
+            },
+            {
+              "index": 0,
+              "y": 49.48332633571954,
+              "anchorWorldY": 8622.016997499999,
+              "sectionId": 2,
+              "completed": 12,
+              "total": 12,
+              "fraction": 1,
+              "phase": "complete",
+              "powered": true
+            }
+          ]
+        }
+      },
+      "errors": []
+    }
+  ],
+  "cancellations": [
+    {
+      "reason": "settings",
+      "completedLevel": 18,
+      "progressPreserved": true,
+      "receiptReplayed": false,
+      "paint": {
+        "tiles": [
+          {
+            "index": -1,
+            "chapterId": 3,
+            "visible": false,
+            "animation": "ambient_idle",
+            "frame": 72,
+            "time": 2.4,
+            "total": 6,
+            "modules": 0,
+            "powered": false,
+            "stable": false,
+            "stepPx": 3.3333333333333335,
+            "remainingPx": 20,
+            "windowAlpha": 0,
+            "berthAlpha": 0.09499999821186066,
+            "hingeY": -145.875,
+            "clipY": -216.375,
+            "clipRotation": 0
+          },
+          {
+            "index": 0,
+            "chapterId": 2,
+            "visible": true,
+            "animation": "ambient_idle",
+            "frame": 72,
+            "time": 2.4,
+            "total": 12,
+            "modules": 6,
+            "powered": false,
+            "stable": false,
+            "stepPx": 1.6666666666666667,
+            "remainingPx": 10,
+            "windowAlpha": 0,
+            "berthAlpha": 0.09499999821186066,
+            "hingeY": -155.875,
+            "clipY": -226.375,
+            "clipRotation": 0
+          }
+        ],
+        "badges": [
+          {
+            "id": 16,
+            "animation": "stable_complete",
+            "frame": 0,
+            "checkAlpha": 1,
+            "lockAlpha": 0
+          },
+          {
+            "id": 17,
+            "animation": "stable_complete",
+            "frame": 0,
+            "checkAlpha": 1,
+            "lockAlpha": 0
+          },
+          {
+            "id": 18,
+            "animation": "stable_complete",
+            "frame": 0,
+            "checkAlpha": 1,
+            "lockAlpha": 0
+          },
+          {
+            "id": 19,
+            "animation": "stable_available",
+            "frame": 0,
+            "checkAlpha": 0,
+            "lockAlpha": 0
+          },
+          {
+            "id": 20,
+            "animation": "stable_locked",
+            "frame": 0,
+            "checkAlpha": 0,
+            "lockAlpha": 1
+          },
+          {
+            "id": 21,
+            "animation": "stable_locked",
+            "frame": 0,
+            "checkAlpha": 0,
+            "lockAlpha": 1
+          },
+          {
+            "id": 22,
+            "animation": "stable_locked",
+            "frame": 0,
+            "checkAlpha": 0,
+            "lockAlpha": 1
+          },
+          {
+            "id": 23,
+            "animation": "stable_locked",
+            "frame": 0,
+            "checkAlpha": 0,
+            "lockAlpha": 1
+          }
+        ]
+      }
+    },
+    {
+      "reason": "background",
+      "completedLevel": 18,
+      "progressPreserved": true,
+      "receiptReplayed": false,
+      "paint": {
+        "tiles": [
+          {
+            "index": -1,
+            "chapterId": 3,
+            "visible": false,
+            "animation": "ambient_idle",
+            "frame": 72,
+            "time": 2.4,
+            "total": 6,
+            "modules": 0,
+            "powered": false,
+            "stable": false,
+            "stepPx": 3.3333333333333335,
+            "remainingPx": 20,
+            "windowAlpha": 0,
+            "berthAlpha": 0.09499999821186066,
+            "hingeY": -145.875,
+            "clipY": -216.375,
+            "clipRotation": 0
+          },
+          {
+            "index": 0,
+            "chapterId": 2,
+            "visible": true,
+            "animation": "ambient_idle",
+            "frame": 72,
+            "time": 2.4,
+            "total": 12,
+            "modules": 6,
+            "powered": false,
+            "stable": false,
+            "stepPx": 1.6666666666666667,
+            "remainingPx": 10,
+            "windowAlpha": 0,
+            "berthAlpha": 0.09499999821186066,
+            "hingeY": -155.875,
+            "clipY": -226.375,
+            "clipRotation": 0
+          }
+        ],
+        "badges": [
+          {
+            "id": 16,
+            "animation": "stable_complete",
+            "frame": 0,
+            "checkAlpha": 1,
+            "lockAlpha": 0
+          },
+          {
+            "id": 17,
+            "animation": "stable_complete",
+            "frame": 0,
+            "checkAlpha": 1,
+            "lockAlpha": 0
+          },
+          {
+            "id": 18,
+            "animation": "stable_complete",
+            "frame": 0,
+            "checkAlpha": 1,
+            "lockAlpha": 0
+          },
+          {
+            "id": 19,
+            "animation": "stable_available",
+            "frame": 0,
+            "checkAlpha": 0,
+            "lockAlpha": 0
+          },
+          {
+            "id": 20,
+            "animation": "stable_locked",
+            "frame": 0,
+            "checkAlpha": 0,
+            "lockAlpha": 1
+          },
+          {
+            "id": 21,
+            "animation": "stable_locked",
+            "frame": 0,
+            "checkAlpha": 0,
+            "lockAlpha": 1
+          },
+          {
+            "id": 22,
+            "animation": "stable_locked",
+            "frame": 0,
+            "checkAlpha": 0,
+            "lockAlpha": 1
+          },
+          {
+            "id": 23,
+            "animation": "stable_locked",
+            "frame": 0,
+            "checkAlpha": 0,
+            "lockAlpha": 1
+          }
+        ]
+      }
+    },
+    {
+      "reason": "leave",
+      "completedLevel": 18,
+      "progressPreserved": true,
+      "receiptReplayed": false,
+      "paint": {
+        "tiles": [
+          {
+            "index": -1,
+            "chapterId": 3,
+            "visible": false,
+            "animation": "ambient_idle",
+            "frame": 72,
+            "time": 2.4,
+            "total": 6,
+            "modules": 0,
+            "powered": false,
+            "stable": false,
+            "stepPx": 3.3333333333333335,
+            "remainingPx": 20,
+            "windowAlpha": 0,
+            "berthAlpha": 0.09499999821186066,
+            "hingeY": -145.875,
+            "clipY": -216.375,
+            "clipRotation": 0
+          },
+          {
+            "index": 0,
+            "chapterId": 2,
+            "visible": true,
+            "animation": "ambient_idle",
+            "frame": 72,
+            "time": 2.4,
+            "total": 12,
+            "modules": 6,
+            "powered": false,
+            "stable": false,
+            "stepPx": 1.6666666666666667,
+            "remainingPx": 10,
+            "windowAlpha": 0,
+            "berthAlpha": 0.09499999821186066,
+            "hingeY": -155.875,
+            "clipY": -226.375,
+            "clipRotation": 0
+          }
+        ],
+        "badges": [
+          {
+            "id": 16,
+            "animation": "stable_complete",
+            "frame": 0,
+            "checkAlpha": 1,
+            "lockAlpha": 0
+          },
+          {
+            "id": 17,
+            "animation": "stable_complete",
+            "frame": 0,
+            "checkAlpha": 1,
+            "lockAlpha": 0
+          },
+          {
+            "id": 18,
+            "animation": "stable_complete",
+            "frame": 0,
+            "checkAlpha": 1,
+            "lockAlpha": 0
+          },
+          {
+            "id": 19,
+            "animation": "stable_available",
+            "frame": 0,
+            "checkAlpha": 0,
+            "lockAlpha": 0
+          },
+          {
+            "id": 20,
+            "animation": "stable_locked",
+            "frame": 0,
+            "checkAlpha": 0,
+            "lockAlpha": 1
+          },
+          {
+            "id": 21,
+            "animation": "stable_locked",
+            "frame": 0,
+            "checkAlpha": 0,
+            "lockAlpha": 1
+          },
+          {
+            "id": 22,
+            "animation": "stable_locked",
+            "frame": 0,
+            "checkAlpha": 0,
+            "lockAlpha": 1
+          },
+          {
+            "id": 23,
+            "animation": "stable_locked",
+            "frame": 0,
+            "checkAlpha": 0,
+            "lockAlpha": 1
+          }
+        ]
+      }
+    },
+    {
+      "reason": "resize preserves receipt; explicit page leave cancels",
+      "completedLevel": 18,
+      "progressPreserved": true,
+      "receiptReplayed": false,
+      "paint": {
+        "tiles": [
+          {
+            "index": -1,
+            "chapterId": 3,
+            "visible": false,
+            "animation": "ambient_idle",
+            "frame": 72,
+            "time": 2.4,
+            "total": 6,
+            "modules": 0,
+            "powered": false,
+            "stable": false,
+            "stepPx": 3.3333333333333335,
+            "remainingPx": 20,
+            "windowAlpha": 0,
+            "berthAlpha": 0.09499999821186066,
+            "hingeY": -145.875,
+            "clipY": -216.375,
+            "clipRotation": 0
+          },
+          {
+            "index": 0,
+            "chapterId": 2,
+            "visible": true,
+            "animation": "ambient_idle",
+            "frame": 72,
+            "time": 2.4,
+            "total": 12,
+            "modules": 6,
+            "powered": false,
+            "stable": false,
+            "stepPx": 1.6666666666666667,
+            "remainingPx": 10,
+            "windowAlpha": 0,
+            "berthAlpha": 0.09499999821186066,
+            "hingeY": -155.875,
+            "clipY": -226.375,
+            "clipRotation": 0
+          }
+        ],
+        "badges": [
+          {
+            "id": 16,
+            "animation": "stable_complete",
+            "frame": 0,
+            "checkAlpha": 1,
+            "lockAlpha": 0
+          },
+          {
+            "id": 17,
+            "animation": "stable_complete",
+            "frame": 0,
+            "checkAlpha": 1,
+            "lockAlpha": 0
+          },
+          {
+            "id": 18,
+            "animation": "stable_complete",
+            "frame": 0,
+            "checkAlpha": 1,
+            "lockAlpha": 0
+          },
+          {
+            "id": 19,
+            "animation": "stable_available",
+            "frame": 0,
+            "checkAlpha": 0,
+            "lockAlpha": 0
+          },
+          {
+            "id": 20,
+            "animation": "stable_locked",
+            "frame": 0,
+            "checkAlpha": 0,
+            "lockAlpha": 1
+          },
+          {
+            "id": 21,
+            "animation": "stable_locked",
+            "frame": 0,
+            "checkAlpha": 0,
+            "lockAlpha": 1
+          },
+          {
+            "id": 22,
+            "animation": "stable_locked",
+            "frame": 0,
+            "checkAlpha": 0,
+            "lockAlpha": 1
+          },
+          {
+            "id": 23,
+            "animation": "stable_locked",
+            "frame": 0,
+            "checkAlpha": 0,
+            "lockAlpha": 1
+          }
+        ]
+      }
+    }
+  ],
+  "raw": "/private/tmp/packing-route-p5-frames",
+  "sourceHashes": {
+    "demo/controller.js": "96c98727b89ced74c039a9924bf3b6dba3bee9c83208721c1a86dc633d26da5e",
+    "demo/packing-route.js": "3c1375511a5cffb4ff535a1de8d9603160a5cf1aa3ce27a0d62a46e89bc68165",
+    "spikes/wechat-minigame/dist/controller.js": "8589968e785aae5f088718f62d0ef09aa2ef86bb973b4ec02ce781e45d21c958",
+    "spikes/wechat-minigame/dist/packing-route.js": "ba1ab809ddc88fbbc2c113ad88b651d3c10662857892fcbc1e8a9ead585efa97",
+    "spikes/wechat-minigame/game.js": "aac7bbd2a27f5f9b373b42ecc0ef3172c447588c3ae893c4ed4e86ae2204d2b1",
+    "spikes/wechat-minigame/dist/packing-route-spine.js": "a7b2ce56a6ba2264a26a2829439b50229e12b582e8b3fc77a6e42f11cb53682c",
+    "spikes/wechat-minigame/dist/packing-route-spine-data.js": "e717a3aa9e47c7764e715b61510405a5a6909b9222e6b866b2935a34268c5444"
+  },
+  "head": "9d6ea22fcf9fd00228b9e2ff38ba757b26db89ab"
+}

@@ -1,0 +1,140 @@
+{
+  "320-pixel-review": {
+    "exteriorEdgesByRow": [
+      [
+        12.0,
+        308.0
+      ],
+      [
+        12.0,
+        308.0
+      ],
+      [
+        12.0,
+        308.0
+      ],
+      [
+        12.0,
+        308.0
+      ],
+      [
+        12.0,
+        308.0
+      ]
+    ],
+    "observationThumbGap": 6.0,
+    "observationSideGaps": [
+      16.5,
+      16.5
+    ],
+    "landingInkCenterError": [
+      [
+        0.0,
+        0.25
+      ],
+      [
+        0.25,
+        0.25
+      ],
+      [
+        0.0,
+        0.25
+      ],
+      [
+        0.25,
+        0.25
+      ]
+    ]
+  },
+  "320-goal-ink": {
+    "leftCenterY": 73.0,
+    "rightCenterY": 73.25,
+    "differenceLogicalPx": 0.25,
+    "limitLogicalPx": 0.25
+  },
+  "320-b01": {
+    "frames": 103,
+    "fps": 30,
+    "contactSheetFrames": 35,
+    "brightestFrame": "00102.png",
+    "nearWhitePercent": 0.0,
+    "limitPercent": 0.2
+  },
+  "320-b04": {
+    "frames": 117,
+    "fps": 30,
+    "contactSheetFrames": 39,
+    "brightestFrame": "00116.png",
+    "nearWhitePercent": 0.0,
+    "limitPercent": 0.2
+  },
+  "390-pixel-review": {
+    "exteriorEdgesByRow": [
+      [
+        20.0,
+        370.0
+      ],
+      [
+        20.0,
+        370.0
+      ],
+      [
+        20.0,
+        370.0
+      ],
+      [
+        20.0,
+        370.0
+      ],
+      [
+        20.0,
+        370.0
+      ]
+    ],
+    "observationThumbGap": 5.5,
+    "observationSideGaps": [
+      16.5,
+      16.5
+    ],
+    "landingInkCenterError": [
+      [
+        0.25,
+        0.25
+      ],
+      [
+        0.25,
+        0.25
+      ],
+      [
+        0.0,
+        0.25
+      ],
+      [
+        0.25,
+        0.0
+      ]
+    ]
+  },
+  "390-goal-ink": {
+    "leftCenterY": 111.75,
+    "rightCenterY": 111.75,
+    "differenceLogicalPx": 0.0,
+    "limitLogicalPx": 0.25
+  },
+  "390-b01": {
+    "frames": 103,
+    "fps": 30,
+    "contactSheetFrames": 35,
+    "brightestFrame": "00000.png",
+    "nearWhitePercent": 7.59509053347916e-05,
+    "limitPercent": 0.2
+  },
+  "390-b04": {
+    "frames": 117,
+    "fps": 30,
+    "contactSheetFrames": 39,
+    "brightestFrame": "00000.png",
+    "nearWhitePercent": 7.59509053347916e-05,
+    "limitPercent": 0.2
+  }
+}

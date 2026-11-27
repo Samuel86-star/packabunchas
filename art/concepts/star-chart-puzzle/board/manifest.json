@@ -1,0 +1,2842 @@
+{
+  "kind": "static-2x-art-recomposition",
+  "density": 2,
+  "host": "Pillow offline compositor",
+  "source": {
+    "file": "art/concepts/star-chart-puzzle/board/render.py",
+    "bytes": 32235,
+    "sha256": "a8782d58f25a07486cb01acda7491a46ea6796d64a5e883fb5c0e0674e2d21d5"
+  },
+  "layoutSource": {
+    "file": "godot/tools/star_chart_board_draft.py",
+    "bytes": 37150,
+    "sha256": "f2f6953ab0de7f52c3a220f751fe75616504ba42b425df5a1435753c3c0e562d"
+  },
+  "styleAnchor": {
+    "file": "art/concepts/star-chart-puzzle/board/style-anchor-concept.png",
+    "bytes": 1471092,
+    "sha256": "dc28f3391707f818811a85c79e48cc59e612e0c5f206e0b9220d9b53be50a935"
+  },
+  "backgroundAssetManifest": {
+    "file": "art/backgrounds/star-chart-puzzle/manifest.json",
+    "bytes": 4543,
+    "sha256": "57c27ab0cb5a508e6e44f7ae18cfe6cdcd43d2c8ff9a86b0622485e7a6b9416a"
+  },
+  "uiAssetManifest": {
+    "file": "art/ui/star-chart-puzzle/manifest.json",
+    "bytes": 19579,
+    "sha256": "6352176d4c7b09746e41fc4901788bf1da1d5c7094011f0a3461a1e2b5051450"
+  },
+  "cutSource": {
+    "file": "assets/art/journal-source/play/star-chart-puzzle/cut-config.json",
+    "bytes": 46906,
+    "sha256": "3ecd380545a93b2736045f886a0cb93d2dddf1cc0e937aa2306213df7e7b8d3e"
+  },
+  "fixtureExporter": {
+    "file": "demo/tools/star-chart-puzzle-planning/export-data.mjs",
+    "bytes": 9387,
+    "sha256": "2f13b3bd02a2abc84f1ab77702eeb93f0c6de46834000643415640073aeeeebf"
+  },
+  "paintings": {
+    "J01": {
+      "file": "assets/art/journal-source/play/star-chart-puzzle/j01.png",
+      "bytes": 2958131,
+      "sha256": "430c6da3e8c194c4d6116fcdc888e112318433ce817ad9c66ae61b4bd2130540",
+      "width": 1024,
+      "height": 1536,
+      "version": "star-chart-design-2026-11-07",
+      "cutConfigSha256": "3ecd380545a93b2736045f886a0cb93d2dddf1cc0e937aa2306213df7e7b8d3e"
+    },
+    "J04": {
+      "file": "assets/art/journal-source/play/star-chart-puzzle/j04.png",
+      "bytes": 3062914,
+      "sha256": "a44f09c53ab32c24c185af1293581954a62a64e2ff7dc27efa75723c17ea9e62",
+      "width": 1086,
+      "height": 1448,
+      "version": "star-chart-design-2026-11-07",
+      "cutConfigSha256": "3ecd380545a93b2736045f886a0cb93d2dddf1cc0e937aa2306213df7e7b8d3e"
+    },
+    "J07": {
+      "file": "assets/art/journal-source/play/star-chart-puzzle/j07.png",
+      "bytes": 3058434,
+      "sha256": "09837a5488eb25f564c2d6a3aa5036624dc9e2432f332cc3bcf559a3605b141f",
+      "width": 1086,
+      "height": 1448,
+      "version": "star-chart-design-2026-11-07",
+      "cutConfigSha256": "3ecd380545a93b2736045f886a0cb93d2dddf1cc0e937aa2306213df7e7b8d3e"
+    },
+    "J21": {
+      "file": "assets/art/journal-source/play/star-chart-puzzle/j21.png",
+      "bytes": 3435952,
+      "sha256": "dedfd325d8053c8600de2550d365bbc84e1b1b9c6259eebb31176ec1887c5522",
+      "width": 1122,
+      "height": 1402,
+      "version": "star-chart-design-2026-11-07",
+      "cutConfigSha256": "3ecd380545a93b2736045f886a0cb93d2dddf1cc0e937aa2306213df7e7b8d3e"
+    }
+  },
+  "fonts": [
+    {
+      "file": "assets/art/journal-source/play/star-chart-puzzle/ui/journal.ttf",
+      "bytes": 185824,
+      "sha256": "f05fefde2285af5be57c7d19929189cf4a3c8585a8614eba50a212f555d01e6b"
+    },
+    {
+      "file": "assets/fonts/storybook-display.ttf",
+      "bytes": 72484,
+      "sha256": "fda003c2047fc1a6d9a5f8fc2a87211aad81df3ca1ba3909c85195e1c08d314d"
+    }
+  ],
+  "sharedArt": [
+    {
+      "file": "godot/assets/packing-route/back.png",
+      "bytes": 56081,
+      "sha256": "f8f0f135907a1e4dca1e44f1b7d195daddd3cbdef1e47e3a468d75bcb37b28a1"
+    },
+    {
+      "file": "godot/assets/settings.png",
+      "bytes": 13838,
+      "sha256": "f33b2dded131f712769a3f4b43bdbd921dd219e7713f7a32c676aa8152447c8e"
+    },
+    {
+      "file": "art/ui/star-letter-weaving/workbench_leather@2x.png",
+      "bytes": 49921,
+      "sha256": "8e503120d1c488d2b6ce6e6dd9f00388b9208132ae36df1aedc924b13370298c"
+    },
+    {
+      "file": "assets/art/journal-source/play/star-letter-weaving/finish-components/leather-tool-disabled.png",
+      "bytes": 3646,
+      "sha256": "fcb0d7ec463b32586386f8b58ab4e03f5319dc63fa3818fecc2b7d4f25244c74"
+    },
+    {
+      "file": "assets/art/journal-source/play/star-letter-weaving/finish-components/leather-tool-pressed.png",
+      "bytes": 5019,
+      "sha256": "a61569873d192b2f3b59fbea3931dda699e92c403f825f682505b8c79fe9a4a3"
+    },
+    {
+      "file": "assets/art/journal-source/play/star-letter-weaving/finish-components/leather-tool.png",
+      "bytes": 10067,
+      "sha256": "d0b39b28d0d6792770412eb994e2def89f6f1ae7987a4cbbec74736e17db4c1e"
+    },
+    {
+      "file": "assets/art/journal-source/play/star-letter-weaving/finish-components/tool-hint.png",
+      "bytes": 2238,
+      "sha256": "a7699fae7cbeadfa25225f2d9b32dff8d3058eca3a51898f85aa0bc03aa065b5"
+    },
+    {
+      "file": "assets/art/journal-source/play/star-letter-weaving/finish-components/tool-undo.png",
+      "bytes": 1029,
+      "sha256": "81c9f0056034645bc92e973fe2f58c14492dca18c1c5fd0e76ea5abeeb3167bc"
+    }
+  ],
+  "screens": [
+    {
+      "file": "art/concepts/star-chart-puzzle/board/j01-first-teaching-320x568@2x.png",
+      "bytes": 985757,
+      "sha256": "52fe0528a2942f3bd63d4029595b12e8f063ad41e60153746ec2ccbb035e152a",
+      "pixelSize": [
+        640,
+        1136
+      ],
+      "viewport": [
+        320,
+        568
+      ],
+      "safeBottom": 34,
+      "stateId": "teaching-j01",
+      "puzzle": "J01",
+      "globalNo": 6,
+      "title": "窗边第一颗星",
+      "progress": [
+        3,
+        6
+      ],
+      "page": [
+        1,
+        1
+      ],
+      "pagePieces": [
+        {
+          "id": "J01-r1c1",
+          "clockwiseDegrees": 0
+        },
+        {
+          "id": "J01-r2c1",
+          "clockwiseDegrees": 0
+        },
+        {
+          "id": "J01-r0c1",
+          "clockwiseDegrees": 0
+        }
+      ],
+      "goal": [
+        12.0,
+        46.0,
+        296.0,
+        52.0
+      ],
+      "board": [
+        84.0,
+        112.0,
+        152.0,
+        228.0
+      ],
+      "boardOuter": [
+        80.0,
+        108.0,
+        160.0,
+        236.0
+      ],
+      "boardVisualOuter": [
+        78.0,
+        106.0,
+        164.0,
+        240.0
+      ],
+      "cell": 76,
+      "tray": [
+        12.0,
+        365.0,
+        296.0,
+        93.0
+      ],
+      "plaque": [
+        108.0,
+        357.0,
+        104.0,
+        16.0
+      ],
+      "pageBox": [
+        266.0,
+        369.0,
+        36.0,
+        13.0
+      ],
+      "undoTouch": [
+        20.0,
+        484.0,
+        135.0,
+        44.0
+      ],
+      "hintTouch": [
+        165.0,
+        484.0,
+        135.0,
+        44.0
+      ],
+      "skipTouch": [
+        107.0,
+        416.0,
+        106.0,
+        44.0
+      ],
+      "returnTouch": [
+        57.0,
+        468.0,
+        206.0,
+        46.0
+      ],
+      "selection": {},
+      "pagination": {
+        "dots": [],
+        "peeks": [],
+        "activePage": null
+      },
+      "modal": {},
+      "effects": {},
+      "lamp": {
+        "nominal": [
+          243.0,
+          1.0,
+          69.0,
+          44.275
+        ],
+        "capsuleSafe": [
+          155.0,
+          1.0,
+          69.0,
+          44.275
+        ],
+        "nativeCapsule": [
+          231.0,
+          9.0,
+          67.0,
+          26.0
+        ]
+      },
+      "revealedHint": null
+    },
+    {
+      "file": "art/concepts/star-chart-puzzle/board/j01-hint-layer3-320x568@2x.png",
+      "bytes": 989701,
+      "sha256": "289d37eebc2d3499de1657ef1e1b051298a7ae33580b9b6ab39b75d35d8d884d",
+      "pixelSize": [
+        640,
+        1136
+      ],
+      "viewport": [
+        320,
+        568
+      ],
+      "safeBottom": 34,
+      "stateId": "teaching-j01-layer3",
+      "puzzle": "J01",
+      "globalNo": 6,
+      "title": "窗边第一颗星",
+      "progress": [
+        3,
+        6
+      ],
+      "page": [
+        1,
+        1
+      ],
+      "pagePieces": [
+        {
+          "id": "J01-r1c1",
+          "clockwiseDegrees": 0
+        },
+        {
+          "id": "J01-r2c1",
+          "clockwiseDegrees": 0
+        },
+        {
+          "id": "J01-r0c1",
+          "clockwiseDegrees": 0
+        }
+      ],
+      "goal": [
+        12.0,
+        46.0,
+        296.0,
+        52.0
+      ],
+      "board": [
+        84.0,
+        112.0,
+        152.0,
+        228.0
+      ],
+      "boardOuter": [
+        80.0,
+        108.0,
+        160.0,
+        236.0
+      ],
+      "boardVisualOuter": [
+        78.0,
+        106.0,
+        164.0,
+        240.0
+      ],
+      "cell": 76,
+      "tray": [
+        12.0,
+        365.0,
+        296.0,
+        93.0
+      ],
+      "plaque": [
+        108.0,
+        357.0,
+        104.0,
+        16.0
+      ],
+      "pageBox": [
+        266.0,
+        369.0,
+        36.0,
+        13.0
+      ],
+      "undoTouch": [
+        20.0,
+        484.0,
+        135.0,
+        44.0
+      ],
+      "hintTouch": [
+        165.0,
+        484.0,
+        135.0,
+        44.0
+      ],
+      "skipTouch": [
+        107.0,
+        416.0,
+        106.0,
+        44.0
+      ],
+      "returnTouch": [
+        57.0,
+        468.0,
+        206.0,
+        46.0
+      ],
+      "selection": {
+        "slot": 3,
+        "pieceId": "J01-r0c1",
+        "turnDegrees": 0,
+        "pieceContourTopBottom": [
+          386.0,
+          424.32
+        ],
+        "rotateCenter": [
+          236,
+          454
+        ],
+        "rotateVisual": [
+          222.0,
+          440.0,
+          28.0,
+          28.0
+        ],
+        "rotateTouch": [
+          214.0,
+          432.0,
+          44.0,
+          44.0
+        ],
+        "grabTouch": [
+          208.0,
+          380.0,
+          56.0,
+          44.0
+        ],
+        "grabToRotatePx": 8.0,
+        "rotateToToolsPx": 8.0,
+        "contourToRotatePx": 15.68
+      },
+      "pagination": {
+        "dots": [],
+        "peeks": [],
+        "activePage": null
+      },
+      "modal": {},
+      "effects": {},
+      "lamp": {
+        "nominal": [
+          243.0,
+          1.0,
+          69.0,
+          44.275
+        ],
+        "capsuleSafe": [
+          155.0,
+          1.0,
+          69.0,
+          44.275
+        ],
+        "nativeCapsule": [
+          231.0,
+          9.0,
+          67.0,
+          26.0
+        ]
+      },
+      "revealedHint": {
+        "id": "J01-r0c1",
+        "targetCell": {
+          "row": 0,
+          "col": 1
+        },
+        "correctDegrees": 0,
+        "copy": "朝向已正确"
+      }
+    },
+    {
+      "file": "art/concepts/star-chart-puzzle/board/j07-selected-270-320x568@2x.png",
+      "bytes": 981233,
+      "sha256": "ff1bc776e220c244092a995a45f435dd4db134b648e779074ec45423ca261fa4",
+      "pixelSize": [
+        640,
+        1136
+      ],
+      "viewport": [
+        320,
+        568
+      ],
+      "safeBottom": 34,
+      "stateId": "j07-selected",
+      "puzzle": "J07",
+      "globalNo": 43,
+      "title": "转回灯塔",
+      "progress": [
+        1,
+        12
+      ],
+      "page": [
+        1,
+        4
+      ],
+      "pagePieces": [
+        {
+          "id": "J07-r1c2",
+          "clockwiseDegrees": 270
+        },
+        {
+          "id": "J07-r0c0",
+          "clockwiseDegrees": 0
+        },
+        {
+          "id": "J07-r2c1",
+          "clockwiseDegrees": 90
+        }
+      ],
+      "goal": [
+        12.0,
+        46.0,
+        296.0,
+        52.0
+      ],
+      "board": [
+        74.5,
+        112.0,
+        171.0,
+        228.0
+      ],
+      "boardOuter": [
+        70.5,
+        108.0,
+        179.0,
+        236.0
+      ],
+      "boardVisualOuter": [
+        68.5,
+        106.0,
+        183.0,
+        240.0
+      ],
+      "cell": 57,
+      "tray": [
+        12.0,
+        365.0,
+        296.0,
+        93.0
+      ],
+      "plaque": [
+        108.0,
+        357.0,
+        104.0,
+        16.0
+      ],
+      "pageBox": [
+        266.0,
+        369.0,
+        36.0,
+        13.0
+      ],
+      "undoTouch": [
+        20.0,
+        484.0,
+        135.0,
+        44.0
+      ],
+      "hintTouch": [
+        165.0,
+        484.0,
+        135.0,
+        44.0
+      ],
+      "skipTouch": [
+        107.0,
+        416.0,
+        106.0,
+        44.0
+      ],
+      "returnTouch": [
+        57.0,
+        468.0,
+        206.0,
+        46.0
+      ],
+      "selection": {
+        "slot": 1,
+        "pieceId": "J07-r1c2",
+        "turnDegrees": 270,
+        "pieceContourTopBottom": [
+          386.0,
+          418.0
+        ],
+        "rotateCenter": [
+          84,
+          454
+        ],
+        "rotateVisual": [
+          70.0,
+          440.0,
+          28.0,
+          28.0
+        ],
+        "rotateTouch": [
+          62.0,
+          432.0,
+          44.0,
+          44.0
+        ],
+        "grabTouch": [
+          56.0,
+          380.0,
+          56.0,
+          44.0
+        ],
+        "grabToRotatePx": 8.0,
+        "rotateToToolsPx": 8.0,
+        "contourToRotatePx": 22.0
+      },
+      "pagination": {
+        "dots": [
+          [
+            265.5,
+            377.5
+          ],
+          [
+            274.0,
+            377.5
+          ],
+          [
+            282.5,
+            377.5
+          ],
+          [
+            291.0,
+            377.5
+          ]
+        ],
+        "dotRadius": 2.35,
+        "plaqueClearancePx": 51.15,
+        "peeks": [
+          {
+            "side": "right",
+            "id": "J07-r0c2",
+            "clockwiseDegrees": 0,
+            "box": [
+              283.0,
+              384.5,
+              12.0,
+              35.0
+            ],
+            "grabZoneClearancePx": 19.0
+          }
+        ],
+        "activePage": 1,
+        "isInteractive": false
+      },
+      "modal": {},
+      "effects": {},
+      "lamp": {
+        "nominal": [
+          243.0,
+          1.0,
+          69.0,
+          44.275
+        ],
+        "capsuleSafe": [
+          155.0,
+          1.0,
+          69.0,
+          44.275
+        ],
+        "nativeCapsule": [
+          231.0,
+          9.0,
+          67.0,
+          26.0
+        ]
+      },
+      "revealedHint": null
+    },
+    {
+      "file": "art/concepts/star-chart-puzzle/board/j07-rotated-0-320x568@2x.png",
+      "bytes": 981281,
+      "sha256": "313cae40aff0d048b92ea59a167fa3de930262d569058ef936615976141b890b",
+      "pixelSize": [
+        640,
+        1136
+      ],
+      "viewport": [
+        320,
+        568
+      ],
+      "safeBottom": 34,
+      "stateId": "j07-rotated",
+      "puzzle": "J07",
+      "globalNo": 43,
+      "title": "转回灯塔",
+      "progress": [
+        1,
+        12
+      ],
+      "page": [
+        1,
+        4
+      ],
+      "pagePieces": [
+        {
+          "id": "J07-r1c2",
+          "clockwiseDegrees": 0
+        },
+        {
+          "id": "J07-r0c0",
+          "clockwiseDegrees": 0
+        },
+        {
+          "id": "J07-r2c1",
+          "clockwiseDegrees": 90
+        }
+      ],
+      "goal": [
+        12.0,
+        46.0,
+        296.0,
+        52.0
+      ],
+      "board": [
+        74.5,
+        112.0,
+        171.0,
+        228.0
+      ],
+      "boardOuter": [
+        70.5,
+        108.0,
+        179.0,
+        236.0
+      ],
+      "boardVisualOuter": [
+        68.5,
+        106.0,
+        183.0,
+        240.0
+      ],
+      "cell": 57,
+      "tray": [
+        12.0,
+        365.0,
+        296.0,
+        93.0
+      ],
+      "plaque": [
+        108.0,
+        357.0,
+        104.0,
+        16.0
+      ],
+      "pageBox": [
+        266.0,
+        369.0,
+        36.0,
+        13.0
+      ],
+      "undoTouch": [
+        20.0,
+        484.0,
+        135.0,
+        44.0
+      ],
+      "hintTouch": [
+        165.0,
+        484.0,
+        135.0,
+        44.0
+      ],
+      "skipTouch": [
+        107.0,
+        416.0,
+        106.0,
+        44.0
+      ],
+      "returnTouch": [
+        57.0,
+        468.0,
+        206.0,
+        46.0
+      ],
+      "selection": {
+        "slot": 1,
+        "pieceId": "J07-r1c2",
+        "turnDegrees": 0,
+        "pieceContourTopBottom": [
+          379.68,
+          424.32
+        ],
+        "rotateCenter": [
+          84,
+          454
+        ],
+        "rotateVisual": [
+          70.0,
+          440.0,
+          28.0,
+          28.0
+        ],
+        "rotateTouch": [
+          62.0,
+          432.0,
+          44.0,
+          44.0
+        ],
+        "grabTouch": [
+          56.0,
+          380.0,
+          56.0,
+          44.0
+        ],
+        "grabToRotatePx": 8.0,
+        "rotateToToolsPx": 8.0,
+        "contourToRotatePx": 15.68
+      },
+      "pagination": {
+        "dots": [
+          [
+            265.5,
+            377.5
+          ],
+          [
+            274.0,
+            377.5
+          ],
+          [
+            282.5,
+            377.5
+          ],
+          [
+            291.0,
+            377.5
+          ]
+        ],
+        "dotRadius": 2.35,
+        "plaqueClearancePx": 51.15,
+        "peeks": [
+          {
+            "side": "right",
+            "id": "J07-r0c2",
+            "clockwiseDegrees": 0,
+            "box": [
+              283.0,
+              384.5,
+              12.0,
+              35.0
+            ],
+            "grabZoneClearancePx": 19.0
+          }
+        ],
+        "activePage": 1,
+        "isInteractive": false
+      },
+      "modal": {},
+      "effects": {},
+      "lamp": {
+        "nominal": [
+          243.0,
+          1.0,
+          69.0,
+          44.275
+        ],
+        "capsuleSafe": [
+          155.0,
+          1.0,
+          69.0,
+          44.275
+        ],
+        "nativeCapsule": [
+          231.0,
+          9.0,
+          67.0,
+          26.0
+        ]
+      },
+      "revealedHint": null
+    },
+    {
+      "file": "art/concepts/star-chart-puzzle/board/j21-last-page-320x568@2x.png",
+      "bytes": 977774,
+      "sha256": "7735a7d7739e3a4922577b0d4fd8c996c54c64228326214722633073c5c64ef8",
+      "pixelSize": [
+        640,
+        1136
+      ],
+      "viewport": [
+        320,
+        568
+      ],
+      "safeBottom": 34,
+      "stateId": "j21-last-selected",
+      "puzzle": "J21",
+      "globalNo": 142,
+      "title": "完整的航程",
+      "progress": [
+        0,
+        20
+      ],
+      "page": [
+        7,
+        7
+      ],
+      "pagePieces": [
+        {
+          "id": "J21-r3c1",
+          "clockwiseDegrees": 0
+        },
+        {
+          "id": "J21-r3c2",
+          "clockwiseDegrees": 0
+        }
+      ],
+      "goal": [
+        12.0,
+        46.0,
+        296.0,
+        52.0
+      ],
+      "board": [
+        68.0,
+        112.0,
+        184.0,
+        230.0
+      ],
+      "boardOuter": [
+        64.0,
+        108.0,
+        192.0,
+        238.0
+      ],
+      "boardVisualOuter": [
+        63.0,
+        107.0,
+        194.0,
+        240.0
+      ],
+      "cell": 46,
+      "tray": [
+        12.0,
+        365.0,
+        296.0,
+        93.0
+      ],
+      "plaque": [
+        108.0,
+        357.0,
+        104.0,
+        16.0
+      ],
+      "pageBox": [
+        266.0,
+        369.0,
+        36.0,
+        13.0
+      ],
+      "undoTouch": [
+        20.0,
+        484.0,
+        135.0,
+        44.0
+      ],
+      "hintTouch": [
+        165.0,
+        484.0,
+        135.0,
+        44.0
+      ],
+      "skipTouch": [
+        107.0,
+        416.0,
+        106.0,
+        44.0
+      ],
+      "returnTouch": [
+        57.0,
+        468.0,
+        206.0,
+        46.0
+      ],
+      "selection": {
+        "slot": 2,
+        "pieceId": "J21-r3c2",
+        "turnDegrees": 0,
+        "pieceContourTopBottom": [
+          379.68,
+          424.32
+        ],
+        "rotateCenter": [
+          160,
+          454
+        ],
+        "rotateVisual": [
+          146.0,
+          440.0,
+          28.0,
+          28.0
+        ],
+        "rotateTouch": [
+          138.0,
+          432.0,
+          44.0,
+          44.0
+        ],
+        "grabTouch": [
+          132.0,
+          380.0,
+          56.0,
+          44.0
+        ],
+        "grabToRotatePx": 8.0,
+        "rotateToToolsPx": 8.0,
+        "contourToRotatePx": 15.68
+      },
+      "pagination": {
+        "dots": [
+          [
+            240.0,
+            377.5
+          ],
+          [
+            248.5,
+            377.5
+          ],
+          [
+            257.0,
+            377.5
+          ],
+          [
+            265.5,
+            377.5
+          ],
+          [
+            274.0,
+            377.5
+          ],
+          [
+            282.5,
+            377.5
+          ],
+          [
+            291.0,
+            377.5
+          ]
+        ],
+        "dotRadius": 2.35,
+        "plaqueClearancePx": 25.65,
+        "peeks": [
+          {
+            "side": "left",
+            "id": "J21-r2c0",
+            "clockwiseDegrees": 0,
+            "box": [
+              25.0,
+              384.5,
+              12.0,
+              35.0
+            ],
+            "grabZoneClearancePx": 19.0
+          }
+        ],
+        "activePage": 7,
+        "isInteractive": false
+      },
+      "modal": {},
+      "effects": {},
+      "lamp": {
+        "nominal": [
+          243.0,
+          1.0,
+          69.0,
+          44.275
+        ],
+        "capsuleSafe": [
+          155.0,
+          1.0,
+          69.0,
+          44.275
+        ],
+        "nativeCapsule": [
+          231.0,
+          9.0,
+          67.0,
+          26.0
+        ]
+      },
+      "revealedHint": null
+    },
+    {
+      "file": "art/concepts/star-chart-puzzle/board/j04-view-full-320x568@2x.png",
+      "bytes": 1088481,
+      "sha256": "caf468f3b7e1fd1e41052a103876df9c2484cad5efcefdcc2d63449888c03fba",
+      "pixelSize": [
+        640,
+        1136
+      ],
+      "viewport": [
+        320,
+        568
+      ],
+      "safeBottom": 34,
+      "stateId": "j04-initial",
+      "puzzle": "J04",
+      "globalNo": 23,
+      "title": "第一张航图",
+      "progress": [
+        6,
+        12
+      ],
+      "page": [
+        1,
+        2
+      ],
+      "pagePieces": [
+        {
+          "id": "J04-r2c1",
+          "clockwiseDegrees": 0
+        },
+        {
+          "id": "J04-r3c1",
+          "clockwiseDegrees": 0
+        },
+        {
+          "id": "J04-r2c0",
+          "clockwiseDegrees": 0
+        }
+      ],
+      "goal": [
+        12.0,
+        46.0,
+        296.0,
+        52.0
+      ],
+      "board": [
+        74.5,
+        112.0,
+        171.0,
+        228.0
+      ],
+      "boardOuter": [
+        70.5,
+        108.0,
+        179.0,
+        236.0
+      ],
+      "boardVisualOuter": [
+        68.5,
+        106.0,
+        183.0,
+        240.0
+      ],
+      "cell": 57,
+      "tray": [
+        12.0,
+        365.0,
+        296.0,
+        93.0
+      ],
+      "plaque": [
+        108.0,
+        357.0,
+        104.0,
+        16.0
+      ],
+      "pageBox": [
+        266.0,
+        369.0,
+        36.0,
+        13.0
+      ],
+      "undoTouch": [
+        20.0,
+        484.0,
+        135.0,
+        44.0
+      ],
+      "hintTouch": [
+        165.0,
+        484.0,
+        135.0,
+        44.0
+      ],
+      "skipTouch": [
+        107.0,
+        416.0,
+        106.0,
+        44.0
+      ],
+      "returnTouch": [
+        57.0,
+        468.0,
+        206.0,
+        46.0
+      ],
+      "selection": {},
+      "pagination": {
+        "dots": [
+          [
+            282.5,
+            377.5
+          ],
+          [
+            291.0,
+            377.5
+          ]
+        ],
+        "dotRadius": 2.35,
+        "plaqueClearancePx": 68.15,
+        "peeks": [
+          {
+            "side": "right",
+            "id": "J04-r3c2",
+            "clockwiseDegrees": 0,
+            "box": [
+              283.0,
+              381.5,
+              12.0,
+              41.0
+            ],
+            "grabZoneClearancePx": 19.0
+          }
+        ],
+        "activePage": 1,
+        "isInteractive": false
+      },
+      "modal": {
+        "card": [
+          18.0,
+          54.0,
+          284.0,
+          462.0
+        ],
+        "closeTouch": [
+          250.0,
+          62.0,
+          44.0,
+          44.0
+        ],
+        "fullImage": [
+          34.0,
+          123.0,
+          252.0,
+          336.0
+        ],
+        "veilOpacity": 0.62
+      },
+      "effects": {},
+      "lamp": {
+        "nominal": [
+          243.0,
+          1.0,
+          69.0,
+          44.275
+        ],
+        "capsuleSafe": [
+          155.0,
+          1.0,
+          69.0,
+          44.275
+        ],
+        "nativeCapsule": [
+          231.0,
+          9.0,
+          67.0,
+          26.0
+        ]
+      },
+      "revealedHint": null
+    },
+    {
+      "file": "art/concepts/star-chart-puzzle/board/j04-reveal-peak-320x568@2x.png",
+      "bytes": 992907,
+      "sha256": "5ed5a35b64da33d08d7e2a48c7abdbede1f5e96f3cfd2af55393e90070f6e6a7",
+      "pixelSize": [
+        640,
+        1136
+      ],
+      "viewport": [
+        320,
+        568
+      ],
+      "safeBottom": 34,
+      "stateId": "complete-reveal",
+      "puzzle": "J04",
+      "globalNo": 23,
+      "title": "第一张航图",
+      "progress": [
+        12,
+        12
+      ],
+      "page": [
+        1,
+        0
+      ],
+      "pagePieces": [],
+      "goal": [
+        12.0,
+        46.0,
+        296.0,
+        52.0
+      ],
+      "board": [
+        74.5,
+        112.0,
+        171.0,
+        228.0
+      ],
+      "boardOuter": [
+        70.5,
+        108.0,
+        179.0,
+        236.0
+      ],
+      "boardVisualOuter": [
+        68.5,
+        106.0,
+        183.0,
+        240.0
+      ],
+      "cell": 57,
+      "tray": [
+        12.0,
+        365.0,
+        296.0,
+        93.0
+      ],
+      "plaque": [
+        108.0,
+        357.0,
+        104.0,
+        16.0
+      ],
+      "pageBox": [
+        266.0,
+        369.0,
+        36.0,
+        13.0
+      ],
+      "undoTouch": [
+        20.0,
+        484.0,
+        135.0,
+        44.0
+      ],
+      "hintTouch": [
+        165.0,
+        484.0,
+        135.0,
+        44.0
+      ],
+      "skipTouch": [
+        107.0,
+        416.0,
+        106.0,
+        44.0
+      ],
+      "returnTouch": [
+        57.0,
+        468.0,
+        206.0,
+        46.0
+      ],
+      "selection": {},
+      "pagination": {},
+      "modal": {},
+      "effects": {
+        "alphaPeak": 0.66,
+        "clip": "board-inner",
+        "blend": "luma-protected-source-over",
+        "pixelsWithLumaLiftAtLeast8": 4007,
+        "windowPixelsWithLumaLiftAtLeast8": 916,
+        "maxLumaLift": 62.42,
+        "newClippedWhitePixels": 0
+      },
+      "lamp": {
+        "nominal": [
+          243.0,
+          1.0,
+          69.0,
+          44.275
+        ],
+        "capsuleSafe": [
+          155.0,
+          1.0,
+          69.0,
+          44.275
+        ],
+        "nativeCapsule": [
+          231.0,
+          9.0,
+          67.0,
+          26.0
+        ]
+      },
+      "revealedHint": null
+    },
+    {
+      "file": "art/concepts/star-chart-puzzle/board/j04-complete-320x568@2x.png",
+      "bytes": 1046672,
+      "sha256": "44955bdb7dae6c6e9e0d788ef57bed9ff1eacda348d3ddae2050f648c5261084",
+      "pixelSize": [
+        640,
+        1136
+      ],
+      "viewport": [
+        320,
+        568
+      ],
+      "safeBottom": 34,
+      "stateId": "complete-result",
+      "puzzle": "J04",
+      "globalNo": 23,
+      "title": "第一张航图",
+      "progress": [
+        12,
+        12
+      ],
+      "page": [
+        1,
+        0
+      ],
+      "pagePieces": [],
+      "goal": [
+        12.0,
+        46.0,
+        296.0,
+        52.0
+      ],
+      "board": [
+        74.5,
+        112.0,
+        171.0,
+        228.0
+      ],
+      "boardOuter": [
+        70.5,
+        108.0,
+        179.0,
+        236.0
+      ],
+      "boardVisualOuter": [
+        68.5,
+        106.0,
+        183.0,
+        240.0
+      ],
+      "cell": 57,
+      "tray": [
+        12.0,
+        365.0,
+        296.0,
+        93.0
+      ],
+      "plaque": [
+        108.0,
+        357.0,
+        104.0,
+        16.0
+      ],
+      "pageBox": [
+        266.0,
+        369.0,
+        36.0,
+        13.0
+      ],
+      "undoTouch": [
+        20.0,
+        484.0,
+        135.0,
+        44.0
+      ],
+      "hintTouch": [
+        165.0,
+        484.0,
+        135.0,
+        44.0
+      ],
+      "skipTouch": [
+        107.0,
+        416.0,
+        106.0,
+        44.0
+      ],
+      "returnTouch": [
+        57.0,
+        468.0,
+        206.0,
+        46.0
+      ],
+      "selection": {},
+      "pagination": {},
+      "modal": {},
+      "effects": {},
+      "lamp": {
+        "nominal": [
+          243.0,
+          1.0,
+          69.0,
+          44.275
+        ],
+        "capsuleSafe": [
+          155.0,
+          1.0,
+          69.0,
+          44.275
+        ],
+        "nativeCapsule": [
+          231.0,
+          9.0,
+          67.0,
+          26.0
+        ]
+      },
+      "revealedHint": null
+    },
+    {
+      "file": "art/concepts/star-chart-puzzle/board/j01-first-teaching-390x844@2x.png",
+      "bytes": 1914896,
+      "sha256": "aca62c7208ecad496e00d4ccc6c9880ca46026bfe24eeca4c5902b8985283103",
+      "pixelSize": [
+        780,
+        1688
+      ],
+      "viewport": [
+        390,
+        844
+      ],
+      "safeBottom": 0,
+      "stateId": "teaching-j01",
+      "puzzle": "J01",
+      "globalNo": 6,
+      "title": "窗边第一颗星",
+      "progress": [
+        3,
+        6
+      ],
+      "page": [
+        1,
+        1
+      ],
+      "pagePieces": [
+        {
+          "id": "J01-r1c1",
+          "clockwiseDegrees": 0
+        },
+        {
+          "id": "J01-r2c1",
+          "clockwiseDegrees": 0
+        },
+        {
+          "id": "J01-r0c1",
+          "clockwiseDegrees": 0
+        }
+      ],
+      "goal": [
+        20.0,
+        70.0,
+        350.0,
+        60.0
+      ],
+      "board": [
+        51.0,
+        148.0,
+        288.0,
+        432.0
+      ],
+      "boardOuter": [
+        46.0,
+        143.0,
+        298.0,
+        442.0
+      ],
+      "boardVisualOuter": [
+        44.0,
+        141.0,
+        302.0,
+        446.0
+      ],
+      "cell": 144,
+      "tray": [
+        20.0,
+        612.0,
+        350.0,
+        118.0
+      ],
+      "plaque": [
+        128.0,
+        602.0,
+        134.0,
+        20.0
+      ],
+      "pageBox": [
+        316.0,
+        618.0,
+        44.0,
+        15.0
+      ],
+      "undoTouch": [
+        30.0,
+        762.0,
+        159.0,
+        44.0
+      ],
+      "hintTouch": [
+        201.0,
+        762.0,
+        159.0,
+        44.0
+      ],
+      "skipTouch": [
+        135.0,
+        678.0,
+        120.0,
+        44.0
+      ],
+      "returnTouch": [
+        75.0,
+        730.0,
+        240.0,
+        48.0
+      ],
+      "selection": {},
+      "pagination": {
+        "dots": [],
+        "peeks": [],
+        "activePage": null
+      },
+      "modal": {},
+      "effects": {},
+      "lamp": {
+        "nominal": [
+          289.0,
+          5.0,
+          92.0,
+          59.03333333333333
+        ],
+        "capsuleSafe": [
+          202.0,
+          5.0,
+          92.0,
+          59.03333333333333
+        ],
+        "nativeCapsule": [
+          301.0,
+          28.0,
+          67.0,
+          26.0
+        ]
+      },
+      "revealedHint": null
+    },
+    {
+      "file": "art/concepts/star-chart-puzzle/board/j01-hint-layer3-390x844@2x.png",
+      "bytes": 1915184,
+      "sha256": "92c717961ec471dd602a7815773b764a6868c94b117a136c6853517a4a74c8d7",
+      "pixelSize": [
+        780,
+        1688
+      ],
+      "viewport": [
+        390,
+        844
+      ],
+      "safeBottom": 0,
+      "stateId": "teaching-j01-layer3",
+      "puzzle": "J01",
+      "globalNo": 6,
+      "title": "窗边第一颗星",
+      "progress": [
+        3,
+        6
+      ],
+      "page": [
+        1,
+        1
+      ],
+      "pagePieces": [
+        {
+          "id": "J01-r1c1",
+          "clockwiseDegrees": 0
+        },
+        {
+          "id": "J01-r2c1",
+          "clockwiseDegrees": 0
+        },
+        {
+          "id": "J01-r0c1",
+          "clockwiseDegrees": 0
+        }
+      ],
+      "goal": [
+        20.0,
+        70.0,
+        350.0,
+        60.0
+      ],
+      "board": [
+        51.0,
+        148.0,
+        288.0,
+        432.0
+      ],
+      "boardOuter": [
+        46.0,
+        143.0,
+        298.0,
+        442.0
+      ],
+      "boardVisualOuter": [
+        44.0,
+        141.0,
+        302.0,
+        446.0
+      ],
+      "cell": 144,
+      "tray": [
+        20.0,
+        612.0,
+        350.0,
+        118.0
+      ],
+      "plaque": [
+        128.0,
+        602.0,
+        134.0,
+        20.0
+      ],
+      "pageBox": [
+        316.0,
+        618.0,
+        44.0,
+        15.0
+      ],
+      "undoTouch": [
+        30.0,
+        762.0,
+        159.0,
+        44.0
+      ],
+      "hintTouch": [
+        201.0,
+        762.0,
+        159.0,
+        44.0
+      ],
+      "skipTouch": [
+        135.0,
+        678.0,
+        120.0,
+        44.0
+      ],
+      "returnTouch": [
+        75.0,
+        730.0,
+        240.0,
+        48.0
+      ],
+      "selection": {
+        "slot": 3,
+        "pieceId": "J01-r0c1",
+        "turnDegrees": 0,
+        "pieceContourTopBottom": [
+          642.0,
+          699.48
+        ],
+        "rotateCenter": [
+          287,
+          728
+        ],
+        "rotateVisual": [
+          271.0,
+          712.0,
+          32.0,
+          32.0
+        ],
+        "rotateTouch": [
+          265.0,
+          706.0,
+          44.0,
+          44.0
+        ],
+        "grabTouch": [
+          251.0,
+          634.0,
+          72.0,
+          64.0
+        ],
+        "grabToRotatePx": 8.0,
+        "rotateToToolsPx": 12.0,
+        "contourToRotatePx": 12.52
+      },
+      "pagination": {
+        "dots": [],
+        "peeks": [],
+        "activePage": null
+      },
+      "modal": {},
+      "effects": {},
+      "lamp": {
+        "nominal": [
+          289.0,
+          5.0,
+          92.0,
+          59.03333333333333
+        ],
+        "capsuleSafe": [
+          202.0,
+          5.0,
+          92.0,
+          59.03333333333333
+        ],
+        "nativeCapsule": [
+          301.0,
+          28.0,
+          67.0,
+          26.0
+        ]
+      },
+      "revealedHint": {
+        "id": "J01-r0c1",
+        "targetCell": {
+          "row": 0,
+          "col": 1
+        },
+        "correctDegrees": 0,
+        "copy": "朝向已正确"
+      }
+    },
+    {
+      "file": "art/concepts/star-chart-puzzle/board/j07-selected-270-390x844@2x.png",
+      "bytes": 1889771,
+      "sha256": "c4557415f584f9acaa4eb428a113c09c2baa5247f734491ca1c900b9dc2a6cdc",
+      "pixelSize": [
+        780,
+        1688
+      ],
+      "viewport": [
+        390,
+        844
+      ],
+      "safeBottom": 0,
+      "stateId": "j07-selected",
+      "puzzle": "J07",
+      "globalNo": 43,
+      "title": "转回灯塔",
+      "progress": [
+        1,
+        12
+      ],
+      "page": [
+        1,
+        4
+      ],
+      "pagePieces": [
+        {
+          "id": "J07-r1c2",
+          "clockwiseDegrees": 270
+        },
+        {
+          "id": "J07-r0c0",
+          "clockwiseDegrees": 0
+        },
+        {
+          "id": "J07-r2c1",
+          "clockwiseDegrees": 90
+        }
+      ],
+      "goal": [
+        20.0,
+        70.0,
+        350.0,
+        60.0
+      ],
+      "board": [
+        31.5,
+        148.0,
+        327.0,
+        436.0
+      ],
+      "boardOuter": [
+        26.5,
+        143.0,
+        337.0,
+        446.0
+      ],
+      "boardVisualOuter": [
+        24.5,
+        141.0,
+        341.0,
+        450.0
+      ],
+      "cell": 109,
+      "tray": [
+        20.0,
+        612.0,
+        350.0,
+        118.0
+      ],
+      "plaque": [
+        128.0,
+        602.0,
+        134.0,
+        20.0
+      ],
+      "pageBox": [
+        316.0,
+        618.0,
+        44.0,
+        15.0
+      ],
+      "undoTouch": [
+        30.0,
+        762.0,
+        159.0,
+        44.0
+      ],
+      "hintTouch": [
+        201.0,
+        762.0,
+        159.0,
+        44.0
+      ],
+      "skipTouch": [
+        135.0,
+        678.0,
+        120.0,
+        44.0
+      ],
+      "returnTouch": [
+        75.0,
+        730.0,
+        240.0,
+        48.0
+      ],
+      "selection": {
+        "slot": 1,
+        "pieceId": "J07-r1c2",
+        "turnDegrees": 270,
+        "pieceContourTopBottom": [
+          642.0,
+          690.0
+        ],
+        "rotateCenter": [
+          103,
+          728
+        ],
+        "rotateVisual": [
+          87.0,
+          712.0,
+          32.0,
+          32.0
+        ],
+        "rotateTouch": [
+          81.0,
+          706.0,
+          44.0,
+          44.0
+        ],
+        "grabTouch": [
+          67.0,
+          634.0,
+          72.0,
+          64.0
+        ],
+        "grabToRotatePx": 8.0,
+        "rotateToToolsPx": 12.0,
+        "contourToRotatePx": 22.0
+      },
+      "pagination": {
+        "dots": [
+          [
+            324,
+            628
+          ],
+          [
+            334,
+            628
+          ],
+          [
+            344,
+            628
+          ],
+          [
+            354,
+            628
+          ]
+        ],
+        "dotRadius": 2.65,
+        "plaqueClearancePx": 59.35,
+        "peeks": [
+          {
+            "side": "right",
+            "id": "J07-r0c2",
+            "clockwiseDegrees": 0,
+            "box": [
+              345.0,
+              640.5,
+              12.0,
+              51.0
+            ],
+            "grabZoneClearancePx": 22.0
+          }
+        ],
+        "activePage": 1,
+        "isInteractive": false
+      },
+      "modal": {},
+      "effects": {},
+      "lamp": {
+        "nominal": [
+          289.0,
+          5.0,
+          92.0,
+          59.03333333333333
+        ],
+        "capsuleSafe": [
+          202.0,
+          5.0,
+          92.0,
+          59.03333333333333
+        ],
+        "nativeCapsule": [
+          301.0,
+          28.0,
+          67.0,
+          26.0
+        ]
+      },
+      "revealedHint": null
+    },
+    {
+      "file": "art/concepts/star-chart-puzzle/board/j07-rotated-0-390x844@2x.png",
+      "bytes": 1890038,
+      "sha256": "4b94a5f1e862f7fc3552bf1485013ff4c7dec733a51d4d7bf710ff4b72011f0c",
+      "pixelSize": [
+        780,
+        1688
+      ],
+      "viewport": [
+        390,
+        844
+      ],
+      "safeBottom": 0,
+      "stateId": "j07-rotated",
+      "puzzle": "J07",
+      "globalNo": 43,
+      "title": "转回灯塔",
+      "progress": [
+        1,
+        12
+      ],
+      "page": [
+        1,
+        4
+      ],
+      "pagePieces": [
+        {
+          "id": "J07-r1c2",
+          "clockwiseDegrees": 0
+        },
+        {
+          "id": "J07-r0c0",
+          "clockwiseDegrees": 0
+        },
+        {
+          "id": "J07-r2c1",
+          "clockwiseDegrees": 90
+        }
+      ],
+      "goal": [
+        20.0,
+        70.0,
+        350.0,
+        60.0
+      ],
+      "board": [
+        31.5,
+        148.0,
+        327.0,
+        436.0
+      ],
+      "boardOuter": [
+        26.5,
+        143.0,
+        337.0,
+        446.0
+      ],
+      "boardVisualOuter": [
+        24.5,
+        141.0,
+        341.0,
+        450.0
+      ],
+      "cell": 109,
+      "tray": [
+        20.0,
+        612.0,
+        350.0,
+        118.0
+      ],
+      "plaque": [
+        128.0,
+        602.0,
+        134.0,
+        20.0
+      ],
+      "pageBox": [
+        316.0,
+        618.0,
+        44.0,
+        15.0
+      ],
+      "undoTouch": [
+        30.0,
+        762.0,
+        159.0,
+        44.0
+      ],
+      "hintTouch": [
+        201.0,
+        762.0,
+        159.0,
+        44.0
+      ],
+      "skipTouch": [
+        135.0,
+        678.0,
+        120.0,
+        44.0
+      ],
+      "returnTouch": [
+        75.0,
+        730.0,
+        240.0,
+        48.0
+      ],
+      "selection": {
+        "slot": 1,
+        "pieceId": "J07-r1c2",
+        "turnDegrees": 0,
+        "pieceContourTopBottom": [
+          632.52,
+          699.48
+        ],
+        "rotateCenter": [
+          103,
+          728
+        ],
+        "rotateVisual": [
+          87.0,
+          712.0,
+          32.0,
+          32.0
+        ],
+        "rotateTouch": [
+          81.0,
+          706.0,
+          44.0,
+          44.0
+        ],
+        "grabTouch": [
+          67.0,
+          634.0,
+          72.0,
+          64.0
+        ],
+        "grabToRotatePx": 8.0,
+        "rotateToToolsPx": 12.0,
+        "contourToRotatePx": 12.52
+      },
+      "pagination": {
+        "dots": [
+          [
+            324,
+            628
+          ],
+          [
+            334,
+            628
+          ],
+          [
+            344,
+            628
+          ],
+          [
+            354,
+            628
+          ]
+        ],
+        "dotRadius": 2.65,
+        "plaqueClearancePx": 59.35,
+        "peeks": [
+          {
+            "side": "right",
+            "id": "J07-r0c2",
+            "clockwiseDegrees": 0,
+            "box": [
+              345.0,
+              640.5,
+              12.0,
+              51.0
+            ],
+            "grabZoneClearancePx": 22.0
+          }
+        ],
+        "activePage": 1,
+        "isInteractive": false
+      },
+      "modal": {},
+      "effects": {},
+      "lamp": {
+        "nominal": [
+          289.0,
+          5.0,
+          92.0,
+          59.03333333333333
+        ],
+        "capsuleSafe": [
+          202.0,
+          5.0,
+          92.0,
+          59.03333333333333
+        ],
+        "nativeCapsule": [
+          301.0,
+          28.0,
+          67.0,
+          26.0
+        ]
+      },
+      "revealedHint": null
+    },
+    {
+      "file": "art/concepts/star-chart-puzzle/board/j21-last-page-390x844@2x.png",
+      "bytes": 1879052,
+      "sha256": "70e5e17c83130f4fd505fe02af7e6f72c1697a4530c8a15240b5e799dc319f09",
+      "pixelSize": [
+        780,
+        1688
+      ],
+      "viewport": [
+        390,
+        844
+      ],
+      "safeBottom": 0,
+      "stateId": "j21-last-selected",
+      "puzzle": "J21",
+      "globalNo": 142,
+      "title": "完整的航程",
+      "progress": [
+        0,
+        20
+      ],
+      "page": [
+        7,
+        7
+      ],
+      "pagePieces": [
+        {
+          "id": "J21-r3c1",
+          "clockwiseDegrees": 0
+        },
+        {
+          "id": "J21-r3c2",
+          "clockwiseDegrees": 0
+        }
+      ],
+      "goal": [
+        20.0,
+        70.0,
+        350.0,
+        60.0
+      ],
+      "board": [
+        21.0,
+        148.0,
+        348.0,
+        435.0
+      ],
+      "boardOuter": [
+        16.0,
+        143.0,
+        358.0,
+        445.0
+      ],
+      "boardVisualOuter": [
+        14.0,
+        141.0,
+        362.0,
+        449.0
+      ],
+      "cell": 87,
+      "tray": [
+        20.0,
+        612.0,
+        350.0,
+        118.0
+      ],
+      "plaque": [
+        128.0,
+        602.0,
+        134.0,
+        20.0
+      ],
+      "pageBox": [
+        316.0,
+        618.0,
+        44.0,
+        15.0
+      ],
+      "undoTouch": [
+        30.0,
+        762.0,
+        159.0,
+        44.0
+      ],
+      "hintTouch": [
+        201.0,
+        762.0,
+        159.0,
+        44.0
+      ],
+      "skipTouch": [
+        135.0,
+        678.0,
+        120.0,
+        44.0
+      ],
+      "returnTouch": [
+        75.0,
+        730.0,
+        240.0,
+        48.0
+      ],
+      "selection": {
+        "slot": 2,
+        "pieceId": "J21-r3c2",
+        "turnDegrees": 0,
+        "pieceContourTopBottom": [
+          632.52,
+          699.48
+        ],
+        "rotateCenter": [
+          195,
+          728
+        ],
+        "rotateVisual": [
+          179.0,
+          712.0,
+          32.0,
+          32.0
+        ],
+        "rotateTouch": [
+          173.0,
+          706.0,
+          44.0,
+          44.0
+        ],
+        "grabTouch": [
+          159.0,
+          634.0,
+          72.0,
+          64.0
+        ],
+        "grabToRotatePx": 8.0,
+        "rotateToToolsPx": 12.0,
+        "contourToRotatePx": 12.52
+      },
+      "pagination": {
+        "dots": [
+          [
+            294,
+            628
+          ],
+          [
+            304,
+            628
+          ],
+          [
+            314,
+            628
+          ],
+          [
+            324,
+            628
+          ],
+          [
+            334,
+            628
+          ],
+          [
+            344,
+            628
+          ],
+          [
+            354,
+            628
+          ]
+        ],
+        "dotRadius": 2.65,
+        "plaqueClearancePx": 29.35,
+        "peeks": [
+          {
+            "side": "left",
+            "id": "J21-r2c0",
+            "clockwiseDegrees": 0,
+            "box": [
+              33.0,
+              640.5,
+              12.0,
+              51.0
+            ],
+            "grabZoneClearancePx": 22.0
+          }
+        ],
+        "activePage": 7,
+        "isInteractive": false
+      },
+      "modal": {},
+      "effects": {},
+      "lamp": {
+        "nominal": [
+          289.0,
+          5.0,
+          92.0,
+          59.03333333333333
+        ],
+        "capsuleSafe": [
+          202.0,
+          5.0,
+          92.0,
+          59.03333333333333
+        ],
+        "nativeCapsule": [
+          301.0,
+          28.0,
+          67.0,
+          26.0
+        ]
+      },
+      "revealedHint": null
+    },
+    {
+      "file": "art/concepts/star-chart-puzzle/board/j04-view-full-390x844@2x.png",
+      "bytes": 1805175,
+      "sha256": "e29c4f8c2b8177504f44c4bcd9887c4333298f7af0ceb31de4b1318c553f2044",
+      "pixelSize": [
+        780,
+        1688
+      ],
+      "viewport": [
+        390,
+        844
+      ],
+      "safeBottom": 0,
+      "stateId": "j04-initial",
+      "puzzle": "J04",
+      "globalNo": 23,
+      "title": "第一张航图",
+      "progress": [
+        6,
+        12
+      ],
+      "page": [
+        1,
+        2
+      ],
+      "pagePieces": [
+        {
+          "id": "J04-r2c1",
+          "clockwiseDegrees": 0
+        },
+        {
+          "id": "J04-r3c1",
+          "clockwiseDegrees": 0
+        },
+        {
+          "id": "J04-r2c0",
+          "clockwiseDegrees": 0
+        }
+      ],
+      "goal": [
+        20.0,
+        70.0,
+        350.0,
+        60.0
+      ],
+      "board": [
+        31.5,
+        148.0,
+        327.0,
+        436.0
+      ],
+      "boardOuter": [
+        26.5,
+        143.0,
+        337.0,
+        446.0
+      ],
+      "boardVisualOuter": [
+        24.5,
+        141.0,
+        341.0,
+        450.0
+      ],
+      "cell": 109,
+      "tray": [
+        20.0,
+        612.0,
+        350.0,
+        118.0
+      ],
+      "plaque": [
+        128.0,
+        602.0,
+        134.0,
+        20.0
+      ],
+      "pageBox": [
+        316.0,
+        618.0,
+        44.0,
+        15.0
+      ],
+      "undoTouch": [
+        30.0,
+        762.0,
+        159.0,
+        44.0
+      ],
+      "hintTouch": [
+        201.0,
+        762.0,
+        159.0,
+        44.0
+      ],
+      "skipTouch": [
+        135.0,
+        678.0,
+        120.0,
+        44.0
+      ],
+      "returnTouch": [
+        75.0,
+        730.0,
+        240.0,
+        48.0
+      ],
+      "selection": {},
+      "pagination": {
+        "dots": [
+          [
+            344,
+            628
+          ],
+          [
+            354,
+            628
+          ]
+        ],
+        "dotRadius": 2.65,
+        "plaqueClearancePx": 79.35,
+        "peeks": [
+          {
+            "side": "right",
+            "id": "J04-r3c2",
+            "clockwiseDegrees": 0,
+            "box": [
+              345.0,
+              636.0,
+              12.0,
+              60.0
+            ],
+            "grabZoneClearancePx": 22.0
+          }
+        ],
+        "activePage": 1,
+        "isInteractive": false
+      },
+      "modal": {
+        "card": [
+          22.0,
+          92.0,
+          346.0,
+          656.0
+        ],
+        "closeTouch": [
+          316.0,
+          100.0,
+          44.0,
+          44.0
+        ],
+        "fullImage": [
+          38.0,
+          217.0,
+          314.0,
+          418.0
+        ],
+        "veilOpacity": 0.62
+      },
+      "effects": {},
+      "lamp": {
+        "nominal": [
+          289.0,
+          5.0,
+          92.0,
+          59.03333333333333
+        ],
+        "capsuleSafe": [
+          202.0,
+          5.0,
+          92.0,
+          59.03333333333333
+        ],
+        "nativeCapsule": [
+          301.0,
+          28.0,
+          67.0,
+          26.0
+        ]
+      },
+      "revealedHint": null
+    },
+    {
+      "file": "art/concepts/star-chart-puzzle/board/j04-reveal-peak-390x844@2x.png",
+      "bytes": 2024915,
+      "sha256": "8e69e0ef8de082786e2402802bfd9f538713e5fd044833ef32dbe072c16c6efd",
+      "pixelSize": [
+        780,
+        1688
+      ],
+      "viewport": [
+        390,
+        844
+      ],
+      "safeBottom": 0,
+      "stateId": "complete-reveal",
+      "puzzle": "J04",
+      "globalNo": 23,
+      "title": "第一张航图",
+      "progress": [
+        12,
+        12
+      ],
+      "page": [
+        1,
+        0
+      ],
+      "pagePieces": [],
+      "goal": [
+        20.0,
+        70.0,
+        350.0,
+        60.0
+      ],
+      "board": [
+        31.5,
+        148.0,
+        327.0,
+        436.0
+      ],
+      "boardOuter": [
+        26.5,
+        143.0,
+        337.0,
+        446.0
+      ],
+      "boardVisualOuter": [
+        24.5,
+        141.0,
+        341.0,
+        450.0
+      ],
+      "cell": 109,
+      "tray": [
+        20.0,
+        612.0,
+        350.0,
+        118.0
+      ],
+      "plaque": [
+        128.0,
+        602.0,
+        134.0,
+        20.0
+      ],
+      "pageBox": [
+        316.0,
+        618.0,
+        44.0,
+        15.0
+      ],
+      "undoTouch": [
+        30.0,
+        762.0,
+        159.0,
+        44.0
+      ],
+      "hintTouch": [
+        201.0,
+        762.0,
+        159.0,
+        44.0
+      ],
+      "skipTouch": [
+        135.0,
+        678.0,
+        120.0,
+        44.0
+      ],
+      "returnTouch": [
+        75.0,
+        730.0,
+        240.0,
+        48.0
+      ],
+      "selection": {},
+      "pagination": {},
+      "modal": {},
+      "effects": {
+        "alphaPeak": 0.635,
+        "clip": "board-inner",
+        "blend": "luma-protected-source-over",
+        "pixelsWithLumaLiftAtLeast8": 9297,
+        "windowPixelsWithLumaLiftAtLeast8": 3300,
+        "maxLumaLift": 72.95,
+        "newClippedWhitePixels": 0
+      },
+      "lamp": {
+        "nominal": [
+          289.0,
+          5.0,
+          92.0,
+          59.03333333333333
+        ],
+        "capsuleSafe": [
+          202.0,
+          5.0,
+          92.0,
+          59.03333333333333
+        ],
+        "nativeCapsule": [
+          301.0,
+          28.0,
+          67.0,
+          26.0
+        ]
+      },
+      "revealedHint": null
+    },
+    {
+      "file": "art/concepts/star-chart-puzzle/board/j04-complete-390x844@2x.png",
+      "bytes": 2073676,
+      "sha256": "ec9070af94e044f1c954c65efc1a3922c59d2b6ab22e3e0f47f8736a7181b472",
+      "pixelSize": [
+        780,
+        1688
+      ],
+      "viewport": [
+        390,
+        844
+      ],
+      "safeBottom": 0,
+      "stateId": "complete-result",
+      "puzzle": "J04",
+      "globalNo": 23,
+      "title": "第一张航图",
+      "progress": [
+        12,
+        12
+      ],
+      "page": [
+        1,
+        0
+      ],
+      "pagePieces": [],
+      "goal": [
+        20.0,
+        70.0,
+        350.0,
+        60.0
+      ],
+      "board": [
+        31.5,
+        148.0,
+        327.0,
+        436.0
+      ],
+      "boardOuter": [
+        26.5,
+        143.0,
+        337.0,
+        446.0
+      ],
+      "boardVisualOuter": [
+        24.5,
+        141.0,
+        341.0,
+        450.0
+      ],
+      "cell": 109,
+      "tray": [
+        20.0,
+        612.0,
+        350.0,
+        118.0
+      ],
+      "plaque": [
+        128.0,
+        602.0,
+        134.0,
+        20.0
+      ],
+      "pageBox": [
+        316.0,
+        618.0,
+        44.0,
+        15.0
+      ],
+      "undoTouch": [
+        30.0,
+        762.0,
+        159.0,
+        44.0
+      ],
+      "hintTouch": [
+        201.0,
+        762.0,
+        159.0,
+        44.0
+      ],
+      "skipTouch": [
+        135.0,
+        678.0,
+        120.0,
+        44.0
+      ],
+      "returnTouch": [
+        75.0,
+        730.0,
+        240.0,
+        48.0
+      ],
+      "selection": {},
+      "pagination": {},
+      "modal": {},
+      "effects": {},
+      "lamp": {
+        "nominal": [
+          289.0,
+          5.0,
+          92.0,
+          59.03333333333333
+        ],
+        "capsuleSafe": [
+          202.0,
+          5.0,
+          92.0,
+          59.03333333333333
+        ],
+        "nativeCapsule": [
+          301.0,
+          28.0,
+          67.0,
+          26.0
+        ]
+      },
+      "revealedHint": null
+    }
+  ]
+}

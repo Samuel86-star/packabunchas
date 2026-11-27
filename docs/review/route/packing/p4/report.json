@@ -1,0 +1,260 @@
+[
+  {
+    "host": "web",
+    "width": 390,
+    "height": 844,
+    "case": "A",
+    "resume": true,
+    "realCheckpoint": 24,
+    "center": [
+      224.24999999999997,
+      481
+    ],
+    "phase": [
+      {
+        "index": 0,
+        "sectionId": 2,
+        "phase": "partial"
+      }
+    ],
+    "staticDraws": 2,
+    "sharedUi": "placeholder; final artwork recapture pending",
+    "errors": []
+  },
+  {
+    "host": "web",
+    "width": 390,
+    "height": 844,
+    "case": "A",
+    "resume": false,
+    "realCheckpoint": 24,
+    "center": [
+      224.24999999999997,
+      481
+    ],
+    "phase": [
+      {
+        "index": 0,
+        "sectionId": 2,
+        "phase": "partial"
+      }
+    ],
+    "staticDraws": 2,
+    "sharedUi": "placeholder; final artwork recapture pending",
+    "errors": []
+  },
+  {
+    "host": "web",
+    "width": 320,
+    "height": 568,
+    "case": "A",
+    "resume": true,
+    "realCheckpoint": 24,
+    "center": [
+      184,
+      324.00000000000045
+    ],
+    "phase": [
+      {
+        "index": 0,
+        "sectionId": 2,
+        "phase": "partial"
+      }
+    ],
+    "staticDraws": 2,
+    "sharedUi": "placeholder; final artwork recapture pending",
+    "errors": []
+  },
+  {
+    "host": "web",
+    "width": 320,
+    "height": 568,
+    "case": "A",
+    "resume": false,
+    "realCheckpoint": 24,
+    "center": [
+      184,
+      324.00000000000045
+    ],
+    "phase": [
+      {
+        "index": 0,
+        "sectionId": 2,
+        "phase": "partial"
+      }
+    ],
+    "staticDraws": 2,
+    "sharedUi": "placeholder; final artwork recapture pending",
+    "errors": []
+  },
+  {
+    "host": "wechat-adapter",
+    "width": 390,
+    "height": 844,
+    "case": "A",
+    "resume": true,
+    "realCheckpoint": 24,
+    "center": [
+      224.24999999999997,
+      481
+    ],
+    "phase": [
+      {
+        "index": 0,
+        "sectionId": 2,
+        "phase": "partial"
+      }
+    ],
+    "staticDraws": 2,
+    "sharedUi": "placeholder; final artwork recapture pending",
+    "errors": []
+  },
+  {
+    "host": "wechat-adapter",
+    "width": 390,
+    "height": 844,
+    "case": "A",
+    "resume": false,
+    "realCheckpoint": 24,
+    "center": [
+      224.24999999999997,
+      481
+    ],
+    "phase": [
+      {
+        "index": 0,
+        "sectionId": 2,
+        "phase": "partial"
+      }
+    ],
+    "staticDraws": 2,
+    "sharedUi": "placeholder; final artwork recapture pending",
+    "errors": []
+  },
+  {
+    "host": "wechat-adapter",
+    "width": 320,
+    "height": 568,
+    "case": "A",
+    "resume": true,
+    "realCheckpoint": 24,
+    "center": [
+      184,
+      324.00000000000045
+    ],
+    "phase": [
+      {
+        "index": 0,
+        "sectionId": 2,
+        "phase": "partial"
+      }
+    ],
+    "staticDraws": 2,
+    "sharedUi": "placeholder; final artwork recapture pending",
+    "errors": []
+  },
+  {
+    "host": "wechat-adapter",
+    "width": 320,
+    "height": 568,
+    "case": "A",
+    "resume": false,
+    "realCheckpoint": 24,
+    "center": [
+      184,
+      324.00000000000045
+    ],
+    "phase": [
+      {
+        "index": 0,
+        "sectionId": 2,
+        "phase": "partial"
+      }
+    ],
+    "staticDraws": 2,
+    "sharedUi": "placeholder; final artwork recapture pending",
+    "errors": []
+  },
+  {
+    "host": "web",
+    "width": 320,
+    "height": 568,
+    "case": "D",
+    "seamIndices": [
+      0,
+      -1,
+      -2,
+      -3,
+      -4
+    ],
+    "startOffset": 4515.224999999999,
+    "firstOffset": 0,
+    "lastOffset": 6195.6375,
+    "hitPx": [
+      52,
+      52
+    ],
+    "errors": []
+  },
+  {
+    "host": "wechat-adapter",
+    "width": 320,
+    "height": 568,
+    "case": "D",
+    "seamIndices": [
+      0,
+      -1,
+      -2,
+      -3,
+      -4
+    ],
+    "startOffset": 4504.256249999999,
+    "firstOffset": 0,
+    "lastOffset": 6184.66875,
+    "hitPx": [
+      52,
+      52
+    ],
+    "errors": []
+  },
+  {
+    "host": "renderer-fixture",
+    "width": 390,
+    "height": 844,
+    "case": "A",
+    "sample": [
+      [
+        118,
+        "current",
+        481
+      ],
+      [
+        120,
+        "locked_checkpoint",
+        255.88
+      ]
+    ],
+    "liveCatalog": false,
+    "errors": []
+  },
+  {
+    "host": "renderer-fixture",
+    "width": 320,
+    "height": 568,
+    "case": "A",
+    "sample": [
+      [
+        118,
+        "current",
+        324
+      ],
+      [
+        120,
+        "locked_checkpoint",
+        139.19999999999993
+      ]
+    ],
+    "liveCatalog": false,
+    "errors": []
+  }
+]

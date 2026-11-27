@@ -2,7 +2,7 @@ const rect=(x,y,w,h)=>({x,y,w,h});
 const centered=(x,y,w,h)=>rect(x-w/2,y-h/2,w,h);
 export function rectContains(point,rect){return !!point&&!!rect&&point.x>=rect.x&&point.x<rect.x+rect.w&&point.y>=rect.y&&point.y<rect.y+rect.h;}
 
-export function createStarChartLayout({width,height,safeBottom=0,capsuleCenter=32,capsuleLeft=width-80,level}){
+export function createStarChartLayout({width,height,safeBottom=0,capsuleCenter=32,capsuleLeft=width-80,level,navigation=null}){
  if(!level)throw Error('A real level is required');
  const compact=width<350||height<700,safeLine=height-safeBottom;
  const board=compact?({J01:rect(76,108,168,252),J04:rect(55,108,210,280),J07:rect(55,108,210,280),J21:rect(50,108,220,275)}[level.id]):({J01:rect(47,149,296,444),J04:rect(25.5,149,339,452),J07:rect(25.5,149,339,452),J21:rect(21,149,348,435)}[level.id]);
@@ -15,7 +15,7 @@ export function createStarChartLayout({width,height,safeBottom=0,capsuleCenter=3
  const guideBounds=compact?rect(18,40,284,484):rect(20,91,350,660),guideDotsY=compact?476:680;
  const layout={
   compact,width,height,safeBottom,safeLine,level,
-  nav:{back:compact?rect(4,0,44,44):rect(12,19,44,44),menu:compact?rect(56,0,44,44):rect(64,19,44,44)},
+  nav:navigation??{back:compact?rect(4,0,44,44):rect(12,19,44,44),menu:compact?rect(56,0,44,44):rect(64,19,44,44)},
   capsule:{left:capsuleLeft,center:capsuleCenter,bounds:rect(capsuleLeft,capsuleCenter-13,67,26)},
   target:compact?rect(12,44,296,52):rect(20,70,350,60),thumbnail:compact?rect(21,48,44,44):rect(29,76,48,48),board,cell:board.w/level.cols,
   tray,traySwipe:{...tray},trayPageStride:(slotX[1]-slotX[0])*slots.length,plaque,slots,

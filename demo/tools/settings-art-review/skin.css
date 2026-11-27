@@ -1,0 +1,34 @@
+@font-face {
+  font-family: ShipyardDisplay;
+  src: url("../../../assets/fonts/storybook-display.ttf") format("truetype");
+}
+@font-face {
+  font-family: ShipyardJournal;
+  src: url("../../../assets/art/journal-source/play/bridge-workshop/production/bridge-journal.ttf") format("truetype");
+}
+/* The shared journal subset supplies 启 and 闭, missing from the bridge subset. */
+@font-face {
+  font-family: ShipyardJournal;
+  src: url("../../../assets/fonts/star-journal.ttf") format("truetype");
+  unicode-range: U+542F, U+95ED;
+}
+:root { --frame-width: 320px; --frame-height: 568px; --capsule-top: 24px; }
+:root[data-frame="390"] { --frame-width: 390px; --frame-height: 844px; --capsule-top: 44px; }
+main { grid-template-columns: repeat(2, var(--frame-width)); }
+.screen { width: var(--frame-width); height: var(--frame-height); }
+.scene { filter: none; }
+.scrim { background: rgb(27 22 24 / 49%); }
+.capsule { top: var(--capsule-top); right: 8px; width: 88px; height: 32px; pointer-events: none; }
+.reopen { top: calc(var(--capsule-top) - 6px); }
+.panel { background: transparent; box-shadow: none; }
+.panel::before { content: none; }
+/* The accessible buttons share the painter's rectangles. Only the canvas supplies their artwork. */
+.panel .control { background: transparent; border: 0; }
+.panel h3, .panel .control > span { opacity: 0; }
+.paper-surface {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 1px rgba(28,20,17,.45)) drop-shadow(0 4px 5px rgba(25,19,18,.25));
+}
+@media (max-width: 687px) { main { grid-template-columns: var(--frame-width); } }
+@media (max-width: 827px) { :root[data-frame="390"] main { grid-template-columns: var(--frame-width); } }

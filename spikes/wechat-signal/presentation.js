@@ -1,3 +1,5 @@
+const {createSettingsPanel,settingsPanelPosition}=require('./dist/settings-panel.js');
+const {settingsPanelArt,settingsResourceIds}=require('./dist/settings-art.js');
 const {SIGNAL_LEVELS,SIGNAL_HINTS}=require('./dist/phase-one/signal-levels.js');
 const {signalGroups,createSignalRules}=require('./dist/fusion-lab/signal-rules.js');
 const {createSignalLayout}=require('./layout.js');
@@ -104,7 +106,7 @@ function drawTarget(c,layout,game,count,feedback,assets){
  label(c,`${count} / 7`,progressCenter,target.y+(compact?28:46),{size:compact?17:22,width:progressW-10,assets,kind:'display',style:'bold',color:'#382b1d'});
  return {badge,tab,divider,title:'星讯编织台',goal,level:`${game.level.localId} · ${game.level.title}`,progress:`${count} / 7`};
 }
-function render(c,frame,journey,ui,assets,enterable){
+function render(c,frame,journey,ui,assets,enterable,settings={}){
  const {width,height,ratio}=frame,scale=frame.scale??1,x=frame.x??0,y=frame.y??0;
  c.setTransform(ratio,0,0,ratio,0,0);c.fillStyle='#294a4b';c.fillRect(0,0,width,height);
  const sky=assets.get('sky');if(sky?.width&&sky.height){const crop=Math.max(width/sky.width,height/sky.height);c.drawImage(sky,(width-sky.width*crop)/2,(height-sky.height*crop)/2,sky.width*crop,sky.height*crop);}
@@ -192,7 +194,7 @@ function render(c,frame,journey,ui,assets,enterable){
  if((problem?.point||problem?.groups)&&layout.locator){const rect=layout.locator;button('locate','定位问题',rect,{icon:'locate',size:11,face:{x:rect.x+7,y:rect.y+8,w:82,h:27}});}
  const note=topNote?drawNote(c,layout,game,session,ui,guide,hint,step,assets,hits,button):null;
  if(ui.readPhase&&ui.readPhase!=='settled')drawResultCard(c,layout,ui.readPhase,problem,assets);
- if(ui.panel==='menu')return renderMenu(c,frame,layout,ui,assets,hits,button,!!(problem?.point||problem?.groups)&&!layout.locator);
+ if(ui.panel==='menu')return renderMenu(c,frame,layout,ui,assets,hits,button,!!(problem?.point||problem?.groups)&&!layout.locator,settings);
  if(ui.panel==='rules')return renderRules(c,frame,layout,ui,assets,hits,button);
  return {hits,board,layout,diagnosis,note,offscreenMarkers,targetArt,controls,dragCard};
 }
@@ -256,21 +258,29 @@ function drawResultCard(c,layout,phase,problem,assets){
  else{pane(c,assets,x,y,w,h,{radius:8});label(c,'译读结果',x+w/2,y+36,{size:12,width:90,assets});label(c,problem?.copy??'七张已经连成一组',x+w/2,y+72,{size:problem?12:11,width:92,assets,kind:'display'});if(problem?.point||problem?.groups)label(c,'纸面已标出',x+w/2,y+108,{size:11,width:90,assets});}
  c.restore();
 }
-function renderMenu(c,frame,layout,ui,assets,hits,button,showLocator=false){
- hits.length=0;c.fillStyle='#241a1670';c.fillRect(0,0,frame.width,frame.height);
- const rect=layout.compact?(showLocator?{x:30,y:96,w:260,h:380}:{x:30,y:122,w:260,h:325}):{x:(frame.width-320)/2,y:frame.height/2-190,w:320,h:380};pane(c,assets,rect.x,rect.y,rect.w,rect.h,{radius:13});
- label(c,'菜单',rect.x+rect.w/2,rect.y+30,{size:22,width:150,assets,kind:'display'});
- const rowH=44,gap=8,start=rect.y+53;
- [['music','音乐'],['sound','音效'],['motion','轻动效']].forEach(([id,copy],i)=>{
-  const row={x:rect.x+16,y:start+i*(rowH+gap),w:rect.w-32,h:rowH},key=id==='motion'?'reducedMotion':id,on=!!ui.preferences?.[key];
-  pane(c,assets,row.x,row.y,row.w,row.h,{radius:7,shadow:false});label(c,copy,row.x+14,row.y+22,{size:14,align:'left',width:90,assets});label(c,on?'开':'关',row.x+row.w-64,row.y+22,{size:12,width:24,assets});
-  rounded(c,row.x+row.w-48,row.y+14,30,16,8);c.fillStyle=on?'#66846a':'#b5a98d';c.fill();c.beginPath();c.arc(row.x+row.w-(on?26:40),row.y+22,6,0,Math.PI*2);c.fillStyle='#f4e5c4';c.fill();hits.push({id:`toggle-${id}`,...row});
- });
- const y=start+3*(rowH+gap)+5,w=(rect.w-40)/2;
- button('rules','玩法说明',{x:rect.x+16,y,w,h:44},{size:13});button('reset','重玩',{x:rect.x+24+w,y,w,h:44},{size:13});
- if(showLocator)button('locate','定位问题',{x:rect.x+16,y:y+55,w:rect.w-32,h:44},{icon:'locate',size:13});
- button('continue','继续游戏',{x:rect.x+16,y:y+55+(showLocator?55:0),w:rect.w-32,h:44},{accent:true,size:16});
- return {hits,layout,panelRect:rect};
+function renderMenu(c,frame,layout,ui,assets,hits,button,showLocator=false,settings={}){
+ hits.length=0;
+ const scale=frame.scale??1,viewport={width:frame.width,height:frame.height,insetLeft:frame.safeLeft??0,insetRight:frame.safeRight??0,insetTop:frame.safeTop??0,insetBottom:frame.safeBottom??0,navigation:{bottom:Math.max(frame.capsuleBottom??48,(layout.nav.menu.y+44)*scale)}};
+ const panel=createSettingsPanel(viewport.width-viewport.insetLeft-viewport.insetRight,{mode:'play',restartLabel:'重玩',preferences:settings.preferences??{read:()=>ui.preferences,toggle:()=>{}},onAction:settings.onAction??(()=>{})});
+ const position=settingsPanelPosition({...panel.layout,h:panel.layout.h+(showLocator?52:0)},viewport),rect={...position,w:panel.layout.w,h:panel.layout.h};
+ c.save();c.setTransform(frame.ratio,0,0,frame.ratio,0,0);c.fillStyle='#241a1670';c.fillRect(0,0,frame.width,frame.height);
+ const ready=settingsResourceIds('play').filter(id=>id.startsWith('journal-settings-')).every(id=>assets.has(id));
+ const nativeButton=(...args)=>{const start=hits.length;button(...args);for(const hit of hits.slice(start)){hit.x=(hit.x-(frame.x??0))/scale;hit.y=(hit.y-(frame.y??0))/scale;hit.w/=scale;hit.h/=scale;}};
+ const ids={music:'toggle-music',sound:'toggle-sound',reducedMotion:'toggle-motion',rules:'rules',restart:'reset',resume:'continue'};
+ if(ready){
+  c.save();c.translate(rect.x,rect.y);
+  const face=key=>JSON.stringify(String(assets.get(key)??'serif').replace(/^(['"])(.*)\1$/,'$2'));
+  panel.paint(c,settingsPanelArt(Object.fromEntries(assets)),{body:face('bodyFont'),title:face('displayFont')});c.restore();
+  for(const control of panel.layout.controls)hits.push({...control,id:ids[control.id],settingsId:control.id,x:(rect.x+control.x-(frame.x??0))/scale,y:(rect.y+control.y-(frame.y??0))/scale,w:control.w/scale,h:control.h/scale});
+ }else{
+  pane(c,assets,rect.x,rect.y,rect.w,rect.h,{radius:13});
+  label(c,ui.settingsFailed?'菜单暂未载入':'菜单载入中',rect.x+rect.w/2,rect.y+rect.h/2,{size:17,width:rect.w-30,assets});
+  const resume=panel.layout.controls.find(control=>control.id==='resume');
+  nativeButton('continue','继续游戏',{x:rect.x+resume.x,y:rect.y+resume.y,w:resume.w,h:resume.h},{accent:true,size:16});hits[hits.length-1].settingsId='resume';
+ }
+ if(showLocator){const w=Math.min(194,rect.w-30);nativeButton('locate','定位问题',{x:rect.x+(rect.w-w)/2,y:rect.y+rect.h+8,w,h:44},{icon:'locate',size:13});}
+ c.restore();
+ return {hits,layout,panelRect:rect,settingsPanel:panel,settingsReady:ready};
 }
 function renderRules(c,frame,layout,ui,assets,hits,button){
  hits.length=0;c.fillStyle='#241a1670';c.fillRect(0,0,frame.width,frame.height);

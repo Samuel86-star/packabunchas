@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/home/home.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/settings.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/star-letter.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/star-chart.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/meteor-bridge.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/cabin-packing.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/starport-convoy.png" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/home/home_motion.tscn" id="10"]
+[ext_resource type="FontFile" path="res://assets/dock-display.ttf" id="11"]
+[ext_resource type="Shader" path="res://assets/plaque-finish.gdshader" id="12"]
+
+[sub_resource type="FontVariation" id="FontVariation_lettering"]
+base_font = ExtResource("11")
+variation_embolden = 0.16
+spacing_glyph = 1
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_packing_plaque"]
+resource_local_to_scene = true
+shader = ExtResource("12")
+shader_parameter/sweep = -1.0
+shader_parameter/amber = 1.0
+
+[node name="Home" type="Control"]
+layout_mode = 0
+offset_right = 720.0
+offset_bottom = 1280.0
+mouse_filter = 2
+script = ExtResource("1")
+lettering = SubResource("FontVariation_lettering")
+badge_lettering = ExtResource("11")
+plates = Array[Texture2D]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8")])
+motion_scene = ExtResource("10")
+
+[node name="PackingPlaque" type="TextureRect" parent="."]
+show_behind_parent = true
+material = SubResource("ShaderMaterial_packing_plaque")
+mouse_filter = 2
+texture_filter = 4
+texture = ExtResource("7")
+expand_mode = 1
+
+[node name="Settings" type="TextureRect" parent="."]
+mouse_filter = 2
+texture = ExtResource("2")
+expand_mode = 1

@@ -1,0 +1,1 @@
+// Static star-chart materials.

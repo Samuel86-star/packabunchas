@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>窗外航行与水面波光 · 独立小样</title>
+<style>
+  :root { color-scheme: dark; font-family: system-ui, sans-serif; color: #ecdfca; background: #171b23; }
+  * { box-sizing: border-box; }
+  body { margin: 28px auto; width: min(100%, 1040px); }
+  h1 { margin: 0 12px 12px; font-size: clamp(22px, 4vw, 30px); }
+  p { color: #baac97; font-size: 14px; line-height: 1.6; }
+  .controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 16px 12px 24px; }
+  button, select { font: inherit; color: inherit; background: #292728; border: 1px solid #846545; border-radius: 4px; padding: 6px 10px; }
+  input { accent-color: #d0a16e; }
+  input[type=range] { flex: 1; min-width: 130px; max-width: 300px; }
+  output { font-variant-numeric: tabular-nums; }
+  #samples { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 28px; }
+  article { max-width: 100%; }
+  h2 { font-size: 18px; font-weight: 550; margin: 0 0 8px; }
+  canvas { display: block; height: auto; background: #111620; outline: 1px solid #564938; }
+  article p { margin: 8px 0 0; }
+</style>
+<main>
+  <h1>窗外航行与水面波光</h1>
+  <div class="controls">
+    <label>显示比例 <select id="size"><option value="320">320×568 大厅比例</option><option value="390">390 像素宽大厅比例</option><option value="941">原尺寸局部</option></select></label>
+    <button id="play" type="button">暂停</button>
+    <input id="time" type="range" min="0" max="24" step="0.01" value="0" aria-label="时间">
+    <output id="elapsed">0.00 s</output>
+    <label><input id="reduce" type="checkbox">减少动态效果</label>
+  </div>
+  <div id="samples">
+    <article><h2>窗外航行</h2><canvas id="sky" aria-label="窗外航行独立小样"></canvas><p id="sky-size"></p></article>
+    <article><h2>水面波光</h2><canvas id="water" aria-label="水面波光独立小样"></canvas><p id="water-size"></p></article>
+  </div>
+  <p id="status" role="status">正在载入分层素材</p>
+</main>
+<script type="module" src="./preview.js"></script>
+</html>

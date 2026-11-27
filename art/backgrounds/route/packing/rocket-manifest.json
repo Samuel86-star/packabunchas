@@ -1,0 +1,165 @@
+{
+  "schema": 1,
+  "status": "native-editable",
+  "reference": "art/concepts/route/packing/assembly-lane-decor.png",
+  "source_file": "art/backgrounds/route/packing/rocket-source.svg",
+  "reference_pixel_reuse": false,
+  "native_tile_size_px": [
+    1440,
+    3463
+  ],
+  "scale_geometry_from_reference": 1.875,
+  "coordinate_axes": "X right / Y down",
+  "layers": [
+    {
+      "key": "rocket_porthole_light",
+      "source_layers": [
+        "rocket_porthole_light"
+      ],
+      "export_file": "art/backgrounds/route/packing/rocket_porthole_light.png",
+      "svg_file": "art/backgrounds/route/packing/rocket_porthole_light.svg",
+      "size_px": [
+        116,
+        127
+      ],
+      "recompose_rect_px": [
+        1236,
+        1124,
+        116,
+        127
+      ],
+      "anchor_px": [
+        57.75,
+        47.875
+      ],
+      "world_anchor_px": [
+        1293.75,
+        1171.875
+      ],
+      "placement_space": "tile_2x",
+      "z_order": 10,
+      "sha256": "a7b92a19bd85c54545ad30e0d30afda8be7bb707315736195cd732820deda842",
+      "alpha_bbox_px": [
+        4,
+        1,
+        112,
+        121
+      ],
+      "group": "light"
+    },
+    {
+      "key": "rocket_movable_glow",
+      "source_layers": [
+        "rocket_movable_glow"
+      ],
+      "export_file": "art/backgrounds/route/packing/rocket_movable_glow.png",
+      "svg_file": "art/backgrounds/route/packing/rocket_movable_glow.svg",
+      "size_px": [
+        191,
+        199
+      ],
+      "recompose_rect_px": [
+        1198,
+        1084,
+        191,
+        199
+      ],
+      "anchor_px": [
+        95.75,
+        99.125
+      ],
+      "world_anchor_px": [
+        1293.75,
+        1183.125
+      ],
+      "placement_space": "tile_2x",
+      "z_order": 10,
+      "sha256": "c2996fb10a0f320e66e92ce50c60be5910b2db9fe3224681d6ac6d907062598f",
+      "alpha_bbox_px": [
+        4,
+        2,
+        187,
+        196
+      ],
+      "group": "light"
+    },
+    {
+      "key": "occluder_ramp",
+      "source_layers": [
+        "occluder_ramp"
+      ],
+      "export_file": "art/backgrounds/route/packing/occluder_ramp.png",
+      "svg_file": "art/backgrounds/route/packing/occluder_ramp.svg",
+      "size_px": [
+        263,
+        362
+      ],
+      "recompose_rect_px": [
+        1044,
+        1533,
+        263,
+        362
+      ],
+      "anchor_px": [
+        75.375,
+        310.125
+      ],
+      "world_anchor_px": [
+        1119.375,
+        1843.125
+      ],
+      "placement_space": "tile_2x",
+      "z_order": 30,
+      "sha256": "823a86ca673d6a6f630a0c5d1c8d04f12a5c45895f3107e129ba4ae0e484b8b8",
+      "alpha_bbox_px": [
+        16,
+        23,
+        255,
+        352
+      ],
+      "group": "occluder"
+    }
+  ],
+  "contacts": {
+    "ramp_cabin_end_px": [
+      1230,
+      1623.75
+    ],
+    "ramp_ground_foot_px": [
+      1119.375,
+      1843.125
+    ],
+    "frame_left_contact_px": [
+      1186.875,
+      1614.375
+    ],
+    "frame_right_contact_px": [
+      1282.5,
+      1627.5
+    ],
+    "panel_pivot_px": [
+      1196.25,
+      1374.375
+    ],
+    "right_crop_edge_px": 1440
+  },
+  "source_sha256": "d35bd40fee6d4275aee4ea65198e0d83f6439a2f6406719ab12b168256cc2b84",
+  "render": {
+    "engine": "Chromium / Playwright",
+    "deviceScaleFactor": 1,
+    "scale_raster": 1,
+    "source_raster_images": 0
+  },
+  "assembly_preview": {
+    "file": "art/backgrounds/route/packing/rocket-assembly.png",
+    "recompose_rect_px": [
+      1040,
+      640,
+      400,
+      1260
+    ],
+    "sha256": "f6af09629b43bb4f8d7e9e13628275b84721bbd92ee468804103657e7ef9ebfc"
+  },
+  "source_generator_sha256": "778521f80ca7e4fd04235ad148bfc123dd13fea304cba1887525ad157aa9b303",
+  "renderer_sha256": "9b8c04afd20da1960ce89153bd7d7d22641ba6153e09e2ff0d817d21d836d02a"
+}

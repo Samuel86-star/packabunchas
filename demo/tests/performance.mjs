@@ -29,7 +29,7 @@ try{
   assert.equal((await read()).ambient.active,false);
   const modalPaints=await page.evaluate(()=>window.paintCount);await page.waitForTimeout(300);
   assert.equal(await page.evaluate(()=>window.paintCount),modalPaints,'modal suspends drawing');
-  await page.locator('#control-modal-motion').click();await waitForResources(page,{flush:false});await page.locator('#control-modal-dismiss').click();await waitForResources(page,{flush:false});await page.waitForTimeout(450);
+  await page.locator('#control-modal-motion').click();await waitForResources(page,{flush:false});await page.locator('#control-modal-resume').click();await waitForResources(page,{flush:false});await page.waitForTimeout(450);
   assert.equal((await read()).ambient.reduced,true);assert.equal((await read()).ambient.active,false);
   const reducedPaints=await page.evaluate(()=>window.paintCount);await page.waitForTimeout(300);
   assert.equal(await page.evaluate(()=>window.paintCount),reducedPaints,'reduced motion stops idle drawing');
@@ -37,7 +37,7 @@ try{
   assert((await read()).notice);const beforeNotice=await page.evaluate(()=>window.paintCount);
   await page.waitForTimeout(500);assert.equal(await page.evaluate(n=>window.paintCount-n,beforeNotice),0,'static notices do not animate');
   await page.waitForTimeout(2300);assert.equal((await read()).notice,null,'notice expiry must wake the renderer');
-  await page.locator('#control-menu').click();await waitForResources(page,{flush:false});await page.locator('#control-modal-motion').click();await waitForResources(page,{flush:false});await page.locator('#control-modal-dismiss').click();await waitForResources(page,{flush:false});await page.waitForTimeout(100);
+  await page.locator('#control-menu').click();await waitForResources(page,{flush:false});await page.locator('#control-modal-motion').click();await waitForResources(page,{flush:false});await page.locator('#control-modal-resume').click();await waitForResources(page,{flush:false});await page.waitForTimeout(100);
   assert.equal((await read()).ambient.active,true,'normal motion resumes before visibility check');
   await page.mouse.move(p.view.x+p.view.u/2,p.view.y+p.view.u/2);await page.mouse.down();await page.mouse.move(b.x+b.u/2,b.y+b.u/2);
   // Simulate the visibility contract without depending on a headless OS tab switch.

@@ -1,0 +1,155 @@
+{
+  "status": "待主美复核",
+  "assets": [
+    {
+      "id": "convoy_cart_mint",
+      "file": "art/ui/starport-convoy/convoy_cart_mint@2x.png",
+      "dimensions": [
+        160,
+        160
+      ],
+      "sha256": "87318b4aac5dff0cf2d585d4c814f11a0d259ed43ed5e74b9294c83705cfed71",
+      "source": "art/ui/starport-convoy/sources/props.png"
+    },
+    {
+      "id": "convoy_cart_coral",
+      "file": "art/ui/starport-convoy/convoy_cart_coral@2x.png",
+      "dimensions": [
+        160,
+        160
+      ],
+      "sha256": "a72359e5f0dbf740c921f605be840efc0ba536167f53d8ac96d4722a9f7d0124",
+      "source": "art/ui/starport-convoy/sources/props.png"
+    },
+    {
+      "id": "convoy_cart_nebula",
+      "file": "art/ui/starport-convoy/convoy_cart_nebula@2x.png",
+      "dimensions": [
+        160,
+        160
+      ],
+      "sha256": "77d13e15f709d4b0241e94a62b9a33ca16105089934a363a381ecfeb5744a261",
+      "source": "art/ui/starport-convoy/sources/props.png"
+    },
+    {
+      "id": "convoy_crate",
+      "file": "art/ui/starport-convoy/convoy_crate@2x.png",
+      "dimensions": [
+        160,
+        160
+      ],
+      "sha256": "efca7f1f7064ac14a14dc81f9c29215f3b26b31946a4784a43bf5e840a9dba06",
+      "source": "art/ui/starport-convoy/sources/props.png"
+    },
+    {
+      "id": "convoy_cart_mint_happy",
+      "file": "art/ui/starport-convoy/convoy_cart_mint_happy@2x.png",
+      "dimensions": [
+        160,
+        160
+      ],
+      "sha256": "1e294c74d466057c55e904d2a8c46467c1465c01829b93ca6ee1957f1ee81bd3",
+      "source": "art/ui/starport-convoy/sources/props.png"
+    },
+    {
+      "id": "convoy_cart_coral_happy",
+      "file": "art/ui/starport-convoy/convoy_cart_coral_happy@2x.png",
+      "dimensions": [
+        160,
+        160
+      ],
+      "sha256": "93c733e78ef6ef8fe0e61489bb38d25c4a0b1dd7f1eae982aff3a0657272ce03",
+      "source": "art/ui/starport-convoy/sources/props.png"
+    },
+    {
+      "id": "convoy_cart_nebula_happy",
+      "file": "art/ui/starport-convoy/convoy_cart_nebula_happy@2x.png",
+      "dimensions": [
+        160,
+        160
+      ],
+      "sha256": "bc779dc20cd3958fb77f147b32fda283e13765bfc090d7cd3f8123f462cb7cdf",
+      "source": "art/ui/starport-convoy/sources/props.png"
+    },
+    {
+      "id": "convoy_exit_gate",
+      "file": "art/ui/starport-convoy/convoy_exit_gate@2x.png",
+      "dimensions": [
+        160,
+        160
+      ],
+      "sha256": "4b909e02ea0c80e8bea78eae0aeec9f4cec78cb82d18799486e101458054eca3",
+      "source": "art/ui/starport-convoy/sources/props.png"
+    },
+    {
+      "id": "convoy_signal_post",
+      "file": "art/ui/starport-convoy/convoy_signal_post@2x.png",
+      "dimensions": [
+        160,
+        160
+      ],
+      "sha256": "2385f99fc75ffc9017a7a01657d1fce4c4f0d747bed9d56a3a2e384bcf787a92",
+      "source": "art/ui/starport-convoy/sources/props.png"
+    },
+    {
+      "id": "tool_rail",
+      "file": "art/ui/starport-convoy/tool_rail@2x.png",
+      "dimensions": [
+        96,
+        96
+      ],
+      "sha256": "76d9697fd3c4a745b83def79dcd81e27fac81139afe8b4d6f0777fd8337c9c03",
+      "source": "art/ui/starport-convoy/sources/props.png"
+    },
+    {
+      "id": "tool_erase",
+      "file": "art/ui/starport-convoy/tool_erase@2x.png",
+      "dimensions": [
+        96,
+        96
+      ],
+      "sha256": "dfdc94e2788481b8a0cc741e4df243b9de0134bc8ba32011ee3feeef2416150c",
+      "source": "art/ui/starport-convoy/sources/props.png"
+    },
+    {
+      "id": "convoy_dispatch_seal",
+      "file": "art/ui/starport-convoy/convoy_dispatch_seal@2x.png",
+      "dimensions": [
+        256,
+        256
+      ],
+      "sha256": "f6b7018282bef491c3e52e8a031e5143f7d51851be0656fe9c3e0721844492b5",
+      "source": "art/ui/starport-convoy/sources/props.png"
+    },
+    {
+      "id": "convoy_dispatch_track",
+      "file": "art/ui/starport-convoy/convoy_dispatch_track@2x.png",
+      "dimensions": [
+        1440,
+        224
+      ],
+      "sha256": "100a1678b34fc2eec4e21a843225d199aaec98574dc38188cff09635f316e570",
+      "source": "art/ui/starport-convoy/sources/viaduct.png"
+    },
+    {
+      "id": "convoy_board_stone",
+      "file": "art/ui/starport-convoy/convoy_board_stone@2x.png",
+      "dimensions": [
+        704,
+        704
+      ],
+      "sha256": "09bd09d5bb7355daf18f696d465602426970889a7db005d706202386ce273057",
+      "source": "docs/game-design/gameplay/starport-convoy/ui-art/board.png"
+    },
+    {
+      "id": "convoy_receipt_paper",
+      "file": "art/ui/starport-convoy/convoy_receipt_paper@2x.png",
+      "dimensions": [
+        698,
+        120
+      ],
+      "sha256": "a2721cbc3ea75ae457a18bbade876c3cae6569af9e32cee573d8a7aa3c84afe3",
+      "source": "art/ui/star-chart-puzzle/goal_paper_card@2x.png"
+    }
+  ]
+}

@@ -1,0 +1,2004 @@
+{
+  "captured_at": "2026-11-24T14:18:10.881Z",
+  "raw_frames": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia",
+  "git_head": "9d6ea22fcf9fd00228b9e2ff38ba757b26db89ab",
+  "host": "Chromium, official Spine Canvas 4.2.119",
+  "production_client": false,
+  "device_verified": false,
+  "native_project": false,
+  "source_sha256": {
+    "demo/tools/packing-spine-preview/index.html": "27573681441a7be20be88ef3abf318b9cd7d364621b94d0667d3ae0e30057d19",
+    "demo/tools/packing-spine-preview/app.mjs": "4266c7bc9f13d36ad76979312e491b1b10578d3cca77671a070e02a49b58a348",
+    "art/motion/route/packing/pose.mjs": "4274c4d2d14fc59b72511832d1659e8934e6069e97e026245c7a97a2b0f44435",
+    "demo/tools/working-dock-hero/vendor/spine-canvas.mjs": "c568cfe6818d61bdea3ec3db4331465591fc949f5df56cf65882670068c4b7dc",
+    "art/motion/route/packing/packing_berth.json": "f732e88db4dd7c0cd55daaca7f4c3a015040595aace8b8fbe5bf9198a0e218de",
+    "art/motion/route/packing/packing_berth.atlas": "a893f58a89908d9f96b5ac72d6315cc9aafc39d18703ebe8c7185586c4ed391e",
+    "art/backgrounds/route/packing/occluder_hatch_frame.png": "254851aa49e961af34b74e3049108561280a7e69d9d558bf6bc2a2a8c441db63",
+    "art/backgrounds/route/packing/occluder_ramp.png": "823a86ca673d6a6f630a0c5d1c8d04f12a5c45895f3107e129ba4ae0e484b8b8",
+    "art/motion/route/packing/packing_berth.png": "1c0c224ae67cf542c379081984529ee0e4ed303e63aa6087e16c805d82efcd51",
+    "art/backgrounds/route/packing/scene_tile.png": "a04e03715453d6971c2686e21f0ff2a9e94cac48302da45c549772f24bf3fe95"
+  },
+  "errors": [],
+  "records": [
+    {
+      "file": "390-ambient_idle-f0.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/390-ambient_idle-f0.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "input": {
+        "animation": "ambient_idle",
+        "frame": 0,
+        "modules": 5,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "ambient_idle-f0"
+      },
+      "pose": {
+        "animation": "ambient_idle",
+        "frame": 0,
+        "time": 0,
+        "total": 5,
+        "modules": 5,
+        "powered": true,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 0,
+        "windowAlpha": 0.1599999964237213,
+        "berthAlpha": 0.05000000074505806,
+        "hingeY": -165.875,
+        "clipY": -236.375,
+        "clipRotation": 0
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "390-ambient_idle-f54.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/390-ambient_idle-f54.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "input": {
+        "animation": "ambient_idle",
+        "frame": 54,
+        "modules": 5,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "ambient_idle-f54"
+      },
+      "pose": {
+        "animation": "ambient_idle",
+        "frame": 54,
+        "time": 1.8,
+        "total": 5,
+        "modules": 5,
+        "powered": true,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 0,
+        "windowAlpha": 0.18000000874201416,
+        "berthAlpha": 0.10999999821186066,
+        "hingeY": -165.875,
+        "clipY": -236.375,
+        "clipRotation": 0
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "390-ambient_idle-f90.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/390-ambient_idle-f90.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "input": {
+        "animation": "ambient_idle",
+        "frame": 90,
+        "modules": 5,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "ambient_idle-f90"
+      },
+      "pose": {
+        "animation": "ambient_idle",
+        "frame": 90,
+        "time": 3,
+        "total": 5,
+        "modules": 5,
+        "powered": true,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 0,
+        "windowAlpha": 0.2199999988079071,
+        "berthAlpha": 0.07999999821186066,
+        "hingeY": -165.875,
+        "clipY": -236.375,
+        "clipRotation": 0
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "390-ambient_idle-f138.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/390-ambient_idle-f138.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "input": {
+        "animation": "ambient_idle",
+        "frame": 138,
+        "modules": 5,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "ambient_idle-f138"
+      },
+      "pose": {
+        "animation": "ambient_idle",
+        "frame": 138,
+        "time": 4.6,
+        "total": 5,
+        "modules": 5,
+        "powered": true,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 0,
+        "windowAlpha": 0.1599999964237213,
+        "berthAlpha": 0.05000000074505806,
+        "hingeY": -165.875,
+        "clipY": -236.375,
+        "clipRotation": 0
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "390-ambient_idle-f180.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/390-ambient_idle-f180.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "input": {
+        "animation": "ambient_idle",
+        "frame": 180,
+        "modules": 5,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "ambient_idle-f180"
+      },
+      "pose": {
+        "animation": "ambient_idle",
+        "frame": 180,
+        "time": 0,
+        "total": 5,
+        "modules": 5,
+        "powered": true,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 0,
+        "windowAlpha": 0.1599999964237213,
+        "berthAlpha": 0.05000000074505806,
+        "hingeY": -165.875,
+        "clipY": -236.375,
+        "clipRotation": 0
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "390-packing_advance_module-f0.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/390-packing_advance_module-f0.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "input": {
+        "animation": "packing_advance_module",
+        "frame": 0,
+        "modules": 3,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "packing_advance_module-f0"
+      },
+      "pose": {
+        "animation": "packing_advance_module",
+        "frame": 0,
+        "time": 0,
+        "total": 5,
+        "modules": 3,
+        "powered": true,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 8,
+        "windowAlpha": 0,
+        "berthAlpha": 0.050980392156862744,
+        "hingeY": -153.875,
+        "clipY": -224.375,
+        "clipRotation": 0
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "390-packing_advance_module-f4.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/390-packing_advance_module-f4.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "input": {
+        "animation": "packing_advance_module",
+        "frame": 4,
+        "modules": 3,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "packing_advance_module-f4"
+      },
+      "pose": {
+        "animation": "packing_advance_module",
+        "frame": 4,
+        "time": 0.13333333333333333,
+        "total": 5,
+        "modules": 3,
+        "powered": true,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 8,
+        "windowAlpha": 0,
+        "berthAlpha": 0.050980392156862744,
+        "hingeY": -153.875,
+        "clipY": -223.37500005215406,
+        "clipRotation": -6.999999634921569
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "390-packing_advance_module-f12.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/390-packing_advance_module-f12.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "input": {
+        "animation": "packing_advance_module",
+        "frame": 12,
+        "modules": 3,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "packing_advance_module-f12"
+      },
+      "pose": {
+        "animation": "packing_advance_module",
+        "frame": 12,
+        "time": 0.4,
+        "total": 5,
+        "modules": 3,
+        "powered": true,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 8,
+        "windowAlpha": 0,
+        "berthAlpha": 0.050980392156862744,
+        "hingeY": -157.3749999217689,
+        "clipY": -227.87499989941716,
+        "clipRotation": -2.000000111758709
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "390-packing_advance_module-f18.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/390-packing_advance_module-f18.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "input": {
+        "animation": "packing_advance_module",
+        "frame": 18,
+        "modules": 3,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "packing_advance_module-f18"
+      },
+      "pose": {
+        "animation": "packing_advance_module",
+        "frame": 18,
+        "time": 0.6,
+        "total": 5,
+        "modules": 3,
+        "powered": true,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 8,
+        "windowAlpha": 0,
+        "berthAlpha": 0.050980392156862744,
+        "hingeY": -157.87499994039536,
+        "clipY": -228.37499994039536,
+        "clipRotation": -2.3841855800732503e-7
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "390-packing_close_and_light-f0.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/390-packing_close_and_light-f0.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "input": {
+        "animation": "packing_close_and_light",
+        "frame": 0,
+        "modules": 5,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "packing_close_and_light-f0"
+      },
+      "pose": {
+        "animation": "packing_close_and_light",
+        "frame": 0,
+        "time": 0,
+        "total": 5,
+        "modules": 5,
+        "powered": true,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 0,
+        "windowAlpha": 0,
+        "berthAlpha": 0.050980392156862744,
+        "hingeY": -161.875,
+        "clipY": -231.375,
+        "clipRotation": -7
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "390-packing_close_and_light-f12.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/390-packing_close_and_light-f12.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "input": {
+        "animation": "packing_close_and_light",
+        "frame": 12,
+        "modules": 5,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "packing_close_and_light-f12"
+      },
+      "pose": {
+        "animation": "packing_close_and_light",
+        "frame": 12,
+        "time": 0.4,
+        "total": 5,
+        "modules": 5,
+        "powered": true,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 0,
+        "windowAlpha": 0,
+        "berthAlpha": 0.050980392156862744,
+        "hingeY": -165.87499994039536,
+        "clipY": -235.37499994039536,
+        "clipRotation": -7
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "390-packing_close_and_light-f19.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/390-packing_close_and_light-f19.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "input": {
+        "animation": "packing_close_and_light",
+        "frame": 19,
+        "modules": 5,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "packing_close_and_light-f19"
+      },
+      "pose": {
+        "animation": "packing_close_and_light",
+        "frame": 19,
+        "time": 0.6333333333333333,
+        "total": 5,
+        "modules": 5,
+        "powered": true,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 0,
+        "windowAlpha": 5.44956700899059e-9,
+        "berthAlpha": 0.050980392156862744,
+        "hingeY": -165.875,
+        "clipY": -236.375,
+        "clipRotation": 0
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "390-packing_close_and_light-f26.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/390-packing_close_and_light-f26.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "input": {
+        "animation": "packing_close_and_light",
+        "frame": 26,
+        "modules": 5,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "packing_close_and_light-f26"
+      },
+      "pose": {
+        "animation": "packing_close_and_light",
+        "frame": 26,
+        "time": 0.8666666666666667,
+        "total": 5,
+        "modules": 5,
+        "powered": true,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 0,
+        "windowAlpha": 0.15999999097415432,
+        "berthAlpha": 0.050980392156862744,
+        "hingeY": -165.875,
+        "clipY": -236.375,
+        "clipRotation": 0
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "390-packing_close_and_light-f34.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/390-packing_close_and_light-f34.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "input": {
+        "animation": "packing_close_and_light",
+        "frame": 34,
+        "modules": 5,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "packing_close_and_light-f34"
+      },
+      "pose": {
+        "animation": "packing_close_and_light",
+        "frame": 34,
+        "time": 1.1333333253860474,
+        "total": 5,
+        "modules": 5,
+        "powered": true,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 0,
+        "windowAlpha": 0.1599999964237213,
+        "berthAlpha": 0.050980392156862744,
+        "hingeY": -165.875,
+        "clipY": -236.375,
+        "clipRotation": 0
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "390-unpowered-ambient-f90.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/390-unpowered-ambient-f90.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "input": {
+        "animation": "ambient_idle",
+        "frame": 90,
+        "modules": 2,
+        "total": 5,
+        "powered": false,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "unpowered-ambient-f90"
+      },
+      "pose": {
+        "animation": "ambient_idle",
+        "frame": 90,
+        "time": 3,
+        "total": 5,
+        "modules": 2,
+        "powered": false,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 12,
+        "windowAlpha": 0,
+        "berthAlpha": 0.07999999821186066,
+        "hingeY": -153.875,
+        "clipY": -224.375,
+        "clipRotation": 0
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "390-interrupted-close-f12.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/390-interrupted-close-f12.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "input": {
+        "animation": "packing_close_and_light",
+        "frame": 12,
+        "modules": 5,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": true,
+        "name": "interrupted-close-f12"
+      },
+      "pose": {
+        "animation": "stable_complete",
+        "frame": 0,
+        "time": 0,
+        "total": 5,
+        "modules": 5,
+        "powered": true,
+        "stable": true,
+        "stepPx": 4,
+        "remainingPx": 0,
+        "windowAlpha": 0.16,
+        "berthAlpha": 0.05000000074505806,
+        "hingeY": -165.875,
+        "clipY": -236.375,
+        "clipRotation": 0
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "390-reduced-complete.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/390-reduced-complete.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "input": {
+        "animation": "packing_close_and_light",
+        "frame": 0,
+        "modules": 5,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": true,
+        "interrupted": false,
+        "name": "reduced-complete"
+      },
+      "pose": {
+        "animation": "stable_complete",
+        "frame": 0,
+        "time": 0,
+        "total": 5,
+        "modules": 5,
+        "powered": true,
+        "stable": true,
+        "stepPx": 4,
+        "remainingPx": 0,
+        "windowAlpha": 0.16,
+        "berthAlpha": 0.05000000074505806,
+        "hingeY": -165.875,
+        "clipY": -236.375,
+        "clipRotation": 0
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "390-reduced-partial.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/390-reduced-partial.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "input": {
+        "animation": "packing_advance_module",
+        "frame": 4,
+        "modules": 2,
+        "total": 5,
+        "powered": false,
+        "reducedMotion": true,
+        "interrupted": false,
+        "name": "reduced-partial"
+      },
+      "pose": {
+        "animation": "stable_unpowered",
+        "frame": 0,
+        "time": 0,
+        "total": 5,
+        "modules": 2,
+        "powered": false,
+        "stable": true,
+        "stepPx": 4,
+        "remainingPx": 12,
+        "windowAlpha": 0,
+        "berthAlpha": 0.05000000074505806,
+        "hingeY": -153.875,
+        "clipY": -224.375,
+        "clipRotation": 0
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "320-ambient_idle-f0.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/320-ambient_idle-f0.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "input": {
+        "animation": "ambient_idle",
+        "frame": 0,
+        "modules": 5,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "ambient_idle-f0"
+      },
+      "pose": {
+        "animation": "ambient_idle",
+        "frame": 0,
+        "time": 0,
+        "total": 5,
+        "modules": 5,
+        "powered": true,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 0,
+        "windowAlpha": 0.1599999964237213,
+        "berthAlpha": 0.05000000074505806,
+        "hingeY": -165.875,
+        "clipY": -236.375,
+        "clipRotation": 0
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "320-ambient_idle-f54.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/320-ambient_idle-f54.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "input": {
+        "animation": "ambient_idle",
+        "frame": 54,
+        "modules": 5,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "ambient_idle-f54"
+      },
+      "pose": {
+        "animation": "ambient_idle",
+        "frame": 54,
+        "time": 1.8,
+        "total": 5,
+        "modules": 5,
+        "powered": true,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 0,
+        "windowAlpha": 0.18000000874201416,
+        "berthAlpha": 0.10999999821186066,
+        "hingeY": -165.875,
+        "clipY": -236.375,
+        "clipRotation": 0
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "320-ambient_idle-f90.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/320-ambient_idle-f90.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "input": {
+        "animation": "ambient_idle",
+        "frame": 90,
+        "modules": 5,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "ambient_idle-f90"
+      },
+      "pose": {
+        "animation": "ambient_idle",
+        "frame": 90,
+        "time": 3,
+        "total": 5,
+        "modules": 5,
+        "powered": true,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 0,
+        "windowAlpha": 0.2199999988079071,
+        "berthAlpha": 0.07999999821186066,
+        "hingeY": -165.875,
+        "clipY": -236.375,
+        "clipRotation": 0
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "320-ambient_idle-f138.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/320-ambient_idle-f138.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "input": {
+        "animation": "ambient_idle",
+        "frame": 138,
+        "modules": 5,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "ambient_idle-f138"
+      },
+      "pose": {
+        "animation": "ambient_idle",
+        "frame": 138,
+        "time": 4.6,
+        "total": 5,
+        "modules": 5,
+        "powered": true,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 0,
+        "windowAlpha": 0.1599999964237213,
+        "berthAlpha": 0.05000000074505806,
+        "hingeY": -165.875,
+        "clipY": -236.375,
+        "clipRotation": 0
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "320-ambient_idle-f180.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/320-ambient_idle-f180.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "input": {
+        "animation": "ambient_idle",
+        "frame": 180,
+        "modules": 5,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "ambient_idle-f180"
+      },
+      "pose": {
+        "animation": "ambient_idle",
+        "frame": 180,
+        "time": 0,
+        "total": 5,
+        "modules": 5,
+        "powered": true,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 0,
+        "windowAlpha": 0.1599999964237213,
+        "berthAlpha": 0.05000000074505806,
+        "hingeY": -165.875,
+        "clipY": -236.375,
+        "clipRotation": 0
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "320-packing_advance_module-f0.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/320-packing_advance_module-f0.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "input": {
+        "animation": "packing_advance_module",
+        "frame": 0,
+        "modules": 3,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "packing_advance_module-f0"
+      },
+      "pose": {
+        "animation": "packing_advance_module",
+        "frame": 0,
+        "time": 0,
+        "total": 5,
+        "modules": 3,
+        "powered": true,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 8,
+        "windowAlpha": 0,
+        "berthAlpha": 0.050980392156862744,
+        "hingeY": -153.875,
+        "clipY": -224.375,
+        "clipRotation": 0
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "320-packing_advance_module-f4.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/320-packing_advance_module-f4.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "input": {
+        "animation": "packing_advance_module",
+        "frame": 4,
+        "modules": 3,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "packing_advance_module-f4"
+      },
+      "pose": {
+        "animation": "packing_advance_module",
+        "frame": 4,
+        "time": 0.13333333333333333,
+        "total": 5,
+        "modules": 3,
+        "powered": true,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 8,
+        "windowAlpha": 0,
+        "berthAlpha": 0.050980392156862744,
+        "hingeY": -153.875,
+        "clipY": -223.37500005215406,
+        "clipRotation": -6.999999634921569
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "320-packing_advance_module-f12.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/320-packing_advance_module-f12.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "input": {
+        "animation": "packing_advance_module",
+        "frame": 12,
+        "modules": 3,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "packing_advance_module-f12"
+      },
+      "pose": {
+        "animation": "packing_advance_module",
+        "frame": 12,
+        "time": 0.4,
+        "total": 5,
+        "modules": 3,
+        "powered": true,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 8,
+        "windowAlpha": 0,
+        "berthAlpha": 0.050980392156862744,
+        "hingeY": -157.3749999217689,
+        "clipY": -227.87499989941716,
+        "clipRotation": -2.000000111758709
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "320-packing_advance_module-f18.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/320-packing_advance_module-f18.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "input": {
+        "animation": "packing_advance_module",
+        "frame": 18,
+        "modules": 3,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "packing_advance_module-f18"
+      },
+      "pose": {
+        "animation": "packing_advance_module",
+        "frame": 18,
+        "time": 0.6,
+        "total": 5,
+        "modules": 3,
+        "powered": true,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 8,
+        "windowAlpha": 0,
+        "berthAlpha": 0.050980392156862744,
+        "hingeY": -157.87499994039536,
+        "clipY": -228.37499994039536,
+        "clipRotation": -2.3841855800732503e-7
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "320-packing_close_and_light-f0.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/320-packing_close_and_light-f0.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "input": {
+        "animation": "packing_close_and_light",
+        "frame": 0,
+        "modules": 5,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "packing_close_and_light-f0"
+      },
+      "pose": {
+        "animation": "packing_close_and_light",
+        "frame": 0,
+        "time": 0,
+        "total": 5,
+        "modules": 5,
+        "powered": true,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 0,
+        "windowAlpha": 0,
+        "berthAlpha": 0.050980392156862744,
+        "hingeY": -161.875,
+        "clipY": -231.375,
+        "clipRotation": -7
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "320-packing_close_and_light-f12.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/320-packing_close_and_light-f12.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "input": {
+        "animation": "packing_close_and_light",
+        "frame": 12,
+        "modules": 5,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "packing_close_and_light-f12"
+      },
+      "pose": {
+        "animation": "packing_close_and_light",
+        "frame": 12,
+        "time": 0.4,
+        "total": 5,
+        "modules": 5,
+        "powered": true,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 0,
+        "windowAlpha": 0,
+        "berthAlpha": 0.050980392156862744,
+        "hingeY": -165.87499994039536,
+        "clipY": -235.37499994039536,
+        "clipRotation": -7
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "320-packing_close_and_light-f19.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/320-packing_close_and_light-f19.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "input": {
+        "animation": "packing_close_and_light",
+        "frame": 19,
+        "modules": 5,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "packing_close_and_light-f19"
+      },
+      "pose": {
+        "animation": "packing_close_and_light",
+        "frame": 19,
+        "time": 0.6333333333333333,
+        "total": 5,
+        "modules": 5,
+        "powered": true,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 0,
+        "windowAlpha": 5.44956700899059e-9,
+        "berthAlpha": 0.050980392156862744,
+        "hingeY": -165.875,
+        "clipY": -236.375,
+        "clipRotation": 0
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "320-packing_close_and_light-f26.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/320-packing_close_and_light-f26.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "input": {
+        "animation": "packing_close_and_light",
+        "frame": 26,
+        "modules": 5,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "packing_close_and_light-f26"
+      },
+      "pose": {
+        "animation": "packing_close_and_light",
+        "frame": 26,
+        "time": 0.8666666666666667,
+        "total": 5,
+        "modules": 5,
+        "powered": true,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 0,
+        "windowAlpha": 0.15999999097415432,
+        "berthAlpha": 0.050980392156862744,
+        "hingeY": -165.875,
+        "clipY": -236.375,
+        "clipRotation": 0
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "320-packing_close_and_light-f34.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/320-packing_close_and_light-f34.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "input": {
+        "animation": "packing_close_and_light",
+        "frame": 34,
+        "modules": 5,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "packing_close_and_light-f34"
+      },
+      "pose": {
+        "animation": "packing_close_and_light",
+        "frame": 34,
+        "time": 1.1333333253860474,
+        "total": 5,
+        "modules": 5,
+        "powered": true,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 0,
+        "windowAlpha": 0.1599999964237213,
+        "berthAlpha": 0.050980392156862744,
+        "hingeY": -165.875,
+        "clipY": -236.375,
+        "clipRotation": 0
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "320-unpowered-ambient-f90.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/320-unpowered-ambient-f90.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "input": {
+        "animation": "ambient_idle",
+        "frame": 90,
+        "modules": 2,
+        "total": 5,
+        "powered": false,
+        "reducedMotion": false,
+        "interrupted": false,
+        "name": "unpowered-ambient-f90"
+      },
+      "pose": {
+        "animation": "ambient_idle",
+        "frame": 90,
+        "time": 3,
+        "total": 5,
+        "modules": 2,
+        "powered": false,
+        "stable": false,
+        "stepPx": 4,
+        "remainingPx": 12,
+        "windowAlpha": 0,
+        "berthAlpha": 0.07999999821186066,
+        "hingeY": -153.875,
+        "clipY": -224.375,
+        "clipRotation": 0
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "320-interrupted-close-f12.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/320-interrupted-close-f12.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "input": {
+        "animation": "packing_close_and_light",
+        "frame": 12,
+        "modules": 5,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": false,
+        "interrupted": true,
+        "name": "interrupted-close-f12"
+      },
+      "pose": {
+        "animation": "stable_complete",
+        "frame": 0,
+        "time": 0,
+        "total": 5,
+        "modules": 5,
+        "powered": true,
+        "stable": true,
+        "stepPx": 4,
+        "remainingPx": 0,
+        "windowAlpha": 0.16,
+        "berthAlpha": 0.05000000074505806,
+        "hingeY": -165.875,
+        "clipY": -236.375,
+        "clipRotation": 0
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "320-reduced-complete.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/320-reduced-complete.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "input": {
+        "animation": "packing_close_and_light",
+        "frame": 0,
+        "modules": 5,
+        "total": 5,
+        "powered": true,
+        "reducedMotion": true,
+        "interrupted": false,
+        "name": "reduced-complete"
+      },
+      "pose": {
+        "animation": "stable_complete",
+        "frame": 0,
+        "time": 0,
+        "total": 5,
+        "modules": 5,
+        "powered": true,
+        "stable": true,
+        "stepPx": 4,
+        "remainingPx": 0,
+        "windowAlpha": 0.16,
+        "berthAlpha": 0.05000000074505806,
+        "hingeY": -165.875,
+        "clipY": -236.375,
+        "clipRotation": 0
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    },
+    {
+      "file": "320-reduced-partial.png",
+      "raw_file": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packing-spine-frames-zkafia/320-reduced-partial.png",
+      "host": "Chromium + official Spine Canvas 4.2.119",
+      "productionClient": false,
+      "nativeProject": false,
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "input": {
+        "animation": "packing_advance_module",
+        "frame": 4,
+        "modules": 2,
+        "total": 5,
+        "powered": false,
+        "reducedMotion": true,
+        "interrupted": false,
+        "name": "reduced-partial"
+      },
+      "pose": {
+        "animation": "stable_unpowered",
+        "frame": 0,
+        "time": 0,
+        "total": 5,
+        "modules": 2,
+        "powered": false,
+        "stable": true,
+        "stepPx": 4,
+        "remainingPx": 12,
+        "windowAlpha": 0,
+        "berthAlpha": 0.05000000074505806,
+        "hingeY": -153.875,
+        "clipY": -224.375,
+        "clipRotation": 0
+      },
+      "slots": [
+        "rocket_body",
+        "hatch_interior",
+        "panel_01",
+        "closure_clip",
+        "window_glass",
+        "window_warm",
+        "berth_casing",
+        "berth_core",
+        "berth_warm"
+      ],
+      "rootAnchorPx": [
+        1293.75,
+        1183.125
+      ],
+      "atlasPages": [
+        "packing_berth.png"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+[gd_resource type="AnimationLibrary" load_steps=3 format=3]
+
+[sub_resource type="Animation" id="cargo_crossing"]
+resource_name = "cargo-crossing"
+length = 13.85
+tracks/0/type = "bezier"
+tracks/0/path = NodePath(".:course_x")
+tracks/0/interp = 1
+tracks/0/enabled = true
+tracks/0/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0),
+"points": PackedFloat32Array(259.1083, 0, 0, 0.51, -0.00002, 314.1401, -0.51, -19.17735, 0.43333, 16.29454, 365.3503, -0.43333, -16.92596, 0.49333, 19.26959, 422.6752, -0.49333, -18.98008, 0.48, 18.46702, 477.707, -0.48, -18.34394, 0.39333, 15.03185, 522.8025, -0.39333, -15.0318, 0.4, 15.28667, 568.6624, -0.4, -13.82076, 0.26667, 9.21388, 593.8854, -0.26667, -0.00005, 0, 0),
+"times": PackedFloat32Array(4.92, 6.45, 7.75, 9.23, 10.67, 11.85, 13.05, 13.85)
+}
+tracks/1/type = "bezier"
+tracks/1/path = NodePath(".:course_y")
+tracks/1/interp = 1
+tracks/1/enabled = true
+tracks/1/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0),
+"points": PackedFloat32Array(-840.8144, 0, 0, 0.51, 0.00003, -833.9162, -0.51, -0.95338, 0.43333, 0.81012, -832.3832, -0.43333, -0.00003, 0.49333, -0.00003, -842.3473, -0.49333, 4.35009, 0.48, -4.23253, -860.7425, -0.48, 6.4751, 0.39333, -5.30601, -877.6048, -0.39333, 6.5293, 0.4, -6.63995, -901.3653, -0.4, 7.98355, 0.26667, -5.32232, -917.4611, -0.26667, 0.00002, 0, 0),
+"times": PackedFloat32Array(4.92, 6.45, 7.75, 9.23, 10.67, 11.85, 13.05, 13.85)
+}
+tracks/2/type = "bezier"
+tracks/2/path = NodePath(".:course_scale")
+tracks/2/interp = 1
+tracks/2/enabled = true
+tracks/2/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/3/type = "bezier"
+tracks/3/path = NodePath(".:hull_y")
+tracks/3/interp = 1
+tracks/3/enabled = true
+tracks/3/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+"points": PackedFloat32Array(0, 0, 0, 0.2905, 0, 0.7, -0.2905, 0, 0.2975, 0, -0.7, -0.2975, 0, 0.2975, 0, 0.7, -0.2975, 0, 0.2975, 0, -0.7, -0.2975, 0, 0.2975, 0, 0.7, -0.2975, 0, 0.2975, 0, -0.7, -0.2975, 0, 0.2975, 0, 0.7, -0.2975, 0, 0.2975, 0, -0.7, -0.2975, 0, 0.2975, 0, 0.7, -0.2975, 0, 0.2975, 0, -0.7, -0.2975, 0, 0.1575, 0, 0, -0.1575, 0, 0, 0),
+"times": PackedFloat32Array(4.92, 5.75, 6.6, 7.45, 8.3, 9.15, 10, 10.85, 11.7, 12.55, 13.4, 13.85)
+}
+tracks/4/type = "bezier"
+tracks/4/path = NodePath(".:hull_degrees")
+tracks/4/interp = 1
+tracks/4/enabled = true
+tracks/4/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0, 0),
+"points": PackedFloat32Array(11, 0, 0, 0.5355, 0, 11, -0.5355, 0, 0.455, 0, 8, -0.455, 0, 0.518, 0, 0, -0.518, 0, 0.504, 0, -8, -0.504, 0, 0.413, 0, -10, -0.413, 0, 0.7, 0, -10, -0.7, 0, 0, 0),
+"times": PackedFloat32Array(4.92, 6.45, 7.75, 9.23, 10.67, 11.85, 13.85)
+}
+
+[sub_resource type="Animation" id="empty_return"]
+resource_name = "empty-return"
+length = 15.25
+tracks/0/type = "bezier"
+tracks/0/path = NodePath(".:course_x")
+tracks/0/interp = 1
+tracks/0/enabled = true
+tracks/0/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0),
+"points": PackedFloat32Array(595.41401, 0, 0, 0.41667, 0, 554.14013, -0.41667, 9.82711, 0.41667, -9.82712, 531.21019, -0.41667, 9.59487, 0.43667, -10.05543, 490.70064, -0.43667, 15.27931, 0.43, -15.04604, 438.72611, -0.43, 17.46936, 0.41667, -16.92767, 387.51592, -0.41667, 11.34224, 0.45, -12.24961, 360, -0.45, 3.31517, 0.56667, -4.17466, 352.35669, -0.56667, 0, 0, 0),
+"times": PackedFloat32Array(5.85, 7.1, 8.35, 9.66, 10.95, 12.2, 13.55, 15.25)
+}
+tracks/1/type = "bezier"
+tracks/1/path = NodePath(".:course_y")
+tracks/1/interp = 1
+tracks/1/enabled = true
+tracks/1/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0),
+"points": PackedFloat32Array(-915.92814, 0, 0, 0.41667, 0, -862.27545, -0.41667, -15.89709, 0.41667, 15.8971, -819.35329, -0.41667, -14.58376, 0.43667, 15.28378, -772.5988, -0.43667, -14.89833, 0.43, 14.67087, -730.44311, -0.43, -14.14429, 0.41667, 13.7057, -689.05389, -0.41667, -14.21837, 0.45, 15.35584, -641.53293, -0.45, -18.31607, 0.56667, 23.06467, -559.52096, -0.56667, 0, 0, 0),
+"times": PackedFloat32Array(5.85, 7.1, 8.35, 9.66, 10.95, 12.2, 13.55, 15.25)
+}
+tracks/2/type = "bezier"
+tracks/2/path = NodePath(".:course_scale")
+tracks/2/interp = 1
+tracks/2/enabled = true
+tracks/2/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0),
+"points": PackedFloat32Array(1, 0, 0, 0.41667, 0, 0.98, -0.41667, 0.01067, 0.41667, -0.01067, 0.9, -0.41667, 0.02427, 0.43667, -0.02543, 0.83, -0.43667, 0.02507, 0.43, -0.02468, 0.75, -0.43, 0.02709, 0.41667, -0.02625, 0.67, -0.41667, 0.02564, 0.45, -0.02769, 0.59, -0.45, 0.02361, 0.56667, -0.02973, 0.51, -0.56667, 0, 0, 0),
+"times": PackedFloat32Array(5.85, 7.1, 8.35, 9.66, 10.95, 12.2, 13.55, 15.25)
+}
+tracks/3/type = "bezier"
+tracks/3/path = NodePath(".:hull_y")
+tracks/3/interp = 1
+tracks/3/enabled = true
+tracks/3/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+"points": PackedFloat32Array(0, 0, 0, 0.25, 0.15, 0.45, -0.25, -0.15, 0.25, -0.3, -0.45, -0.25, 0.3, 0.25, 0.3, 0.45, -0.25, -0.3, 0.25, -0.3, -0.45, -0.25, 0.3, 0.25, 0.3, 0.45, -0.25, -0.3, 0.25, -0.3, -0.45, -0.25, 0.3, 0.25, 0.3, 0.45, -0.25, -0.3, 0.25, -0.3, -0.45, -0.25, 0.3, 0.25, 0.266666667, 0.35, -0.25, -0.266666667, 0.25, -0.233333333, -0.35, -0.25, 0.233333333, 0.25, 0.2, 0.25, -0.25, -0.2, 0.383333333, -0.083333333, 0, -0.383333333, 0.083333333, 0, 0),
+"times": PackedFloat32Array(5.85, 6.6, 7.35, 8.1, 8.85, 9.6, 10.35, 11.1, 11.85, 12.6, 13.35, 14.1, 15.25)
+}
+tracks/4/type = "bezier"
+tracks/4/path = NodePath(".:hull_degrees")
+tracks/4/interp = 1
+tracks/4/enabled = true
+tracks/4/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0),
+"points": PackedFloat32Array(-20, 0, 0, 0.41667, 0, -22, -0.41667, 0, 0.41667, 0, -18, -0.41667, -1.93084, 0.43667, 2.02352, -7, -0.43667, -2.31598, 0.43, 2.28062, -2, -0.43, 0, 0.41667, 0, -10, -0.41667, 4.17087, 0.45, -4.50454, -41, -0.45, 4.85922, 0.56667, -6.11901, -53, -0.56667, 0, 0, 0),
+"times": PackedFloat32Array(5.85, 7.1, 8.35, 9.66, 10.95, 12.2, 13.55, 15.25)
+}
+
+[resource]
+_data = {
+&"cargo-crossing": SubResource("cargo_crossing"),
+&"empty-return": SubResource("empty_return")
+}

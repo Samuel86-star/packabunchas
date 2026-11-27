@@ -18,3 +18,6 @@ __pycache__/
 
 # Local CodeGraph index (machine-local, rebuilt with `codegraph init`).
 /.codegraph/
+
+/spikes/working-dock-static/preview/
+/spikes/working-dock-static/preview.building-*/

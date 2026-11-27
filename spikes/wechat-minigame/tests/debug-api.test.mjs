@@ -9,7 +9,7 @@ test('measurement entry disables the phone debug panel and starts without audio 
  const calls=[],canvas={};
  runInNewContext(readFileSync(path.join(root,'game.js'),'utf8'),{
   wx:{setEnableDebug:options=>calls.push(['debug',options.enableDebug]),createCanvas:()=>canvas},
-  require:()=>({createWechatGame:options=>calls.push(['start',options])}),
+  require:()=>({startDock:async options=>calls.push(['start',options])}),
   requestAnimationFrame:()=>{},cancelAnimationFrame:()=>{},
  });
  assert.deepEqual(calls.map(([kind])=>kind),['debug','start']);
@@ -21,7 +21,7 @@ test('measurement entry still starts if disabling the debug panel is unsupported
  for(const setEnableDebug of [undefined,()=>{throw Error('unsupported');},options=>options.fail({errMsg:'unavailable'})]){
   let started=0;
   runInNewContext(readFileSync(path.join(root,'game.js'),'utf8'),{
-   wx:{setEnableDebug,createCanvas:()=>({})},require:()=>({createWechatGame:()=>started++}),
+   wx:{setEnableDebug,createCanvas:()=>({})},require:()=>({startDock:async()=>started++}),
    requestAnimationFrame:()=>{},cancelAnimationFrame:()=>{},
   });
   assert.equal(started,1);

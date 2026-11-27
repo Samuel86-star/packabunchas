@@ -1,3 +1,4 @@
+import {createPackingRouteView,packingRouteGeometry} from './packing-route.js';
 import {createHomeLobbyView,HOME_ART_RECTS} from './journal-home-view.js';
 import {journalBuddyBlink,journalBuddyFloat,journalRouteCamera,journalRouteNodeFrame,journalRouteDepth,journalRouteFlow,journalDepartureFrame,journalPaperBreath,journalSkyActive} from './journal-atmosphere.js';
 import {journalNavigationLayout,journalNavigationSecondary} from './journal-navigation.js';
@@ -25,9 +26,10 @@ export function journalBuddyFace(cells){
 
 // Material coordinates stay in authored space. Only quiet strips stretch;
 // lettering, live counters, character footprints and hit areas never do.
-export function createJournalUI({context:ctx,art,catalog,viewport,font,displayFont=font,icon,contour,timing,createSurface}){
+export function createJournalUI({context:ctx,art,catalog,viewport,font,displayFont=font,icon,contour,timing,createSurface,spine}){
  const p={ctx,art,catalog,icon};
  let paperBreath=0,fabricCacheReady=true;
+ const packingRoute=createPackingRouteView({context:ctx,art,catalog,viewport,displayFont,spine});
  const homeView=createHomeLobbyView({context:ctx,art,catalog,viewport,font,displayFont});
  // Cache only costly static pigments/frost. Labels and acquired-state stamps
  // remain live. LRU pixel accounting bounds this cache to 2 MiB RGBA.
@@ -166,22 +168,9 @@ export function createJournalUI({context:ctx,art,catalog,viewport,font,displayFo
    const glyph=kind==='capsule'?'gear':kind==='home-shortcut'?'home':kind==='setting-close'||kind==='dismiss'?'close':b.direction>0?'forward':'back';
    const d=Math.min(w,h,48*u);if(kind==='route-scroll'){ctx.translate(x+w/2,y+h/2);ctx.rotate(Math.PI/2);round(-d/2,-d/2,d,d,glyph);}else round(x+(w-d)/2,y+(h-d)/2,d,d,glyph);ctx.restore();return true;
   }
-  if(kind==='setting-toggle'){
-   const compact=viewport().width<360,tw=(compact?78:88)*u,th=(compact?38:44)*u,copyX=x+(compact?35:42)*u;
-   icon(['sound','music'].includes(b.action)?'sound':'spark',x+16*u,y+h/2,(compact?24:30)*u,'#8b7659');
-   label(copy,copyX,y+h*.35,(compact?18:20)*u,INK,'left',w-(compact?124:145)*u);
-   label(b.action==='music'?'轻柔的旅途音乐':b.action==='sound'?'操作与伙伴的声音':'减少翻页与飞行动画',copyX,y+h*.72,(compact?10:11)*u,MUTED,'left',w-(compact?121:140)*u);
-   image('journal-settings-ui',b.on?[620,422,315,155]:[620,627,315,155],x+w-tw,y+(h-th)/2,tw,th);
-   label(b.on?'开':'关',x+w-tw*(b.on?.72:.30),y+h/2,12*u,b.on?CREAM:MUTED);ctx.restore();return true;
-  }
-  const secondary=['light','setting-link','journal-link','setting-nav'].includes(kind)&&b.action!=='restart';
+  const secondary=['light','journal-link'].includes(kind)&&b.action!=='restart';
   if(kind==='tool'||kind==='tool-main')slice('pk-leather-button',[0,30,170,200],[240,339],[x,x+18*u,x+w-18*u,x+w],[y,y+h],[512,340]);
-  else if(kind==='setting-link'||kind==='setting-primary'){
-   const sy=kind==='setting-primary'?1403:1016,sh=kind==='setting-primary'?207:190,cap=Math.min(24*u,w/4);
-   image('journal-settings-ui',[10,sy,100,sh],x,y,cap,h);
-   image('journal-settings-ui',[370,sy,390,sh],x+cap,y,w-2*cap,h);
-   image('journal-settings-ui',[835,sy,95,sh],x+w-cap,y,cap,h);
-  }else {panel(x,y,w,h,secondary?'paper':'leather');if(b.albumStyle){ctx.save();ctx.globalAlpha=.12;rect(x+2*u,y+2*u,w-4*u,h-4*u,'#d8a46b',h/2);ctx.restore();}}
+  else {panel(x,y,w,h,secondary?'paper':'leather');if(b.albumStyle){ctx.save();ctx.globalAlpha=.12;rect(x+2*u,y+2*u,w-4*u,h-4*u,'#d8a46b',h/2);ctx.restore();}}
   const ink=secondary?INK:CREAM,glyph=b.navIcon??b.icon;
   if(kind==='tool'||kind==='tool-main'){
    const tall=h/u>=55;
@@ -214,6 +203,7 @@ export function createJournalUI({context:ctx,art,catalog,viewport,font,displayFo
  function home(ui,add){return homeView.draw(ui,add);}
  // Scrolling is session-only. The same bounds drive painting and pointer input.
  function routeGeometry(ui){
+  if(catalog.packingRuntime&&ui.mode==='chapter')return packingRouteGeometry(ui,viewport(),catalog);
   const v=viewport(),u=1/v.scale,H=v.logicalHeight,ch=catalog.chapters.find(ch=>ch.id===ui.chapterId),ls=catalog.chapterLevels(ch),ring=ls.length===6;
   const top=Math.max(journalNavigationLayout(v).contentTop+(v.width<360?139:163)*u,((v.width<360?184:232)-v.offsetY)*u),bottom=H-(v.width<360?146:158)*u,step=(v.width<360?110:ring?85:116)*u,endSpace=(ring?190:100)*u;
   const max=Math.max(0,endSpace+(ls.length-1)*step+100*u-(bottom-top));
@@ -291,6 +281,7 @@ export function createJournalUI({context:ctx,art,catalog,viewport,font,displayFo
   ctx.restore();
  }
  function route(ui,add){
+  if(catalog.packingRuntime&&ui.mode==='chapter'){packingRoute.draw(ui,add);return;}
   const v=viewport(),u=1/v.scale,H=v.logicalHeight,preview=ui.mode==='preview-route',start=nav(ui,add);
   const ch=catalog.chapters.find(ch=>ch.id===ui.chapterId),ls=catalog.chapterLevels(ch),current=continuationLevel(ui.save,catalog),frontier=unlocked(ui.save,catalog),done=ls.filter(l=>ui.save.cleared[l.id]).length;
   const small=v.width<360,hy=Math.max(start+12*u,((small?69:89)-v.offsetY)*u),tw=Math.min((small?280:314)*u,390-40*u),th=(small?88:108)*u;
@@ -562,6 +553,16 @@ export function createJournalUI({context:ctx,art,catalog,viewport,font,displayFo
   const v=viewport(),u=1/v.scale,H=v.logicalHeight,touch=44*u,small=H/u<650,w=340,x=25;
   const drawPanel=(h,title)=>{const y=Math.max(8*u,(H-h)/2);panel(x,y,w,h);label(title,195,y+34*u,25*u,INK,'center',w-68*u);return y;};
   const close=(y)=>add({id:'modal-dismiss',label:'关闭弹窗',x:365-44*u,y:y+6*u,w:touch,h:touch,kind:'setting-close',action:'close'});
+  if(ui.packing?.restartLevel){
+   const target=ui.packing.restartLevel,current=ui.save.current;
+   const places=current?.levelId===target.id?current.placements:target.initialPlacements;
+   const count=Object.keys(places??{}).length,hh=240*u,y=drawPanel(hh,`重玩 P${String(target.id).padStart(2,'0')}？`);
+   label(`已登船 ${count} / ${target.pieces.length}`,195,y+78*u,16*u,INK,'center',w-32*u);
+   label('将清除本关摆放与撤销记录',195,y+106*u,14*u,MUTED,'center',w-32*u);
+   add({id:'modal-0',label:'取消，保留摆放',x:47,y:y+128*u,w:296,h:touch,kind:'main',action:'packing-restart-cancel'});
+   add({id:'modal-1',label:'重新开始',x:47,y:y+180*u,w:296,h:touch,kind:'light',action:'restart'});
+   return true;
+  }
   if(ui.modal==='packing-switch'){
    const {from,target,failed}=ui.packing.switch;
    const source='P'+String(from).padStart(2,'0'),destination='P'+String(target).padStart(2,'0');
@@ -573,19 +574,6 @@ export function createJournalUI({context:ctx,art,catalog,viewport,font,displayFo
    add({id:'modal-packing-switch-cancel',label:'保留原局',x:47,y:y+171*u,w:296,h:touch,kind:'main',action:'close'});
    add({id:'modal-packing-switch-confirm',label:failed?`重试保存 ${destination}`:`确认开始 ${destination}`,x:47,y:y+223*u,w:296,h:touch,kind:'light',action:'packing-switch-confirm'});
    outside(x,y,w,h);return true;
-  }
-  if(ui.modal==='menu'){
-   const playing=ui.mode==='play',failed=Object.values(ui.art??{}).includes('failed');
-   const rows=[];if(playing)rows.push(['重玩本关','restart-confirm']);if(failed)rows.push(['画面未加载 · 点此重试','retry-art']);
-   const tight=H/u<440,compact=v.width<360,pad=(compact?18:24)*u,px=(compact?10:13)*u,pw=390-2*px,cw=pw-2*pad;
-   const gap=8*u,rh=(tight?44:compact?46:56)*u,head=(tight?42:compact?48:66)*u,tog=(tight?44:compact?48:64)*u,lead=(compact?12:18)*u,foot=(tight?28:compact?33:38)*u;
-   const hh=pad+head+tog*3+lead+rows.length*rh+Math.max(0,rows.length-1)*gap+foot,y=Math.max(4*u,(H-hh)/2);
-   panel(px,y,pw,hh);label('航行设置',195,y+pad+head*.32,(compact?25:30)*u,INK,'center',cw-44*u);
-   add({id:'modal-dismiss',label:'关闭弹窗',x:px+pw-pad-36*u,y:y+pad-8*u,w:touch,h:touch,kind:'setting-close',action:'close'});
-   ctx.save();ctx.strokeStyle='#ac92735c';ctx.lineWidth=u;ctx.beginPath();ctx.moveTo(px+pad,y+pad+head-9*u);ctx.lineTo(px+pw-pad,y+pad+head-9*u);ctx.stroke();ctx.restore();
-   let at=y+pad+head;for(const [id,name,on]of [['music','音乐',ui.save.music],['sound','音效',ui.save.sound],['motion','轻动效',ui.reduced]]){add({id:'modal-'+id,label:name,x:px+pad,y:at,w:cw,h:tog,kind:'setting-toggle',on,action:id});at+=tog;}
-   at+=lead;for(const [name,action]of rows){add({id:'modal-'+action,label:name,x:px+pad,y:at,w:cw,h:rh,kind:'setting-link',fontSize:compact?17:20,navIcon:'restart',disabled:action==='restart-confirm'&&!!ui.cabinMotion,action});at+=rh+gap;}
-   label('设置会立即生效，并保存在本机',195,y+hh-foot/2,11*u,MUTED,'center',cw);outside(px,y,pw,hh);return true;
   }
   if(ui.modal==='challenge-failed'){
    const hh=Math.min(H-24*u,(small?420:540)*u),y=drawPanel(hh,'航行受阻'),timed=ui.challenge?.kind==='time';
@@ -623,6 +611,6 @@ export function createJournalUI({context:ctx,art,catalog,viewport,font,displayFo
  Object.assign(p,{image,label,panel,leaf,nav});
  // A native host may hand back a fresh 2D context after a background cycle.
  // Every cached shader belongs to the old context and must be rebuilt.
- function setContext(next){if(!next||next===ctx)return;ctx=next;p.ctx=next;homeView.setContext(next);}
- return {clearArtwork,getHomeMetrics:homeView.getMetrics,ready,background,button,screen,modal,hull,cabinGlow,board,creature,playHeader,controls,dock,label,panel,notePaper,image,routeGeometry,reward,setContext};
+ function setContext(next){if(!next||next===ctx)return;ctx=next;p.ctx=next;homeView.setContext(next);packingRoute.setContext(next);}
+ return {clearArtwork,getHomeMetrics:homeView.getMetrics,getPackingRouteMotionPaint:packingRoute.getMotionPaint,releasePackingRouteArt:packingRoute.release,ready,background,button,screen,modal,hull,cabinGlow,board,creature,playHeader,controls,dock,label,panel,notePaper,image,routeGeometry,reward,setContext};
 }

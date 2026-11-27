@@ -1,0 +1,34 @@
+{
+  "engine": "Godot 4.7.2 Compatibility",
+  "fixture": "J04 fresh 6/12; locked ambient lamp phase 0; compact bottom inset 34 logical px",
+  "screens": [
+    {
+      "logicalViewport": [
+        320,
+        568
+      ],
+      "physicalSize": [
+        640,
+        1136
+      ],
+      "changedPixels": 0,
+      "totalPixels": 727040,
+      "oldRgbaSha256": "d48701592a483de5d4cab0fd6b0150f1d1cdf91286e8ae2ef9a2d729a3d652c4",
+      "currentRgbaSha256": "d48701592a483de5d4cab0fd6b0150f1d1cdf91286e8ae2ef9a2d729a3d652c4"
+    },
+    {
+      "logicalViewport": [
+        390,
+        844
+      ],
+      "physicalSize": [
+        780,
+        1688
+      ],
+      "changedPixels": 0,
+      "totalPixels": 1316640,
+      "oldRgbaSha256": "ed8a781607e3786bb57c4f5189662d88c587cf47c3e2f6e8bab4e80b8b5b940c",
+      "currentRgbaSha256": "ed8a781607e3786bb57c4f5189662d88c587cf47c3e2f6e8bab4e80b8b5b940c"
+    }
+  ]
+}

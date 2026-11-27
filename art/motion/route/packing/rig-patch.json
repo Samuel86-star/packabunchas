@@ -1,0 +1,31 @@
+{
+  "rigs": [
+    {
+      "key": "packing_berth",
+      "status": "pending",
+      "source_gap": "官方 Spine Editor 未安装；运行导出已由 4.2.119 播放验证，真实可编辑 packing_berth.spine 仍待生成和核验。",
+      "source_file": "art/motion/route/packing/packing_berth.spine",
+      "skeleton_file": "art/motion/route/packing/packing_berth.json",
+      "atlas_file": "art/motion/route/packing/packing_berth.atlas",
+      "atlas_pages": [
+        "art/motion/route/packing/packing_berth.png"
+      ],
+      "required_animations": [
+        "ambient_idle",
+        "packing_advance_module",
+        "packing_close_and_light"
+      ],
+      "editor_version": null,
+      "evidence": "art/motion/route/packing/README.md"
+    }
+  ],
+  "runtime_evidence": "art/motion/route/packing/evidence/capture-manifest.json",
+  "export_sha256": {
+    "art/motion/route/packing/packing_berth.json": "f732e88db4dd7c0cd55daaca7f4c3a015040595aace8b8fbe5bf9198a0e218de",
+    "art/motion/route/packing/packing_berth.atlas": "a893f58a89908d9f96b5ac72d6315cc9aafc39d18703ebe8c7185586c4ed391e",
+    "art/motion/route/packing/packing_berth.png": "1c0c224ae67cf542c379081984529ee0e4ed303e63aa6087e16c805d82efcd51",
+    "art/motion/route/packing/editor-version.json": "00870cf981fd596c6bd72e3777f3b265e67edc80f3940d63e62697305cc4800b",
+    "art/motion/route/packing/source-manifest.json": "68f5d8c3ef2a42dc1d5289f0c57956873ec5d8509023df825c63a3466f63676e",
+    "art/motion/route/packing/pose.mjs": "4274c4d2d14fc59b72511832d1659e8934e6069e97e026245c7a97a2b0f44435"
+  }
+}

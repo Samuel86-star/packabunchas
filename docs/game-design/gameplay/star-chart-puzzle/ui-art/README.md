@@ -4,6 +4,15 @@
 
 [最新两档认可稿及单帧](approved/README.md) · [研发交接](../../../../dev/gameplay/star-chart-puzzle/ui-handoff/README.md)
 
+[Godot 局内美术规格（已定稿）](godot-art-direction.md)附跨界面统一方向、全屏观星台制图台画幅、2× 部件与资产台账，[动效与交付规格](../../../../../art/motion/star-chart-puzzle/j04-motion.md)覆盖三槽触区、全状态交互与三档通关演出。
+
+
+**Godot 局内 2× 美术与 16 张双尺寸静态回拼已由主美签收。** 斜梁观星台、鹅颈灯、焦糖旧纸与缝线皮革沿用锚定稿。P0 局内修订包含物理像素字形、大拼片与厚铜框，已通过主美双尺寸实跑终审。四项精修的手机 2×、无底部预留情形和默认桌面精修图已更新，供复核。 [高保真锚定稿](../../../../../art/concepts/star-chart-puzzle/board/style-anchor-concept.png) · [签收回拼](../../../../../art/concepts/star-chart-puzzle/board/README.md) · [背景分层](../../../../../art/backgrounds/star-chart-puzzle/README.md) · [透明切件](../../../../../art/ui/star-chart-puzzle/README.md) · [Godot 实跑](../../../../review/gameplay/star-chart-puzzle/godot/README.md)
+
+Godot 过关演出已重制为四幕「星盘启封 · 穹顶升辉」v2。双尺寸有声录像、10 fps 全程接触表、四幕关键帧与音效实测时标已归档，待主美终审。 [过关演出实跑](../../../../review/gameplay/star-chart-puzzle/godot/README.md#星盘启封--穹顶升辉)
+
+新版玩法说明美术稿已获用户认可。采用共用深青铭牌和单行页脚，五个页点只指示进度，通过左右滑动翻页。 [390×844 与 320×568 五页美术稿](../../../../../art/concepts/star-chart-puzzle/rules/README.md)
+
 ## 早期共用组件构图
 
 用户已授权将共用组件方案写回ui-art。本目录两张PNG已替换掉被否定的Canvas整页排版；采用原绘本构图和星讯编织台共用外壳，未改玩法、题目或运行代码。授权更新不等于本批图片已获最终美术认可。

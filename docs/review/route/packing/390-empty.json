@@ -1,0 +1,120 @@
+{
+  "route": "packing",
+  "stationName": "船舱拼装",
+  "stage": "empty",
+  "actionLabel": "继续",
+  "sharedPlaceholder": [
+    "four-state badge base",
+    "green-gold check",
+    "padlock",
+    "action tag",
+    "back/settings navigation",
+    "host capsule"
+  ],
+  "productionLayers": [
+    {
+      "key": "scene_tile",
+      "export_file": "art/backgrounds/route/packing/scene_tile.png",
+      "recompose_rect_px": [
+        0,
+        0,
+        1440,
+        3463
+      ],
+      "z_order": 0,
+      "group": "scene"
+    }
+  ],
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "total": 24,
+  "current": 18,
+  "offset": 306.9075,
+  "tileHeight": 937.8958333333334,
+  "pitch": 112.56,
+  "navigation": {
+    "backY": 49,
+    "settingsY": 49,
+    "capsuleY": 49,
+    "titleY": 49,
+    "titleCenter": 199.0487804878049,
+    "settingsInkRight": 105.59756097560975,
+    "capsuleInkLeft": 292.5,
+    "capsuleX": 293
+  },
+  "centerWorld": 0.840079966236478,
+  "focusY": 481,
+  "scene": {
+    "x": 0,
+    "y": 0,
+    "w": 390,
+    "h": 844
+  },
+  "maxOffset": 1970,
+  "modal": null,
+  "lastAction": null,
+  "backgroundPhase": -0.315365,
+  "stageLane": {
+    "left": 109.20000000000002,
+    "right": 280.8
+  },
+  "currentCue": null,
+  "faceLoaded": true,
+  "navShadeBottom": 112,
+  "badgeExtent": 34,
+  "sectionNode": 20,
+  "seams": [],
+  "visible": [
+    {
+      "n": 15,
+      "status": "已通关",
+      "x": 165.75,
+      "y": 818.6799999999998
+    },
+    {
+      "n": 16,
+      "status": "已通关",
+      "x": 224.24999999999997,
+      "y": 706.12
+    },
+    {
+      "n": 17,
+      "status": "已通关",
+      "x": 165.75,
+      "y": 593.5600000000001
+    },
+    {
+      "n": 18,
+      "status": "继续",
+      "x": 224.24999999999997,
+      "y": 481
+    },
+    {
+      "n": 19,
+      "status": "锁定",
+      "x": 165.75,
+      "y": 368.43999999999994
+    },
+    {
+      "n": 20,
+      "status": "锁定",
+      "x": 224.24999999999997,
+      "y": 255.88
+    },
+    {
+      "n": 21,
+      "status": "锁定",
+      "x": 165.75,
+      "y": 143.32
+    },
+    {
+      "n": 22,
+      "status": "锁定",
+      "x": 224.24999999999997,
+      "y": 30.75999999999999
+    }
+  ],
+  "hits": []
+}

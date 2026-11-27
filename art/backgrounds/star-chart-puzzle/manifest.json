@@ -1,0 +1,187 @@
+{
+  "kind": "star-chart-godot-2x-braced-desk-and-registered-lamp",
+  "pixelRatio": 2,
+  "master": {
+    "file": "art/backgrounds/star-chart-puzzle/observatory_desk_clean@2x.png",
+    "bytes": 3539429,
+    "sha256": "5765d4880c2e557c2a9a75a408dcb28278097dc3ecb60ca0198f273ffe7197f2",
+    "pixelSize": [
+      1440,
+      3116
+    ]
+  },
+  "masterSource": {
+    "file": "art/backgrounds/star-chart-puzzle/source/desk-ambient.png",
+    "bytes": 1851921,
+    "sha256": "8a501ee494dd1f8701858d41f69ee7698420c2a05c26db5df79e2a6ad6d75a37",
+    "pixelSize": [
+      853,
+      1844
+    ]
+  },
+  "lampSource": {
+    "file": "art/backgrounds/star-chart-puzzle/source/lamp-brass.png",
+    "bytes": 1857996,
+    "sha256": "1a3a2618a3e113a2d25edfdb1b2abff6dce20df2d085d774cf4994e7624b6be0",
+    "pixelSize": [
+      1536,
+      1024
+    ]
+  },
+  "sourceRecipe": {
+    "file": "art/backgrounds/star-chart-puzzle/source/build.py",
+    "bytes": 6046,
+    "sha256": "69d5a67a5e66aa55ae4cd7817ed5f8338a6a037ba97dcef69997f54566ead13c"
+  },
+  "prompt": {
+    "file": "art/backgrounds/star-chart-puzzle/source/prompts.md",
+    "bytes": 3344,
+    "sha256": "989586bfdf717873e5e5627a3fbefaab525570b07647d976dd6434b418f9cddb"
+  },
+  "styleReferences": [
+    {
+      "file": "art/concepts/star-chart-puzzle/board/style-anchor-concept.png",
+      "bytes": 1471092,
+      "sha256": "dc28f3391707f818811a85c79e48cc59e612e0c5f206e0b9220d9b53be50a935",
+      "pixelSize": [
+        768,
+        1376
+      ]
+    },
+    {
+      "file": "art/concepts/star-letter-weaving/s01/s01-390x844@2x.png",
+      "bytes": 2277698,
+      "sha256": "f83a177d7cef403df496f8232b5b30573efe9e028e7234897dd9387b0979f976",
+      "pixelSize": [
+        780,
+        1688
+      ]
+    },
+    {
+      "file": "docs/game-design/gameplay/packing/ui-art/details/mobile-controls.png",
+      "bytes": 895584,
+      "sha256": "326c7509d8761dd518a42ad7018519b76716c4667481c9962382e9654a769c2d",
+      "pixelSize": [
+        1242,
+        1590
+      ]
+    }
+  ],
+  "cropGuide": {
+    "file": "art/backgrounds/star-chart-puzzle/crop-guide.png",
+    "bytes": 1219762,
+    "sha256": "87ef44e55e486529d3b9d169f7d0335627e80fb97774c691e7355b8eb56fec80",
+    "pixelSize": [
+      780,
+      1672
+    ]
+  },
+  "coreLTRB2x": [
+    0,
+    278,
+    1440,
+    2838
+  ],
+  "coreLogicalXYWH": [
+    0,
+    139,
+    720,
+    1280
+  ],
+  "extensionHeights2x": [
+    278,
+    278
+  ],
+  "viewportCrop": {
+    "320x568": {
+      "nominalCoreLTRB": [
+        0,
+        280,
+        1440,
+        2836
+      ],
+      "headerSourceYOffsetPx": 0,
+      "transitionRowsAt2x": [
+        156,
+        392
+      ],
+      "bodySourceYOffsetPx": 280,
+      "strategy": "Horizontal scale remains uniform. Pin the top brace, then smoothly rejoin the core over bare boards."
+    },
+    "390x844": {
+      "strategy": "uniform-cover-center",
+      "sourceLTRB": [
+        0.07109,
+        0,
+        1439.92891,
+        3116
+      ]
+    }
+  },
+  "lamp": {
+    "body": {
+      "file": "art/backgrounds/star-chart-puzzle/lamp_body@2x.png",
+      "bytes": 41440,
+      "sha256": "273a2e36251190fc1b5537aa34a8e42fea64985da0c932a8648078cf1b88a5a1",
+      "pixelSize": [
+        240,
+        154
+      ]
+    },
+    "wick": {
+      "file": "art/backgrounds/star-chart-puzzle/lamp_wick@2x.png",
+      "bytes": 2581,
+      "sha256": "7426e4bbfcd577eba932177ae63550959842b422bf8045272c4879a196052b40",
+      "pixelSize": [
+        240,
+        154
+      ]
+    },
+    "woodLight": {
+      "file": "art/backgrounds/star-chart-puzzle/desk_lamp_glow@2x.png",
+      "bytes": 13815,
+      "sha256": "4f33272c0aff73b4763f849816ccdf34c1a6d713d1f47a9f87bf238d3f3a03f9",
+      "pixelSize": [
+        388,
+        278
+      ]
+    },
+    "bodyAndWickTexelSize": [
+      240,
+      154
+    ],
+    "socketNormalized": [
+      0.283,
+      0.869
+    ],
+    "woodLightSocketPx": [
+      271,
+      72
+    ],
+    "drawOrder": [
+      "woodLight",
+      "body",
+      "wick"
+    ],
+    "alphaParked": 0.85,
+    "cycleOpacityRange": [
+      0.76,
+      0.94
+    ],
+    "placementLogical": {
+      "320x568": {
+        "visibleWidthLogical": 69,
+        "topLogical": 1,
+        "rightInsetLogical": 8,
+        "capsuleClearanceLogical": 7
+      },
+      "390x844": {
+        "visibleWidthLogical": 92,
+        "topLogical": 5,
+        "rightInsetLogical": 9,
+        "capsuleClearanceLogical": 7
+      }
+    },
+    "capsuleHostRule": "Shift the fixture left of the native host rectangle by the declared clearance. Mask reflected light in native capsule rect."
+  }
+}

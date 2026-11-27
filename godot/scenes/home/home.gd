@@ -1,0 +1,296 @@
+extends Control
+
+signal station_requested(route: StringName)
+signal settings_requested
+
+const TouchTarget := preload("res://shared/touch_target.gd")
+const CanvasText := preload("res://shared/canvas_text.gd")
+
+# Placements from art/ui/home/lobby-plaques/plaques.js on the 720 × 1280 core.
+# Font size and local vertical offset fit the approved Godot inner face.
+const PLAQUES := [
+	["星讯编织", Rect2(134.52, 313.49, 136.05, 66.68), Vector2(201.02, 348), 21, 0.118, -2.0],
+	["拼合星图", Rect2(489.17, 315.78, 136.82, 54.42), Vector2(556.43, 345.10), 21, -0.022, -1.0],
+	["陨石立交", Rect2(251.46, 541.13, 198.73, 57.49), Vector2(350.83, 570.25), 25, 0.0, -3.0],
+	["船舱拼装", Rect2(148.28, 807.09, 247.64, 81.25), Vector2(245.35, 849.99), 30, 0.04, -4.0],
+	["星港编队", Rect2(520.51, 914.40, 170.45, 72.05), Vector2(605.73, 952.38), 27, -0.027, 0.0],
+]
+# The approved hit areas follow the whole station, including its plaque.
+const ROUTES := [&"signal", &"chart", &"bridge", &"packing", &"convoy"]
+const PLOT_BOUNDS := [
+	Rect2(8, 245, 304, 243), Rect2(434, 197, 278, 291), Rect2(55, 510, 611, 181),
+	Rect2(8, 740, 414, 395), Rect2(444, 846, 268, 314),
+]
+const PACKING := 3
+const SWEEP_START := 2.0
+const SWEEP_PERIOD := 6.0
+const SWEEP_DURATION := 1.10
+const INK := Color("#332015")
+const PACKING_INK := Color("#381b0c")
+const ARROW_GAP := 5.0
+const ARROW_WIDTH := 5.0
+const TAG_FONT_SIZE := 20.0
+const TAG_HEIGHT := 32.0
+const PRESS_SCALE := 0.97
+const PRESS_RETURN := 0.14
+# Tag centers share the plaque lettering axis. Convoy hangs below its plate.
+const TAG_TOPS := [298.0, 301.0, 512.0, 789.0, 965.0]
+const TAG_FASTENERS := [334.0, 335.0, 550.0, 827.0, 0.0]
+
+@export var lettering: Font
+@export var badge_lettering: Font
+@export var plates: Array[Texture2D]
+@export var motion_scene: PackedScene
+
+@onready var _packing_plate: TextureRect = $PackingPlaque
+@onready var _packing_finish := _packing_plate.material as ShaderMaterial
+
+var motion: Node2D
+var _settings_hit: Button
+var _station_hits: Array[Button] = []
+var _plaque_surfaces: Array[TextureRect] = []
+var _sweep := -1.0
+var _reduced_feedback := false
+var _press_amounts: Array[float] = []
+var _held: Array[bool] = []
+var _rebounds: Array[Tween] = []
+var focus_station: StringName = &"packing"
+var focus_level := 0
+
+
+func _ready() -> void:
+	for index in ROUTES.size():
+		_place_plaque_surface(index)
+		var target := TouchTarget.new(PLAQUES[index][0])
+		add_child(target)
+		target.place(PLOT_BOUNDS[index])
+		target.pressed.connect(func(): station_requested.emit(ROUTES[index]))
+		_station_hits.append(target)
+		_press_amounts.append(0.0)
+		_held.append(false)
+		_rebounds.append(null)
+		target.button_down.connect(_set_station_press.bind(index, true))
+		target.button_up.connect(_set_station_press.bind(index, false))
+		target.mouse_exited.connect(_set_station_press.bind(index, false))
+		target.gui_input.connect(_track_station_drag.bind(index))
+	_apply_focus()
+	_settings_hit = TouchTarget.new("设置")
+	_settings_hit.name = "SettingsHit"
+	add_child(_settings_hit)
+	_settings_hit.pressed.connect(func(): settings_requested.emit())
+	_settings_hit.draw.connect(func(): $Settings.modulate.a = 0.90 if _settings_hit.is_pressed() else 1.0)
+	visibility_changed.connect(func():
+		if not is_visible_in_tree():
+			for index in ROUTES.size():
+				_reset_station_press(index))
+
+
+func _place_plaque_surface(index: int) -> void:
+	var surface := _packing_plate
+	if index != PACKING:
+		surface = TextureRect.new()
+		surface.show_behind_parent = true
+		surface.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		surface.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		surface.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		var finish := ShaderMaterial.new()
+		finish.shader = _packing_finish.shader
+		finish.set_shader_parameter(&"inset", 0.72 if index < 2 else 1.0)
+		surface.material = finish
+		add_child(surface)
+	var bounds: Rect2 = PLAQUES[index][1]
+	surface.texture = plates[index]
+	surface.position = bounds.position
+	surface.size = bounds.size
+	surface.pivot_offset = _plaque_center(index) - bounds.position
+	_plaque_surfaces.append(surface)
+
+
+func prepare_motion(stage: Control, backdrop: TextureRect, reduced: bool, meteor_seed: int) -> void:
+	motion = motion_scene.instantiate()
+	stage.add_child(motion)
+	stage.move_child(motion, backdrop.get_index() + 1)
+	motion.sampled.connect(_sample_focus_sweep)
+	motion.configure(backdrop.texture, reduced, meteor_seed)
+
+
+func set_focus(station: StringName, level: int = 0) -> void:
+	focus_station = station if station in ROUTES and (level > 0 or station == &"packing") else &""
+	focus_level = maxi(0, level) if not focus_station.is_empty() else 0
+	_apply_focus()
+	queue_redraw()
+
+
+func _apply_focus() -> void:
+	for index in _plaque_surfaces.size():
+		var finish := _plaque_surfaces[index].material as ShaderMaterial
+		var selected: bool = ROUTES[index] == focus_station
+		finish.set_shader_parameter(&"amber", 1.0 if selected else 0.0)
+		finish.set_shader_parameter(&"sweep", _sweep if selected else -1.0)
+
+
+func _sample_focus_sweep(seconds: float, reduced: bool) -> void:
+	if _reduced_feedback != reduced:
+		_reduced_feedback = reduced
+		for index in ROUTES.size():
+			_stop_rebound(index)
+			_apply_press(1.0 if _held[index] else 0.0, index)
+	var progress := (fposmod(seconds, SWEEP_PERIOD) - SWEEP_START) / SWEEP_DURATION
+	var next := smoothstep(0.0, 1.0, progress) if not reduced and progress >= 0.0 and progress < 1.0 else -1.0
+	if next != _sweep:
+		_sweep = next
+		_apply_focus()
+
+
+func focus_tag_text() -> String:
+	if focus_station.is_empty():
+		return ""
+	return "推荐" if focus_level == 0 else "续玩第 %d 关" % focus_level
+
+
+func focus_tag_bounds() -> Rect2:
+	var index := ROUTES.find(focus_station)
+	if index < 0:
+		return Rect2()
+	var text_width := CanvasText.width(badge_lettering, focus_tag_text(), TAG_FONT_SIZE, CanvasText.raster(self))
+	var width := maxf(58.0, text_width + 20.0)
+	return Rect2(Vector2(_plaque_center(index).x - width * 0.5, TAG_TOPS[index]), Vector2(width, TAG_HEIGHT))
+
+
+func place_menu(center: Vector2, diameter: float, tap_size: float) -> void:
+	var extent := Vector2(diameter, diameter)
+	$Settings.position = center - extent / 2.0
+	$Settings.size = extent
+	var tap_extent := Vector2(tap_size, tap_size)
+	_settings_hit.place(Rect2(center - tap_extent / 2.0, tap_extent))
+
+
+func set_interaction(enabled: bool) -> void:
+	_settings_hit.disabled = not enabled
+	for index in _station_hits.size():
+		_station_hits[index].disabled = not enabled
+		if not enabled:
+			_set_station_press(index, false)
+
+
+func _plaque_center(index: int) -> Vector2:
+	var plaque: Array = PLAQUES[index]
+	return plaque[2] + Vector2(0, plaque[5]).rotated(plaque[4])
+
+
+func _track_station_drag(event: InputEvent, index: int) -> void:
+	var target := _station_hits[index]
+	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		var inside := Rect2(Vector2.ZERO, target.size).has_point(event.position)
+		_set_station_press(index, target.is_pressed() and inside)
+
+
+func _set_station_press(index: int, held: bool) -> void:
+	held = held and not _station_hits[index].disabled
+	if held == _held[index]:
+		return
+	_held[index] = held
+	_stop_rebound(index)
+	if held or _reduced_feedback or not is_visible_in_tree():
+		_apply_press(1.0 if held else 0.0, index)
+	else:
+		var rebound := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_rebounds[index] = rebound
+		rebound.tween_method(_apply_press.bind(index), _press_amounts[index], 0.0, PRESS_RETURN)
+
+
+func _stop_rebound(index: int) -> void:
+	if _rebounds[index] != null:
+		_rebounds[index].kill()
+		_rebounds[index] = null
+
+
+func _reset_station_press(index: int) -> void:
+	_held[index] = false
+	_stop_rebound(index)
+	if _press_amounts[index] > 0.0:
+		_apply_press(0.0, index)
+
+
+func _apply_press(amount: float, index: int) -> void:
+	_press_amounts[index] = amount
+	var scale_factor := 1.0 if _reduced_feedback else lerpf(1.0, PRESS_SCALE, amount)
+	var surface := _plaque_surfaces[index]
+	surface.scale = Vector2.ONE * scale_factor
+	(surface.material as ShaderMaterial).set_shader_parameter(&"press", amount)
+	queue_redraw()
+
+
+func _press_transform(index: int) -> Transform2D:
+	var scale_factor := _plaque_surfaces[index].scale.x
+	return Transform2D(0.0, Vector2.ONE * scale_factor, 0.0, _plaque_center(index) * (1.0 - scale_factor))
+
+
+func _draw() -> void:
+	for index in PLAQUES.size():
+		var ink := PACKING_INK if ROUTES[index] == focus_station else INK
+		_draw_plaque_lettering(index, ink)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+	_draw_focus_tag()
+
+
+func _draw_focus_tag() -> void:
+	var index := ROUTES.find(focus_station)
+	if index < 0:
+		return
+	var bounds := focus_tag_bounds()
+	var press_transform := _press_transform(index)
+	draw_set_transform_matrix(press_transform)
+	var pressure := _press_amounts[index]
+	var face := StyleBoxFlat.new()
+	face.bg_color = Color("#24473f").lerp(Color("#535945"), 0.16 * pressure)
+	face.border_color = Color("#b99558").lerp(Color("#e5b970"), 0.16 * pressure)
+	face.set_border_width_all(1)
+	face.set_corner_radius_all(4)
+	face.shadow_color = Color(0.08, 0.05, 0.025, 0.30)
+	face.shadow_size = 1
+	face.shadow_offset = Vector2(0, 1)
+	# Above-mounted tags fasten to the plaque below instead of floating in
+	# the bridge deck / roof gap. Lower mounts overlap the bottom copper lip.
+	var fastening_y: float = TAG_FASTENERS[index]
+	if fastening_y > 0.0:
+		for x in [bounds.get_center().x - 13, bounds.get_center().x + 13]:
+			draw_line(Vector2(x, bounds.end.y - 3), Vector2(x, fastening_y),
+				Color("#634728"), 3.0, true)
+			draw_line(Vector2(x - 0.4, bounds.end.y - 3), Vector2(x - 0.4, fastening_y),
+				Color("#bc9354"), 1.2, true)
+	draw_style_box(face, bounds)
+	# A restrained enamel lip, with two bronze fasteners on the tag ends.
+	draw_line(bounds.position + Vector2(5, 2), Vector2(bounds.end.x - 5, bounds.position.y + 2),
+		Color("#597064", 0.75), 0.7, true)
+	for x in [bounds.position.x + 6, bounds.end.x - 6]:
+		var rivet := Vector2(x, bounds.get_center().y)
+		draw_circle(rivet, 2.2, Color("#513b24"), true, -1.0, true)
+		draw_circle(rivet - Vector2(0, 0.3), 1.5, Color("#b18a50"), true, -1.0, true)
+		draw_circle(rivet - Vector2(0.4, 0.7), 0.55, Color("#ddbc7d"), true, -1.0, true)
+	var density := CanvasText.raster(self)
+	var pixels := roundi(TAG_FONT_SIZE * density)
+	var copy := focus_tag_text()
+	var ink := CanvasText.ink_bounds(badge_lettering, copy, pixels)
+	draw_set_transform_matrix(press_transform * Transform2D(0.0, Vector2.ONE / density, 0.0, bounds.get_center()))
+	draw_string(badge_lettering, -ink.get_center(), copy, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels,
+		Color("#fff0ce"))
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+func _draw_plaque_lettering(index: int, ink: Color) -> void:
+	var plaque: Array = PLAQUES[index]
+	var pixels: int = plaque[3] * 2
+	var angle: float = plaque[4]
+	var center := _plaque_center(index)
+	var pressed := _press_transform(index)
+	var arrow_gap := 4.0 if index == 0 else ARROW_GAP
+	var width := lettering.get_string_size(plaque[0], HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x * 0.5
+	var left := -(width + arrow_gap + ARROW_WIDTH) * 0.5
+	var baseline := (lettering.get_ascent(pixels) - lettering.get_descent(pixels)) * 0.5
+	draw_set_transform_matrix(pressed * Transform2D(angle, Vector2(0.5, 0.5), 0.0, center))
+	draw_string(lettering, Vector2(left * 2, baseline), plaque[0], HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, ink)
+	draw_set_transform_matrix(pressed * Transform2D(angle, center))
+	var arrow := left + width + arrow_gap
+	draw_polyline(PackedVector2Array([Vector2(arrow, -4.5), Vector2(arrow + ARROW_WIDTH, 0),
+		Vector2(arrow, 4.5)]), ink, 2.35, true)

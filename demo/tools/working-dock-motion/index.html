@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <link rel="icon" href="data:,">
+  <title>环形工作船坞 · 大厅动效预览</title>
+  <style>
+    :root{color-scheme:light;background:#252c33;color:#40352a;font:15px/1.6 "PingFang SC",system-ui,sans-serif}
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    body{margin:0;padding:24px}
+    main{max-width:850px;margin:auto;display:grid;grid-template-columns:minmax(0,430px) minmax(260px,1fr);gap:28px;align-items:start}
+    .stage{isolation:isolate;position:relative;width:min(100%,var(--width,390px));aspect-ratio:var(--ratio,390/844);margin:auto;overflow:hidden;border-radius:14px;background:#121c33;box-shadow:0 12px 35px #0006}
+    canvas{display:block;width:100%;height:100%}
+    .hit{position:absolute;background:transparent;border:0;padding:0;min-width:44px;min-height:44px;transform:translate(-50%,-50%);border-radius:12px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    .hit:focus-visible{outline:2px solid #ffe3ae;outline-offset:1px;box-shadow:0 0 0 3px #3e2e21}
+    aside,.panel{background:#f2e6ce;color:#40352a;border:1px solid #b38c65;border-radius:12px;padding:20px;box-shadow:0 8px 18px #0002}
+    h1,h2{font:650 22px/1.4 "Songti SC","PingFang SC",serif;margin:0 0 14px}
+    .controls{display:grid;gap:12px}
+    label{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    select,button,input{font:inherit;accent-color:#785032}
+    select,.action{background:#fff3dc;color:#483725;border:1px solid #ad8962;border-radius:7px;padding:5px 10px;min-height:44px;cursor:pointer}
+    select:focus-visible,.action:focus-visible,input:focus-visible{outline:2px solid #745237;outline-offset:2px}
+    .row{display:flex;flex-wrap:wrap;gap:8px}
+    .timeline{display:grid;grid-template-columns:auto minmax(60px,1fr) 4.1em}
+    input[type=range]{width:100%;min-width:0}
+    output{text-align:right;font-variant-numeric:tabular-nums}
+    #error{color:#e8cb9d;position:absolute;inset:36% 10% auto;text-align:center}
+    .veil{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:#13182bd0;padding:22px}
+    .panel{width:min(100%,278px)}
+    .panel p{margin:0 0 16px}
+    .panel label{margin-bottom:12px}
+    .panel .action{display:block;margin:0 auto}
+    @media(max-width:720px){body{padding:12px}main{grid-template-columns:1fr;gap:16px}aside{width:min(100%,430px);margin:auto}}
+    body.stage-only{padding:0}
+    .stage-only main{display:block;max-width:none}
+    .stage-only aside{display:none}
+    .stage-only .stage{border-radius:0;box-shadow:none}
+  </style>
+</head>
+<body data-motion="layered">
+<main>
+  <section id="stage" class="stage" aria-label="环形工作船坞大厅" aria-busy="true">
+    <canvas aria-hidden="true"></canvas>
+    <div id="targets" hidden>
+      <button class="hit" data-entry="settings" aria-label="设置"></button>
+      <button class="hit" data-entry="signal" aria-label="星讯编织"></button>
+      <button class="hit" data-entry="chart" aria-label="拼合星图"></button>
+      <button class="hit" data-entry="bridge" aria-label="陨石立交"></button>
+      <button class="hit" data-entry="packing" aria-label="船舱拼装"></button>
+      <button class="hit" data-entry="convoy" aria-label="星港编队"></button>
+    </div>
+    <p id="error" role="status">正在准备船坞…</p>
+    <div id="veil" class="veil" hidden>
+      <section class="panel" role="dialog" aria-modal="true" aria-labelledby="panel-title">
+        <h2 id="panel-title"></h2>
+        <p id="route-note"></p>
+        <div id="settings-options" hidden>
+          <label>减少动态效果 <input type="checkbox" id="settings-reduce"></label>
+          <label>点按音效 <input type="checkbox" id="settings-sound"></label>
+        </div>
+        <button id="back" type="button" class="action">返回大厅</button>
+      </section>
+    </div>
+  </section>
+  <aside>
+    <h1>分层动效 · 环形工作船坞</h1><p>持续运行预览：机械臂与小车每 12 秒错峰工作，水面与星空连续变化。可切首访／回访，五块牌均可按压。</p>
+    <div class="controls">
+      <label>大厅状态 <select id="visit"><option value="first">首访 · 船舱拼装</option><option value="return">回访 · 星港编队</option></select></label>
+      <label>视口 <select id="viewport"><option value="320">320 × 568</option><option value="390" selected>390 × 844</option><option value="430">430 × 932</option></select></label>
+      <label>减少动态效果 <input type="checkbox" id="reduce"></label>
+      <label class="timeline">时间 <input type="range" id="time" aria-label="预览时间" min="0" max="93" step="0.01" value="0"><output id="clock">0.00 秒</output></label>
+      <div class="row"><button id="pause" class="action" type="button">暂停</button><button id="restart" class="action" type="button">从头播放</button></div>
+    </div>
+  </aside>
+</main>
+<script type="module" src="../working-dock-lobby/preview.js"></script>
+</body>
+</html>

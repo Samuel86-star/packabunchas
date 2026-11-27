@@ -1,0 +1,592 @@
+[gd_resource type="AnimationLibrary" format=3]
+
+[sub_resource type="Animation" id="ambient_lamp"]
+resource_name = "ambient_lamp"
+length = 6.8
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:lamp_phase")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 6.8),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 6.283185307179586]
+}
+
+[sub_resource type="Animation" id="rotate_reveal"]
+resource_name = "rotate_reveal"
+length = 0.13
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:rotate_reveal")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.13),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+
+[sub_resource type="Animation" id="finish_a"]
+resource_name = "finish_a"
+length = 2.45
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:finish_time")
+tracks/0/interp = 1
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 2.45),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 2.45]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:_edit_fade")
+tracks/1/interp = 1
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.37),
+"transitions": PackedFloat32Array(-1.6, -1.6),
+"update": 0,
+"values": [0.0, 1.0]
+}
+tracks/2/type = "value"
+tracks/2/path = NodePath(".:_goal_exit")
+tracks/2/interp = 1
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.42, 1.8, 2.15),
+"transitions": PackedFloat32Array(-1.6, -1.6, -1.6, -1.6),
+"update": 0,
+"values": [0.0, 1.0, 1.0, 0.0]
+}
+tracks/3/type = "value"
+tracks/3/path = NodePath(".:_skip_reveal")
+tracks/3/interp = 1
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.33),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.18, 1.0]
+}
+tracks/4/type = "value"
+tracks/4/path = NodePath(".:_skip_fade")
+tracks/4/interp = 1
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 1.9, 2.0),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
+tracks/5/type = "value"
+tracks/5/path = NodePath(".:_weld")
+tracks/5/interp = 1
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.16, 0.42),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
+tracks/6/type = "value"
+tracks/6/path = NodePath(".:_stage")
+tracks/6/interp = 1
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.05, 0.22, 0.42, 1.8, 2.15),
+"transitions": PackedFloat32Array(-1.6, -1.6, -1.6, -1.6, -1.6, -1.6),
+"update": 0,
+"values": [0.0, 0.0, 0.43, 0.9, 0.9, 0.42]
+}
+tracks/7/type = "value"
+tracks/7/path = NodePath(".:_lamp_dim")
+tracks/7/interp = 1
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.42, 1.8, 2.15),
+"transitions": PackedFloat32Array(-1.6, -1.6, -1.6, -1.6),
+"update": 0,
+"values": [0.0, 1.0, 1.0, 0.62]
+}
+tracks/8/type = "value"
+tracks/8/path = NodePath(".:_frame_zoom")
+tracks/8/interp = 1
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.42, 0.85, 1.05, 1.3, 1.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [1.0, 1.0, 0.74, 0.74, 1.06, 1.0]
+}
+tracks/9/type = "value"
+tracks/9/path = NodePath(".:_focus_mix")
+tracks/9/interp = 1
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.16, 0.85, 1.05, 1.8),
+"transitions": PackedFloat32Array(-1.6, -1.6, -1.6, -1.6, -1.6),
+"update": 0,
+"values": [0.0, 0.0, 1.0, 1.0, 0.0]
+}
+tracks/10/type = "value"
+tracks/10/path = NodePath(".:_picture_light")
+tracks/10/interp = 1
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 0.42, 0.85, 1.049, 1.05, 1.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [1.0, 1.0, 0.88, 0.88, 1.08, 1.0]
+}
+tracks/11/type = "value"
+tracks/11/path = NodePath(".:_ring")
+tracks/11/interp = 1
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 0.42, 0.64, 0.85, 1.8, 2.15),
+"transitions": PackedFloat32Array(-1.6, -1.6, -1.6, -1.6, -1.6, -1.6),
+"update": 0,
+"values": [0.0, 0.0, 0.65, 1.0, 1.0, 0.0]
+}
+tracks/12/type = "value"
+tracks/12/path = NodePath(".:_ring_turn")
+tracks/12/interp = 1
+tracks/12/keys = {
+"times": PackedFloat32Array(0, 0.42, 0.85, 1.05, 2.45),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 0.52, 1.0, 1.0]
+}
+tracks/13/type = "value"
+tracks/13/path = NodePath(".:_front")
+tracks/13/interp = 1
+tracks/13/keys = {
+"times": PackedFloat32Array(0, 0.42, 0.85, 1.05, 1.22),
+"transitions": PackedFloat32Array(-1.6, -1.6, -1.6, -1.6, -1.6),
+"update": 0,
+"values": [0.0, 0.0, 1.0, 1.0, 0.0]
+}
+tracks/14/type = "value"
+tracks/14/path = NodePath(".:_sweep")
+tracks/14/interp = 1
+tracks/14/keys = {
+"times": PackedFloat32Array(0, 1.05, 1.38),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
+tracks/15/type = "value"
+tracks/15/path = NodePath(".:_flash")
+tracks/15/interp = 1
+tracks/15/keys = {
+"times": PackedFloat32Array(0, 1.049, 1.05, 1.23, 1.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0, 0.84, 0.0]
+}
+tracks/16/type = "value"
+tracks/16/path = NodePath(".:_route_progress")
+tracks/16/interp = 1
+tracks/16/keys = {
+"times": PackedFloat32Array(0, 2.45),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 0.0]
+}
+tracks/17/type = "value"
+tracks/17/path = NodePath(".:_card_reveal")
+tracks/17/interp = 1
+tracks/17/keys = {
+"times": PackedFloat32Array(0, 2.15, 2.45),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
+tracks/18/type = "value"
+tracks/18/path = NodePath(".:_return_reveal")
+tracks/18/interp = 1
+tracks/18/keys = {
+"times": PackedFloat32Array(0, 2.23, 2.45),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
+tracks/19/type = "method"
+tracks/19/path = NodePath(".")
+tracks/19/interp = 1
+tracks/19/keys = {
+"times": PackedFloat32Array(0.42, 1.05, 2.23),
+"transitions": PackedFloat32Array(1, 1, 1),
+"values": [{"args": ["chart_astrolabe_spin"], "method": &"_cue"}, {"args": ["chart_illuminate"], "method": &"_cue"}, {"args": ["chart_stamp_settle"], "method": &"_cue"}]
+}
+
+[sub_resource type="Animation" id="finish_b"]
+resource_name = "finish_b"
+length = 2.95
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:finish_time")
+tracks/0/interp = 1
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 2.95),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 2.95]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:_edit_fade")
+tracks/1/interp = 1
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.37),
+"transitions": PackedFloat32Array(-1.6, -1.6),
+"update": 0,
+"values": [0.0, 1.0]
+}
+tracks/2/type = "value"
+tracks/2/path = NodePath(".:_goal_exit")
+tracks/2/interp = 1
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.42, 2.25, 2.65),
+"transitions": PackedFloat32Array(-1.6, -1.6, -1.6, -1.6),
+"update": 0,
+"values": [0.0, 1.0, 1.0, 0.0]
+}
+tracks/3/type = "value"
+tracks/3/path = NodePath(".:_skip_reveal")
+tracks/3/interp = 1
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.33),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.18, 1.0]
+}
+tracks/4/type = "value"
+tracks/4/path = NodePath(".:_skip_fade")
+tracks/4/interp = 1
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 2.4, 2.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
+tracks/5/type = "value"
+tracks/5/path = NodePath(".:_weld")
+tracks/5/interp = 1
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.16, 0.42),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
+tracks/6/type = "value"
+tracks/6/path = NodePath(".:_stage")
+tracks/6/interp = 1
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.05, 0.22, 0.42, 2.25, 2.65),
+"transitions": PackedFloat32Array(-1.6, -1.6, -1.6, -1.6, -1.6, -1.6),
+"update": 0,
+"values": [0.0, 0.0, 0.43, 0.9, 0.9, 0.42]
+}
+tracks/7/type = "value"
+tracks/7/path = NodePath(".:_lamp_dim")
+tracks/7/interp = 1
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.42, 2.25, 2.65),
+"transitions": PackedFloat32Array(-1.6, -1.6, -1.6, -1.6),
+"update": 0,
+"values": [0.0, 1.0, 1.0, 0.62]
+}
+tracks/8/type = "value"
+tracks/8/path = NodePath(".:_frame_zoom")
+tracks/8/interp = 1
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.42, 0.85, 1.05, 1.3, 1.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [1.0, 1.0, 0.74, 0.74, 1.06, 1.0]
+}
+tracks/9/type = "value"
+tracks/9/path = NodePath(".:_focus_mix")
+tracks/9/interp = 1
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.16, 0.85, 1.05, 1.8),
+"transitions": PackedFloat32Array(-1.6, -1.6, -1.6, -1.6, -1.6),
+"update": 0,
+"values": [0.0, 0.0, 1.0, 1.0, 0.0]
+}
+tracks/10/type = "value"
+tracks/10/path = NodePath(".:_picture_light")
+tracks/10/interp = 1
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 0.42, 0.85, 1.049, 1.05, 1.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [1.0, 1.0, 0.88, 0.88, 1.08, 1.0]
+}
+tracks/11/type = "value"
+tracks/11/path = NodePath(".:_ring")
+tracks/11/interp = 1
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 0.42, 0.64, 0.85, 2.25, 2.65),
+"transitions": PackedFloat32Array(-1.6, -1.6, -1.6, -1.6, -1.6, -1.6),
+"update": 0,
+"values": [0.0, 0.0, 0.65, 1.0, 1.0, 0.0]
+}
+tracks/12/type = "value"
+tracks/12/path = NodePath(".:_ring_turn")
+tracks/12/interp = 1
+tracks/12/keys = {
+"times": PackedFloat32Array(0, 0.42, 0.85, 1.05, 2.95),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 0.52, 1.0, 1.0]
+}
+tracks/13/type = "value"
+tracks/13/path = NodePath(".:_front")
+tracks/13/interp = 1
+tracks/13/keys = {
+"times": PackedFloat32Array(0, 0.42, 0.85, 1.05, 1.22),
+"transitions": PackedFloat32Array(-1.6, -1.6, -1.6, -1.6, -1.6),
+"update": 0,
+"values": [0.0, 0.0, 1.0, 1.0, 0.0]
+}
+tracks/14/type = "value"
+tracks/14/path = NodePath(".:_sweep")
+tracks/14/interp = 1
+tracks/14/keys = {
+"times": PackedFloat32Array(0, 1.05, 1.38),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
+tracks/15/type = "value"
+tracks/15/path = NodePath(".:_flash")
+tracks/15/interp = 1
+tracks/15/keys = {
+"times": PackedFloat32Array(0, 1.049, 1.05, 1.23, 2.25),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0, 0.84, 0.0]
+}
+tracks/16/type = "value"
+tracks/16/path = NodePath(".:_route_progress")
+tracks/16/interp = 1
+tracks/16/keys = {
+"times": PackedFloat32Array(0, 1.05, 1.46, 1.94, 2.25),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 0.48, 0.82, 1.0]
+}
+tracks/17/type = "value"
+tracks/17/path = NodePath(".:_card_reveal")
+tracks/17/interp = 1
+tracks/17/keys = {
+"times": PackedFloat32Array(0, 2.65, 2.95),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
+tracks/18/type = "value"
+tracks/18/path = NodePath(".:_return_reveal")
+tracks/18/interp = 1
+tracks/18/keys = {
+"times": PackedFloat32Array(0, 2.73, 2.95),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
+tracks/19/type = "method"
+tracks/19/path = NodePath(".")
+tracks/19/interp = 1
+tracks/19/keys = {
+"times": PackedFloat32Array(0.42, 1.05, 2.73),
+"transitions": PackedFloat32Array(1, 1, 1),
+"values": [{"args": ["chart_astrolabe_spin"], "method": &"_cue"}, {"args": ["chart_illuminate"], "method": &"_cue"}, {"args": ["chart_stamp_settle"], "method": &"_cue"}]
+}
+
+[sub_resource type="Animation" id="finish_c"]
+resource_name = "finish_c"
+length = 1.3
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:finish_time")
+tracks/0/interp = 1
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1.3),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.3]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:_edit_fade")
+tracks/1/interp = 1
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.24),
+"transitions": PackedFloat32Array(-1.6, -1.6),
+"update": 0,
+"values": [0.0, 1.0]
+}
+tracks/2/type = "value"
+tracks/2/path = NodePath(".:_goal_exit")
+tracks/2/interp = 1
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.24, 0.8, 1.05),
+"transitions": PackedFloat32Array(-1.6, -1.6, -1.6, -1.6),
+"update": 0,
+"values": [0.0, 1.0, 1.0, 0.0]
+}
+tracks/3/type = "value"
+tracks/3/path = NodePath(".:_skip_reveal")
+tracks/3/interp = 1
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.23),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.18, 1.0]
+}
+tracks/4/type = "value"
+tracks/4/path = NodePath(".:_skip_fade")
+tracks/4/interp = 1
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.8, 0.9),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
+tracks/5/type = "value"
+tracks/5/path = NodePath(".:_weld")
+tracks/5/interp = 1
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.16, 0.24),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
+tracks/6/type = "value"
+tracks/6/path = NodePath(".:_stage")
+tracks/6/interp = 1
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.035, 0.24, 0.8, 1.05),
+"transitions": PackedFloat32Array(-1.6, -1.6, -1.6, -1.6, -1.6),
+"update": 0,
+"values": [0.0, 0.0, 0.68, 0.68, 0.42]
+}
+tracks/7/type = "value"
+tracks/7/path = NodePath(".:_lamp_dim")
+tracks/7/interp = 1
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.24, 0.8, 1.05),
+"transitions": PackedFloat32Array(-1.6, -1.6, -1.6, -1.6),
+"update": 0,
+"values": [0.0, 1.0, 1.0, 0.62]
+}
+tracks/8/type = "value"
+tracks/8/path = NodePath(".:_frame_zoom")
+tracks/8/interp = 1
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.24, 0.52, 0.68, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [1.0, 0.86, 0.86, 1.04, 1.0]
+}
+tracks/9/type = "value"
+tracks/9/path = NodePath(".:_focus_mix")
+tracks/9/interp = 1
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.16, 0.39, 0.52, 0.8),
+"transitions": PackedFloat32Array(-1.6, -1.6, -1.6, -1.6, -1.6),
+"update": 0,
+"values": [0.0, 0.0, 1.0, 1.0, 0.0]
+}
+tracks/10/type = "value"
+tracks/10/path = NodePath(".:_picture_light")
+tracks/10/interp = 1
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 0.24, 0.39, 0.519, 0.52, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [1.0, 1.0, 0.88, 0.88, 1.08, 1.0]
+}
+tracks/11/type = "value"
+tracks/11/path = NodePath(".:_ring")
+tracks/11/interp = 1
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 0.24, 0.34, 0.45, 0.8, 1.05),
+"transitions": PackedFloat32Array(-1.6, -1.6, -1.6, -1.6, -1.6, -1.6),
+"update": 0,
+"values": [0.0, 0.0, 0.65, 1.0, 1.0, 0.0]
+}
+tracks/12/type = "value"
+tracks/12/path = NodePath(".:_ring_turn")
+tracks/12/interp = 1
+tracks/12/keys = {
+"times": PackedFloat32Array(0, 0.24, 0.41, 0.52, 1.3),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 0.52, 1.0, 1.0]
+}
+tracks/13/type = "value"
+tracks/13/path = NodePath(".:_front")
+tracks/13/interp = 1
+tracks/13/keys = {
+"times": PackedFloat32Array(0, 0.24, 0.43, 0.52, 0.69),
+"transitions": PackedFloat32Array(-1.6, -1.6, -1.6, -1.6, -1.6),
+"update": 0,
+"values": [0.0, 0.0, 1.0, 1.0, 0.0]
+}
+tracks/14/type = "value"
+tracks/14/path = NodePath(".:_sweep")
+tracks/14/interp = 1
+tracks/14/keys = {
+"times": PackedFloat32Array(0, 0.52, 0.77),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
+tracks/15/type = "value"
+tracks/15/path = NodePath(".:_flash")
+tracks/15/interp = 1
+tracks/15/keys = {
+"times": PackedFloat32Array(0, 0.519, 0.52, 0.64, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0, 0.84, 0.0]
+}
+tracks/16/type = "value"
+tracks/16/path = NodePath(".:_route_progress")
+tracks/16/interp = 1
+tracks/16/keys = {
+"times": PackedFloat32Array(0, 1.3),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 0.0]
+}
+tracks/17/type = "value"
+tracks/17/path = NodePath(".:_card_reveal")
+tracks/17/interp = 1
+tracks/17/keys = {
+"times": PackedFloat32Array(0, 1.05, 1.3),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
+tracks/18/type = "value"
+tracks/18/path = NodePath(".:_return_reveal")
+tracks/18/interp = 1
+tracks/18/keys = {
+"times": PackedFloat32Array(0, 1.13, 1.3),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
+tracks/19/type = "method"
+tracks/19/path = NodePath(".")
+tracks/19/interp = 1
+tracks/19/keys = {
+"times": PackedFloat32Array(0.24, 0.52, 1.13),
+"transitions": PackedFloat32Array(1, 1, 1),
+"values": [{"args": ["chart_astrolabe_spin"], "method": &"_cue"}, {"args": ["chart_illuminate"], "method": &"_cue"}, {"args": ["chart_stamp_settle"], "method": &"_cue"}]
+}
+
+[resource]
+_data = {
+&"ambient_lamp": SubResource("ambient_lamp"),
+&"rotate_reveal": SubResource("rotate_reveal"),
+&"finish_a": SubResource("finish_a"),
+&"finish_b": SubResource("finish_b"),
+&"finish_c": SubResource("finish_c")
+}

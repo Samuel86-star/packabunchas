@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/settings/settings.gd" id="1"]
+[ext_resource type="FontFile" path="res://assets/star-journal.ttf" id="2"]
+[ext_resource type="FontFile" path="res://assets/storybook-display.ttf" id="3"]
+[ext_resource type="Texture2D" path="res://assets/settings-saddle-track.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/settings-green-track.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/settings-compass-thumb.png" id="8"]
+[ext_resource type="FontFile" path="res://assets/dock-display.ttf" id="10"]
+
+[sub_resource type="FontVariation" id="FontVariation_body"]
+base_font = ExtResource("2")
+fallbacks = Array[Font]([ExtResource("10")])
+
+[sub_resource type="FontVariation" id="FontVariation_title"]
+base_font = ExtResource("3")
+fallbacks = Array[Font]([SubResource("FontVariation_body")])
+
+[node name="SettingsPanel" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1")
+body_font = SubResource("FontVariation_body")
+title_font = SubResource("FontVariation_title")
+off_track = ExtResource("6")
+on_track = ExtResource("7")
+thumb = ExtResource("8")
+
+[node name="Card" type="Control" parent="."]
+layout_mode = 0
+offset_right = 260.0
+offset_bottom = 245.0

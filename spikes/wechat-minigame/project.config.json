@@ -35,6 +35,9 @@
         "type": "folder",
         "value": "tests"
       },
+      {"type":"folder","value":"dock-motion-0"},
+      {"type":"folder","value":"dock-motion-1"},
+      {"type":"folder","value":"dock-motion-2"},
       {
         "type": "file",
         "value": "build.mjs"
@@ -49,6 +52,8 @@
       }
     ],
     "include": [
+      {"type":"file","value":"arrival-assets/arrival.ttf"},
+      {"type":"file","value":"arrival-assets/OFL.txt"},
       {
         "type": "file",
         "value": "LICENSE.txt"
@@ -72,6 +77,50 @@
       {
         "type": "file",
         "value": "journey-assets/assets/fonts/storybook-OFL.txt"
+      },
+      {
+        "type": "file",
+        "value": "dock-assets/OFL.txt"
+      },
+      {
+        "type": "file",
+        "value": "dock-assets/dock-display.ttf"
+      },
+      {
+        "type": "file",
+        "value": "bridge-assets/OFL.txt"
+      },
+      {
+        "type": "file",
+        "value": "bridge-assets/bridge-display.ttf"
+      },
+      {
+        "type": "file",
+        "value": "bridge-assets/bridge-journal.ttf"
+      },
+      {
+        "type": "file",
+        "value": "bridge-assets/storybook-OFL.txt"
+      },
+      {
+        "type": "file",
+        "value": "chart-assets/OFL.txt"
+      },
+      {
+        "type": "file",
+        "value": "chart-assets/count-font.ttf"
+      },
+      {
+        "type": "file",
+        "value": "chart-assets/journal.ttf"
+      },
+      {
+        "type": "file",
+        "value": "chart-assets/storybook-OFL.txt"
+      },
+      {
+        "type": "file",
+        "value": "motion-spine-LICENSE"
       }
     ]
   },

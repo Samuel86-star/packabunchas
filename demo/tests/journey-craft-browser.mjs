@@ -65,7 +65,7 @@ try{for(const [width,height,status,bottom,left] of [[320,480,20,0,154],[320,568,
   }
   // Open a concrete level even for a completed journey, then test source returns.
   await tap('menu');await returnHome(page);await tap('home-route');await browseChapter(1);for(let step=0;step<30&&!(await state()).buttons.some(b=>b.id==='level-1');step++){assert(!(await state()).buttons.find(b=>b.id==='route-down').disabled,'level 1 reachable by scrolling');await tap('route-down');}assert((await state()).buttons.some(b=>b.id==='level-1'),'level 1 appears within bounded route browsing');await tap('level-1');await tap('menu');
-  await waitForResources(page);await page.screenshot({path:`${out}/${tag}-settings.png`});await tap('modal-dismiss');await tap('back');
+  await waitForResources(page);await page.screenshot({path:`${out}/${tag}-settings.png`});await tap('modal-resume');await tap('back');
   await tap('postcard');await check('postcard-context');
   await tap('scene-back');assert.equal((await state()).mode,'chapter');
   const persisted=await page.evaluate(()=>JSON.parse(localStorage.getItem('packabunchas.rescue.wechat.v1')));assert.deepEqual(persisted.cleared,save.cleared);

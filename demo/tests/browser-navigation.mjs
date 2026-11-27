@@ -5,7 +5,7 @@ export async function returnHome(page){
   await waitForResources(page);
   const state=await page.evaluate(()=>JSON.parse(render_game_to_text()));
   if(state.mode==='home'&&!state.modal)return;
-  const ids=state.modal?['modal-chapter','modal-preview-exit','modal-dismiss','modal-close']:['page-home','back','scene-back','return','journey-next','skip-travel','preview-exit','menu'];
+  const ids=state.modal?['modal-resume','modal-chapter','modal-preview-exit','modal-dismiss','modal-close']:['page-home','back','scene-back','return','journey-next','skip-travel','preview-exit','menu'];
   const button=ids.map(id=>state.buttons.find(b=>b.id===id&&!b.disabled)).find(Boolean);
   if(!button)throw Error('No visible home path from '+state.mode+' / '+state.modal);
   const point=await page.evaluate(b=>{

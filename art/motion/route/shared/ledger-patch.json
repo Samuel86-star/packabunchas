@@ -1,0 +1,18 @@
+{
+  "shared_node": {
+    "status": "pending",
+    "source_gap": "无既有共用原生工程；本机未发现 Spine Editor。已交可编辑 JSON 导入源、4.2 运行导出及实播证据，仍缺真实编辑器保存的 .spine 与编辑器版本核验。",
+    "source_file": null,
+    "skeleton_file": "art/motion/route/shared/shared_node.json",
+    "atlas_file": "art/motion/route/shared/shared_node.atlas",
+    "atlas_pages": [
+      "art/motion/route/shared/shared_node.png"
+    ],
+    "required_animations": [
+      "node_check_reveal",
+      "node_unlock"
+    ],
+    "editor_version": null,
+    "evidence": "art/motion/route/shared/evidence/README.md"
+  }
+}

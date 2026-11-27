@@ -1,0 +1,87 @@
+{
+  "view": "S01 4/7",
+  "material": "视觉归档与设计标注",
+  "production_layered_source": "../../../backgrounds/star-letter-weaving/production-manifest.json",
+  "files": [
+    {
+      "file": "s01-320x568@2x.png",
+      "role": "godot_visual_target",
+      "size_px": [
+        640,
+        1136
+      ],
+      "sha256": "84459f0c00bc823d454a0f4104daa682706f15a4177343003c1fae54933f5bdb",
+      "source": "确认的小屏设计回拼"
+    },
+    {
+      "file": "s01-390x844@2x.png",
+      "role": "godot_visual_target",
+      "size_px": [
+        780,
+        1688
+      ],
+      "sha256": "f83a177d7cef403df496f8232b5b30573efe9e028e7234897dd9387b0979f976",
+      "source": "确认的长屏设计回拼"
+    },
+    {
+      "file": "s01-selection-states@2x.png",
+      "role": "selection_review",
+      "size_px": [
+        2080,
+        1240
+      ],
+      "sha256": "94c7b5baf1cab6e607f201189d6d01a3ca1f7f00d5c4b715328e5d19d5017851",
+      "source": "确认的同一小屏盘面三态"
+    },
+    {
+      "file": "s01-tray-turn-anchors@2x.png",
+      "role": "turn_anchor_spec",
+      "size_px": [
+        1368,
+        648
+      ],
+      "sha256": "86949aede981b1ac4ca8b8762e49713998449614925f66ddb80c32d8ed377be2",
+      "source": "P0 四列避让与触区示意"
+    },
+    {
+      "file": "../../../backgrounds/star-letter-weaving/s01-workbench-concept.png",
+      "role": "background_concept",
+      "size_px": [
+        853,
+        1844
+      ],
+      "sha256": "f56f783218191369590207877527ef6acd03614ad329a4039379ffb974908421",
+      "source": "从长屏定稿用 ImageGen 绘制的无字构图参考"
+    },
+    {
+      "file": "../../../backgrounds/star-letter-weaving/s01-crop-guide@2x.png",
+      "role": "crop_guide",
+      "size_px": [
+        780,
+        1688
+      ],
+      "sha256": "13daa8865b67b2b30e3b9b103a298397aa24953c33eadcdcf8067edacec26c82",
+      "source": "依据 s01-workbench-frame.json 的视觉标注"
+    },
+    {
+      "file": "s01-first-teaching-320x568@2x.png",
+      "role": "approved_godot_first_teaching_polish",
+      "size_px": [
+        640,
+        1136
+      ],
+      "sha256": "15f3d6904750761519f17dd32d6f8910dcd4b2f4df52cfd808594c5c46965d4c",
+      "source": "用户认可的首教精修回拼。工作台沿用原生木板，局部暖光参考 ImageGen 木材受光小样，盘面按 S01 真实布局排版。"
+    },
+    {
+      "file": "s01-first-teaching-390x844@2x.png",
+      "role": "approved_godot_first_teaching_polish",
+      "size_px": [
+        780,
+        1688
+      ],
+      "sha256": "8caa4846eac5409500c0077534dd6347867e3e565075e334bb60f9852c7df0f5",
+      "source": "用户认可的首教精修回拼。工作台沿用原生木板，局部暖光参考 ImageGen 木材受光小样，盘面按 S01 真实布局排版。"
+    }
+  ]
+}

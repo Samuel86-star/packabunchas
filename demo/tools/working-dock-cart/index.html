@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>弯轨小车 · 连续转向小样</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;padding:24px;background:#242c35;color:#ecdfc9;font:15px/1.6 system-ui,sans-serif}main{max-width:850px;margin:auto;display:grid;grid-template-columns:minmax(0,430px) 290px;gap:28px;align-items:start}#stage{width:var(--width,320px);max-width:100%;margin:auto;background:#132032;border-radius:12px;overflow:hidden}canvas{display:block;width:100%;height:auto}aside{background:#eaddc7;color:#41352c;border:1px solid #aa835e;border-radius:12px;padding:20px}h1{font-size:22px;margin:0 0 12px}p{margin:8px 0 16px}label{display:flex;justify-content:space-between;align-items:center;margin:12px 0;gap:12px}button,select,input{font:inherit;accent-color:#79563a}button,select{min-height:44px;border-radius:8px;border:1px solid #9e7953;background:#f9edd5;color:#49392c;padding:6px 10px}button{cursor:pointer}input[type=range]{width:100%}.row{display:flex;gap:8px;flex-wrap:wrap}output{font-variant-numeric:tabular-nums}body.only{padding:0}.only main{display:block;max-width:none}.only aside{display:none}.only #stage{border-radius:0}#status{font-size:13px}@media(max-width:720px){main{grid-template-columns:1fr}body{padding:12px}}
+</style></head><body><main><section id="stage"><canvas width="320" height="568" aria-label="弯轨小车连续转向独立小样"></canvas></section><aside>
+<h1>弯轨小车 · 连续转向</h1><p>只播放小车，场景保持静止。可暂停检查前后轮轴、贴轨和遮挡。</p>
+<label>手机宽度<select id="size"><option>320</option><option>390</option><option>430</option></select></label>
+<label>播放速度<select id="speed"><option value="1">正常</option><option value="0.5">半速检查</option></select></label>
+<label>检查画面<select id="view"><option value="phone">手机整页</option><option value="detail">轨道局部 · 实际比例</option><option value="large">轨道局部 · 放大 3 倍</option></select></label>
+<label>轮轨接点<input type="checkbox" id="debug"></label><label>减少动态<input type="checkbox" id="reduce"></label>
+<input id="time" type="range" min="0" max="4.5" step="0.001" value="0" aria-label="小车动画时间"><output id="clock">0.00 秒</output>
+<div class="row"><button id="play">暂停</button><button id="restart">从头播放</button></div><p id="status">正在准备切件与材质…</p>
+</aside></main><script type="module" src="./preview.js"></script></body></html>

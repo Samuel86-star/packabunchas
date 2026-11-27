@@ -77,7 +77,7 @@ export function render(c,frame,level,snapshot,ui,assets){
    const revealed=!!hint&&view.answerVisible,title=teaching?view.teachingCopy.title:state.hint.layer===1?'观察':state.hint.layer===2?'关系':'具体一步';
    let textX=compact?22:30;
    if(revealed){const piece=level.pieces.find(item=>item.id===state.hint.target),sample={x:layout.target.x+7,y:layout.target.y+5,w:compact?36:42,h:compact?42:50};c.save();rounded(c,sample,4);c.clip();drawPiece(c,picture,level,piece,sample.x+sample.w/2,sample.y+sample.h/2,compact?30:36,0,{lineWidth:.7});c.restore();parts.hintSample={id:piece.id,turn:0};textX=sample.x+sample.w+7;}
-   const action=!teaching&&!revealed,rightStart=action?layout.hint.action.x:layout.hint.close.x,textW=rightStart-textX-8;
+   const action=!teaching&&!revealed,rightStart=teaching||action?layout.hint.action.x:layout.hint.close.x,textW=rightStart-textX-8;
    label(`${title} | ${view.count}/${view.total}`,{x:textX,y:r.y+5,w:textW,h:compact?18:22},compact?12:15,{align:'left',minSize:compact?10:12});
    const body=teaching?view.teachingCopy.text:view.hintText??'';
    label(body,{x:textX,y:r.y+(compact?24:31),w:textW,h:compact?21:24},compact?10:12,{align:'left',minSize:compact?8.5:10,color:MUTED});
@@ -88,7 +88,7 @@ export function render(c,frame,level,snapshot,ui,assets){
   parts.topKind='target';const thumb=layout.thumbnail;c.save();rounded(c,thumb,4);c.clip();cover(c,picture,thumb,.5,.42);c.restore();rounded(c,thumb,4);c.strokeStyle=COPPER;c.lineWidth=1;c.stroke();
   const badge={x:thumb.x+3,y:thumb.y+thumb.h-15,w:thumb.w-6,h:14};c.save();rounded(c,badge,3);c.fillStyle='#315c58';c.fill();c.strokeStyle='#c49a59';c.lineWidth=.7;c.stroke();c.restore();label('查看',badge,compact?8:9,{color:CREAM});hit('reference',thumb);
   const titleX=thumb.x+thumb.w+9,titleW=countR.x-titleX-8;
-  label(`第${level.globalNo}关 · ${level.title}`,{x:titleX,y:r.y+5,w:titleW,h:compact?22:27},compact?14:17,{align:'left',minSize:compact?11.5:14,kind:'level-title'});
+  label(ui.levelTitle??`第${level.globalNo}关 · ${level.title}`,{x:titleX,y:r.y+5,w:titleW,h:compact?22:27},compact?14:17,{align:'left',minSize:compact?11.5:14,kind:'level-title'});
   label('拼合星图 · 拼完这幅航图',{x:titleX,y:r.y+(compact?27:35),w:titleW,h:compact?18:20},compact?9.5:11.5,{align:'left',color:MUTED,minSize:compact?8.5:10,kind:'level-subtitle'});
   c.save();c.strokeStyle='#a77a4488';c.lineWidth=.8;c.beginPath();c.moveTo(countR.x-5,r.y+7);c.lineTo(countR.x-5,r.y+r.h-7);c.stroke();c.restore();
   drawCount();
@@ -212,9 +212,10 @@ export function render(c,frame,level,snapshot,ui,assets){
   if(state.phase==='completing'){label('航图已拼完整',{x:60,y:compact?424:638,w:layout.width-120,h:32},compact?15:19);button('skip-animation',layout.completion.skip,'跳过');return;}
   parts.receipt=true;paper(c,layout.completion.receipt,assets,.36);const confirmed=snapshot.resultStatus==='confirmed',failed=snapshot.resultStatus==='failed',unknown=snapshot.resultStatus==='unknown';
   parts.receiptTitle=confirmed?'成果已确认':failed?'尚未保存':unknown?'结果待确认':'保存确认中';parts.receiptCopy=confirmed?`${level.title} · 已拼合 ${view.count}/${view.total}`:failed?'完整航图已拼好 · 可以离开':'完整航图已拼好';
-  label(parts.receiptTitle,{x:layout.completion.receipt.x+10,y:layout.completion.receipt.y+(compact?6:8),w:layout.completion.receipt.w-20,h:compact?26:34},compact?16:21,{color:'#4b301d',kind:'receipt-title'});label(parts.receiptCopy,{x:layout.completion.receipt.x+10,y:layout.completion.receipt.y+(compact?33:41),w:layout.completion.receipt.w-20,h:compact?22:28},compact?12:14,{color:MUTED,kind:'receipt-copy'});const exit=button('leave',layout.completion.primary,confirmed?'返回航线':'离开',{style:'receipt',sliceScale:.34,softEdge:true});parts.completionButtonAsset=exit.asset;
+  label(parts.receiptTitle,{x:layout.completion.receipt.x+10,y:layout.completion.receipt.y+(compact?6:8),w:layout.completion.receipt.w-20,h:compact?26:34},compact?16:21,{color:'#4b301d',kind:'receipt-title'});label(parts.receiptCopy,{x:layout.completion.receipt.x+10,y:layout.completion.receipt.y+(compact?33:41),w:layout.completion.receipt.w-20,h:compact?22:28},compact?12:14,{color:MUTED,kind:'receipt-copy'});const exit=button('leave',layout.completion.primary,confirmed?(ui.completionExitLabel??'返回航线'):'离开',{style:'receipt',sliceScale:.34,softEdge:true});parts.completionButtonAsset=exit.asset;
  }
  function drawMenu(){
+  if(typeof ui.drawMenu==='function'){ui.drawMenu({layout,compact,paper:r=>paper(c,r,assets),label,button});return;}
   const m=layout.menu;paper(c,m.bounds,assets);label('菜单',{x:m.bounds.x+20,y:m.bounds.y+8,w:m.bounds.w-40,h:36},compact?17:20);
   ['music','sound','reducedMotion'].forEach((key,index)=>{const row=m.rows[index],copy={music:'音乐',sound:'音效',reducedMotion:'减少动态效果'}[key],value=snapshot.preferences[key];label(copy,{x:row.x+12,y:row.y,w:row.w-78,h:row.h},compact?12:14,{align:'left'});const switchR={x:row.x+row.w-57,y:row.y+(row.h-22)/2,w:50,h:22};c.drawImage(assets.get(value?'menu-switch-on':'menu-switch-off'),switchR.x,switchR.y,switchR.w,switchR.h);parts.switches.push({key,value});hit(`preference-${key}`,row);if(index<2){c.save();c.strokeStyle='#b99b7055';c.beginPath();c.moveTo(row.x+8,row.y+row.h);c.lineTo(row.x+row.w-8,row.y+row.h);c.stroke();c.restore();}});
   for(const action of m.actions){const text={guide:'玩法说明',restart:'重玩本关',continue:'继续游戏'}[action.id];button(action.id,action,text,{style:action.id==='continue'?'primary':'paper'});}
@@ -231,7 +232,7 @@ export function render(c,frame,level,snapshot,ui,assets){
  }
  cover(c,assets.get('background'),{x:0,y:0,w:layout.width,h:layout.height},.52,.18);
  for(const id of ['back','menu']){
-  const touch=layout.nav[id],w=id==='back'?26:34,h=26;
+  const touch=layout.nav[id];if(!touch)continue;const w=id==='back'?26:34,h=26;
   const face=compact?{x:touch.x+(touch.w-w)/2,y:touch.y+(touch.h-h)/2,w,h}:touch;
   icon(c,id,face);hit(id,touch);
  }

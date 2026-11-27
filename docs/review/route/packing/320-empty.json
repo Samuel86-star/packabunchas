@@ -1,0 +1,108 @@
+{
+  "route": "packing",
+  "stationName": "船舱拼装",
+  "stage": "empty",
+  "actionLabel": "继续",
+  "sharedPlaceholder": [
+    "four-state badge base",
+    "green-gold check",
+    "padlock",
+    "action tag",
+    "back/settings navigation",
+    "host capsule"
+  ],
+  "productionLayers": [
+    {
+      "key": "scene_tile",
+      "export_file": "art/backgrounds/route/packing/scene_tile.png",
+      "recompose_rect_px": [
+        0,
+        0,
+        1440,
+        3463
+      ],
+      "z_order": 0,
+      "group": "scene"
+    }
+  ],
+  "viewport": {
+    "width": 320,
+    "height": 568
+  },
+  "total": 24,
+  "current": 18,
+  "offset": 322.74666666666667,
+  "tileHeight": 769.5555555555555,
+  "pitch": 92.39999999999999,
+  "navigation": {
+    "backY": 49,
+    "settingsY": 49,
+    "capsuleY": 49,
+    "titleY": 49,
+    "titleCenter": 164.0487804878049,
+    "settingsInkRight": 105.59756097560975,
+    "capsuleInkLeft": 222.5,
+    "capsuleX": 223
+  },
+  "centerWorld": 0.8404158244296852,
+  "focusY": 324,
+  "scene": {
+    "x": 0,
+    "y": 0,
+    "w": 320,
+    "h": 568
+  },
+  "maxOffset": 1742,
+  "modal": null,
+  "lastAction": null,
+  "backgroundPhase": -0.315365,
+  "stageLane": {
+    "left": 89.60000000000001,
+    "right": 230.39999999999998
+  },
+  "currentCue": null,
+  "faceLoaded": true,
+  "navShadeBottom": 112,
+  "badgeExtent": 34,
+  "sectionNode": 20,
+  "seams": [],
+  "visible": [
+    {
+      "n": 16,
+      "status": "已通关",
+      "x": 184,
+      "y": 508.79999999999995
+    },
+    {
+      "n": 17,
+      "status": "已通关",
+      "x": 136,
+      "y": 416.4
+    },
+    {
+      "n": 18,
+      "status": "继续",
+      "x": 184,
+      "y": 324
+    },
+    {
+      "n": 19,
+      "status": "锁定",
+      "x": 136,
+      "y": 231.5999999999999
+    },
+    {
+      "n": 20,
+      "status": "锁定",
+      "x": 184,
+      "y": 139.19999999999993
+    },
+    {
+      "n": 21,
+      "status": "锁定",
+      "x": 136,
+      "y": 46.799999999999955
+    }
+  ],
+  "hits": []
+}

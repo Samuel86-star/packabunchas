@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>大厅常态动效预览</title>
+  <style>
+    :root{color-scheme:light;background:#eae0cd;color:#392f21;font:15px/1.5 "PingFang SC",system-ui,sans-serif}
+    *{box-sizing:border-box}
+    body{margin:0;padding:24px}
+    main{max-width:870px;margin:auto;display:grid;grid-template-columns:minmax(0,430px) minmax(290px,1fr);gap:32px;align-items:start}
+    .stage{display:grid;place-items:start center}
+    canvas{display:block;max-width:100%;height:auto;background:#12353f;border:1px solid #8e7458;border-radius:16px;box-shadow:0 10px 25px #382f2b26}
+    aside{background:#f8efdd;border:1px solid #c2a986;border-radius:15px;padding:20px}
+    h1{font:650 22px/1.4 "PingFang SC",system-ui,sans-serif;margin:0 0 15px}
+    label{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    label>span{min-width:0}
+    select,button,input{font:inherit;accent-color:#89563c}
+    select,button{padding:5px 10px;min-height:36px;color:#493321;background:#fff8e8;border:1px solid #ba9a73;border-radius:8px}
+    select:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #885b37;outline-offset:2px}
+    output{text-align:right;font-variant-numeric:tabular-nums}
+    #controls,#mixer{display:grid;gap:11px}
+    #mixer{margin-top:17px;border-top:1px solid #dbc6a5;padding-top:14px}
+    .slider{display:grid;grid-template-columns:minmax(105px,1fr) minmax(80px,1fr) 48px}
+    input[type=range]{width:100%;min-width:0}
+    .actions{display:flex;flex-wrap:wrap;gap:8px}
+    #status{margin:8px 0 0;color:#754a33}
+    #status:empty{display:none}
+    @media(max-width:700px){body{padding:12px}main{grid-template-columns:1fr;gap:18px}aside{width:min(100%,430px);margin:auto}}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="stage"><canvas width="390" height="844" aria-label="五玩法大厅静态美术与常态动效"></canvas></div>
+    <aside aria-label="动效调参">
+      <h1>大厅常态动效</h1>
+      <div id="controls">
+        <label>大厅状态
+          <select id="visit"><option value="first">首访 · 船舱拼装</option><option value="return">回访 · 星港编队</option></select>
+        </label>
+        <label>视口
+          <select id="viewport"><option value="320">320 × 568</option><option value="390" selected>390 × 844</option><option value="430">430 × 932</option></select>
+        </label>
+        <label>关闭常态动效 <input id="reduce" type="checkbox"></label>
+        <label class="slider" for="time"><span>预览时间</span><input type="range" id="time" min="0" max="60" step="0.05" value="0"><output id="clock" for="time">0.0 秒</output></label>
+        <div class="actions">
+          <button type="button" id="pause">暂停</button>
+          <button type="button" id="restart">从头播放</button>
+          <button type="button" id="defaults">恢复默认</button>
+        </div>
+      </div>
+      <div id="mixer"></div>
+      <p id="status" role="status"></p>
+    </aside>
+  </main>
+  <script type="module" src="./preview.js"></script>
+</body>
+</html>

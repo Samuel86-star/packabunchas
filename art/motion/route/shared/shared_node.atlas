@@ -1,0 +1,26 @@
+shared_node.png
+size: 256,64
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+pma: false
+check
+  bounds: 0,0,48,48
+  offsets: 0,0,48,48
+  rotate: false
+checkLight
+  bounds: 50,0,48,48
+  offsets: 0,0,48,48
+  rotate: false
+lockShadow
+  bounds: 100,0,48,48
+  offsets: 0,0,48,48
+  rotate: false
+lockShackle
+  bounds: 150,0,48,48
+  offsets: 0,0,48,48
+  rotate: false
+lockBody
+  bounds: 200,0,48,48
+  offsets: 0,0,48,48
+  rotate: false

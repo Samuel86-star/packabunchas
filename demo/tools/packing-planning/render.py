@@ -92,7 +92,7 @@ class Ink:
 # Geometry in logical pixels. The art establishes proportions; heights are
 # redistributed for portrait viewports and the required 44 px control targets.
 P04={
- 320:dict(nav=35,goal=(11,64,298,44),ship=(10,112,300,216),cell=50,boardY=151,note=(26,332,268,24),pocket=(11,363,298,82),unit=28,feet=438,tools=(11,451,298,102),row=(19,454,282,44)),
+ 320:dict(nav=35,goal=(11,64,298,44),ship=(10,112,300,216),cell=50,boardY=151,note=(26,332,268,24),pocket=(11,345,298,100),unit=27.5,feet=438,tools=(11,451,298,102),row=(19,454,282,44)),
  390:dict(nav=42,goal=(14,72,362,67),ship=(8,141,374,317),cell=62,boardY=228,note=(38,471,314,26),pocket=(14,512,362,172),unit=39,feet=648,tools=(13,697,364,124),row=(26,706,338,52)),
  430:dict(nav=46,goal=(15,80,400,73),ship=(9,155,412,349),cell=68,boardY=251,note=(41,519,348,29),pocket=(15,564,400,189),unit=43,feet=714,tools=(14,768,402,137),row=(29,778,372,56)),
 }
@@ -157,7 +157,21 @@ def p04_piece(f,p,x,y,u,selected=False):
   f.d.ellipse(rc((fx+dx*u-u*.037,fy-u*.091,fx+dx*u+u*.037,fy+u*.009)),fill=INK)
   f.d.ellipse(rc((fx+dx*1.65*u-u*.061,fy+u*.037,fx+dx*1.65*u+u*.061,fy+u*.095)),fill='#cf8e83')
  f.d.arc(rc((fx-u*.115,fy-u*.043,fx+u*.115,fy+u*.158)),20,160,INK,width=max(2,S))
-def p04_phone(name,w,h,selected=None,note=None,ghost=None,bad=False):
+def edit_tools(f,w,y,height,undo_on,hint_on=True):
+ button_w=96 if w==320 else 108
+ group_w=2*button_w+8
+ left=(w-group_w)/2
+ assert button_w>=44 and height>=44 and left-7>=12
+ f.box(left-7,y-4,group_w+14,height+8,'#d2bb9d',EDGE,13,1.5)
+ for i,(label,which,on) in enumerate((('撤销','undo',undo_on),('提示','hint',hint_on))):
+  x=left+i*(button_w+8)
+  color=INK if on else '#716b5d'
+  f.box(x,y,button_w,height,'#eee0c7' if on else '#ddcdb4',EDGE,11)
+  icon(f,which,x+button_w/2,y+height*.33,18,color)
+  f.text(x+button_w/2,y+height*.73,label,13,color,0,'mm')
+  if on and isinstance(f,Frame):f.hit.append((x,y,button_w,height,label))
+
+def p04_phone(name,w,h,selected=None,note=None,ghost=None,bad=False,mobile=False):
  st=data[name];L=P04[w];small=w==320
  f=Ink(w,h,'#ede9df')
  f.box(0,0,w-1,h-1,None,LINE,0)
@@ -240,6 +254,9 @@ def p04_phone(name,w,h,selected=None,note=None,ghost=None,bad=False):
   origin+=ww+space
  tx,ty,tw,_=L['tools']
  y+=shift
+ if mobile:
+  edit_tools(f,w,y,rh,bool(st['moves']))
+  return f
  f.box(tx,y-4,tw,rh+8,'#d2bb9d',EDGE,13,1.5)
  gap=8;bw=(rw-2*gap)/3
  for i,(text,ic,active) in enumerate([('撤销','undo',bool(st['moves'])),('旋转','rotate',bool(selected)),('提示','hint',True)]):
@@ -286,7 +303,8 @@ class Frame(Ink):
   for a,b in itertools.combinations(self.hit,2):
    x,y,w,h,la=a;X,Y,W,H,lb=b
    dx=max(x-X-W,X-x-w);dy=max(y-Y-H,Y-y-h)
-   assert max(dx,dy)>=7.99,(name,la,lb,a,b,dx,dy)
+   close_rotate=(la=='旋转' and lb.startswith('伙伴 ')) or (lb=='旋转' and la.startswith('伙伴 '))
+   assert max(dx,dy)>=(1.99 if close_rotate else 7.99),(name,la,lb,a,b,dx,dy)
   checks.append((name,self.w,len(self.hit)))
 
 def center(f,y,label,size=12,c=INK,b=0):
@@ -343,7 +361,7 @@ def draw_board(f,st,bx,by,u,ghost=None,selected=None):
    if p['id']==selected and p['on']:
     for a,b in p['cells']:f.dash(bx+a*u+3,by+b*u+3,u-6,u-6,'#94602f')
 
-def phone(k,w=320,*,phase='',modal='',page=0,note=None,paper=None,preview=None,block=None,near=False,selected=None,collision=None,loc=False,ghost=None,touch=False,prefs=(True,True,False),hint_layout=False,hint_piece=None,pc=False,coach=None,focus=(),reject=None,preview_side=0,seam=None,direction_mark=False):
+def phone(k,w=320,*,phase='',modal='',page=0,note=None,paper=None,preview=None,block=None,near=False,selected=None,collision=None,loc=False,ghost=None,touch=False,prefs=(True,True,False),hint_layout=False,hint_piece=None,pc=False,coach=None,focus=(),reject=None,preview_side=0,seam=None,direction_mark=False,mobile=False,swipe=False):
  st=data[k];f=Frame(w);h=f.h;compact=w==320;cx=w/2
  nav={320:12,390:31,430:36}[w]
  edit=phase in ('','turning','drag')
@@ -368,8 +386,11 @@ def phone(k,w=320,*,phase='',modal='',page=0,note=None,paper=None,preview=None,b
  paged=sum(not p.get('fixed') for p in st['pieces'])>3 and count<len(st['pieces'])
  ph=((139 if pc else 126) if paged else 77)+(0 if compact else 34)
  py=dock-8-ph
- f.box(14,dock-4,w-28,52,AMBER,EDGE,13)
- if edit:
+ if edit and mobile:
+  edit_tools(f,w,dock,44,accepts_input and bool(st['moves']),accepts_input)
+ else:
+  f.box(14,dock-4,w-28,52,AMBER,EDGE,13)
+ if edit and not mobile:
   can_rotate=bool(selected and not any(
       p['id']==selected and (p.get('fixed') or p.get('heavy')) for p in st['pieces']))
   group(f,dock,[('撤销',accepts_input and bool(st['moves'])),
@@ -378,25 +399,36 @@ def phone(k,w=320,*,phase='',modal='',page=0,note=None,paper=None,preview=None,b
   group(f,dock,[('观看起飞',True),('返回航线',True)])
  elif phase=='flight':
   f.action(24,dock,w-48,44,'返回航线',major=True,sz=14)
- else:
+ elif not edit:
   center(f,dock+22,'全员就位',14,DEEP,1)
  f.box(14,py,w-28,ph,AMBER,EDGE,11)
  f.box(20,py+4,w-40,ph-8,PAPER,EDGE,8)
  center(f,py+14,'全员已登船' if count==len(st['pieces']) else '候船口袋 · '+str(len(st['pieces'])-count)+'位',12,DEEP,1)
  mov=[p for p in st['pieces'] if not p.get('fixed')]
- page_count=math.ceil(len(mov)/3)
- pagecount=sum(not p['on'] for p in mov[page*3:page*3+3])
- if paged:
+ slots=mov.copy()
+ if mobile:
+  slots=[None if p['on'] else p for p in mov]
+  for i,partner in enumerate(slots):
+   if partner is not None:continue
+   next_page=i-i%3+3
+   for j in range(next_page,len(slots)):
+    if slots[j] is not None:
+     slots[i],slots[j]=slots[j],None
+     break
+ page_count=max(1,math.ceil(max((i+1 for i,p in enumerate(slots) if p is not None),default=0)/3))
+ assert 0<=page<page_count
+ current=slots[page*3:page*3+3]
+ if paged and page_count>1:
   yy=py+ph-(51 if pc else 41)
   if pc:
    f.action(24,yy,44,44,'‹',page>0 and accepts_input,sz=20)
    f.action(w-68,yy,44,44,'›',page+1<page_count and accepts_input,sz=20)
   else:
-   f.box(28,yy,w-56,21,'#f5ebd9',None,8)
+   if not mobile:f.box(28,yy,w-56,21,'#f5ebd9',None,8)
    for side in (-1,1):
     neighbour=page+side
     if 0<=neighbour<page_count:
-     piece=next((p for p in mov[neighbour*3:neighbour*3+3] if not p['on']),None)
+     piece=next((p for p in slots[neighbour*3:neighbour*3+3] if p and not p['on']),None)
      if piece:
       f.box(21 if side<0 else w-29,py+42,8,23,colors[piece['id']],LINE,3)
   for i in range(page_count):
@@ -404,7 +436,12 @@ def phone(k,w=320,*,phase='',modal='',page=0,note=None,paper=None,preview=None,b
    ellipse(f,x-3,py+ph-16,6,6,DEEP if i==page else PAPER,DEEP)
    if loc and i==1:
     ellipse(f,x-6,py+ph-19,12,12,None,RUST,1)
-  if not pagecount:
+  if swipe:
+   start=(w-45,yy+12);end=(42,yy+12)
+   ellipse(f,start[0]-5,start[1]-5,10,10,None,DEEP,1.5)
+   f.line([(start[0]-5,start[1]),end],DEEP,1.5)
+   f.line([(end[0]+8,end[1]-5),end,(end[0]+8,end[1]+5)],DEEP,1.5)
+  if not any(p and not p['on'] for p in current):
    f.text(cx+64,py+49,'本页暂无伙伴',13,MUTED,0,'mm')
  roster=mov[page*3:page*3+3]
  original={q['id']:q for q in data.get('p'+str(st['id']),st)['pieces']}
@@ -416,17 +453,29 @@ def phone(k,w=320,*,phase='',modal='',page=0,note=None,paper=None,preview=None,b
  slotHeight=slotBottom-slotTop
  assert slotHeight>=50 and (not paged or slotHeight>=52)
  slotCy=(slotTop+slotBottom)/2
- u=min((slotHeight-8)/max(max(extent(q)) for q in mov),{320:22,390:24,430:27}[w])
- widths=[max(44,max(extent(original[q['id']]))*u+12) for q in roster]
- if roster:
+ fit_pieces=roster+[p for p in current if p] if mobile and roster else mov
+ longest=max(max(extent(q)) for q in fit_pieces)
+ u=min((slotHeight-8)/longest,{320:22,390:24,430:27}[w])
+ if mobile and roster:
+  left=32
+  slot_width=(w-2*left-8*(len(roster)-1))/len(roster)
+  widths=[slot_width]*len(roster)
+  u=min(u,(slot_width-12)/longest)
+ else:
+  widths=[max(44,max(extent(original[q['id']]))*u+12) for q in roster]
+ if roster and not mobile:
   ends=[(ww-extent(original[q['id']])[0]*u)/2 for q,ww in zip(roster,widths)]
   left=cx-(sum(widths)+8*(len(roster)-1))/2+(ends[-1]-ends[0])/2
   first_ink=left+ends[0]
   last_ink=left+sum(widths)+8*(len(roster)-1)-ends[-1]
   assert abs((first_ink+last_ink)/2-cx)<.001
   assert left>=22 and left+sum(widths)+8*(len(roster)-1)<=w-22
- for p,sw in zip(roster,widths):
+ pocket_rotation=None
+ for p,sw in zip(current,widths):
   xx=left+sw/2
+  if not p:
+   left+=sw+8
+   continue
   if p['id']==selected and not p['on']:f.box(left,slotTop,sw,slotHeight,None,DEEP,7)
   if p['on']:
    f.box(left+4,slotTop+3,sw-8,slotHeight-6,None,LINE,7)
@@ -434,9 +483,14 @@ def phone(k,w=320,*,phase='',modal='',page=0,note=None,paper=None,preview=None,b
    a,b=extent(p)
    assert a*u<=sw-6 and b*u<=slotHeight-8
    f.piece(p,xx-a*u/2,slotCy-b*u/2,u,p['id']==selected)
+   if mobile and accepts_input and p['id']==selected and not p.get('heavy'):
+    foot=[cell_x+.5 for cell_x,cell_y in p['cells'] if cell_y==b-1]
+    pocket_rotation=(xx-a*u/2+sum(foot)*u/len(foot),slotCy+b*u/2)
    if p['id']==hint_piece or 'slot-'+p['id'] in focus:
     f.box(xx-a*u/2-3,slotCy-b*u/2-3,a*u+6,b*u+6,None,DEEP,6,2)
-   if accepts_input:f.hit.append((left,slotTop,sw,slotHeight,'伙伴 '+p['id']))
+   if accepts_input:
+    hit=(xx-a*u/2,slotCy-b*u/2,a*u,b*u) if mobile else (left,slotTop,sw,slotHeight)
+    f.hit.append((*hit,'伙伴 '+p['id']))
   left+=sw+8
  # Feedback uses the existing information region; persistence has no visible state.
  bottom=py-8
@@ -582,9 +636,26 @@ def phone(k,w=320,*,phase='',modal='',page=0,note=None,paper=None,preview=None,b
     xx=bx+(a+.5)*u; yy=by+(b+.5)*u
     f.line([(xx-5,yy-5),(xx+5,yy+5)],RUST,2)
     f.line([(xx-5,yy+5),(xx+5,yy-5)],RUST,2)
-  if near:
+  board_rotation=next((p for p in st['pieces'] if p['id']==selected and p['on'] and not (p.get('fixed') or p.get('heavy'))),None)
+  if mobile and accepts_input and board_rotation:
+   cells=board_rotation['cells']
+   row=max(b for _,b in cells)
+   foot=[a+.5 for a,b in cells if b==row]
+   anchor=bx+sum(foot)*u/len(foot)
+   xx,yy=min(w-56,max(12,anchor-22)),by+bh*u+4
+   right=bx+st['width']*u+4
+   if right+44<=w-12 and right+22-anchor < (bh-row-1)*u:
+    xx,yy=right,by+(row+1)*u+2
+   assert yy+44<=bottom,(k,w,'rotation rail')
+   f.action(xx,yy,44,44,'旋转',which='rotate')
+  elif near:
    xx=bx+st['width']*u+14
    f.action(xx,by+6,49,44,'旋转',True,False,11)
+ if pocket_rotation:
+  anchor,foot_y=pocket_rotation
+  xx,yy=min(w-56,max(12,anchor-22)),foot_y+2
+  f.line([(xx+22,yy),(anchor,foot_y)],EDGE,1.2)
+  f.action(xx,yy,44,44,'旋转',which='rotate')
  if modal:modals(f,modal,st,prefs)
  f.check(f'{k}/{phase}/{modal}/{paper[0] if paper else ""}')
  return f
@@ -620,12 +691,12 @@ def base(w,name='p4',**kwargs):
  f=p04_phone(name,w,H[w],**kwargs)
  f.w=w;f.h=H[w]
  x,y,width,height=P04[w]['row']
- assert (width-16)/3>=44 and height>=44 and x>=12 and y+height<=f.h-16
+ assert height>=44 and x>=12 and y+height<=f.h-16
  return f
 
 sheet('03','局内母版 · 三尺寸','P04 正式慢想 · 320／390／430 对照候船组的横、纵居中',[
- [(f'{w}×{H[w]} · {P04[w]["cell"]} px/格',base(w),
-  '顶部只显示一次「让所有伙伴登船」。开局说明区留空；三位伙伴相对纸面内容区双轴居中。') for w in (320,390,430)]
+ [(f'{w}×{H[w]} · {P04[w]["cell"]} px/格',base(w,mobile=True),
+  '三位伙伴相对纸面居中。「撤销」和「提示」等宽居中。') for w in (320,390,430)]
  ],'board-master-lowfi.png')
 
 sheet('04','局内状态、分页与抓取','保留真实占格和原槽；触区分离，模态只接管当前层',[
@@ -648,6 +719,15 @@ sheet('04','局内状态、分页与抓取','保留真实占格和原槽；触�
   frame('p35','P35 第 2 页单人 · 320','只分配到 F 的一页把原槽居中。该页只画一个伙伴，沿口袋下缘空白带滑动翻页。',page=1),
   frame('p35F','P35 第 2 页空 · 320','F 已登船，仍显示同位置的空槽。此页人数为零，全袋仍有三位。',page=1)]
  ],'board-states-lowfi.png')
+
+sheet('19','手机局内 · 伙伴旋转与口袋横滑','P08 真机反馈对应的操作低保真 · 局面按正式题面绘制',[
+ [frame('p8','P08 · 开局','未选中时没有旋转钮。底部两键居中，页点和邻页露边提示口袋还有一页。',mobile=True),
+  frame('p8','P08 · 选中候船伙伴','旋转钮贴在选中伙伴下方。按住伙伴仍可直接拖动。',390,mobile=True,selected='A'),
+  frame('p8','P08 · 空白纸面向左滑','箭头是手势示意。口袋两侧或伙伴下方空白纸面均可起手，松手吸附到下一页。',mobile=True,swipe=True)],
+ [frame('p8','P08 · 滑到第 2 页','反向横滑回第 1 页。袋内伙伴离屏时清除选中，页点跟随当前页。',390,mobile=True,page=1),
+  frame('p5blocked','P05 · 舱内旋转受阻','检测到重叠时标出冲突格，伙伴留在原位。后页待命伙伴已经补到前页，页点收起。',mobile=True,selected=data['p5BlockedId'],note='旋转受阻 · 位置重叠',block=data['p5Ghost'],collision=data['p5Block']),
+  frame('p51','P51 · 选中重型伙伴','重型伙伴可拖，不显示单体旋转钮。舱角旋转可在满足规则时让它转向。',mobile=True,selected='F',note='重型伙伴需借船舱转向')]
+ ],'mobile-controls-lowfi.png')
 
 sheet('05','舱角、锁扣与跨区阻转','锁扣和舱角分开命中；实体为原位，虚线是目标或阻挡范围',[
  [frame('p36','P36 反向联动预览 · 320','左角主动顺转，右舱从动逆转。棕色虚线为目标占格。取消恢复原样，合法松手两侧一起提交。',preview='p36turned'),

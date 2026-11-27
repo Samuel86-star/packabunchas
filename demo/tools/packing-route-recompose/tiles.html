@@ -1,0 +1,8 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>三段原样纵铺 · 无共享 UI</title><style>html,body{margin:0;background:#29363d}canvas{display:block;width:480px;height:3463px}</style><canvas width="1440" height="10389"></canvas><script type="module">
+const manifest=await fetch('../../../art/backgrounds/route/packing/recompose-layers.json').then(r=>r.json());
+const mode=new URLSearchParams(location.search).get('stage')||'scene';
+const layers=await Promise.all(manifest.layers.filter(l=>mode==='full'||l.group==='scene').sort((a,b)=>a.z_order-b.z_order).map(async layer=>{const image=new Image();image.src='../../../'+layer.export_file;await image.decode();return{...layer,image}}));
+const ctx=document.querySelector('canvas').getContext('2d');
+for(let n=0;n<3;n++)for(const layer of layers){const[x,y,w,h]=layer.recompose_rect_px;ctx.drawImage(layer.image,x,y+n*3463,w,h)}
+window.tileEvidence={mode,repeat:3,source_size_px:[1440,3463],full_canvas_px:[1440,10389],display_size_px:[480,3463],seams_px:[3463,6926],keys:layers.map(l=>l.key)};
+</script></html>

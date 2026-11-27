@@ -1,0 +1,18 @@
+packing.png
+size: 768,384
+filter: Linear,Linear
+pma: false
+mint-and-parcel-contact-shadow
+  bounds: 3,3,173,30
+coral-contact-shadow
+  bounds: 183,3,97,24
+trolley-contact-shadow
+  bounds: 287,3,152,31
+orange-trolley
+  bounds: 446,3,152,102
+mint-and-parcel
+  bounds: 3,111,180,119
+coral-body
+  bounds: 190,111,119,115
+coral-expression
+  bounds: 316,111,65,44

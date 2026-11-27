@@ -1,0 +1,25 @@
+{
+  "audio": "Source WAVs mixed at measured Godot cue times, including the F0 pitched rotate accent and retimed astrolabe spin.",
+  "cues": [
+    {
+      "id": "chart_snap",
+      "time": 0.0
+    },
+    {
+      "id": "chart_astrolabe_spin",
+      "time": 0.433333323150873
+    },
+    {
+      "id": "chart_illuminate",
+      "time": 1.04999991953373
+    },
+    {
+      "id": "chart_stamp_settle",
+      "time": 2.73333331644535
+    }
+  ],
+  "duration": 2.95,
+  "fps": 30,
+  "frames": 104,
+  "tier": "B"
+}

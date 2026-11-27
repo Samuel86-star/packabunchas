@@ -40,7 +40,7 @@
 | 平边与角 | `teaching-j03` | 平边、相邻平边和图像关系 | 不代替玩家选片。 |
 | 选中再转 | `teaching-j07` | 270°→0°、操作对象明确 | 已放后固定。 |
 | 首教回看 | `teaching-menu`、`teaching-rules`、`teaching-review` | 菜单与已遇教学 | 不改原局、历史或辅助。 |
-| 五步说明 | `guide-1-reference`～`guide-5-hint` · [说明](session-menu/gameplay-guide-lowfi.png) | 看全图／选片翻页／旋转／拖放撤销／提示；页点与 1/5～5/5 同步，页点有 `guide-page` 动作和 44×44 触区 | 每页均可关闭；第一页裁切自 `reference-open`，关闭回 `reference-closed`，其余回各自原状态。 |
+| 五步说明 | `guide-1-reference`～`guide-5-hint` · [说明](session-menu/session-menu.md#五步玩法说明) | 看全图／选片翻页／旋转／拖放撤销／提示。横滑翻页，只读页点与 1/5～5/5 同排同步。 | 任一步关闭均回到原局。 |
 
 详见[首教与回看](onboarding/onboarding.md)、[五步说明](session-menu/session-menu.md#五步玩法说明)。
 

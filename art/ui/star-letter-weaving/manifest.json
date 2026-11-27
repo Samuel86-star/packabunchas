@@ -1,0 +1,675 @@
+{
+  "kind": "s01-independent-ui-production-pieces",
+  "status": "asset-exports-integrated-godot-review-pending",
+  "sourcePolicy": "Native editable SVG geometry; existing approved material tiles sampled at 1:1, no screenshot crop and no enlarged concept.",
+  "assets": [
+    {
+      "id": "turn_tab_idle",
+      "file": "turn_tab_idle@2x.png",
+      "source": "turn_tab_idle.svg",
+      "pixelSize": [
+        96,
+        56
+      ],
+      "pixelRatio": 2,
+      "anchorNormalized": [
+        0.5,
+        1
+      ],
+      "visibleDesignSizeAt320": [
+        20,
+        11
+      ],
+      "minimumTouchSizeLogical": [
+        44,
+        44
+      ],
+      "sourceKind": "editable-deep-teal-enamel-and-aged-brass",
+      "bytes": 2960,
+      "sha256": "d919812e8f59744b5249d51bf5ba482bdb74e4bdbded4865ac71a2d412f4907e",
+      "hasAlpha": true,
+      "sourceSha256": "712e9cb793f68df59210ee4056aae1725300c80520ab8c61961ffd10d6ad64b2",
+      "visibleBoundsLTRB": [
+        1,
+        1,
+        95,
+        53
+      ]
+    },
+    {
+      "id": "read_teal_idle",
+      "file": "read_teal_idle@2x.png",
+      "source": "read_teal_idle.svg",
+      "pixelSize": [
+        416,
+        144
+      ],
+      "pixelRatio": 2,
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ],
+      "sliceLTRB": [
+        38,
+        38,
+        38,
+        38
+      ],
+      "textBaked": false,
+      "sourceKind": "approved-polish-editable-vector-and-reused-native-material",
+      "bytes": 32898,
+      "sha256": "4c598bf84e7ee09af51804080700fdb18986a9ada2f8e7c8888efd39b24548d3",
+      "hasAlpha": true,
+      "sourceSha256": "3df6fb136274a509d90eb56c76e561dc561fd1d8eaf0a691ef37b98bcbe58b94",
+      "visibleBoundsLTRB": [
+        1,
+        1,
+        415,
+        143
+      ]
+    },
+    {
+      "id": "turn_tab_pressed",
+      "file": "turn_tab_pressed@2x.png",
+      "source": "turn_tab_pressed.svg",
+      "pixelSize": [
+        96,
+        56
+      ],
+      "pixelRatio": 2,
+      "anchorNormalized": [
+        0.5,
+        1
+      ],
+      "visibleDesignSizeAt320": [
+        20,
+        11
+      ],
+      "minimumTouchSizeLogical": [
+        44,
+        44
+      ],
+      "sourceKind": "editable-deep-teal-enamel-and-aged-brass",
+      "bytes": 2788,
+      "sha256": "2bbb478e9e48f190f26ec39ee11b43e28dff9edc019f11c2d4917eec83db862b",
+      "hasAlpha": true,
+      "sourceSha256": "e91f401e30ee34f3e53046a46553065888f28658e2958f0750b8e11377161813",
+      "visibleBoundsLTRB": [
+        1,
+        4,
+        95,
+        55
+      ]
+    },
+    {
+      "id": "read_teal_pressed",
+      "file": "read_teal_pressed@2x.png",
+      "source": "read_teal_pressed.svg",
+      "pixelSize": [
+        416,
+        144
+      ],
+      "pixelRatio": 2,
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ],
+      "sliceLTRB": [
+        38,
+        38,
+        38,
+        38
+      ],
+      "textBaked": false,
+      "sourceKind": "approved-polish-editable-vector-and-reused-native-material",
+      "bytes": 32549,
+      "sha256": "b70c2cae25c7416880145cffb5bfe6945323eb8bf1f5fd0109057dde67f5258a",
+      "hasAlpha": true,
+      "sourceSha256": "62b5a707f0405c1b0e8ec452d83edcf32043e4f61c431d7ab632d9624c8c350f",
+      "visibleBoundsLTRB": [
+        1,
+        1,
+        415,
+        143
+      ]
+    },
+    {
+      "id": "signal_card_face",
+      "file": "signal_card_face@2x.png",
+      "source": "signal_card_face.svg",
+      "pixelSize": [
+        176,
+        264
+      ],
+      "pixelRatio": 2,
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ],
+      "sliceLTRB": [
+        18,
+        18,
+        18,
+        18
+      ],
+      "textBaked": false,
+      "symbolsBaked": false,
+      "sourceKind": "approved-polish-editable-vector-and-reused-native-material",
+      "bytes": 40022,
+      "sha256": "6259b9b415631dad63f7999846c6b257892675c199c816dba82479a2fc1ab7a6",
+      "hasAlpha": true,
+      "sourceSha256": "6efcc029b4a728370f84dd6341499fd3fa030675886a509ad188ab22810302ba",
+      "visibleBoundsLTRB": [
+        0,
+        0,
+        176,
+        263
+      ]
+    },
+    {
+      "id": "signal_card_back",
+      "file": "signal_card_back@2x.png",
+      "source": "signal_card_back.svg",
+      "pixelSize": [
+        176,
+        264
+      ],
+      "pixelRatio": 2,
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ],
+      "sliceLTRB": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "textBaked": false,
+      "sourceKind": "editable-vector-with-approved-native-star-texture",
+      "bytes": 72904,
+      "sha256": "b830ef8893955941056d55618b6b0bbf50b17136cefc164a5a9cc91e3473225f",
+      "hasAlpha": true,
+      "sourceSha256": "0f311e772d7a58a0a243634d691b90b0a8a185c30a7def17527d79f462d026b3",
+      "visibleBoundsLTRB": [
+        1,
+        0,
+        175,
+        261
+      ]
+    },
+    {
+      "id": "signal_card_edge",
+      "file": "signal_card_edge@2x.png",
+      "source": "signal_card_edge.svg",
+      "pixelSize": [
+        10,
+        264
+      ],
+      "pixelRatio": 2,
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ],
+      "runtimeWidthLogical": [
+        2,
+        3
+      ],
+      "sourceKind": "editable-vector",
+      "bytes": 349,
+      "sha256": "e0fe09fa705a001c571104266586b6edafa180a96dc7a582c8c5cedd7150f02e",
+      "hasAlpha": true,
+      "sourceSha256": "ecf7212ec717f7f7f8a0814326333c4bef218a41f1ebafd8b85fec5e2ced1f94",
+      "visibleBoundsLTRB": [
+        1,
+        2,
+        9,
+        257
+      ]
+    },
+    {
+      "id": "letter_blank",
+      "file": "letter_blank@2x.png",
+      "source": "letter_blank.svg",
+      "pixelSize": [
+        1152,
+        1440
+      ],
+      "pixelRatio": 2,
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ],
+      "textBaked": false,
+      "contentRectPx": [
+        76,
+        76,
+        1000,
+        1268
+      ],
+      "sourceKind": "editable-vector-with-approved-native-paper-texture",
+      "textureSampling": "615px source tiled 1:1; no magnification",
+      "bytes": 1147528,
+      "sha256": "91ede2b8428fa3f496242253dd779ba6d28ebfeaa53bda2a72f14cb51fe8bc89",
+      "hasAlpha": true,
+      "sourceSha256": "a7523812399de537410cb00bdb57f324a9d5f6a5c19d7fd8570e018f57c5baab",
+      "visibleBoundsLTRB": [
+        22,
+        4,
+        1130,
+        1414
+      ]
+    },
+    {
+      "id": "workbench_leather",
+      "file": "workbench_leather@2x.png",
+      "source": "workbench_leather.svg",
+      "pixelSize": [
+        512,
+        160
+      ],
+      "pixelRatio": 2,
+      "bytes": 49921,
+      "sha256": "8e503120d1c488d2b6ce6e6dd9f00388b9208132ae36df1aedc924b13370298c",
+      "sourceSha256": "ce4aac8b8b91bcd7ad7153ebe72b63ec32d8e2a0d15cf1bd7d9a938a027de49d",
+      "hasAlpha": true,
+      "visibleBoundsLTRB": [
+        1,
+        1,
+        511,
+        159
+      ],
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ],
+      "sourceKind": "approved-polish-editable-vector-and-reused-native-material"
+    },
+    {
+      "id": "tool_leather",
+      "file": "tool_leather@2x.png",
+      "source": "tool_leather.svg",
+      "pixelSize": [
+        256,
+        112
+      ],
+      "pixelRatio": 2,
+      "bytes": 20275,
+      "sha256": "80ec143fa2bba2af6550d1061fabc80880ca90b92ed5100beb1d07e8baad1c9d",
+      "sourceSha256": "f44548091b62e2e9db51696b1e96c72f22b1f6b5798c4ee7e9cae5d6978e64a2",
+      "hasAlpha": true,
+      "visibleBoundsLTRB": [
+        1,
+        1,
+        255,
+        111
+      ],
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ],
+      "sourceKind": "approved-polish-editable-vector-and-reused-native-material"
+    },
+    {
+      "id": "star_envelope_back",
+      "file": "star_envelope_back@2x.png",
+      "source": "star_envelope_back.svg",
+      "pixelSize": [
+        408,
+        260
+      ],
+      "pixelRatio": 2,
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ],
+      "sourceKind": "editable-gold-foil-over-approved-star-paper",
+      "materialSource": "demo/assets/star-letter-weaving/card-back-stars.jpg",
+      "bytes": 141105,
+      "sha256": "9f47f5115b3eb9501801083bc12ced9f7faf6f5a96b78dbe2d6259094fb9fdbd",
+      "hasAlpha": true,
+      "sourceSha256": "640925405eea55ca85c41aad16ab5002c9ace63a59b426e76deeccf76117e079",
+      "visibleBoundsLTRB": [
+        10,
+        6,
+        398,
+        253
+      ]
+    },
+    {
+      "id": "star_envelope_front",
+      "file": "star_envelope_front@2x.png",
+      "source": "star_envelope_front.svg",
+      "pixelSize": [
+        408,
+        260
+      ],
+      "pixelRatio": 2,
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ],
+      "sourceKind": "editable-gold-foil-over-approved-star-paper",
+      "materialSource": "demo/assets/star-letter-weaving/card-back-stars.jpg",
+      "bytes": 110014,
+      "sha256": "36f5c8529b17414b0673965117eadf534dac693f1fb599ddcc8a1ace7ab27d04",
+      "hasAlpha": true,
+      "sourceSha256": "e117c43d09577344d4e3059730be68896500322eacdffe010d295b0d3f1b6284",
+      "visibleBoundsLTRB": [
+        11,
+        12,
+        397,
+        252
+      ]
+    },
+    {
+      "id": "star_envelope_flap",
+      "file": "star_envelope_flap@2x.png",
+      "source": "star_envelope_flap.svg",
+      "pixelSize": [
+        408,
+        150
+      ],
+      "pixelRatio": 2,
+      "anchorNormalized": [
+        0.5,
+        0
+      ],
+      "sourceKind": "editable-gold-foil-over-approved-star-paper",
+      "materialSource": "demo/assets/star-letter-weaving/card-back-stars.jpg",
+      "bytes": 54031,
+      "sha256": "d1ae3cac1878588dcd6911690127a64b5b2bce0cec6da66d5870f34191fa5eba",
+      "hasAlpha": true,
+      "sourceSha256": "10f4e6c8a73bfb4ed069048ccf4bbfa154869a140cbfc8c1e7311aaa956efc0d",
+      "visibleBoundsLTRB": [
+        9,
+        7,
+        399,
+        141
+      ]
+    },
+    {
+      "id": "star_envelope_seal",
+      "file": "star_envelope_seal@2x.png",
+      "source": "star_envelope_seal.svg",
+      "pixelSize": [
+        96,
+        96
+      ],
+      "pixelRatio": 2,
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ],
+      "sourceKind": "editable-ceremony-art",
+      "bytes": 8580,
+      "sha256": "9baf3142dc91cfe67dd361d27e8b664e3c7ca2775d5adfdd5db271eb16634c4f",
+      "hasAlpha": true,
+      "sourceSha256": "07d34599c8f3930ca85be7ed94e0de68cee1c7d30bc3572f3e2329facb1e1955",
+      "visibleBoundsLTRB": [
+        6,
+        8,
+        89,
+        90
+      ]
+    },
+    {
+      "id": "read_star_ring",
+      "file": "read_star_ring@2x.png",
+      "source": "read_star_ring.svg",
+      "pixelSize": [
+        448,
+        448
+      ],
+      "pixelRatio": 2,
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ],
+      "sourceKind": "editable-ceremony-art",
+      "bytes": 38762,
+      "sha256": "2e40bf2516969d091f19f1dba31d548811d256b44ae6a81b92b670e087590c5f",
+      "hasAlpha": true,
+      "sourceSha256": "9ce62e07e8969e257bc2d11ed64451146cce42b9bbcc405274c9247bae01a805",
+      "visibleBoundsLTRB": [
+        12,
+        12,
+        436,
+        436
+      ]
+    },
+    {
+      "id": "read_star_compass",
+      "file": "read_star_compass@2x.png",
+      "source": "read_star_compass.svg",
+      "pixelSize": [
+        192,
+        192
+      ],
+      "pixelRatio": 2,
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ],
+      "sourceKind": "editable-ceremony-art",
+      "bytes": 15513,
+      "sha256": "72a0ed89c20cfc3167855bacb42210a725ece5139b6772c070aa671d8e68489c",
+      "hasAlpha": true,
+      "sourceSha256": "c149d382f25f08843735139a684062d3e9458ccc7ae3745f2f7caf27597d92a9",
+      "visibleBoundsLTRB": [
+        14,
+        10,
+        176,
+        181
+      ]
+    },
+    {
+      "id": "read_night_vignette",
+      "file": "read_night_vignette@2x.png",
+      "source": "read_night_vignette.svg",
+      "pixelSize": [
+        384,
+        384
+      ],
+      "pixelRatio": 2,
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ],
+      "sourceKind": "editable-ceremony-art",
+      "bytes": 22184,
+      "sha256": "e5b7d91a29bafe7ecf0eaccfc69ba0bf1f8057834652ed1d306085988e4439f6",
+      "hasAlpha": true,
+      "sourceSha256": "382e3024e949b961379b5be58e7691e26f6af4bf6cfef15927ac715de119323c",
+      "visibleBoundsLTRB": [
+        0,
+        0,
+        384,
+        384
+      ]
+    },
+    {
+      "id": "read_glow",
+      "file": "read_glow@2x.png",
+      "source": "read_glow.svg",
+      "pixelSize": [
+        96,
+        96
+      ],
+      "pixelRatio": 2,
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ],
+      "sourceKind": "editable-ceremony-art",
+      "bytes": 3271,
+      "sha256": "bc69c918265ddba8b24fb197369e196f4df33bf4e2489661112db274cbfb87c2",
+      "hasAlpha": true,
+      "sourceSha256": "0cb12e214c585887a7c90e874a1399183134b063cda85b835875116397b6dcf1",
+      "visibleBoundsLTRB": [
+        0,
+        0,
+        96,
+        96
+      ]
+    },
+    {
+      "id": "read_ink_band",
+      "file": "read_ink_band@2x.png",
+      "source": "read_ink_band.svg",
+      "pixelSize": [
+        96,
+        96
+      ],
+      "pixelRatio": 2,
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ],
+      "sourceKind": "editable-ceremony-art",
+      "bytes": 625,
+      "sha256": "6b36ebc192d5e40929af052e661fa0b8ac9104c2afcb68051388dd302ec82599",
+      "hasAlpha": true,
+      "sourceSha256": "03b65a387f26ef2b87e14a6ab59429c1dd3b8bb60056dd5e06b684ba1ef90faf",
+      "visibleBoundsLTRB": [
+        0,
+        0,
+        96,
+        96
+      ]
+    }
+  ],
+  "materialSources": [
+    {
+      "path": "demo/assets/star-letter-weaving/warm-paper.jpg",
+      "sha256": "375f247e25f95ccdd496e180f3cf960278bf74615999ffe7c7a0ac369348a171",
+      "sampling": "native 615x615 tile, no upscaling"
+    },
+    {
+      "path": "demo/assets/star-letter-weaving/card-back-stars.jpg",
+      "sha256": "7c572c0dc71dee3e39727e45f3811db9a538d914f8c695d7b3add292f167fab2",
+      "sampling": "native 615x615 tile, no upscaling"
+    },
+    {
+      "path": "demo/assets/star-letter-weaving/leather.jpg",
+      "sha256": "f8fb087f9ed2094ff0d8e0d1fe6e6704e0c9df49b7270a19beac4a6231bb21da",
+      "sampling": "native 615x615 tile, no upscaling"
+    }
+  ],
+  "validation": {
+    "pngCount": 8,
+    "renderer": "sharp 0.35.5 SVG rasterization",
+    "allDimensionsAndAlphaChecked": true,
+    "allSourcesTextAndSymbolFreeExceptTurnIcon": true,
+    "visualInspection": [
+      "turn_tab_idle",
+      "read_teal_idle",
+      "signal_card_back",
+      "letter_blank"
+    ],
+    "runtimeVerification": "owned by integration task; not claimed by asset author",
+    "checks": [
+      {
+        "id": "turn_tab_idle",
+        "dimensions": true,
+        "hash": true,
+        "sourceExportPixelsIdentical": true,
+        "alphaRange": [
+          0,
+          255
+        ]
+      },
+      {
+        "id": "turn_tab_pressed",
+        "dimensions": true,
+        "hash": true,
+        "sourceExportPixelsIdentical": true,
+        "alphaRange": [
+          0,
+          255
+        ]
+      },
+      {
+        "id": "signal_card_back",
+        "dimensions": true,
+        "hash": true,
+        "sourceExportPixelsIdentical": true,
+        "alphaRange": [
+          0,
+          255
+        ]
+      },
+      {
+        "id": "signal_card_edge",
+        "dimensions": true,
+        "hash": true,
+        "sourceExportPixelsIdentical": true,
+        "alphaRange": [
+          0,
+          255
+        ]
+      },
+      {
+        "id": "letter_blank",
+        "dimensions": true,
+        "hash": true,
+        "sourceExportPixelsIdentical": true,
+        "alphaRange": [
+          0,
+          255
+        ]
+      },
+      {
+        "id": "workbench_leather",
+        "dimensions": true,
+        "hash": true,
+        "sourceExportPixelsIdentical": true,
+        "alphaRange": [
+          0,
+          255
+        ]
+      },
+      {
+        "id": "tool_leather",
+        "dimensions": true,
+        "hash": true,
+        "sourceExportPixelsIdentical": true,
+        "alphaRange": [
+          0,
+          255
+        ]
+      },
+      {
+        "id": "read_teal_idle",
+        "dimensions": true,
+        "hash": true,
+        "sourceExportPixelsIdentical": true,
+        "alphaRange": [
+          0,
+          255
+        ]
+      },
+      {
+        "id": "read_teal_pressed",
+        "dimensions": true,
+        "hash": true,
+        "sourceExportPixelsIdentical": true,
+        "alphaRange": [
+          0,
+          255
+        ]
+      },
+      {
+        "id": "signal_card_face",
+        "dimensions": true,
+        "hash": true,
+        "sourceExportPixelsIdentical": true,
+        "alphaRange": [
+          0,
+          255
+        ]
+      }
+    ],
+    "sourceExportRoundtrip": "all pixel-identical"
+  }
+}

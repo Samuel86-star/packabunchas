@@ -2,6 +2,8 @@
 
 [玩法入口](../README.md) · [产品 PRD](PRD.md) · [界面速查](ui-states.md) · [低保真生成源](../../../../../demo/tools/star-chart-puzzle-planning/README.md) · [manifest](lowfi-manifest.json)
 
+[Godot 局内低保真提案（待审）](godot-board-draft/README.md)覆盖随片旋转、双键底栏和拼完分镜。
+
 ## 文档结构
 
 | 交付 | 用途 |

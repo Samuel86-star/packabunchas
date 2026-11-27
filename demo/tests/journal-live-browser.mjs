@@ -46,12 +46,12 @@ try{
   assert((await state()).pieces.find(q=>q.id===p.id).placed,'real drag commits a legal placement');
   const savedPlay=await state();await tap('menu');
   assert((await state()).buttons.some(b=>b.id==='modal-restart-confirm'));
-  await tap('modal-dismiss');await tap('back');await tap('page-home');assert.equal((await state()).mode,'home');await tap('home-continue');
+  await tap('modal-resume');await tap('back');await tap('page-home');assert.equal((await state()).mode,'home');await tap('home-continue');
   assert.deepEqual((await state()).pieces.map(p=>p.placed),savedPlay.pieces.map(p=>p.placed),'settings home preserves current placements');
   assert.equal((await state()).undoCount,savedPlay.undoCount,'settings home preserves undo');
   await tap('undo');assert.equal((await state()).pieces.find(q=>q.id===p.id).placed,null);
   await tap('hint');await tap('modal-use-hint');assert((await state()).assisted);assert((await state()).hintUsed);
-  await tap('menu');await shot('settings');await tap('modal-dismiss');await tap('rules');await shot('rules');await tap('modal-close');
+  await tap('menu');await shot('settings');await tap('modal-resume');await tap('rules');await shot('rules');await tap('modal-close');
   const beforeRestart=await state();assert(beforeRestart.buttons.some(b=>b.id==='back'));
   await tap('menu');await tap('modal-restart-confirm');assert.equal((await state()).modal,'restart-confirm');await shot('restart');
   await tap('modal-close');assert.deepEqual((await state()).pieces,beforeRestart.pieces,'cancel restart preserves the board');

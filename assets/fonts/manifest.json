@@ -376,6 +376,7 @@
     24515,
     24517,
     24518,
+    24577,
     24635,
     24674,
     24688,
@@ -769,8 +770,8 @@
   "assets": [
     {
       "file": "star-journal.ttf",
-      "bytes": 294960,
-      "sha256": "17051bb313227dd1308a093f3d1bdafdf8aa66f01a182070dc7c74e95c56ebcd"
+      "bytes": 295384,
+      "sha256": "2035499508a8730214262be105885e5dc70018b1293a4c3db793e90cdc641925"
     },
     {
       "file": "OFL.txt",
@@ -779,8 +780,8 @@
     },
     {
       "file": "packing-journal.ttf",
-      "bytes": 254772,
-      "sha256": "1947c0c8c6698efc96918f3c502a4b285482b4a2ad3c69878e14d68ed22d5a89"
+      "bytes": 256352,
+      "sha256": "529c0f7b32d5b5e0ddb4a7212b6dfc5a4e967a96df0198ba8909104600324c3b"
     },
     {
       "file": "storybook-display.ttf",
@@ -806,6 +807,8 @@
         "demo/packing-campaign.js",
         "demo/packing-draw.js",
         "demo/packing-guidance.js",
+        "demo/packing-hangar.js",
+        "demo/packing-plush.js",
         "demo/packing-storage.js",
         "demo/packing-view.js",
         "demo/controller.js"
@@ -962,6 +965,7 @@
         20294,
         20301,
         20303,
+        20307,
         20313,
         20316,
         20320,
@@ -986,6 +990,7 @@
         20851,
         20852,
         20854,
+        20855,
         20869,
         20876,
         20877,
@@ -1114,6 +1119,7 @@
         24230,
         24231,
         24275,
+        24314,
         24320,
         24335,
         24341,
@@ -1364,6 +1370,7 @@
         35745,
         35748,
         35753,
+        35758,
         35760,
         35768,
         35774,
@@ -1695,6 +1702,18 @@
         65292,
         65311
       ]
+    }
+  ],
+  "supplementalGlyphSources": [
+    {
+      "file": "assets/art/journal-source/play/bridge-workshop/production/bridge-journal.ttf",
+      "sha256": "f1fdf992832047a7a2f5bc0b9575947595eaa9cb859d6f38301bc66bab504ee0",
+      "sourceSha256": "2d73eea94ad808999d90c0000c239a84a33b09d4bc6ab6c5b8bbf1eda8a7fc8b",
+      "license": "OFL-1.1",
+      "codepoints": [
+        24577
+      ],
+      "recipe": "add-settings-glyph.py: copy standalone outline and metrics from same-upstream Bridge Journal"
     }
   ]
 }

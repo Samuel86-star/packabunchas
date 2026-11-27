@@ -131,7 +131,7 @@ legacyTest('direct play return retains placements, undo and used help',()=>{
   click(h,game,'hint');click(h,game,'modal-use-hint');
   dragPiece(h,game,'A',LEVELS[0].solution.A);const before=game.getState();
   click(h,game,'menu');assert(!game.getState().buttons.some(b=>b.piece));
-  click(h,game,'modal-dismiss');assert.deepEqual(game.getState().pieces,before.pieces);
+  click(h,game,'modal-resume');assert.deepEqual(game.getState().pieces,before.pieces);
   click(h,game,'back');assert.equal(game.getState().mode,'chapter');
   click(h,game,'level-1');const after=game.getState();
   assert.equal(after.mode,'play');assert.deepEqual(after.pieces,before.pieces);

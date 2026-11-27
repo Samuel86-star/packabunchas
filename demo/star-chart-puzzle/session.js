@@ -243,4 +243,4 @@ export function createStarChartSession({level,storage,key=`packabunchas.wechat.j
  return {level,snapshot,dispatch,previewDrag,dropDrag,cancelDrag,suspend,flush,receiveReceipt,receiveHintReward};
 }
 
-export {boardSnapshot,validSnapshot};
+export {boardSnapshot,validSnapshot,validLedger};

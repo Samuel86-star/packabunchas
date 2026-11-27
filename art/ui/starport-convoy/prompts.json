@@ -1,0 +1,77 @@
+{
+  "backend": "OpenAI ImageGen built-in",
+  "status": "待主美复核",
+  "sources": {
+    "props.png": {
+      "reference": [
+        "docs/game-design/gameplay/starport-convoy/ui-art/board.png",
+        "art/concepts/starport-convoy/board/style-anchor-concept.png"
+      ],
+      "transparent": true,
+      "prompt": "One transparent isolated production sprite ATLAS, 4 by 3 uniform invisible cells, square overall canvas, clear large transparent separation, one independent object centered per cell; no drawn grid. Asset art in warm thick gouache miniature dimensional storybook. REF 1 board.png is authority for carts: visible projected front view of cream enamel white OPEN rectangular mine carts, rounded welcoming shape, aged yellow brass horizontal bands, exactly two small copper wheels on the visible side, warm small brass headlamp, blank centered pale cream number plate (NO lettering/numbers) and on top a clearly visible adorable organically shaped short-pile matte plush fabric creature as the reference. Tiny soft blush and dark bead eyes, smooth no seams no black outlining. Top row left to right MIN T soft bent L shaped creature, coral rounded long pill creature, purple stepped swirl creature, small square warm wood X crate matte copper corners. Second row same cart shapes in same first three columns with BOTH EYES upward closed ^ and smiling mouth, EXACT palette geometry same as top row; last column small broad brass arched railway exit gate with TEAL shadow in open middle, framing an amber hanging lantern and blank cream centered plaque. Bottom row: aged warm brass vertical signal post with emerald lens, icon of silver steel railroad rail over wood ties, icon of small warm coral rubber and wood eraser, and a single circular heavy antique yellow brass seal with turquoise teal enamel and embossed tiny rail cart and star in center, no lettering, embossed rail cog rim. Soft tangible diffuse textured brushwork like reference detail, no flat cartoon or rigid outlines. Assets seen from slightly elevated front, no background, no pedestals, large separation. Twelve coherent objects only."
+    },
+    "viaduct.png": {
+      "reference": [
+        "art/concepts/starport-convoy/board/style-anchor-concept.png"
+      ],
+      "transparent": true,
+      "prompt": "Single isolated wide horizontal 2D game foreground sprite, edge-to-edge length, about 4.8:1 wide low stripe shape centered on true TRANSPARENT background. A continuous straight elevated miniature antique starport railway viaduct coming from exactly left edge to exactly right edge, no perspective vanishing point. Show its broad warm matte yellow brass rail pair, warm dark wooden cross ties, vintage copper guard fascia with small rivets and evenly spaced arched dark copper girders beneath supports. Side elevation with gentle slightly overhead view so a moving toy mine cart can align with track, no trains or people, no text or logos. Left and right horizontal rails connect exactly and run straight. Rich handcrafted thick gouache dimensional miniature storybook as reference, velvet shadows and warm aged brass highlights, no black outlines, no plastic, no ground, no environment, no ambient opaque backdrop. Sparse tiny amber lamp in lower support structure, keep clear organization and dark silhouette. One object, transparent surrounding."
+    },
+    "yard-style-study.png": {
+      "role": "生成四段原生宽幅底稿用的风格研究图，未进入运行资源",
+      "reference": [
+        "art/concepts/starport-convoy/board/style-anchor-concept.png"
+      ],
+      "transparent": false,
+      "prompt": "Generate a new 1440 x 3116 pixel native high-resolution full-bleed portrait background original painting, maximum actual native resolution, target ratio 1440:3116. Original cozy starport board game environment only without text, UI, board, frame, signs, lettering, characters, rails across center. The attachments give exact warm thick painted miniature diorama style and scenery but correct the left canal: leftmost 18–21% of the image is readable broad muted petrol-blue canal, painted soft single streak ripples in dark teal and cream, zero orange speckles or shards; stone quay at x 19%, two large readable mellow worn brass bollards at one quarter and two-thirds height, timber crate handcart just above lower tool bar zone along that edge. Right at extreme edge, keep the same jade/teal glass canopy with warm lantern room, copper green signal tower, long straight narrow vertical twin steel tracks just left of the canopy. Rich dusk mauve gray pavers with tactile gouache, quieter center and warm amber soft indirect light grounded on stone. Preserve a cohesive old-world rail quay as reference, no plastic shine nor black cartoon outlines. Need high pixel density source (minimum native 1440px wide), fine but subdued hand painted detail at original scale. Full bleed, extra structural overscan top and bottom. No banding or noisy orange flecks."
+    },
+    "yard-north.png": {
+      "reference": [
+        "art/ui/starport-convoy/sources/yard-style-study.png",
+        "art/concepts/route/starport-level-select-final.png"
+      ],
+      "transparent": false,
+      "nativeDimensions": [
+        1536,
+        1024
+      ],
+      "prompt": "Output a WIDE LANDSCAPE tile, 3:2 ratio (1536 x 1024, max native resolution). This is a full-width tile of a segmented tall overhead starport rail yard for a game. Wide picture must be filled to all four edges without a border. Thick painted matte gouache miniature storybook atmosphere, original retro warm Starport as reference, quiet dusk dark desaturated mauve gray stone pavers, amber bounce only near practical lights. At exactly x=18% a STRAIGHT VERTICAL left-edge stone bulkhead, entirely vertical parallel to frame, against the deep desaturated PETROL BLUE canal covering the leftmost 18%, large calm soft horizontal dark teal painted water ripples with NO ORANGE speckles. Twin aged narrow vertical rails centered at x=81%; straight vertical top to bottom, orthographic overhead, not converging. Center x20–78% entirely quiet uniform mauve-grey rough stone courtyard lasting through entire tile. Each rail and left canal edge run exactly straight and uninterrupted across entire image, matching adjacent panels. No board, letters, UI, dividers, labels, signs, game elements, gradients across the whole tile. Subdued material colors matching reference, detailed in native pixels, tiny human-scale relief with no black outlines or shiny glare. Keep topmost and bottommost 17% uninterrupted repeating stone pavers, rail, and canal for seamless blending to adjacent tiles. Never show coastline/top horizon or a central object.\n\nTile 1 of 4, upper quay. Between y=45–72% (measured down) place one softly warm yellow lantern by a large bronze bollard with a carefully coiled brown mooring rope on the left bulkhead, just above where a UI can be layered separately. On the rightmost edge at y=45–66% a dark aged jade-green copper eave, slight warm cream glazing, mostly visible next to rail. Quiet otherwise, left bollard clearly defined and no clutter."
+    },
+    "yard-signal.png": {
+      "reference": [
+        "art/ui/starport-convoy/sources/yard-style-study.png",
+        "art/concepts/route/starport-level-select-final.png"
+      ],
+      "transparent": false,
+      "nativeDimensions": [
+        1536,
+        1024
+      ],
+      "prompt": "Output a WIDE LANDSCAPE tile, 3:2 ratio (1536 x 1024, max native resolution). This is a full-width tile of a segmented tall overhead starport rail yard for a game. Wide picture must be filled to all four edges without a border. Thick painted matte gouache miniature storybook atmosphere, original retro warm Starport as reference, quiet dusk dark desaturated mauve gray stone pavers, amber bounce only near practical lights. At exactly x=18% a STRAIGHT VERTICAL left-edge stone bulkhead, entirely vertical parallel to frame, against the deep desaturated PETROL BLUE canal covering the leftmost 18%, large calm soft horizontal dark teal painted water ripples with NO ORANGE speckles. Twin aged narrow vertical rails centered at x=81%; straight vertical top to bottom, orthographic overhead, not converging. Center x20–78% entirely quiet uniform mauve-grey rough stone courtyard lasting through entire tile. Each rail and left canal edge run exactly straight and uninterrupted across entire image, matching adjacent panels. No board, letters, UI, dividers, labels, signs, game elements, gradients across the whole tile. Subdued material colors matching reference, detailed in native pixels, tiny human-scale relief with no black outlines or shiny glare. Keep topmost and bottommost 17% uninterrupted repeating stone pavers, rail, and canal for seamless blending to adjacent tiles. Never show coastline/top horizon or a central object.\n\nTile 2 of 4, middle-upper quay. Only feature on rightmost edge x=87–100%, y=42–65% is a turquoise patina copper signal-post with warm amber lantern and muted jade green lamp below a thick jade glass station shed eave. One left edge clear brass mooring bollard at y=50% with rope. All features are edge-bound, no objects inside central plaza."
+    },
+    "yard-platform.png": {
+      "reference": [
+        "art/ui/starport-convoy/sources/yard-style-study.png",
+        "art/concepts/route/starport-level-select-final.png"
+      ],
+      "transparent": false,
+      "nativeDimensions": [
+        1536,
+        1024
+      ],
+      "prompt": "Output a WIDE LANDSCAPE tile, 3:2 ratio (1536 x 1024, max native resolution). This is a full-width tile of a segmented tall overhead starport rail yard for a game. Wide picture must be filled to all four edges without a border. Thick painted matte gouache miniature storybook atmosphere, original retro warm Starport as reference, quiet dusk dark desaturated mauve gray stone pavers, amber bounce only near practical lights. At exactly x=18% a STRAIGHT VERTICAL left-edge stone bulkhead, entirely vertical parallel to frame, against the deep desaturated PETROL BLUE canal covering the leftmost 18%, large calm soft horizontal dark teal painted water ripples with NO ORANGE speckles. Twin aged narrow vertical rails centered at x=81%; straight vertical top to bottom, orthographic overhead, not converging. Center x20–78% entirely quiet uniform mauve-grey rough stone courtyard lasting through entire tile. Each rail and left canal edge run exactly straight and uninterrupted across entire image, matching adjacent panels. No board, letters, UI, dividers, labels, signs, game elements, gradients across the whole tile. Subdued material colors matching reference, detailed in native pixels, tiny human-scale relief with no black outlines or shiny glare. Keep topmost and bottommost 17% uninterrupted repeating stone pavers, rail, and canal for seamless blending to adjacent tiles. Never show coastline/top horizon or a central object.\n\nTile 3 of 4, middle-lower quay. Keep smooth cool canal. Left bulkhead y=40–57% carries a weathered dark bronze mooring post, and one quiet wooden crate stack pushed fully to west edge x=18–25%. Rightmost edge y=40–64% jade glass shed awning with extremely narrow visible warm and dark copper detail and a small amber lamp. Remaining stone center dark mauve, clear and uninterrupted."
+    },
+    "yard-departure.png": {
+      "reference": [
+        "art/ui/starport-convoy/sources/yard-style-study.png",
+        "art/concepts/route/starport-level-select-final.png"
+      ],
+      "transparent": false,
+      "nativeDimensions": [
+        1536,
+        1024
+      ],
+      "prompt": "Output a WIDE LANDSCAPE tile, 3:2 ratio (1536 x 1024, max native resolution). This is a full-width tile of a segmented tall overhead starport rail yard for a game. Wide picture must be filled to all four edges without a border. Thick painted matte gouache miniature storybook atmosphere, original retro warm Starport as reference, quiet dusk dark desaturated mauve gray stone pavers, amber bounce only near practical lights. At exactly x=18% a STRAIGHT VERTICAL left-edge stone bulkhead, entirely vertical parallel to frame, against the deep desaturated PETROL BLUE canal covering the leftmost 18%, large calm soft horizontal dark teal painted water ripples with NO ORANGE speckles. Twin aged narrow vertical rails centered at x=81%; straight vertical top to bottom, orthographic overhead, not converging. Center x20–78% entirely quiet uniform mauve-grey rough stone courtyard lasting through entire tile. Each rail and left canal edge run exactly straight and uninterrupted across entire image, matching adjacent panels. No board, letters, UI, dividers, labels, signs, game elements, gradients across the whole tile. Subdued material colors matching reference, detailed in native pixels, tiny human-scale relief with no black outlines or shiny glare. Keep topmost and bottommost 17% uninterrupted repeating stone pavers, rail, and canal for seamless blending to adjacent tiles. Never show coastline/top horizon or a central object.\n\nTile 4 of 4, departure quay. Along left bulkhead at y=59–73%, x=18–29%, put one clearly readable miniature rough timber X-braced crate on a low wooden handcart with round wheels, one antiqued brass bollard and a loose coil sat on the stone edge. A single muted cream/amber lantern glow at west x=23%, y=71%, soft large reflected glow onto both warm-mauve pavers and teal water. At x>90% a very small copper lantern and dark stacked posts near y=65%, end trims keep both canal edge and railway straight."
+    }
+  }
+}

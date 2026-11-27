@@ -1,4 +1,5 @@
-// Formal packing captures from the built WeChat adapter, with isolated saves.
+// Packing captures from the direct built WeChat adapter, with isolated saves.
+// This bypasses game.js dock boot; formal entry validation uses settings-record.mjs.
 // This never imports production preview fixtures or overwrites design artwork.
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -22,7 +23,7 @@ const errors=[],networkErrors=[],checks=[],guidanceChecks=[],images=[],states=[]
 const reviewOnly=process.env.PACKING_MATERIAL_REVIEW==='1';
 if(reviewOnly)assert(process.env.PACKING_RUNTIME_OUTPUT&&!output.startsWith(path.join(root,'docs')),'Material review must use a separate temporary output');
 const sizes=reviewOnly?[[390,844],[320,568]]:[[390,844],[320,568],[430,932]];
-const labels={opening:'基础开局',basic:'P04基础拼装', 'asymmetric-expanded':'P39异尺寸舱与展开说明','heavy-selected':'重型伙伴选中与旋转禁用',selected:'普通伙伴选中',teaching:'首次教学',fixed:'固定伙伴与单舱',heavy:'重型伙伴',page2:'固定原槽第二页',independent:'P35独立双舱',linked:'P36反向联动，无锁',clutch:'P37锁控',asymmetric:'P39异尺寸舱',held:'P51初始固定侧',preview:'按住舱角的真实预览',locked:'左舱已固定',menu:'局内菜单',settings:'偏好设置',restart:'重开确认',observe:'提示一：观察',relation:'提示二：关系',placement:'提示三：合法一步',folded:'提示收起，目标保留',blocked:'普通旋转受阻',recovered:'移开阻挡，旋转恢复',unsaved:'未保存与短反馈并存',closing:'自动完成后的合舱',departing:'整船起飞'};
+const labels={opening:'基础开局',basic:'P04基础拼装', 'asymmetric-expanded':'P39异尺寸舱与展开说明','heavy-selected':'重型伙伴选中与旋转禁用',selected:'普通伙伴选中',teaching:'首次教学',fixed:'固定伙伴与单舱',heavy:'重型伙伴',page2:'固定原槽第二页',independent:'P35独立双舱',linked:'P36反向联动，无锁',clutch:'P37锁控',asymmetric:'P39异尺寸舱',held:'P51初始固定侧',preview:'按住舱角的真实预览',locked:'左舱已固定',menu:'局内菜单',settings:'局内菜单 · 偏好已调整',restart:'重开确认',observe:'提示一：观察',relation:'提示二：关系',placement:'提示三：合法一步',folded:'提示收起，目标保留',blocked:'普通旋转受阻',recovered:'移开阻挡，旋转恢复',unsaved:'未保存与短反馈并存',closing:'自动完成后的合舱',departing:'整船起飞'};
 labels.inspection='只读放大查看完整船舱';
 labels['resumed-hint']='P59可恢复搜索后的合法一步';
 const seeds={};
@@ -75,23 +76,23 @@ try{
   const snapshots=new Set([1,4,31,33,35,36,37,39,51]);
   for(const level of (reviewOnly?catalog.levels.filter(l=>[4,37].includes(l.id)):catalog.levels)){const s=await enter(level.id),m=s.packingMetrics,g=s.level.geometry;
    assert.equal(s.level.id,level.id);assert.deepEqual(s.level.board,level.board);assert.equal(s.challenge,null);assert.equal(m.missingAssets.length,0);assert.equal(m.slots.length,3);assert.equal(s.pieces.length,level.pieces.length);
-   assert(m.board.w>0&&m.board.h>0);assert(m.controls.some(c=>c.id==='packing-inspect'&&c.enabled));assert(m.layout.primary.y>=m.layout.toolRow.y+m.layout.toolRow.h);assert.equal(m.controls.find(c=>c.id==='back').visualCenterY,m.layout.nav.centerY);assert(m.board.x>=0&&m.board.x+m.board.w<=width);assert(m.board.y>=m.layout.goal.y+m.layout.goal.h);assert(m.board.y+m.board.h<=m.layout.note.y);assert.equal(m.controls.filter(c=>c.id.startsWith('hold-')).length,level.clutch?2:0);
+   assert(m.board.w>0&&m.board.h>0);assert.equal(m.controls.some(c=>c.id==='packing-inspect'&&c.enabled),level.id!==4);if(level.id!==4)assert(m.layout.primary.y>=m.layout.toolRow.y+m.layout.toolRow.h);assert.equal(m.controls.find(c=>c.id==='back').visualCenterY,m.layout.nav.centerY);assert(m.board.x>=0&&m.board.x+m.board.w<=width);assert(m.board.y>=m.layout.goal.y+m.layout.goal.h);assert(m.board.y+m.board.h<=m.layout.note.y);assert.equal(m.controls.filter(c=>c.id.startsWith('hold-')).length,level.clutch?2:0);
    const v=await page.evaluate(()=>wechatViewport());assert(Math.abs(g.u*v.scale-m.board.cell)<1e-6);assert(Math.abs(g.x*v.scale+v.offsetX-m.board.x)<1e-6);assert(Math.abs(g.y*v.scale+v.offsetY-m.board.y)<1e-6);
-   assert.deepEqual(Object.fromEntries(s.pieces.filter(p=>p.placed).map(p=>[p.id,p.placed])),level.initialPlacements??{});const fonts=await page.evaluate(()=>window.__packingPaintFonts);assert(fonts.length&&fonts.every(f=>f.includes('Packing Journal')||f.includes('Storybook Display'))&&fonts[fonts.length-1].includes('Storybook Display'),`Actual packing Canvas font fell back: ${fonts}`);
+   assert.deepEqual(Object.fromEntries(s.pieces.filter(p=>p.placed).map(p=>[p.id,p.placed])),level.initialPlacements??{});const fonts=await page.evaluate(()=>window.__packingPaintFonts);assert(fonts.length&&fonts.every(f=>f.includes('Packing Journal')||f.includes('Storybook Display'))&&fonts[fonts.length-1].includes(level.id===4?'Packing Journal':'Storybook Display'),`Actual packing Canvas font fell back: ${fonts}`);
    checks.push({sourceId:s.packing.context.sourceId,width,height,mask:true,initialPlacements:true,squareCells:true,controls:true,slow:true,fonts:[...new Set(fonts)]});
    if(snapshots.has(level.id))await shot(({1:'opening',4:'basic',31:'fixed',33:'heavy',35:'independent',36:'linked',37:'clutch',39:'asymmetric',51:'held'})[level.id]);
   }
-  await enter(4);const beforeInspect=await state();await tap('packing-inspect');assert.equal((await state()).modal,'packing-inspect');
+  await enter(5);const beforeInspect=await state();await tap('packing-inspect');assert.equal((await state()).modal,'packing-inspect');
   assert.deepEqual((await state()).buttons.map(b=>b.id),['packing-inspect-close']);await shot('inspection');
   await page.touchscreen.tap(width/2,height/2);await flush();assert.equal((await state()).modal,'packing-inspect');
   await tap('packing-inspect-close');assert.equal((await state()).modal,null);assert.deepEqual((await state()).pieces,beforeInspect.pieces);assert.equal((await state()).assisted,beforeInspect.assisted);
   if(reviewOnly){await context.close();continue;}
   for(const n of [1,2,31,32,33,34,35,36,37,39,41]){
-   await enter(n);await tap('menu');await tap('modal-1');let s=await state();guidanceChecks.push({width,sourceNo:n,kind:'review',text:s.packing.guidance.text,texts:s.packingMetrics.texts});if(n===39)await shot('asymmetric-expanded');
+   await enter(n);await tap('menu');await tap('modal-rules');let s=await state();guidanceChecks.push({width,sourceNo:n,kind:'review',text:s.packing.guidance.text,texts:s.packingMetrics.texts});if(n===39)await shot('asymmetric-expanded');
    await tap('teaching-collapse');await tap('hint');s=await state();guidanceChecks.push({width,sourceNo:n,kind:'observe',text:s.packing.guidance.text,texts:s.packingMetrics.texts});await tap('hint-next');s=await state();guidanceChecks.push({width,sourceNo:n,kind:'relation',text:s.packing.guidance.text,texts:s.packingMetrics.texts});
   }
   await enter(33);{const heavy=(await state()).pieces.find(p=>p.heavy&&p.visible);await piece(heavy.id);await shot('heavy-selected');}
-  await enter('teaching');await shot('teaching');await tap('teaching-collapse');await piece('A');await shot('selected');await tap('menu');await shot('menu');await tap('modal-2');await shot('settings');await tap('modal-3');await tap('modal-3');await shot('restart');await tap('modal-0');await tap('modal-0');
+  await enter('teaching');await shot('teaching');await tap('teaching-collapse');await piece('A');await shot('selected');await tap('menu');await shot('menu');await tap('modal-sound');assert.equal((await state()).modal,'menu');await shot('settings');await tap('modal-sound');await tap('modal-restart-confirm');await shot('restart');await tap('modal-0');assert.equal((await state()).modal,'menu');await tap('modal-resume');
   await tap('hint');await shot('observe');await tap('hint-next');await shot('relation');await tap('hint-next');await page.waitForFunction(()=>JSON.parse(render_game_to_text()).packing.guidance.layer==='placement',undefined,{polling:20});await shot('placement');await tap('hint-collapse');await shot('folded');
   await enter(59);await tap('hint');await tap('hint-next');await tap('hint-next');await page.waitForFunction(()=>!!JSON.parse(render_game_to_text()).packing.guidance?.target,undefined,{polling:20});await flush();await shot('resumed-hint','P59真实第三层请求；可恢复搜索完成后显示合法动作，未预热求解器或注入答案');
   await enter(35);await tap('page-next');await shot('page2');
@@ -105,7 +106,7 @@ try{
  }
  assert.deepEqual(errors,[]);assert.deepEqual(networkErrors,[]);assert.deepEqual(guidanceChecks.filter(r=>r.texts.some(t=>t.overflow)),[],'Guidance text is clipped');assert.deepEqual(await buildFiles(),verifiedBuild,'Built files changed during capture; do not publish a mixed-version atlas');
 }catch(error){failed=String(error.stack??error);}finally{await browser?.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
-const manifest={scope:reviewOnly?'material-review':'complete-runtime',capturedAt:new Date().toISOString(),host:'built-wechat-canvas-in-chromium',deviceRun:false,source:'formal packing controller with isolated saved rule states; actual pointer/touch for state transitions',sourceRules:PACKING_RULES_VERSION,verifiedBuild,sizes,checks,guidanceChecks,images,errors,networkErrors,passed:!failed,failure:failed??null,visualReview:'pending human/model inspection of actual files; functional capture alone is not aesthetic acceptance'};
+const manifest={scope:reviewOnly?'material-review':'complete-runtime',capturedAt:new Date().toISOString(),host:'built-wechat-canvas-in-chromium',deviceRun:false,source:'direct built-runtime packing controller, historical journal home (not game.js dock boot); isolated saved rule states and actual pointer/touch transitions',sourceRules:PACKING_RULES_VERSION,verifiedBuild,sizes,checks,guidanceChecks,images,errors,networkErrors,passed:!failed,failure:failed??null,visualReview:'pending human/model inspection of actual files; functional capture alone is not aesthetic acceptance'};
 await fs.writeFile(path.join(staging,'verification.json'),JSON.stringify(manifest,null,2)+'\n');await fs.writeFile(path.join(staging,'states.json'),JSON.stringify(states,null,2)+'\n');
 if(failed){console.error(JSON.stringify({staging,passed:false,failure:failed},null,2));process.exitCode=1;}
 else{

@@ -13,6 +13,7 @@
 - [美术规范与认可基准](docs/art-direction/README.md)
 - [共享源码与浏览器运行](demo/README.md)
 - [微信小游戏构建](spikes/wechat-minigame/README.md)
+- [Godot 客户端迁移与运行](godot/README.md)
 
 ## 开发与检查
 

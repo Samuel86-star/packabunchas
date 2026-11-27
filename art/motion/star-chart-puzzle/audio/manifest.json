@@ -1,0 +1,101 @@
+{
+  "source": "build_chart_cues.py",
+  "sourceSha256": "905299794a87bcf1c8df413f2c31db770cfe72daf8b2d88aad7b07276f421785",
+  "provenance": "Original deterministic procedural synthesis; no samples, recordings, or external media.",
+  "specification": "../j04-motion.md#五声画同步与-sfx-清单",
+  "format": "48 kHz mono PCM16",
+  "sampleRate": 48000,
+  "channels": 1,
+  "assets": [
+    {
+      "file": "chart_select.wav",
+      "description": "纸纤维轻触、极轻黄铜微扣",
+      "frames": 3600,
+      "durationSeconds": 0.075,
+      "peakDbFS": -12.4,
+      "rmsDbFS": -29.77,
+      "bytes": 7244,
+      "sha256": "698eadf2152ef68e47fce5ba67e0ec2371eee774ca919b12b4ec1c8a34e79816"
+    },
+    {
+      "file": "chart_rotate.wav",
+      "description": "短促双触点微型黄铜棘轮",
+      "frames": 5040,
+      "durationSeconds": 0.105,
+      "peakDbFS": -10.46,
+      "rmsDbFS": -26.45,
+      "bytes": 10124,
+      "sha256": "6673dc054f28a730b89a422b90bf0cf4ee6cbe7c64839f021b36aeb41f466b6a"
+    },
+    {
+      "file": "chart_lift.wav",
+      "description": "厚纸离台的短摩擦气音",
+      "frames": 4080,
+      "durationSeconds": 0.085,
+      "peakDbFS": -13.15,
+      "rmsDbFS": -26.98,
+      "bytes": 8204,
+      "sha256": "3fd721292d43fb15b7f3939f21b187416aef45620ef8b705b416ffabf2efc48f"
+    },
+    {
+      "file": "chart_snap.wav",
+      "description": "厚卡纸贴平、暖木短共鸣",
+      "frames": 6480,
+      "durationSeconds": 0.135,
+      "peakDbFS": -7.96,
+      "rmsDbFS": -20.4,
+      "bytes": 13004,
+      "sha256": "d94fde4c433ad97e88b9d6a126544a69eee22d478396c609717944d28b48e5ff"
+    },
+    {
+      "file": "chart_reject.wav",
+      "description": "低柔闷木轻叩",
+      "frames": 5520,
+      "durationSeconds": 0.115,
+      "peakDbFS": -11.37,
+      "rmsDbFS": -24.46,
+      "bytes": 11084,
+      "sha256": "7cfa7a0aa07cb69de5827a6873de026e0ad66e7018a9ae7cc528951d8ccd1b25"
+    },
+    {
+      "file": "chart_page.wav",
+      "description": "厚纸翻页滑擦",
+      "frames": 6960,
+      "durationSeconds": 0.145,
+      "peakDbFS": -12.04,
+      "rmsDbFS": -25.23,
+      "bytes": 13964,
+      "sha256": "ed55083b7bd0fc50449ce7e063ca82d1e2e8c9e1e8bbb42fb1e53731d45e2b34"
+    },
+    {
+      "file": "chart_astrolabe_spin.wav",
+      "description": "渐密黄铜齿轮轻转、C大调上行竖琴蓄势",
+      "frames": 31200,
+      "durationSeconds": 0.65,
+      "peakDbFS": -9.9,
+      "rmsDbFS": -21.04,
+      "bytes": 62444,
+      "sha256": "c47f86fbba3349c02aa6a2e4ae0f0c26da36e2f79a7244e97ba7aa967b0eedbb"
+    },
+    {
+      "file": "chart_illuminate.wav",
+      "description": "八度暖铜片琴C大三和弦、竖琴与轻风铃喜悦绽放",
+      "frames": 52800,
+      "durationSeconds": 1.1,
+      "peakDbFS": -6.38,
+      "rmsDbFS": -23.77,
+      "bytes": 105644,
+      "sha256": "6468867aa0d3f8e7dcd6222a696722b60813d3542205fd645a879c11870ab8f4"
+    },
+    {
+      "file": "chart_stamp_settle.wav",
+      "description": "厚纸火漆干脆低沉落印、轻脆溅射金粉微响",
+      "frames": 12000,
+      "durationSeconds": 0.25,
+      "peakDbFS": -5.04,
+      "rmsDbFS": -20.99,
+      "bytes": 24044,
+      "sha256": "a98f27518ae7ad40afb39a5bcab46d4c1d267504d3b747b098757b861c4f841e"
+    }
+  ]
+}

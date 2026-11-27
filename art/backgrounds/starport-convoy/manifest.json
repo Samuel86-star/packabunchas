@@ -1,0 +1,117 @@
+{
+  "status": "待主美复核",
+  "assets": [
+    {
+      "id": "convoy_yard_workshop",
+      "file": "art/backgrounds/starport-convoy/convoy_yard_workshop@2x.png",
+      "dimensions": [
+        1440,
+        3116
+      ],
+      "sha256": "d5ebb105a18173a49714a9b108428238cfc4ec2c5794bc8fbf403e485760e1ce",
+      "source": "原生宽幅分段原画，按像素裁切并在纵向接缝混合"
+    },
+    {
+      "id": "convoy_lantern_glow",
+      "file": "art/backgrounds/starport-convoy/convoy_lantern_glow@2x.png",
+      "dimensions": [
+        1440,
+        3116
+      ],
+      "sha256": "04d2a4e50f0cd7e8bce25d911c66c4633a4300537afd5ef4c2c10fe333047c98",
+      "source": "暖光区域遮罩与原画色度"
+    },
+    {
+      "id": "convoy_water_shimmer",
+      "file": "art/backgrounds/starport-convoy/convoy_water_shimmer@2x.png",
+      "dimensions": [
+        1440,
+        3116
+      ],
+      "sha256": "ef5bea10fb0e86080e4c899e77930a0b10d1731988ecb22b52bec64dbd3a4a6e",
+      "source": "左岸青蓝水面光罩"
+    }
+  ],
+  "nativeSources": [
+    {
+      "file": "art/ui/starport-convoy/sources/yard-north.png",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "0c7c70b1a9ff3cf507e764f1a2117f728dbdb98574374ad9e8aa6347dfc71b77",
+      "sourceCropX": 65,
+      "destinationY": 0,
+      "overlapPx": 0,
+      "scale": 1,
+      "sourceRailCenters": [
+        1232,
+        1289
+      ],
+      "destinationRailCenters": [
+        1170,
+        1210
+      ]
+    },
+    {
+      "file": "art/ui/starport-convoy/sources/yard-signal.png",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "0d5c0e4e53eb71f87c11f7fd1036bee0b909354b285323660eb07ae234a35376",
+      "sourceCropX": 50,
+      "destinationY": 720,
+      "overlapPx": 304,
+      "scale": 1,
+      "sourceRailCenters": [
+        1238,
+        1283
+      ],
+      "destinationRailCenters": [
+        1170,
+        1210
+      ]
+    },
+    {
+      "file": "art/ui/starport-convoy/sources/yard-platform.png",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "2d08c4d60f5a02750445336c5d2216a2c19fdcd1c5bb0887ca3801ad1541b6c5",
+      "sourceCropX": 76,
+      "destinationY": 1440,
+      "overlapPx": 304,
+      "scale": 1,
+      "sourceRailCenters": [
+        1252,
+        1295
+      ],
+      "destinationRailCenters": [
+        1170,
+        1210
+      ]
+    },
+    {
+      "file": "art/ui/starport-convoy/sources/yard-departure.png",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "91cda297f0947a20b27f91560f2b73a40b3b794512b874ae2ba8a14a9cc74937",
+      "sourceCropX": 71,
+      "destinationY": 2320,
+      "overlapPx": 144,
+      "scale": 1,
+      "sourceRailCenters": [
+        1241,
+        1281
+      ],
+      "destinationRailCenters": [
+        1170,
+        1210
+      ]
+    }
+  ]
+}

@@ -11,11 +11,13 @@ const base=process.env.SIGNAL_URL??'http://127.0.0.1:8779/spikes/wechat-signal/b
 const output=process.env.SIGNAL_SCREEN_DIR?pathToFileURL(path.resolve(process.env.SIGNAL_SCREEN_DIR)+path.sep):await runtimeCaptureDirectory('star-letter-runtime');
 await fs.mkdir(new URL('states/',output),{recursive:true});
 const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{})});
+const selectedScenarios=process.env.SIGNAL_SCENARIOS?.split(',').filter(Boolean)??null;
 const SAVE='packabunchas.wechat.signal-preview.v1',results=[],errors=[],screenshots=[];
 const ids=Array.from({length:22},(_,i)=>`signal:${String(i+1).padStart(2,'0')}`);
 const progress={schema:1,scope:'phase-one-development-slice',ids,cleared:{'signal:01':true,'signal:02':true},independent:{},assisted:{},sessions:{},current:null,pendingResult:null,view:'route',importedFoundation:null};
 
 async function scenario(name,{width=320,height=568,seed=null,safeBottom=0,capsuleCenter=null}={},run){
+ if(selectedScenarios&&!selectedScenarios.includes(name))return;
  const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,hasTouch:true,isMobile:true});
  if(seed)await context.addInitScript(({key,value})=>localStorage.setItem(key,value),{key:`browser-signal:${name}:${SAVE}`,value:JSON.stringify(seed)});
  const page=await context.newPage();page.on('pageerror',error=>errors.push(`${name}: ${error.message}`));page.on('console',message=>{if(message.type()==='error')errors.push(`${name}: ${message.text()}`);});
@@ -24,7 +26,7 @@ async function scenario(name,{width=320,height=568,seed=null,safeBottom=0,capsul
  const screen=async p=>page.evaluate(p=>{const f=wechatViewport();return {x:f.x+p.x*f.scale,y:f.y+p.y*f.scale};},p);
  const center=hit=>({x:hit.x+hit.w/2,y:hit.y+hit.h/2});
  async function tapAt(p){const q=await screen(p);await page.touchscreen.tap(q.x,q.y);await page.waitForTimeout(35);}
- async function tap(id){const hit=(await state()).painted.hits.find(hit=>hit.id===id);assert.ok(hit,`${name}: missing ${id}`);await tapAt(center(hit));}
+ async function tap(id){const hit=(await state()).painted.hits.find(hit=>hit.id===id);assert.ok(hit,`${name}: missing ${id}`);await tapAt(center(hit));if(id==='menu')await page.waitForFunction(()=>JSON.parse(render_game_to_text()).painted.settingsReady);}
  async function open(id){await tap(id);await page.waitForFunction(id=>JSON.parse(render_game_to_text()).currentGame?.id===id,id);}
  async function press(id,file){const hit=(await state()).painted.hits.find(hit=>hit.id===id);assert.ok(hit,`${name}: missing ${id}`);const p=await screen(center(hit));await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,...p}]});await page.waitForTimeout(35);assert.equal((await state()).ui.pressed,id);await capture(file);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(35);assert.equal((await state()).ui.pressed,null);}
  const piece=async id=>(await state()).painted.board?.hits.find(hit=>hit.type==='piece'&&hit.id===id);
@@ -219,12 +221,24 @@ try{
   await h.page.reload();await h.page.waitForFunction(()=>window.render_game_to_text&&JSON.parse(render_game_to_text()).currentGame?.id==='signal:01');assert.deepEqual((await h.state()).session,before.session);await h.expectText(['已找回上次排布']);await h.capture('quiet-resume');
   await h.tap('menu');await h.tap('reset');await h.drop('H',-2,-1);assert.equal((await h.state()).ui.replayAvailable,false);
  });
+ for(const [width,height,safeBottom]of [[320,568,34],[390,844,0]])await scenario(`shared-menu-${width}`,{width,height,safeBottom},async h=>{
+  await h.open('signal:01');await h.tap('guide-close');await h.drop('E',0,12);const before=(await h.state()).session;
+  await h.tap('menu');await h.tap('toggle-music');await h.capture(`shared-menu-${width}`);
+  const {painted,frame}=await h.state(),rect=painted.panelRect;
+  assert.equal(rect.w,260);assert.ok(rect.y>=frame.capsuleBottom+8);assert.ok(rect.y+rect.h<=height-safeBottom-8);
+  assert.deepEqual(painted.hits.map(hit=>hit.id),['toggle-music','toggle-sound','toggle-motion','rules','reset','continue']);
+  for(const hit of painted.hits)assert.ok(hit.w>=44&&hit.h>=44);
+  await h.tap('toggle-sound');await h.tap('toggle-motion');await h.capture(`shared-menu-toggled-${width}`);
+  assert.deepEqual((await h.state()).ui.preferences,{music:false,sound:false,reducedMotion:true});
+  await h.tapAt({x:5,y:250});assert.equal((await h.state()).ui.panel,'menu');assert.deepEqual((await h.state()).session,before);
+  await h.tap('continue');assert.deepEqual((await h.state()).session,before);
+ });
  for(const [width,height]of [[390,844],[430,932]])await scenario(`size-${width}`,{width,height},async h=>{
   await h.open('signal:01');await h.tap('guide-close');const grid=(await h.state()).painted.board.grid;assert.equal(grid.w,366);assert.equal(grid.h,width===390?365:453);assert.equal((await h.state()).ui.guide,null);assert.equal((await h.state()).painted.board.copper.length,6);await h.capture(`s01-4of7-${width}x${height}`);
  });
  assert.deepEqual(errors,[]);
- const sourceFiles=['runtime.js','presentation.js','art.js','board.js','layout.js','tutorial.js','build.mjs','browser-harness.html','finish-components.js'],sourceHashes={};
+ const sourceFiles=['runtime.js','presentation.js','art.js','board.js','layout.js','tutorial.js','build.mjs','browser-harness.html','finish-components.js','../../demo/settings-panel.js','../../demo/settings-art.js'],sourceHashes={};
  for(const file of sourceFiles)sourceHashes[file]=createHash('sha256').update(await fs.readFile(new URL(file,import.meta.url))).digest('hex');
- const report={entry:'spikes/wechat-signal/preview · standalone WeChat preview in Chromium',head:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),dirty:true,viewport:'320x568 primary, including 34 px bottom safety and capsule center y=42; 390x844 and 430x932 layout checks',input:'CDP touch events; isolated localStorage; no state injection except a valid S01/S02 unlock record for S03',sourceHashes,results,screenshots,errors};
+ const report={entry:'spikes/wechat-signal/preview · standalone WeChat preview in Chromium',head:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),dirty:true,viewport:'320x568 primary, including 34 px bottom safety and capsule center y=42; 390x844 and 430x932 layout checks',input:'CDP touch events; isolated localStorage; no state injection except a valid S01/S02 unlock record for S03',sourceHashes,selectedScenarios,results,screenshots,errors};
  await fs.writeFile(new URL('verification.json',output),JSON.stringify(report,null,2));console.log(JSON.stringify({output:output.pathname,scenes:results.length,errors},null,2));
 }finally{await browser.close();}

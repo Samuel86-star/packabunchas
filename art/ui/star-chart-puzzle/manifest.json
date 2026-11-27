@@ -1,0 +1,839 @@
+{
+  "kind": "star-chart-godot-2x-painted-raster-art",
+  "coordinates": "2x texels for slice/aperture margins, top left origin; anchors normalized",
+  "styleAnchor": {
+    "file": "art/concepts/star-chart-puzzle/board/style-anchor-concept.png",
+    "bytes": 1471092,
+    "sha256": "dc28f3391707f818811a85c79e48cc59e612e0c5f206e0b9220d9b53be50a935",
+    "pixelSize": [
+      768,
+      1376
+    ]
+  },
+  "recipe": {
+    "file": "art/ui/star-chart-puzzle/source/build.py",
+    "bytes": 20357,
+    "sha256": "9ffc8bd6f00e5d51d41d24103deafcf4b50686f0d58dd1d9166b9255f7718fa6"
+  },
+  "generationPrompts": {
+    "file": "art/ui/star-chart-puzzle/source/prompts.md",
+    "bytes": 7799,
+    "sha256": "7cfdfe05fef6eb2d25d583b8486d3b5b8d1dc3bd515ba2acd5ff246ee146eb82"
+  },
+  "assets": [
+    {
+      "id": "chart_brass_frame",
+      "file": "art/ui/star-chart-puzzle/chart_brass_frame@2x.png",
+      "bytes": 89674,
+      "sha256": "ff516e25983cd413e142af3d227620735b90783e5ff7ab9d5d0e9443a6ef0d12",
+      "pixelSize": [
+        700,
+        876
+      ],
+      "sources": [
+        {
+          "file": "art/ui/star-chart-puzzle/source/brass-frame.png",
+          "bytes": 982242,
+          "sha256": "ae863b1cc2cee246a0fba9d1dc2c53d4f65134a7f757b94c2469347eb90797d0",
+          "pixelSize": [
+            1086,
+            1448
+          ]
+        }
+      ],
+      "pixelRatio": 2,
+      "hasAlpha": true,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        700,
+        876
+      ],
+      "anchorNormalized": [
+        0,
+        0
+      ],
+      "textBaked": false,
+      "sliceLTRB": [
+        58,
+        58,
+        58,
+        58
+      ],
+      "apertureInsetsLTRB": [
+        14,
+        14,
+        14,
+        14
+      ],
+      "artworkHoldDownCornerDepthMaxLogical": 8,
+      "rimStrategy": "Extend decorative edge 1–2 px within published board-to-plaque clearance"
+    },
+    {
+      "id": "tray_box_frame",
+      "file": "art/ui/star-chart-puzzle/tray_box_frame@2x.png",
+      "bytes": 257242,
+      "sha256": "672afc522ca5acdfc17890f05b7596064c514bbaa48d68de6ebbc72812e6d232",
+      "pixelSize": [
+        700,
+        236
+      ],
+      "sources": [
+        {
+          "file": "art/ui/star-chart-puzzle/source/saddle-tray.png",
+          "bytes": 2780062,
+          "sha256": "b22649677634edfa58f45cdb19507573e0f88f02b23bd63c97a3aa4a540c132f",
+          "pixelSize": [
+            2200,
+            715
+          ]
+        }
+      ],
+      "pixelRatio": 2,
+      "hasAlpha": true,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        700,
+        236
+      ],
+      "anchorNormalized": [
+        0,
+        0
+      ],
+      "textBaked": false,
+      "sliceLTRB": [
+        56,
+        42,
+        56,
+        42
+      ],
+      "apertureInsetsLTRB": [
+        24,
+        16,
+        24,
+        16
+      ],
+      "sharedRegistration": "tray_linen_inlay"
+    },
+    {
+      "id": "tray_linen_inlay",
+      "file": "art/ui/star-chart-puzzle/tray_linen_inlay@2x.png",
+      "bytes": 263954,
+      "sha256": "3ae915ed23a6a62319d5abbaf0dab9fbba4783097317d60bc3b0de026d76cef7",
+      "pixelSize": [
+        700,
+        236
+      ],
+      "sources": [
+        {
+          "file": "art/ui/star-chart-puzzle/source/saddle-tray.png",
+          "bytes": 2780062,
+          "sha256": "b22649677634edfa58f45cdb19507573e0f88f02b23bd63c97a3aa4a540c132f",
+          "pixelSize": [
+            2200,
+            715
+          ]
+        }
+      ],
+      "pixelRatio": 2,
+      "hasAlpha": true,
+      "alphaBoundsLTRB": [
+        19,
+        11,
+        681,
+        225
+      ],
+      "anchorNormalized": [
+        0,
+        0
+      ],
+      "textBaked": false,
+      "sliceLTRB": [
+        56,
+        42,
+        56,
+        42
+      ],
+      "sharedRegistration": "tray_box_frame",
+      "interiorInsetsLogicalLTRB": [
+        12,
+        8,
+        12,
+        8
+      ]
+    },
+    {
+      "id": "goal_paper_card",
+      "file": "art/ui/star-chart-puzzle/goal_paper_card@2x.png",
+      "bytes": 136592,
+      "sha256": "e0b6fed3bf4266b2e6fc8ff0b26deb4af0b9ab4632d1a71e52a5193130c4bf10",
+      "pixelSize": [
+        700,
+        120
+      ],
+      "sources": [
+        {
+          "file": "art/ui/star-chart-puzzle/source/parchment-atlas.png",
+          "bytes": 2201533,
+          "sha256": "4de8028353de30f6b61be7639875e5cf7fc406792dc7820e5376cda735b77351",
+          "pixelSize": [
+            1086,
+            1448
+          ]
+        }
+      ],
+      "pixelRatio": 2,
+      "hasAlpha": true,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        700,
+        120
+      ],
+      "anchorNormalized": [
+        0,
+        0
+      ],
+      "textBaked": false,
+      "sliceLTRB": [
+        31,
+        21,
+        31,
+        21
+      ]
+    },
+    {
+      "id": "tray_plaque_brass",
+      "file": "art/ui/star-chart-puzzle/tray_plaque_brass@2x.png",
+      "bytes": 15435,
+      "sha256": "53617d05b14a0446b2717b83cfd77b1f4f66500170ff16c7f777c47f4b0ea719",
+      "pixelSize": [
+        268,
+        40
+      ],
+      "sources": [
+        {
+          "file": "art/ui/star-chart-puzzle/source/parchment-atlas.png",
+          "bytes": 2201533,
+          "sha256": "4de8028353de30f6b61be7639875e5cf7fc406792dc7820e5376cda735b77351",
+          "pixelSize": [
+            1086,
+            1448
+          ]
+        }
+      ],
+      "pixelRatio": 2,
+      "hasAlpha": true,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        268,
+        40
+      ],
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ],
+      "textBaked": false,
+      "sliceLTRB": [
+        35,
+        12,
+        35,
+        12
+      ]
+    },
+    {
+      "id": "paper_small_button",
+      "file": "art/ui/star-chart-puzzle/paper_small_button@2x.png",
+      "bytes": 15701,
+      "sha256": "a8ccc4485105d8532bc1d98680290071556c48216db87097a3395f89644d9186",
+      "pixelSize": [
+        112,
+        88
+      ],
+      "sources": [
+        {
+          "file": "art/ui/star-chart-puzzle/source/parchment-atlas.png",
+          "bytes": 2201533,
+          "sha256": "4de8028353de30f6b61be7639875e5cf7fc406792dc7820e5376cda735b77351",
+          "pixelSize": [
+            1086,
+            1448
+          ]
+        }
+      ],
+      "pixelRatio": 2,
+      "hasAlpha": true,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        112,
+        88
+      ],
+      "anchorNormalized": [
+        0,
+        0
+      ],
+      "textBaked": false,
+      "sliceLTRB": [
+        24,
+        24,
+        24,
+        24
+      ]
+    },
+    {
+      "id": "reference_frame",
+      "file": "art/ui/star-chart-puzzle/reference_frame@2x.png",
+      "bytes": 1013258,
+      "sha256": "ad518a44cd0ff67e632d2c00ae0e845a3a506d81f476525ae932a1dbb0cf3b9d",
+      "pixelSize": [
+        692,
+        1312
+      ],
+      "sources": [
+        {
+          "file": "art/ui/star-chart-puzzle/source/parchment-atlas.png",
+          "bytes": 2201533,
+          "sha256": "4de8028353de30f6b61be7639875e5cf7fc406792dc7820e5376cda735b77351",
+          "pixelSize": [
+            1086,
+            1448
+          ]
+        }
+      ],
+      "pixelRatio": 2,
+      "hasAlpha": true,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        692,
+        1312
+      ],
+      "anchorNormalized": [
+        0,
+        0
+      ],
+      "textBaked": false,
+      "sliceLTRB": [
+        30,
+        28,
+        30,
+        28
+      ]
+    },
+    {
+      "id": "complete_card",
+      "file": "art/ui/star-chart-puzzle/complete_card@2x.png",
+      "bytes": 160364,
+      "sha256": "624192b4e86fff0f4939d57208fdad5005be46412072d951052a24f307a0dde9",
+      "pixelSize": [
+        644,
+        184
+      ],
+      "sources": [
+        {
+          "file": "art/ui/star-chart-puzzle/source/parchment-atlas.png",
+          "bytes": 2201533,
+          "sha256": "4de8028353de30f6b61be7639875e5cf7fc406792dc7820e5376cda735b77351",
+          "pixelSize": [
+            1086,
+            1448
+          ]
+        },
+        {
+          "file": "art/ui/star-letter-weaving/read_star_compass@2x.png",
+          "bytes": 15513,
+          "sha256": "72a0ed89c20cfc3167855bacb42210a725ece5139b6772c070aa671d8e68489c",
+          "pixelSize": [
+            192,
+            192
+          ]
+        }
+      ],
+      "pixelRatio": 2,
+      "hasAlpha": true,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        644,
+        184
+      ],
+      "anchorNormalized": [
+        0,
+        0
+      ],
+      "textBaked": false,
+      "sliceLTRB": [
+        102,
+        32,
+        102,
+        32
+      ]
+    },
+    {
+      "id": "chart_empty_well",
+      "file": "art/ui/star-chart-puzzle/chart_empty_well@2x.png",
+      "bytes": 969221,
+      "sha256": "93a94f6b413f2da86a7444dcc83082d94fe220b86379009fff4357508d35bd84",
+      "pixelSize": [
+        700,
+        876
+      ],
+      "sources": [
+        {
+          "file": "art/ui/star-chart-puzzle/source/parchment-atlas.png",
+          "bytes": 2201533,
+          "sha256": "4de8028353de30f6b61be7639875e5cf7fc406792dc7820e5376cda735b77351",
+          "pixelSize": [
+            1086,
+            1448
+          ]
+        },
+        {
+          "file": "art/ui/star-letter-weaving/read_star_ring@2x.png",
+          "bytes": 38762,
+          "sha256": "2e40bf2516969d091f19f1dba31d548811d256b44ae6a81b92b670e087590c5f",
+          "pixelSize": [
+            448,
+            448
+          ]
+        }
+      ],
+      "pixelRatio": 2,
+      "hasAlpha": true,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        700,
+        876
+      ],
+      "anchorNormalized": [
+        0,
+        0
+      ],
+      "textBaked": false,
+      "usage": "Warm caramel vellum, stamped bearing ring and live cut contours"
+    },
+    {
+      "id": "rotate_enamel_idle",
+      "file": "art/ui/star-chart-puzzle/rotate_enamel_idle@2x.png",
+      "bytes": 8993,
+      "sha256": "749372d352eb02000ab0655ea641649b200957955b3dbe75c4096960969fcd6f",
+      "pixelSize": [
+        64,
+        64
+      ],
+      "sources": [
+        {
+          "file": "art/ui/star-chart-puzzle/source/enamel-disk.png",
+          "bytes": 1825149,
+          "sha256": "166c5b8f69d4d0d0b6d5df0feca18707fe9149c78e91251a6cc212ed42237726",
+          "pixelSize": [
+            1254,
+            1254
+          ]
+        }
+      ],
+      "pixelRatio": 2,
+      "hasAlpha": true,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ],
+      "textBaked": false,
+      "visibleDiameterLogical": {
+        "320": 28,
+        "390": 32
+      },
+      "touchSizeLogical": [
+        44,
+        44
+      ],
+      "pressedFaceOffsetLogicalY": 0,
+      "state": "idle"
+    },
+    {
+      "id": "rotate_enamel_pressed",
+      "file": "art/ui/star-chart-puzzle/rotate_enamel_pressed@2x.png",
+      "bytes": 8774,
+      "sha256": "40c972c01bfbff4d6413695dfeb452ded7fadf1dde611e97550baa806567d0d5",
+      "pixelSize": [
+        64,
+        64
+      ],
+      "sources": [
+        {
+          "file": "art/ui/star-chart-puzzle/source/enamel-disk.png",
+          "bytes": 1825149,
+          "sha256": "166c5b8f69d4d0d0b6d5df0feca18707fe9149c78e91251a6cc212ed42237726",
+          "pixelSize": [
+            1254,
+            1254
+          ]
+        }
+      ],
+      "pixelRatio": 2,
+      "hasAlpha": true,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ],
+      "textBaked": false,
+      "visibleDiameterLogical": {
+        "320": 28,
+        "390": 32
+      },
+      "touchSizeLogical": [
+        44,
+        44
+      ],
+      "pressedFaceOffsetLogicalY": 1,
+      "state": "pressed"
+    },
+    {
+      "id": "return_teal_idle",
+      "file": "art/ui/star-chart-puzzle/return_teal_idle@2x.png",
+      "bytes": 47525,
+      "sha256": "b3aaf89bd5943c6cb7ac474c460b232181664e6bb78878a8b50afe5b19167dd1",
+      "pixelSize": [
+        480,
+        96
+      ],
+      "sources": [
+        {
+          "file": "art/ui/star-chart-puzzle/source/enamel-disk.png",
+          "bytes": 1825149,
+          "sha256": "166c5b8f69d4d0d0b6d5df0feca18707fe9149c78e91251a6cc212ed42237726",
+          "pixelSize": [
+            1254,
+            1254
+          ]
+        }
+      ],
+      "pixelRatio": 2,
+      "hasAlpha": true,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        480,
+        96
+      ],
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ],
+      "textBaked": false,
+      "sliceLTRB": [
+        49,
+        24,
+        49,
+        24
+      ],
+      "facePressOffsetLogicalY": 0,
+      "state": "idle"
+    },
+    {
+      "id": "return_teal_pressed",
+      "file": "art/ui/star-chart-puzzle/return_teal_pressed@2x.png",
+      "bytes": 46220,
+      "sha256": "c3fb730fd53dd652af9c8073b82d4d3a3471c34debf83266375935434942c9e8",
+      "pixelSize": [
+        480,
+        96
+      ],
+      "sources": [
+        {
+          "file": "art/ui/star-chart-puzzle/source/enamel-disk.png",
+          "bytes": 1825149,
+          "sha256": "166c5b8f69d4d0d0b6d5df0feca18707fe9149c78e91251a6cc212ed42237726",
+          "pixelSize": [
+            1254,
+            1254
+          ]
+        }
+      ],
+      "pixelRatio": 2,
+      "hasAlpha": true,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        480,
+        96
+      ],
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ],
+      "textBaked": false,
+      "sliceLTRB": [
+        49,
+        24,
+        49,
+        24
+      ],
+      "facePressOffsetLogicalY": 1,
+      "state": "pressed"
+    },
+    {
+      "id": "chart_route_ribbon",
+      "file": "art/ui/star-chart-puzzle/chart_route_ribbon@2x.png",
+      "bytes": 1690,
+      "sha256": "281b8ac1e8b26f9f3a30d012898f9e1a3982135306a1f8ea35850b9a99bec294",
+      "pixelSize": [
+        192,
+        64
+      ],
+      "sources": [],
+      "pixelRatio": 2,
+      "hasAlpha": true,
+      "alphaBoundsLTRB": [
+        2,
+        1,
+        190,
+        63
+      ],
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ],
+      "textBaked": false,
+      "tileAxis": "x",
+      "maxOpacity": 0.55,
+      "composite": "source-over",
+      "clip": "board-inner"
+    },
+    {
+      "id": "chart_star_glow",
+      "file": "art/ui/star-chart-puzzle/chart_star_glow@2x.png",
+      "bytes": 7354,
+      "sha256": "b81c78e018cb96902dfa924989585b81bcef94a4789131456969b0e7a16ac1e2",
+      "pixelSize": [
+        128,
+        128
+      ],
+      "sources": [],
+      "pixelRatio": 2,
+      "hasAlpha": true,
+      "alphaBoundsLTRB": [
+        4,
+        4,
+        124,
+        124
+      ],
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ],
+      "textBaked": false,
+      "maxOpacity": 0.46,
+      "composite": "source-over",
+      "clip": "board-inner"
+    },
+    {
+      "id": "chart_sparkle",
+      "file": "art/ui/star-chart-puzzle/chart_sparkle@2x.png",
+      "bytes": 1059,
+      "sha256": "f5ab1dfceea1d701eecf0cde525e7eeb22b634c4b460c893c51baff6552e1c59",
+      "pixelSize": [
+        48,
+        48
+      ],
+      "sources": [],
+      "pixelRatio": 2,
+      "hasAlpha": true,
+      "alphaBoundsLTRB": [
+        4,
+        4,
+        44,
+        44
+      ],
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ],
+      "textBaked": false,
+      "maxOpacity": 0.57,
+      "composite": "source-over",
+      "clip": "board-inner"
+    },
+    {
+      "id": "astrolabe_outer_ring",
+      "file": "art/ui/star-chart-puzzle/astrolabe_outer_ring@2x.png",
+      "bytes": 106325,
+      "sha256": "7e3d6991b8eb2557b732480f47bc2f9a3acf7fa1e46ad22b4d38e3c4a84ff340",
+      "pixelSize": [
+        512,
+        512
+      ],
+      "sources": [
+        {
+          "file": "art/ui/star-chart-puzzle/source/enamel-disk.png",
+          "bytes": 1825149,
+          "sha256": "166c5b8f69d4d0d0b6d5df0feca18707fe9149c78e91251a6cc212ed42237726",
+          "pixelSize": [
+            1254,
+            1254
+          ]
+        }
+      ],
+      "pixelRatio": 2,
+      "hasAlpha": true,
+      "alphaBoundsLTRB": [
+        5,
+        5,
+        509,
+        509
+      ],
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ],
+      "textBaked": false,
+      "layer": 18,
+      "clip": "behind-board",
+      "rotationDirection": "clockwise",
+      "scaleTickCount": 84,
+      "compassStarCount": 4,
+      "geometry": "96 divisions; 3 at each cardinal replaced by a compass star"
+    },
+    {
+      "id": "astrolabe_inner_arc",
+      "file": "art/ui/star-chart-puzzle/astrolabe_inner_arc@2x.png",
+      "bytes": 60788,
+      "sha256": "22d7003eb6c215889ffc626897ef4a42c7a99fcbbae72b8555a25e6a8ca73ac1",
+      "pixelSize": [
+        448,
+        448
+      ],
+      "sources": [
+        {
+          "file": "art/ui/star-chart-puzzle/source/enamel-disk.png",
+          "bytes": 1825149,
+          "sha256": "166c5b8f69d4d0d0b6d5df0feca18707fe9149c78e91251a6cc212ed42237726",
+          "pixelSize": [
+            1254,
+            1254
+          ]
+        }
+      ],
+      "pixelRatio": 2,
+      "hasAlpha": true,
+      "alphaBoundsLTRB": [
+        19,
+        19,
+        422,
+        429
+      ],
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ],
+      "textBaked": false,
+      "layer": 18,
+      "clip": "behind-board",
+      "rotationDirection": "counterclockwise",
+      "orbitArcCount": 2,
+      "constellationDotCount": 8
+    },
+    {
+      "id": "chart_sheen_sweep",
+      "file": "art/ui/star-chart-puzzle/chart_sheen_sweep@2x.png",
+      "bytes": 29083,
+      "sha256": "f64d33ca155dd6025ac911f0e0f65a4b7a76d35f6e4b2512499ca0f153d30a40",
+      "pixelSize": [
+        256,
+        512
+      ],
+      "sources": [],
+      "pixelRatio": 2,
+      "hasAlpha": true,
+      "alphaBoundsLTRB": [
+        1,
+        2,
+        255,
+        510
+      ],
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ],
+      "textBaked": false,
+      "composite": "source-over",
+      "clip": "board-inner-or-return-button",
+      "layer": 35,
+      "maxOpacity": 0.78,
+      "coreColor": "#FFF0C8",
+      "haloColor": "#E8A842",
+      "haloOpacity": 0.45,
+      "tiltDegreesFromVertical": 30,
+      "transparentEdge": true
+    },
+    {
+      "id": "observatory_wax_seal",
+      "file": "art/ui/star-chart-puzzle/observatory_wax_seal@2x.png",
+      "bytes": 63763,
+      "sha256": "1a429bd2144a7b9c10d8ee5e63e17d3b4c1469b15476b93f19c15861eecb6750",
+      "pixelSize": [
+        256,
+        256
+      ],
+      "sources": [
+        {
+          "file": "art/ui/star-chart-puzzle/source/enamel-disk.png",
+          "bytes": 1825149,
+          "sha256": "166c5b8f69d4d0d0b6d5df0feca18707fe9149c78e91251a6cc212ed42237726",
+          "pixelSize": [
+            1254,
+            1254
+          ]
+        },
+        {
+          "file": "art/ui/star-chart-puzzle/source/parchment-atlas.png",
+          "bytes": 2201533,
+          "sha256": "4de8028353de30f6b61be7639875e5cf7fc406792dc7820e5376cda735b77351",
+          "pixelSize": [
+            1086,
+            1448
+          ]
+        }
+      ],
+      "pixelRatio": 2,
+      "hasAlpha": true,
+      "alphaBoundsLTRB": [
+        18,
+        12,
+        244,
+        237
+      ],
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ],
+      "textBaked": false,
+      "layer": 68,
+      "logicalDiameter": {
+        "320": 48,
+        "390": 58
+      },
+      "lightDirection": "upper-left",
+      "material": "organic vermilion wax, embossed aged brass, gold eight-point observatory rose",
+      "starPointCount": 8,
+      "clip": "none",
+      "usage": "completion card upper-right; keep live heading and return button clear"
+    }
+  ]
+}

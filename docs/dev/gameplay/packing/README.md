@@ -6,6 +6,7 @@
 
 ## 当前接入方案
 
+- P04 的机库布局由 `demo/packing-hangar.js` 提供，绘制和命中共享棋盘与原槽定位。资源从[机库定稿原画](../../../../art/backgrounds/packing/hangar-master.md)导出，浏览器与微信使用相同图层。微信 `packing-hangar-assets` 在 P04 进入时按需加载，场景和船壳就绪后再显示编辑盘。实际触控范围见[P04 接入验收](../../../review/gameplay/packing/development-handoff.md#p04-机库接入)。
 - `demo/packing-art.js`把生产清单投影到现有journal资源链，`packing-view.js`读取真实题目、可见页、选中、拖放、提示版本和规则投影；`packing-draw.js`提取生产绘制，运行包不带预览分镜或测试fixtures。
 - 正式绘制使用微信实际注册返回的字体family；生产预览仍使用自身字体别名，不据此跳过运行字体检查。
 - 船壳与布纹继续走journal分包；纸签、候船口袋和带变体裁切的皮革图集走既有journey分包，按清单选择路径。二者分别验证原预算，未提高上限。素材由 `assets/art/journal-source/play/packing/build-materials.mjs` 重建，再走journal导出和微信构建。

@@ -1,8 +1,12 @@
+import {PACKING_ROUTE_ASSETS} from './packing-route.js';
+import {PACKING_ROUTE_MOTION_ASSETS} from './packing-route-spine.js';
+import * as packingSpine from './tools/working-dock-hero/vendor/spine-canvas.mjs';
 import {PACKING_CAMPAIGN} from './packing-campaign.js';
 import {createGame} from './controller.js';
 import {makeRenderer,W,H} from './render.js';
 import {ART_ASSETS,loadGameArt} from './art-assets.js';
 import {JOURNAL_ART_ASSETS} from './journal-art.js';
+import {PACKING_HANGAR_ASSETS} from './packing-hangar.js';
 import {setLinkedMaterial} from './linked-materials.js';
 import {createGameAudio} from './audio.js';
 const catalog=PACKING_CAMPAIGN;
@@ -13,7 +17,7 @@ const canvas=document.querySelector('canvas'),controls=document.querySelector('#
 if(catalog?.ui)document.body.classList.add('production-game');
 // Geometry belongs to resize, never to the pointer/animation hot path.
 let canvasBounds=canvas.getBoundingClientRect();
-const renderer=makeRenderer(canvas,{createSurface:()=>document.createElement('canvas'),catalog,...(catalog?.ui?{touchOnly:true,viewport:()=>({width:canvasBounds.width,height:canvasBounds.height,pixelRatio:devicePixelRatio})}:{})});let controlSignature='',controlContentSignature='';
+const renderer=makeRenderer(canvas,{createSurface:()=>document.createElement('canvas'),catalog,packingSpine,...(catalog?.ui?{touchOnly:true,viewport:()=>({width:canvasBounds.width,height:canvasBounds.height,pixelRatio:devicePixelRatio})}:{})});let controlSignature='',controlContentSignature='';
 const controlBoxes=new WeakMap();
 let capturedRoute=null,routeControls=false;
 let storage;try{storage=window.localStorage;}catch{storage={getItem(){throw Error('Storage unavailable');},setItem(){throw Error('Storage unavailable');}};}
@@ -36,7 +40,7 @@ function syncControls(specs,action){
   // The captured pointer goes directly to Canvas during a pan. Reconcile
   // accessibility nodes once it ends, not as islands cross the clip boundary.
   if(capturedRoute!==null)return;
-  routeControls=specs.some(s=>s.id==='route-up');
+  routeControls=specs.some(s=>s.id==='route-up'||s.routeNode);
   const vp=catalog?.ui?renderer.getViewport():null;
   const signature=JSON.stringify([specs,vp]);if(signature===controlSignature)return;controlSignature=signature;
   const contentSignature=JSON.stringify(specs.map(({x,y,w,h,...content})=>content));
@@ -103,8 +107,8 @@ async function loadDisplayFont(){
 }
 loadJournalFont();loadPackingFont();loadDisplayFont();
 artLoader=loadGameArt({createImage:()=>new Image(),initialIds:[],
-  assets:[...ART_ASSETS,...JOURNAL_ART_ASSETS,{id:'boarding-console',file:'boarding-console.png'}],
-  resolve:(file,id)=>new URL(id==='boarding-console'?'../assets/art/linked-native/linked-materials/'+file:(id.startsWith('journal-')||id.startsWith('pk-'))?'../assets/art/journal-native/'+file:'../assets/art/p1/'+file,import.meta.url).href,
+  assets:[...ART_ASSETS,...JOURNAL_ART_ASSETS,...PACKING_HANGAR_ASSETS,...PACKING_ROUTE_ASSETS,...PACKING_ROUTE_MOTION_ASSETS,{id:'boarding-console',file:'boarding-console.png'}],
+  resolve:(file,id)=>new URL(id.startsWith('packing-route-')?'../'+[...PACKING_ROUTE_ASSETS,...PACKING_ROUTE_MOTION_ASSETS].find(a=>a.id===id).source:id.startsWith('pk-hangar-')?'./assets/packing/hangar/'+file:id==='boarding-console'?'../assets/art/linked-native/linked-materials/'+file:(id.startsWith('journal-')||id.startsWith('pk-'))?'../assets/art/journal-native/'+file:'../assets/art/p1/'+file,import.meta.url).href,
   onAsset:(id,image)=>{renderer.setArtAsset(id,image);if(id==='boarding-console')setLinkedMaterial(id,image);},onState:reportArt});
 renderer.setResourceLoader(artLoader);
 function point(e){const b=canvasBounds;if(catalog?.ui)return renderer.screenToGame({x:e.clientX-b.left,y:e.clientY-b.top});return {x:(e.clientX-b.left)/b.width*W,y:(e.clientY-b.top)/b.height*H};}

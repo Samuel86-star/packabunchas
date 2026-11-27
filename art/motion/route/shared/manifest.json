@@ -1,0 +1,66 @@
+{
+  "key": "shared_node",
+  "status": "pending",
+  "native_source_delivered": false,
+  "editor_version": null,
+  "json_format": "4.2",
+  "runtime": "repository Spine Canvas 4.2.119",
+  "source": "demo/tools/packing-route-recompose/route-preview.js: hangingLock/statusLatch/check",
+  "raster_scale": 2,
+  "root_anchor": "badge centre; native pixels, Y up",
+  "display_scale": 0.5,
+  "check_anchor_display_px": [
+    22.7,
+    20.1
+  ],
+  "lock_anchor_display_px": [
+    23,
+    22
+  ],
+  "maximum_shackle_lift_display_px": 1.2,
+  "atlas_size_px": [
+    256,
+    64
+  ],
+  "required_animations": [
+    "node_check_reveal",
+    "node_unlock"
+  ],
+  "static_animations": [
+    "stable_complete",
+    "stable_locked",
+    "stable_available"
+  ],
+  "files": {
+    "source.mjs": {
+      "sha256": "8575f6739ee5ff0460e843e1ea3b32980f66e2a60e542334b5f8cb239a7f4bf4"
+    },
+    "shared_node.json": {
+      "sha256": "282826b5034759e5d16ea1e4fa9aa42ed63171878f262e5b9f20f105e17a1608"
+    },
+    "shared_node.import.json": {
+      "sha256": "282826b5034759e5d16ea1e4fa9aa42ed63171878f262e5b9f20f105e17a1608"
+    },
+    "shared_node.atlas": {
+      "sha256": "745321f583d6ade1cf380f325903a370cdd8e699ab104a3db235e2d8a5989abc"
+    },
+    "shared_node.png": {
+      "sha256": "076dfc27c4edb4210e745894faaff12dd222b476b79b635096fbaaaf2c7a520f"
+    },
+    "images/check.png": {
+      "sha256": "87ea3914b71441f11cc1507ab60a3699d4352d9fc9149d8c990e79413be88576"
+    },
+    "images/checkLight.png": {
+      "sha256": "6da1e73fc121e15875bc7f9ec0512c6b209770ed4c82bc7bef23cf9b44201cbf"
+    },
+    "images/lockShadow.png": {
+      "sha256": "3d00cb72e9f9ae382483696e286d16f2daf36debe4659a113f6afba2e132a0a5"
+    },
+    "images/lockShackle.png": {
+      "sha256": "fc4370bb825b2a5d2edeb57e79335a516f84ae5f4dba2bb0517d8720b5a2e46a"
+    },
+    "images/lockBody.png": {
+      "sha256": "3c35df1a1e88d17891d47b9ac761f205c07d8f200ae5b816120244216cd65989"
+    }
+  }
+}

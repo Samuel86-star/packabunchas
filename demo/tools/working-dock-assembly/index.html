@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>船坞装配 · Spine 小样</title>
+<style>
+  :root { color-scheme: dark; font-family: system-ui, sans-serif; color: #f4e5cd; background: #171a20; }
+  * { box-sizing: border-box; }
+  body { width: min(100% - 28px, 720px); margin: 32px auto 48px; }
+  h1 { font-size: clamp(23px, 5vw, 32px); margin: 0 0 18px; }
+  #stage { display: grid; place-items: center; min-height: 180px; background: #101318; border: 1px solid #554536; }
+  canvas { display: block; width: min(100%, 650px); height: auto; }
+  #stage.phone canvas { width: min(100%, 221.04px); }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+  button, select { font: inherit; color: inherit; background: #272323; border: 1px solid #795c40; border-radius: 5px; padding: 7px 11px; }
+  input { min-width: 100px; flex: 1; accent-color: #dca16a; }
+  output { min-width: 4.8ch; font-variant-numeric: tabular-nums; }
+  #status { color: #bbab96; min-height: 1.5em; }
+</style>
+<main>
+  <h1>船坞装配 · Spine 小样</h1>
+  <div id="stage"><canvas width="650" height="518" aria-label="飞船与机械臂独立装配演示"></canvas></div>
+  <div class="controls">
+    <label>图层 <select id="view">
+      <option value="motion">装配动作</option>
+      <option value="plate">洁净泊位</option>
+      <option value="setup">静态回拼</option>
+      <option value="rig">独立模块</option>
+    </select></label>
+    <label><input type="checkbox" id="phone"> 小屏比例</label>
+  </div>
+  <div class="controls">
+    <button type="button" id="play">暂停</button>
+    <input type="range" id="time" min="0" max="2.85" step="0.01" value="0" aria-label="装配时间">
+    <output id="elapsed">0.00 s</output>
+  </div>
+  <p id="status" role="status">正在载入 Spine 运行库</p>
+</main>
+<script type="module" src="./preview.js"></script>
+</html>

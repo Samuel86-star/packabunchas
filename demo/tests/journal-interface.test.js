@@ -93,14 +93,13 @@ for(const [width,height] of devices)test(`loaded journal controls fit and do not
  }finally{game.destroy();}
 });
 
-for(const [width,height] of packingDevices)test(`production packing controls and nested menus fit at ${width}×${height}`,()=>{
+for(const [width,height] of packingDevices)test(`production packing controls and shared menus fit at ${width}×${height}`,()=>{
  const {h,game}=loadedFixture(width,height),check=name=>assertControls(game,`${width}×${height} packing ${name}`);
  try{
   click(h,game,'home-continue');check('play');click(h,game,'menu');check('menu');
-  click(h,game,'modal-2');assert.equal(game.getState().modal,'settings');check('settings');
-  click(h,game,'modal-close');assert.equal(game.getState().modal,'menu');
-  click(h,game,'modal-1');assert.equal(game.getState().modal,null);check('inline rules');
-  click(h,game,'teaching-collapse');click(h,game,'menu');click(h,game,'modal-3');
+  click(h,game,'modal-sound');assert.equal(game.getState().modal,'menu');check('preferences in menu');
+  click(h,game,'modal-rules');assert.equal(game.getState().modal,null);check('inline rules');
+  click(h,game,'teaching-collapse');click(h,game,'menu');click(h,game,'modal-restart-confirm');
   assert.equal(game.getState().modal,'restart-confirm');check('restart confirmation');
  }finally{game.destroy();}
 });
@@ -115,7 +114,7 @@ for(const [width,height] of packingDevices)test(`six former challenges remain sl
 
 // The approved lobby keeps its independent title, island, CTA, teaser and nav.
 // Height pressure reduces illustration/whitespace without squeezing controls.
-for(const [width,height,padding,rowHeight] of [[320,480,18,44],[320,568,18,46],[390,844,24,56],[430,932,24,56]])test(`reference CTA and settings row proportions at ${width}×${height}`,()=>{
+for(const [width,height] of [[320,480],[320,568],[390,844],[430,932]])test(`reference CTA and settings row proportions at ${width}×${height}`,()=>{
  const f=loadedFixture(width,height),{h,game}=f;
  try{
   const button=id=>bounds(game,game.getState().buttons.find(b=>b.id===id));
@@ -141,9 +140,14 @@ for(const [width,height,padding,rowHeight] of [[320,480,18,44],[320,568,18,46],[
   assert(Math.abs(p.menu.visual.y+p.menu.visual.h/2-40)<.001,'38px paper menu is centered exactly on the native capsule');
   assert(p.title.y>=nav.y+nav.h+7.999,'title clears the native touch row');
   click(h,game,'menu');
-  const rows=['modal-music','modal-sound','modal-motion'].map(button),v=game.getViewport(),inset=(width<360?10:13)+padding;
-  for(const r of rows){assert(Math.abs(r.x-v.offsetX-inset)<.01,'rows share paper content inset');assert(Math.abs(r.w-(390*v.scale-2*inset))<.01,'rows share parent width');assert(Math.abs(r.h-(height===480?44:width<360?48:64))<.01,'preference row height follows size class');}
-  for(let i=1;i<rows.length;i++)assert(rows[i].y>=rows[i-1].y+rows[i-1].h-.01,'shared preference touch rows never overlap');
+  const rows=['modal-music','modal-sound','modal-motion'].map(button);
+  const cardScale=(width-32)/260;
+  for(const r of rows){
+   assert(Math.abs(r.x+r.w/2-width/2)<.01,'preference row stays centered');
+   assert(Math.abs(r.w-230*cardScale)<.01,'the row grows with the card');
+   assert(Math.abs(r.h-44*cardScale)<.01,'the full enlarged row responds to touch');
+  }
+  for(let i=1;i<rows.length;i++)assert(Math.abs(rows[i].y-rows[i-1].y-rows[i-1].h-8*cardScale)<.01,'scaled row gaps stay intact');
  }finally{game.destroy();}
 });
 
@@ -224,9 +228,9 @@ for(const [width,height]of packingDevices)test(`packing navigation is return the
   assert.equal(back.x,width<=320?12:16);assert.equal(back.y,menu.y);assert(menu.x-back.x-back.w>=7.99);assert.equal(back.w,44);assert.equal(menu.w,44);
   assert(!game.getState().buttons.some(b=>['rules','restart-level','return'].includes(b.id)));
   const before=game.getState().pieces,returnMode=game.getState().packing.context.returnMode;
-  click(h,game,'menu');click(h,game,'modal-3');assert.equal(game.getState().modal,'restart-confirm');
+  click(h,game,'menu');click(h,game,'modal-restart-confirm');assert.equal(game.getState().modal,'restart-confirm');
   click(h,game,'modal-0');assert.equal(game.getState().modal,'menu');assert.deepEqual(game.getState().pieces,before);
-  click(h,game,'modal-0');click(h,game,'back');assert.equal(game.getState().mode,returnMode);
+  click(h,game,'modal-resume');click(h,game,'back');assert.equal(game.getState().mode,returnMode);
  }finally{game.destroy();}
 });
 
@@ -253,14 +257,13 @@ for(const [name,level,prepare,expected,station,action] of [
  }finally{game.destroy();}
 });
 
-for(const entry of [null,'home-route','home-friends','home-album','home-continue'])test(`shared settings and packing parent menu retain distinct actions: ${entry??'home'}`,()=>{
+for(const entry of [null,'home-route','home-friends','home-album','home-continue'])test(`shared browsing settings and packing menu retain distinct actions: ${entry??'home'}`,()=>{
  const {h,game}=loadedFixture();try{
   if(entry)click(h,game,entry);click(h,game,'menu');
   if(entry==='home-continue'){
-   assert.deepEqual(game.getState().buttons.filter(b=>/^modal-\d+$/.test(b.id)).map(b=>b.label),['继续游戏','玩法说明','航行设置','重玩本关']);
-   click(h,game,'modal-2');assert.equal(game.getState().modal,'settings');
-   assert.deepEqual(game.getState().buttons.filter(b=>/^modal-\d+$/.test(b.id)).map(b=>b.label.split(' · ')[0]),['音乐','音效','轻动效','返回菜单']);
-   click(h,game,'modal-close');assert.equal(game.getState().modal,'menu');click(h,game,'modal-0');click(h,game,'back');assert.equal(game.getState().mode,'home');
+   assert.deepEqual(game.getState().buttons.map(b=>b.id),['modal-music','modal-sound','modal-motion','modal-rules','modal-restart-confirm','modal-resume']);
+   assert.deepEqual(game.getState().buttons.map(b=>b.label),['音乐','音效','减少动态效果','玩法说明','重玩本关','返回游戏']);
+   click(h,game,'modal-sound');assert.equal(game.getState().modal,'menu');click(h,game,'modal-resume');click(h,game,'back');assert.equal(game.getState().mode,'home');
   }else{
    const buttons=game.getState().buttons;
    assert(!buttons.some(b=>['modal-home','modal-chapter','modal-rules','preview-route','modal-restart-confirm'].includes(b.id)));

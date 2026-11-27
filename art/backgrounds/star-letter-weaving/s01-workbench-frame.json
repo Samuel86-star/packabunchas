@@ -1,0 +1,31 @@
+{
+  "reference": "s01-workbench-concept.png",
+  "reference_size_px": [
+    853,
+    1844
+  ],
+  "production_target_size_px": [
+    1440,
+    3116
+  ],
+  "pixel_ratio": 2,
+  "core_rect_px": [
+    0,
+    96,
+    1440,
+    2560
+  ],
+  "core_rect_logical": [
+    0,
+    48,
+    720,
+    1280
+  ],
+  "top_extension_px": 96,
+  "bottom_extension_px": 460,
+  "origin": "top_left",
+  "production_status": "native-reconstruction-delivered-art-signoff-pending",
+  "production_source": "s01-workbench-layered.svg",
+  "production_clean": "workbench_clean@2x.png",
+  "production_manifest": "production-manifest.json"
+}

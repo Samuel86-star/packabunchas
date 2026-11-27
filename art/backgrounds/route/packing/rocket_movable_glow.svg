@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="191" height="199" viewBox="1198 1084 191 199">
+<title>Native 2x packing rocket production candidate</title>
+<defs>
+<linearGradient id="ivory" x1="0" x2="1"><stop stop-color="#9b7249"/><stop offset=".10" stop-color="#d6ab73"/><stop offset=".32" stop-color="#f7d7a3"/><stop offset=".56" stop-color="#e8c99e"/><stop offset=".80" stop-color="#c7ac89"/><stop offset="1" stop-color="#6c6756"/></linearGradient>
+<linearGradient id="red" x1="0" x2="1"><stop stop-color="#713b28"/><stop offset=".20" stop-color="#ba5e37"/><stop offset=".45" stop-color="#d68553"/><stop offset=".72" stop-color="#af623e"/><stop offset="1" stop-color="#613b2a"/></linearGradient>
+<linearGradient id="brass" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#ffe09a"/><stop offset=".18" stop-color="#c88c37"/><stop offset=".46" stop-color="#aa6a24"/><stop offset=".65" stop-color="#e7b856"/><stop offset="1" stop-color="#785024"/></linearGradient>
+<linearGradient id="teal" x1="0" y1="0" x2="1" y2=".6"><stop stop-color="#6c8d7c"/><stop offset=".4" stop-color="#3d6e62"/><stop offset="1" stop-color="#244b43"/></linearGradient>
+<linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#bd7a3d"/><stop offset=".23" stop-color="#df9d54"/><stop offset=".75" stop-color="#bf7d39"/><stop offset="1" stop-color="#8b512b"/></linearGradient>
+<radialGradient id="glass" cx=".52" cy=".65" r=".65"><stop stop-color="#b87221"/><stop offset=".5" stop-color="#6b481e"/><stop offset="1" stop-color="#201f18"/></radialGradient>
+<radialGradient id="light"><stop stop-color="#fff6bb"/><stop offset=".27" stop-color="#ffda6b"/><stop offset=".6" stop-color="#e99a2e" stop-opacity=".5"/><stop offset="1" stop-color="#ed9c3d" stop-opacity="0"/></radialGradient>
+<linearGradient id="inside" x1="0" x2="1"><stop stop-color="#463426"/><stop offset=".45" stop-color="#a66c34"/><stop offset="1" stop-color="#c28e46"/></linearGradient>
+<filter id="shadow" x="-30%" y="-10%" width="160%" height="125%"><feDropShadow dx="2" dy="4" stdDeviation="2.2" flood-color="#201d16" flood-opacity=".48"/></filter>
+<clipPath id="bodyclip"><path d="M 614,520 C 615,471 640,389 680,365 Q 689,355 698,365 C 742,399 764,485 766,546 L 769,833 Q 767,882 744,913 Q 709,932 659,918 Q 624,911 617,875 Z"/></clipPath>
+<clipPath id="glassclip"><ellipse cx="690" cy="632" rx="31" ry="34"/></clipPath>
+</defs>
+<g id="rocket_movable_glow" data-layer="rocket_movable_glow" transform="scale(1.875)"><ellipse cx="690" cy="631" rx="49" ry="52" fill="url(#light)" opacity=".35"/><path d="M 676,605 Q 667,612 666,623" fill="none" stroke="#ffe1a0" stroke-width="1.7" opacity=".6"/></g>
+</svg>

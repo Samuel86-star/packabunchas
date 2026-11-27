@@ -1,0 +1,13 @@
+lobby/hd/cargo-skiff.png
+size: 172,80
+filter: Linear,Linear
+pma: false
+cargo-skiff
+  bounds: 0,0,172,80
+
+lobby/hd/skiff-empty.png
+size: 158,116
+filter: Linear,Linear
+pma: false
+skiff-empty
+  bounds: 0,0,158,116

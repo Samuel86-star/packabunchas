@@ -8,6 +8,8 @@
 
 以上三个索引均提供从认可版原排版渲染的 2× PNG 单帧。横向总图可查看流程，单帧可放大检查文字、接缝和按钮。
 
+新版玩法说明美术稿已获用户认可。沿用三步说明和独立样例，在两档视口分别放大接缝特写，并展示七张纸卡通过铜夹连成一组的状态。 [390×844 与 320×568 三步美术稿](../../../../../art/concepts/star-letter-weaving/rules/README.md)
+
 单帧用于核对实际局面的排版与状态。纸卡压边、铜夹、皮革和控件光影按 [board.png](board.png) 和下方原认可风格锚点检查，见[研发交接的成品质感验收](../../../../dev/gameplay/star-letter-weaving/ui-handoff/README.md#成品质感验收)。
 
 `board.png` 已按[共用组件方案](../../../shared/gameplay-ui-master/README.md)更新纸面托盘和底栏工艺，保留已接入4/7、待选5张及四卡连接关系。原认可构图作为生成输入保留在[布局锚点](../../../../../assets/art/reference/gameplay-ui-master/references/weaving.png)。本轮替换获授权，不扩大为本批图片已最终认可；图稿非游戏实装证据。

@@ -437,3 +437,17 @@ test('retained silent BGM still pauses every stream at mute, background, interru
   c.step(5000);assert.equal(c.timers.size,0);music.destroy();
  }
 });
+
+test('silent dock follows saved audio preferences again after entering a route',()=>{
+ const c=clock(),players=[];
+ const audio=createGameAudio({...c,silentHome:true,resolve:file=>file,createContext:()=>null,createAudio(){
+   const player={paused:true,play(){this.paused=false;},pause(){this.paused=true;},addEventListener(){},removeEventListener(){}};
+   players.push(player);return player;
+ }});
+ const preferences={music:true,sound:false};
+ audio.setPreferences(preferences);audio.activate();audio.setScene('home');c.step(1500);
+ assert.equal(players.length,0);
+ audio.setScene('chapter');c.step(1500);assert(players.some(p=>!p.paused));
+ audio.setScene('home');c.step(1500);assert(players.every(p=>p.paused));
+ assert.deepEqual(preferences,{music:true,sound:false});audio.destroy();
+});

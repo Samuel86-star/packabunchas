@@ -91,10 +91,12 @@ test('航线设置不提供开发试玩，内部试玩隔离能力仍保留',()=
   try{
     s.game.action('chapter');s.game.action('menu');
     assert(!s.game.getState().buttons.some(b=>['preview-route','modal-home'].includes(b.id)));
-    s.game.action('preview-route');assert.equal(s.game.getState().mode,'preview-route');
-    s.game.action('preview-exit');assert.equal(s.game.getState().mode,'chapter');assert.equal(s.game.getState().modal,'menu');
+    s.game.action('preview-route');assert.equal(s.game.getState().mode,'chapter','open settings shields hidden developer navigation');
+    s.game.action('close');s.game.action('preview-route');assert.equal(s.game.getState().mode,'preview-route');
+    s.game.action('preview-exit');assert.equal(s.game.getState().mode,'chapter');assert.equal(s.game.getState().modal,null);
     s.game.action('menu');s.game.action('close');s.game.action('home');s.game.action('continue');s.game.action('menu');
-    assert(!s.game.getButtons().some(b=>['modal-chapter','modal-rules','modal-home'].includes(b.id)));
+    assert(!s.game.getButtons().some(b=>['modal-chapter','modal-home'].includes(b.id)));
+    assert(s.game.getButtons().some(b=>b.id==='modal-rules'));assert(s.game.getButtons().some(b=>b.id==='modal-resume'));
     s.game.action('close');assert.equal(rawButton(s.game,'back').action,'chapter');
     s.game.action('chapter');assert.equal(s.game.getState().mode,'chapter');
   }finally{s.game.destroy();}
@@ -161,7 +163,7 @@ test('首页与航线设置移除星图入口，正式版保留完整六章浏�
     assert.deepEqual(s.game.getState().buttons.filter(b=>b.id.startsWith('home-')).map(b=>b.id),['home-continue','home-route','home-friends','home-album']);
     s.game.action('chapter:1');
     for(let id=2;id<=6;id++){s.game.action(rawButton(s.game,'chapter-'+id).action);assert.equal(s.game.getState().journey.chapterId,id);}
-    s.game.action('menu');assert.deepEqual(s.game.getState().buttons.filter(b=>!b.id.startsWith('modal-outside-')).map(b=>b.id),['modal-dismiss','modal-music','modal-sound','modal-motion']);
+    s.game.action('menu');assert.deepEqual(s.game.getState().buttons.filter(b=>!b.id.startsWith('modal-outside-')).map(b=>b.id),['modal-music','modal-sound','modal-motion','modal-dismiss']);
     s.game.action('close');assert.equal(rawButton(s.game,'page-home').action,'home');
   }finally{s.game.destroy();}
 });

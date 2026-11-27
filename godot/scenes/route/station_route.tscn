@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/route/station_route.gd" id="1"]
+[ext_resource type="FontFile" path="res://assets/storybook-display.ttf" id="2"]
+[ext_resource type="FontFile" path="res://assets/star-journal.ttf" id="3"]
+[ext_resource type="AnimationLibrary" path="res://scenes/packing/packing_route_lighting.tres" id="6"]
+
+[node name="StationRoute" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture_filter = 4
+script = ExtResource("1")
+title_font = ExtResource("2")
+body_font = ExtResource("3")
+
+[node name="FocusMotion" type="AnimationPlayer" parent="."]
+libraries = {&"": ExtResource("6")}
+
+[node name="BerthMotion" type="AnimationPlayer" parent="."]
+libraries = {&"": ExtResource("6")}

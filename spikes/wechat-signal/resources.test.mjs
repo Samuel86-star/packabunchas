@@ -45,6 +45,20 @@ test('bundled fonts cover the approved dynamic signal copy',()=>{
 });
 
 test('actual standalone main package remains inside the 2 MiB budget',()=>{
- let total=0;const walk=path=>{for(const entry of readdirSync(path,{withFileTypes:true})){const file=join(path,entry.name);if(entry.isDirectory())walk(file);else if(entry.name!=='project.private.config.json')total+=statSync(file).size;}};walk(preview);
+ let total=0;const walk=path=>{for(const entry of readdirSync(path,{withFileTypes:true})){const file=join(path,entry.name);if(entry.isDirectory()&&entry.name!=='settings-assets')walk(file);else if(entry.isDirectory())continue;else if(entry.name!=='project.private.config.json')total+=statSync(file).size;}};walk(preview);
  console.log(`wechat-signal main package: ${total} B / 2097152 B`);assert.ok(total<=2*1024*1024,`package too large: ${total}`);
+});
+
+test('settings subpackage contains only exact shared play components and reuses existing fonts',()=>{
+ const {SETTINGS_ART_ASSETS,settingsResourceIds}=require('./preview/dist/settings-art.js');
+ const entries=SETTINGS_ART_ASSETS.filter(asset=>settingsResourceIds('play').includes(asset.id));
+ assert.equal(entries.length,10);
+ assert.deepEqual(readdirSync(join(preview,'settings-assets')).sort(),['game.js',...entries.map(asset=>asset.file)].sort());
+ let total=0;
+ for(const asset of entries){const data=readFileSync(join(preview,'settings-assets',asset.file));total+=data.length;assert.equal(createHash('sha256').update(data).digest('hex'),hash('assets/art/journal-native/'+asset.file));}
+ assert.ok(total<=1024*1024,`settings subpackage exceeds 1 MiB: ${total}`);
+ const config=JSON.parse(readFileSync(join(preview,'game.json'),'utf8'));assert.deepEqual(config.subpackages,[{name:'settings',root:'settings-assets/'}]);
+ const body=fontCodepoints(bytes('assets/fonts/star-journal.ttf')),display=fontCodepoints(bytes('assets/fonts/storybook-display.ttf'));
+ for(const char of '音乐音效减少动态效果开启关闭玩法说明重玩菜单暂未载入中')assert.ok(body.has(char.codePointAt(0)),`settings body ${char}`);
+ for(const char of '菜单继续游戏')assert.ok(display.has(char.codePointAt(0)),`settings title ${char}`);
 });

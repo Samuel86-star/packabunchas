@@ -1,0 +1,121 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/packing/packing_board.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/packing/packing_takeoff_art.gd" id="2"]
+
+[sub_resource type="Animation" id="Settle"]
+resource_name = "settle"
+length = 0.15
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:feedback_progress")
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.15), "transitions": PackedFloat32Array(0.58, 1), "update": 0, "values": [0.0, 1.0]}
+
+[sub_resource type="Animation" id="Return"]
+resource_name = "return"
+length = 0.18
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:feedback_progress")
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.18), "transitions": PackedFloat32Array(0.55, 1), "update": 0, "values": [0.0, 1.0]}
+
+[sub_resource type="Animation" id="Full"]
+resource_name = "full"
+length = 0.48
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:feedback_progress")
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.09, 0.48), "transitions": PackedFloat32Array(1, 0.82, 1), "update": 0, "values": [1.0, 0.0, 1.0]}
+
+[sub_resource type="Animation" id="Turn"]
+resource_name = "turn"
+length = 0.24
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:feedback_progress")
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.24), "transitions": PackedFloat32Array(-2, 1), "update": 0, "values": [0.0, 1.0]}
+
+[sub_resource type="Animation" id="Rotate"]
+resource_name = "rotate"
+length = 0.16
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:feedback_progress")
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.16), "transitions": PackedFloat32Array(-2, 1), "update": 0, "values": [0.0, 1.0]}
+
+[sub_resource type="Animation" id="Lock"]
+resource_name = "lock"
+length = 0.28
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:feedback_progress")
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.06, 0.28), "transitions": PackedFloat32Array(1, 0.85, 1), "update": 0, "values": [0.0, 0.23, 1.0]}
+
+[sub_resource type="AnimationLibrary" id="BoardFeedback"]
+_data = {&"full": SubResource("Full"), &"lock": SubResource("Lock"), &"return": SubResource("Return"), &"rotate": SubResource("Rotate"), &"settle": SubResource("Settle"), &"turn": SubResource("Turn")}
+
+[sub_resource type="Animation" id="Ambient"]
+resource_name = "ambient_idle"
+length = 6.2
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:ambient_left")
+tracks/0/keys = {"times": PackedFloat32Array(0, 2.1, 4.9, 6.2), "transitions": PackedFloat32Array(-2, -2, -2, 1), "update": 0, "values": [0.0, 0.31, 0.02, 0.0]}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:ambient_right")
+tracks/1/keys = {"times": PackedFloat32Array(0, 1.3, 4.2, 6.2), "transitions": PackedFloat32Array(-2, -2, -2, 1), "update": 0, "values": [0.0, 0.02, 0.27, 0.0]}
+
+[sub_resource type="AnimationLibrary" id="BoardAmbient"]
+_data = {&"ambient_idle": SubResource("Ambient")}
+
+[sub_resource type="Animation" id="Takeoff"]
+resource_name = "takeoff"
+length = 2.0
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:takeoff_time")
+tracks/0/keys = {"times": PackedFloat32Array(0, 2.0), "transitions": PackedFloat32Array(1, 1), "update": 0, "values": [0.0, 2.0]}
+
+[sub_resource type="Animation" id="GrandTakeoff"]
+resource_name = "grand"
+length = 2.75
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:takeoff_time")
+tracks/0/keys = {"times": PackedFloat32Array(0, 2.75), "transitions": PackedFloat32Array(1, 1), "update": 0, "values": [0.0, 2.75]}
+
+[sub_resource type="Animation" id="ReducedTakeoff"]
+resource_name = "reduced"
+length = 0.5
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:takeoff_time")
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.5), "transitions": PackedFloat32Array(1, 1), "update": 0, "values": [0.0, 0.5]}
+
+[sub_resource type="Animation" id="ReducedGrandTakeoff"]
+resource_name = "reduced_grand"
+length = 0.2
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:takeoff_time")
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.2), "transitions": PackedFloat32Array(1, 1), "update": 0, "values": [0.0, 0.2]}
+
+[sub_resource type="AnimationLibrary" id="BoardTakeoff"]
+_data = {&"grand": SubResource("GrandTakeoff"), &"reduced": SubResource("ReducedTakeoff"), &"reduced_grand": SubResource("ReducedGrandTakeoff"), &"takeoff": SubResource("Takeoff")}
+
+[node name="PackingBoard" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture_filter = 4
+script = ExtResource("1")
+
+[node name="FeedbackMotion" type="AnimationPlayer" parent="."]
+libraries = {&"": SubResource("BoardFeedback")}
+
+[node name="AmbientMotion" type="AnimationPlayer" parent="."]
+libraries = {&"": SubResource("BoardAmbient")}
+
+[node name="TakeoffMotion" type="AnimationPlayer" parent="."]
+libraries = {&"": SubResource("BoardTakeoff")}
+
+[node name="TakeoffArt" type="Control" parent="."]
+visible = false
+clip_contents = true
+mouse_filter = 2
+script = ExtResource("2")
+
+[node name="Leaves" type="Node2D" parent="TakeoffArt"]

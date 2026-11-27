@@ -1,0 +1,77 @@
+{
+  "key": "path_locked_rail",
+  "size_px": [
+    155,
+    263
+  ],
+  "anchor_px": [
+    19,
+    17
+  ],
+  "recompose_rect_px": [
+    -19,
+    -17,
+    155,
+    263
+  ],
+  "geometry": {
+    "coordinate_space": "path_segment_2x",
+    "pixel_scale": 2,
+    "reference_viewport": [
+      390,
+      844
+    ],
+    "start": [
+      0,
+      0
+    ],
+    "end": [
+      117,
+      225.12
+    ],
+    "control_points": [
+      [
+        0,
+        110.3088
+      ],
+      [
+        117,
+        114.8112
+      ]
+    ],
+    "rise_fraction": 0.49,
+    "rail_offsets_x": [
+      -9.3,
+      9.3
+    ],
+    "glint_offset_x": -0.84,
+    "stroke_widths": {
+      "shadow": 34.2,
+      "bed": 30.4,
+      "inner_bed": 22.2,
+      "groove": 11.1,
+      "rail": 4.8,
+      "glint": 1.44
+    },
+    "shadow_offset": [
+      0,
+      2
+    ],
+    "cap": "round",
+    "join": "round",
+    "endpoint_rule": "Use adjacent approved viewport node centers multiplied by 2. Same geometry for copper and iron; preserve sign of dx.",
+    "joint_midpoint_fraction": 0.5,
+    "joint_rotation_rule": "-atan(1.5 * dx / (0.765 * dy)); local long axis crosses track tangent"
+  },
+  "material": {
+    "shadow": "rgba(68,48,37,.52)",
+    "bed": "#746e66",
+    "inner_bed": "#605b55",
+    "groove": "#494641",
+    "rail": "#74726b",
+    "glint": "#918b80"
+  },
+  "renderer": "art/ui/route/packing/source.mjs",
+  "draw_method": "drawRail",
+  "reached": false
+}

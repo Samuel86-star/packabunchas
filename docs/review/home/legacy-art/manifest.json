@@ -1,0 +1,52 @@
+{
+  "kind": "lobby-art-design",
+  "deviceRun": false,
+  "approval": "2026-11-17 用户选定环形工作船坞的美术方向，认可无标题的首访与回访概念稿。",
+  "layout": "每个状态一张近 9:16 竖屏概念稿，保持原图尺寸。",
+  "waterLayer": "与独立浏览器预览共用 Canvas 水层，以静止帧叠加右侧水道、水口、前景泊池和石岸倒影。",
+  "frames": [
+    {
+      "file": "lobby-first-visit.png",
+      "visit": "first",
+      "width": 941,
+      "height": 1672,
+      "sha256": "114d1c9f984459f92ac4fc7c98b13fdc6e2b07b774ac9aa78fc2da2f35afaaac",
+      "kind": "approved-art-concept",
+      "userArtApproval": true,
+      "source": "../../../review/home/concept-archive/lobby-first-visit-crescent-working-dock-water-layer-base.png"
+    },
+    {
+      "file": "lobby-return-visit.png",
+      "visit": "return",
+      "width": 941,
+      "height": 1671,
+      "sha256": "7b7b17debace5741709b1477670eaad792d9cdacea8df43963737fdd94ddcd2a",
+      "kind": "approved-art-concept",
+      "userArtApproval": true,
+      "source": "../../../review/home/concept-archive/lobby-return-visit-crescent-working-dock-water-layer-base.png"
+    }
+  ],
+  "motionReference": {
+    "approval": "用户确认加强版窗外航行与整套轮播的最终组合，作为后续大厅接入的动效基准。",
+    "source": "独立浏览器预览",
+    "width": 320,
+    "height": 568,
+    "fps": 24,
+    "durationSeconds": 80,
+    "audioTracks": 0,
+    "videos": [
+      {
+        "visit": "first",
+        "file": "lobby-first-visit.mp4",
+        "art": "lobby-first-visit.png",
+        "sha256": "820171a8ff8e0079fb3de943f7a794e92b0aeacee4152fb64cfc22aa5a193051"
+      },
+      {
+        "visit": "return",
+        "file": "lobby-return-visit.mp4",
+        "art": "lobby-return-visit.png",
+        "sha256": "3e436d4a43cc24244a5d707e7c8d0ca98dd3a4ac0847a80a0dd299a6b7a4fefa"
+      }
+    ]
+  }
+}

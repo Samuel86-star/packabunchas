@@ -1,13 +1,13 @@
 const rect=(x,y,w,h)=>({x,y,w,h});
 const touchFor=(face,extraY=0)=>({x:face.x-1,y:face.y+(face.h-44)/2+extraY,w:face.w+2,h:44});
 
-function createBridgeLayout({width,height,safeBottom=0,capsuleCenter=32,capsuleLeft=width-80}){
+function createBridgeLayout({width,height,safeBottom=0,capsuleCenter=32,capsuleLeft=width-80,navigation=null}){
  const compact=width<350||height<700;
  if(compact){
   const faces=[rect(22,488,86.66666666666667,40),rect(116.66666666666667,488,86.66666666666667,40),rect(211.33333333333334,488,86.66666666666667,40)];
   return {
    compact,width,height,safeBottom,capsuleCenter,capsuleLeft,
-   nav:{back:rect(8,4,44,44),menu:rect(56,4,44,44)},target:rect(14,49,292,45),emblem:rect(21,54.5,34,34),
+   nav:navigation??{back:rect(8,4,44,44),menu:rect(56,4,44,44)},target:rect(14,49,292,45),emblem:rect(21,54.5,34,34),
    board:rect(14,102,292,254),grid:{ox:160,oy:213,u:30.5,v:15.4,h:29},
    observe:{titleCenter:{x:160,y:114},track:{x:104,y:128,w:112},touch:rect(96,116,128,44),stops:[104,160,216]},
    layers:[{id:'layer-down',value:0,face:rect(134,318,42,22),touch:rect(133,307,44,44)},{id:'layer-up',value:1,face:rect(182,318,42,22),touch:rect(181,307,44,44)}],
@@ -22,7 +22,7 @@ function createBridgeLayout({width,height,safeBottom=0,capsuleCenter=32,capsuleL
  const faces=[rect(26,767,107.33333333333333,49),rect(141.33333333333331,767,107.33333333333333,49),rect(256.66666666666663,767,107.33333333333333,49)];
  return {
   compact,width,height,safeBottom,capsuleCenter,capsuleLeft,
-  nav:{back:rect(16,27,44,44),menu:rect(64,27,44,44)},target:rect(18,80,354,67),emblem:rect(25,88,51,51),
+  nav:navigation??{back:rect(16,27,44,44),menu:rect(64,27,44,44)},target:rect(18,80,354,67),emblem:rect(25,88,51,51),
   board:rect(18,157,354,399),grid:{ox:195,oy:350,u:46,v:24,h:45},
   observe:{titleCenter:{x:195,y:176},track:{x:120,y:194,w:150},touch:rect(113,183,164,44),stops:[120,195,270]},
   layers:[{id:'layer-down',value:0,face:rect(169,504,42,32),touch:rect(168,498,44,44)},{id:'layer-up',value:1,face:rect(217,504,42,32),touch:rect(216,498,44,44)}],

@@ -1,0 +1,649 @@
+{
+  "route": "packing",
+  "approval_sources": [
+    "docs/dev/route/production-handoff.md",
+    "docs/dev/route/packing/packing-production-handoff.md",
+    "art/concepts/route/packing/level-select-final.png",
+    "art/concepts/route/packing/assembly-lane-decor.png"
+  ],
+  "canvas": {
+    "layout_core": [
+      720,
+      1280
+    ],
+    "source_core_px": [
+      1440,
+      2560
+    ],
+    "concept_tile_px": [
+      768,
+      1847
+    ],
+    "tile_target_px": [
+      1440,
+      3463
+    ],
+    "tile_period_logical": 1731.5,
+    "tile_seam_y_px": [
+      0,
+      3463
+    ],
+    "first_view_core_reference_px": [
+      0,
+      359,
+      1440,
+      2560
+    ],
+    "viewports": [
+      [
+        390,
+        844
+      ],
+      [
+        320,
+        568
+      ]
+    ]
+  },
+  "rigs": [
+    {
+      "key": "packing_berth",
+      "status": "pending",
+      "source_gap": "官方 Spine Editor 未安装；运行导出已由 4.2.119 播放验证，真实可编辑 packing_berth.spine 仍待生成和核验。",
+      "source_file": null,
+      "skeleton_file": "art/motion/route/packing/packing_berth.json",
+      "atlas_file": "art/motion/route/packing/packing_berth.atlas",
+      "atlas_pages": [
+        "art/motion/route/packing/packing_berth.png"
+      ],
+      "required_animations": [
+        "ambient_idle",
+        "packing_advance_module",
+        "packing_close_and_light"
+      ],
+      "editor_version": null,
+      "evidence": "art/motion/route/packing/README.md"
+    },
+    {
+      "key": "shared_node",
+      "status": "pending",
+      "source_gap": "无既有共用原生工程；本机未发现 Spine Editor。已交可编辑 JSON 导入源、4.2 运行导出及实播证据，仍缺真实编辑器保存的 .spine 与编辑器版本核验。",
+      "source_file": null,
+      "skeleton_file": "art/motion/route/shared/shared_node.json",
+      "atlas_file": "art/motion/route/shared/shared_node.atlas",
+      "atlas_pages": [
+        "art/motion/route/shared/shared_node.png"
+      ],
+      "required_animations": [
+        "node_check_reveal",
+        "node_unlock"
+      ],
+      "editor_version": null,
+      "evidence": "art/motion/route/shared/evidence/README.md"
+    }
+  ],
+  "assets": [
+    {
+      "key": "scene_tile",
+      "planned_path": "art/backgrounds/route/packing/scene_tile.png",
+      "owner": "原画",
+      "reference": "art/concepts/route/packing/assembly-lane-decor.png",
+      "source_gap": null,
+      "status": "ready",
+      "runtime_use": "background",
+      "z_order": 0,
+      "pixel_scale": 2,
+      "placement_space": "tile_2x",
+      "target_size_px": [
+        1440,
+        3463
+      ],
+      "measurement_rule": "宽 1440 px，高 3463 px。回拼矩形目标 [0,0,1440,3463]。保留核心窗上下接景。",
+      "anchor_or_axis_rule": "左上 (0,0)，上下接缝 y=0 与 y=H。",
+      "occlusion": "底层，由所有上层组件覆盖。",
+      "rest_pose": "空泊位、空轨底。保留暖石板和固定环境光，活动火箭及灯光由上层提供。",
+      "source_file": "art/backgrounds/route/packing/scene-source.ora",
+      "source_layers": [
+        "Left canal and warm reflections",
+        "Stone quay and fixed fixtures",
+        "Warm paver aisle",
+        "Petrol steel berth and retained props",
+        "Empty berth steel and rivets",
+        "Lower rail bed and ramp contact"
+      ],
+      "size_px": [
+        1440,
+        3463
+      ],
+      "anchor_px": [
+        0,
+        0
+      ],
+      "recompose_rect_px": [
+        0,
+        0,
+        1440,
+        3463
+      ],
+      "export_file": "art/backgrounds/route/packing/scene_tile.png",
+      "sha256": "a04e03715453d6971c2686e21f0ff2a9e94cac48302da45c549772f24bf3fe95",
+      "evidence": "docs/review/route/packing/README.md"
+    },
+    {
+      "key": "backfill_berth",
+      "planned_path": "art/backgrounds/route/packing/backfill_berth.png",
+      "owner": "原画",
+      "reference": "art/concepts/route/packing/assembly-lane-decor.png",
+      "source_gap": null,
+      "status": "ready",
+      "runtime_use": "baked_once",
+      "z_order": 0,
+      "pixel_scale": 2,
+      "placement_space": "tile_2x",
+      "target_size_px": null,
+      "measurement_rule": "测空泊位补绘区，覆盖火箭整机和舱板最大扫过区。",
+      "anchor_or_axis_rule": "以泊位钢板可见接缝、固定铆钉和裁框左上对齐。",
+      "occlusion": "位于整机及船身接地层后。",
+      "rest_pose": "连续空泊位，无重复船壳、灯芯或可动高光。",
+      "source_file": "art/backgrounds/route/packing/scene-source.ora",
+      "source_layers": [
+        "Empty berth steel and rivets"
+      ],
+      "size_px": [
+        304,
+        1069
+      ],
+      "anchor_px": [
+        1,
+        1
+      ],
+      "recompose_rect_px": [
+        1094,
+        685,
+        304,
+        1069
+      ],
+      "export_file": "art/backgrounds/route/packing/backfill_berth.png",
+      "sha256": "70a38506ac28eefd248ac0f3f964406a53151e86f063b7f5b3ea035518b2b688",
+      "evidence": "docs/review/route/packing/README.md"
+    },
+    {
+      "key": "backfill_railbed",
+      "planned_path": "art/backgrounds/route/packing/backfill_railbed.png",
+      "owner": "原画",
+      "reference": "art/concepts/route/packing/assembly-lane-decor.png",
+      "source_gap": null,
+      "status": "ready",
+      "runtime_use": "baked_once",
+      "z_order": 0,
+      "pixel_scale": 2,
+      "placement_space": "tile_2x",
+      "target_size_px": null,
+      "measurement_rule": "测轨底与坡道落地边缘的补绘区，沿现有透视接回两端。",
+      "anchor_or_axis_rule": "以钢板压边、轨底走向和裁框左上对齐。",
+      "occlusion": "位于坡道和火箭之后。",
+      "rest_pose": "空轨底与周围石板一次合成，接触处无洞。",
+      "source_file": "art/backgrounds/route/packing/scene-source.ora",
+      "source_layers": [
+        "Lower rail bed and ramp contact"
+      ],
+      "size_px": [
+        349,
+        304
+      ],
+      "anchor_px": [
+        1,
+        1
+      ],
+      "recompose_rect_px": [
+        1049,
+        1752,
+        349,
+        304
+      ],
+      "export_file": "art/backgrounds/route/packing/backfill_railbed.png",
+      "sha256": "4c66ac7f83f5c2b2e93e4e9792d28cf204134d16da324639807c7fc13b05f86b",
+      "evidence": "docs/review/route/packing/README.md"
+    },
+    {
+      "key": "backfill_rack",
+      "planned_path": "art/backgrounds/route/packing/backfill_rack.png",
+      "owner": "原画",
+      "reference": "art/concepts/route/packing/assembly-lane-decor.png",
+      "source_gap": null,
+      "status": "retained",
+      "runtime_use": "baked_once_or_retained",
+      "z_order": 0,
+      "pixel_scale": 2,
+      "placement_space": "tile_2x",
+      "target_size_px": null,
+      "measurement_rule": "货架独立移层时测货架覆盖区。货架留底时登记保留证据。",
+      "anchor_or_axis_rule": "以货架脚接触点和裁框左上对齐。",
+      "occlusion": "货架后方。",
+      "rest_pose": "货架移层后露出完整地面与墙面，补底不带重复货架。",
+      "source_file": "art/backgrounds/route/packing/scene-source.ora",
+      "source_layers": [
+        "Petrol steel berth and retained props"
+      ],
+      "size_px": null,
+      "anchor_px": null,
+      "recompose_rect_px": null,
+      "export_file": null,
+      "sha256": null,
+      "evidence": "docs/review/route/packing/tile-retained-rack.png"
+    },
+    {
+      "key": "backfill_tools",
+      "planned_path": "art/backgrounds/route/packing/backfill_tools.png",
+      "owner": "原画",
+      "reference": "art/concepts/route/packing/assembly-lane-decor.png",
+      "source_gap": null,
+      "status": "retained",
+      "runtime_use": "baked_once_or_retained",
+      "z_order": 0,
+      "pixel_scale": 2,
+      "placement_space": "tile_2x",
+      "target_size_px": null,
+      "measurement_rule": "工具独立移层时测具体道具覆盖区。工具留底时登记保留证据。",
+      "anchor_or_axis_rule": "以工具原摆放位置和裁框左上对齐。",
+      "occlusion": "独立工具之后。",
+      "rest_pose": "工具拿开后显示原位台面或泊位，补底不带重复工具。",
+      "source_file": "art/backgrounds/route/packing/scene-source.ora",
+      "source_layers": [
+        "Petrol steel berth and retained props"
+      ],
+      "size_px": null,
+      "anchor_px": null,
+      "recompose_rect_px": null,
+      "export_file": null,
+      "sha256": null,
+      "evidence": "docs/review/route/packing/tile-retained-tools.png"
+    },
+    {
+      "key": "occluder_ramp",
+      "planned_path": "art/backgrounds/route/packing/occluder_ramp.png",
+      "owner": "原画",
+      "reference": "art/concepts/route/packing/assembly-lane-decor.png",
+      "source_gap": null,
+      "status": "ready",
+      "runtime_use": "foreground_occluder",
+      "z_order": 30,
+      "pixel_scale": 2,
+      "placement_space": "tile_2x",
+      "target_size_px": null,
+      "measurement_rule": "按坡道与必要的接触边缘裁切。左侧落地点参考概念图块 (597,983)。",
+      "anchor_or_axis_rule": "以原坡道脚和舱口接触端双点对齐，保持原角度。",
+      "occlusion": "盖住应隐藏的舱板、门口边缘与灯光。保持在右泊位。",
+      "rest_pose": "坡道静置于固定落点，边缘无重叠轮廓。",
+      "source_file": "art/backgrounds/route/packing/rocket-source.svg",
+      "source_layers": [
+        "occluder_ramp"
+      ],
+      "size_px": [
+        263,
+        362
+      ],
+      "anchor_px": [
+        75.375,
+        310.125
+      ],
+      "recompose_rect_px": [
+        1044,
+        1533,
+        263,
+        362
+      ],
+      "export_file": "art/backgrounds/route/packing/occluder_ramp.png",
+      "sha256": "823a86ca673d6a6f630a0c5d1c8d04f12a5c45895f3107e129ba4ae0e484b8b8",
+      "evidence": "docs/review/route/packing/README.md"
+    },
+    {
+      "key": "occluder_hatch_frame",
+      "planned_path": "art/backgrounds/route/packing/occluder_hatch_frame.png",
+      "owner": "原画",
+      "reference": "art/concepts/route/packing/assembly-lane-decor.png",
+      "source_gap": null,
+      "status": "ready",
+      "runtime_use": "foreground_occluder",
+      "z_order": 30,
+      "pixel_scale": 2,
+      "placement_space": "tile_2x",
+      "target_size_px": null,
+      "measurement_rule": "只测遮挡活动舱板和舱内灯光的门框裁片。",
+      "anchor_or_axis_rule": "原舱口的固定接缝和两侧接触点。",
+      "occlusion": "压在舱板与舱内灯光前。",
+      "rest_pose": "原门框轮廓完整，和坡道、舱口连续。",
+      "source_file": "art/backgrounds/route/packing/rocket-paint-source.ora",
+      "source_layers": [
+        "Foreground bronze frame"
+      ],
+      "size_px": [
+        137,
+        208
+      ],
+      "anchor_px": [
+        62,
+        24.25
+      ],
+      "recompose_rect_px": [
+        1168,
+        1457,
+        137,
+        208
+      ],
+      "export_file": "art/backgrounds/route/packing/occluder_hatch_frame.png",
+      "sha256": "254851aa49e961af34b74e3049108561280a7e69d9d558bf6bc2a2a8c441db63",
+      "evidence": "docs/review/route/packing/README.md"
+    },
+    {
+      "key": "badge_trim_hinge",
+      "planned_path": "art/ui/route/packing/badge_trim_hinge.png",
+      "owner": "UI",
+      "reference": "art/concepts/route/packing/level-select-final.png",
+      "source_gap": null,
+      "status": "ready",
+      "runtime_use": "badge_trim",
+      "z_order": 50,
+      "pixel_scale": 2,
+      "placement_space": "badge_2x",
+      "target_size_px": null,
+      "measurement_rule": "逐件测铰链可见外框，参考封板横向铰链约 16.6×7.6 视口 px。",
+      "anchor_or_axis_rule": "共用盘心父锚，铰链沿原上下卡位，贴盘的接触面为本地锚。",
+      "occlusion": "位于徽章边缘，不盖数字和状态挂件。",
+      "rest_pose": "上下铰链实贴外圈，切态保持原位置。",
+      "source_file": "art/ui/route/packing/source.mjs",
+      "source_layers": [
+        "drawHinge"
+      ],
+      "size_px": [
+        38,
+        132
+      ],
+      "anchor_px": [
+        19,
+        66
+      ],
+      "recompose_rect_px": [
+        -19,
+        -66,
+        38,
+        132
+      ],
+      "export_file": "art/ui/route/packing/badge_trim_hinge.png",
+      "sha256": "95e44197754aaa9d9d69dc584d895e09e7afdc7e27095948dec58239aa93b2b6",
+      "evidence": "art/ui/route/packing/evidence/README.md"
+    },
+    {
+      "key": "badge_trim_latch",
+      "planned_path": "art/ui/route/packing/badge_trim_latch.png",
+      "owner": "UI",
+      "reference": "art/concepts/route/packing/level-select-final.png",
+      "source_gap": null,
+      "status": "ready",
+      "runtime_use": "badge_trim",
+      "z_order": 50,
+      "pixel_scale": 2,
+      "placement_space": "badge_2x",
+      "target_size_px": null,
+      "measurement_rule": "测左右卡扣外框，参考封板卡扣约 9.2×17.6 视口 px。",
+      "anchor_or_axis_rule": "盘心父锚，按左/右侧原孔位放置，沿外圈径向。",
+      "occlusion": "避开数字区、锁、勾记和动作签。",
+      "rest_pose": "左右卡扣扣合，维持封板轮廓。",
+      "source_file": "art/ui/route/packing/source.mjs",
+      "source_layers": [
+        "drawLatch",
+        "drawCurrentLatch"
+      ],
+      "size_px": [
+        138,
+        40
+      ],
+      "anchor_px": [
+        69,
+        20
+      ],
+      "recompose_rect_px": [
+        -69,
+        -20,
+        138,
+        40
+      ],
+      "export_file": "art/ui/route/packing/badge_trim_latch.png",
+      "sha256": "a52ac2e5b2a7b5943fa01bdefa29494d2a30bffff6089441ff313d7f172cf57b",
+      "evidence": "art/ui/route/packing/evidence/README.md"
+    },
+    {
+      "key": "badge_trim_rivet",
+      "planned_path": "art/ui/route/packing/badge_trim_rivet.png",
+      "owner": "UI",
+      "reference": "art/concepts/route/packing/level-select-final.png",
+      "source_gap": null,
+      "status": "ready",
+      "runtime_use": "badge_trim",
+      "z_order": 50,
+      "pixel_scale": 2,
+      "placement_space": "badge_2x",
+      "target_size_px": null,
+      "measurement_rule": "测铆钉圆头及自然高光的透明裁框。",
+      "anchor_or_axis_rule": "盘心父锚，局部以铆钉中心定位，保留四角原铆固位置。",
+      "occlusion": "铆钉落在外圈工艺层。",
+      "rest_pose": "固定，无独立循环。",
+      "source_file": "art/ui/route/packing/source.mjs",
+      "source_layers": [
+        "drawRivet",
+        "drawRivets"
+      ],
+      "size_px": [
+        12,
+        12
+      ],
+      "anchor_px": [
+        6,
+        6
+      ],
+      "recompose_rect_px": [
+        -6,
+        -6,
+        12,
+        12
+      ],
+      "export_file": "art/ui/route/packing/badge_trim_rivet.png",
+      "sha256": "cb8b9cd91da04c42ea8b12079309fec8b8ae0cc4f4c6dd9b0035c61ae4e3bde1",
+      "evidence": "art/ui/route/packing/evidence/README.md"
+    },
+    {
+      "key": "badge_trim_checkpoint_key",
+      "planned_path": "art/ui/route/packing/badge_trim_checkpoint_key.png",
+      "owner": "UI",
+      "reference": "art/concepts/route/packing/level-select-final.png",
+      "source_gap": null,
+      "status": "ready",
+      "runtime_use": "badge_trim",
+      "z_order": 50,
+      "pixel_scale": 2,
+      "placement_space": "badge_2x",
+      "target_size_px": null,
+      "measurement_rule": "测顶部暗金卡扣和刻度外框。顶部卡扣中心约相对盘心 (0,−27.15) 视口 px。",
+      "anchor_or_axis_rule": "盘心父锚，顶部卡扣原孔位为局部锚。",
+      "occlusion": "刻度在外环，保留深青盘、关号和原小锁。",
+      "rest_pose": "小节锁态显示原暗金卡扣。",
+      "source_file": "art/ui/route/packing/source.mjs",
+      "source_layers": [
+        "sectionMarks"
+      ],
+      "size_px": [
+        62,
+        120
+      ],
+      "anchor_px": [
+        31,
+        62
+      ],
+      "recompose_rect_px": [
+        -31,
+        -62,
+        62,
+        120
+      ],
+      "export_file": "art/ui/route/packing/badge_trim_checkpoint_key.png",
+      "sha256": "fb79371913cef438b3e615256d9ff21b0429b8808afd155e9d4a2972445ef024",
+      "evidence": "art/ui/route/packing/evidence/README.md"
+    },
+    {
+      "key": "path_reached_rail",
+      "planned_path": "art/ui/route/packing/path_reached_rail",
+      "owner": "UI",
+      "reference": "art/concepts/route/packing/level-select-final.png",
+      "source_gap": null,
+      "status": "ready",
+      "runtime_use": "path_params_or_png",
+      "z_order": 40,
+      "pixel_scale": 2,
+      "placement_space": "path_segment_2x",
+      "target_size_px": null,
+      "measurement_rule": "测单段轨枕及双轨外沿包络，含实际边影。逐段记 2× 参考包围框。",
+      "anchor_or_axis_rule": "线段首尾锚在相邻关位的原路径点，角度取切向。两态共用几何。",
+      "occlusion": "在徽章下，落在中央石板通道。",
+      "rest_pose": "暖铜已通。接头和边线与相邻段连续。",
+      "source_file": "art/ui/route/packing/source.mjs",
+      "source_layers": [
+        "guidePath",
+        "drawRail"
+      ],
+      "size_px": [
+        155,
+        263
+      ],
+      "anchor_px": [
+        19,
+        17
+      ],
+      "recompose_rect_px": [
+        -19,
+        -17,
+        155,
+        263
+      ],
+      "export_file": "art/ui/route/packing/path_reached_rail.json",
+      "sha256": "9c580f376ba21b86ddddeb33bca0fe693f4c6094dc7165ab48f05d93b9428723",
+      "evidence": "art/ui/route/packing/evidence/README.md"
+    },
+    {
+      "key": "path_reached_joint",
+      "planned_path": "art/ui/route/packing/path_reached_joint",
+      "owner": "UI",
+      "reference": "art/concepts/route/packing/level-select-final.png",
+      "source_gap": null,
+      "status": "ready",
+      "runtime_use": "path_params_or_png",
+      "z_order": 41,
+      "pixel_scale": 2,
+      "placement_space": "path_segment_2x",
+      "target_size_px": null,
+      "measurement_rule": "测铆接接头可见外框，参考封板约 20.2×8.4 视口 px。",
+      "anchor_or_axis_rule": "以两关之间的原路径中点为锚，局部轴沿线段切向。",
+      "occlusion": "接头压在轨条上并在徽章下方。",
+      "rest_pose": "暖铜已通接头，尺寸与位置与另一状态一致。",
+      "source_file": "art/ui/route/packing/source.mjs",
+      "source_layers": [
+        "joiningShoe",
+        "fastener"
+      ],
+      "size_px": [
+        46,
+        22
+      ],
+      "anchor_px": [
+        23,
+        11
+      ],
+      "recompose_rect_px": [
+        -23,
+        -11,
+        46,
+        22
+      ],
+      "export_file": "art/ui/route/packing/path_reached_joint.json",
+      "sha256": "e29ef8fe2405e04f838fe2f7d777ae6b8be3a678eceddfab6c0f857435941c06",
+      "evidence": "art/ui/route/packing/evidence/README.md"
+    },
+    {
+      "key": "path_locked_rail",
+      "planned_path": "art/ui/route/packing/path_locked_rail",
+      "owner": "UI",
+      "reference": "art/concepts/route/packing/level-select-final.png",
+      "source_gap": null,
+      "status": "ready",
+      "runtime_use": "path_params_or_png",
+      "z_order": 40,
+      "pixel_scale": 2,
+      "placement_space": "path_segment_2x",
+      "target_size_px": null,
+      "measurement_rule": "测单段轨枕及双轨外沿包络，含实际边影。逐段记 2× 参考包围框。",
+      "anchor_or_axis_rule": "线段首尾锚在相邻关位的原路径点，角度取切向。两态共用几何。",
+      "occlusion": "在徽章下，落在中央石板通道。",
+      "rest_pose": "哑铁灰待解锁。接头和边线与相邻段连续。",
+      "source_file": "art/ui/route/packing/source.mjs",
+      "source_layers": [
+        "guidePath",
+        "drawRail"
+      ],
+      "size_px": [
+        155,
+        263
+      ],
+      "anchor_px": [
+        19,
+        17
+      ],
+      "recompose_rect_px": [
+        -19,
+        -17,
+        155,
+        263
+      ],
+      "export_file": "art/ui/route/packing/path_locked_rail.json",
+      "sha256": "1a7aa602f891e1426b5e2455d409f84cc4ee02f0174ddcbf8dd13752a21f8642",
+      "evidence": "art/ui/route/packing/evidence/README.md"
+    },
+    {
+      "key": "path_locked_joint",
+      "planned_path": "art/ui/route/packing/path_locked_joint",
+      "owner": "UI",
+      "reference": "art/concepts/route/packing/level-select-final.png",
+      "source_gap": null,
+      "status": "ready",
+      "runtime_use": "path_params_or_png",
+      "z_order": 41,
+      "pixel_scale": 2,
+      "placement_space": "path_segment_2x",
+      "target_size_px": null,
+      "measurement_rule": "测铆接接头可见外框，参考封板约 20.2×8.4 视口 px。",
+      "anchor_or_axis_rule": "以两关之间的原路径中点为锚，局部轴沿线段切向。",
+      "occlusion": "接头压在轨条上并在徽章下方。",
+      "rest_pose": "哑铁灰待解锁接头，尺寸与位置与另一状态一致。",
+      "source_file": "art/ui/route/packing/source.mjs",
+      "source_layers": [
+        "joiningShoe",
+        "fastener"
+      ],
+      "size_px": [
+        46,
+        22
+      ],
+      "anchor_px": [
+        23,
+        11
+      ],
+      "recompose_rect_px": [
+        -23,
+        -11,
+        46,
+        22
+      ],
+      "export_file": "art/ui/route/packing/path_locked_joint.json",
+      "sha256": "ce77ae568ec8f29e06e7decb84b3c3dd630daa4fa2327589d699addd5d4ce97d",
+      "evidence": "art/ui/route/packing/evidence/README.md"
+    }
+  ]
+}

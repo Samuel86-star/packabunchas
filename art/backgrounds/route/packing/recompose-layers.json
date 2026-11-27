@@ -1,0 +1,280 @@
+{
+  "tile_size_px": [
+    1440,
+    3463
+  ],
+  "layers": [
+    {
+      "key": "scene_tile",
+      "export_file": "art/backgrounds/route/packing/scene_tile.png",
+      "recompose_rect_px": [
+        0,
+        0,
+        1440,
+        3463
+      ],
+      "z_order": 0,
+      "group": "scene"
+    },
+    {
+      "key": "berth_lantern_static",
+      "export_file": "art/backgrounds/route/packing/berth-lantern-static.png",
+      "recompose_rect_px": [
+        1210,
+        213,
+        199,
+        203
+      ],
+      "z_order": 10,
+      "group": "light"
+    },
+    {
+      "key": "rocket_fixed_body",
+      "source_layers": [
+        "Fixed painted shell"
+      ],
+      "export_file": "art/backgrounds/route/packing/paint_rocket_fixed_body.png",
+      "size_px": [
+        311,
+        1068
+      ],
+      "recompose_rect_px": [
+        1129,
+        673,
+        311,
+        1068
+      ],
+      "anchor_px": [
+        164.75,
+        510.125
+      ],
+      "world_anchor_px": [
+        1293.75,
+        1183.125
+      ],
+      "sha256": "3d790193ba66f7a8709fb9cdfba7f8a6f540206673dfd601271dbca653f9d281",
+      "z_order": 10,
+      "group": "rocket"
+    },
+    {
+      "key": "rocket_panel",
+      "source_layers": [
+        "Painted movable panel"
+      ],
+      "export_file": "art/backgrounds/route/packing/paint_rocket_panel.png",
+      "size_px": [
+        131,
+        136
+      ],
+      "recompose_rect_px": [
+        1173,
+        1305,
+        131,
+        136
+      ],
+      "anchor_px": [
+        17,
+        44
+      ],
+      "world_anchor_px": [
+        1190,
+        1349
+      ],
+      "sha256": "08ae1f570879ce9f44049d8ca285e6635bfe9f0ac172be396903e50e9e8eea8d",
+      "z_order": 10,
+      "group": "rocket"
+    },
+    {
+      "key": "rocket_porthole_glass",
+      "source_layers": [
+        "Amber glass, unlit"
+      ],
+      "export_file": "art/backgrounds/route/packing/paint_rocket_porthole_glass.png",
+      "size_px": [
+        134,
+        133
+      ],
+      "recompose_rect_px": [
+        1227,
+        1114,
+        134,
+        133
+      ],
+      "anchor_px": [
+        66.75,
+        69.125
+      ],
+      "world_anchor_px": [
+        1293.75,
+        1183.125
+      ],
+      "sha256": "70ed48f179fd3389ce33290b6703bdceffa2736ce3d00bd827d599816f25246d",
+      "z_order": 10,
+      "group": "rocket"
+    },
+    {
+      "key": "rocket_porthole_light",
+      "source_layers": [
+        "rocket_porthole_light"
+      ],
+      "export_file": "art/backgrounds/route/packing/rocket_porthole_light.png",
+      "svg_file": "art/backgrounds/route/packing/rocket_porthole_light.svg",
+      "size_px": [
+        116,
+        127
+      ],
+      "recompose_rect_px": [
+        1236,
+        1124,
+        116,
+        127
+      ],
+      "anchor_px": [
+        57.75,
+        47.875
+      ],
+      "world_anchor_px": [
+        1293.75,
+        1171.875
+      ],
+      "placement_space": "tile_2x",
+      "z_order": 10,
+      "sha256": "a7b92a19bd85c54545ad30e0d30afda8be7bb707315736195cd732820deda842",
+      "alpha_bbox_px": [
+        4,
+        1,
+        112,
+        121
+      ],
+      "group": "light"
+    },
+    {
+      "key": "rocket_movable_glow",
+      "source_layers": [
+        "rocket_movable_glow"
+      ],
+      "export_file": "art/backgrounds/route/packing/rocket_movable_glow.png",
+      "svg_file": "art/backgrounds/route/packing/rocket_movable_glow.svg",
+      "size_px": [
+        191,
+        199
+      ],
+      "recompose_rect_px": [
+        1198,
+        1084,
+        191,
+        199
+      ],
+      "anchor_px": [
+        95.75,
+        99.125
+      ],
+      "world_anchor_px": [
+        1293.75,
+        1183.125
+      ],
+      "placement_space": "tile_2x",
+      "z_order": 10,
+      "sha256": "c2996fb10a0f320e66e92ce50c60be5910b2db9fe3224681d6ac6d907062598f",
+      "alpha_bbox_px": [
+        4,
+        2,
+        187,
+        196
+      ],
+      "group": "light"
+    },
+    {
+      "key": "rocket_hatch_interior",
+      "source_layers": [
+        "Hatch interior"
+      ],
+      "export_file": "art/backgrounds/route/packing/paint_rocket_hatch_interior.png",
+      "size_px": [
+        106,
+        171
+      ],
+      "recompose_rect_px": [
+        1180,
+        1478,
+        106,
+        171
+      ],
+      "anchor_px": [
+        50,
+        136.375
+      ],
+      "world_anchor_px": [
+        1230,
+        1614.375
+      ],
+      "sha256": "d2e5274b541f54927fee561a19afece519637eaec1e056176c62a418134956cf",
+      "z_order": 10,
+      "group": "rocket"
+    },
+    {
+      "key": "occluder_hatch_frame",
+      "source_layers": [
+        "Foreground bronze frame"
+      ],
+      "export_file": "art/backgrounds/route/packing/occluder_hatch_frame.png",
+      "size_px": [
+        137,
+        208
+      ],
+      "recompose_rect_px": [
+        1168,
+        1457,
+        137,
+        208
+      ],
+      "anchor_px": [
+        62,
+        24.25
+      ],
+      "world_anchor_px": [
+        1230,
+        1481.25
+      ],
+      "sha256": "254851aa49e961af34b74e3049108561280a7e69d9d558bf6bc2a2a8c441db63",
+      "z_order": 30,
+      "group": "frame"
+    },
+    {
+      "key": "occluder_ramp",
+      "source_layers": [
+        "occluder_ramp"
+      ],
+      "export_file": "art/backgrounds/route/packing/occluder_ramp.png",
+      "svg_file": "art/backgrounds/route/packing/occluder_ramp.svg",
+      "size_px": [
+        263,
+        362
+      ],
+      "recompose_rect_px": [
+        1044,
+        1533,
+        263,
+        362
+      ],
+      "anchor_px": [
+        75.375,
+        310.125
+      ],
+      "world_anchor_px": [
+        1119.375,
+        1843.125
+      ],
+      "placement_space": "tile_2x",
+      "z_order": 30,
+      "sha256": "823a86ca673d6a6f630a0c5d1c8d04f12a5c45895f3107e129ba4ae0e484b8b8",
+      "alpha_bbox_px": [
+        16,
+        23,
+        255,
+        352
+      ],
+      "group": "ramp"
+    }
+  ]
+}

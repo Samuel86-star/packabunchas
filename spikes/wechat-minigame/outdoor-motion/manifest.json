@@ -1,0 +1,98 @@
+[
+  {
+    "source": "art/motion/home/lobby/hd/cloud-1.png",
+    "target": "outdoor-motion/cloud-1.png",
+    "bytes": 159219,
+    "sourceSha256": "7a4e9b9dce9822fddc33214824f9a147cfb68384e609c6c1c33c0af1b0ddc2af",
+    "derived": null,
+    "sha256": "7a4e9b9dce9822fddc33214824f9a147cfb68384e609c6c1c33c0af1b0ddc2af"
+  },
+  {
+    "source": "art/motion/home/lobby/hd/cloud-2.png",
+    "target": "outdoor-motion/cloud-2.png",
+    "bytes": 49858,
+    "sourceSha256": "f1a5eb47261b6a914a1d2dd1b70c95072b2691f5da6bcde1e5a736d662c40906",
+    "derived": null,
+    "sha256": "f1a5eb47261b6a914a1d2dd1b70c95072b2691f5da6bcde1e5a736d662c40906"
+  },
+  {
+    "source": "art/motion/home/lobby/hd/cloud-3.png",
+    "target": "outdoor-motion/cloud-3.png",
+    "bytes": 75051,
+    "sourceSha256": "4847e191ad28b92d0aa36aa21d3aedb1014e95a0d47874285afa5d2d5a7d5801",
+    "derived": null,
+    "sha256": "4847e191ad28b92d0aa36aa21d3aedb1014e95a0d47874285afa5d2d5a7d5801"
+  },
+  {
+    "source": "art/motion/home/lobby/hd/cloud-4.png",
+    "target": "outdoor-motion/cloud-4.png",
+    "bytes": 70311,
+    "sourceSha256": "158c644ef7ea84bce78155f6afa7d39bf273a24e614f5d3cdd32e689b3e0b53c",
+    "derived": null,
+    "sha256": "158c644ef7ea84bce78155f6afa7d39bf273a24e614f5d3cdd32e689b3e0b53c"
+  },
+  {
+    "source": "art/motion/home/lobby/hd/cloud-opening.png",
+    "target": "outdoor-motion/cloud-opening.png",
+    "bytes": 134127,
+    "sourceSha256": "788eba8eeb75bd394875a14329e0a5b1f95d7dbd71563a6c332cb00dc3928f4d",
+    "derived": null,
+    "sha256": "788eba8eeb75bd394875a14329e0a5b1f95d7dbd71563a6c332cb00dc3928f4d"
+  },
+  {
+    "source": "art/motion/home/lobby/hd/sky-opening.png",
+    "target": "outdoor-motion/sky-opening.png",
+    "bytes": 144667,
+    "sourceSha256": "822d47bee046c6313b34cff87d2c983fb0347517042fa86f84b420e2b55440b5",
+    "derived": null,
+    "sha256": "822d47bee046c6313b34cff87d2c983fb0347517042fa86f84b420e2b55440b5"
+  },
+  {
+    "source": "art/motion/home/lobby/hd/water-mask.png",
+    "target": "outdoor-motion/water-mask.png",
+    "bytes": 262431,
+    "sourceSha256": "ecaa1d58725272af8ccb6de5c3b0ac385a5a02407fe8c9f9852032d11b96450a",
+    "derived": null,
+    "sha256": "ecaa1d58725272af8ccb6de5c3b0ac385a5a02407fe8c9f9852032d11b96450a"
+  },
+  {
+    "source": "art/motion/home/lobby/hd/warm-reflections.png",
+    "target": "outdoor-motion/warm-reflections.png",
+    "bytes": 145378,
+    "sourceSha256": "271a2591206cc544a306051fa8f5e3a6db88f28584d5d4f1e7e2655ca9fb77a2",
+    "derived": null,
+    "sha256": "271a2591206cc544a306051fa8f5e3a6db88f28584d5d4f1e7e2655ca9fb77a2"
+  },
+  {
+    "source": "art/motion/home/lobby/hd/cargo-skiff.png",
+    "target": "outdoor-motion/cargo-skiff.png",
+    "bytes": 24770,
+    "sourceSha256": "13bd2004695da4f6d4df9d490de106cb14a4a70485ce1a56708c6705d4daedbc",
+    "derived": null,
+    "sha256": "13bd2004695da4f6d4df9d490de106cb14a4a70485ce1a56708c6705d4daedbc"
+  },
+  {
+    "source": "art/motion/home/lobby/hd/skiff-empty.png",
+    "target": "outdoor-motion/skiff-empty.png",
+    "bytes": 28405,
+    "sourceSha256": "e6f985043d9682dd86a409e47bf10b07cdde6aef3eb77e1ea0d64edb12867fa0",
+    "derived": null,
+    "sha256": "e6f985043d9682dd86a409e47bf10b07cdde6aef3eb77e1ea0d64edb12867fa0"
+  },
+  {
+    "source": "art/motion/home/lobby/hd/skiff-return-water.png",
+    "target": "outdoor-motion/skiff-return-water.png",
+    "bytes": 46169,
+    "sourceSha256": "7e886f068e8a716c19f240ea4a0ee9186df5c82be7984f83cb8addce21e26ca1",
+    "derived": null,
+    "sha256": "7e886f068e8a716c19f240ea4a0ee9186df5c82be7984f83cb8addce21e26ca1"
+  },
+  {
+    "source": "art/backgrounds/home/lobby-master.png",
+    "target": "outdoor-motion/sky-extension-opening.png",
+    "bytes": 15741,
+    "sourceSha256": "a471ff6085651bbd40d9ca9062a128a16dc7fcab56ce3bb8d98142c76233bf77",
+    "derived": "Upper extension sky opening, alpha excludes ivy and both rings",
+    "sha256": "c77346b817e9e55516988298e17abbdb4d32bfe3f4c9cc806500ecf72865e656"
+  }
+]

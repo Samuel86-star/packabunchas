@@ -24,7 +24,7 @@ for(const host of ['web','wechat'])for(const width of [320,390])for(const id of 
  if([7,11].includes(id))await page.screenshot({path:new URL(`${host}-${width}-L${id}-hud.png`,out).pathname});
  if(level.challenge.kind==='time'){
    assert((await read()).challenge.started);const before=(await read()).challenge.remaining;await step(1000);assert((await read()).challenge.remaining<=before-1000);assert.equal((await read()).selected,null);
-   await tap('menu');const paused=(await read()).challenge.remaining;await step(60000);assert.equal((await read()).challenge.remaining,paused);await tap('modal-dismiss');
+   await tap('menu');const paused=(await read()).challenge.remaining;await step(60000);assert.equal((await read()).challenge.remaining,paused);await tap('modal-resume');
    for(let i=0;i<3;i++)await step(60000);assert.equal((await read()).modal,'challenge-failed');
  }else{
    await select('A');let s=await read();while(s.pieces[0].rotation!==0){await tap('rotate');s=await read();}assert.equal(s.challenge.remaining,level.challenge.limit);

@@ -2,7 +2,21 @@
 
 [产品设计](../planning/README.md) · [资料身份与编号](../planning/PRD.md#资料身份与编号引用) · [美术清单](manifest.json) · [研发接入与预览](../../../../dev/gameplay/packing/README.md)
 
-`board.png` 已按用户要求更新为[五玩法共用组件方案](../../../shared/gameplay-ui-master/README.md)，仍是原第4关的4×3空舱、三位伙伴。左上保留返回／菜单；该美术母版来自旧双行结构，保留船壳、材质和构图参考身份。当前策划以[单行底板规格](../planning/board-states/board-states.md)为准，合法满载仍自动完成。开局撤销／旋转禁用，提示采用灯笼，旋转沿用「方块＋顺时针转向」。
+[P04 定稿机库](../../../../../art/backgrounds/packing/hangar-master.md)已接入正式客户端。单行工具和两档提示见[P04 客户端验收](../../../../review/gameplay/packing/development-handoff.md#p04-机库接入)。本页下方的旧船壳和双行图用于共用组件、材质与其他题型的既有参考。
+
+[选关玩法说明](../../../../../art/ui/guides/README.md)使用五站共用弹窗和独立三页图示，关闭回到原选关位置。[局内玩法纸签美术稿](../../../../../art/concepts/packing/rules/README.md)以定稿 P04 机库示例展示展开说明及合法试放，320×568 与 390×844 已认可。[Godot 局内 P01](../../../../../godot/README.md#玩法说明)沿用纸签结构、合法试放和独立收起按钮。
+
+`board.png` 以 P04 的 4×3 空舱与三位伙伴展示[五玩法共用组件](../../../shared/gameplay-ui-master/README.md)。目标签的三栏、完整船壳、布面伙伴和皮革口袋继续作为 Godot 局内美术参考。实际编辑采用[单行底板](../planning/board-states/board-states.md)和按状态出现的纸签。开局撤销／旋转禁用，合法满载自动完成。
+
+Godot 局内由同一套布偶绘制承接候船、试放、旋转和落位。P01 的 100 px 小屏口袋保留铭牌与皮边比例。异形舱的不可用格用铜棕铆钉封板，双舱预览在舱角提示转向。「固／重」仍是织物布签，底栏用不同图标和皮面区分操作及禁用态。 [Godot 第一轮双尺寸验收](../../../../review/gameplay/packing/godot-ui-art-review-response.md#round-1--实施与复验)
+
+Godot 目标卡保留船徽、任务与登船计数三栏。P01 在大格子内仍用细浅金虚线显示选中，合法试放仅压暗虚影下方的内部格线。重玩用深青状态签，起飞在目标签下缘向上渐隐，播放期间保留底部「跳过起飞」。 [Godot 第二轮双尺寸复验](../../../../review/gameplay/packing/godot-ui-art-review-response.md#round-2--实施与复验)
+
+## 手机旋转与候船口袋美术图
+
+![P08 点选、横滑至第二页及 P05 补位，320×568 与 390×844](details/mobile-controls.png)
+
+双尺寸设计图沿用 Godot 机库、船壳、目标签、皮革口袋、布偶与原图标，按真实 P08／P05 题面组装。深青铜边旋转钮贴近伙伴下缘，可见直径约 30 px，44×44 px 触区在轮廓外。紧凑皮革底板内两键等宽居中。多页用暖墨页点与邻页伙伴露边表达，补位后的单页只呈现待命伙伴。图内控件是美术排样，运行证据单独采集。 [低保真](../planning/board-states/board-states.md#手机--伙伴旋转与候船横滑)
 
 ![P04 当前待评美术参考，标准屏构图](board.png)
 
@@ -10,7 +24,7 @@
 
 ## 局部源图与历史示意
 
-引用时标注适用的状态、布局和编号。P04 是样例题号。正式慢想的玩家可见关号使用 P 编号；一期三位数号只用于一期路线或明确标注的一期样例。旧图中的计时、限步和单行底栏均为历史示意。相关 PNG 保留在现有位置，用于形状、材质、局部状态或历史口径对照。双行底栏尺寸与慢想 HUD 以[当前目标规格](../planning/board-states/board-states.md)验收。
+引用时标注适用的状态、布局和编号。P04 是样例题号。正式慢想的玩家可见关号使用 P 编号。一期三位数号用于一期路线和相应样例。旧图的计时、限步和双行工具属于历史示意。运行布局按[当前单行底栏和慢想 HUD](../planning/board-states/board-states.md)验收。
 
 | 局部源图 | 内容 |
 | --- | --- |
@@ -28,7 +42,7 @@
 
 新增六组局部图：[伙伴权限](details/partner-actions.png)、[拖放过程](details/placement-flow.png)、[舱转关系](details/cabin-motion.png)、[提示与教学](details/guidance.png)、[自动收尾](details/completion-flow.png)、[菜单与恢复](details/system-overlays.png)。拖放与自动收尾保留既有生成式源图；其余四组已改为共用美术素材与规则数据驱动的局部合成，模板位于 `demo/tools/packing-art-review/`。均未实装、待用户审阅，不用母版认可替代新状态认可。几何来自[规则校核分镜](../../../../../demo/tools/packing-art-review/states-sheet.html#operation-states)。
 
-旧模板中的 800×153 目标区、806×436 口袋取景用于原单行底栏构图。当前双层底栏的三尺寸低保真见[局内母版](../planning/board-states/board-states.md)。
+旧模板中的 800×153 目标区、806×436 口袋取景用于局部素材对照。三尺寸单行底栏低保真见[局内母版](../planning/board-states/board-states.md)。
 
 本批来源、提示与文件校验见[共用来源清单](../../../../../assets/art/reference/gameplay-ui-master/concept-update-manifest.json)。
 

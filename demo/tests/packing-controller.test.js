@@ -17,12 +17,12 @@ function storageFor(id){
   return {map,writes,fail(kind){failure=kind;},getItem(key){if(key===PACKING_SAVE_KEY&&readback){readback=false;throw Error('readback failed');}return map.get(key)??null;},
     setItem(key,value){if(failure==='write'){failure=null;throw Error('storage full');}map.set(key,value);writes.push({key,value});if(failure==='readback'){failure=null;readback=true;}}};
 }
-function session(id=1,storage=storageFor(id),ambient=false,{autoContinue=true}={}){
+function session(id=1,storage=storageFor(id),ambient=false,{autoContinue=true,station=false}={}){
   const art=Object.fromEntries(PACKING_DRAWING_SPECS.resources.map(r=>[r.id,{width:r.width,height:r.height}]));
   const ctx=new Proxy({measureText:s=>({width:s.length*7,actualBoundingBoxAscent:10,actualBoundingBoxDescent:2}),createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}}),createPattern:()=>({})},{get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
   const viewport={width:390,height:844,scale:1,offsetX:0,offsetY:0},view=createPackingView({context:ctx,art,viewport:()=>viewport});
   let ui=null;const sounds=[];
-  const game=createGame({catalog,storage,renderer:{getArtStatus:()=>ambient?{'journal-play-sky':'ready'}:{},getLayout:(level,a,page)=>packingLayout(level,a,viewport,page),getResourceState:()=>({phase:'ready'}),draw:state=>{ui=state;return ['play','launch'].includes(state.mode)?view.draw(state):[];},getPackingMetrics:view.getMetrics},
+  const game=createGame({catalog,storage,renderer:{staticHome:station,getArtStatus:()=>ambient?{'journal-play-sky':'ready'}:{},getLayout:(level,a,page)=>packingLayout(level,a,viewport,page,catalog.hangarLevel===level.id),getResourceState:()=>({phase:'ready'}),draw:state=>{ui=state;return ['play','launch'].includes(state.mode)?view.draw(state):[];},getPackingMetrics:view.getMetrics},
     platform:{now:()=>0,requestFrame:()=>1,cancelFrame(){},setTimer:()=>1,clearTimer(){},sound:name=>sounds.push(name)}});
   if(autoContinue)game.action('continue');game.advanceTime(0);
   return {game,storage,sounds,get ui(){return ui;},paint:()=>game.advanceTime(0)};
@@ -49,6 +49,47 @@ function returnToPocket(game,id){
 }
 function thirdLayer(game){game.action('hint');game.action('hint-next');game.action('hint-next');}
 
+test('P04 presents one tool row and a direction hint before a separately requested action',async()=>{
+ const {game,paint}=session(4);
+ try{
+  const before=states(game),initial=game.getState();
+  assert(!initial.buttons.some(b=>b.id==='packing-inspect'));
+  game.action('hint');paint();
+  const direction=game.getState();
+  assert.equal(direction.packing.guidance.layer,'relation');
+  assert.equal(direction.packing.guidance.target.id,'C');
+  assert.equal(direction.assisted,false);
+  assert.equal(direction.buttons.find(b=>b.id==='hint-next').label,'查看具体动作');
+  game.action('hint-next');await hintSettled(game);
+  assert.equal(game.getState().packing.guidance.target.type,'rotate');
+  assert.equal(game.getState().assisted,true);
+  assert.deepEqual(states(game),before);
+  game.action('hint-collapse');assert.equal(game.getState().packing.guidance,null);
+  assert.deepEqual(game.getState().level.geometry,initial.level.geometry);
+  game.action('hint');game.action('hint-next');game.setHidden(true);game.setHidden(false);
+  await later();assert.equal(game.getState().packing.guidance,null);
+ }finally{game.destroy();}
+});
+
+test('a new player can inspect and cancel a restart on the packing station map before starting P01',()=>{
+  const storage=storageFor(1);storage.map.clear();
+  const h=session(1,storage,false,{autoContinue:false,station:true}),{game}=h;
+  try{
+    const original=storage.map.get(PACKING_SAVE_KEY);
+    game.action('chapter:1');game.action('menu');h.paint();
+    const actions=h.ui.settingsPanel.layout.controls.filter(c=>c.kind!=='preference');
+    assert.deepEqual(actions.map(c=>c.label),['玩法说明','重玩本关','返回游戏']);
+    game.action('restart-confirm');h.paint();
+    assert.equal(h.ui.packing.restartLevel.id,1);
+    game.action('packing-restart-cancel');h.paint();
+    assert.equal(h.ui.mode,'chapter');assert.equal(h.ui.modal,'menu');
+    assert.equal(storage.map.get(PACKING_SAVE_KEY),original,'opening and canceling must not start the first attempt');
+    game.action('resume');h.paint();
+    assert.equal(h.ui.mode,'play');assert.equal(h.ui.level.id,1);assert.equal(h.ui.a.history.length,0);
+    game.action('menu');game.action('rules');h.paint();assert.equal(h.ui.packing.guidance.mode,'review');
+  }finally{game.destroy();}
+});
+
 test('hint work pauses decorative time only and completion or cancellation resumes the saved preference',async()=>{
   const {game}=session(59,undefined,true);try{
     game.advanceTime(1000);assert.equal(game.getState().ambient.active,true);
@@ -58,7 +99,7 @@ test('hint work pauses decorative time only and completion or cancellation resum
     assert.equal(game.getState().ambient.reduced,false);game.advanceTime(50);assert.equal(game.getState().ambient.time,paused+50);
     game.action('select:C');game.action('rotate');thirdLayer(game);assert(game.getState().packing.guidance.loading);
     game.action('hint-collapse');assert.equal(game.getState().ambient.active,true);
-    game.action('menu');game.action('settings');game.action('motion');game.action('packing-settings-close');game.action('close');
+    game.action('menu');game.action('motion');game.action('resume');
     game.action('hint');game.action('hint-next');await hintSettled(game);
     assert.equal(game.getState().ambient.reduced,true);assert.equal(game.getState().ambient.active,false);
   }finally{game.destroy();}
@@ -125,13 +166,14 @@ test('stable pages include initially boarded crew, reject drag paging, resume an
   }finally{game.destroy();}
 });
 
-test('modal shielding prevents hidden gameplay and settings returns to its parent menu',()=>{
+test('shared menu shields gameplay while its preferences remain immediately usable',()=>{
   const {game}=session(37);try{
     const before=states(game),revision=game.getState().packing.revision;
     game.action('menu');for(const action of ['turn-cabin:0','hold:0','hint','undo','level:1','packing-page-next'])game.action(action);
     assert.deepEqual(states(game),before);assert.equal(game.getState().packing.revision,revision);assert.equal(game.getState().modal,'menu');
-    game.action('settings');assert.equal(game.getState().modal,'settings');game.action('music');assert.equal(game.getState().audio.music,false);
-    game.action('restart-confirm');assert.equal(game.getState().modal,'settings');game.action('packing-settings-close');assert.equal(game.getState().modal,'menu');
+    game.action('music');assert.equal(game.getState().audio.music,false);assert.equal(game.getState().modal,'menu');
+    game.action('restart-confirm');assert.equal(game.getState().modal,'restart-confirm');game.action('packing-restart-cancel');assert.equal(game.getState().modal,'menu');
+    assert.deepEqual(states(game),before);assert.equal(game.getState().packing.revision,revision);
     game.keyDown({key:'Escape'});assert.equal(game.getState().modal,null);
   }finally{game.destroy();}
 });

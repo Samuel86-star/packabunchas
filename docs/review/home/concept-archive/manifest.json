@@ -1,0 +1,162 @@
+{
+  "kind": "lobby-art-design",
+  "deviceRun": false,
+  "sourceNotes": "../../../../assets/art/reference/home-ac-review/a-star-sea-prompts.md#浮岛轻雾与岩底环境色",
+  "approval": "2026-11-16 用户认可本清单记录的三岛方案首访与回访三尺寸对照图。两张图现已归档。",
+  "layout": "三个原尺寸竖屏从左到右按宽度排列并顶对齐。可按各 sheetBox 的 x、y、宽、高裁回原尺寸。",
+  "frames": [
+    {
+      "file": "lobby-first-visit.png",
+      "visit": "first",
+      "width": 1220,
+      "height": 1004,
+      "sha256": "6c2d3b0fbbe978ff2ae8b42c39310cc68623154a752a6f343c9aafdbb2e682a1",
+      "kind": "approved-art-comparison",
+      "userArtApproval": true,
+      "sourceMaster": {
+        "width": 941,
+        "height": 1671,
+        "sha256": "775149dff9c974d4e818216577b91630144fb24dec9550cafebb00d25780f090"
+      },
+      "panels": [
+        {
+          "viewport": [
+            320,
+            568
+          ],
+          "sheetBox": [
+            20,
+            52,
+            320,
+            568
+          ],
+          "contentBox": [
+            0,
+            0,
+            320,
+            568
+          ],
+          "sourceSha256": "c1f52f69935a2610ff350b57b9ea4e63f60230597ff0b383e5f703be60e9172a"
+        },
+        {
+          "viewport": [
+            390,
+            844
+          ],
+          "sheetBox": [
+            360,
+            52,
+            390,
+            844
+          ],
+          "contentBox": [
+            0,
+            63,
+            390,
+            693
+          ],
+          "sourceSha256": "d69a0fddd65dae935e56f15c640347c36136d956fe78aa73c0009eb1cda5348b"
+        },
+        {
+          "viewport": [
+            430,
+            932
+          ],
+          "sheetBox": [
+            770,
+            52,
+            430,
+            932
+          ],
+          "contentBox": [
+            0,
+            71,
+            430,
+            764
+          ],
+          "sourceSha256": "d95001a6521ee27ab1da4bfe6ba70beda951bc7437db01f9be3269ed14fdbcc8"
+        }
+      ]
+    },
+    {
+      "file": "lobby-return-visit.png",
+      "visit": "return",
+      "width": 1220,
+      "height": 1004,
+      "sha256": "62ac065e6e0e563047549aac37d9619ab6407ab0d8e7a4303c43e36026011e06",
+      "kind": "approved-art-comparison",
+      "userArtApproval": true,
+      "sourceMaster": {
+        "width": 941,
+        "height": 1671,
+        "sha256": "50bbdf25c3b4e5ed6fb6c19ba81a7a95d73c290d93e9a598a86c44793abac31f"
+      },
+      "panels": [
+        {
+          "viewport": [
+            320,
+            568
+          ],
+          "sheetBox": [
+            20,
+            52,
+            320,
+            568
+          ],
+          "contentBox": [
+            0,
+            0,
+            320,
+            568
+          ],
+          "sourceSha256": "88fbafe30c1a1cfdfd4be71226bfd0c398a208eea1e7efccbfe902d37be02228"
+        },
+        {
+          "viewport": [
+            390,
+            844
+          ],
+          "sheetBox": [
+            360,
+            52,
+            390,
+            844
+          ],
+          "contentBox": [
+            0,
+            63,
+            390,
+            693
+          ],
+          "sourceSha256": "c0c129a466c517e3639b85a752832cd5e6e316338537cc8befa7a64f41e79610"
+        },
+        {
+          "viewport": [
+            430,
+            932
+          ],
+          "sheetBox": [
+            770,
+            52,
+            430,
+            932
+          ],
+          "contentBox": [
+            0,
+            71,
+            430,
+            764
+          ],
+          "sourceSha256": "ea70a47fb338316bf8c2462f6df3ebcf41f37162b48df41b6a970cd92a02f2e6"
+        }
+      ]
+    }
+  ],
+  "adjustments": {
+    "320x568": "局部放大首访推荐木签和回访续玩纸签，重新排印对应文字，用清晰字重提高对比。",
+    "430x932": "延展底部两侧云层，保留星岛和挂牌位置。内置 ImageGen 参考 exec-0fdd5723-0c2a-4640-a955-7fae0fdfac05.png，提示保留暖纸云色与深青星空，将截断的云层自然延伸至下缘，并保留岛下深青间隙。",
+    "390x844": "复用已确认的 430×932 云层延展素材，按标准屏比例与原内容框对位，只衔接中栏底部背景。",
+    "topControls": "三档静态示意以屏幕顶边为基准，微信胶囊与设置图形中心依次为 y=32／42／42 px，左右边距沿用小屏参考。",
+    "upperIslands": "390×844 上方两岛与岛间星弧原尺寸上移 22 px，430×932 上移 28 px。补底使用内置 ImageGen 输出 exec-23f4bf96-4f6b-4461-a225-69ee9b37605c.png，只取星空区。提示要求在旧双岛和岛间星弧处补相邻深青水彩星空，保留主岛、其他星点和画幅。"
+  }
+}

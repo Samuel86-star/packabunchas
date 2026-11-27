@@ -22,13 +22,13 @@ try{
   const before=await page.screenshot({path:`${out}/${width}-sky-before.png`});
   await page.evaluate(()=>advanceTime(1100));
   const meteor=await page.screenshot({path:`${out}/${width}-sky-meteor.png`});assert(!before.equals(meteor),'active sky should visibly change');
-  await tap('menu');await tap('modal-motion');await tap('modal-dismiss');
+  await tap('menu');await tap('modal-motion');await tap('modal-resume');
   const still=await page.screenshot({path:`${out}/${width}-sky-reduced.png`});await page.evaluate(()=>advanceTime(17000));
   assert(still.equals(await page.screenshot()),'reduced motion leaves the entire idle frame unchanged');
   assert.equal(JSON.parse(await page.evaluate(()=>localStorage.getItem('packabunchas.rescue.wechat.v1'))).reducedMotion,true);
   // Restore the browser clock to prove idle sky refreshes without input.
   await page.evaluate(()=>{window.__testRunRAF=true;});
-  await tap('menu');await tap('modal-motion');await tap('modal-dismiss');
+  await tap('menu');await tap('modal-motion');await tap('modal-resume');
   const automatic=await page.screenshot();await page.waitForTimeout(450);
   assert(!automatic.equals(await page.screenshot()),'idle sky refreshes without manual advance or input');
   await context.close();

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "packing-route-rig-berth",
+    "file": "packing_berth.png",
+    "source": "art/motion/route/packing/packing_berth.png",
+    "sha256": "1c0c224ae67cf542c379081984529ee0e4ed303e63aa6087e16c805d82efcd51",
+    "bytes": 815577,
+    "width": 1024,
+    "height": 2048
+  },
+  {
+    "id": "packing-route-rig-shared",
+    "file": "shared_node.png",
+    "source": "art/motion/route/shared/shared_node.png",
+    "sha256": "076dfc27c4edb4210e745894faaff12dd222b476b79b635096fbaaaf2c7a520f",
+    "bytes": 5495,
+    "width": 256,
+    "height": 64
+  }
+]

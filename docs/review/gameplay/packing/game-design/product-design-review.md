@@ -683,7 +683,7 @@
 | `planning/completion/completion.md`、`session-menu/session-menu.md` | I010–I013、I022–I027。普通返回短等、可取消的满载返航、非模态结果、偏好存档、检查点保护与旧满载迁移、独立待跨星。 |
 | `planning/level-design/levels.md`、`overview.md` | I002、I028–I031。正式逐题视图、一期位号与来源、统一分档取证、保留顺序和早期体验对照。 |
 | 策划图稿和生成源 | 重生成[策划索引 01–18](../../../../game-design/gameplay/packing/planning/README.md#当前低保真)所列 18 张 PNG，17 张发生变化，稿 12 字节一致。将已存在的 Python/Pillow 绘制源和复演快照整理到[生成工具](../../../../../demo/tools/packing-planning/README.md)。 |
-| 共用规则和关联说明 | 修改 `AGENTS.md` 船舱拼装例外、`gameplay-ui-master/README.md` 船舱条款。同步 `docs/art-direction/{README,ui-art-workflow}.md`、`docs/dev/gameplay/packing/README.md`、`docs/game-design/gameplay/packing/{README,ui-art/README}.md`、`phase-one-150.md`、`home/gameplay-hero.md`、`shared/systems.md` 及三份历史评审入口和锚点。 |
+| 共用规则和关联说明 | 修改 `AGENTS.md` 船舱拼装例外、`gameplay-ui-master/README.md` 船舱条款。同步 `docs/art-direction/{README,ui-art-workflow}.md`、`docs/dev/gameplay/packing/README.md`、`docs/game-design/gameplay/packing/{README,ui-art/README}.md`、`phase-one-150.md`、[单舞台大厅设计记录](../../../home/single-stage-design.md)、`shared/systems.md` 及三份历史评审入口和锚点。 |
 
 **本次证据。** Python/Pillow 重生成 18 张，校验 185 个视口画面中登记的 1,149 个操作矩形，另核对发布文件与生成结果。打开 320×568、390×844、430×932 的 P04 母版和复杂组合，检查两档提示、P05 分端分页、P51 异页、P39 跨线、P01 风险确认和非模态结果。P01 和 P51 具体动作已用规则引擎对照图稿占格、合法动作及余下完成路径。既有题卡命令在隔离目录重跑，60 题见证全部完成，共 616 个有效动作，60 个非法落位均拒绝且未改局面。上述是设计、规则与文件检查。
 

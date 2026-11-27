@@ -2,7 +2,7 @@ import {createMusic} from './music.js';
 import {createSound} from './sound.js';
 // Shared browser/WeChat orchestration. One reusable victory stream, two BGM
 // streams, and four cached SFX voices; no decoding or synthesis in render().
-export function createGameAudio({createAudio,createContext,resolve,now,setTimer=setTimeout,clearTimer=clearTimeout,onError=()=>{},onDiagnostic,retainSilentMusic=false}){
+export function createGameAudio({createAudio,createContext,resolve,now,setTimer=setTimeout,clearTimer=clearTimeout,onError=()=>{},onDiagnostic,retainSilentMusic=false,silentHome=false}){
   const voyage=resolve('star-voyage.mp3'),quiet=resolve('quiet-orbit.mp3');
   const music=createMusic({createAudio,tracks:{home:voyage,chapter:voyage,play:quiet,album:quiet,friends:quiet,postcard:quiet,launch:quiet,arrival:quiet},now,setTimer,clearTimer,onError,onDiagnostic,retainSilentMusic});
   const sound=createSound({createContext,now,setTimer,clearTimer,onError});
@@ -33,13 +33,20 @@ export function createGameAudio({createAudio,createContext,resolve,now,setTimer=
     }catch{failed();}
     return true;
   }
+  let preferences;
+  function applyPreferences(){
+    const quiet=silentHome&&scene==='home';
+    enabled=!!preferences.sound&&!quiet;music.setEnabled(preferences.music&&!quiet);sound.setEnabled(enabled);
+    if(!enabled)stopVictory();
+  }
   return {
     play(kind,detail){return kind==='full'||kind==='win'?celebrate(detail):sound.play(kind,detail);},
-    setPreferences(save){enabled=!!save.sound;music.setEnabled(save.music);sound.setEnabled(enabled);if(!enabled)stopVictory();},
+    setPreferences(save){preferences=save;applyPreferences();},
     setScene(value){
       // Let the short reward tail finish over its destination; never delay navigation.
       if(active&&value!==scene&&!['launch','chapter','reward','postcard'].includes(value))stopVictory();
-      scene=value;music.setScene(value);
+      const changed=value!==scene;scene=value;music.setScene(value);
+      if(changed&&silentHome&&preferences)applyPreferences();
       // Fetch the small jingle during play, before the final piece lands.
       if(value==='play'&&allowed()){sound.prewarmLaunch();if(!player)try{ensure();}catch{failed();}}
     },

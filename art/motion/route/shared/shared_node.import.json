@@ -1,0 +1,387 @@
+{
+  "skeleton": {
+    "spine": "4.2.00",
+    "x": 0,
+    "y": -68,
+    "width": 72,
+    "height": 68,
+    "images": "images/",
+    "audio": "",
+    "fps": 30
+  },
+  "bones": [
+    {
+      "name": "root"
+    },
+    {
+      "name": "check_anchor",
+      "parent": "root",
+      "x": 45.4,
+      "y": -40.2
+    },
+    {
+      "name": "lock_anchor",
+      "parent": "root",
+      "x": 46,
+      "y": -44
+    },
+    {
+      "name": "lock_shackle",
+      "parent": "lock_anchor"
+    }
+  ],
+  "slots": [
+    {
+      "name": "check",
+      "bone": "check_anchor",
+      "attachment": "check",
+      "color": "ffffff00"
+    },
+    {
+      "name": "checkLight",
+      "bone": "check_anchor",
+      "attachment": "checkLight",
+      "color": "ffffff00"
+    },
+    {
+      "name": "lockShadow",
+      "bone": "lock_anchor",
+      "attachment": "lockShadow",
+      "color": "ffffff00"
+    },
+    {
+      "name": "lockShackle",
+      "bone": "lock_shackle",
+      "attachment": "lockShackle",
+      "color": "ffffff00"
+    },
+    {
+      "name": "lockBody",
+      "bone": "lock_anchor",
+      "attachment": "lockBody",
+      "color": "ffffff00"
+    }
+  ],
+  "skins": [
+    {
+      "name": "default",
+      "attachments": {
+        "check": {
+          "check": {
+            "type": "region",
+            "path": "check",
+            "width": 48,
+            "height": 48
+          }
+        },
+        "checkLight": {
+          "checkLight": {
+            "type": "region",
+            "path": "checkLight",
+            "width": 48,
+            "height": 48
+          }
+        },
+        "lockShadow": {
+          "lockShadow": {
+            "type": "region",
+            "path": "lockShadow",
+            "width": 48,
+            "height": 48
+          }
+        },
+        "lockShackle": {
+          "lockShackle": {
+            "type": "region",
+            "path": "lockShackle",
+            "width": 48,
+            "height": 48
+          }
+        },
+        "lockBody": {
+          "lockBody": {
+            "type": "region",
+            "path": "lockBody",
+            "width": 48,
+            "height": 48
+          }
+        }
+      }
+    }
+  ],
+  "animations": {
+    "node_check_reveal": {
+      "slots": {
+        "check": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 1
+            }
+          ]
+        },
+        "checkLight": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 0.16666666666666666,
+              "value": 0.4
+            },
+            {
+              "time": 0.3333333333333333,
+              "value": 0
+            }
+          ]
+        },
+        "lockShadow": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            }
+          ]
+        },
+        "lockShackle": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            }
+          ]
+        },
+        "lockBody": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            }
+          ]
+        }
+      }
+    },
+    "node_unlock": {
+      "slots": {
+        "check": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            }
+          ]
+        },
+        "checkLight": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            }
+          ]
+        },
+        "lockShadow": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 1
+            },
+            {
+              "time": 0.13333333333333333,
+              "value": 1
+            },
+            {
+              "time": 0.3333333333333333,
+              "value": 0
+            }
+          ]
+        },
+        "lockShackle": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 1
+            },
+            {
+              "time": 0.13333333333333333,
+              "value": 1
+            },
+            {
+              "time": 0.3333333333333333,
+              "value": 0
+            }
+          ]
+        },
+        "lockBody": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 1
+            },
+            {
+              "time": 0.13333333333333333,
+              "value": 1
+            },
+            {
+              "time": 0.3333333333333333,
+              "value": 0
+            }
+          ]
+        }
+      },
+      "bones": {
+        "lock_shackle": {
+          "translate": [
+            {
+              "time": 0,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 0.13333333333333333,
+              "x": 0,
+              "y": 2.4
+            },
+            {
+              "time": 0.3333333333333333,
+              "x": 0,
+              "y": 2.4
+            }
+          ]
+        }
+      }
+    },
+    "stable_complete": {
+      "slots": {
+        "check": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 1
+            }
+          ]
+        },
+        "checkLight": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            }
+          ]
+        },
+        "lockShadow": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            }
+          ]
+        },
+        "lockShackle": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            }
+          ]
+        },
+        "lockBody": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            }
+          ]
+        }
+      }
+    },
+    "stable_locked": {
+      "slots": {
+        "check": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            }
+          ]
+        },
+        "checkLight": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            }
+          ]
+        },
+        "lockShadow": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 1
+            }
+          ]
+        },
+        "lockShackle": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 1
+            }
+          ]
+        },
+        "lockBody": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 1
+            }
+          ]
+        }
+      }
+    },
+    "stable_available": {
+      "slots": {
+        "check": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            }
+          ]
+        },
+        "checkLight": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            }
+          ]
+        },
+        "lockShadow": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            }
+          ]
+        },
+        "lockShackle": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            }
+          ]
+        },
+        "lockBody": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            }
+          ]
+        }
+      }
+    }
+  }
+}

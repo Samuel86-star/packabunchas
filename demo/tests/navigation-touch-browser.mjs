@@ -35,12 +35,12 @@ try{for(const [width,height,status,top,left,bottom] of devices){
  const aligned=async(id,label,{home=false,toggle=false}={})=>{
   const b=await rect(id),text=await page.evaluate(label=>window.__paintText.findLast(t=>t.label===label),label);assert(text,`${tag} painted ${label}`);
   assert(text.fontPx>=13.9,`${tag} ${label} legible font ${text.fontPx}`);
-  const cy=toggle?b.y+b.h*.35:home?await page.evaluate(()=>wechatViewport().navigation.center):b.y+b.h/2;
-  if(toggle){const subtitle=await page.evaluate(label=>window.__paintText.findLast(t=>t.label===label),{'音乐':'轻柔的旅途音乐','音效':'操作与伙伴的声音','轻动效':'减少翻页与飞行动画'}[label]);assert(subtitle,`${tag} setting subtitle`);assert(Math.abs(subtitle.cy-(b.y+b.h*.72))<1,`${tag} subtitle stays in its setting row`);}
+  const cy=home?await page.evaluate(()=>wechatViewport().navigation.center):b.y+b.h/2;
+  if(toggle){const value=await page.evaluate(({top,bottom})=>window.__paintText.findLast(t=>['开启','关闭'].includes(t.label)&&t.cy>=top&&t.cy<=bottom),{top:b.y,bottom:b.y+b.h});assert(value,`${tag} setting state`);assert(Math.abs(value.cy-cy)<1,`${tag} state and preference share a centered row`);}
   assert(Math.abs(text.cy-cy)<1,`${tag} ${label} vertical centring ${text.cy} vs ${cy}`);
-  if(!toggle){const expected=b.x+b.w/2+(home?25:28)/2;assert(Math.abs(text.cx-expected)<1,`${tag} ${label} icon+text group centring`);}
+  if(!toggle){const iconWidth=Math.min(17.5,14.5*392/396),expected=b.x+b.w/2+(home?25:(iconWidth+3.5)*(text.fontPx/16))/2;assert(Math.abs(text.cx-expected)<1,`${tag} ${label} icon+text group centring`);}
  };
- await shot('home');await tap('menu');await aligned('modal-music','音乐',{toggle:true});await aligned('modal-sound','音效',{toggle:true});await aligned('modal-motion','轻动效',{toggle:true});await shot('settings-home');await tap('modal-dismiss',1,0);
+ await shot('home');await tap('menu');await aligned('modal-music','音乐',{toggle:true});await aligned('modal-sound','音效',{toggle:true});await aligned('modal-motion','减少动态效果',{toggle:true});await shot('settings-home');await tap('modal-dismiss',1,0);
  for(const [entry,mode] of [['home-route','chapter'],['home-friends','friends'],['home-album','album']]){
   await tap(entry);assert.equal((await state()).mode,mode);
   assert.equal(await page.evaluate(()=>window.__paintText.some(t=>t.label==='首页')),false,'home is an icon-only control');
@@ -61,10 +61,10 @@ try{for(const [width,height,status,top,left,bottom] of devices){
  await tap('modal-close');assert.deepEqual((await state()).pieces,before.pieces);
  await tap('back',0,1);assert.equal((await state()).mode,'chapter');
  await tap('page-home');await tap('home-continue');await tap('menu');
- assert(!(await state()).buttons.some(b=>['modal-rules','modal-home','modal-chapter'].includes(b.id)));
+ assert(!(await state()).buttons.some(b=>['modal-home','modal-chapter'].includes(b.id)));
  for(const [id,label] of [['modal-restart-confirm','重玩本关']])await aligned(id,label);
  await shot('settings-play');await tap('modal-restart-confirm');assert.equal((await state()).modal,'restart-confirm');
  await shot('restart');await tap('modal-close');assert.deepEqual((await state()).pieces,before.pieces);
- await tap('menu');await tap('modal-dismiss',1,1);assert.equal((await state()).modal,null);
+ await tap('menu');await tap('modal-resume',1,1);assert.equal((await state()).modal,null);
  results.push({tag,passed:true,device});await context.close();
 }assert.deepEqual(errors,[]);await fs.writeFile(`${output}/report.json`,JSON.stringify({results,errors},null,2));console.log(JSON.stringify({results:results.map(r=>r.tag),errors,passed:true},null,2));}finally{await browser.close();}

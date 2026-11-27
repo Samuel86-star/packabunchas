@@ -7,6 +7,7 @@ const {tutorialNode,tutorialCard,placementFeedback,guidePan}=require('./tutorial
 const {createSignalLayout,mapTrayPage}=require('./layout.js');
 const {initialCamera}=require('./framing.js');
 const {createGameAudio}=require('./dist/audio.js');
+const {SETTINGS_ART_ASSETS,settingsResourceIds}=require('./dist/settings-art.js');
 const {FINISH_COMPONENTS}=require('./finish-components.js');
 
 const SAVE='packabunchas.wechat.signal-preview.v1',GUIDE=SAVE+'.guide',PREFERENCES=SAVE+'.preferences';
@@ -40,7 +41,7 @@ async function createPreview(wx,canvas){
     else ui.readPhase='settled';
    }else{ui.readPhase=elapsed<side?'back':elapsed<front?'side':'front';invalidate();}
   }
-  painted=render(c,frame,snapshot,ui,assets,id=>isSliceUnlocked(snapshot.data,id));
+  painted=render(c,frame,snapshot,ui,assets,id=>isSliceUnlocked(snapshot.data,id),{preferences:{read:()=>ui.preferences,toggle:key=>{ui.preferences[key]=!ui.preferences[key];storePreferences();refresh();}},onAction:id=>action({restart:'reset',resume:'continue'}[id]??id)});
   if(hintStarted!==null)invalidate();
  }
  function invalidate(){if(hidden||closed||frameRequested!==null)return;frameRequested=requestFrame(()=>{frameRequested=null;draw();});}
@@ -57,7 +58,7 @@ async function createPreview(wx,canvas){
   const capsuleCenter=Number.isFinite(capsule?.top)&&Number.isFinite(capsule?.bottom)?(capsule.top+capsule.bottom)/2:32;
   const safeBottom=Math.max(0,height-(safeArea?.bottom??height)),ratio=Math.min(3,info.pixelRatio||1),scale=Math.min(1,width/320);
   canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
-  frame={width,height,ratio,scale,x:0,y:0,safeBottom,capsuleCenter,capsuleLeft:Number.isFinite(capsule?.left)?capsule.left:width-72,capsuleBottom:Number.isFinite(capsule?.bottom)?capsule.bottom:capsuleCenter+16};
+  frame={width,height,ratio,scale,x:0,y:0,safeBottom,safeTop:Math.max(0,safeArea?.top??0),safeLeft:Math.max(0,safeArea?.left??0),safeRight:Math.max(0,width-(safeArea?.right??width)),capsuleCenter,capsuleLeft:Number.isFinite(capsule?.left)?capsule.left:width-72,capsuleBottom:Number.isFinite(capsule?.bottom)?capsule.bottom:capsuleCenter+16};
   if(journey.view==='play')migrateTray();refresh();
  }
  function guideRecord(){const saved=guideRecords[journey.currentGame.id];return saved&&Array.isArray(saved.seen)?saved:{seen:[],current:null};}
@@ -138,12 +139,9 @@ async function createPreview(wx,canvas){
   if(IDS.includes(id)){void enter(id);return;}
   switch(id){
    case 'guide-close':dismissGuide();break;
-   case 'menu':cancel();journey.pauseSignalHint();ui.panel='menu';break;
+   case 'menu':cancel();journey.pauseSignalHint();ui.panel='menu';loadSettings();break;
    case 'rules':ui.panel='rules';ui.rulesPage=0;break;
    case 'rules-close':case 'continue':ui.panel=null;syncHint();break;
-   case 'toggle-music':case 'toggle-sound':case 'toggle-motion':{
-    const key=id==='toggle-motion'?'reducedMotion':id.slice(7);ui.preferences[key]=!ui.preferences[key];storePreferences();break;
-   }
    case 'reset':
     ui.panel=ui.selected=ui.focusGroup=null;closeHint();dismissGuide();feedback(null);readStarted=null;ui.readPhase=null;
     apply({type:'reset',pan:{dx:gameInitialPan(journey.currentGame.id,frame),dy:gameInitialPanY(journey.currentGame.id,frame)}});break;
@@ -215,7 +213,7 @@ async function createPreview(wx,canvas){
   TouchEnd(event){
    if(hidden||!active)return;const touch=touchOf(event,active.id,true);if(!touch)return;
    const current=active,p=point(touch);active=null;ui.preview=ui.dragCard=ui.pan=ui.trayOffset=null;ui.pressed=null;
-   if(current.control){const latest=painted.hits.find(hit=>hit.id===current.control.id);if(latest&&!current.moved&&Math.hypot(p.x-current.start.x,p.y-current.start.y)*frame.scale<8&&inside(p,latest))action(latest.id);return;}
+   if(current.control){const latest=painted.hits.find(hit=>hit.id===current.control.id);if(latest&&!current.moved&&Math.hypot(p.x-current.start.x,p.y-current.start.y)*frame.scale<8&&inside(p,latest)){if(latest.settingsId)painted.settingsPanel.activate(latest.settingsId);else action(latest.id);}return;}
    if(current.mode==='rules'){if(Math.abs(current.dx??0)>=30&&Math.abs(current.dx??0)>Math.abs(current.dy??0))ui.rulesPage=Math.max(0,Math.min(2,ui.rulesPage+(current.dx<0?1:-1)));refresh();return;}
    if(current.mode==='tray-pending'){if(current.hit.type==='piece')ui.selected=current.hit.id;draw();return;}
    if(current.mode==='page'){
@@ -240,6 +238,21 @@ async function createPreview(wx,canvas){
  }
  for(const [key,asset]of Object.entries(FINISH_COMPONENTS)){
   const image=wx.createImage?.()??canvas.createImage?.();if(!image)continue;image.onload=()=>{assets.set(key,image);invalidate();};image.src='assets/finish-components/'+asset.file;
+ }
+ let settingsLoading=false,settingsLoaded=false;
+ function loadSettings(){
+  if(settingsLoading||settingsLoaded)return;settingsLoading=true;ui.settingsFailed=false;
+  const fail=()=>{settingsLoading=false;ui.settingsFailed=true;invalidate();};
+  const load=()=>{
+   const entries=SETTINGS_ART_ASSETS.filter(asset=>settingsResourceIds('play').includes(asset.id));let remaining=entries.length,failed=false;
+   const settled=ok=>{failed||=!ok;if(--remaining===0){settingsLoading=false;settingsLoaded=!failed;ui.settingsFailed=failed;}invalidate();};
+   for(const asset of entries){
+    const image=wx.createImage?.()??canvas.createImage?.();if(!image){settled(false);continue;}
+    image.onload=()=>{assets.set(asset.id,image);settled(true);};
+    image.onerror=()=>settled(false);image.src='settings-assets/'+asset.file;
+   }
+  };
+  try{if(wx.loadSubpackage)wx.loadSubpackage({name:'settings',success:load,fail});else fail();}catch{fail();}
  }
  for(const [key,file]of [['bodyFont','star-journal.ttf'],['displayFont','storybook-display.ttf']]){
   try{const family=wx.loadFont?.('assets/'+file);if(typeof family==='string'&&family)assets.set(key,family);}catch{}

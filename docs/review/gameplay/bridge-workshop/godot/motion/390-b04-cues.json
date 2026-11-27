@@ -1,0 +1,30 @@
+[
+  {
+    "id": "bridge_truck_go",
+    "time": 0.0
+  },
+  {
+    "id": "bridge_skiff_go",
+    "time": 0.666666698455811
+  },
+  {
+    "id": "bridge_truck_go",
+    "time": 1.76666668653488
+  },
+  {
+    "id": "bridge_skiff_go",
+    "time": 1.76666668653488
+  },
+  {
+    "id": "bridge_cross_climax",
+    "time": 2.06666672229767
+  },
+  {
+    "id": "bridge_truck_go",
+    "time": 2.16666676998138
+  },
+  {
+    "id": "bridge_seal_stamp",
+    "time": 3.50000016689301
+  }
+]

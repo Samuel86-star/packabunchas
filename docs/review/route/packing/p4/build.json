@@ -1,0 +1,19 @@
+{
+  "hosts": [
+    "Chromium browser source",
+    "Chromium hosting built game.js and WeChat adapter"
+  ],
+  "fixture": "isolated P18 save with 17 real prior clears",
+  "shared_ui": "共用 UI 占位待正式件替换重采",
+  "wechat_entity_device": false,
+  "source_sha256": {
+    "demo/packing-route.js": "00b7420e96697fcb74633013d60e314d221599f54fd5d077973223d622e88dec",
+    "demo/packing-route-badges.js": "7bf36a787c496293b3d7b4c82234670600f691a9b74f32c43fa40f2af6cf5eb8",
+    "demo/packing-route-trim.js": "614ef09be27303bb21e1637afd7ebe92181f04f51887402dd5c61f92c14803b7",
+    "demo/tests/packing-route-live-browser.mjs": "223570691266790a7e320c2b27b43cd1af96fc837d931e8cd45bd48ea67a9e1a",
+    "spikes/wechat-minigame/runtime.js": "a3ee31fd94aea198801e5c816e534a4f819bd860184e46971568415ff5847287",
+    "spikes/wechat-minigame/game.json": "ec78a378c1fea56df28870f9cbc8ea3f040e0f8fa62ec7104c7e49d6a6262988",
+    "spikes/wechat-minigame/dist/packing-route.js": "ee5af95a58ae738a5939d0705942f0b70f6a7211f0f038fb035c451fecb08cf3",
+    "spikes/wechat-minigame/packing-route-assets/manifest.json": "4ed45412c7eb94b82d5988b0facef4bb626886dd8a1a6e17050be31ebdce15e1"
+  }
+}

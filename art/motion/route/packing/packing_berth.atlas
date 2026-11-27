@@ -1,0 +1,22 @@
+packing_berth.png
+size: 1024,2048
+filter: Linear,Linear
+pma: false
+rocket_body
+  bounds: 2,2,311,1068
+hatch_interior
+  bounds: 317,2,106,171
+panel_01
+  bounds: 427,2,131,136
+closure_clip
+  bounds: 562,2,21,23
+window_glass
+  bounds: 587,2,134,133
+window_warm
+  bounds: 725,2,134,133
+berth_casing
+  bounds: 2,1074,199,203
+berth_core
+  bounds: 205,1074,199,203
+berth_warm
+  bounds: 408,1074,199,203

@@ -1,5 +1,6 @@
 import {waitForResources} from './resource-ready.mjs';
-// Visual inventory: real Canvas, isolated saves, no modification of player progress.
+// Direct built-runtime adapter inventory (historical journal home, not game.js dock boot).
+// Real Canvas and isolated saves; no modification of player progress.
 import {chromium} from 'playwright';
 import fs from 'node:fs/promises';
 import {PRODUCTION_CAMPAIGN as catalog} from '../production-campaign.js';
@@ -18,7 +19,7 @@ try{for(const [width,height] of [[390,844],[320,568]]){
  const shot=async name=>{await page.evaluate(()=>advanceTime(1000));await waitForResources(page);await page.screenshot({path:`${out}/${width}-${name}.png`});const s=await read();report.push({width,height,name,mode:s.mode,modal:s.modal,buttons:s.buttons.map(b=>b.id)});};
  await shot('home');await tap('menu');await shot('settings-home');await tap('modal-dismiss');
  await tap('home-route');await browseChapter(1);await shot('route-1');await tap('level-4');await shot('play-4');await tap('hint');await shot('hint-4');await tap('hint-collapse');
- await tap('menu');await tap('modal-2');await shot('settings-play');await tap('modal-close');await tap('modal-1');await shot('rules');await tap('teaching-collapse');await tap('menu');await tap('modal-3');await shot('restart');await tap('modal-0');await tap('modal-0');await tap('back');await tap('page-home');
+ await tap('menu');await shot('settings-play');await tap('modal-rules');await shot('rules');await tap('teaching-collapse');await tap('menu');await tap('modal-restart-confirm');await shot('restart');await tap('modal-0');await tap('modal-resume');await tap('back');await tap('page-home');
  await tap('home-route');await browseChapter(5);await shot('route-5');await tap('level-48');await shot('play-48');await tap('hint');await shot('hint-48');await tap('back');await tap('page-home');
  await tap('home-route');await browseChapter(6);await shot('route-6');await tap('level-52');await tap('hint');await shot('hint-52');await tap('back');await tap('page-home');
  await tap('home-album');await shot('album-1');for(const id of [1,2,3]){await tap('album-card-'+id);await shot('postcard-'+id);await tap('scene-back');}await tap('album-next');await shot('album-2');for(const id of [4,5,6]){await tap('album-card-'+id);await shot('postcard-'+id);await tap('scene-back');}await tap('page-home');

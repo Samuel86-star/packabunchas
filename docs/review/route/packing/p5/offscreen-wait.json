@@ -1,0 +1,31 @@
+{
+  "candidate": "/private/tmp/packing-p5-candidate.iWq5KH",
+  "checks": [
+    {
+      "width": 390,
+      "height": 844,
+      "waitMs": 1000,
+      "receiptId": 3,
+      "initialOffset": 3617.6,
+      "waitedOffset": 3617.6,
+      "afterTouchOffset": 4250.621728515625,
+      "initialBerthElapsed": null,
+      "waitedBerthElapsed": null,
+      "visibleBerthElapsed": 0,
+      "errors": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "waitMs": 1000,
+      "receiptId": 3,
+      "initialOffset": 3715.9687499999995,
+      "waitedOffset": 3715.9687499999995,
+      "afterTouchOffset": 4346.380465507507,
+      "initialBerthElapsed": null,
+      "waitedBerthElapsed": null,
+      "visibleBerthElapsed": 0,
+      "errors": []
+    }
+  ]
+}

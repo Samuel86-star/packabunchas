@@ -1,0 +1,587 @@
+{
+  "status": "待主美复核",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "renderer": "macOS OpenGL 4.1 Metal Compatibility / Apple M5",
+  "godotRegression": {
+    "count": 22,
+    "passed": 22,
+    "failed": 0,
+    "skipped": 0,
+    "tests": [
+      {
+        "test": "boot_test.gd",
+        "exitCode": 0,
+        "scriptError": false,
+        "summary": [
+          "PASS: cold start, real resource failure and retry, single shared view, and reduced motion"
+        ]
+      },
+      {
+        "test": "bridge_attempt_test.gd",
+        "exitCode": 0,
+        "scriptError": false,
+        "summary": [
+          "PASS: bridge four witnesses/counterexamples, 3D rotation/collision/routes, undo/restart, isolated progress, receipts, cold recovery and corrupt/stale/failed saves"
+        ]
+      },
+      {
+        "test": "bridge_board_test.gd",
+        "exitCode": 0,
+        "scriptError": false,
+        "summary": [
+          "PASS: bridge Home/map B01–B04, picking/drop/orbit/slider/turn/undo/guide, paging, completion guard and receipt"
+        ]
+      },
+      {
+        "test": "bridge_motion_test.gd",
+        "exitCode": 0,
+        "scriptError": false,
+        "summary": []
+      },
+      {
+        "test": "chart_attempt_test.gd",
+        "exitCode": 0,
+        "scriptError": false,
+        "summary": [
+          "PASS: chart authored rules, invalid drops, full undo/restart, paging, explicit hints, completion receipts, resume, failed/stale/corrupt save isolation"
+        ]
+      },
+      {
+        "test": "chart_board_test.gd",
+        "exitCode": 0,
+        "scriptError": false,
+        "summary": [
+          "PASS: chart Boot/Home/map touch entry, authored layouts and cuts, drag/turn/page/hints/modal, A/B/C completion, skip/reduced/lifecycle and once-only returns"
+        ]
+      },
+      {
+        "test": "convoy_attempt_test.gd",
+        "exitCode": 0,
+        "scriptError": false,
+        "summary": [
+          "PASS convoy: 24 authored levels, 32 counterexamples, atomic strokes, synchronous diagnostics, current-layout hints and isolated persistence"
+        ]
+      },
+      {
+        "test": "convoy_motion_test.gd",
+        "exitCode": 0,
+        "scriptError": false,
+        "summary": [
+          "PASS: Convoy A/B/C timeline, exact-once sound, stamp staging, input gap, restoration, skip, suspension and reduced motion"
+        ]
+      },
+      {
+        "test": "home_interaction_test.gd",
+        "exitCode": 0,
+        "scriptError": false,
+        "summary": [
+          "PASS: both viewport sizes register buildings, plaques, recommendation and settings; cancelled input stays in Home"
+        ]
+      },
+      {
+        "test": "home_motion_test.gd",
+        "exitCode": 0,
+        "scriptError": false,
+        "summary": [
+          "PASS: frozen F0 during arrival, one clock, ramp hinge, packing poses, freight offsets, 48-second loop and reduced motion"
+        ]
+      },
+      {
+        "test": "home_settings_layout_test.gd",
+        "exitCode": 0,
+        "scriptError": false,
+        "summary": [
+          "PASS: settings artwork keeps its minimum on both phones and grows on the desktop preview"
+        ]
+      },
+      {
+        "test": "home_skiff_test.gd",
+        "exitCode": 0,
+        "scriptError": false,
+        "summary": []
+      },
+      {
+        "test": "home_sky_test.gd",
+        "exitCode": 0,
+        "scriptError": false,
+        "summary": [
+          "PASS: sky timing, continuous cloud entry, seeded meteor parity, upper seam and reduced motion"
+        ]
+      },
+      {
+        "test": "home_water_test.gd",
+        "exitCode": 0,
+        "scriptError": false,
+        "summary": [
+          "PASS HOME water: arrival relay, shared phases, startup, seams, reduced motion, foreground composition"
+        ]
+      },
+      {
+        "test": "packing_attempt_test.gd",
+        "exitCode": 0,
+        "scriptError": false,
+        "summary": [
+          "PASS: 60 native initial states, P04 placement, P39 witness, P51 clutch/undo, legacy/multi-level saves and corruption protection"
+        ]
+      },
+      {
+        "test": "packing_menu_test.gd",
+        "exitCode": 0,
+        "scriptError": false,
+        "summary": [
+          "PASS: Packing menus, moves, preferences, completed-level replay and mainline recovery"
+        ]
+      },
+      {
+        "test": "packing_motion_test.gd",
+        "exitCode": 0,
+        "scriptError": false,
+        "summary": [
+          "PASS: packing motion, standard P04 and grand P12/P40 takeoff, replay, skip and reduced motion in both viewports"
+        ]
+      },
+      {
+        "test": "packing_route_test.gd",
+        "exitCode": 0,
+        "scriptError": false,
+        "summary": [
+          "PASS: Godot Packing navigation, real 60-level catalog, four states, touches and scroll limits in both views"
+        ]
+      },
+      {
+        "test": "settings_test.gd",
+        "exitCode": 0,
+        "scriptError": false,
+        "summary": [
+          "PASS: settings pointer and Back, UI dimensions, modal clock, saved preferences and fresh-load reduction"
+        ]
+      },
+      {
+        "test": "signal_attempt_test.gd",
+        "exitCode": 0,
+        "scriptError": false,
+        "summary": [
+          "PASS: S01 geometry, mixed diagnostics, witness, undo/resume, first-clear receipts, save corruption/failure/stale protection"
+        ]
+      },
+      {
+        "test": "signal_board_test.gd",
+        "exitCode": 0,
+        "scriptError": false,
+        "summary": [
+          "PASS: S01 touch routing, two layouts, auto-read/diagnostics, letter timeline, replay, return and reduced motion"
+        ]
+      },
+      {
+        "test": "station_routes_test.gd",
+        "exitCode": 0,
+        "scriptError": false,
+        "summary": [
+          "PASS: Five shared guides plus four station catalogs, 52 px targets, scrolling and reduced motion on two sizes"
+        ]
+      }
+    ],
+    "isolation": "Temporary mirror of repository paths; Codex-Starport-Convoy-Review-R2-20261127 separate user data root"
+  },
+  "webRegression": {
+    "passed": 80,
+    "failed": 0,
+    "skipped": 0,
+    "unchangedWebConvoyStatus": ""
+  },
+  "rulesParity": {
+    "levels": 24,
+    "counterexamples": 32,
+    "legalFrames": 322,
+    "checkedFields": [
+      "committed tracks",
+      "every legal frame",
+      "failure code/tick/cells",
+      "attempted edges",
+      "arrival order"
+    ],
+    "catalog": {
+      "sources": [
+        "demo/starport-convoy/levels.js",
+        "demo/starport-convoy/model.js",
+        "demo/starport-convoy/storage.js",
+        "godot/tools/export_convoy_catalog.mjs",
+        "godot/scenes/starport-convoy/convoy_model.gd",
+        "godot/scenes/starport-convoy/convoy_attempt.gd"
+      ],
+      "sourceHashes": {
+        "demo/starport-convoy/levels.js": "077e0a3276e6b884e454bb205db552cf765734cdec23120f763ec18060fd2440",
+        "demo/starport-convoy/model.js": "1c840f0c219c325449548f21205fcdd12ef5bd31a12219e8d8fc46d3e688bbee",
+        "demo/starport-convoy/storage.js": "b796b07a920b927757e0d6907a98e92546c43565be65848bd5515d2da8d7629d",
+        "godot/tools/export_convoy_catalog.mjs": "70efed893eff95481f79d9b15c88c3326e36d98fb60c8f312de3ff0889659407",
+        "godot/scenes/starport-convoy/convoy_model.gd": "06909a911d817743d208a13a646abfb51b4e8872f8ec9bb6d6e0155c49cf145b",
+        "godot/scenes/starport-convoy/convoy_attempt.gd": "c9b7dadc3f9cffaf11239d5b7515513ad0cada282e34a3ed1232036091805733"
+      },
+      "sha256": "043831dbd35078f3055e55aeb403af3d33ce02cbd6bb8327a1c36fe10e97b529"
+    }
+  },
+  "assets": {
+    "manifest": "godot/assets/manifest.json",
+    "manifestSha256": "e179a6c73d9d7842474216b47c64e85006e9cf2832407fec844d5ce1fbcd4bfa",
+    "allRuntimeFilesChecked": 254,
+    "convoyRuntimeFilesChecked": 30,
+    "convoyRuntimeBytes": 7541980,
+    "convoyRuntimeEntries": {
+      "convoy-play/convoy_yard_workshop@2x.png": {
+        "source": "art/backgrounds/starport-convoy/convoy_yard_workshop@2x.png",
+        "sha256": "d5ebb105a18173a49714a9b108428238cfc4ec2c5794bc8fbf403e485760e1ce"
+      },
+      "convoy-play/convoy_lantern_glow@2x.png": {
+        "source": "art/backgrounds/starport-convoy/convoy_lantern_glow@2x.png",
+        "sha256": "04d2a4e50f0cd7e8bce25d911c66c4633a4300537afd5ef4c2c10fe333047c98"
+      },
+      "convoy-play/convoy_water_shimmer@2x.png": {
+        "source": "art/backgrounds/starport-convoy/convoy_water_shimmer@2x.png",
+        "sha256": "ef5bea10fb0e86080e4c899e77930a0b10d1731988ecb22b52bec64dbd3a4a6e"
+      },
+      "convoy-play/convoy_cart_mint@2x.png": {
+        "source": "art/ui/starport-convoy/convoy_cart_mint@2x.png",
+        "sha256": "87318b4aac5dff0cf2d585d4c814f11a0d259ed43ed5e74b9294c83705cfed71"
+      },
+      "convoy-play/convoy_cart_coral@2x.png": {
+        "source": "art/ui/starport-convoy/convoy_cart_coral@2x.png",
+        "sha256": "a72359e5f0dbf740c921f605be840efc0ba536167f53d8ac96d4722a9f7d0124"
+      },
+      "convoy-play/convoy_cart_nebula@2x.png": {
+        "source": "art/ui/starport-convoy/convoy_cart_nebula@2x.png",
+        "sha256": "77d13e15f709d4b0241e94a62b9a33ca16105089934a363a381ecfeb5744a261"
+      },
+      "convoy-play/convoy_crate@2x.png": {
+        "source": "art/ui/starport-convoy/convoy_crate@2x.png",
+        "sha256": "efca7f1f7064ac14a14dc81f9c29215f3b26b31946a4784a43bf5e840a9dba06"
+      },
+      "convoy-play/convoy_cart_mint_happy@2x.png": {
+        "source": "art/ui/starport-convoy/convoy_cart_mint_happy@2x.png",
+        "sha256": "1e294c74d466057c55e904d2a8c46467c1465c01829b93ca6ee1957f1ee81bd3"
+      },
+      "convoy-play/convoy_cart_coral_happy@2x.png": {
+        "source": "art/ui/starport-convoy/convoy_cart_coral_happy@2x.png",
+        "sha256": "93c733e78ef6ef8fe0e61489bb38d25c4a0b1dd7f1eae982aff3a0657272ce03"
+      },
+      "convoy-play/convoy_cart_nebula_happy@2x.png": {
+        "source": "art/ui/starport-convoy/convoy_cart_nebula_happy@2x.png",
+        "sha256": "bc779dc20cd3958fb77f147b32fda283e13765bfc090d7cd3f8123f462cb7cdf"
+      },
+      "convoy-play/convoy_exit_gate@2x.png": {
+        "source": "art/ui/starport-convoy/convoy_exit_gate@2x.png",
+        "sha256": "4b909e02ea0c80e8bea78eae0aeec9f4cec78cb82d18799486e101458054eca3"
+      },
+      "convoy-play/convoy_signal_post@2x.png": {
+        "source": "art/ui/starport-convoy/convoy_signal_post@2x.png",
+        "sha256": "2385f99fc75ffc9017a7a01657d1fce4c4f0d747bed9d56a3a2e384bcf787a92"
+      },
+      "convoy-play/tool_rail@2x.png": {
+        "source": "art/ui/starport-convoy/tool_rail@2x.png",
+        "sha256": "76d9697fd3c4a745b83def79dcd81e27fac81139afe8b4d6f0777fd8337c9c03"
+      },
+      "convoy-play/tool_erase@2x.png": {
+        "source": "art/ui/starport-convoy/tool_erase@2x.png",
+        "sha256": "dfdc94e2788481b8a0cc741e4df243b9de0134bc8ba32011ee3feeef2416150c"
+      },
+      "convoy-play/convoy_dispatch_seal@2x.png": {
+        "source": "art/ui/starport-convoy/convoy_dispatch_seal@2x.png",
+        "sha256": "f6b7018282bef491c3e52e8a031e5143f7d51851be0656fe9c3e0721844492b5"
+      },
+      "convoy-play/convoy_dispatch_track@2x.png": {
+        "source": "art/ui/starport-convoy/convoy_dispatch_track@2x.png",
+        "sha256": "100a1678b34fc2eec4e21a843225d199aaec98574dc38188cff09635f316e570"
+      },
+      "convoy-play/convoy_board_stone@2x.png": {
+        "source": "art/ui/starport-convoy/convoy_board_stone@2x.png",
+        "sha256": "09bd09d5bb7355daf18f696d465602426970889a7db005d706202386ce273057"
+      },
+      "convoy-play/convoy_receipt_paper@2x.png": {
+        "source": "art/ui/starport-convoy/convoy_receipt_paper@2x.png",
+        "sha256": "a2721cbc3ea75ae457a18bbade876c3cae6569af9e32cee573d8a7aa3c84afe3"
+      },
+      "convoy-play/convoy_lay_rail.wav": {
+        "source": "art/motion/starport-convoy/audio/convoy_lay_rail.wav",
+        "sha256": "9c5335eccdc244c6c9759a4461622565a9c347670595317468e5821f959c8713"
+      },
+      "convoy-play/convoy_erase.wav": {
+        "source": "art/motion/starport-convoy/audio/convoy_erase.wav",
+        "sha256": "5842b9335767a1d63b21961e0d190bc7f022fc80a7bc0ac5b5c0d486b6e37027"
+      },
+      "convoy-play/convoy_reject.wav": {
+        "source": "art/motion/starport-convoy/audio/convoy_reject.wav",
+        "sha256": "a0e5929d96e9ee664158b60fb9c4c17666e3c03683d1dae1222e46c1c63e4c29"
+      },
+      "convoy-play/convoy_tick_step.wav": {
+        "source": "art/motion/starport-convoy/audio/convoy_tick_step.wav",
+        "sha256": "fed935f0b7f5a8a6dcba9754b554fe7209b7c58e086cf1408359d482a60b13cd"
+      },
+      "convoy-play/convoy_arrive_one.wav": {
+        "source": "art/motion/starport-convoy/audio/convoy_arrive_one.wav",
+        "sha256": "304347e0dfaade61ff8c1c36e45da7a8ecea9b68dca9cd91245e9eac156f0105"
+      },
+      "convoy-play/convoy_trial_fail.wav": {
+        "source": "art/motion/starport-convoy/audio/convoy_trial_fail.wav",
+        "sha256": "82dad585695a610ecbb981f7465fd9168553f8e12c1a4e79283f48475fc6a4ae"
+      },
+      "convoy-play/convoy_signal_green.wav": {
+        "source": "art/motion/starport-convoy/audio/convoy_signal_green.wav",
+        "sha256": "a77e46702deb157019e9d58ab9063c0046303f1a8d32603865c48221869aad62"
+      },
+      "convoy-play/convoy_couple.wav": {
+        "source": "art/motion/starport-convoy/audio/convoy_couple.wav",
+        "sha256": "9aeb59ce8664ae233cb3ba82e0db0da1c664feb011e253cfda89871277f3048e"
+      },
+      "convoy-play/convoy_dispatch_whistle.wav": {
+        "source": "art/motion/starport-convoy/audio/convoy_dispatch_whistle.wav",
+        "sha256": "bf99254a74e0ba5152155a040a57c475fdcfaa2329c366438f56ba8e83a3fb4d"
+      },
+      "convoy-play/convoy_seal_stamp.wav": {
+        "source": "art/motion/starport-convoy/audio/convoy_seal_stamp.wav",
+        "sha256": "383e47ad649b81093b5ca4eeb80fd2195ec7f87f44cee6374111d3bfce783513"
+      },
+      "convoy-play/starport-journal.ttf": {
+        "source": "assets/fonts/starport-convoy/starport-journal.ttf",
+        "sha256": "8d78f83550be9b93812ce84eab6f3fb165bfd716932e486c11d3391b7e0319ab"
+      },
+      "convoy-play/levels.tres": {
+        "sources": [
+          "demo/starport-convoy/levels.js",
+          "demo/starport-convoy/model.js",
+          "demo/starport-convoy/storage.js",
+          "godot/tools/export_convoy_catalog.mjs",
+          "godot/scenes/starport-convoy/convoy_model.gd",
+          "godot/scenes/starport-convoy/convoy_attempt.gd"
+        ],
+        "sourceHashes": {
+          "demo/starport-convoy/levels.js": "077e0a3276e6b884e454bb205db552cf765734cdec23120f763ec18060fd2440",
+          "demo/starport-convoy/model.js": "1c840f0c219c325449548f21205fcdd12ef5bd31a12219e8d8fc46d3e688bbee",
+          "demo/starport-convoy/storage.js": "b796b07a920b927757e0d6907a98e92546c43565be65848bd5515d2da8d7629d",
+          "godot/tools/export_convoy_catalog.mjs": "70efed893eff95481f79d9b15c88c3326e36d98fb60c8f312de3ff0889659407",
+          "godot/scenes/starport-convoy/convoy_model.gd": "06909a911d817743d208a13a646abfb51b4e8872f8ec9bb6d6e0155c49cf145b",
+          "godot/scenes/starport-convoy/convoy_attempt.gd": "c9b7dadc3f9cffaf11239d5b7515513ad0cada282e34a3ed1232036091805733"
+        },
+        "sha256": "043831dbd35078f3055e55aeb403af3d33ce02cbd6bb8327a1c36fe10e97b529"
+      }
+    },
+    "fontSha256": {
+      "godot/assets/star-journal.ttf": "2035499508a8730214262be105885e5dc70018b1293a4c3db793e90cdc641925",
+      "godot/assets/convoy-play/starport-journal.ttf": "8d78f83550be9b93812ce84eab6f3fb165bfd716932e486c11d3391b7e0319ab",
+      "godot/assets/storybook-display.ttf": "fda003c2047fc1a6d9a5f8fc2a87211aad81df3ca1ba3909c85195e1c08d314d"
+    },
+    "sourceLayersSha256": {
+      "yard-departure.png": "91cda297f0947a20b27f91560f2b73a40b3b794512b874ae2ba8a14a9cc74937",
+      "yard-style-study.png": "9ae6fbed5a150d4cdc38a6fe5ea62843fafd4e005d92c5a9d7b86d8cf24a1f47",
+      "yard-north.png": "0c7c70b1a9ff3cf507e764f1a2117f728dbdb98574374ad9e8aa6347dfc71b77",
+      "viaduct.png": "a46a5eefb3db412d75e14c48d13bef52b5e3a5b6e539797353171da4c7150432",
+      "yard-signal.png": "0d5c0e4e53eb71f87c11f7fd1036bee0b909354b285323660eb07ae234a35376",
+      "yard-platform.png": "2d08c4d60f5a02750445336c5d2216a2c19fdcd1c5bb0887ca3801ad1541b6c5",
+      "props.png": "680bafa6d28f800d7ad075a3b9f23f690a30a60f4db131cdbee89971e7ea5be4"
+    },
+    "referenceSha256": {
+      "art/concepts/starport-convoy/board/style-anchor-concept.png": "bff575d6c6689afa73ff9eb4aa24afbe1891c4ea73a3dc6c6a1d1d7ab252a41e",
+      "art/concepts/route/starport-level-select-final.png": "c078a2fc6b901a1004b452d954f983860107d17479b0038d0bb9b7e98a7e93c6",
+      "art/concepts/bridge-workshop/board/style-anchor-concept.png": "7bf546ca939c24f259b1d12918013070c808a9293086c57260ce36b47fc8a152",
+      "docs/game-design/gameplay/starport-convoy/ui-art/board.png": "a22e13d2a14a56a24de11e82fb6bc2b05e074c07d4d1879ddd8a00fb1cd21842"
+    },
+    "nativeYardSources": [
+      {
+        "file": "art/ui/starport-convoy/sources/yard-north.png",
+        "dimensions": [
+          1536,
+          1024
+        ],
+        "sha256": "0c7c70b1a9ff3cf507e764f1a2117f728dbdb98574374ad9e8aa6347dfc71b77",
+        "sourceCropX": 65,
+        "destinationY": 0,
+        "overlapPx": 0,
+        "scale": 1,
+        "sourceRailCenters": [
+          1232,
+          1289
+        ],
+        "destinationRailCenters": [
+          1170,
+          1210
+        ]
+      },
+      {
+        "file": "art/ui/starport-convoy/sources/yard-signal.png",
+        "dimensions": [
+          1536,
+          1024
+        ],
+        "sha256": "0d5c0e4e53eb71f87c11f7fd1036bee0b909354b285323660eb07ae234a35376",
+        "sourceCropX": 50,
+        "destinationY": 720,
+        "overlapPx": 304,
+        "scale": 1,
+        "sourceRailCenters": [
+          1238,
+          1283
+        ],
+        "destinationRailCenters": [
+          1170,
+          1210
+        ]
+      },
+      {
+        "file": "art/ui/starport-convoy/sources/yard-platform.png",
+        "dimensions": [
+          1536,
+          1024
+        ],
+        "sha256": "2d08c4d60f5a02750445336c5d2216a2c19fdcd1c5bb0887ca3801ad1541b6c5",
+        "sourceCropX": 76,
+        "destinationY": 1440,
+        "overlapPx": 304,
+        "scale": 1,
+        "sourceRailCenters": [
+          1252,
+          1295
+        ],
+        "destinationRailCenters": [
+          1170,
+          1210
+        ]
+      },
+      {
+        "file": "art/ui/starport-convoy/sources/yard-departure.png",
+        "dimensions": [
+          1536,
+          1024
+        ],
+        "sha256": "91cda297f0947a20b27f91560f2b73a40b3b794512b874ae2ba8a14a9cc74937",
+        "sourceCropX": 71,
+        "destinationY": 2320,
+        "overlapPx": 144,
+        "scale": 1,
+        "sourceRailCenters": [
+          1241,
+          1281
+        ],
+        "destinationRailCenters": [
+          1170,
+          1210
+        ]
+      }
+    ]
+  },
+  "isolatedCompletedReceiptSha256": {
+    "320": {
+      "convoy.c01.cfg": "20a36c4ec7814a3711d3ce6d20f45aac6c2afcf83229d1e5bfaa3ded7808113a"
+    },
+    "390": {
+      "convoy.c01.cfg": "b1e4176f4dfb3bd158947cf084c1661803afa53615e8800c8b07a46848c83acc"
+    }
+  },
+  "resourceCleanup": {
+    "scope": "Godot Convoy runtime copies, Guide metadata and corresponding imported cache",
+    "runtimeMediaChecked": 29,
+    "importMetadataChecked": 29,
+    "cacheFilesChecked": 58,
+    "removed": [
+      "godot/assets/guides/convoy.tres",
+      "godot/assets/guides/convoy-1.png",
+      "godot/assets/guides/convoy-1.png.import",
+      "godot/assets/guides/convoy-2.png",
+      "godot/assets/guides/convoy-2.png.import",
+      "godot/assets/guides/convoy-3.png",
+      "godot/assets/guides/convoy-3.png.import",
+      "godot/.godot/imported/convoy-1.png-74002f95ceb482ccea4bfb7542a2c14d.ctex",
+      "godot/.godot/imported/convoy-1.png-74002f95ceb482ccea4bfb7542a2c14d.md5",
+      "godot/.godot/imported/convoy-2.png-60f0760e537091590545e76e313044bc.ctex",
+      "godot/.godot/imported/convoy-2.png-60f0760e537091590545e76e313044bc.md5",
+      "godot/.godot/imported/convoy-3.png-c2485a444b350d644471628033500678.ctex",
+      "godot/.godot/imported/convoy-3.png-c2485a444b350d644471628033500678.md5",
+      "art/ui/starport-convoy/sources/yard.png"
+    ],
+    "unreferencedRuntimeCopies": [],
+    "orphanImportMetadata": [],
+    "orphanCache": []
+  },
+  "executionDiagnostics": {
+    "macosGodotCleanupWarning": "Some Boot-based gates (including existing boot_test and bridge_board_test) log 5 ObjectDB instances on exit. Their assertions passed.",
+    "certificateEnumeration": "Sandboxed parity invocation logs macOS system CA enumeration error. Parity completed and returned 0.",
+    "initialRegressionRetry": "The full 22-script suite passed. The 320 guide was recaptured after the final shade adjustment and passed in a separate full C01 host flow."
+  },
+  "mediaVerification": {
+    "320-a": {
+      "decodedPeakDbfs": -6.1,
+      "sha256": "a6562376fb3c633ea54de0d74c49e2053ff6d78434aee5de35ea071618500372"
+    },
+    "390-a": {
+      "decodedPeakDbfs": -6.1,
+      "sha256": "0c403c10ac93866185273f57e274e96061cf406ec8e802af2547db6c15c512aa"
+    },
+    "390-b": {
+      "decodedPeakDbfs": -6.1,
+      "sha256": "b5a7ad4ea50136a2d450eefe36117d4804ad385dfd5c0993e738996a1ab53127"
+    },
+    "390-c": {
+      "decodedPeakDbfs": -2.7,
+      "sha256": "fa92c988b19a3da7d44ddbd45da5d31f5d5fca75feaf37620899952cdbf3f2e8"
+    }
+  },
+  "sceneSourceSha256": {
+    "godot/scenes/starport-convoy/convoy_attempt.gd": "c9b7dadc3f9cffaf11239d5b7515513ad0cada282e34a3ed1232036091805733",
+    "godot/scenes/starport-convoy/convoy_board.gd": "38d6f37aac79955f026661d5e0924821fcc369d59481491fe89c804fc49b1f2d",
+    "godot/scenes/starport-convoy/convoy_board.tscn": "140f0e0de845b79a2d70af58fb8f1fa3ff5e4571483c68e17e465cace4c31993",
+    "godot/scenes/starport-convoy/convoy_ceremony.gd": "2fef513309f6d4581c6297ab8a3e5424d892b5a241865d9f0a98b7a6a15d6a87",
+    "godot/scenes/starport-convoy/convoy_guide_art.gd": "df3c5e712da35eabbc0a41496665a9116e5b1bcd8a974e7fe525c07529259962",
+    "godot/scenes/starport-convoy/convoy_layout.gd": "09c6f6a34e636bc286a6aca97d29f78dbd10088dd254f4514fe4e39158c2d8ad",
+    "godot/scenes/starport-convoy/convoy_model.gd": "06909a911d817743d208a13a646abfb51b4e8872f8ec9bb6d6e0155c49cf145b",
+    "godot/scenes/starport-convoy/convoy_motion.tres": "4f3dc3590a1e0c477ff5949cf2408196b039710610b23a0b004a5bc158eaf21f",
+    "godot/scenes/starport-convoy/convoy_paint.gd": "068a1d91f470a953024b8c999ee1618add0a02fa47c6bec4bfc6fc0a17bfcd0e",
+    "godot/scenes/starport-convoy/convoy_theatre.gdshader": "7a929d098d8f4a1b9fe0c6b016f1d338433e9784f486395a5824d3ab0bce5516",
+    "godot/scenes/guides/station_guide.gd": "d1d104d80bb41138ca56d9483c64e4d6c6fe7357ececfcf320326fb3245e17f2"
+  },
+  "nativeCaptureAssertions": {
+    "320": 0,
+    "390": 0,
+    "final320Guide": 0
+  },
+  "secondRoundNativeChecks": {
+    "catalogLayoutPairsPassed": 48,
+    "duskAt065": {
+      "edgeAlphaNative": 199,
+      "centerAlphaNative": 66,
+      "denominator": 255
+    },
+    "visibleParticles": {
+      "A": 80,
+      "C": 32
+    },
+    "a210To250Transitions": {
+      "320": {
+        "consecutiveFramePairs": 12,
+        "minimumChangedPixels": 121117,
+        "maximumChangedPixels": 193614
+      },
+      "390": {
+        "consecutiveFramePairs": 12,
+        "minimumChangedPixels": 139904,
+        "maximumChangedPixels": 248331
+      }
+    },
+    "guideLowerScreenShade": {
+      "320": {
+        "region": "bottom 10% of native frame",
+        "rgb": [
+          21,
+          33,
+          38
+        ]
+      },
+      "390": {
+        "region": "bottom 10% of native frame",
+        "rgb": [
+          21,
+          33,
+          38
+        ]
+      }
+    },
+    "ffprobeVideoTracks": 4,
+    "ffprobeAudioTracks": 4
+  }
+}

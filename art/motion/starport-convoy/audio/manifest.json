@@ -1,0 +1,111 @@
+{
+  "source": "build_convoy_cues.py",
+  "sourceSha256": "47d5e6f7d858be771d5130ff9f7d2c45a6715e56b8740b112aa42edd8a20194e",
+  "provenance": "Original deterministic procedural synthesis; no external recordings or samples.",
+  "specification": "../c02-motion.md#五声画同步与-sfx-清单",
+  "format": "48 kHz mono PCM16",
+  "sampleRate": 48000,
+  "channels": 1,
+  "assets": [
+    {
+      "file": "convoy_lay_rail.wav",
+      "description": "微型木枕落槽与轨扣",
+      "frames": 4128,
+      "durationSeconds": 0.086,
+      "peakDbFS": -13.0,
+      "rmsDbFS": -25.56,
+      "bytes": 8300,
+      "sha256": "9c5335eccdc244c6c9759a4461622565a9c347670595317468e5821f959c8713"
+    },
+    {
+      "file": "convoy_erase.wav",
+      "description": "木石拔轨摩擦",
+      "frames": 4608,
+      "durationSeconds": 0.096,
+      "peakDbFS": -15.0,
+      "rmsDbFS": -29.74,
+      "bytes": 9260,
+      "sha256": "5842b9335767a1d63b21961e0d190bc7f022fc80a7bc0ac5b5c0d486b6e37027"
+    },
+    {
+      "file": "convoy_reject.wav",
+      "description": "闷钝木叩",
+      "frames": 5472,
+      "durationSeconds": 0.114,
+      "peakDbFS": -15.0,
+      "rmsDbFS": -28.2,
+      "bytes": 10988,
+      "sha256": "a0e5929d96e9ee664158b60fb9c4c17666e3c03683d1dae1222e46c1c63e4c29"
+    },
+    {
+      "file": "convoy_tick_step.wav",
+      "description": "轮轨双击短拍",
+      "frames": 3936,
+      "durationSeconds": 0.082,
+      "peakDbFS": -18.0,
+      "rmsDbFS": -31.91,
+      "bytes": 7916,
+      "sha256": "fed935f0b7f5a8a6dcba9754b554fe7209b7c58e086cf1408359d482a60b13cd"
+    },
+    {
+      "file": "convoy_arrive_one.wav",
+      "description": "站铃与上行欢呼",
+      "frames": 10368,
+      "durationSeconds": 0.216,
+      "peakDbFS": -12.0,
+      "rmsDbFS": -26.33,
+      "bytes": 20780,
+      "sha256": "304347e0dfaade61ff8c1c36e45da7a8ecea9b68dca9cd91245e9eac156f0105"
+    },
+    {
+      "file": "convoy_trial_fail.wav",
+      "description": "蒸汽轻刹与提示木叩",
+      "frames": 11184,
+      "durationSeconds": 0.233,
+      "peakDbFS": -13.0,
+      "rmsDbFS": -28.33,
+      "bytes": 22412,
+      "sha256": "82dad585695a610ecbb981f7465fd9168553f8e12c1a4e79283f48475fc6a4ae"
+    },
+    {
+      "file": "convoy_signal_green.wav",
+      "description": "转辙器与上行拨弦",
+      "frames": 26400,
+      "durationSeconds": 0.55,
+      "peakDbFS": -9.0,
+      "rmsDbFS": -22.53,
+      "bytes": 52844,
+      "sha256": "a77e46702deb157019e9d58ab9063c0046303f1a8d32603865c48221869aad62"
+    },
+    {
+      "file": "convoy_couple.wav",
+      "description": "两次铜钩连挂",
+      "frames": 21600,
+      "durationSeconds": 0.45,
+      "peakDbFS": -9.0,
+      "rmsDbFS": -24.51,
+      "bytes": 43244,
+      "sha256": "9aeb59ce8664ae233cb3ba82e0db0da1c664feb011e253cfda89871277f3048e"
+    },
+    {
+      "file": "convoy_dispatch_whistle.wav",
+      "description": "双管汽笛与跨八度大三和弦铜铃",
+      "frames": 58560,
+      "durationSeconds": 1.22,
+      "peakDbFS": -6.0,
+      "rmsDbFS": -17.07,
+      "bytes": 117164,
+      "sha256": "bf99254a74e0ba5152155a040a57c475fdcfaa2329c366438f56ba8e83a3fb4d"
+    },
+    {
+      "file": "convoy_seal_stamp.wav",
+      "description": "铜章落纸与金粉余响",
+      "frames": 12000,
+      "durationSeconds": 0.25,
+      "peakDbFS": -8.0,
+      "rmsDbFS": -23.77,
+      "bytes": 24044,
+      "sha256": "383e47ad649b81093b5ca4eeb80fd2195ec7f87f44cee6374111d3bfce783513"
+    }
+  ]
+}

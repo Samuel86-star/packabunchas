@@ -14,9 +14,11 @@ python build-subset.py /path/to/LXGWWenKai-Regular.ttf
 
 正式船舱拼装另加载 `packing-journal.ttf`，注册名 **Packing Journal**；来源为 `assets/art/journal-source/play/packing/typography/` 的已交付子集，629 个生产交付码点，并补齐当前正式交互文案。与 Star Journal 同出 LXGW WenKai，保留同一份 OFL，不覆盖旧字体或以系统字体掩盖缺字。新增字体经同一 journey-assets 加载链、预算与失败重试接入；`manifest.json.additionalFamilies` 记录来源与码点，预算检查解析真实 TTF cmap 校验覆盖。`build-packing-subset.py` 以相同上游源哈希构建运行子集，生产预览字体不改写；`build-subset.py` 重建共用子集时同时重建此运行子集。
 
-当前大厅实装复用 Star Journal（760 码点）；包括全部 60 题的真实下一站题名和进度保护文案，覆盖由 `demo/tests/journal-home-view.test.js` 从实际绘制文本验证。
+当前大厅实装复用 Star Journal（761 码点）；包括全部 60 题的真实下一站题名和进度保护文案，覆盖由 `demo/tests/journal-home-view.test.js` 从实际绘制文本验证。
 
-大厅与船舱的标题、主按钮及导航另使用 **Storybook Display**（208 码点、72,484 字节）。它是 **Noto Serif SC 600** 的静态改名子集，使用真实的宋／明体轮廓与中等偏厚字重：横细竖粗、端正结构和三角收笔对应大厅 `clean-lobby.png` 与拼装 `board.png` 中已认可的字形特征。生成母版没有可验证的字体元数据，因此这是视觉特征接近的可分发字体，不宣称与母版完全同款。Ma Shan Zheng 的毛笔连写形态已被用户否定，不再作为本页标题和动作的基准。小字号说明、正文和进度保护文案继续使用文楷。`storybook-glyphs.txt` 显式列出运行文字与中点 `·`，覆盖检查读取实际 cmap，不依赖平台回退补足声明字形。
+共用设置正文也使用 Star Journal。新增「减少动态效果」所需的「态」由 `add-settings-glyph.py` 从仓库现有 Bridge Journal 子集补入：两者的原始 LXGW 源 SHA-256 相同，沿用 OFL，仅复制该字的独立轮廓和字宽，不替换已有字形。供字文件与哈希记录在 `manifest.json.supplementalGlyphSources`；后续从完整上游重建时，`journal-glyphs.txt` 已包含该字。`demo/tests/settings-materials.test.js` 检查全部设置正文与标题所需实际 cmap，正式构建继续核对字体哈希及包体预算。
+
+大厅与船舱的标题、主按钮及导航另使用 **Storybook Display**（208 码点、72,484 字节）。它是 **Noto Serif SC 600** 的静态改名子集，使用真实的宋／明体轮廓与中等偏厚字重：横细竖粗、端正结构和三角收笔对应正式拼装大厅 `approved-lobby-reference.png` 与拼装 `board.png` 中已认可的字形特征。生成母版没有可验证的字体元数据，因此这是视觉特征接近的可分发字体，不宣称与母版完全同款。Ma Shan Zheng 的毛笔连写形态已被用户否定，不再作为本页标题和动作的基准。小字号说明、正文和进度保护文案继续使用文楷。`storybook-glyphs.txt` 显式列出运行文字与中点 `·`，覆盖检查读取实际 cmap，不依赖平台回退补足声明字形。
 
 [星讯字形清单](star-letter-weaving-copy.json)记录三轮认可文案和 S01–S22 标题、提示、来信。两份字形输入已纳入所需码点，使用原上游版本重建，字库文件名和字体族名保持一致。星讯素材验收见[生产资源记录](../../docs/review/gameplay/star-letter-weaving/production-resources.md)。
 

@@ -4,6 +4,8 @@ import {PRODUCTION_CAMPAIGN} from '../production-campaign.js';
 import {newAttempt,rotate,occupied,cabinsFor,cabinTurnStatus} from '../core.js';
 import {packingLayout,createPackingView} from '../packing-view.js';
 import {PACKING_DRAWING_SPECS} from '../packing-art.js';
+import {createSettingsPanel} from '../settings-panel.js';
+import {SETTINGS_ART_ASSETS,settingsPanelArt} from '../settings-art.js';
 const art=Object.fromEntries(PACKING_DRAWING_SPECS.resources.map(r=>[r.id,{width:r.width,height:r.height}]));
 function canvas(){const text=[];return {text,ctx:new Proxy({measureText:s=>({width:s.length*7,actualBoundingBoxAscent:10,actualBoundingBoxDescent:2}),fillText:s=>text.push(s),createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}}),createPattern:()=>({})},{get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>(o[k]=v,true)})};}
 function viewport(width,height,native=false){const scale=Math.min(width/390,height/660,1.4),logicalHeight=Math.min(1000,height/scale);return {width,height,scale,offsetX:(width-390*scale)/2,offsetY:(height-logicalHeight*scale)/2,...(native?{insetTop:84,insetBottom:34,navigation:{top:28,center:50,right:width-106}}:{})};}
@@ -33,12 +35,25 @@ test('real drag position, masking, guidance revision, menu isolation and saved w
  const lift=m.drag.find(d=>d.lifted);assert.equal(lift.lifted.x,91*v.scale+v.offsetX);assert.equal(lift.lifted.y,222*v.scale+v.offsetY);assert.equal(m.rotation.nearVisible,false);assert(text.includes('位置不合适'));assert(text.includes('进度未保存 · 请勿关闭'));
  ui.drag=null;ui.preview=null;ui.notice=null;ui.packing.guidance={kind:'hint',layer:'observe',expanded:true,revision:1,text:'看看伙伴的形状',target:{type:'partner',id}};let buttons=view.draw(ui);assert(buttons.some(b=>b.action==='hint-next'));
  ui.packing.revision=2;buttons=view.draw(ui);assert(!buttons.some(b=>b.action==='hint-next'));assert.equal(view.getMetrics().guidance.target,null);
- ui.modal='settings';buttons=view.draw(ui);assert.deepEqual(buttons.map(b=>b.action),['packing-settings-close','music','sound','motion','packing-settings-close']);assert(text.includes('音乐 · 关'));
+ ui.modal='menu';buttons=view.draw(ui);assert(!buttons.some(b=>b.id.startsWith('modal-')),'shared host owns the settings overlay and replaces these underlying hit targets');
+ assert.equal(view.getMetrics().guidance.target,null,'opening the common overlay does not revive stale guidance');
  ui.modal='restart-confirm';buttons=view.draw(ui);assert(buttons.some(b=>b.action==='restart'));assert(!buttons.some(b=>b.action==='rotate'));
 });
 test('native navigation and game-space input share physical safe-area coordinates',()=>{
  const level=PRODUCTION_CAMPAIGN.levels[0],a=newAttempt(level),v=viewport(390,844,true),{ctx}=canvas(),view=createPackingView({context:ctx,art,viewport:()=>v}),buttons=view.draw(uiFor(level,a));
  assert.equal(buttons.find(b=>b.id==='back').y*v.scale+v.offsetY,28);assert.equal(view.getMetrics().layout.tools.y+view.getMetrics().layout.tools.h,844-34);
+});
+
+test('P04 keeps the approved 100 px pocket and 50 px cells without a native capsule',()=>{
+ const level=PRODUCTION_CAMPAIGN.levels[3],a=newAttempt(level),v=viewport(320,568);
+ const {ctx}=canvas(),view=createPackingView({context:ctx,art,viewport:()=>v}),ui=uiFor(level,a);
+ ui.packing.hangar=true;
+ view.draw(ui);
+ const {board,layout}=view.getMetrics(),hit=packingLayout(level,a,v,0,true);
+ assert.deepEqual(board,{x:60,y:151,w:200,h:150,cell:50});
+ assert.deepEqual(layout.pocket,{x:11,y:399,w:298,h:100});
+ assert.equal(hit.trayBounds.h*v.scale,100);
+ assert.equal(layout.pocket.y-3-layout.note.y-layout.note.h,8);
 });
 
 test('back control names its actual entry context while preserving the navigation action',()=>{
@@ -120,7 +135,7 @@ test('P39 fits 33 px cells inside the complete 320 hull without taking touch spa
 });
 
 test('paper-label glyph ink, including asymmetric brush bearings, is centered on both axes',()=>{
- const {ctx}=canvas(),draws=[];
+ const {ctx}=canvas(),draws=[];ctx.getTransform=()=>({a:1});
  ctx.measureText=s=>({width:s.length*7,actualBoundingBoxLeft:2,actualBoundingBoxRight:s.length*7-5,actualBoundingBoxAscent:12,actualBoundingBoxDescent:3});
  ctx.fillText=(s,x,y)=>draws.push({s,x,y,align:ctx.textAlign,m:ctx.measureText(s)});
  for(const [w,h] of [[390,844],[320,568]]){
@@ -130,9 +145,11 @@ test('paper-label glyph ink, including asymmetric brush bearings, is centered on
   assert(Math.abs(label.x+(label.m.actualBoundingBoxRight-label.m.actualBoundingBoxLeft)/2-w/2)<1e-8);
   const anchor=PACKING_DRAWING_SPECS.resources.find(r=>r.id==='pk-pocket-panel').spec.titleAnchor[1];
   assert(Math.abs(label.y+(label.m.actualBoundingBoxDescent-label.m.actualBoundingBoxAscent)/2-(m.layout.pocket.y+m.layout.pocket.h*anchor))<1e-8);
-  const ui=uiFor(level,newAttempt(level));ui.modal='menu';view.draw(ui);
-  const heading=draws.findLast(d=>d.s==='局内菜单'),first=view.getMetrics().controls.find(c=>c.id==='modal-0');
-  const source=PACKING_DRAWING_SPECS.resources.find(r=>r.id==='pk-pocket-panel'),scale=Math.min((first.w+36)/source.width,288/source.height,1);
-  assert(Math.abs(heading.y+(heading.m.actualBoundingBoxDescent-heading.m.actualBoundingBoxAscent)/2-(first.y-64+anchor*source.height*scale))<1e-8,'stretching a modal keeps its heading on the fixed top paper label');
+  const panel=createSettingsPanel(w,{mode:'play',preferences:{read:()=>({})},onAction(){}});
+  const materials=settingsPanelArt(Object.fromEntries(SETTINGS_ART_ASSETS.map(a=>[a.id,{width:a.sourceWidth,height:a.sourceHeight}])));
+  panel.paint(ctx,materials,{title:'test-title',body:'test-body'});
+  const heading=draws.findLast(d=>d.s==='菜单'),titleY=panel.layout.header.y-10+136*materials.plaque.height/materials.plaque.width*.734;
+  assert(Math.abs(heading.x+(heading.m.actualBoundingBoxRight-heading.m.actualBoundingBoxLeft)/2-panel.layout.w/2)<1e-8,'shared menu title ink is centered on its plaque');
+  assert(Math.abs(heading.y+(heading.m.actualBoundingBoxDescent-heading.m.actualBoundingBoxAscent)/2-titleY)<1e-8,'shared menu title ink is vertically centered in its writing field');
  }
 });

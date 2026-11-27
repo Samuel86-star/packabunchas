@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "status": "runtime-export-verified-native-pending",
+  "editor_version": null,
+  "target_editor": "4.2",
+  "runtime": "4.2.119",
+  "fps": 30,
+  "root_anchor_px": [
+    1293.75,
+    1183.125
+  ],
+  "native_project": null,
+  "native_blocker": "No official Spine Editor installation found in /Applications, ~/Applications, PATH or Spotlight; no .spine written.",
+  "source_files": [
+    {
+      "file": "art/backgrounds/route/packing/rocket-paint-source.ora",
+      "sha256": "d5332565fab6ddbf43907b0f029ee07428b436b92343d2f4364965e3e6dc42d3"
+    },
+    {
+      "file": "art/backgrounds/route/packing/rocket-source.svg",
+      "sha256": "d35bd40fee6d4275aee4ea65198e0d83f6439a2f6406719ab12b168256cc2b84"
+    },
+    {
+      "file": "art/backgrounds/route/packing/scene-source.ora",
+      "sha256": "4db595ba8724892b5bc5364f047d9db61a6de1ae495d3f58789caea879dc0af5"
+    }
+  ],
+  "cuts": [
+    {
+      "key": "rocket_body",
+      "source": "rocket-paint-source.ora: Fixed painted shell",
+      "rule": "unchanged approved layer",
+      "rect_px": [
+        1129,
+        673,
+        311,
+        1068
+      ],
+      "sha256": "3d790193ba66f7a8709fb9cdfba7f8a6f540206673dfd601271dbca653f9d281"
+    },
+    {
+      "key": "hatch_interior",
+      "source": "rocket-paint-source.ora: Hatch interior",
+      "rule": "unchanged approved layer",
+      "rect_px": [
+        1180,
+        1478,
+        106,
+        171
+      ],
+      "sha256": "d2e5274b541f54927fee561a19afece519637eaec1e056176c62a418134956cf"
+    },
+    {
+      "key": "panel_01",
+      "source": "rocket-paint-source.ora: Painted movable panel",
+      "rule": "clip cut removed exactly once",
+      "rect_px": [
+        1173,
+        1305,
+        131,
+        136
+      ],
+      "sha256": "e9d58bc8f5aa72d71a6b432e085ef1c406b39fe3952e999263d2360b5fd7f58f"
+    },
+    {
+      "key": "closure_clip",
+      "source": "rocket-paint-source.ora: Painted movable panel",
+      "rule": "lower-right fastening head, source local [103,103,21,23]",
+      "rect_px": [
+        1276,
+        1408,
+        21,
+        23
+      ],
+      "sha256": "785278650b460d91c1aaf1796e7ee94aa68166948ec18e48e24269507b5b323b"
+    },
+    {
+      "key": "window_glass",
+      "source": "rocket-paint-source.ora: Amber glass, unlit",
+      "rule": "unchanged approved layer",
+      "rect_px": [
+        1227,
+        1114,
+        134,
+        133
+      ],
+      "sha256": "70ed48f179fd3389ce33290b6703bdceffa2736ce3d00bd827d599816f25246d"
+    },
+    {
+      "key": "window_warm",
+      "source": "rocket-source.svg: rocket_porthole_light",
+      "rule": "unscaled source light clipped to glass inner ellipse; alpha controlled by timeline (0–0.22), no outer glow",
+      "rect_px": [
+        1227,
+        1114,
+        134,
+        133
+      ],
+      "sha256": "e86c6392ed0f77735b55415ce3ec8ec12afa681d424ba22268ccb679b87828fe"
+    },
+    {
+      "key": "berth_casing",
+      "source": "scene-source.ora: independent berth lantern",
+      "rule": "central light core removed; no additional static lantern draw",
+      "rect_px": [
+        1210,
+        213,
+        199,
+        203
+      ],
+      "sha256": "293cce15424cd57558e38e65074518d6f1153a1529aa11fa6b2f919ad6d29f1e"
+    },
+    {
+      "key": "berth_core",
+      "source": "scene-source.ora: independent berth lantern",
+      "rule": "central glass pixels only, opaque base",
+      "rect_px": [
+        1210,
+        213,
+        199,
+        203
+      ],
+      "sha256": "669c35509dfd562eea96031748affc68597eee4907322f6e8769fa280d6f3a40"
+    },
+    {
+      "key": "berth_warm",
+      "source": "scene-source.ora: independent berth lantern",
+      "rule": "uniform warm tint only inside exact core mask, alpha 0.05–0.11",
+      "rect_px": [
+        1210,
+        213,
+        199,
+        203
+      ],
+      "sha256": "7e8345472c314f72918747083996404945739eb94e80e321ca831677102777dc"
+    }
+  ],
+  "module_contract": {
+    "count": "caller section total, preview default 5",
+    "distance_px": "20 / section total (4 for five modules)",
+    "max_travel_px": 20,
+    "meaning": "one confirmed first-clear advances the one source panel along its guide; no invented extra panels"
+  },
+  "production_client": false,
+  "device_verified": false
+}

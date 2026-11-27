@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {JOURNAL_ART_ASSETS,loadJournalArt,journalPostcardCrop} from '../journal-art.js';
 import {HOME_ART_RECTS} from '../journal-home-view.js';
-import {inspectProductionJournalArt,assertJournalResourceBudget,JOURNAL_RESOURCE_BUDGET} from '../../assets/art/resource-budget.mjs';
+import {inspectProductionJournalArt,assertJournalResourceBudget,JOURNAL_RESOURCE_BUDGET,journalImageDimensions} from '../../assets/art/resource-budget.mjs';
 
 test('journal production sources are dedicated blank components and provenance matches',()=>{
   assert.equal(new Set(JOURNAL_ART_ASSETS.map(a=>a.id)).size,JOURNAL_ART_ASSETS.length);
@@ -11,7 +11,7 @@ test('journal production sources are dedicated blank components and provenance m
   const icons=JOURNAL_ART_ASSETS.find(a=>a.id==='journal-home-icons');
   assert.deepEqual(icons.keepRegions,[[130,1610,135,110],[350,1610,120,110],[590,1610,125,110]],'only the three static icon regions survive; baked labels and controls are excluded');
   assert.deepEqual(icons.crop,[130,1610,590,110]);
-  for(const a of JOURNAL_ART_ASSETS){const data=readFileSync(new URL('../../'+a.source,import.meta.url));assert.equal(data.readUInt32BE(16),a.sourceWidth);assert.equal(data.readUInt32BE(20),a.sourceHeight);}
+  for(const a of JOURNAL_ART_ASSETS){const data=readFileSync(new URL('../../'+a.source,import.meta.url));assert.deepEqual(journalImageDimensions(data),{width:a.sourceWidth,height:a.sourceHeight});}
   const stats=inspectProductionJournalArt(new URL('../../assets/art/journal-native',import.meta.url).pathname);
   assert.ok(stats.imageBytes<JOURNAL_RESOURCE_BUDGET.packageBytes);
   const manifest=JSON.parse(readFileSync(new URL('../../assets/art/journal-native/manifest.json',import.meta.url)));

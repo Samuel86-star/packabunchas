@@ -116,7 +116,7 @@ export function click(h,game,id,touchId=1,{settleRoute=true}={}){
 export function returnHome(h,game){
  for(let step=0;step<12;step++){
   const state=game.getState();if(state.mode==='home'&&!state.modal)return;
-  const ids=state.modal?['modal-chapter','modal-preview-exit','modal-dismiss','modal-close']:['page-home','back','scene-back','return','journey-next','skip-travel','preview-exit','menu'];
+  const ids=state.modal?['modal-resume','modal-chapter','modal-preview-exit','modal-dismiss','modal-close']:['page-home','back','scene-back','return','journey-next','skip-travel','preview-exit','menu'];
   const button=ids.map(id=>state.buttons.find(b=>b.id===id&&!b.disabled)).find(Boolean);
   if(button)click(h,game,button.id);
   else if(['launch','reward','travel','postcard'].includes(state.mode))game.advanceTime(2000);

@@ -1,0 +1,134 @@
+[
+  {
+    "id": "packing-route-scene_tile",
+    "file": "scene_tile.webp",
+    "source": "art/backgrounds/route/packing/scene_tile.png",
+    "width": 1440,
+    "height": 3463,
+    "bytes": 1043990,
+    "decodedRGBABytes": 19946880,
+    "sourceSha256": "a04e03715453d6971c2686e21f0ff2a9e94cac48302da45c549772f24bf3fe95",
+    "sha256": "7376c4113ac2176a8ab97fb19ebff8449bb55fa5ac7be51759f3f27df43fa313"
+  },
+  {
+    "id": "packing-route-berth_lantern_static",
+    "file": "berth-lantern-static.png",
+    "source": "art/backgrounds/route/packing/berth-lantern-static.png",
+    "width": 199,
+    "height": 203,
+    "bytes": 83160,
+    "decodedRGBABytes": 161588,
+    "sourceSha256": "8bfe91bfda130ef1a099287e194f5ead68e00214ad549678b58317e9d7497bb7",
+    "sha256": "8bfe91bfda130ef1a099287e194f5ead68e00214ad549678b58317e9d7497bb7"
+  },
+  {
+    "id": "packing-route-rocket_fixed_body",
+    "file": "paint_rocket_fixed_body.png",
+    "source": "art/backgrounds/route/packing/paint_rocket_fixed_body.png",
+    "width": 311,
+    "height": 1068,
+    "bytes": 560025,
+    "decodedRGBABytes": 1328592,
+    "sourceSha256": "3d790193ba66f7a8709fb9cdfba7f8a6f540206673dfd601271dbca653f9d281",
+    "sha256": "3d790193ba66f7a8709fb9cdfba7f8a6f540206673dfd601271dbca653f9d281"
+  },
+  {
+    "id": "packing-route-rocket_panel",
+    "file": "paint_rocket_panel.png",
+    "source": "art/backgrounds/route/packing/paint_rocket_panel.png",
+    "width": 131,
+    "height": 136,
+    "bytes": 32065,
+    "decodedRGBABytes": 71264,
+    "sourceSha256": "08ae1f570879ce9f44049d8ca285e6635bfe9f0ac172be396903e50e9e8eea8d",
+    "sha256": "08ae1f570879ce9f44049d8ca285e6635bfe9f0ac172be396903e50e9e8eea8d"
+  },
+  {
+    "id": "packing-route-rocket_porthole_glass",
+    "file": "paint_rocket_porthole_glass.png",
+    "source": "art/backgrounds/route/packing/paint_rocket_porthole_glass.png",
+    "width": 134,
+    "height": 133,
+    "bytes": 29533,
+    "decodedRGBABytes": 71288,
+    "sourceSha256": "70ed48f179fd3389ce33290b6703bdceffa2736ce3d00bd827d599816f25246d",
+    "sha256": "70ed48f179fd3389ce33290b6703bdceffa2736ce3d00bd827d599816f25246d"
+  },
+  {
+    "id": "packing-route-rocket_porthole_light",
+    "file": "rocket_porthole_light.png",
+    "source": "art/backgrounds/route/packing/rocket_porthole_light.png",
+    "width": 116,
+    "height": 127,
+    "bytes": 20992,
+    "decodedRGBABytes": 58928,
+    "sourceSha256": "a7b92a19bd85c54545ad30e0d30afda8be7bb707315736195cd732820deda842",
+    "sha256": "a7b92a19bd85c54545ad30e0d30afda8be7bb707315736195cd732820deda842"
+  },
+  {
+    "id": "packing-route-rocket_movable_glow",
+    "file": "rocket_movable_glow.png",
+    "source": "art/backgrounds/route/packing/rocket_movable_glow.png",
+    "width": 191,
+    "height": 199,
+    "bytes": 40373,
+    "decodedRGBABytes": 152036,
+    "sourceSha256": "c2996fb10a0f320e66e92ce50c60be5910b2db9fe3224681d6ac6d907062598f",
+    "sha256": "c2996fb10a0f320e66e92ce50c60be5910b2db9fe3224681d6ac6d907062598f"
+  },
+  {
+    "id": "packing-route-rocket_hatch_interior",
+    "file": "paint_rocket_hatch_interior.png",
+    "source": "art/backgrounds/route/packing/paint_rocket_hatch_interior.png",
+    "width": 106,
+    "height": 171,
+    "bytes": 28534,
+    "decodedRGBABytes": 72504,
+    "sourceSha256": "d2e5274b541f54927fee561a19afece519637eaec1e056176c62a418134956cf",
+    "sha256": "d2e5274b541f54927fee561a19afece519637eaec1e056176c62a418134956cf"
+  },
+  {
+    "id": "packing-route-occluder_hatch_frame",
+    "file": "occluder_hatch_frame.png",
+    "source": "art/backgrounds/route/packing/occluder_hatch_frame.png",
+    "width": 137,
+    "height": 208,
+    "bytes": 26536,
+    "decodedRGBABytes": 113984,
+    "sourceSha256": "254851aa49e961af34b74e3049108561280a7e69d9d558bf6bc2a2a8c441db63",
+    "sha256": "254851aa49e961af34b74e3049108561280a7e69d9d558bf6bc2a2a8c441db63"
+  },
+  {
+    "id": "packing-route-occluder_ramp",
+    "file": "occluder_ramp.png",
+    "source": "art/backgrounds/route/packing/occluder_ramp.png",
+    "width": 263,
+    "height": 362,
+    "bytes": 68361,
+    "decodedRGBABytes": 380824,
+    "sourceSha256": "823a86ca673d6a6f630a0c5d1c8d04f12a5c45895f3107e129ba4ae0e484b8b8",
+    "sha256": "823a86ca673d6a6f630a0c5d1c8d04f12a5c45895f3107e129ba4ae0e484b8b8"
+  },
+  {
+    "id": "packing-route-back",
+    "file": "back.png",
+    "source": "art/ui/route/starport/back.png",
+    "width": 176,
+    "height": 176,
+    "bytes": 56081,
+    "decodedRGBABytes": 123904,
+    "sourceSha256": "f8f0f135907a1e4dca1e44f1b7d195daddd3cbdef1e47e3a468d75bcb37b28a1",
+    "sha256": "f8f0f135907a1e4dca1e44f1b7d195daddd3cbdef1e47e3a468d75bcb37b28a1"
+  },
+  {
+    "id": "packing-route-settings",
+    "file": "settings.png",
+    "source": "art/ui/home/lobby-plaques/settings.png",
+    "width": 82,
+    "height": 82,
+    "bytes": 13838,
+    "decodedRGBABytes": 26896,
+    "sourceSha256": "f33b2dded131f712769a3f4b43bdbd921dd219e7713f7a32c676aa8152447c8e",
+    "sha256": "f33b2dded131f712769a3f4b43bdbd921dd219e7713f7a32c676aa8152447c8e"
+  }
+]

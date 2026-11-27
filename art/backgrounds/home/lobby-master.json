@@ -1,0 +1,6 @@
+{
+  "image": "lobby-master.png",
+  "canvas": { "width": 1440, "height": 3312 },
+  "layout": { "width": 720, "height": 1280 },
+  "core": { "x": 0, "y": 352, "width": 1440, "height": 2560 }
+}

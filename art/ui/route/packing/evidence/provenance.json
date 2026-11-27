@@ -1,0 +1,22 @@
+{
+  "reference_file": "/private/tmp/packabunchas-packing-polish.InrMcz/route-preview.js",
+  "sha256": "96b2e8644feeb149498c77b8e74587c0c538a5b36c82cd6d3da8d8c66e2a215a",
+  "reference_functions": [
+    "mountingTabs",
+    "fastener",
+    "sectionMarks",
+    "joiningShoe",
+    "assemblyGuide"
+  ],
+  "source_policy": "Geometry and colors reconstructed as editable code; no raster input used to generate exports.",
+  "reference_viewports": [
+    [
+      390,
+      844
+    ],
+    [
+      320,
+      568
+    ]
+  ]
+}

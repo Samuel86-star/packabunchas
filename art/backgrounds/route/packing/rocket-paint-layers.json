@@ -1,0 +1,142 @@
+[
+  {
+    "key": "rocket_fixed_body",
+    "source_layers": [
+      "Fixed painted shell"
+    ],
+    "export_file": "art/backgrounds/route/packing/paint_rocket_fixed_body.png",
+    "size_px": [
+      311,
+      1068
+    ],
+    "recompose_rect_px": [
+      1129,
+      673,
+      311,
+      1068
+    ],
+    "anchor_px": [
+      164.75,
+      510.125
+    ],
+    "world_anchor_px": [
+      1293.75,
+      1183.125
+    ],
+    "sha256": "3d790193ba66f7a8709fb9cdfba7f8a6f540206673dfd601271dbca653f9d281",
+    "z_order": 10,
+    "group": "rocket"
+  },
+  {
+    "key": "rocket_panel",
+    "source_layers": [
+      "Painted movable panel"
+    ],
+    "export_file": "art/backgrounds/route/packing/paint_rocket_panel.png",
+    "size_px": [
+      131,
+      136
+    ],
+    "recompose_rect_px": [
+      1173,
+      1305,
+      131,
+      136
+    ],
+    "anchor_px": [
+      17,
+      44
+    ],
+    "world_anchor_px": [
+      1190,
+      1349
+    ],
+    "sha256": "08ae1f570879ce9f44049d8ca285e6635bfe9f0ac172be396903e50e9e8eea8d",
+    "z_order": 10,
+    "group": "rocket"
+  },
+  {
+    "key": "rocket_porthole_glass",
+    "source_layers": [
+      "Amber glass, unlit"
+    ],
+    "export_file": "art/backgrounds/route/packing/paint_rocket_porthole_glass.png",
+    "size_px": [
+      134,
+      133
+    ],
+    "recompose_rect_px": [
+      1227,
+      1114,
+      134,
+      133
+    ],
+    "anchor_px": [
+      66.75,
+      69.125
+    ],
+    "world_anchor_px": [
+      1293.75,
+      1183.125
+    ],
+    "sha256": "70ed48f179fd3389ce33290b6703bdceffa2736ce3d00bd827d599816f25246d",
+    "z_order": 10,
+    "group": "rocket"
+  },
+  {
+    "key": "rocket_hatch_interior",
+    "source_layers": [
+      "Hatch interior"
+    ],
+    "export_file": "art/backgrounds/route/packing/paint_rocket_hatch_interior.png",
+    "size_px": [
+      106,
+      171
+    ],
+    "recompose_rect_px": [
+      1180,
+      1478,
+      106,
+      171
+    ],
+    "anchor_px": [
+      50,
+      136.375
+    ],
+    "world_anchor_px": [
+      1230,
+      1614.375
+    ],
+    "sha256": "d2e5274b541f54927fee561a19afece519637eaec1e056176c62a418134956cf",
+    "z_order": 10,
+    "group": "rocket"
+  },
+  {
+    "key": "occluder_hatch_frame",
+    "source_layers": [
+      "Foreground bronze frame"
+    ],
+    "export_file": "art/backgrounds/route/packing/occluder_hatch_frame.png",
+    "size_px": [
+      137,
+      208
+    ],
+    "recompose_rect_px": [
+      1168,
+      1457,
+      137,
+      208
+    ],
+    "anchor_px": [
+      62,
+      24.25
+    ],
+    "world_anchor_px": [
+      1230,
+      1481.25
+    ],
+    "sha256": "254851aa49e961af34b74e3049108561280a7e69d9d558bf6bc2a2a8c441db63",
+    "z_order": 30,
+    "group": "frame"
+  }
+]

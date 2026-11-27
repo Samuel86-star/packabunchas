@@ -2,6 +2,7 @@ import {readFileSync, writeFileSync, copyFileSync, existsSync, mkdirSync, rmSync
 import {dirname, join, posix} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {PHASE_ONE_ROUTE} from '../../demo/phase-one/route-data.js';
+import {SETTINGS_ART_ASSETS,settingsResourceIds} from '../../demo/settings-art.js';
 import {SIGNAL_LEVELS} from '../../demo/phase-one/signal-levels.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -15,7 +16,7 @@ const files = [
   'phase-one/signal-levels/s12-s14.js', 'phase-one/signal-levels/s15-s18.js',
   'phase-one/signal-levels/s19-s22.js',
   'phase-one/slice-input.js', 'phase-one/slice-view.js', 'fusion-lab/signal-rules.js', 'fusion-lab/session.js',
-  'audio.js', 'music.js', 'sound.js',
+  'audio.js', 'music.js', 'sound.js', 'canvas-path.js', 'settings-panel.js', 'settings-art.js',
 ];
 const ids = SIGNAL_LEVELS.map(level => level.id);
 const finishRoot = 'assets/art/journal-source/play/star-letter-weaving/finish-components';
@@ -56,7 +57,7 @@ outputFiles.set('project.config.json', JSON.stringify({
   libVersion: config.libVersion,
   setting: {es6: false, minified: false},
 }, null, 2));
-outputFiles.set('game.json', JSON.stringify({deviceOrientation: 'portrait', showStatusBar: false}, null, 2));
+outputFiles.set('game.json', JSON.stringify({deviceOrientation: 'portrait', showStatusBar: false, subpackages: [{name:'settings',root:'settings-assets/'}]}, null, 2));
 
 mkdirSync(staging, {recursive: true});
 for (const [path, source] of outputFiles) {
@@ -85,6 +86,12 @@ for (const [source, target] of assetMappings) {
   mkdirSync(dirname(destination), {recursive: true});
   copyFileSync(join(repo, source), destination);
 }
+for (const asset of SETTINGS_ART_ASSETS.filter(asset => settingsResourceIds('play').includes(asset.id))) {
+  const destination = join(staging, 'settings-assets', asset.file);
+  mkdirSync(dirname(destination), {recursive:true});
+  copyFileSync(join(repo, 'assets/art/journal-native', asset.file), destination);
+}
+writeFileSync(join(staging, 'settings-assets/game.js'), '// Shared menu textures only.\n');
 copyFileSync(join(repo, 'LICENSE'), join(staging, 'LICENSE.txt'));
 const preferences = 'project.private.config.json';
 if (existsSync(join(output, preferences))) copyFileSync(join(output, preferences), join(staging, preferences));

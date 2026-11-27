@@ -5,6 +5,28 @@
   "approval": "共用组件方案与查看型主动作已明确；用户授权更新文件，不等于本批图片逐张最终美术认可",
   "frames": [
     {
+      "file": "details/mobile-controls.png",
+      "width": 1242,
+      "height": 1590,
+      "bytes": 895584,
+      "sha256": "326c7509d8761dd518a42ad7018519b76716c4667481c9962382e9654a769c2d",
+      "deviceRun": false,
+      "kind": "production-art-design-composite",
+      "targetViewports": [
+        [
+          320,
+          568
+        ],
+        [
+          390,
+          844
+        ]
+      ],
+      "userArtApproval": false,
+      "sourceFile": "godot/scenes/packing/packing_board.gd",
+      "reviewScope": "P08 点选与横滑、P05 补位。复用 Godot 机库、船壳、皮革、字体与布偶绘制，控件以隔离模型排版"
+    },
+    {
       "file": "board.png",
       "width": 853,
       "height": 1844,
