@@ -2,7 +2,7 @@
 
 2026-11-19，环形工作船坞隔离构建。320×568 在微信小游戏的浏览器适配层以触控输入走通大厅、星图地图、J01、成果回执和返回大厅。390×844 另走完一局，核对教学文字、待拼托盘和成果出口。大厅采用静态船坞。
 
-![320×568 实采，从左至右为 J01 开局、拼到五片、六片成果确认、回大厅后立交恢复续玩签](small-screen.webp)
+[320×568 实采，从左至右为 J01 开局、拼到五片、六片成果确认、回大厅后立交恢复续玩签](../../../maintenance/repo-cleanup-audit.md#archive-0719)
 
 | 玩家操作 | 经过核对的结果 |
 | --- | --- |
@@ -17,4 +17,4 @@
 
 ## 复验
 
-从仓库根目录运行 `node spikes/working-dock-static/build.mjs`，然后运行 `node spikes/working-dock-static/chart-check.mjs <输出目录>`。依赖 Pillow、Playwright、Chromium、FFmpeg 与 ffprobe。可用 `DOCK_PLAYWRIGHT_MODULE` 和 `DOCK_CHROME_PATH` 指定本机安装。输出目录包含实际操作的静音 MP4、关键状态 PNG 和 `checks.json`，记录盘面、撤销历史、构建及视频哈希。[触控与录像脚本](../../../../spikes/working-dock-static/chart-check.mjs)
+从仓库根目录运行 `node spikes/working-dock-static/build.mjs`，然后运行 `node spikes/working-dock-static/chart-check.mjs <输出目录>`。依赖 Pillow、Playwright、Chromium、FFmpeg 与 ffprobe。可用 `DOCK_PLAYWRIGHT_MODULE` 和 `DOCK_CHROME_PATH` 指定本机安装。输出目录包含实际操作的静音 MP4、关键状态 PNG 和 `checks.json`，记录盘面、撤销历史、构建及视频哈希。[触控与录像脚本](../../../maintenance/repo-cleanup-audit.md#archive-1425)

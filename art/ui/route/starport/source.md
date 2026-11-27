@@ -2,6 +2,6 @@
 
 设置键复用[首页设置键](../../home/lobby-plaques/settings.png)。[返回键](back.png)以该切件为参照，由内置 ImageGen 替换出同材质的暖灰左箭头，取透明边界内的 176×176 切件。[返回键提示词](back-prompt.txt)
 
-[站台薄梁](station-beam.png)参考[加载页的暗青舱壁与黄铜](../../../../docs/review/loading/runtime/states-320x568.webp)，由内置 ImageGen 生成并裁成 720×111 的透明切件。梁面沿用旧漆和少量铆钉，现场标题由程序以 15 px 暖金宋体绘制。[薄梁提示词](station-beam-prompt.txt)
+[站台薄梁](station-beam.png)参考[加载页的暗青舱壁与黄铜](../../../../docs/maintenance/repo-cleanup-audit.md#archive-0776)，由内置 ImageGen 生成并裁成 720×111 的透明切件。梁面沿用旧漆和少量铆钉，现场标题由程序以 15 px 暖金宋体绘制。[薄梁提示词](station-beam-prompt.txt)
 
 浏览器小样在两档显示 37 px 的可见导航底座。站名薄梁位于设置键与微信胶囊之间，文字、返回、设置和胶囊共用水平中心线。320×568 的梁宽 97 px，390×844 的梁宽 143 px。适配时收放中段，保留端盖与 15 px 字号，梁与两侧预留区间距至少 8 px。整排固定在顶部，背景随路线滚动。正式微信安全区、导航操作及触区另在客户端验收。

@@ -8,8 +8,8 @@
 
 | 状态 | 静态美术基准 | 定稿动效基准 |
 | --- | --- | --- |
-| 首访 · 船舱拼装推荐 | [首访 PNG](lobby-first-visit.png) | [首访 MP4](lobby-first-visit.mp4) |
-| 回访 · 星港编队续玩 | [回访 PNG](lobby-return-visit.png) | [回访 MP4](lobby-return-visit.mp4) |
+| 首访 · 船舱拼装推荐 | [首访 PNG](lobby-first-visit.png) | [首访 MP4](../../../maintenance/repo-cleanup-audit.md#archive-0740) |
+| 回访 · 星港编队续玩 | [回访 PNG](lobby-return-visit.png) | [回访 MP4](../../../maintenance/repo-cleanup-audit.md#archive-0741) |
 
 [美术清单](manifest.json) · [旧母版与讨论稿](../concept-archive/README.md)
 

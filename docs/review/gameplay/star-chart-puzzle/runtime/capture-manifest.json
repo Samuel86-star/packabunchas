@@ -149,5 +149,67 @@
       "file": "390x844/j04-cold-resume.png",
       "sha256": "f4224cb8d910546a11d58c9643bb69b459929c57b408cacfea91f3d338a39f47"
     }
-  ]
+  ],
+  "retiredAssetLocations": {
+    "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j04-reference.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j04-reference.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0509"
+    },
+    "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j21-page-07.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j21-page-07.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0512"
+    },
+    "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j07-rebound.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j07-rebound.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0511"
+    },
+    "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j01-step-revealed.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j01-step-revealed.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0501"
+    },
+    "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j04-restart-undone.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j04-restart-undone.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0510"
+    },
+    "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j04-cold-resume.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j04-cold-resume.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0503"
+    },
+    "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j04-reference.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j04-reference.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0526"
+    },
+    "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j21-page-07.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j21-page-07.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0529"
+    },
+    "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j07-rebound.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j07-rebound.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0528"
+    },
+    "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j01-step-revealed.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j01-step-revealed.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0518"
+    },
+    "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j04-restart-undone.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j04-restart-undone.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0527"
+    },
+    "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j04-cold-resume.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j04-cold-resume.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0520"
+    }
+  }
 }

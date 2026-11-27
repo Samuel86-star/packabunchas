@@ -119,5 +119,8 @@
     "five-gameplay-sheet.png": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-95d024a2-038c-4971-90d6-b7cf63e66f5f.png",
     "jigsaw-preview.png": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-1b4f4f40-9343-48a5-9e71-cf95c56ff15c.png"
   },
-  "currentConceptDelivery": "../../../../assets/art/reference/gameplay-ui-master/concept-update-manifest.json"
+  "currentConceptDelivery": "../../../../assets/art/reference/gameplay-ui-master/concept-update-manifest.json",
+  "retiredAssetLocations": {
+    "docs/game-design/shared/gameplay-ui-master/jigsaw-preview.png": "docs/game-design/gameplay/star-chart-puzzle/ui-art/traditional.png"
+  }
 }

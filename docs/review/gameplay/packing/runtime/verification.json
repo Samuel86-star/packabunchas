@@ -5785,5 +5785,457 @@
   "networkErrors": [],
   "passed": true,
   "failure": null,
-  "visualReview": "pending human/model inspection of actual files; functional capture alone is not aesthetic acceptance"
+  "visualReview": "pending human/model inspection of actual files; functional capture alone is not aesthetic acceptance",
+  "retiredAssetLocations": {
+    "docs/review/gameplay/packing/runtime/390-opening.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-opening.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0282"
+    },
+    "docs/review/gameplay/packing/runtime/390-basic.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-basic.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0266"
+    },
+    "docs/review/gameplay/packing/runtime/390-fixed.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-fixed.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0271"
+    },
+    "docs/review/gameplay/packing/runtime/390-heavy.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-heavy.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0274"
+    },
+    "docs/review/gameplay/packing/runtime/390-independent.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-independent.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0276"
+    },
+    "docs/review/gameplay/packing/runtime/390-linked.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-linked.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0278"
+    },
+    "docs/review/gameplay/packing/runtime/390-clutch.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-clutch.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0269"
+    },
+    "docs/review/gameplay/packing/runtime/390-asymmetric.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-asymmetric.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0265"
+    },
+    "docs/review/gameplay/packing/runtime/390-held.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-held.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0275"
+    },
+    "docs/review/gameplay/packing/runtime/390-inspection.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-inspection.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0277"
+    },
+    "docs/review/gameplay/packing/runtime/390-asymmetric-expanded.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-asymmetric-expanded.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0264"
+    },
+    "docs/review/gameplay/packing/runtime/390-heavy-selected.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-heavy-selected.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0273"
+    },
+    "docs/review/gameplay/packing/runtime/390-teaching.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-teaching.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0295"
+    },
+    "docs/review/gameplay/packing/runtime/390-selected.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-selected.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0293"
+    },
+    "docs/review/gameplay/packing/runtime/390-menu.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-menu.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0280"
+    },
+    "docs/review/gameplay/packing/runtime/390-settings.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-settings.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0294"
+    },
+    "docs/review/gameplay/packing/runtime/390-restart.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-restart.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0291"
+    },
+    "docs/review/gameplay/packing/runtime/390-observe.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-observe.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0281"
+    },
+    "docs/review/gameplay/packing/runtime/390-relation.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-relation.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0290"
+    },
+    "docs/review/gameplay/packing/runtime/390-placement.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-placement.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0287"
+    },
+    "docs/review/gameplay/packing/runtime/390-folded.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-folded.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0272"
+    },
+    "docs/review/gameplay/packing/runtime/390-resumed-hint.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-resumed-hint.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0292"
+    },
+    "docs/review/gameplay/packing/runtime/390-page2.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-page2.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0286"
+    },
+    "docs/review/gameplay/packing/runtime/390-preview.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-preview.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0288"
+    },
+    "docs/review/gameplay/packing/runtime/390-locked.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-locked.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0279"
+    },
+    "docs/review/gameplay/packing/runtime/390-blocked.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-blocked.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0267"
+    },
+    "docs/review/gameplay/packing/runtime/390-recovered.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-recovered.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0289"
+    },
+    "docs/review/gameplay/packing/runtime/390-unsaved.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-unsaved.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0296"
+    },
+    "docs/review/gameplay/packing/runtime/390-closing.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-closing.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0268"
+    },
+    "docs/review/gameplay/packing/runtime/390-departing.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-departing.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0270"
+    },
+    "docs/review/gameplay/packing/runtime/320-opening.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-opening.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0244"
+    },
+    "docs/review/gameplay/packing/runtime/320-basic.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-basic.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0228"
+    },
+    "docs/review/gameplay/packing/runtime/320-fixed.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-fixed.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0233"
+    },
+    "docs/review/gameplay/packing/runtime/320-heavy.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-heavy.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0236"
+    },
+    "docs/review/gameplay/packing/runtime/320-independent.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-independent.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0238"
+    },
+    "docs/review/gameplay/packing/runtime/320-linked.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-linked.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0240"
+    },
+    "docs/review/gameplay/packing/runtime/320-clutch.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-clutch.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0231"
+    },
+    "docs/review/gameplay/packing/runtime/320-asymmetric.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-asymmetric.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0227"
+    },
+    "docs/review/gameplay/packing/runtime/320-held.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-held.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0237"
+    },
+    "docs/review/gameplay/packing/runtime/320-inspection.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-inspection.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0239"
+    },
+    "docs/review/gameplay/packing/runtime/320-asymmetric-expanded.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-asymmetric-expanded.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0226"
+    },
+    "docs/review/gameplay/packing/runtime/320-heavy-selected.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-heavy-selected.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0235"
+    },
+    "docs/review/gameplay/packing/runtime/320-teaching.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-teaching.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0262"
+    },
+    "docs/review/gameplay/packing/runtime/320-selected.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-selected.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0260"
+    },
+    "docs/review/gameplay/packing/runtime/320-menu.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-menu.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0242"
+    },
+    "docs/review/gameplay/packing/runtime/320-settings.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-settings.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0261"
+    },
+    "docs/review/gameplay/packing/runtime/320-restart.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-restart.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0258"
+    },
+    "docs/review/gameplay/packing/runtime/320-observe.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-observe.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0243"
+    },
+    "docs/review/gameplay/packing/runtime/320-relation.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-relation.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0257"
+    },
+    "docs/review/gameplay/packing/runtime/320-placement.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-placement.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0254"
+    },
+    "docs/review/gameplay/packing/runtime/320-folded.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-folded.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0234"
+    },
+    "docs/review/gameplay/packing/runtime/320-resumed-hint.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-resumed-hint.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0259"
+    },
+    "docs/review/gameplay/packing/runtime/320-page2.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-page2.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0253"
+    },
+    "docs/review/gameplay/packing/runtime/320-preview.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-preview.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0255"
+    },
+    "docs/review/gameplay/packing/runtime/320-locked.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-locked.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0241"
+    },
+    "docs/review/gameplay/packing/runtime/320-blocked.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-blocked.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0229"
+    },
+    "docs/review/gameplay/packing/runtime/320-recovered.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-recovered.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0256"
+    },
+    "docs/review/gameplay/packing/runtime/320-unsaved.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-unsaved.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0263"
+    },
+    "docs/review/gameplay/packing/runtime/320-closing.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-closing.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0230"
+    },
+    "docs/review/gameplay/packing/runtime/320-departing.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-departing.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0232"
+    },
+    "docs/review/gameplay/packing/runtime/430-opening.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-opening.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0315"
+    },
+    "docs/review/gameplay/packing/runtime/430-basic.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-basic.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0299"
+    },
+    "docs/review/gameplay/packing/runtime/430-fixed.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-fixed.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0304"
+    },
+    "docs/review/gameplay/packing/runtime/430-heavy.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-heavy.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0307"
+    },
+    "docs/review/gameplay/packing/runtime/430-independent.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-independent.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0309"
+    },
+    "docs/review/gameplay/packing/runtime/430-linked.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-linked.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0311"
+    },
+    "docs/review/gameplay/packing/runtime/430-clutch.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-clutch.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0302"
+    },
+    "docs/review/gameplay/packing/runtime/430-asymmetric.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-asymmetric.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0298"
+    },
+    "docs/review/gameplay/packing/runtime/430-held.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-held.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0308"
+    },
+    "docs/review/gameplay/packing/runtime/430-inspection.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-inspection.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0310"
+    },
+    "docs/review/gameplay/packing/runtime/430-asymmetric-expanded.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-asymmetric-expanded.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0297"
+    },
+    "docs/review/gameplay/packing/runtime/430-heavy-selected.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-heavy-selected.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0306"
+    },
+    "docs/review/gameplay/packing/runtime/430-teaching.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-teaching.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0325"
+    },
+    "docs/review/gameplay/packing/runtime/430-selected.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-selected.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0323"
+    },
+    "docs/review/gameplay/packing/runtime/430-menu.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-menu.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0313"
+    },
+    "docs/review/gameplay/packing/runtime/430-settings.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-settings.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0324"
+    },
+    "docs/review/gameplay/packing/runtime/430-restart.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-restart.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0321"
+    },
+    "docs/review/gameplay/packing/runtime/430-observe.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-observe.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0314"
+    },
+    "docs/review/gameplay/packing/runtime/430-relation.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-relation.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0320"
+    },
+    "docs/review/gameplay/packing/runtime/430-placement.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-placement.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0317"
+    },
+    "docs/review/gameplay/packing/runtime/430-folded.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-folded.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0305"
+    },
+    "docs/review/gameplay/packing/runtime/430-resumed-hint.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-resumed-hint.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0322"
+    },
+    "docs/review/gameplay/packing/runtime/430-page2.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-page2.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0316"
+    },
+    "docs/review/gameplay/packing/runtime/430-preview.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-preview.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0318"
+    },
+    "docs/review/gameplay/packing/runtime/430-locked.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-locked.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0312"
+    },
+    "docs/review/gameplay/packing/runtime/430-blocked.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-blocked.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0300"
+    },
+    "docs/review/gameplay/packing/runtime/430-recovered.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-recovered.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0319"
+    },
+    "docs/review/gameplay/packing/runtime/430-unsaved.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-unsaved.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0326"
+    },
+    "docs/review/gameplay/packing/runtime/430-closing.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-closing.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0301"
+    },
+    "docs/review/gameplay/packing/runtime/430-departing.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-departing.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0303"
+    }
+  }
 }

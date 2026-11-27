@@ -57,7 +57,7 @@
 | 「继续」签呼吸与点击 | 提供签面和独立柔光素材。 | 程序在当前关完整可见、地图停稳、浮层关闭后做轻微明暗呼吸，短亮后留足静止时间。按压仅改变局部亮度，取消恢复。与 [星港铜边扫光](../../../art/motion/route/starport-current-level.md) 错相，减动效用静态签。 |
 | 适配和滚动 | 交付同一套 2× 部件、锚点和遮挡数据。 | 程序统一换算逻辑坐标、宿主安全区与视口，等比平铺，长屏多显示纵向范围。52×52 px 关牌触区随可见按钮滚动。固定导航遮罩和热区优先，裁切区域只保留浏览表现。 |
 
-**客户端入口。** 接入前复核 [路线目录](../../../demo/phase-one/catalog.js)与 [微信旅程记录](../../../spikes/wechat-minigame/journey.js) 的适用范围，沿用各玩法存档和现行路由入口。复用 [宿主视口与安全区](../../../spikes/wechat-minigame/runtime.js) 和 [现有 Spine Canvas 4.2 运行库](../../../spikes/wechat-minigame/motion-spine.js)。导出与构建由动效及客户端 Agent 联验。程序轻动效沿用[项目动效交接](../../art-direction/README.md#动效制作方式与交接)，附逐帧规格。
+**客户端入口。** 接入前复核 [路线目录](../../../demo/phase-one/catalog.js)与 [微信旅程记录](../../maintenance/repo-cleanup-audit.md#archive-1201) 的适用范围，沿用各玩法存档和现行路由入口。复用 [宿主视口与安全区](../../maintenance/repo-cleanup-audit.md#archive-1275) 和 [现有 Spine Canvas 4.2 运行库](../../maintenance/repo-cleanup-audit.md#archive-1205)。导出与构建由动效及客户端 Agent 联验。程序轻动效沿用[项目动效交接](../../art-direction/README.md#动效制作方式与交接)，附逐帧规格。
 
 ## Agent 执行顺序
 

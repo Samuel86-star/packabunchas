@@ -385,5 +385,57 @@
         "systems/travel/screenshots/320-travel.png"
       ]
     }
-  ]
+  ],
+  "retiredAssetLocations": {
+    "docs/game-design/systems/loading/screenshots/390-loading.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/game-design/systems/loading/screenshots/390-loading.png",
+      "index": "../../maintenance/repo-cleanup-audit.md#archive-0083"
+    },
+    "docs/game-design/systems/loading/screenshots/390-loading-failed.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/game-design/systems/loading/screenshots/390-loading-failed.png",
+      "index": "../../maintenance/repo-cleanup-audit.md#archive-0082"
+    },
+    "docs/game-design/systems/settings/screenshots/390-settings-home.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/game-design/systems/settings/screenshots/390-settings-home.png",
+      "index": "../../maintenance/repo-cleanup-audit.md#archive-0090"
+    },
+    "docs/game-design/systems/settings/screenshots/320-settings-home.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/game-design/systems/settings/screenshots/320-settings-home.png",
+      "index": "../../maintenance/repo-cleanup-audit.md#archive-0086"
+    },
+    "docs/game-design/systems/settings/screenshots/390-settings-route.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/game-design/systems/settings/screenshots/390-settings-route.png",
+      "index": "../../maintenance/repo-cleanup-audit.md#archive-0092"
+    },
+    "docs/game-design/systems/settings/screenshots/320-settings-route.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/game-design/systems/settings/screenshots/320-settings-route.png",
+      "index": "../../maintenance/repo-cleanup-audit.md#archive-0087"
+    },
+    "docs/game-design/systems/settings/screenshots/390-settings-play.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/game-design/systems/settings/screenshots/390-settings-play.png",
+      "index": "../../maintenance/repo-cleanup-audit.md#archive-0091"
+    },
+    "docs/game-design/systems/settings/screenshots/390-rules.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/game-design/systems/settings/screenshots/390-rules.png",
+      "index": "../../maintenance/repo-cleanup-audit.md#archive-0089"
+    },
+    "docs/game-design/systems/settings/screenshots/320-rules.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/game-design/systems/settings/screenshots/320-rules.png",
+      "index": "../../maintenance/repo-cleanup-audit.md#archive-0085"
+    },
+    "docs/game-design/systems/settings/screenshots/390-restart.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/game-design/systems/settings/screenshots/390-restart.png",
+      "index": "../../maintenance/repo-cleanup-audit.md#archive-0088"
+    }
+  }
 }

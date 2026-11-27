@@ -39,4 +39,4 @@
 | 正式进度未开始，仅有独立试玩档 | 正式首页按首访规则显示船舱推荐；试玩仍可从原入口继续。 |
 | 源档异常、写入失败或回读未确认 | 保护可信记录，避免把未确认的进度显示在续玩牌上。 |
 
-[正式存档容器](../../../spikes/working-dock-static/journey.js) · [正式入口续玩验证](../../review/home/client-motion/README.md#暖光船坞) · [研发与迁移样本](../../dev/home/README.md)
+[正式存档容器](../../maintenance/repo-cleanup-audit.md#archive-1440) · [正式入口续玩验证](../../review/home/client-motion/README.md#暖光船坞) · [研发与迁移样本](../../dev/home/README.md)

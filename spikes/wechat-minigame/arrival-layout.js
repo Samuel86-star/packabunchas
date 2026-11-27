@@ -1,1 +1,0 @@
-module.exports={"sourceBox":[418,943,534,1060],"pivot":[57,59],"plateWidth":640,"plateHeight":1136,"plateX":80,"plateY":168,"frameWidth":800,"frameHeight":1536,"tileX":304,"tileY":648,"tileWidth":40,"tileHeight":72,"minAngle":-6,"maxAngle":19};

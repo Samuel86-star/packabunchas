@@ -1,6 +1,6 @@
 # 环形工作船坞 · 大厅动效方案
 
-大厅动效已定稿，接入时以[首访静音 MP4](lobby-first-visit.mp4)和[回访静音 MP4](lobby-return-visit.mp4)为准。下节记录定稿时序，后文保留基础模块制作时的参数与阶段验收记录。正式游戏的存档触发和设备表现另行验收。
+大厅动效已定稿，接入时以[首访静音 MP4](../../../maintenance/repo-cleanup-audit.md#archive-0740)和[回访静音 MP4](../../../maintenance/repo-cleanup-audit.md#archive-0741)为准。下节记录定稿时序，后文保留基础模块制作时的参数与阶段验收记录。正式游戏的存档触发和设备表现另行验收。
 
 [大厅母版与分工](README.md) · [产品状态与入口规则](../../../game-design/home/PRD.md) · [通用交付规范](../../../art-direction/README.md#美术资产交付与游戏内验收) · [已认可装配小样](../../../../demo/tools/working-dock-assembly/README.md)
 

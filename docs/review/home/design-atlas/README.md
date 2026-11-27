@@ -5,9 +5,9 @@
 本轮按旧封面、状态图、尺寸图的内容，使用已认可[新大厅稿](../../../../assets/art/journal-source/home/handmade/approved-lobby-reference.png)重绘。保留原文件路径以替代旧图；目录名 runtime / screenshots 不代表实际运行截图。
 
 - [完整图册](index.html)
-- [封面](cover.png)：完成12关，继续第13关。
-- [六状态总图](states-sheet.png)：初次进入、待机氛围、旅途中、跨章继续、全部通关、存档保护。
-- [尺寸对照图](sizes-sheet.png)：390×844及320×568，分别生成，共12张，按2倍像素导出。
+- [封面](../../../maintenance/repo-cleanup-audit.md#archive-0725)：完成12关，继续第13关。
+- [六状态总图](../../../maintenance/repo-cleanup-audit.md#archive-0739)：初次进入、待机氛围、旅途中、跨章继续、全部通关、存档保护。
+- [尺寸对照图](../../../maintenance/repo-cleanup-audit.md#archive-0738)：390×844及320×568，分别生成，共12张，按2倍像素导出。
 - [全部单图](screenshots/)
 - [来源与校验](manifest.json) · [原始图与提示词](../../../../assets/art/reference/home-state-atlas/README.md)
 

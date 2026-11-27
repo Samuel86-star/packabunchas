@@ -2,9 +2,42 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {createHash} from 'node:crypto';
+import {execFile} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {relative} from 'node:path';
+import {promisify} from 'node:util';
 import {GUIDE_SYSTEMS,RUNTIME_GUIDE_SYSTEMS,guideImagePath,systemRecords} from './current-guide-systems.mjs';
 import {renderGuide} from './current-guide-page.mjs';
 const root=new URL('../../docs/game-design/',import.meta.url);
+const repository=new URL('../../',root);
+const archiveTag='archive-before-godot-only-cleanup';
+const archiveIndex=await fs.readFile(new URL('../maintenance/repo-cleanup-audit.md',root),'utf8');
+const archiveAnchors=new Map(
+ [...archiveIndex.matchAll(/<a id="(archive-\d+)"><\/a>`([^`]+)`/g)].map(([,id,file])=>[file,id])
+);
+const runGit=promisify(execFile);
+
+function archivePath(url){
+ const path=relative(fileURLToPath(repository),fileURLToPath(url));
+ return {path,anchor:archiveAnchors.get(path)};
+}
+
+async function readSnapshot(path){
+ const {stdout}=await runGit('git',['show',archiveTag+':'+path],{
+  cwd:fileURLToPath(repository),encoding:'buffer',maxBuffer:16*1024*1024,
+ });
+ return stdout;
+}
+
+async function readArchivedEvidence(url){
+ try{
+  return await fs.readFile(url);
+ }catch(error){
+  const {path,anchor}=archivePath(url);
+  if(error.code!=='ENOENT'||!anchor)throw error;
+  return readSnapshot(path);
+ }
+}
 const manifest=JSON.parse(await fs.readFile(new URL('shared/screenshots.json',root),'utf8'));
 test('every captured state has one owner and preserves the recorded image bytes',async()=>{
  const scenes=RUNTIME_GUIDE_SYSTEMS.flatMap(s=>s.scenes);
@@ -13,7 +46,7 @@ test('every captured state has one owner and preserves the recorded image bytes'
  for(const system of RUNTIME_GUIDE_SYSTEMS)for(const width of [390,320])for(const record of systemRecords(manifest,system,width)){
   const file=guideImagePath(record.file);
   assert(file.startsWith(system.directory+'/screenshots/'));
-  const bytes=await fs.readFile(new URL(file,root));
+  const bytes=await readArchivedEvidence(new URL(file,root));
   assert.equal(createHash('sha256').update(bytes).digest('hex'),record.sha256,file);
  }
  assert.throws(()=>guideImagePath('390-unassigned.png'),/Unassigned/);
@@ -22,7 +55,7 @@ test('coverage paths resolve from the documented base and match the generator ca
  const coverage=JSON.parse(await fs.readFile(new URL('shared/screen-coverage.json',root),'utf8'));
  assert.equal(coverage.pathBase,'..');assert.equal(coverage.capturedAt,manifest.capturedAt);
  assert.deepEqual(coverage.groups.map(g=>g.directory),RUNTIME_GUIDE_SYSTEMS.map(s=>s.directory));
- for(const entry of coverage.entries)for(const image of entry.images)await fs.access(new URL(image,root));
+ for(const entry of coverage.entries)for(const image of entry.images)await readArchivedEvidence(new URL(image,root));
 });
 test('root gallery displays the approved lobby and map art, linking to all five gameplay folders',async()=>{
  const html=renderGuide(manifest);
@@ -110,17 +143,17 @@ test('the archived home atlas keeps six states at two sizes outside current desi
  assert.equal(createHash('sha256').update(base).digest('hex'),design.baseSha256);
  for(const scene of scenes)for(const width of [390,320]){
   const r=design.images.find(r=>r.file===`${width}-${scene}.png`);assert(r);
-  const bytes=await fs.readFile(new URL('screenshots/'+r.file,directory));
+  const bytes=await readArchivedEvidence(new URL('screenshots/'+r.file,directory));
   assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20)],[width*2,(width===390?844:568)*2]);
   assert.equal(createHash('sha256').update(bytes).digest('hex'),r.sha256);
-  const source=await fs.readFile(new URL(r.source,directory));
+  const source=await readArchivedEvidence(new URL(r.source,directory));
   assert.equal(createHash('sha256').update(source).digest('hex'),r.sourceSha256);
  }
  const cover=JSON.parse(await fs.readFile(new URL('cover.json',directory),'utf8'));
  assert.equal(cover.source,'screenshots/390-home-chapter.png');assert.equal(cover.kind,'generated-design');
- assert.deepEqual(await fs.readFile(new URL('cover.png',directory)),await fs.readFile(new URL(cover.source,directory)));
+ assert.deepEqual(await readArchivedEvidence(new URL('cover.png',directory)),await readArchivedEvidence(new URL(cover.source,directory)));
  for(const sheet of ['states-sheet.png','sizes-sheet.png']){
-  const bytes=await fs.readFile(new URL(sheet,directory));assert.equal(bytes.readUInt32BE(16),1060);
+  const bytes=await readArchivedEvidence(new URL(sheet,directory));assert.equal(bytes.readUInt32BE(16),1060);
  }
 });
 
@@ -203,7 +236,9 @@ test('star chart retains independent three-size design evidence with original ha
  assert.equal(design.originalArtifactDirectory,originalPrefix);
  for(const item of design.artifacts){
   assert(item.file.startsWith(archivePrefix));
-  const bytes=await fs.readFile(new URL(item.file,repo));
+  const bytes=/\.(?:html|json)$/.test(item.file)
+   ?await readSnapshot(item.file)
+   :await readArchivedEvidence(new URL(item.file,repo));
   assert.equal(createHash('sha256').update(bytes).digest('hex'),item.sha256,item.file);
   assert.equal(bytes.length,item.bytes,item.file);
   if(item.file.endsWith('.png'))assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20)],[item.width,item.height],item.file);
@@ -216,7 +251,9 @@ test('star chart retains independent three-size design evidence with original ha
  for(const state of ['j04-initial','j21-initial','hint-revealed'])for(const [width,height] of spec.targets){
   const image=report.images.find(r=>r.kind==='full'&&r.state===state&&r.canvasWidth===width&&r.canvasHeight===height);
   assert(image,`${state} ${width}×${height}`);
-  assert(refs.includes(image.file));assert.deepEqual([image.width,image.height],[width,height]);
+  const {anchor}=archivePath(new URL(image.file,archive));
+  assert(refs.includes(image.file)||(anchor&&sizes.includes('#'+anchor)),image.file);
+  assert.deepEqual([image.width,image.height],[width,height]);
   assert.equal(design.artifacts.find(a=>a.file===archivePrefix+image.file)?.sha256,image.sha256);
  }
  assert.equal(design.stateAndSizeSheetsCurrentForMaster,false);assert.equal(design.userArtApproval,false);

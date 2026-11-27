@@ -645,5 +645,17 @@
       "sha256": "ce77ae568ec8f29e06e7decb84b3c3dd630daa4fa2327589d699addd5d4ce97d",
       "evidence": "art/ui/route/packing/evidence/README.md"
     }
-  ]
+  ],
+  "retiredAssetLocations": {
+    "docs/review/route/packing/tile-retained-rack.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/tile-retained-rack.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0834"
+    },
+    "docs/review/route/packing/tile-retained-tools.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/tile-retained-tools.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0835"
+    }
+  }
 }

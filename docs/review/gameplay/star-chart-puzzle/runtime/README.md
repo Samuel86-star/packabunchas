@@ -8,27 +8,27 @@
 
 | 实采状态 | 320×568 | 390×844 |
 | --- | --- | --- |
-| J04 开局 6/12，浅色横线提示与导航 | [小屏](320x568/j04-opening.png) | [标准屏](390x844/j04-opening.png) |
-| J21 第一页横滑中，拼片跟手 | [小屏](320x568/j21-swipe-mid.png) | [标准屏](390x844/j21-swipe-mid.png) |
-| J21 横滑松手后，第 2 页归位 | [小屏](320x568/j21-swipe-settled.png) | [标准屏](390x844/j21-swipe-settled.png) |
-| J04 11/12，最后一片横移起手后拖到棋盘 | [小屏](320x568/j04-last-piece-drag.png) | [标准屏](390x844/j04-last-piece-drag.png) |
-| J04 查看全图 | [小屏](320x568/j04-reference.png) | [标准屏适配](390x844/j04-reference.png) |
-| J21 横滑到第 7 页 | [小屏](320x568/j21-page-07.png) | [标准屏适配](390x844/j21-page-07.png) |
-| J07 错向回弹 | [小屏](320x568/j07-rebound.png) | [标准屏](390x844/j07-rebound.png) |
-| J01 具体一步已揭示 | [小屏](320x568/j01-step-revealed.png) | [标准屏](390x844/j01-step-revealed.png) |
-| J04 重玩后撤销 | [小屏](320x568/j04-restart-undone.png) | [标准屏](390x844/j04-restart-undone.png) |
-| J04 冷启动续局 7/12 | [小屏](320x568/j04-cold-resume.png) | [标准屏](390x844/j04-cold-resume.png) |
-| J04 冷启动续局 11/12，恢复最后一片及五条撤销记录 | [小屏](320x568/j04-cold-11-of-12.png) | [标准屏](390x844/j04-cold-11-of-12.png) |
-| J01 通用演出，暖金光从实际落点扫过航图 | [小屏](320x568/j01-finish-generic-wave.png) | [标准屏](390x844/j01-finish-generic-wave.png) |
-| J01 通用演出，铜框与四角亮起 | [小屏](320x568/j01-finish-generic-peak.png) | [标准屏](390x844/j01-finish-generic-peak.png) |
-| J01 通用演出，完成回执 | [小屏](320x568/j01-finish-generic-receipt.png) | [标准屏](390x844/j01-finish-generic-receipt.png) |
-| J04 画内标记演出，金光扫过原画航迹 | [小屏](320x568/j04-finish-illuminated.png) | [标准屏](390x844/j04-finish-illuminated.png) |
-| J04 画内标记演出，灯塔与星芒亮起 | [小屏](320x568/j04-finish-peak.png) | [标准屏](390x844/j04-finish-peak.png) |
-| J04 完成回执 | [小屏](320x568/j04-completion-confirmed.png) | [标准屏](390x844/j04-completion-confirmed.png) |
+| J04 开局 6/12，浅色横线提示与导航 | [小屏](../../../../maintenance/repo-cleanup-audit.md#archive-0508) | [标准屏](../../../../maintenance/repo-cleanup-audit.md#archive-0525) |
+| J21 第一页横滑中，拼片跟手 | [小屏](../../../../maintenance/repo-cleanup-audit.md#archive-0513) | [标准屏](../../../../maintenance/repo-cleanup-audit.md#archive-0530) |
+| J21 横滑松手后，第 2 页归位 | [小屏](../../../../maintenance/repo-cleanup-audit.md#archive-0514) | [标准屏](../../../../maintenance/repo-cleanup-audit.md#archive-0531) |
+| J04 11/12，最后一片横移起手后拖到棋盘 | [小屏](../../../../maintenance/repo-cleanup-audit.md#archive-0507) | [标准屏](../../../../maintenance/repo-cleanup-audit.md#archive-0524) |
+| J04 查看全图 | [小屏](../../../../maintenance/repo-cleanup-audit.md#archive-0509) | [标准屏适配](../../../../maintenance/repo-cleanup-audit.md#archive-0526) |
+| J21 横滑到第 7 页 | [小屏](../../../../maintenance/repo-cleanup-audit.md#archive-0512) | [标准屏适配](../../../../maintenance/repo-cleanup-audit.md#archive-0529) |
+| J07 错向回弹 | [小屏](../../../../maintenance/repo-cleanup-audit.md#archive-0511) | [标准屏](../../../../maintenance/repo-cleanup-audit.md#archive-0528) |
+| J01 具体一步已揭示 | [小屏](../../../../maintenance/repo-cleanup-audit.md#archive-0501) | [标准屏](../../../../maintenance/repo-cleanup-audit.md#archive-0518) |
+| J04 重玩后撤销 | [小屏](../../../../maintenance/repo-cleanup-audit.md#archive-0510) | [标准屏](../../../../maintenance/repo-cleanup-audit.md#archive-0527) |
+| J04 冷启动续局 7/12 | [小屏](../../../../maintenance/repo-cleanup-audit.md#archive-0503) | [标准屏](../../../../maintenance/repo-cleanup-audit.md#archive-0520) |
+| J04 冷启动续局 11/12，恢复最后一片及五条撤销记录 | [小屏](../../../../maintenance/repo-cleanup-audit.md#archive-0502) | [标准屏](../../../../maintenance/repo-cleanup-audit.md#archive-0519) |
+| J01 通用演出，暖金光从实际落点扫过航图 | [小屏](../../../../maintenance/repo-cleanup-audit.md#archive-0500) | [标准屏](../../../../maintenance/repo-cleanup-audit.md#archive-0517) |
+| J01 通用演出，铜框与四角亮起 | [小屏](../../../../maintenance/repo-cleanup-audit.md#archive-0498) | [标准屏](../../../../maintenance/repo-cleanup-audit.md#archive-0515) |
+| J01 通用演出，完成回执 | [小屏](../../../../maintenance/repo-cleanup-audit.md#archive-0499) | [标准屏](../../../../maintenance/repo-cleanup-audit.md#archive-0516) |
+| J04 画内标记演出，金光扫过原画航迹 | [小屏](../../../../maintenance/repo-cleanup-audit.md#archive-0505) | [标准屏](../../../../maintenance/repo-cleanup-audit.md#archive-0522) |
+| J04 画内标记演出，灯塔与星芒亮起 | [小屏](../../../../maintenance/repo-cleanup-audit.md#archive-0506) | [标准屏](../../../../maintenance/repo-cleanup-audit.md#archive-0523) |
+| J04 完成回执 | [小屏](../../../../maintenance/repo-cleanup-audit.md#archive-0504) | [标准屏](../../../../maintenance/repo-cleanup-audit.md#archive-0521) |
 
 本轮两档共 14 组触控回归通过。J04 从已确认的 11/12 冷启动，末片落位后播放完成演出并显示 12/12 的确认回执。再次冷启动直接显示完成回执。两档的演出高潮与回执重采图均和已有认可图逐像素一致。其他回归覆盖 J01 通用演出、J21 横滑及重玩撤销。
 
-顶部「已拼合」及数字使用随包的 `storybook-display.ttf`，回执标题、说明及按钮使用随包文楷。[计数与认可稿并排局部](count-detail-paired.png)记录此前字体核对。以下各节保留接入和历轮复验记录。
+顶部「已拼合」及数字使用随包的 `storybook-display.ttf`，回执标题、说明及按钮使用随包文楷。[计数与认可稿并排局部](../../../../maintenance/repo-cleanup-audit.md#archive-0532)记录此前字体核对。以下各节保留接入和历轮复验记录。
 
 ## 当前范围与构建身份
 
@@ -114,6 +114,8 @@
 | 回执触区与退出 | 通过（浏览器） | 两档下缘可点、右侧邻近空白不误触；按下态可见，取消按下不退出，退出后可重进。重复有效回执不重复登记成果，伪造旧回执仍被拒绝；320 所有触区在 y=534 内，开局底栏未回退。 |
 
 ## 构建与自动检查
+
+> 下述微信原工程的命令属于历史复现。原文件可从 [保护标签归档](../../../../maintenance/repo-cleanup-audit.md#查阅归档) 取回。
 
 ```sh
 node spikes/wechat-minigame/build.mjs

@@ -87,6 +87,6 @@
 2. [当前界面图册](../index.html)、[截图采集记录](../shared/screenshots.json)：当前画面与采集环境。图册为隔离存档的微信构建浏览器 Canvas 宿主截图，不是微信实体手机截图。
 3. [美术规范](../../art-direction/README.md)：构图、角色一致性、材质、字体、触区与验收要求。
 4. [production-campaign.js](../../../demo/production-campaign.js)：正式 60 关目录；仅阅读 `levels.js` 会漏掉后 30 关。
-5. [core.js](../../../demo/core.js)、[controller.js](../../../demo/controller.js)、[storage.js](../../../demo/storage.js)：规则、流程与存档；[微信工程说明](../../../spikes/wechat-minigame/README.md)：构建与平台边界。
+5. [core.js](../../../demo/core.js)、[controller.js](../../../demo/controller.js)、[storage.js](../../../demo/storage.js)：规则、流程与存档；[微信工程说明](../../maintenance/repo-cleanup-audit.md#archive-0980)：构建与平台边界。
 
 玩法、系统或界面变更后，同步维护 `docs/game-design`；有可见变化时重新采集当前构建截图。保留已有未提交工作，勿用真实玩家存档做测试，勿另建一套过期项目介绍。

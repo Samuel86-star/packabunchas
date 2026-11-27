@@ -441,7 +441,12 @@
         "h": 46,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-opening.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0282"
+    }
   },
   {
     "file": "390-basic.png",
@@ -899,7 +904,12 @@
         "h": 46,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-basic.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0266"
+    }
   },
   {
     "file": "390-fixed.png",
@@ -1477,7 +1487,12 @@
         "h": 46,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-fixed.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0271"
+    }
   },
   {
     "file": "390-heavy.png",
@@ -2083,7 +2098,12 @@
         "h": 46,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-heavy.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0274"
+    }
   },
   {
     "file": "390-independent.png",
@@ -2759,7 +2779,12 @@
         "h": 46,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-independent.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0276"
+    }
   },
   {
     "file": "390-linked.png",
@@ -3435,7 +3460,12 @@
         "h": 46,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-linked.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0278"
+    }
   },
   {
     "file": "390-clutch.png",
@@ -4171,7 +4201,12 @@
         "h": 46,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-clutch.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0269"
+    }
   },
   {
     "file": "390-asymmetric.png",
@@ -4992,7 +5027,12 @@
         "h": 46,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-asymmetric.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0265"
+    }
   },
   {
     "file": "390-held.png",
@@ -5761,7 +5801,12 @@
         "h": 46,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-held.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0275"
+    }
   },
   {
     "file": "390-inspection.png",
@@ -6190,7 +6235,12 @@
         "h": 44,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-inspection.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0277"
+    }
   },
   {
     "file": "390-asymmetric-expanded.png",
@@ -7057,7 +7107,12 @@
         "h": 46,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-asymmetric-expanded.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0264"
+    }
   },
   {
     "file": "390-heavy-selected.png",
@@ -7669,7 +7724,12 @@
         "h": 46,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-heavy-selected.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0273"
+    }
   },
   {
     "file": "390-teaching.png",
@@ -8159,7 +8219,12 @@
         "h": 46,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-teaching.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0295"
+    }
   },
   {
     "file": "390-selected.png",
@@ -8658,7 +8723,12 @@
         "h": 44,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-selected.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0293"
+    }
   },
   {
     "file": "390-menu.png",
@@ -9196,7 +9266,12 @@
         "h": 44,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-menu.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0280"
+    }
   },
   {
     "file": "390-settings.png",
@@ -9734,7 +9809,12 @@
         "h": 44,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-settings.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0294"
+    }
   },
   {
     "file": "390-restart.png",
@@ -10234,7 +10314,12 @@
         "h": 44,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-restart.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0291"
+    }
   },
   {
     "file": "390-observe.png",
@@ -10792,7 +10877,12 @@
         "h": 44,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-observe.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0281"
+    }
   },
   {
     "file": "390-relation.png",
@@ -11350,7 +11440,12 @@
         "h": 44,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-relation.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0290"
+    }
   },
   {
     "file": "390-placement.png",
@@ -11893,7 +11988,12 @@
         "h": 44,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-placement.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0287"
+    }
   },
   {
     "file": "390-folded.png",
@@ -12406,7 +12506,12 @@
         "h": 44,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-folded.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0272"
+    }
   },
   {
     "file": "390-resumed-hint.png",
@@ -13272,7 +13377,12 @@
         "h": 46,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-resumed-hint.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0292"
+    }
   },
   {
     "file": "390-page2.png",
@@ -13934,7 +14044,12 @@
         "h": 46,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-page2.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0286"
+    }
   },
   {
     "file": "390-preview.png",
@@ -14687,7 +14802,12 @@
         "h": 46,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-preview.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0288"
+    }
   },
   {
     "file": "390-locked.png",
@@ -15423,7 +15543,12 @@
         "h": 46,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-locked.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0279"
+    }
   },
   {
     "file": "390-blocked.png",
@@ -16016,7 +16141,12 @@
         "h": 44,
         "disabled": true
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-blocked.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0267"
+    }
   },
   {
     "file": "390-recovered.png",
@@ -16587,7 +16717,12 @@
         "h": 44,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-recovered.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0289"
+    }
   },
   {
     "file": "390-unsaved.png",
@@ -17101,7 +17236,12 @@
         "h": 44,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-unsaved.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0296"
+    }
   },
   {
     "file": "390-closing.png",
@@ -17582,7 +17722,12 @@
         "h": 44,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-closing.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0268"
+    }
   },
   {
     "file": "390-departing.png",
@@ -18063,7 +18208,12 @@
         "h": 44,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/390-departing.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0270"
+    }
   },
   {
     "file": "320-opening.png",
@@ -18507,7 +18657,12 @@
         "h": 53.625,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-opening.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0244"
+    }
   },
   {
     "file": "320-basic.png",
@@ -18965,7 +19120,12 @@
         "h": 53.625,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-basic.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0228"
+    }
   },
   {
     "file": "320-fixed.png",
@@ -19543,7 +19703,12 @@
         "h": 53.625,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-fixed.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0233"
+    }
   },
   {
     "file": "320-heavy.png",
@@ -20149,7 +20314,12 @@
         "h": 53.625,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-heavy.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0236"
+    }
   },
   {
     "file": "320-independent.png",
@@ -20825,7 +20995,12 @@
         "h": 53.625,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-independent.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0238"
+    }
   },
   {
     "file": "320-linked.png",
@@ -21501,7 +21676,12 @@
         "h": 53.625,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-linked.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0240"
+    }
   },
   {
     "file": "320-clutch.png",
@@ -22237,7 +22417,12 @@
         "h": 53.625,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-clutch.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0231"
+    }
   },
   {
     "file": "320-asymmetric.png",
@@ -23058,7 +23243,12 @@
         "h": 53.625,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-asymmetric.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0227"
+    }
   },
   {
     "file": "320-held.png",
@@ -23827,7 +24017,12 @@
         "h": 53.625,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-held.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0237"
+    }
   },
   {
     "file": "320-inspection.png",
@@ -24256,7 +24451,12 @@
         "h": 53.625,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-inspection.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0239"
+    }
   },
   {
     "file": "320-asymmetric-expanded.png",
@@ -25123,7 +25323,12 @@
         "h": 53.625,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-asymmetric-expanded.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0226"
+    }
   },
   {
     "file": "320-heavy-selected.png",
@@ -25735,7 +25940,12 @@
         "h": 53.625,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-heavy-selected.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0235"
+    }
   },
   {
     "file": "320-teaching.png",
@@ -26225,7 +26435,12 @@
         "h": 53.625,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-teaching.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0262"
+    }
   },
   {
     "file": "320-selected.png",
@@ -26724,7 +26939,12 @@
         "h": 53.625,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-selected.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0260"
+    }
   },
   {
     "file": "320-menu.png",
@@ -27262,7 +27482,12 @@
         "h": 53.625,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-menu.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0242"
+    }
   },
   {
     "file": "320-settings.png",
@@ -27800,7 +28025,12 @@
         "h": 53.625,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-settings.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0261"
+    }
   },
   {
     "file": "320-restart.png",
@@ -28300,7 +28530,12 @@
         "h": 53.625,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-restart.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0258"
+    }
   },
   {
     "file": "320-observe.png",
@@ -28858,7 +29093,12 @@
         "h": 53.625,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-observe.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0243"
+    }
   },
   {
     "file": "320-relation.png",
@@ -29416,7 +29656,12 @@
         "h": 53.625,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-relation.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0257"
+    }
   },
   {
     "file": "320-placement.png",
@@ -29959,7 +30204,12 @@
         "h": 53.625,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-placement.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0254"
+    }
   },
   {
     "file": "320-folded.png",
@@ -30472,7 +30722,12 @@
         "h": 53.625,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-folded.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0234"
+    }
   },
   {
     "file": "320-resumed-hint.png",
@@ -31338,7 +31593,12 @@
         "h": 53.625,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-resumed-hint.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0259"
+    }
   },
   {
     "file": "320-page2.png",
@@ -32000,7 +32260,12 @@
         "h": 53.625,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-page2.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0253"
+    }
   },
   {
     "file": "320-preview.png",
@@ -32753,7 +33018,12 @@
         "h": 53.625,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-preview.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0255"
+    }
   },
   {
     "file": "320-locked.png",
@@ -33489,7 +33759,12 @@
         "h": 53.625,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-locked.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0241"
+    }
   },
   {
     "file": "320-blocked.png",
@@ -34082,7 +34357,12 @@
         "h": 53.625,
         "disabled": true
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-blocked.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0229"
+    }
   },
   {
     "file": "320-recovered.png",
@@ -34653,7 +34933,12 @@
         "h": 53.625,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-recovered.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0256"
+    }
   },
   {
     "file": "320-unsaved.png",
@@ -35167,7 +35452,12 @@
         "h": 53.625,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-unsaved.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0263"
+    }
   },
   {
     "file": "320-closing.png",
@@ -35648,7 +35938,12 @@
         "h": 53.625,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-closing.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0230"
+    }
   },
   {
     "file": "320-departing.png",
@@ -36129,7 +36424,12 @@
         "h": 53.625,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/320-departing.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0232"
+    }
   },
   {
     "file": "430-opening.png",
@@ -36573,7 +36873,12 @@
         "h": 41.72093023255814,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-opening.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0315"
+    }
   },
   {
     "file": "430-basic.png",
@@ -37031,7 +37336,12 @@
         "h": 41.72093023255814,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-basic.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0299"
+    }
   },
   {
     "file": "430-fixed.png",
@@ -37609,7 +37919,12 @@
         "h": 41.72093023255814,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-fixed.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0304"
+    }
   },
   {
     "file": "430-heavy.png",
@@ -38215,7 +38530,12 @@
         "h": 41.72093023255814,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-heavy.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0307"
+    }
   },
   {
     "file": "430-independent.png",
@@ -38891,7 +39211,12 @@
         "h": 41.72093023255814,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-independent.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0309"
+    }
   },
   {
     "file": "430-linked.png",
@@ -39567,7 +39892,12 @@
         "h": 41.72093023255814,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-linked.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0311"
+    }
   },
   {
     "file": "430-clutch.png",
@@ -40303,7 +40633,12 @@
         "h": 41.72093023255814,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-clutch.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0302"
+    }
   },
   {
     "file": "430-asymmetric.png",
@@ -41124,7 +41459,12 @@
         "h": 41.72093023255814,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-asymmetric.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0298"
+    }
   },
   {
     "file": "430-held.png",
@@ -41893,7 +42233,12 @@
         "h": 41.72093023255814,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-held.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0308"
+    }
   },
   {
     "file": "430-inspection.png",
@@ -42322,7 +42667,12 @@
         "h": 39.906976744186046,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-inspection.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0310"
+    }
   },
   {
     "file": "430-asymmetric-expanded.png",
@@ -43189,7 +43539,12 @@
         "h": 41.72093023255814,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-asymmetric-expanded.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0297"
+    }
   },
   {
     "file": "430-heavy-selected.png",
@@ -43801,7 +44156,12 @@
         "h": 41.72093023255814,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-heavy-selected.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0306"
+    }
   },
   {
     "file": "430-teaching.png",
@@ -44291,7 +44651,12 @@
         "h": 41.72093023255814,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-teaching.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0325"
+    }
   },
   {
     "file": "430-selected.png",
@@ -44790,7 +45155,12 @@
         "h": 39.906976744186046,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-selected.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0323"
+    }
   },
   {
     "file": "430-menu.png",
@@ -45328,7 +45698,12 @@
         "h": 39.906976744186046,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-menu.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0313"
+    }
   },
   {
     "file": "430-settings.png",
@@ -45866,7 +46241,12 @@
         "h": 39.906976744186046,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-settings.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0324"
+    }
   },
   {
     "file": "430-restart.png",
@@ -46366,7 +46746,12 @@
         "h": 39.906976744186046,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-restart.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0321"
+    }
   },
   {
     "file": "430-observe.png",
@@ -46924,7 +47309,12 @@
         "h": 39.906976744186046,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-observe.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0314"
+    }
   },
   {
     "file": "430-relation.png",
@@ -47482,7 +47872,12 @@
         "h": 39.906976744186046,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-relation.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0320"
+    }
   },
   {
     "file": "430-placement.png",
@@ -48025,7 +48420,12 @@
         "h": 39.906976744186046,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-placement.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0317"
+    }
   },
   {
     "file": "430-folded.png",
@@ -48538,7 +48938,12 @@
         "h": 39.906976744186046,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-folded.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0305"
+    }
   },
   {
     "file": "430-resumed-hint.png",
@@ -49404,7 +49809,12 @@
         "h": 41.72093023255814,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-resumed-hint.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0322"
+    }
   },
   {
     "file": "430-page2.png",
@@ -50066,7 +50476,12 @@
         "h": 41.72093023255814,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-page2.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0316"
+    }
   },
   {
     "file": "430-preview.png",
@@ -50819,7 +51234,12 @@
         "h": 41.72093023255814,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-preview.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0318"
+    }
   },
   {
     "file": "430-locked.png",
@@ -51555,7 +51975,12 @@
         "h": 41.72093023255814,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-locked.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0312"
+    }
   },
   {
     "file": "430-blocked.png",
@@ -52148,7 +52573,12 @@
         "h": 39.906976744186046,
         "disabled": true
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-blocked.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0300"
+    }
   },
   {
     "file": "430-recovered.png",
@@ -52719,7 +53149,12 @@
         "h": 39.906976744186046,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-recovered.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0319"
+    }
   },
   {
     "file": "430-unsaved.png",
@@ -53233,7 +53668,12 @@
         "h": 39.906976744186046,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-unsaved.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0326"
+    }
   },
   {
     "file": "430-closing.png",
@@ -53714,7 +54154,12 @@
         "h": 39.906976744186046,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-closing.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0301"
+    }
   },
   {
     "file": "430-departing.png",
@@ -54195,6 +54640,11 @@
         "h": 39.906976744186046,
         "disabled": false
       }
-    ]
+    ],
+    "archivedImage": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/430-departing.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0303"
+    }
   }
 ]

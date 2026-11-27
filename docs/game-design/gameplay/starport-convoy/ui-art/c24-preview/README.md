@@ -1,10 +1,10 @@
 # 星港编队 · C24 首轮设计预览
 
-![C24 两档同态整页](c24-opening-comparison.png)
+[C24 两档同态整页](../../../../../maintenance/repo-cleanup-audit.md#archive-0075)
 
-[390×844 原尺寸](c24-opening-390.png) · [320×568 原尺寸](c24-opening-320.png)
+[390×844 原尺寸](c24-opening-390.png) · [320×568 原尺寸](../../../../../maintenance/repo-cleanup-audit.md#archive-0074)
 
-![C24 首笔铺轨、撤销和独立拒绝对照](c24-track-states.png)
+[C24 首笔铺轨、撤销和独立拒绝对照](../../../../../maintenance/repo-cleanup-audit.md#archive-0076)
 
 评审题为 C24「同一趟星光」。题号和关名用于图外定位，局内标题为「星港编队」。本轮保留 [board.png](../board.png) 的暖纸分栏、艇形、铜边、行车纸签和皮革工具板。盘面与反馈按 [PRD](../../planning/PRD.md)、[局内状态规格](../../planning/board-states/board-states.md) 和真实关卡重排。
 

@@ -4,10 +4,10 @@
 
 | 状态 | 原始运行图 |
 | --- | --- |
-| 320×568，34 px，普通 4/7 | [PNG](s01-ordinary-safe34-4of7.png) |
-| 320×568，34 px，首教 4/7 | [PNG](s01-safe34-4of7.png) |
-| 320×568，34 px，E 接入后 5/7 | [PNG](s01-safe34-5of7.png) |
-| 390×844，0 px，普通 4/7 | [PNG](s01-4of7-390x844.png) |
+| 320×568，34 px，普通 4/7 | [PNG](../../../../maintenance/repo-cleanup-audit.md#archive-0606) |
+| 320×568，34 px，首教 4/7 | [PNG](../../../../maintenance/repo-cleanup-audit.md#archive-0609) |
+| 320×568，34 px，E 接入后 5/7 | [PNG](../../../../maintenance/repo-cleanup-audit.md#archive-0610) |
+| 390×844，0 px，普通 4/7 | [PNG](../../../../maintenance/repo-cleanup-audit.md#archive-0603) |
 
 320 胶囊中心 y=32，390 胶囊中心 y=42。小屏托盘铭牌中心 x=160，候选槽距 65 px。多页常驻「向上拖卡，横滑切换」，单页显示「向上拖卡」。提示文字两侧配浅棕短线。分页圆点同尺寸，以深青色区分当前页。转向、撤销、提示可见面高 41／59 px（320／390）。接入计数随目标签或顶部信签显示。E 真实落点 (0,12) 的目标、虚影与接入卡均完整，底栏可见面止于 y=532，译读触区止于 y=534。
 
@@ -17,9 +17,9 @@
 
 | 最终复验 | 证据 |
 | --- | --- |
-| 320×568 和 390×844 工具键底栏 | [实采局部](tools.png) · [边缘与空白点按数据](edge-probes.json) |
-| 320×568 翻到第二页 | [实采](320-page-2.png) |
-| S01 译读成功 | [320×568 来信](320-letter.png) · [390×844 来信](390-letter.png) |
+| 320×568 和 390×844 工具键底栏 | [实采局部](../../../../maintenance/repo-cleanup-audit.md#archive-0611) · [边缘与空白点按数据](edge-probes.json) |
+| 320×568 翻到第二页 | [实采](../../../../maintenance/repo-cleanup-audit.md#archive-0601) |
+| S01 译读成功 | [320×568 来信](../../../../maintenance/repo-cleanup-audit.md#archive-0600) · [390×844 来信](../../../../maintenance/repo-cleanup-audit.md#archive-0602) |
 
 候选露头位置校正后重采 320 的三张布局图和第二页。首页、末页与接入 E 后的露头和完整卡共用 65 px 槽距，S01 未转向卡的可见间隔均为 31 px，相邻卡露出 15 px。
 
@@ -31,8 +31,8 @@
 
 | 尺寸与底部安全区 | 原始运行图 |
 | --- | --- |
-| 320×568，34 px | [D 卡拖过托盘](s01-d-card-over-tray-320.png) |
-| 390×844，0 px | [D 卡拖过托盘](s01-d-card-over-tray-390.png) |
+| 320×568，34 px | [D 卡拖过托盘](../../../../maintenance/repo-cleanup-audit.md#archive-0604) |
+| 390×844，0 px | [D 卡拖过托盘](../../../../maintenance/repo-cleanup-audit.md#archive-0605) |
 
 ## 贴卡纸签与单页候选卡居中
 
@@ -42,5 +42,5 @@
 
 | 尺寸与底部安全区 | 6/7 原始运行图 |
 | --- | --- |
-| 320×568，34 px | [贴卡纸签与居中托盘](s01-placement-note-centered-tray-320.png) |
-| 390×844，0 px | [贴卡纸签与居中托盘](s01-placement-note-centered-tray-390.png) |
+| 320×568，34 px | [贴卡纸签与居中托盘](../../../../maintenance/repo-cleanup-audit.md#archive-0607) |
+| 390×844，0 px | [贴卡纸签与居中托盘](../../../../maintenance/repo-cleanup-audit.md#archive-0608) |

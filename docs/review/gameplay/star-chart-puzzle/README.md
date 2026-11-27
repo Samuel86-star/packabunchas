@@ -29,7 +29,7 @@ JG-07分页与JG-08提示已明确到[策划交互契约](../../../game-design/g
 
 用户本轮明确修正：**删除局内底部重复的“返回航线”按钮及整行预留，保留左上返回；底部收为参考图／旋转／撤销／提示四工具，把释放的高度优先分给中间拼图区。** 当前文字规范已提到删除重复返回，但母版、容量图和派生图尚未落实。
 
-本轮实际查看了[12片母版](../../../game-design/gameplay/star-chart-puzzle/ui-art/traditional.png)、[20片容量参考](../../../game-design/gameplay/star-chart-puzzle/ui-art/capacity-small.png)、[状态图](design-atlas/states-sheet.png)和[尺寸图](design-atlas/sizes-sheet.png)，并核对[规则策划](../../../game-design/gameplay/star-chart-puzzle/planning/level-design/overview.md)、[22关任务书](../../../game-design/gameplay/star-chart-puzzle/planning/level-design/levels.md)、[状态规格](design-atlas/spec.json)与[图册覆盖边界](design-atlas/README.md)。封面为母版副本，不重复计作另一种状态。
+本轮实际查看了[12片母版](../../../game-design/gameplay/star-chart-puzzle/ui-art/traditional.png)、[20片容量参考](../../../game-design/gameplay/star-chart-puzzle/ui-art/capacity-small.png)、[状态图](../../../maintenance/repo-cleanup-audit.md#archive-0459)和[尺寸图](../../../maintenance/repo-cleanup-audit.md#archive-0458)，并核对[规则策划](../../../game-design/gameplay/star-chart-puzzle/planning/level-design/overview.md)、[22关任务书](../../../game-design/gameplay/star-chart-puzzle/planning/level-design/levels.md)、[状态规格](design-atlas/spec.json)与[图册覆盖边界](design-atlas/README.md)。封面为母版副本，不重复计作另一种状态。
 
 审查对象是设计覆盖，不是生产资源或运行验收。已有原型的操作验证见[开场与专项记录](../../../game-design/gameplay/opening-development.md)，不能替代新母版中的视觉状态。本轮未修改图片、关卡或游戏代码。
 

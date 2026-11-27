@@ -5163,5 +5163,62 @@
     "spikes/wechat-minigame/dist/packing-route-spine.js": "a7b2ce56a6ba2264a26a2829439b50229e12b582e8b3fc77a6e42f11cb53682c",
     "spikes/wechat-minigame/dist/packing-route-spine-data.js": "e717a3aa9e47c7764e715b61510405a5a6909b9222e6b866b2935a34268c5444"
   },
-  "head": "9d6ea22fcf9fd00228b9e2ff38ba757b26db89ab"
+  "head": "9d6ea22fcf9fd00228b9e2ff38ba757b26db89ab",
+  "retiredAssetLocations": {
+    "spikes/wechat-minigame/tests/browser-harness.html": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "spikes/wechat-minigame/tests/browser-harness.html",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-1281"
+    },
+    "docs/review/route/packing/p5/390-p18-advance.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/p5/390-p18-advance.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0822"
+    },
+    "docs/review/route/packing/p5/320-p18-advance.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/p5/320-p18-advance.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0817"
+    },
+    "docs/review/route/packing/p5/390-p24-advance.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/p5/390-p24-advance.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0823"
+    },
+    "docs/review/route/packing/p5/390-p24-close.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/p5/390-p24-close.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0824"
+    },
+    "docs/review/route/packing/p5/390-p24-stable.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/p5/390-p24-stable.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0826"
+    },
+    "docs/review/route/packing/p5/320-p24-advance.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/p5/320-p24-advance.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0818"
+    },
+    "docs/review/route/packing/p5/320-p24-close.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/p5/320-p24-close.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0819"
+    },
+    "docs/review/route/packing/p5/320-p24-stable.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/p5/320-p24-stable.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0821"
+    },
+    "docs/review/route/packing/p5/390-p24-reduced-stable.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/p5/390-p24-reduced-stable.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0825"
+    },
+    "docs/review/route/packing/p5/320-p24-reduced-stable.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/p5/320-p24-reduced-stable.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0820"
+    }
+  }
 }

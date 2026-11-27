@@ -612,5 +612,112 @@
   "networkErrors": [],
   "passed": true,
   "failure": null,
-  "visualReview": "pending actual image inspection; functional checks do not establish aesthetic acceptance"
+  "visualReview": "pending actual image inspection; functional checks do not establish aesthetic acceptance",
+  "retiredAssetLocations": {
+    "docs/review/home/runtime/320-new.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/home/runtime/320-new.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0744"
+    },
+    "docs/review/home/runtime/320-settings.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/home/runtime/320-settings.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0747"
+    },
+    "docs/review/home/runtime/320-progress.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/home/runtime/320-progress.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0745"
+    },
+    "docs/review/home/runtime/320-chapter.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/home/runtime/320-chapter.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0742"
+    },
+    "docs/review/home/runtime/320-complete.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/home/runtime/320-complete.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0743"
+    },
+    "docs/review/home/runtime/320-protected.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/home/runtime/320-protected.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0746"
+    },
+    "docs/review/home/runtime/320-warning.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/home/runtime/320-warning.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0748"
+    },
+    "docs/review/home/runtime/390-new.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/home/runtime/390-new.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0751"
+    },
+    "docs/review/home/runtime/390-settings.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/home/runtime/390-settings.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0754"
+    },
+    "docs/review/home/runtime/390-progress.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/home/runtime/390-progress.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0752"
+    },
+    "docs/review/home/runtime/390-chapter.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/home/runtime/390-chapter.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0749"
+    },
+    "docs/review/home/runtime/390-complete.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/home/runtime/390-complete.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0750"
+    },
+    "docs/review/home/runtime/390-protected.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/home/runtime/390-protected.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0753"
+    },
+    "docs/review/home/runtime/390-warning.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/home/runtime/390-warning.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0755"
+    },
+    "docs/review/home/runtime/430-new.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/home/runtime/430-new.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0758"
+    },
+    "docs/review/home/runtime/430-settings.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/home/runtime/430-settings.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0761"
+    },
+    "docs/review/home/runtime/430-progress.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/home/runtime/430-progress.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0759"
+    },
+    "docs/review/home/runtime/430-chapter.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/home/runtime/430-chapter.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0756"
+    },
+    "docs/review/home/runtime/430-complete.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/home/runtime/430-complete.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0757"
+    },
+    "docs/review/home/runtime/430-protected.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/home/runtime/430-protected.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0760"
+    },
+    "docs/review/home/runtime/430-warning.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/home/runtime/430-warning.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0762"
+    }
+  }
 }

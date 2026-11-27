@@ -1295,5 +1295,17 @@
         }
       ]
     }
-  ]
+  ],
+  "retiredAssetLocations": {
+    "spikes/wechat-minigame/tests/browser-harness.html": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "spikes/wechat-minigame/tests/browser-harness.html",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-1281"
+    },
+    "docs/review/gameplay/packing/runtime/complex-board-baseline.jpg": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/packing/runtime/complex-board-baseline.jpg",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0327"
+    }
+  }
 }

@@ -73,8 +73,8 @@ S03「星港来信」已确认正文，署名「星港信使」：
 | --- | --- |
 | [题面注册表](../../../../../demo/phase-one/signal-levels.js) · [星讯规则](../../../../../demo/fusion-lab/signal-rules.js) · [星讯会话](../../../../../demo/phase-one/signal.js) | 用题目版本、真实朝向、规则报告及历史投影 UI。当前会话固定每页 4 张，旧存档校验也据此裁剪。目标小屏为 3 张，390 的 4/7 认可稿同页显示 5 张。按当前视口计算有效页；读旧页时先按旧 4 张容量解读，再映射旧页首个仍可见候选到新页并钳制。相同视口的新记录应恢复有效页。变更持久化表达时维护既有版本读取。 |
 | [共用绘制](../../../../../demo/phase-one/slice-view.js) · [手势层](../../../../../demo/phase-one/slice-input.js) | 复用占格、输入归属和拖动复核。静态外壳、纸面裁切及程序绘制元素按本包重建。旧的托盘箭头、固定页容量和旧点击热区要随新托盘更新。 |
-| [微信独立试玩绘制](../../../../../spikes/wechat-signal/presentation.js) · [输入与会话入口](../../../../../spikes/wechat-signal/runtime.js) · [旅程状态](../../../../../demo/phase-one/journey.js) | 旧试玩展示过保存异常并经确认重玩，目标 UI 采用直接重玩和静默续局。维持内部一致性及旧档验证，玩家流程依据第 2 节。恢复快照的寿命由会话持有，成果与提示记录单独保护，返回动作取真实宿主入口。 |
-| [提示求证](../../../../../demo/phase-one/signal-hint.js) · [独立打包](../../../../../spikes/wechat-signal/build.mjs) | UI 使用可用、验证中、失效、完成等真实结果。当前独立包仅复制既有背景与旧纸图，新增美术和字库需要显式资源映射及预算核对。 |
+| [微信独立试玩绘制](../../../../maintenance/repo-cleanup-audit.md#archive-1330) · [输入与会话入口](../../../../maintenance/repo-cleanup-audit.md#archive-1410) · [旅程状态](../../../../../demo/phase-one/journey.js) | 旧试玩展示过保存异常并经确认重玩，目标 UI 采用直接重玩和静默续局。维持内部一致性及旧档验证，玩家流程依据第 2 节。恢复快照的寿命由会话持有，成果与提示记录单独保护，返回动作取真实宿主入口。 |
+| [提示求证](../../../../../demo/phase-one/signal-hint.js) · [独立打包](../../../../maintenance/repo-cleanup-audit.md#archive-1322) | UI 使用可用、验证中、失效、完成等真实结果。当前独立包仅复制既有背景与旧纸图，新增美术和字库需要显式资源映射及预算核对。 |
 
 ## 4. 验收用例
 
@@ -103,7 +103,7 @@ S03「星港来信」已确认正文，署名「星港信使」：
 
 共享部件按同一工艺延伸至首教信签、菜单、玩法说明和来信，复查 320×568 代表画面。交付报告列出对照截图和仍有差距的部件。功能验收通过而成品质感仍有明显差距时，记录为美术待验。需要补专用卡缘、铜夹或皮革控件资源时，注明对应部件及所需状态。
 
-复用已有[规则回归](../../../../../demo/tests/phase-one-signal.test.js)、[教学](../../../../../demo/tests/phase-one-signal-teaching.test.js)、[手势](../../../../../demo/tests/phase-one-slice-input.test.js)、[提示](../../../../../demo/tests/phase-one-signal-hint.test.js)、[续局](../../../../../demo/tests/phase-one-signal-resume.test.js)、[旧档](../../../../../demo/tests/phase-one-signal-legacy-save.test.js)、[22 关注册](../../../../../demo/tests/phase-one-signal-registry.test.js)及[微信适配](../../../../../spikes/wechat-signal/runtime.test.mjs)。旧测试中的历史 UI 流程需按本包的目标行为核对。接入后从仓库根目录执行对应入口：
+复用已有[规则回归](../../../../../demo/tests/phase-one-signal.test.js)、[教学](../../../../../demo/tests/phase-one-signal-teaching.test.js)、[手势](../../../../../demo/tests/phase-one-slice-input.test.js)、[提示](../../../../../demo/tests/phase-one-signal-hint.test.js)、[续局](../../../../../demo/tests/phase-one-signal-resume.test.js)、[旧档](../../../../../demo/tests/phase-one-signal-legacy-save.test.js)、[22 关注册](../../../../../demo/tests/phase-one-signal-registry.test.js)及[微信适配](../../../../maintenance/repo-cleanup-audit.md#archive-1411)。旧测试中的历史 UI 流程需按本包的目标行为核对。接入后从仓库根目录执行对应入口：
 
 - `npm --prefix demo test` 跑共用回归。
 - `node spikes/wechat-signal/build.mjs` 后执行 `node --test spikes/wechat-signal/runtime.test.mjs`，验证独立试玩包和适配层。

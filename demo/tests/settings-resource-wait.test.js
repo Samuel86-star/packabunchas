@@ -4,7 +4,7 @@ import {createGame} from '../controller.js';
 import {makeRenderer} from '../render.js';
 import {loadGameArt} from '../art-assets.js';
 import {SETTINGS_ART_ASSETS} from '../settings-art.js';
-import {harness} from '../../spikes/wechat-minigame/tests/runtime-harness.mjs';
+import {harness} from './fixtures/canvas-runtime.js';
 
 function fixture(){
  const h=harness(),images=[],stored=new Map();let game;

@@ -71,9 +71,9 @@ macOS Godot 4.7.2 Compatibility 从正式首页点进船舱选关，再按第 1 
 
 | 路径 | 已核对 | 运行图 |
 | --- | --- | --- |
-| P39 编辑中试放 | 320 的 7×3 棋盘为 231×99 px（每格 33 px），完整船壳在视口内，四个舱控触区各至少 44×44 px，相隔至少 8 px。D 移舱前后为 4/7，松手提交同一候选格。再次按右舱，仍标出右转区下边最右一格，保留占格和历史。 | [320 松手前](runtime/320-p39-before-release.png) · [320 阻转](runtime/320-p39-blocked.png) · [390 松手前](runtime/390-p39-before-release.png) |
-| P01 满载保存 | 注入登记写入失败，2/2 检查点保持可读。通过 CDP 终止渲染进程并重开，继续接回同一 2/2 并自动尝试登记。两次失败重试保持同一编号，恢复写入后离线登记一次。登记后再终止进程，重开继续进入航线，P01 仍只登记一次。 | [320 待登记](runtime/320-p01-pending.png) · [320 大厅](runtime/320-p01-cold-home.png) · [320 续办](runtime/320-p01-resuming.png) · [390 待登记](runtime/390-p01-pending.png) |
-| P01 满载待登记时切至 P02 | 确认前可保留原局，存档字节一致。注入新局写入失败，弹窗提供重试或返回，终止渲染进程后重开仍接回 P01 2/2 和历史。新局保存成功后重开为 P02 0/2，已有通关与收藏保留。控制器另验登记先写成、切题先写成以及回执丢失后重读持久化记录。 | [320 确认](runtime/320-p01-switch-confirm.png) · [320 写入失败](runtime/320-p01-switch-failed.png) · [320 重启进入 P02](runtime/320-p02-after-switch.png) · [390 确认](runtime/390-p01-switch-confirm.png) |
+| P39 编辑中试放 | 320 的 7×3 棋盘为 231×99 px（每格 33 px），完整船壳在视口内，四个舱控触区各至少 44×44 px，相隔至少 8 px。D 移舱前后为 4/7，松手提交同一候选格。再次按右舱，仍标出右转区下边最右一格，保留占格和历史。 | [320 松手前](../../../maintenance/repo-cleanup-audit.md#archive-0251) · [320 阻转](../../../maintenance/repo-cleanup-audit.md#archive-0252) · [390 松手前](../../../maintenance/repo-cleanup-audit.md#archive-0285) |
+| P01 满载保存 | 注入登记写入失败，2/2 检查点保持可读。通过 CDP 终止渲染进程并重开，继续接回同一 2/2 并自动尝试登记。两次失败重试保持同一编号，恢复写入后离线登记一次。登记后再终止进程，重开继续进入航线，P01 仍只登记一次。 | [320 待登记](../../../maintenance/repo-cleanup-audit.md#archive-0246) · [320 大厅](../../../maintenance/repo-cleanup-audit.md#archive-0245) · [320 续办](../../../maintenance/repo-cleanup-audit.md#archive-0247) · [390 待登记](../../../maintenance/repo-cleanup-audit.md#archive-0283) |
+| P01 满载待登记时切至 P02 | 确认前可保留原局，存档字节一致。注入新局写入失败，弹窗提供重试或返回，终止渲染进程后重开仍接回 P01 2/2 和历史。新局保存成功后重开为 P02 0/2，已有通关与收藏保留。控制器另验登记先写成、切题先写成以及回执丢失后重读持久化记录。 | [320 确认](../../../maintenance/repo-cleanup-audit.md#archive-0248) · [320 写入失败](../../../maintenance/repo-cleanup-audit.md#archive-0249) · [320 重启进入 P02](../../../maintenance/repo-cleanup-audit.md#archive-0250) · [390 确认](../../../maintenance/repo-cleanup-audit.md#archive-0284) |
 
 已实际查看两种尺寸的代表图。320 船壳只延展平直舱壁，齿轮、舷灯、坡道和支脚保持原比例，较紧的视口按实际可用高度拟合。390 生产棋格约 34.5 px，低保真目标为 39 px。短序章保持待验证候选。
 

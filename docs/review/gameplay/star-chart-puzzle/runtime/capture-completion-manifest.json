@@ -137,5 +137,67 @@
       "file": "390x844/j04-completion-confirmed.png",
       "sha256": "304cc5849ddbdf4d612c9c421dcdc3c71a5f4f6c033bcd9688a94b9f0001ee5f"
     }
-  ]
+  ],
+  "retiredAssetLocations": {
+    "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j01-finish-generic-wave.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j01-finish-generic-wave.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0500"
+    },
+    "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j01-finish-generic-peak.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j01-finish-generic-peak.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0498"
+    },
+    "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j01-finish-generic-receipt.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j01-finish-generic-receipt.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0499"
+    },
+    "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j04-finish-illuminated.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j04-finish-illuminated.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0505"
+    },
+    "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j04-finish-peak.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j04-finish-peak.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0506"
+    },
+    "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j04-completion-confirmed.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j04-completion-confirmed.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0504"
+    },
+    "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j01-finish-generic-wave.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j01-finish-generic-wave.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0517"
+    },
+    "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j01-finish-generic-peak.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j01-finish-generic-peak.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0515"
+    },
+    "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j01-finish-generic-receipt.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j01-finish-generic-receipt.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0516"
+    },
+    "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j04-finish-illuminated.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j04-finish-illuminated.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0522"
+    },
+    "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j04-finish-peak.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j04-finish-peak.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0523"
+    },
+    "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j04-completion-confirmed.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j04-completion-confirmed.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0521"
+    }
+  }
 }

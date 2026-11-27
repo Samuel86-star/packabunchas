@@ -93,5 +93,47 @@
       "file": "390x844/j04-last-piece-drag.png",
       "sha256": "03867084e1f03fdaefe721d7143424a0f15494734b7070c175d1a900fba7895a"
     }
-  ]
+  ],
+  "retiredAssetLocations": {
+    "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j04-opening.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j04-opening.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0508"
+    },
+    "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j21-swipe-mid.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j21-swipe-mid.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0513"
+    },
+    "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j21-swipe-settled.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j21-swipe-settled.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0514"
+    },
+    "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j04-last-piece-drag.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/320x568/j04-last-piece-drag.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0507"
+    },
+    "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j04-opening.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j04-opening.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0525"
+    },
+    "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j21-swipe-mid.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j21-swipe-mid.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0530"
+    },
+    "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j21-swipe-settled.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j21-swipe-settled.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0531"
+    },
+    "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j04-last-piece-drag.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/runtime/390x844/j04-last-piece-drag.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0524"
+    }
+  }
 }

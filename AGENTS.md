@@ -2,16 +2,15 @@
 
 ## 工程入口与提交边界
 
-- 浏览器共享源码使用 `demo/` 的 JavaScript ES Modules 和 Canvas。正式微信工程由 `spikes/wechat-minigame/build.mjs` 生成 `spikes/wechat-minigame/dist/`，独立星讯试玩由 `spikes/wechat-signal/build.mjs` 生成 `spikes/wechat-signal/preview/`。修改共享源码、适配层或构建输入，再重新生成对应产物。正式 `dist/` 已受版本控制，独立 `preview/` 按仓库忽略规则处理。
-- 微信开发者工具的正式客户端只使用仓库内的 `spikes/wechat-minigame/`。在同一工程内重新构建、编译并按授权生成真机预览，历史发布版本通过 GitHub Releases 查找。
-- 从仓库根目录按改动范围运行 [开发与检查](Readme.md#开发与检查) 的 Node.js 测试和正式微信构建。独立星讯的构建、回归和采图见 [星讯试玩入口](docs/dev/gameplay/star-letter-weaving/README.md)。`npm --prefix demo test` 运行 `demo/tests/*.test.js`，涉及图册或 packing 控件时另查对应 `.test.mjs`。浏览器采集按对应入口准备 Playwright 与 Chromium。
-- 共享模块进入微信包前验证实际生成产物。沿用对应构建器支持的模块语法和目标宿主 API，新增运行素材验证映射、哈希与包体预算。浏览器通过、微信构建通过、真机验证和发布是不同结果，按实际范围报告。
+- Godot `4.7.2` 原生客户端是当前唯一游戏运行入口，使用 `godot/` 下的场景、脚本、资源和测试。`demo/` 保留共享迁移输入，旧 `spikes/` 工程已归档；`project.private.config.json` 继续保留在原路径，不纳入提交。
+- 从仓库根目录按改动范围运行 [开发与检查](Readme.md#开发与检查) 的 Godot 导入、回归测试和采图命令。当前原生测试清单为 `godot/tests/` 下 25 个 `*_test.gd`，另有 `godot/tests/convoy_parity.mjs`；阶段 1 存档迁移和移动设备真机验证仍待完成。
+- 原生客户端修改后验证实际 Godot 场景、资源同步和测试产物。浏览器／微信旧构建、旧真机结果和发布证据只能引用仍在的 `docs/review/` 或维护报告的 `#查阅归档`，不得作为当前客户端验收。
 - 涉及存档时沿用对应玩法的校验与迁移契约，回归损坏记录保护、写入失败、旧档和重复恢复。测试与采图使用隔离存档，保留真实记录。`project.private.config.json` 属于本机配置，不纳入提交。上传、提审和发布按用户明确授权执行。
 - 若任务包含提交，沿用既有 `type(scope): summary` 或 `type: summary` 格式，scope 可省略。测试按改动影响的行为和风险选择，仓库当前没有统一覆盖率门槛。
 
 ### Godot 资源随改随清
 
-- 每次修改 `godot/` 或其资源构建输入，交付前主动检查本次影响范围内的旧资源。替换或移除资源时，核对场景、脚本、动态加载路径、同步清单和有效测试中的引用。涉及共享源文件时，也核对微信及浏览器构建。
+- 每次修改 `godot/` 或其资源构建输入，交付前主动检查本次影响范围内的旧资源。替换或移除资源时，核对场景、脚本、动态加载路径、同步清单和有效测试中的引用。涉及共享源文件时，也核对 Godot 的生成清单和共享回归。
 - 同一轮清理已确认无引用的旧运行副本、对应孤立的 `.import` 元数据和导入缓存。同步移除已失效的清单条目、文档链接和过时设计图。仍有客户端、制作流程或测试依赖的源文件、母版与授权资料继续保留。
 - 涉及资源增删或替换时，重新运行 `node godot/tools/sync_assets.mjs`，核对受影响的运行文件与生成清单一致，并按改动范围验证 Godot 导入和相关入口。交付时简述清理结果。
 

@@ -8,8 +8,8 @@
 
 图片或分包超过15秒未完成、加载失败时，显示「画面暂未加载成功」和「重新加载」。重试只重新请求失败项，保留当前位置、页码、弹窗及关卡摆放，不清空进度。等待期间屏蔽底层操作；正式packing慢想流程没有倒计时，成功后继续当前正式界面。旧版整页回退已移除；即使加载页底图本身不可用，仍绘制可读的纸色提示与重试按钮。船舱拼装的目标资源稿提供「重新加载／返回」。成果资源失败显示「可稍后从航线查看」并保留成果入口；航线也无法加载时可回大厅。资源异常与本机记录分开，详见[续局与资源出口](../gameplay/packing/planning/session-menu/session-menu.md#离线资源与本机记录)。
 
-![资源加载](../systems/loading/screenshots/390-loading.png)
-![加载失败与重试](../systems/loading/screenshots/390-loading-failed.png)
+[资源加载](../../maintenance/repo-cleanup-audit.md#archive-0083)
+[加载失败与重试](../../maintenance/repo-cleanup-audit.md#archive-0082)
 
 ## 首页与页面导航
 
@@ -109,7 +109,7 @@ packing在独立键`packabunchas.packing.slow.v1`保存通关、慢想独立／�
 
 存储仍使用宿主本地能力；退后台及时保存，资源未就绪时不在绘制循环空转。同步存储实际开销须在微信设备测量。
 
-![原始记录保护 · 正式拼装大厅运行截图](../../review/home/runtime/390-protected.png)
+[原始记录保护 · 正式拼装大厅运行截图](../../maintenance/repo-cleanup-audit.md#archive-0753)
 
 此图已按认可大厅稿重绘，仅说明保护提示的视觉位置；不是运行截图或功能验收证据。
 局内保存异常已由[正式packing运行图册](../../review/gameplay/packing/runtime/index.html)覆盖，不使用旧整屏示意替代运行证据。

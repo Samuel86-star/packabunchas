@@ -2,7 +2,7 @@
 
 星际拼客采用**暖光星际童话**风格，融合复古手作与轻量科幻。画面像一座有人生活、工作和旅行的微缩星港。木、石、铜、纸、皮革和布料让环境有可辨认的触感，行星、星港设施和少量青蓝微光交代科幻世界。玩家初见时能辨认去处，解谜时看得清规则，回到船坞时还能认出伙伴和熟悉的灯火。
 
-项目风格从已定稿的暖光船坞提炼。各页面用自己的认可母版落实构图、角色、布局和交互状态。 [首页无字母版](backgrounds/home/lobby-master.png) · [正式首页实跑](../docs/review/home/client-motion/warm-dock-final.webp) · [产品宣言](../docs/game-design/product/brainstorm/product-manifesto.md)
+项目风格从已定稿的暖光船坞提炼。各页面用自己的认可母版落实构图、角色、布局和交互状态。 [首页无字母版](backgrounds/home/lobby-master.png) · [正式首页实跑](../docs/maintenance/repo-cleanup-audit.md#archive-0722) · [产品宣言](../docs/game-design/product/brainstorm/product-manifesto.md)
 
 ## 色彩与光影
 

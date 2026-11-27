@@ -13,7 +13,7 @@
 
 ## 当前目录与刷新方式
 
-共用系统真实运行图册现为五组、30场景／60张图片，位于 `systems/{loading,friends,album,settings,travel}/`。每组保存封面、状态图、尺寸图、HTML图册和原始截图。大厅另有[产品资料与定稿链接](../home/README.md)，旧六状态和两尺寸示意归入[历史评审图册](../../review/home/design-atlas/index.html)。生成脚本以 `demo/tests/current-guide-systems.mjs` 的 `directory` 为统一映射；不要再输出到旧的根级 `screens/` 或 `screenshots/`。
+共用系统图册现为五组、30场景／60张图片，位于 `systems/{loading,friends,album,settings,travel}/`。每组保存封面、状态图、尺寸图、HTML图册和原始截图。大厅另有[产品资料与定稿链接](../home/README.md)，旧六状态和两尺寸示意归入[历史评审图册](../../review/home/design-atlas/index.html)。这些图册中的旧浏览器／微信运行证据按原采集身份保留；当前客户端验证以 [Godot 测试与采图](../../../godot/README.md#验证) 为准。历史生成脚本以 `demo/tests/current-guide-systems.mjs` 的 `directory` 为统一映射，不再作为当前发布入口。
 
 在项目根目录启动服务，然后运行：
 
@@ -22,7 +22,7 @@ python3 -m http.server 8769 --directory .
 GAME_URL=http://127.0.0.1:8769 node demo/tests/current-guide-browser.mjs
 ```
 
-采集使用隔离存档，先构建微信工程，再采集真实Canvas。浏览器适配层不能替代实体微信验收。采集失败不把旧图标为最新，图片与计数不能作为游戏运行背景。
+历史图册采集使用隔离存档；旧浏览器适配层和微信构建不能替代当前 Godot 验证，也不能替代移动设备真机验收。采集失败不把旧图标为最新，图片与计数不能作为游戏运行背景。
 
 仅重排已有图册可运行以下命令，不改变采集时间：
 
@@ -33,7 +33,7 @@ node demo/tests/current-guide-page.mjs
 
 需要现有Playwright与Chromium环境，可沿用项目Node loader。历史大厅设计图册由 `demo/tests/home-design-atlas.mjs` 单独输出到评审目录，运行采集与重排脚本均排除大厅、关卡地图与船舱拼装，防止覆盖新稿。概念图与原型截图由各自来源清单维护，不混入真实截图清单。
 
-船舱拼装已完成正式界面接入，另由 `demo/tests/packing-runtime-browser.mjs` 将三尺寸90张代表状态图、180个真实题面检查及构建／图片哈希发布到[研发运行图册](../../review/gameplay/packing/runtime/index.html)。设计目录链接代表图与运行入口。该脚本默认先构建微信工程，使用隔离存档和真实输入；它独立于 `planning/`、`ui-art/` 及 `demo/tools/` 下的 packing 预览工具。这批正式接入证据不混入上述五组系统的60张清单。
+船舱拼装的历史浏览器运行图册仍发布在[研发运行图册](../../review/gameplay/packing/runtime/index.html)，用于查阅旧版本证据，不作为当前原生验收。当前 Godot 采图与测试入口见 [Godot 客户端说明](../../../godot/README.md)。
 
 现行关卡地图见[Godot 五站独立布局](../route/map-layout.md)。低保真和主题说明位于关卡地图根目录，正式美术素材集中在 [art](../../../art/README.md)。
 

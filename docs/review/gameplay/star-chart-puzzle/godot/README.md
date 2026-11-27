@@ -8,14 +8,14 @@
 
 | 运行证据 | J01 A 档 320 | J01 A 档 390 | J04 B 档 320 | J04 B 档 390 |
 | --- | --- | --- | --- | --- |
-| 自然播放至落印及约 0.5 s 余韵 | [30 fps 有声 MP4](screens/320-j01-illuminate.mp4) | [30 fps 有声 MP4](screens/390-j01-illuminate.mp4) | [30 fps 有声 MP4](screens/320-j04-illuminate.mp4) | [30 fps 有声 MP4](screens/390-j04-illuminate.mp4) |
+| 自然播放至落印及约 0.5 s 余韵 | [30 fps 有声 MP4](../../../../maintenance/repo-cleanup-audit.md#archive-0467) | [30 fps 有声 MP4](screens/390-j01-illuminate.mp4) | [30 fps 有声 MP4](../../../../maintenance/repo-cleanup-audit.md#archive-0475) | [30 fps 有声 MP4](screens/390-j04-illuminate.mp4) |
 | 全程每 0.1 s 连续取帧 | [10 fps 接触表](details/320-j01-contact.jpg) | [10 fps 接触表](details/390-j01-contact.jpg) | [10 fps 接触表](details/320-j04-contact.jpg) | [10 fps 接触表](details/390-j04-contact.jpg) |
-| 0.22 s 熔缝入夜 | [整屏](screens/320-j01-a-022.png) | [整屏](screens/390-j01-a-022.png) | [整屏](screens/320-j04-b-022.png) | [整屏](screens/390-j04-b-022.png) |
-| 0.85 s 微缩画作、双星盘与前景星轨 | [整屏](screens/320-j01-a-085.png) | [整屏](screens/390-j01-a-085.png) | [整屏](screens/320-j04-b-085.png) | [整屏](screens/390-j04-b-085.png) |
-| 1.12 s 锁合爆点 | [整屏](screens/320-j01-a-112.png) | [整屏](screens/390-j01-a-112.png) | [整屏](screens/320-j04-b-112.png) | [整屏](screens/390-j04-b-112.png) |
-| 1.27 s 双环、扫光与全屏庆典粒子 | [整屏](screens/320-j01-a-127.png) | [整屏](screens/390-j01-a-127.png) | [整屏](screens/320-j04-b-127.png) | [整屏](screens/390-j04-b-127.png) |
-| 2.14 s 彗星越过右上框 | — | — | [整屏](screens/320-j04-b-214.png) | [整屏](screens/390-j04-b-214.png) |
-| 火漆触卡 | [2.23 s](screens/320-j01-a-stamp.png) | [2.23 s](screens/390-j01-a-stamp.png) | [2.73 s](screens/320-j04-b-stamp.png) | [2.73 s](screens/390-j04-b-stamp.png) |
+| 0.22 s 熔缝入夜 | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0461) | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0479) | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0468) | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0485) |
+| 0.85 s 微缩画作、双星盘与前景星轨 | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0462) | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0480) | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0469) | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0486) |
+| 1.12 s 锁合爆点 | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0463) | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0481) | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0470) | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0487) |
+| 1.27 s 双环、扫光与全屏庆典粒子 | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0464) | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0482) | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0471) | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0488) |
+| 2.14 s 彗星越过右上框 | — | — | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0472) | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0489) |
+| 火漆触卡 | [2.23 s](../../../../maintenance/repo-cleanup-audit.md#archive-0465) | [2.23 s](../../../../maintenance/repo-cleanup-audit.md#archive-0483) | [2.73 s](../../../../maintenance/repo-cleanup-audit.md#archive-0473) | [2.73 s](../../../../maintenance/repo-cleanup-audit.md#archive-0490) |
 | 落印稳态 | [2.45 s](screens/320-j01-a-end.png) | [2.45 s](screens/390-j01-a-end.png) | [2.95 s](screens/320-j04-b-end.png) | [2.95 s](screens/390-j04-b-end.png) |
 | 实测音效时标 | [JSON](screens/320-j01-a-cues.json) | [JSON](screens/390-j01-a-cues.json) | [JSON](screens/320-j04-b-cues.json) | [JSON](screens/390-j04-b-cues.json) |
 
@@ -30,9 +30,9 @@ A／B／C 跑完分别为 2.45／2.95／1.30 s。实拍 A 89 帧、B 104 帧，�
 
 ### 2× 光效精修复验
 
-- **1.12／1.27 s 冲击波。** 连续径向光环取代逐段描线，保留暖金亮芯和琥珀晕。核对双屏 2× 原图，弧面接缝消失，320 档底部安全区前逐渐淡出。 [320 爆点](screens/320-j04-b-112.png) · [320 扩散](screens/320-j04-b-127.png)
-- **1.12／1.27 s 放射晨光。** 放射光束两侧及末端羽化，返回键下方的硬边三角已消除。 [390 爆点](screens/390-j04-b-112.png) · [390 扩散](screens/390-j04-b-127.png)
-- **2.00–2.25 s 破框彗星。** 弧形拖尾由暖金亮芯渐缩至尖端，越框后仍可辨认四角星头、柔光核和尾随星屑。 [320 越框](screens/320-j04-b-214.png) · [390 越框](screens/390-j04-b-214.png)
+- **1.12／1.27 s 冲击波。** 连续径向光环取代逐段描线，保留暖金亮芯和琥珀晕。核对双屏 2× 原图，弧面接缝消失，320 档底部安全区前逐渐淡出。 [320 爆点](../../../../maintenance/repo-cleanup-audit.md#archive-0470) · [320 扩散](../../../../maintenance/repo-cleanup-audit.md#archive-0471)
+- **1.12／1.27 s 放射晨光。** 放射光束两侧及末端羽化，返回键下方的硬边三角已消除。 [390 爆点](../../../../maintenance/repo-cleanup-audit.md#archive-0487) · [390 扩散](../../../../maintenance/repo-cleanup-audit.md#archive-0488)
+- **2.00–2.25 s 破框彗星。** 弧形拖尾由暖金亮芯渐缩至尖端，越框后仍可辨认四角星头、柔光核和尾随星屑。 [320 越框](../../../../maintenance/repo-cleanup-audit.md#archive-0472) · [390 越框](../../../../maintenance/repo-cleanup-audit.md#archive-0489)
 - **复验范围。** J01／J04 四支有声 MP4、四张 10 fps 接触表和对应关键帧来自本轮采集。锁定灯芯同相位后，双尺寸 J04 编辑态 RGBA 摘要仍与已签收基线一致。两档从独立的 Godot 冷启动运行同一套局内测试。星图规则、双屏局内和共用航线回归通过。资源清单 SHA-256 保持一致，星图运行目录无废弃副本或孤立导入元数据。
 
 ## 编辑态逐像素复验
@@ -43,23 +43,23 @@ A／B／C 跑完分别为 2.45／2.95／1.30 s。实拍 A 89 帧、B 104 帧，�
 
 | 状态 | 320×568，640×1136 @2× | 390×844，780×1688 @2× | 660×1428 桌面 |
 | --- | --- | --- | --- |
-| J01 首教 3/6 | [整屏](screens/320-j01-teaching.png) | [整屏](screens/390-j01-teaching.png) | [整屏](screens/660-j01-teaching.png) |
-| J01 第 3 层主动揭示、0° 小样与双标 | [整屏](screens/320-j01-hint-revealed.png) | [整屏](screens/390-j01-hint-revealed.png) | |
-| J07 选中灯塔 270° | [整屏](screens/320-j07-270-selected.png) | [整屏](screens/390-j07-270-selected.png) | [整屏](screens/660-j07-270-selected.png) |
-| J07 顺转归正 0° | [整屏](screens/320-j07-zero-selected.png) | [整屏](screens/390-j07-zero-selected.png) | |
-| J21 末页七点、左露边与最长题名 | [整屏](screens/320-j21-page7-selected2.png) | [整屏](screens/390-j21-page7-selected2.png) | [整屏](screens/660-j21-page7-selected2.png) |
-| J04 开局 6/12、木铜画框与凹槽 | [整屏](screens/320-j04-idle.png) | [整屏](screens/390-j04-idle.png) | [整屏](screens/660-j04-idle.png) |
-| J04 开局，宿主底部安全区 0 px | [整屏](screens/320-j04-idle-safe0.png) | | |
+| J01 首教 3/6 | [整屏](screens/320-j01-teaching.png) | [整屏](screens/390-j01-teaching.png) | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0494) |
+| J01 第 3 层主动揭示、0° 小样与双标 | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0466) | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0484) | |
+| J07 选中灯塔 270° | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0476) | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0491) | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0496) |
+| J07 顺转归正 0° | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0477) | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0492) | |
+| J21 末页七点、左露边与最长题名 | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0478) | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0493) | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0497) |
+| J04 开局 6/12、木铜画框与凹槽 | [整屏](screens/320-j04-idle.png) | [整屏](screens/390-j04-idle.png) | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0495) |
+| J04 开局，宿主底部安全区 0 px | [整屏](../../../../maintenance/repo-cleanup-audit.md#archive-0474) | | |
 | J04 查看全图 | [整屏](screens/320-j04-reference.png) | [整屏](screens/390-j04-reference.png) | |
 
 ## 四项精修复验
 
 | 项目 | 实际核对 |
 | --- | --- |
-| 纸签整组墨迹 | 常规标题与副标、首教三行、右栏「已拼合」与数字都按可见字形高度居中，沿用物理像素对齐、无 mipmap 和加重文楷。在 J01、J07、J21 两档 2× 实跑图上，左右墨迹中轴相差最多 0.25 逻辑 px。 [320 字形](details/320-type.png) · [390 字形](details/390-type.png) · [660 字形](details/660-type.png) |
+| 纸签整组墨迹 | 常规标题与副标、首教三行、右栏「已拼合」与数字都按可见字形高度居中，沿用物理像素对齐、无 mipmap 和加重文楷。在 J01、J07、J21 两档 2× 实跑图上，左右墨迹中轴相差最多 0.25 逻辑 px。 [320 字形](details/320-type.png) · [390 字形](details/390-type.png) · [660 字形](../../../../maintenance/repo-cleanup-audit.md#archive-0460) |
 | 托盘拼片与骑沿旋钮 | 320 三槽中心下移 5 px 至 `y=403`，390 下移 4 px 至 `y=664`，片尺为 41／62 px。旋钮触区均为 44×44，距抓区均为 8 px，距底栏为 8／12 px。J07 以 0.88× 中段微缩完成正常和五次合并顺转轮廓校验。 [320 托盘](details/320-tray.png) · [390 托盘](details/390-tray.png) |
 | 静默提示 | 两侧暖褐线各长 18 px、宽 0.9 px，从实际墨迹边界向外留 7.5 px。线与默认提示共用淡入淡出透明度。「已固定」等反馈只显示文字。 |
-| 小屏棋盘与安全区 | 320 档纸签到框 6 px、框到铭牌至少 7 px、框厚 8 px。34 px 安全区下，J04/J07 单格从 52 增至 56 px，底栏止于 y=534。宿主底部安全区为 17／0 px 时，单格分别为 60／64 px，底栏跟随安全线，触区净距保持。 [320 木铜框](details/320-frame.png) · [390 木铜框](details/390-frame.png) · [320 无预留](screens/320-j04-idle-safe0.png) |
+| 小屏棋盘与安全区 | 320 档纸签到框 6 px、框到铭牌至少 7 px、框厚 8 px。34 px 安全区下，J04/J07 单格从 52 增至 56 px，底栏止于 y=534。宿主底部安全区为 17／0 px 时，单格分别为 60／64 px，底栏跟随安全线，触区净距保持。 [320 木铜框](details/320-frame.png) · [390 木铜框](details/390-frame.png) · [320 无预留](../../../../maintenance/repo-cleanup-audit.md#archive-0474) |
 
 局部图以原始物理像素裁切拼接。并排图等比缩放供整页构图对照。编辑态局部继续作为布局与材质参照。
 

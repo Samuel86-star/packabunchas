@@ -11,7 +11,7 @@
 
 高清重绘使用上段 `exec-84625279-18c9-4c32-ba70-79e65693d490.png`、窗沿 `exec-74a23f78-9367-4e47-99cc-13e4588c7173.png` 与下段 `exec-0d799639-c5dd-4586-959a-8363d539b6c0.png`。提示要求正视镜头、同位置抛边与接缝、哑光漆木、薄黄铜内沿和收敛窗角暖光。重绘回拼时保留认可窗孔的边缘及桥灯出光位置，产出母版 SHA-256 `1eebe852b1503ad9c11f202ca47d34bff32852e67232263b80355d7ad6885e8b`。
 
-微信运行包从母版合成 960×2208 首包 JPEG，按钮使用从 2× 原稿派生的索引色 PNG。品牌与状态沿用 [Star Journal 字体子集与授权](../../../assets/art/journal-source/loading/brass-compass/README.md)。 [微信导出入口](../../../spikes/working-dock-static/arrival-outdoor-art.py) · [微信实采](../../../docs/review/loading/runtime/README.md)
+微信运行包从母版合成 960×2208 首包 JPEG，按钮使用从 2× 原稿派生的索引色 PNG。品牌与状态沿用 [Star Journal 字体子集与授权](../../../assets/art/journal-source/loading/brass-compass/README.md)。 [微信导出入口](../../../docs/maintenance/repo-cleanup-audit.md#archive-1415) · [微信实采](../../../docs/review/loading/runtime/README.md)
 
 ## Godot 字标与内沿精修
 

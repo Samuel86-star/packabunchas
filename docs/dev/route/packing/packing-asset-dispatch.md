@@ -55,6 +55,8 @@ python3 docs/dev/route/packing/check_packing_assets.py --ready
 
 联调候选执行相关回归与正式微信构建，核对生成包的素材映射、哈希和预算。浏览器运行入口及采集方式见[落地执行包](packing-execution.md)的联调章节。
 
+> 下述微信原工程的命令属于历史复现。原文件可从 [保护标签归档](../../../maintenance/repo-cleanup-audit.md#查阅归档) 取回。
+
 ```sh
 node --test demo/tests/route-focus.test.js demo/tests/packing-controller.test.js
 node spikes/wechat-minigame/build.mjs

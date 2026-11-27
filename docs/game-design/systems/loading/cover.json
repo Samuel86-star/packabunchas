@@ -6,5 +6,12 @@
     390,
     844
   ],
-  "host": "built-wechat-canvas-in-chromium"
+  "host": "built-wechat-canvas-in-chromium",
+  "retiredAssetLocations": {
+    "docs/game-design/systems/loading/screenshots/390-loading.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/game-design/systems/loading/screenshots/390-loading.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0083"
+    }
+  }
 }

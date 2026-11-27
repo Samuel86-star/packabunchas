@@ -1,1 +1,0 @@
-// Static convoy board materials

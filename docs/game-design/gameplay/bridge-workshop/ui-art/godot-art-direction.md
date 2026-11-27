@@ -29,7 +29,7 @@
 
 ### 1.2 旧版网页试玩相对 Godot 正式体系的 7 项违和症结与重构结论
 
-对照旧版独立试玩实采（[b04-00-opening-390x844.png](../../../../review/gameplay/bridge-workshop/runtime/b04-00-opening-390x844.png)、[b04-08-receipt-390x844.png](../../../../review/gameplay/bridge-workshop/runtime/b04-08-receipt-390x844.png)），本次 Godot 重构重点根治以下 7 项问题（旧网页认可稿保留在 `ui-art/approved/` 作为历史网页分支证据，不覆盖）：
+对照旧版独立试玩实采（[b04-00-opening-390x844.png](../../../../maintenance/repo-cleanup-audit.md#archive-0191)、[b04-08-receipt-390x844.png](../../../../maintenance/repo-cleanup-audit.md#archive-0199)），本次 Godot 重构重点根治以下 7 项问题（旧网页认可稿保留在 `ui-art/approved/` 作为历史网页分支证据，不覆盖）：
 
 | 编号 | 旧版网页试玩痛点 | 本轮 Godot 重构解法 |
 | --- | --- | --- |

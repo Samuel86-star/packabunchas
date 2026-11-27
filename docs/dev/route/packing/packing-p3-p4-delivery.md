@@ -26,12 +26,14 @@
 
 - 选关从真实 60 关目录与已校验存档推导 `complete`、`current`、`locked`、`locked_checkpoint`。P18 存在同关可恢复盘面显示「继续」，未开局显示「出发」。可恢复盘面、存档保护和正式微信 `journey` 存储封装沿用现行流程。四态证据使用正式章节端点 P24，小样 P20 和三位数不改写正式目录。 [选关模块](../../../../demo/packing-route.js) [控制器](../../../../demo/controller.js) [存档](../../../../demo/storage.js)
 - 绘制层级为 `0 / 10 / 20 / 30 / 40 / 41 / 50 / 60 / 70 / 80 / 90`。`20` 保留给下层路径，设置弹窗走现有 `90` 层。先齐备场景、独立火箭和挡片后才显示地图，首屏每个可见图块各绘一次底图和固定火箭。按固定泊位世界锚点绑定最近真实关卡所属章节。舱板使用该章完成比例的静止姿态，只有章节完成才点亮窗。 [Canvas 入口](../../../../demo/journal-ui.js) [资源需求](../../../../demo/resource-loading.js)
-- 按 `s = contentWidth / 720` 等比换算，源像素先除以 2，图块世界周期为 `1731.5`。盘心触区在实际视口保持 **52×52 px**，随关牌滚动。首末限位保护整枚徽章与动作签。微信宿主的胶囊位置和底部安全区用于标题及限位，浏览器使用已标注的占位胶囊。 [微信视口与加载](../../../../spikes/wechat-minigame/runtime.js)
-- 正式微信构建加载 `packing-route-assets`，12 个静态资源和哈希已验证。分包大小 **2,008,528 B**。场景转为保持 1440×3463 的 WebP，其他静态 PNG 原样载入，运行时没有统一调色或全屏色罩。构建在临时验证目录完成，只有 P4 相关的生成模块和分包同步回现有微信项目。 [构建](../../../../spikes/wechat-minigame/build.mjs) [分包清单](../../../../spikes/wechat-minigame/packing-route-assets/manifest.json)
+- 按 `s = contentWidth / 720` 等比换算，源像素先除以 2，图块世界周期为 `1731.5`。盘心触区在实际视口保持 **52×52 px**，随关牌滚动。首末限位保护整枚徽章与动作签。微信宿主的胶囊位置和底部安全区用于标题及限位，浏览器使用已标注的占位胶囊。 [微信视口与加载](../../../maintenance/repo-cleanup-audit.md#archive-1275)
+- 正式微信构建加载 `packing-route-assets`，12 个静态资源和哈希已验证。分包大小 **2,008,528 B**。场景转为保持 1440×3463 的 WebP，其他静态 PNG 原样载入，运行时没有统一调色或全屏色罩。构建在临时验证目录完成，只有 P4 相关的生成模块和分包同步回现有微信项目。 [构建](../../../maintenance/repo-cleanup-audit.md#archive-1030) [分包清单](../../../maintenance/repo-cleanup-audit.md#archive-1269)
 
 ## ③ P3/P4 自检与证据
 
 从仓库根目录运行。两种播放预览的采集命令及实际图集版本见上面的工程说明。
+
+> 下述微信原工程的命令属于历史复现。原文件可从 [保护标签归档](../../../maintenance/repo-cleanup-audit.md#查阅归档) 取回。
 
 ```sh
 node art/motion/route/packing/check.mjs

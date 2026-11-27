@@ -15,4 +15,4 @@
 | 320×568 | (16, 48, 288, 466) | (31, 130, 258, 244) | 44×44 | 248×44 |
 | 390×844 | (20, 82, 350, 678) | (38, 186, 314, 397) | 44×44 | 304×50 |
 
-在 Chromium Canvas 上以实际 B04 关卡与现有棋盘绘制规则回拼。说明图复用认可的同尺寸 B04 取景，纸张、皮革和字形沿用项目素材。已检查六张画面的实际视口排布及关闭与继续区域尺寸。Godot 选关菜单已接入并复用已有 B04 图示。 [Godot 双尺寸验证](../../../../godot/README.md#玩法说明) [取景与素材清单](../../../../assets/art/journal-source/play/bridge-workshop/README.md) · [认可视觉基准](../../../../docs/game-design/gameplay/bridge-workshop/ui-art/approved/README.md#菜单说明重玩与续局) · [B04 关卡数据](../../../../demo/phase-one/bridge-levels.js) · [布局](../../../../spikes/wechat-bridge/layout.js)
+在 Chromium Canvas 上以实际 B04 关卡与现有棋盘绘制规则回拼。说明图复用认可的同尺寸 B04 取景，纸张、皮革和字形沿用项目素材。已检查六张画面的实际视口排布及关闭与继续区域尺寸。Godot 选关菜单已接入并复用已有 B04 图示。 [Godot 双尺寸验证](../../../../godot/README.md#玩法说明) [取景与素材清单](../../../../assets/art/journal-source/play/bridge-workshop/README.md) · [认可视觉基准](../../../../docs/game-design/gameplay/bridge-workshop/ui-art/approved/README.md#菜单说明重玩与续局) · [B04 关卡数据](../../../../demo/phase-one/bridge-levels.js) · [布局](../../../../docs/maintenance/repo-cleanup-audit.md#archive-0856)

@@ -1,5 +1,5 @@
 import {PRODUCTION_CAMPAIGN as catalog} from '../production-campaign.js';
-import {loadRendererArt} from '../../spikes/wechat-minigame/tests/runtime-harness.mjs';
+import {loadRendererArt} from './fixtures/canvas-runtime.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {compilePath,replayPath,roundedRectPath} from '../canvas-path.js';

@@ -30,6 +30,8 @@
 
 从仓库根启动静态服务，再构建并运行采集：
 
+> 下述微信原工程的命令属于历史复现。原文件可从 [保护标签归档](../../../maintenance/repo-cleanup-audit.md#查阅归档) 取回。
+
 ```sh
 python3 -m http.server 8779 --bind 127.0.0.1 --directory .
 node spikes/wechat-signal/build.mjs
@@ -47,6 +49,8 @@ node spikes/wechat-signal/capture.mjs
 ## 回归与验收
 
 原生适配回归入口为 `node --test spikes/wechat-signal/runtime.test.mjs`，运行前先构建试玩工程。布局、Canvas 投影、资源、实际主包预算与菜单独立子包另跑：
+
+> 下述微信原工程的命令属于历史复现。原文件可从 [保护标签归档](../../../maintenance/repo-cleanup-audit.md#查阅归档) 取回。
 
 ```sh
 node --test spikes/wechat-signal/layout.test.mjs spikes/wechat-signal/board.test.mjs spikes/wechat-signal/presentation.test.mjs spikes/wechat-signal/resources.test.mjs

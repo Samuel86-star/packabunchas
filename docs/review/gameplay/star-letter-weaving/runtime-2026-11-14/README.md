@@ -39,14 +39,14 @@
 
 | 状态 | 原始运行图 | 同尺寸认可稿并排 |
 | --- | --- | --- |
-| 390×844／0 px 普通 4/7 | [s01-4of7-390x844.png](s01-4of7-390x844.png) | [comparison-390.png](comparison-390.png) |
-| 320×568／34 px 普通 4/7 | [s01-ordinary-safe34-4of7.png](s01-ordinary-safe34-4of7.png) | [comparison-320.png](comparison-320.png) |
-| 320×568／34 px 首教 4/7 | [s01-safe34-4of7.png](s01-safe34-4of7.png) | [comparison-note.png](comparison-note.png) |
-| 320×568／34 px E 后 5/7 | [s01-safe34-5of7.png](s01-safe34-5of7.png) | [comparison-note.png](comparison-note.png) |
+| 390×844／0 px 普通 4/7 | [s01-4of7-390x844.png](../../../../maintenance/repo-cleanup-audit.md#archive-0573) | [comparison-390.png](../../../../maintenance/repo-cleanup-audit.md#archive-0562) |
+| 320×568／34 px 普通 4/7 | [s01-ordinary-safe34-4of7.png](../../../../maintenance/repo-cleanup-audit.md#archive-0589) | [comparison-320.png](../../../../maintenance/repo-cleanup-audit.md#archive-0561) |
+| 320×568／34 px 首教 4/7 | [s01-safe34-4of7.png](../../../../maintenance/repo-cleanup-audit.md#archive-0592) | [comparison-note.png](../../../../maintenance/repo-cleanup-audit.md#archive-0564) |
+| 320×568／34 px E 后 5/7 | [s01-safe34-5of7.png](../../../../maintenance/repo-cleanup-audit.md#archive-0593) | [comparison-note.png](../../../../maintenance/repo-cleanup-audit.md#archive-0564) |
 
-- 320／0 px 补测：[普通原图](s01-4of7.png)、[首教原图](s01-onboard-4of7.png)、[普通并排](comparison-320-safe0.png)。
-- 首教局部：[无标注局部](detail-tutorial-320.png)、[E 六格／纸面底边／进度纸签／铭牌／y=534 标注图](detail-tutorial-annotated.png)、[「目标六格 → 合法虚影 → E 已接入」三连图](detail-e-sequence.png)。
-- 后续回归：[7/7](s01-onboard-7of7.png)、[390 主动提示](s01-hint-relation-390x844.png)、[翻页](s01-tray-page-2.png)、[错格定位](s01-mismatch-located.png)、[重玩恢复](restored.png)、[无感续局](quiet-resume.png)、[成功来信](s03-letter.png)。
+- 320／0 px 补测：[普通原图](../../../../maintenance/repo-cleanup-audit.md#archive-0575)、[首教原图](../../../../maintenance/repo-cleanup-audit.md#archive-0585)、[普通并排](../../../../maintenance/repo-cleanup-audit.md#archive-0560)。
+- 首教局部：[无标注局部](../../../../maintenance/repo-cleanup-audit.md#archive-0567)、[E 六格／纸面底边／进度纸签／铭牌／y=534 标注图](../../../../maintenance/repo-cleanup-audit.md#archive-0568)、[「目标六格 → 合法虚影 → E 已接入」三连图](../../../../maintenance/repo-cleanup-audit.md#archive-0566)。
+- 后续回归：[7/7](../../../../maintenance/repo-cleanup-audit.md#archive-0588)、[390 主动提示](../../../../maintenance/repo-cleanup-audit.md#archive-0578)、[翻页](../../../../maintenance/repo-cleanup-audit.md#archive-0597)、[错格定位](../../../../maintenance/repo-cleanup-audit.md#archive-0580)、[重玩恢复](../../../../maintenance/repo-cleanup-audit.md#archive-0572)、[无感续局](../../../../maintenance/repo-cleanup-audit.md#archive-0570)、[成功来信](../../../../maintenance/repo-cleanup-audit.md#archive-0599)。
 
 ## 自动化结果
 

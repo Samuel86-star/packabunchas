@@ -510,5 +510,12 @@
       "sha256": "e29f852b6e730ccb247e2f9c9920c0bde495b2ae436b6b47945bc45cafd5179d",
       "source": "star-chart-round-3-two-sizes/j07-paired.png"
     }
-  ]
+  ],
+  "retiredAssetLocations": {
+    "docs/game-design/gameplay/star-chart-puzzle/ui-art/approved/navigation/j04-reference-03-320x568.png": "docs/game-design/gameplay/star-chart-puzzle/ui-art/approved/navigation/j04-reference-01-320x568.png",
+    "docs/game-design/gameplay/star-chart-puzzle/ui-art/approved/session-and-completion/frames/menu-replay-05-320x568.png": "docs/game-design/gameplay/star-chart-puzzle/ui-art/approved/session-and-completion/frames/menu-replay-03-320x568.png",
+    "docs/game-design/gameplay/star-chart-puzzle/ui-art/approved/session-and-completion/frames/menu-replay-05-390x844.png": "docs/game-design/gameplay/star-chart-puzzle/ui-art/approved/session-and-completion/frames/menu-replay-03-390x844.png",
+    "docs/game-design/gameplay/star-chart-puzzle/ui-art/approved/session-and-completion/frames/menu-replay-06-320x568.png": "docs/game-design/gameplay/star-chart-puzzle/ui-art/approved/session-and-completion/frames/menu-replay-03-320x568.png",
+    "docs/game-design/gameplay/star-chart-puzzle/ui-art/approved/session-and-completion/frames/menu-replay-06-390x844.png": "docs/game-design/gameplay/star-chart-puzzle/ui-art/approved/session-and-completion/frames/menu-replay-03-390x844.png"
+  }
 }

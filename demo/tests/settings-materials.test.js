@@ -5,7 +5,7 @@ import {SETTINGS_ART_ASSETS,settingsPanelArt,settingsResourceIds} from '../setti
 import {JOURNAL_ART_ASSETS,loadJournalArt} from '../journal-art.js';
 import {pageResourceIds,resourceState} from '../resource-loading.js';
 import {PRODUCTION_CAMPAIGN as catalog} from '../production-campaign.js';
-import {inspectProductionFonts,inspectProductionJournalArt,JOURNEY_RESOURCE_BUDGET,pngHasAlpha,fontCodepoints} from '../../assets/art/resource-budget.mjs';
+import {inspectProductionFonts,inspectProductionJournalArt,pngHasAlpha,fontCodepoints} from '../../assets/art/resource-budget.mjs';
 
 const read=file=>readFileSync(new URL('../../'+file,import.meta.url));
 const ids=mode=>settingsResourceIds(mode).filter(id=>!id.endsWith('-font'));
@@ -17,7 +17,8 @@ test('bundled menu fonts contain the actual settings copy without system fallbac
   ]){
     const cmap=fontCodepoints(read('assets/fonts/'+file));
     for(const char of copy)assert(cmap.has(char.codePointAt(0)),file+' missing '+char);
-    assert.deepEqual(read('assets/fonts/'+file),read('spikes/wechat-minigame/journey-assets/assets/fonts/'+file));
+    const license=file==='storybook-display.ttf'?'storybook-OFL.txt':'OFL.txt';
+    assert.match(read('assets/fonts/'+license).toString(),/SIL OPEN FONT LICENSE/);
   }
 });
 
@@ -32,16 +33,17 @@ test('approved settings components keep alpha, full aspect ratios and native cro
     assert.equal(exported.width*spec.sourceHeight,exported.height*spec.sourceWidth,spec.id+' aspect');
     assert.equal(exported.crop,undefined,'preserve transparent frame edges and shadows');
     assert(pngHasAlpha(read('assets/art/journal-native/'+spec.file)),spec.id+' alpha');
-    assert.deepEqual(read('assets/art/journal-native/'+spec.file),read('spikes/wechat-minigame/journey-assets/assets/journal/'+spec.file));
+    assert.equal(new URL(exported.source,new URL('../../assets/art/journal-native/manifest.json',import.meta.url)).href,new URL('../../'+spec.source,import.meta.url).href,spec.id+' declared source');
   }
   const dimensions=name=>{const item=manifest.assets.find(asset=>asset.id==='journal-settings-'+name);return [item.width,item.height];};
   assert.deepEqual(dimensions('frame'),[780,1040]);
   assert.deepEqual(dimensions('primary'),[712,150]);
   assert.deepEqual(dimensions('secondary'),[377,116]);
   const directory=new URL('../../assets/art/journal-native',import.meta.url).pathname;
-  const stats=inspectProductionJournalArt(directory);
-  const fonts=inspectProductionFonts(new URL('../../assets/fonts',import.meta.url).pathname);
-  assert(stats.journeyImageBytes+fonts.bytes+read('spikes/wechat-minigame/journey-assets/game.js').length<=JOURNEY_RESOURCE_BUDGET.packageBytes);
+  inspectProductionJournalArt(directory);
+  inspectProductionFonts(new URL('../../assets/fonts',import.meta.url).pathname);
+  // WeChat duplicate-byte and package-budget assertions retired with the host;
+  // preserved at archive-before-godot-only-cleanup.
 });
 
 test('browsing requests only its close key while play requests all three decorative action icons',()=>{

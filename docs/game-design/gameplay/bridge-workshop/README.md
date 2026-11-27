@@ -18,7 +18,7 @@
 
 ## 当前 B01／B04 独立微信试玩
 
-- [浏览器运行入口](../../../../spikes/wechat-bridge/browser-harness.html?safe=34&level=bridge:04)加载 `spikes/wechat-bridge/preview/` 的真实构建。微信导入目录由 `node spikes/wechat-bridge/build.mjs` 生成；[研发命令与模块边界](../../../dev/gameplay/bridge-workshop/README.md#b01b04-独立微信试玩接入)记录复现方式。
+- [浏览器运行入口](../../../maintenance/repo-cleanup-audit.md#archive-0848)加载 `spikes/wechat-bridge/preview/` 的真实构建。微信导入目录由 `node spikes/wechat-bridge/build.mjs` 生成；[研发命令与模块边界](../../../dev/gameplay/bridge-workshop/README.md#b01b04-独立微信试玩接入)记录复现方式。
 - B04 从 0/3 拖入三件真实构件，跨托盘、纸签和工作台持续显示在手拖影，网格落点独立。观察和落层独立，非法落位回槽；两路通但缺件不能完成，3/3 后必须主动试跑，默认依次演示上层过桥与下层过路；动画自动使用当前路线视图，结束恢复原观察，期间锁定编辑和空白转镜头，减少动态效果直接出结果。
 - B01 从预置 A 的 1/2 起步，可点转、转正、读三层提示，堵下层入口后可移回或撤销。单件及 B04 多件托盘的选中件均可转正；B04 的具体一步指向真实 A 动作，B01 仍指向 B。
 - 局内菜单包含即时音乐／音效／减少动态效果、三步横滑说明、直接重玩和继续游戏。重玩可撤销，合法盘面冷启动恢复，回执返回实际专项练习入口。

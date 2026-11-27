@@ -5,7 +5,7 @@ import {createGame} from '../controller.js';
 import {PRODUCTION_CAMPAIGN as catalog} from '../production-campaign.js';
 import {newAttempt,move} from '../core.js';
 import {freshSave,SAVE_KEY} from '../storage.js';
-import {harness,loadRendererArt} from '../../spikes/wechat-minigame/tests/runtime-harness.mjs';
+import {harness,loadRendererArt} from './fixtures/canvas-runtime.js';
 
 function formalSave(){
   const save=freshSave(catalog);

@@ -6,7 +6,7 @@
 
 - J04 开局 [320×568](opening/j04-320x568.png) · [390×844](opening/j04-390x844.png) · [同片待拼、选中、预览、落位及撤销](opening/j04-piece-states.png)
 - J21 20 片 [小屏总图](navigation/j21-capacity-320x568.png) · [首页](navigation/j21-capacity-01-320x568.png) · [第 2 页](navigation/j21-capacity-02-320x568.png) · [末页](navigation/j21-capacity-03-320x568.png)
-- J04 查看全图 [小屏总图](navigation/j04-reference-flow-320x568.png) · [打开前](navigation/j04-reference-01-320x568.png) · [查看全图](navigation/j04-reference-02-320x568.png) · [收起后](navigation/j04-reference-03-320x568.png)
+- J04 查看全图 [小屏总图](navigation/j04-reference-flow-320x568.png) · [打开前](navigation/j04-reference-01-320x568.png) · [查看全图](navigation/j04-reference-02-320x568.png) · [收起后](navigation/j04-reference-01-320x568.png)
 
 J21 容量与 J04 查看全图的独立整页已评审尺寸为 320×568。390 的容量与全图入口以小屏的交互结构和标准屏母版推导，标准屏五步说明有对应局部示意。
 
@@ -46,8 +46,8 @@ J21 容量与 J04 查看全图的独立整页已评审尺寸为 320×568。390 �
 | 直接重开 | [单帧](session-and-completion/frames/menu-replay-02-320x568.png) | [单帧](session-and-completion/frames/menu-replay-02-390x844.png) |
 | 撤销恢复 | [单帧](session-and-completion/frames/menu-replay-03-320x568.png) | [单帧](session-and-completion/frames/menu-replay-03-390x844.png) |
 | 新局写入失败 | [单帧](session-and-completion/frames/menu-replay-04-320x568.png) | [单帧](session-and-completion/frames/menu-replay-04-390x844.png) |
-| 回最近确认旧局 | [单帧](session-and-completion/frames/menu-replay-05-320x568.png) | [单帧](session-and-completion/frames/menu-replay-05-390x844.png) |
-| 无感续局 | [单帧](session-and-completion/frames/menu-replay-06-320x568.png) | [单帧](session-and-completion/frames/menu-replay-06-390x844.png) |
+| 回最近确认旧局 | [单帧](session-and-completion/frames/menu-replay-03-320x568.png) | [单帧](session-and-completion/frames/menu-replay-03-390x844.png) |
+| 无感续局 | [单帧](session-and-completion/frames/menu-replay-03-320x568.png) | [单帧](session-and-completion/frames/menu-replay-03-390x844.png) |
 
 ## 五步玩法说明
 

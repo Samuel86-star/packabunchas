@@ -59,7 +59,7 @@ test('linked first hint also enforces the deadline while formatting its result',
 import {createGame} from '../controller.js';
 import {layout} from '../render.js';
 import {freshSave} from '../storage.js';
-import {harness} from '../../spikes/wechat-minigame/tests/runtime-harness.mjs';
+import {harness} from './fixtures/canvas-runtime.js';
 for(const id of [1,31])test(`L${id} timeout leaves free assistance and progress intact, then permits retry`,t=>{
  const level=catalog.levels[id-1],save=freshSave(catalog),h=harness();
  for(let n=1;n<id;n++)save.cleared[n]=true;save.current=newAttempt(level);

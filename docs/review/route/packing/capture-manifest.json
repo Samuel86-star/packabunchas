@@ -225,5 +225,117 @@
         "height": 3463
       }
     }
-  ]
+  ],
+  "retiredAssetLocations": {
+    "docs/review/route/packing/390-continue.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/390-continue.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0795"
+    },
+    "docs/review/route/packing/390-seam-1.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/390-seam-1.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0802"
+    },
+    "docs/review/route/packing/390-seam-2.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/390-seam-2.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0803"
+    },
+    "docs/review/route/packing/390-depart.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/390-depart.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0796"
+    },
+    "docs/review/route/packing/390-three-digits.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/390-three-digits.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0804"
+    },
+    "docs/review/route/packing/390-empty.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/390-empty.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0797"
+    },
+    "docs/review/route/packing/390-lights-off.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/390-lights-off.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0800"
+    },
+    "docs/review/route/packing/390-hatch-off.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/390-hatch-off.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0799"
+    },
+    "docs/review/route/packing/390-ramp-off.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/390-ramp-off.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0801"
+    },
+    "docs/review/route/packing/390-frame-off.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/390-frame-off.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0798"
+    },
+    "docs/review/route/packing/320-continue.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/320-continue.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0784"
+    },
+    "docs/review/route/packing/320-seam-1.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/320-seam-1.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0791"
+    },
+    "docs/review/route/packing/320-seam-2.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/320-seam-2.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0792"
+    },
+    "docs/review/route/packing/320-depart.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/320-depart.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0785"
+    },
+    "docs/review/route/packing/320-three-digits.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/320-three-digits.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0793"
+    },
+    "docs/review/route/packing/320-empty.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/320-empty.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0786"
+    },
+    "docs/review/route/packing/320-lights-off.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/320-lights-off.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0789"
+    },
+    "docs/review/route/packing/320-hatch-off.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/320-hatch-off.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0788"
+    },
+    "docs/review/route/packing/320-ramp-off.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/320-ramp-off.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0790"
+    },
+    "docs/review/route/packing/320-frame-off.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/320-frame-off.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0787"
+    },
+    "docs/review/route/packing/scene-three-tiles.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/scene-three-tiles.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0831"
+    },
+    "docs/review/route/packing/full-three-tiles.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/route/packing/full-three-tiles.png",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0805"
+    }
+  }
 }

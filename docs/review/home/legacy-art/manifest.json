@@ -48,5 +48,17 @@
         "sha256": "3e436d4a43cc24244a5d707e7c8d0ca98dd3a4ac0847a80a0dd299a6b7a4fefa"
       }
     ]
+  },
+  "retiredAssetLocations": {
+    "docs/review/home/legacy-art/lobby-first-visit.mp4": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/home/legacy-art/lobby-first-visit.mp4",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0740"
+    },
+    "docs/review/home/legacy-art/lobby-return-visit.mp4": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/home/legacy-art/lobby-return-visit.mp4",
+      "index": "../../../maintenance/repo-cleanup-audit.md#archive-0741"
+    }
   }
 }

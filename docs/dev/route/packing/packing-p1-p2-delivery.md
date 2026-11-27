@@ -16,7 +16,7 @@
 | `occluder_ramp` | 30 | `[1044,1533,263,362]` | `ready` |
 | `occluder_hatch_frame` | 30 | `[1168,1457,137,208]` | `ready` |
 
-坡道世界挂点 `[1119.375,1843.125]`，门框固定缝挂点 `[1230,1481.25]`。舱板、舷窗灯、坡道及门框逐层关闭核对。场景中已合入的两段补底只绘一次。 [P1 实测回填](../../../../art/backgrounds/route/packing/ledger-patch.json) [补底与遮挡单层](../../../review/route/packing/tile-independent-layers.png) [货架留底](../../../review/route/packing/tile-retained-rack.png) [工具留底](../../../review/route/packing/tile-retained-tools.png)
+坡道世界挂点 `[1119.375,1843.125]`，门框固定缝挂点 `[1230,1481.25]`。舱板、舷窗灯、坡道及门框逐层关闭核对。场景中已合入的两段补底只绘一次。 [P1 实测回填](../../../../art/backgrounds/route/packing/ledger-patch.json) [补底与遮挡单层](../../../maintenance/repo-cleanup-audit.md#archive-0833) [货架留底](../../../maintenance/repo-cleanup-audit.md#archive-0834) [工具留底](../../../maintenance/repo-cleanup-audit.md#archive-0835)
 
 ## ② P2 徽章外饰与两态路径
 
@@ -44,6 +44,6 @@ python3 docs/dev/route/packing/check_packing_assets.py --ready
 
 ## ④ 390×844 与 320×568 静态回拼
 
-按纯底图与补底/遮挡单层、火箭静姿与灯态、三段纵铺、双尺寸整屏的顺序核对。17 已通、18「继续」和同位「出发」、19 挂锁、20 深青暗金小节锁态及 118/120 三位数均已采图。顶部标题以 `y=49` 与导航同排，光学中心 `x≈199.05` 和 `x≈164.05`，同封板胶囊边界复核。 [390×844 并排对照](../../../review/route/packing/packing-390x844-compare.png) [320×568 并排对照](../../../review/route/packing/packing-320x568-compare.png)
+按纯底图与补底/遮挡单层、火箭静姿与灯态、三段纵铺、双尺寸整屏的顺序核对。17 已通、18「继续」和同位「出发」、19 挂锁、20 深青暗金小节锁态及 118/120 三位数均已采图。顶部标题以 `y=49` 与导航同排，光学中心 `x≈199.05` 和 `x≈164.05`，同封板胶囊边界复核。 [390×844 并排对照](../../../maintenance/repo-cleanup-audit.md#archive-0830) [320×568 并排对照](../../../maintenance/repo-cleanup-audit.md#archive-0829)
 
 此次独立 Chromium 回拼采集 24 张图，浏览器错误 0。证据用 `视口宽度-状态.png` 命名，例如 `390-continue.png` 与 `320-frame-off.png`，另留两缝和三段平铺。重绘后舷窗高光较集中，舱内细节稍简，坡道笔触更规整。待共用底盘、挂件、导航和胶囊占位替换后，按该基准重采整页。 [验收证据索引](../../../review/route/packing/index.html) [输入版本与哈希](../../../review/route/packing/capture-manifest.json)

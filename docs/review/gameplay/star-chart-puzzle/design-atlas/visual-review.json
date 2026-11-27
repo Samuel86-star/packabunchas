@@ -120,5 +120,112 @@
     "不是用户美术认可",
     "未执行正式游戏、实体手机、微信性能或真实存档IO"
   ],
-  "inspectionMethod": "原尺寸整页与局部分镜自检；最后一次仅将320目标副文案上移3px，重看长文案、展开提示及图册，其他布局/状态保持一致并重跑全量设计检查。"
+  "inspectionMethod": "原尺寸整页与局部分镜自检；最后一次仅将320目标副文案上移3px，重看长文案、展开提示及图册，其他布局/状态保持一致并重跑全量设计检查。",
+  "retiredAssetLocations": {
+    "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j04-initial-320.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j04-initial-320.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0389"
+    },
+    "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j04-initial-390.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j04-initial-390.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0390"
+    },
+    "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j04-initial-430.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j04-initial-430.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0391"
+    },
+    "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j21-initial-320.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j21-initial-320.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0410"
+    },
+    "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j21-initial-390.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j21-initial-390.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0411"
+    },
+    "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j21-initial-430.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/j21-initial-430.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0412"
+    },
+    "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-revealed-320.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-revealed-320.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0379"
+    },
+    "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-revealed-390.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-revealed-390.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0380"
+    },
+    "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-revealed-430.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-revealed-430.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0381"
+    },
+    "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-observe-320.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-observe-320.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0368"
+    },
+    "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-relation-320.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-relation-320.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0372"
+    },
+    "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-locate-320.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/hint-locate-320.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0366"
+    },
+    "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/reference-open-320.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/reference-open-320.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0420"
+    },
+    "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/system-menu-320.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/system-menu-320.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0438"
+    },
+    "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/save-failed-error-320.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/save-failed-error-320.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0428"
+    },
+    "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/teaching-j01-320.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/teaching-j01-320.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0445"
+    },
+    "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/teaching-j03-320.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/teaching-j03-320.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0447"
+    },
+    "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/teaching-j07-320.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/teaching-j07-320.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0449"
+    },
+    "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/goal-long-copy-320.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/goal-long-copy-320.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0345"
+    },
+    "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/system-rules-detail.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/system-rules-detail.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0442"
+    },
+    "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/complete-result-detail.png": {
+      "ref": "archive-before-godot-only-cleanup",
+      "path": "docs/review/gameplay/star-chart-puzzle/design-atlas/evidence/complete-result-detail.png",
+      "index": "../../../../maintenance/repo-cleanup-audit.md#archive-0331"
+    }
+  }
 }

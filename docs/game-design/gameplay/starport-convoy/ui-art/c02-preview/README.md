@@ -4,9 +4,9 @@ C02「让一步再出发」，目标 ①→②。沿用已认可的 [C24 美术�
 
 ## 铜边外框按母版定位 · 评审稿
 
-![C02 同一暂停帧的 390 与 320 整页对照](c02-master-frame-comparison.png)
+[C02 同一暂停帧的 390 与 320 整页对照](../../../../../maintenance/repo-cleanup-audit.md#archive-0066)
 
-[390 原尺寸](c02-paused-390.png) · [320 原尺寸](c02-paused-320.png) · [320 返回编辑](c02-edit-320.png)
+[390 原尺寸](../../../../../maintenance/repo-cleanup-audit.md#archive-0069) · [320 原尺寸](../../../../../maintenance/repo-cleanup-audit.md#archive-0068) · [320 返回编辑](../../../../../maintenance/repo-cleanup-audit.md#archive-0060)
 
 以 852×1846 的 [board.png](../board.png) 为准，铜边外框取像素量测约 (24,379,800,822)，忽略投影。横向位置按整页宽度归一，纵向位置按整页高度归一，外框宽与高采用同一个按页宽计算的缩放因子并四舍五入到逻辑像素。C02 在此铜框内居中绘制真实的 7×4 格区。框内上下余量保持深青底，编辑网格以格区边线为界。
 
@@ -17,21 +17,21 @@ C02「让一步再出发」，目标 ①→②。沿用已认可的 [C24 美术�
 
 390 播放纸签盖在行车说明位置。320 原底板在 y=426 起，播放或复盘纸签临时覆盖说明和锁定的四工具行。返回编辑时两者原位恢复，底部试运行保持 y=489–533。左右与上下的棋盘边界都用同一组坐标绘制，状态切换只更新各自内容。当前为整页评审稿，产品规格待看图后同步。
 
-![C02 编辑、暂停和失败的铜边外框对照](c02-board-geometry.png)
+[C02 编辑、暂停和失败的铜边外框对照](../../../../../maintenance/repo-cleanup-audit.md#archive-0056)
 
 ## 运行、暂停与单步
 
-![运行、暂停与单步并排](c02-playback.png)
+[运行、暂停与单步并排](../../../../../maintenance/repo-cleanup-audit.md#archive-0070)
 
-原尺寸单帧：[第 2 拍运行](c02-running-390.png) · [暂停](c02-paused-390.png) · [单步后](c02-stepped-390.png) · 320 [运行](c02-running-320.png)／[暂停](c02-paused-320.png)
+原尺寸单帧：[第 2 拍运行](../../../../../maintenance/repo-cleanup-audit.md#archive-0072) · [暂停](../../../../../maintenance/repo-cleanup-audit.md#archive-0069) · [单步后](../../../../../maintenance/repo-cleanup-audit.md#archive-0073) · 320 [运行](../../../../../maintenance/repo-cleanup-audit.md#archive-0071)／[暂停](../../../../../maintenance/repo-cleanup-audit.md#archive-0068)
 
 暂停停在第 2 拍。单步把两艇推进到第 3 拍并保持暂停。点试运行后，播放纸签浮在原行车说明上层，320 另覆盖已锁定的工具行，纸签提供「暂停／继续运行」「单步」「返回编辑」。三个动作位置固定，运行中的单步禁用。原行车说明与编辑底栏的布局保留，试运行期间底栏锁定。返回编辑时收起浮层，恢复行车说明与底栏可用性。
 
 ## 错序与同拍相遇
 
-![错序和同拍相遇，附 320 小屏](c02-failures.png)
+[错序和同拍相遇，附 320 小屏](../../../../../maintenance/repo-cleanup-audit.md#archive-0063)
 
-原尺寸单帧：[错序定位](c02-order-390.png) · [同拍定位](c02-collision-390.png) · [同拍定位 320×568](c02-collision-320.png)
+原尺寸单帧：[错序定位](../../../../../maintenance/repo-cleanup-audit.md#archive-0067) · [同拍定位](../../../../../maintenance/repo-cleanup-audit.md#archive-0059) · [同拍定位 320×568](../../../../../maintenance/repo-cleanup-audit.md#archive-0058)
 
 | 局面 | 最后合法的第 3 拍 | 第 4 拍尝试与定位 |
 | --- | --- | --- |
@@ -42,17 +42,17 @@ C02「让一步再出发」，目标 ①→②。沿用已认可的 [C24 美术�
 
 ## 返回编辑与上次试运行
 
-![同拍失败后返回编辑、拆轨和只读回看](c02-edit-history.png)
+[同拍失败后返回编辑、拆轨和只读回看](../../../../../maintenance/repo-cleanup-audit.md#archive-0062)
 
-原尺寸单帧：[返回编辑](c02-edit-390.png) · [有效拆轨后](c02-changed-390.png) · [上次试运行](c02-history-390.png)
+原尺寸单帧：[返回编辑](../../../../../maintenance/repo-cleanup-audit.md#archive-0061) · [有效拆轨后](../../../../../maintenance/repo-cleanup-audit.md#archive-0057) · [上次试运行](../../../../../maintenance/repo-cleanup-audit.md#archive-0065)
 
 返回编辑把小艇还原到起点、恢复原工具和取景，保留轨道及编辑历史。布局尚未改变时，当前报告仍适用，对应格只留静态定位角。执行有效拆除 (5,0) 后，当前棋盘清除定位角与旧尝试，在棋盘上方状态签保留「上次试运行」入口。只读入口展示旧轨、最后合法拍和未提交的尝试。左上「×」关闭后回到拆轨后的布局、取景和工具。
 
 ## 按序归队
 
-![①先归队及两艇按序归队成果](c02-arrivals.png)
+[①先归队及两艇按序归队成果](../../../../../maintenance/repo-cleanup-audit.md#archive-0055)
 
-原尺寸单帧：[第 6 拍](c02-first-390.png) · [第 8 拍成果](c02-complete-390.png)
+原尺寸单帧：[第 6 拍](../../../../../maintenance/repo-cleanup-audit.md#archive-0064) · [第 8 拍成果](c02-complete-390.png)
 
 用通过见证重铺②的较长来路。①第 6 拍归队，HUD 立即显示 1/2，②继续行进。②第 8 拍归队后显示 2/2，非模态成果按本次实际顺序排 ①、②，见证使用 8 格可编辑轨，展示未调用提示的样例。「返回航线」放在成果纸签内，示范从航线进入时的退出动作。本次试运行通过即完成。
 

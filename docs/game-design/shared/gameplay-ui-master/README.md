@@ -10,7 +10,7 @@
 
 ![五玩法共用组件对照](five-gameplay-sheet.png)
 
-[打开拼图单页示意](jigsaw-preview.png)
+[打开拼图单页示意](../../gameplay/star-chart-puzzle/ui-art/traditional.png)
 
 ## 必须共用的结构
 

@@ -16,7 +16,7 @@
 
 ## ② Spine 工程拆解与 30 fps 时间轴
 
-本站工程为 `art/motion/route/packing/packing_berth.spine`，交付同名 `.json`、`.atlas`、图集页、编辑器版本及播放预览。共享 `node_check_reveal` 与 `node_unlock` 复用 `art/motion/route/shared/` 内同名动画。导入对齐 [Spine Canvas 4.2](../../../../spikes/wechat-minigame/motion-spine.js)。制作限 Spine 与必要代码，所有灯效局部低频，禁用重型粒子、夸张弹跳、频闪与大范围泛光。
+本站工程为 `art/motion/route/packing/packing_berth.spine`，交付同名 `.json`、`.atlas`、图集页、编辑器版本及播放预览。共享 `node_check_reveal` 与 `node_unlock` 复用 `art/motion/route/shared/` 内同名动画。导入对齐 [Spine Canvas 4.2](../../../maintenance/repo-cleanup-audit.md#archive-1205)。制作限 Spine 与必要代码，所有灯效局部低频，禁用重型粒子、夸张弹跳、频闪与大范围泛光。
 
 | 骨骼或槽位 | 类型与绑定 | 轴点、遮挡与稳定态 |
 | --- | --- | --- |
@@ -49,7 +49,7 @@
 | `locked` | 前置未完成或内容仍待开放。盘面哑色、微缩锁。仅浏览，触区无进关动作。 |
 | `locked_checkpoint` | 锁态且关卡数据明确标记小节节点。深青暗金盘与挂锁。封板 20 关是验收示例。真实开放和完成后切到相应的状态。 |
 
-从已校验的关卡目录、完成记录和盘面快照派生状态。关牌按 `complete` → `current` → 锁态判断，锁态再按小节元数据分两类。可恢复盘面须与当前目标关卡 ID 匹配并通过存档校验。已通关的重玩盘面继续走现有重玩入口，徽章仍显示 `complete`。前一关已完成且后一关实际可达时用已通暖铜轨，待解锁用哑铁灰。同一快照驱动状态、文字、触区、装配格数、压片与灯态。继续与重玩沿用[共享存档和续玩入口](../../../../demo/storage.js)，滚动和导航复用[现有控制器](../../../../demo/controller.js)与[微信视口适配](../../../../spikes/wechat-minigame/runtime.js)。第 18 关和第 20 关用于封板验收夹具，实际关况读取目录与存档。
+从已校验的关卡目录、完成记录和盘面快照派生状态。关牌按 `complete` → `current` → 锁态判断，锁态再按小节元数据分两类。可恢复盘面须与当前目标关卡 ID 匹配并通过存档校验。已通关的重玩盘面继续走现有重玩入口，徽章仍显示 `complete`。前一关已完成且后一关实际可达时用已通暖铜轨，待解锁用哑铁灰。同一快照驱动状态、文字、触区、装配格数、压片与灯态。继续与重玩沿用[共享存档和续玩入口](../../../../demo/storage.js)，滚动和导航复用[现有控制器](../../../../demo/controller.js)与[微信视口适配](../../../maintenance/repo-cleanup-audit.md#archive-1275)。第 18 关和第 20 关用于封板验收夹具，实际关况读取目录与存档。
 
 | 事件 | 派发契约 |
 | --- | --- |
@@ -78,6 +78,8 @@ python3 docs/dev/route/packing/check_packing_assets.py --ready
 第一条应输出 15 个切件和 2 个工程的台账结构及待办项。第二条是生产就绪检查，有 `pending` 时退出码为 1，补齐正式文件和实测后重跑。脚本校验登记字段、文件、几何、PNG 尺寸头、哈希和 Spine 导出动画名。色彩、原层、遮挡和时序按后面的用例验收。
 
 候选接入完成后运行回归并生成正式微信测试包。最后一条启动浏览器预览服务。
+
+> 下述微信原工程的命令属于历史复现。原文件可从 [保护标签归档](../../../maintenance/repo-cleanup-audit.md#查阅归档) 取回。
 
 ```sh
 node --test demo/tests/route-focus.test.js demo/tests/packing-controller.test.js

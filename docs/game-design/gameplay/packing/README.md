@@ -17,9 +17,9 @@
 
 **P39 拖放与 P01 恢复。** 新运行截图、两尺寸隔离存档复验和构建哈希见[专项验收](../../../review/gameplay/packing/development-handoff.md#p39-松手前阻转与-p01-满载恢复)。短序章仍为[待验证候选](planning/level-design/overview.md#短序章候选验收)。
 
-- P39 松手前显示合法投影与「可登船 · 会挡住右舱转动」。合法移舱前后均为 4/7，再按右舱时标出同一段跨线并保留盘面与历史。320×568 实测每格 33 px，保留完整船壳、44 px 舱控触区和 8 px 间距。 [320 实装](../../../review/gameplay/packing/runtime/320-p39-before-release.png)
-- P01 先保存 2/2 满载盘面，再登记成果。若后一步失败，大厅重开后可继续保存同一成果，回到原盘面并自动续办。重复重试只登记一次。 [320 待登记](../../../review/gameplay/packing/runtime/320-p01-pending.png) · [320 冷启动后续办](../../../review/gameplay/packing/runtime/320-p01-resuming.png)
-- 满载待登记时从航线选另一道已解锁题，确认页列出原题、新题和待登记成果的影响。新局确认保存后才替换原局。保留原局或写入失败后重开，仍能恢复原满载盘面。 [320 确认](../../../review/gameplay/packing/runtime/320-p01-switch-confirm.png) · [320 写入失败](../../../review/gameplay/packing/runtime/320-p01-switch-failed.png)
+- P39 松手前显示合法投影与「可登船 · 会挡住右舱转动」。合法移舱前后均为 4/7，再按右舱时标出同一段跨线并保留盘面与历史。320×568 实测每格 33 px，保留完整船壳、44 px 舱控触区和 8 px 间距。 [320 实装](../../../maintenance/repo-cleanup-audit.md#archive-0251)
+- P01 先保存 2/2 满载盘面，再登记成果。若后一步失败，大厅重开后可继续保存同一成果，回到原盘面并自动续办。重复重试只登记一次。 [320 待登记](../../../maintenance/repo-cleanup-audit.md#archive-0246) · [320 冷启动后续办](../../../maintenance/repo-cleanup-audit.md#archive-0247)
+- 满载待登记时从航线选另一道已解锁题，确认页列出原题、新题和待登记成果的影响。新局确认保存后才替换原局。保留原局或写入失败后重开，仍能恢复原满载盘面。 [320 确认](../../../maintenance/repo-cleanup-audit.md#archive-0248) · [320 写入失败](../../../maintenance/repo-cleanup-audit.md#archive-0249)
 
 下文记录已采集构建的生产素材和运行交互。采集版工具下方有只读放大入口，返回／菜单与微信胶囊同轴。P04 保持 4×3 完整船舱和两侧灯笼，其他题读取各自几何。
 

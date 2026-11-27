@@ -5,7 +5,7 @@
 以用户认可的当前 Demo 为视觉标准。本目录仅交付当前运行画面，封面、状态图、尺寸图与总览共用同一批截图。
 
 - [系统图册](index.html)
-- [封面](cover.png)
+- [封面](screenshots/390-album-partial.png)
 - [状态图](states-sheet.png)：14 个真实状态，390 × 844。
 - [尺寸图](sizes-sheet.png)：同一批状态在 390 × 844 和 320 × 568 下分别采集。
 - [采集记录与图片校验值](../../shared/screenshots.json)

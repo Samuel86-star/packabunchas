@@ -8,7 +8,7 @@ import {createGame} from '../controller.js';
 import {PRODUCTION_CAMPAIGN as catalog} from '../production-campaign.js';
 import {freshSave} from '../storage.js';
 import {newAttempt} from '../core.js';
-import {harness,loadRendererArt,createFixture,click} from '../../spikes/wechat-minigame/tests/runtime-harness.mjs';
+import {harness,loadRendererArt} from './fixtures/canvas-runtime.js';
 const ready=()=>Object.fromEntries([...JOURNAL_ART_ASSETS.map(a=>[a.id,'ready']),['journal-font','ready'],['packing-font','ready'],['storybook-font','ready']]);
 
 test('loading cannot falsely report ready before every required picture and font',()=>{
@@ -46,18 +46,8 @@ test('loading gates navigation and gestures, pauses challenge time, and retry pr
  }finally{game.destroy();}
 });
 
-test('native first boot has only loading/retry controls until pictures complete, with no save reset',()=>{
- const {h,game}=createFixture({loadArt:false});
- try{
-  assert.equal(game.getState().resources.phase,'loading');assert.deepEqual(game.getState().buttons,[]);
-  const before=game.getState().progress;
-  h.images.find(i=>i.src.endsWith('/home-ui.png')).onerror();for(const i of h.images)i.onload?.();h.flushFrame();
-  assert.equal(game.getState().resources.phase,'failed');assert.deepEqual(game.getState().buttons.map(b=>b.id),['retry-art']);
-  const count=h.images.length;click(h,game,'retry-art');assert.equal(h.images.length,count+1);
-  assert.equal(game.getState().resources.phase,'loading');h.images.at(-1).onload();h.flushFrame();
-  assert.equal(game.getState().resources.phase,'ready');assert(game.getState().buttons.some(b=>b.id==='home-continue'));assert.deepEqual(game.getState().progress,before);
- }finally{game.destroy();}
-});
+// One WeChat first-boot integration case retired with the host; preserved at
+// archive-before-godot-only-cleanup. Shared loading/decoding checks remain below.
 
 test('browser image decoding gates readiness and an old decode cannot publish after leaving',async()=>{
  const images=[],states=[],delivered=[],released=[];let finishDecode;

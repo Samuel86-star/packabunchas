@@ -61,24 +61,24 @@ Godot 4.7.2 macOS Compatibility 原生视口截图。小屏 `320×568 @ 640×113
 
 | 状态 | 320 | 390 |
 | --- | --- | --- |
-| B01 首教 | [图](screenshots/320-b01-first-teaching.png) | [图](screenshots/390-b01-first-teaching.png) |
+| B01 首教 | [图](../../../../maintenance/repo-cleanup-audit.md#archive-0099) | [图](../../../../maintenance/repo-cleanup-audit.md#archive-0141) |
 | B04 开局 | [图](screenshots/320-b04-opening.png) | [图](screenshots/390-b04-opening.png) |
-| B04 落层切到「上」 | [图](screenshots/320-b04-drop-upper.png) | [图](screenshots/390-b04-drop-upper.png) |
-| B04 满载与底栏邀请光 | [图](screenshots/320-b04-loaded-full.png) | [图](screenshots/390-b04-loaded-full.png) |
-| 骑沿旋转钮 | [图](screenshots/320-b04-rotate.png) | [图](screenshots/390-b04-rotate.png) |
-| 偏转后「转正」 | [图](screenshots/320-b04-straighten.png) | [图](screenshots/390-b04-straighten.png) |
-| 取消选中，字母淡回 | [图](screenshots/320-b04-deselected.png) | [图](screenshots/390-b04-deselected.png) |
+| B04 落层切到「上」 | [图](../../../../maintenance/repo-cleanup-audit.md#archive-0124) | [图](../../../../maintenance/repo-cleanup-audit.md#archive-0166) |
+| B04 满载与底栏邀请光 | [图](../../../../maintenance/repo-cleanup-audit.md#archive-0131) | [图](../../../../maintenance/repo-cleanup-audit.md#archive-0173) |
+| 骑沿旋转钮 | [图](../../../../maintenance/repo-cleanup-audit.md#archive-0133) | [图](../../../../maintenance/repo-cleanup-audit.md#archive-0175) |
+| 偏转后「转正」 | [图](../../../../maintenance/repo-cleanup-audit.md#archive-0135) | [图](../../../../maintenance/repo-cleanup-audit.md#archive-0177) |
+| 取消选中，字母淡回 | [图](../../../../maintenance/repo-cleanup-audit.md#archive-0123) | [图](../../../../maintenance/repo-cleanup-audit.md#archive-0165) |
 | 两件待装 | [图](screenshots/320-b04-two-pending.png) | [图](screenshots/390-b04-two-pending.png) |
-| 上层观察与实桥微标 | [图](screenshots/320-b04-upper-route.png) | [图](screenshots/390-b04-upper-route.png) |
-| 下层内缩虚线 | [图](screenshots/320-b04-lower-insets.png) | [图](screenshots/390-b04-lower-insets.png) |
-| 四角度冲突 | [0°](screenshots/320-b04-conflict-000.png) · [90°](screenshots/320-b04-conflict-090.png) · [180°](screenshots/320-b04-conflict-180.png) · [270°](screenshots/320-b04-conflict-270.png) | [0°](screenshots/390-b04-conflict-000.png) · [90°](screenshots/390-b04-conflict-090.png) · [180°](screenshots/390-b04-conflict-180.png) · [270°](screenshots/390-b04-conflict-270.png) |
-| 冲突标记 2× 局部 | [0°](screenshots/320-b04-conflict-000-detail.png) · [90°](screenshots/320-b04-conflict-090-detail.png) · [180°](screenshots/320-b04-conflict-180-detail.png) · [270°](screenshots/320-b04-conflict-270-detail.png) | [0°](screenshots/390-b04-conflict-000-detail.png) · [90°](screenshots/390-b04-conflict-090-detail.png) · [180°](screenshots/390-b04-conflict-180-detail.png) · [270°](screenshots/390-b04-conflict-270-detail.png) |
-| 三层提示 | [观察](screenshots/320-b01-hint-1.png) · [关系](screenshots/320-b01-hint-2.png) · [一步](screenshots/320-b01-hint-3.png) | [观察](screenshots/390-b01-hint-1.png) · [关系](screenshots/390-b01-hint-2.png) · [一步](screenshots/390-b01-hint-3.png) |
-| 共用设置 | [图](screenshots/320-b01-settings.png) | [图](screenshots/390-b01-settings.png) |
-| 三步玩法说明 | [1](screenshots/320-b01-rules-1.png) · [2](screenshots/320-b01-rules-2.png) · [3](screenshots/320-b01-rules-3.png) | [1](screenshots/390-b01-rules-1.png) · [2](screenshots/390-b01-rules-2.png) · [3](screenshots/390-b01-rules-3.png) |
+| 上层观察与实桥微标 | [图](../../../../maintenance/repo-cleanup-audit.md#archive-0136) | [图](../../../../maintenance/repo-cleanup-audit.md#archive-0178) |
+| 下层内缩虚线 | [图](../../../../maintenance/repo-cleanup-audit.md#archive-0132) | [图](../../../../maintenance/repo-cleanup-audit.md#archive-0174) |
+| 四角度冲突 | [0°](../../../../maintenance/repo-cleanup-audit.md#archive-0116) · [90°](../../../../maintenance/repo-cleanup-audit.md#archive-0118) · [180°](../../../../maintenance/repo-cleanup-audit.md#archive-0120) · [270°](../../../../maintenance/repo-cleanup-audit.md#archive-0122) | [0°](../../../../maintenance/repo-cleanup-audit.md#archive-0158) · [90°](../../../../maintenance/repo-cleanup-audit.md#archive-0160) · [180°](../../../../maintenance/repo-cleanup-audit.md#archive-0162) · [270°](../../../../maintenance/repo-cleanup-audit.md#archive-0164) |
+| 冲突标记 2× 局部 | [0°](../../../../maintenance/repo-cleanup-audit.md#archive-0115) · [90°](../../../../maintenance/repo-cleanup-audit.md#archive-0117) · [180°](../../../../maintenance/repo-cleanup-audit.md#archive-0119) · [270°](../../../../maintenance/repo-cleanup-audit.md#archive-0121) | [0°](../../../../maintenance/repo-cleanup-audit.md#archive-0157) · [90°](../../../../maintenance/repo-cleanup-audit.md#archive-0159) · [180°](../../../../maintenance/repo-cleanup-audit.md#archive-0161) · [270°](../../../../maintenance/repo-cleanup-audit.md#archive-0163) |
+| 三层提示 | [观察](../../../../maintenance/repo-cleanup-audit.md#archive-0100) · [关系](../../../../maintenance/repo-cleanup-audit.md#archive-0101) · [一步](../../../../maintenance/repo-cleanup-audit.md#archive-0102) | [观察](../../../../maintenance/repo-cleanup-audit.md#archive-0142) · [关系](../../../../maintenance/repo-cleanup-audit.md#archive-0143) · [一步](../../../../maintenance/repo-cleanup-audit.md#archive-0144) |
+| 共用设置 | [图](../../../../maintenance/repo-cleanup-audit.md#archive-0112) | [图](../../../../maintenance/repo-cleanup-audit.md#archive-0154) |
+| 三步玩法说明 | [1](../../../../maintenance/repo-cleanup-audit.md#archive-0109) · [2](../../../../maintenance/repo-cleanup-audit.md#archive-0110) · [3](../../../../maintenance/repo-cleanup-audit.md#archive-0111) | [1](../../../../maintenance/repo-cleanup-audit.md#archive-0151) · [2](../../../../maintenance/repo-cleanup-audit.md#archive-0152) · [3](../../../../maintenance/repo-cleanup-audit.md#archive-0153) |
 | 六件托盘横滑夹具 | [第 1 页](screenshots/320-b04-paged-tray.png) · [第 2 页](screenshots/320-b04-paged-tray-second.png) | [第 1 页](screenshots/390-b04-paged-tray.png) · [第 2 页](screenshots/390-b04-paged-tray-second.png) |
-| 2× 局部 | [目标签](screenshots/320-goal-detail.png) · [托盘](screenshots/320-tray-detail.png) | [目标签](screenshots/390-goal-detail.png) · [托盘](screenshots/390-tray-detail.png) |
-| 失败试跑 | [上层](screenshots/320-failure-00.45.png) · [下层](screenshots/320-failure-01.45.png) · [诊断](screenshots/320-failure-01.70.png) | [上层](screenshots/390-failure-00.45.png) · [下层](screenshots/390-failure-01.45.png) · [诊断](screenshots/390-failure-01.70.png) |
+| 2× 局部 | [目标签](../../../../maintenance/repo-cleanup-audit.md#archive-0139) · [托盘](screenshots/320-tray-detail.png) | [目标签](../../../../maintenance/repo-cleanup-audit.md#archive-0181) · [托盘](screenshots/390-tray-detail.png) |
+| 失败试跑 | [上层](screenshots/320-failure-00.45.png) · [下层](../../../../maintenance/repo-cleanup-audit.md#archive-0137) · [诊断](../../../../maintenance/repo-cleanup-audit.md#archive-0138) | [上层](screenshots/390-failure-00.45.png) · [下层](../../../../maintenance/repo-cleanup-audit.md#archive-0179) · [诊断](../../../../maintenance/repo-cleanup-audit.md#archive-0180) |
 
 ## 三档演出与硬门禁
 
@@ -86,10 +86,10 @@ A、B 分别用 B01、B04 的合法见证盘面。MP4 为 30 fps，音轨用原 
 
 | 视口与档位 | 有声 MP4 | 10 fps 连续接触表 | 原生 2× 关键帧 |
 | --- | --- | --- | --- |
-| 320 · B01 A | [视频](motion/320-b01.mp4) | [接触表](motion/320-b01-10fps.png) | [车](screenshots/320-b01-key-1.png) · [舟](screenshots/320-b01-key-2.png) · [入暮](screenshots/320-b01-key-3.png) · [交汇](screenshots/320-b01-key-4.png) · [触卡](screenshots/320-b01-key-5.png) · [稳态](screenshots/320-b01-key-6.png) |
-| 390 · B01 A | [视频](motion/390-b01.mp4) | [接触表](motion/390-b01-10fps.png) | [车](screenshots/390-b01-key-1.png) · [舟](screenshots/390-b01-key-2.png) · [入暮](screenshots/390-b01-key-3.png) · [交汇](screenshots/390-b01-key-4.png) · [触卡](screenshots/390-b01-key-5.png) · [稳态](screenshots/390-b01-key-6.png) |
-| 320 · B04 B | [视频](motion/320-b04.mp4) | [接触表](motion/320-b04-10fps.png) | [车](screenshots/320-b04-key-1.png) · [舟](screenshots/320-b04-key-2.png) · [入暮](screenshots/320-b04-key-3.png) · [交汇](screenshots/320-b04-key-4.png) · [触卡](screenshots/320-b04-key-5.png) · [稳态](screenshots/320-b04-key-6.png) |
-| 390 · B04 B | [视频](motion/390-b04.mp4) | [接触表](motion/390-b04-10fps.png) | [车](screenshots/390-b04-key-1.png) · [舟](screenshots/390-b04-key-2.png) · [入暮](screenshots/390-b04-key-3.png) · [交汇](screenshots/390-b04-key-4.png) · [触卡](screenshots/390-b04-key-5.png) · [稳态](screenshots/390-b04-key-6.png) |
+| 320 · B01 A | [视频](../../../../maintenance/repo-cleanup-audit.md#archive-0096) | [接触表](motion/320-b01-10fps.png) | [车](../../../../maintenance/repo-cleanup-audit.md#archive-0103) · [舟](../../../../maintenance/repo-cleanup-audit.md#archive-0104) · [入暮](../../../../maintenance/repo-cleanup-audit.md#archive-0105) · [交汇](../../../../maintenance/repo-cleanup-audit.md#archive-0106) · [触卡](../../../../maintenance/repo-cleanup-audit.md#archive-0107) · [稳态](../../../../maintenance/repo-cleanup-audit.md#archive-0108) |
+| 390 · B01 A | [视频](motion/390-b01.mp4) | [接触表](motion/390-b01-10fps.png) | [车](../../../../maintenance/repo-cleanup-audit.md#archive-0145) · [舟](../../../../maintenance/repo-cleanup-audit.md#archive-0146) · [入暮](../../../../maintenance/repo-cleanup-audit.md#archive-0147) · [交汇](../../../../maintenance/repo-cleanup-audit.md#archive-0148) · [触卡](../../../../maintenance/repo-cleanup-audit.md#archive-0149) · [稳态](../../../../maintenance/repo-cleanup-audit.md#archive-0150) |
+| 320 · B04 B | [视频](../../../../maintenance/repo-cleanup-audit.md#archive-0097) | [接触表](motion/320-b04-10fps.png) | [车](../../../../maintenance/repo-cleanup-audit.md#archive-0125) · [舟](../../../../maintenance/repo-cleanup-audit.md#archive-0126) · [入暮](../../../../maintenance/repo-cleanup-audit.md#archive-0127) · [交汇](../../../../maintenance/repo-cleanup-audit.md#archive-0128) · [触卡](../../../../maintenance/repo-cleanup-audit.md#archive-0129) · [稳态](../../../../maintenance/repo-cleanup-audit.md#archive-0130) |
+| 390 · B04 B | [视频](motion/390-b04.mp4) | [接触表](motion/390-b04-10fps.png) | [车](../../../../maintenance/repo-cleanup-audit.md#archive-0167) · [舟](../../../../maintenance/repo-cleanup-audit.md#archive-0168) · [入暮](../../../../maintenance/repo-cleanup-audit.md#archive-0169) · [交汇](../../../../maintenance/repo-cleanup-audit.md#archive-0170) · [触卡](../../../../maintenance/repo-cleanup-audit.md#archive-0171) · [稳态](../../../../maintenance/repo-cleanup-audit.md#archive-0172) |
 
 1. 比较两档连续表的分路点亮、全景入暮、交汇和回执落印。交汇标记为 2.05 秒，另采 2.18 秒的双环扫出帧。A 档 3.04 秒落印，B 档 3.49 秒落印，C 档 1.44 秒由自动化验证。起印帧卡片已经落稳，可核对实体铜章的起始尺寸与角度。
 2. 庆典保留斜三季度视角。从开口观察下层货舟经过交叉格，上方实体桥面遮挡舟身。回执态恢复编辑视角。失败驶入段切向北侧入口，水面投影与舟的接触点使用同一坐标。
@@ -98,10 +98,10 @@ A、B 分别用 B01、B04 的合法见证盘面。MP4 为 30 fps，音轨用原 
 
 | 交汇扫出与起印 | 320 | 390 |
 | --- | --- | --- |
-| B01 双环扫出 | [图](screenshots/320-b01-burst-sweep.png) | [图](screenshots/390-b01-burst-sweep.png) |
-| B01 卡片落稳后的起印 | [图](screenshots/320-b01-stamp-start.png) | [图](screenshots/390-b01-stamp-start.png) |
-| B04 双环扫出 | [图](screenshots/320-b04-burst-sweep.png) | [图](screenshots/390-b04-burst-sweep.png) |
-| B04 卡片落稳后的起印 | [图](screenshots/320-b04-stamp-start.png) | [图](screenshots/390-b04-stamp-start.png) |
+| B01 双环扫出 | [图](../../../../maintenance/repo-cleanup-audit.md#archive-0098) | [图](../../../../maintenance/repo-cleanup-audit.md#archive-0140) |
+| B01 卡片落稳后的起印 | [图](../../../../maintenance/repo-cleanup-audit.md#archive-0113) | [图](../../../../maintenance/repo-cleanup-audit.md#archive-0155) |
+| B04 双环扫出 | [图](../../../../maintenance/repo-cleanup-audit.md#archive-0114) | [图](../../../../maintenance/repo-cleanup-audit.md#archive-0156) |
+| B04 卡片落稳后的起印 | [图](../../../../maintenance/repo-cleanup-audit.md#archive-0134) | [图](../../../../maintenance/repo-cleanup-audit.md#archive-0176) |
 
 ## 素材、同步与边界
 

@@ -3,7 +3,7 @@
 > **用途**：五类玩法（船舱拼装、拼合星图、星讯编织、陨石立交、星港编队）的选关与局内均已完成后，针对冷启动（Loading）与暖光船坞大厅（Home）开展成品质感与体验闭环升级。请 Codex 先**只读核对**本清单，确认现有测试、存档与素材边界后再分轮实施。  
 > **评审对象**：Godot 4.7.2 客户端启动与大厅实现（`godot/app/boot.gd`、`godot/scenes/loading/`、`godot/scenes/home/`）。  
 > **对照基准**：[产品宣言](../../../game-design/product/brainstorm/product-manifesto.md) · [大厅产品规则](../../../game-design/home/PRD.md) · [大厅操作流程](../../../game-design/home/lobby-flow.md) · [冷启动加载流程](../../../game-design/loading/flow.md) · [暖光船坞原画母版](../../../../art/backgrounds/home/lobby-master.md) · [大厅动效交接](../../../../art/motion/home/lobby-motion.md) · [Loading Godot 验收](../../loading/godot/README.md) · [Home Godot 验收](README.md) · [项目风格总纲](../../../../art/style-guide.md)  
-> **实看证据**：[home-390.png](home-390.png) · [warm-dock-final-320.webp](../client-motion/warm-dock-final-320.webp) · [states-390x844.webp](../../loading/runtime/states-390x844.webp) · [states-320x568.webp](../../loading/runtime/states-320x568.webp)
+> **实看证据**：[home-390.png](home-390.png) · [warm-dock-final-320.webp](../client-motion/warm-dock-final-320.webp) · [states-390x844.webp](../../../maintenance/repo-cleanup-audit.md#archive-0777) · [states-320x568.webp](../../../maintenance/repo-cleanup-audit.md#archive-0776)
 
 ---
 
@@ -75,7 +75,7 @@
   - `home.gd:123-128` 直接在 `(320, 826, 80, 45)` 斜贴 `recommend.png`，材质偏暗红褐泥色、边缘略生硬，且紧压「船舱拼装」铭牌右上铜边与右箭头。
   - 若扩展到五站动态续玩（「续玩 P12」等 4–6 字文案），原有斜小贴纸尺寸与位置均不适配上排/中排/右下四块铭牌。
 - **目标表现**：
-  - 参考既有微信图册 [states-390x844.webp](../../loading/runtime/states-390x844.webp) 的下挂式「续玩第 24 关」思路，升级为**端正挂靠在对应焦点主牌下沿**的精致小铜钉吊牌（深青或暖铜漆面 + 细金边 + 柔和投影），文字清晰居中，不压主牌铜边与箭头，且在五个站点挂点下均不遮挡核心建筑道具（如火箭门、小货车、桥洞灯）。
+  - 参考既有微信图册 [states-390x844.webp](../../../maintenance/repo-cleanup-audit.md#archive-0777) 的下挂式「续玩第 24 关」思路，升级为**端正挂靠在对应焦点主牌下沿**的精致小铜钉吊牌（深青或暖铜漆面 + 细金边 + 柔和投影），文字清晰居中，不压主牌铜边与箭头，且在五个站点挂点下均不遮挡核心建筑道具（如火箭门、小货车、桥洞灯）。
 - **请 Codex 确认**：
   1. 仓库内（`art/`、`assets/art/`、`spikes/working-dock-static/`）是否已有下挂式续玩/推荐副签的现成切件或绘制代码？
   2. 五个站点的主牌下沿空间在 `320×568` 和 `390×844` 两档是否都能无遮挡挂靠下挂式副签（特别是中间「陨石立交」牌下方是桥拱，右下「星港编队」下方是货车，需要检查精确像素余量）？

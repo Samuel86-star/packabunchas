@@ -6,7 +6,7 @@
 
 - [scene-source.ora](scene-source.ora) 是 1440×3463 可编辑画布。分开了水岸、固定设施、暖石板道、泊位、两段补底和默认隐藏的独立泊位灯。上、下边界为 0、3463，最后像素行 3462，逻辑周期 1731.5。2× 核心框参考为 `[0,359,1440,2560]`。
 - 四张 `source-bands/dock-*.png` 各自为 ImageGen 原生 1536×1024 新绘，以空泊位构图作为参考。对齐是新画片之间的坐标登记。贴桌与货物区域单独保护，避免叠接时同物件出现两次。首尾用连续画笔区的相邻行衔接。色彩调整只写进暖石板画层，其余材质各有自己的原画色。
-- `backfill_berth` 与 `backfill_railbed` 是透明画框内的补底。已合成在 `scene_tile.png` 中，回拼仅绘一次。货架、轮挡与帆布留在固定泊位层。空泊位使用单层底图和三段平铺核对。 [货架留底](../../../../docs/review/route/packing/tile-retained-rack.png) [工具留底](../../../../docs/review/route/packing/tile-retained-tools.png) [单层底图局部](../../../../docs/review/route/packing/tile-empty-berth-proof.png) [补底与遮挡单层](../../../../docs/review/route/packing/tile-independent-layers.png) [三段平铺](../../../../docs/review/route/packing/scene-three-tiles.png)
+- `backfill_berth` 与 `backfill_railbed` 是透明画框内的补底。已合成在 `scene_tile.png` 中，回拼仅绘一次。货架、轮挡与帆布留在固定泊位层。空泊位使用单层底图和三段平铺核对。 [货架留底](../../../../docs/maintenance/repo-cleanup-audit.md#archive-0834) [工具留底](../../../../docs/maintenance/repo-cleanup-audit.md#archive-0835) [单层底图局部](../../../../docs/maintenance/repo-cleanup-audit.md#archive-0832) [补底与遮挡单层](../../../../docs/maintenance/repo-cleanup-audit.md#archive-0833) [三段平铺](../../../../docs/maintenance/repo-cleanup-audit.md#archive-0831)
 - [rocket-paint-source.ora](rocket-paint-source.ora) 加载新绘透明船体的可编辑分层。分出固定外壳、活动舱板、未点亮玻璃、舱口内部及前景黄铜框。可动高光、灯芯和坡道在 [rocket-source.svg](rocket-source.svg) 的命名组内，独立于泊位背景。坡道使用完整落地双点。门框 `[1230,1481.25]`、坡脚 `[1119.375,1843.125]` 是 2× 图块世界锚点。
 - 独立[回拼清单](recompose-layers.json)记录裁框和层级。泊位灯供静态核对，当前按独立整灯切件保存，灯芯与灯罩的正式 Spine 分槽留给后续动效工程。
 - [整屏回拼证据](../../../../docs/review/route/packing/README.md)覆盖舱板、灯、坡道与门框各自的开关检查。

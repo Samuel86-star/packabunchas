@@ -1,6 +1,6 @@
 # 船舱拼装选关 · 装卸通道小样
 
-[无字底图](assembly-lane.png)依照[装卸通道布局图](assembly-lane-guide.png)制作。参照[星港选关](../starport-repeat-perimeter.png)的固定俯视、平铺边界与路灯层次，以及[首页](../../../../docs/review/home/client-motion/warm-dock-final.webp)的奶油白飞船和砖红鼻锥。内置 ImageGen 先绘制整条作业通道，再局部补左侧备货棚。[两轮提示词](prompt.txt)
+[无字底图](assembly-lane.png)依照[装卸通道布局图](assembly-lane-guide.png)制作。参照[星港选关](../starport-repeat-perimeter.png)的固定俯视、平铺边界与路灯层次，以及[首页](../../../../docs/maintenance/repo-cleanup-audit.md#archive-0722)的奶油白飞船和砖红鼻锥。内置 ImageGen 先绘制整条作业通道，再局部补左侧备货棚。[两轮提示词](prompt.txt)
 
 左侧备货棚整理货箱，右侧泊位接住短坡道，舱灯与上方泊位灯提示登船和发船准备。短坡道落在钢板泊位内，圆形关牌落在贯通的石板通道中。程序绘制贴近石板的导向线和关牌接地阴影。
 

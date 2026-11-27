@@ -20,6 +20,8 @@ B01–B04 在同一宿主按路线内进度解锁。规则沿用一期参数化�
 - 存档按 `packabunchas.wechat.bridge-preview.v1.<level>` 分关隔离。瞬时幽影、未提交转角、按压和浮层不入档；坏档先备份读回再允许覆盖，写入失败静默留待补写。
 - 首次具体一步免费；同签名回看免费。分享、广告与奖励恢复只有可注入账本测试，真实宿主能力未接入、未验证。
 
+> 下述微信原工程的命令属于历史复现。原文件可从 [保护标签归档](../../../maintenance/repo-cleanup-audit.md#查阅归档) 取回。
+
 ```sh
 node spikes/wechat-bridge/build.mjs
 node --test spikes/wechat-bridge/*.test.mjs

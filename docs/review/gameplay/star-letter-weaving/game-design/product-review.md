@@ -50,7 +50,7 @@
 【诊断】
 
 - **低保真。** “已接入 7/7”混淆“放上纸面”和“正确连接”；“可放预览”可能被理解为接缝正确。[Local：[局内过程状态](../../../../game-design/gameplay/star-letter-weaving/planning/board-states/board-states.md#L9-L25) · [低保真图](../../../../game-design/gameplay/star-letter-weaving/planning/board-states/board-states-design.png)]
-- **微信试玩。** 计数已变成“7/7 已摆”，虚影文字已删除。可放虚影仍用绿色，正确接点也使用绿色；虚影的 `valid` 只来自几何 `fits`，不检查符号与连通。[Local：[试玩计数](../../../../../spikes/wechat-signal/presentation.js#L208-L209) · [虚影与接缝着色](../../../../../demo/phase-one/slice-view.js#L161-L191) · [落点判定](../../../../../demo/phase-one/slice-input.js#L50-L63)]
+- **微信试玩。** 计数已变成“7/7 已摆”，虚影文字已删除。可放虚影仍用绿色，正确接点也使用绿色；虚影的 `valid` 只来自几何 `fits`，不检查符号与连通。[Local：[试玩计数](../../../../maintenance/repo-cleanup-audit.md#archive-1330) · [虚影与接缝着色](../../../../../demo/phase-one/slice-view.js#L161-L191) · [落点判定](../../../../../demo/phase-one/slice-input.js#L50-L63)]
 - **证据边界。** 绿色是否会被玩家理解为“接对了”，仍是待试玩验证的风险，不是已证实的人类误读。
 
 【极简重构方案】
@@ -78,7 +78,7 @@
 
 【诊断】
 
-- **S01。** “用同样的方法，接上最后一张”要求玩家回忆上一句，没有直接说明当前判断。[Local：[试玩首教](../../../../../spikes/wechat-signal/tutorial.js#L2-L8)]
+- **S01。** “用同样的方法，接上最后一张”要求玩家回忆上一句，没有直接说明当前判断。[Local：[试玩首教](../../../../maintenance/repo-cleanup-audit.md#archive-1412)]
 - **S02。** 试玩已经使用“先选一张卡，再点『转向』”，动作明确。长解释主要留在低保真，不应把试玩误判为仍存在同一问题。
 - **断开反馈。** S01 的“还没贴上，拖这张卡再试”仍缺少明确贴齐动作，与第 3 项一起修改。
 
@@ -109,9 +109,9 @@
 
 【诊断】
 
-- `preview.valid === false` 时提示“这里放不下，再拖一次”；没有虚影时提示“纸卡回到原位，再拖一次”。两句都没有告诉玩家该换空位还是拖回纸面。[Local：[拖放反馈](../../../../../spikes/wechat-signal/runtime.js#L337-L346)]
+- `preview.valid === false` 时提示“这里放不下，再拖一次”；没有虚影时提示“纸卡回到原位，再拖一次”。两句都没有告诉玩家该换空位还是拖回纸面。[Local：[拖放反馈](../../../../maintenance/repo-cleanup-audit.md#archive-1410)]
 - `fits()` 的 `false` 在当前拖放路径中表示重叠，但 `TouchEnd` 不一定收到最后一次移动。上一帧可保留重叠虚影，随后手指直接在纸外松手；共用输入按最终位置拒绝，运行层却可能按旧虚影报错原因。不能直接拿两个旧分支映射新文案。[Local：[几何 fits](../../../../../demo/fusion-lab/signal-rules.js#L36-L41) · [松手判定](../../../../../demo/phase-one/slice-input.js#L65-L81)]
-- S01 断开仍使用“拖这张卡再试”；一格或多格接触也共用“让两对图案都对齐”，没有区分实际问题。[Local：[首教落位反馈](../../../../../spikes/wechat-signal/tutorial.js#L30-L49)]
+- S01 断开仍使用“拖这张卡再试”；一格或多格接触也共用“让两对图案都对齐”，没有区分实际问题。[Local：[首教落位反馈](../../../../maintenance/repo-cleanup-audit.md#archive-1412)]
 
 【极简重构方案】
 
@@ -150,9 +150,9 @@
 
 【诊断】
 
-- “下一步免费”是五字按钮。观察层使用硬编码泛句；关系层多数时候复述规则，没有优先使用逐关提示配置。[Local：[试玩信签](../../../../../spikes/wechat-signal/presentation.js#L220-L249) · [S01–S04 提示配置](../../../../../demo/phase-one/signal-levels.js#L16-L62)]
+- “下一步免费”是五字按钮。观察层使用硬编码泛句；关系层多数时候复述规则，没有优先使用逐关提示配置。[Local：[试玩信签](../../../../maintenance/repo-cleanup-audit.md#archive-1330) · [S01–S04 提示配置](../../../../../demo/phase-one/signal-levels.js#L16-L62)]
 - 静态逐关文案缺少启用条件。S03 开局只有两张、一组，不能直接显示“数数七张分成几组”或“把两组接成一组”。目标移动、收回或失效时，应回退到当前关系；目标仅移出视野不算失效。[Local：[S03 初局](../../../../../demo/phase-one/signal-levels.js#L39-L51) · [现行提示规格](../../../../game-design/gameplay/star-letter-weaving/planning/hint-drawer/hint-drawer.md#L45-L59)]
-- 改盘后旧步骤失效会回到关系层；没有可靠一步时保留免费帮助。这两个行为保持，不重写提示求解器。[Local：[失效回退](../../../../../spikes/wechat-signal/runtime.js#L163-L179)]
+- 改盘后旧步骤失效会回到关系层；没有可靠一步时保留免费帮助。这两个行为保持，不重写提示求解器。[Local：[失效回退](../../../../maintenance/repo-cleanup-audit.md#archive-1410)]
 - 当前试玩没有广告入口。视频异常、广告日额度和补领全部归入后置候选，不作为本轮验收项。[Local：[试玩覆盖](../README.md#L22-L30)]
 - 提示保存异常还涉及未决指引快照，不能只改一句“保存失败”。处理规则见第 7 项。
 
@@ -216,7 +216,7 @@ S05–S22 逐关压缩现有配置，并补同样的启用条件。每句都要�
 
 【诊断】
 
-- 译读失败已经在纸面定位，保持现状。分组提示仍逐组复述张数；视觉已有组号和轮廓时，这些张数不是首要信息。[Local：[分组反馈](../../../../../spikes/wechat-signal/presentation.js#L93-L114)]
+- 译读失败已经在纸面定位，保持现状。分组提示仍逐组复述张数；视觉已有组号和轮廓时，这些张数不是首要信息。[Local：[分组反馈](../../../../maintenance/repo-cleanup-audit.md#archive-1330)]
 - 试玩完成按钮“收好来信，返回选关”超过四字；正式低保真的“收好成果，返回航线”也过长。两者去向不同，不能共用一个按钮文案。
 - 共用 `readFeedback()` 的成功分支写着“真实排布已保存”，但规则检查先于保存确认。该句需要移除保存承诺，避免其他调用方提前展示已保存。[Local：[译读反馈](../../../../../demo/fusion-lab/signal-rules.js#L5-L23)]
 
@@ -251,8 +251,8 @@ S05–S22 逐关压缩现有配置，并补同样的启用条件。每句都要�
 【诊断】
 
 - **低保真。** 确认框同时列出多项记录，主要损失不够突出。
-- **微信试玩。** 文案已缩成“本局摆卡将清空，提示记录保留”，但没有明确说明成果保留、提示次数不重置；视觉上突出的是“确认重玩”，不是安全的“取消”。[Local：[试玩确认框](../../../../../spikes/wechat-signal/presentation.js#L273-L278)]
-- 试玩菜单另有七字按钮“保存并返回选关”。[Local：[试玩菜单](../../../../../spikes/wechat-signal/presentation.js#L284-L292)]
+- **微信试玩。** 文案已缩成“本局摆卡将清空，提示记录保留”，但没有明确说明成果保留、提示次数不重置；视觉上突出的是“确认重玩”，不是安全的“取消”。[Local：[试玩确认框](../../../../maintenance/repo-cleanup-audit.md#archive-1330)]
+- 试玩菜单另有七字按钮“保存并返回选关”。[Local：[试玩菜单](../../../../maintenance/repo-cleanup-audit.md#archive-1330)]
 
 【极简重构方案】
 
@@ -366,7 +366,7 @@ S05–S22 逐关压缩现有配置，并补同样的启用条件。每句都要�
 
 【诊断】
 
-当前渲染入口会清空全部热区，并且只渲染 `issue`、`pending`、`panel` 中的一个分支，结构上不会叠加弹窗。实际问题是：退出保存失败会盖住棋盘；来信保存或返航失败时，错误卡替换来信；重玩失败切到通用阻断层。[Local：[浮层渲染](../../../../../spikes/wechat-signal/presentation.js#L253-L295)]
+当前渲染入口会清空全部热区，并且只渲染 `issue`、`pending`、`panel` 中的一个分支，结构上不会叠加弹窗。实际问题是：退出保存失败会盖住棋盘；来信保存或返航失败时，错误卡替换来信；重玩失败切到通用阻断层。[Local：[浮层渲染](../../../../maintenance/repo-cleanup-audit.md#archive-1330)]
 
 保存成果期间禁止改盘是必要的事务保护，不是过度设计。需要改的是遮挡和上下文丢失，不是简单取消所有阻断。
 
@@ -431,7 +431,7 @@ S05–S22 逐关压缩现有配置，并补同样的启用条件。每句都要�
 | `npm --prefix demo test` | 950 通过，0 失败 |
 | `demo/tests/phase-one-opening-browser.mjs` | 本机 Chromium 经回环服务运行，7 组通过，页面错误 0 |
 
-正式故障矩阵在 [微信适配测试](../../../../../spikes/wechat-signal/runtime.test.mjs) 和 [保存模型回归](../../../../../demo/tests/phase-one-signal-resume.test.js)。初轮测试发现旧存档签名包含提示文案、旧反馈断言仍从文案取纸卡编号。最终实现保留签名，接缝测试改为直接核对实际标记坐标并继续断言新文案。
+正式故障矩阵在 [微信适配测试](../../../../maintenance/repo-cleanup-audit.md#archive-1411) 和 [保存模型回归](../../../../../demo/tests/phase-one-signal-resume.test.js)。初轮测试发现旧存档签名包含提示文案、旧反馈断言仍从文案取纸卡编号。最终实现保留签名，接缝测试改为直接核对实际标记坐标并继续断言新文案。
 
 已打开三档屏幕的 Chromium Canvas 代表截图。抽查了中性落点、信签、重玩确认、退出失败、来信保存失败和收信返回未确认。截图在临时目录 `/private/tmp/star-ux-canvas.jXEGKJ`。适配层采用隔离内存存档和模拟安全区。微信设备字体、实际触区、手感和真人理解待验。
 
@@ -489,6 +489,8 @@ S05–S22 逐关压缩现有配置，并补同样的启用条件。每句都要�
 ## 整改前的程序证据
 
 2026-11-10 在仓库根目录执行：
+
+> 下述微信原工程的命令属于历史复现。原文件可从 [保护标签归档](../../../../maintenance/repo-cleanup-audit.md#查阅归档) 取回。
 
 ```sh
 node spikes/wechat-signal/build.mjs

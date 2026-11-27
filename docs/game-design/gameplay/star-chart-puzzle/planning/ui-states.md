@@ -42,7 +42,7 @@
 | 首教回看 | `teaching-menu`、`teaching-rules`、`teaching-review` | 菜单与已遇教学 | 不改原局、历史或辅助。 |
 | 五步说明 | `guide-1-reference`～`guide-5-hint` · [说明](session-menu/session-menu.md#五步玩法说明) | 看全图／选片翻页／旋转／拖放撤销／提示。横滑翻页，只读页点与 1/5～5/5 同排同步。 | 任一步关闭均回到原局。 |
 
-详见[首教与回看](onboarding/onboarding.md)、[五步说明](session-menu/session-menu.md#五步玩法说明)。
+详见[首教与回看](onboarding/onboarding.md)、[五步说明](session-menu/session-menu.md#五步玩法说明)及[五步说明低保真](session-menu/gameplay-guide-lowfi.png)。
 
 ## 4. 提示会话
 

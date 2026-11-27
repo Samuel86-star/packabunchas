@@ -4,17 +4,17 @@
 
 ## 画面与实际操作
 
-[四画面同步视频](packing-route-p5-synced.mp4) 从左到右是 **P18 390×844、P18 320×568、P24 390×844、P24 320×568**。两档按原像素显示，小屏下方填空。视频为 20 fps、49 帧、2.45 秒，使用手动游戏时钟逐帧截图后编码。游戏时间覆盖返回航线并将船坞拖入视野后的 0–2400 ms。
+[四画面同步视频](../../../../maintenance/repo-cleanup-audit.md#archive-0828) 从左到右是 **P18 390×844、P18 320×568、P24 390×844、P24 320×568**。两档按原像素显示，小屏下方填空。视频为 20 fps、49 帧、2.45 秒，使用手动游戏时钟逐帧截图后编码。游戏时间覆盖返回航线并将船坞拖入视野后的 0–2400 ms。
 
 | 同状态实采 | 390×844 | 320×568 |
 | --- | --- | --- |
-| P18 首次完成，仅推进一格，下一关 P19 | [300 ms](390-p18-advance.png) | [300 ms](320-p18-advance.png) |
-| P24 首次完成，章节 2 合拢点灯，下一关 P25 | [300 ms](390-p24-advance.png) | [300 ms](320-p24-advance.png) |
-| P24 合拢轨道 | [1200 ms](390-p24-close.png) | [1200 ms](320-p24-close.png) |
-| P24 已点灯，转入低亮待机 | [2400 ms](390-p24-stable.png) | [2400 ms](320-p24-stable.png) |
-| P24 减少动态效果 | [稳定完成态](390-p24-reduced-stable.png) | [稳定完成态](320-p24-reduced-stable.png) |
+| P18 首次完成，仅推进一格，下一关 P19 | [300 ms](../../../../maintenance/repo-cleanup-audit.md#archive-0822) | [300 ms](../../../../maintenance/repo-cleanup-audit.md#archive-0817) |
+| P24 首次完成，章节 2 合拢点灯，下一关 P25 | [300 ms](../../../../maintenance/repo-cleanup-audit.md#archive-0823) | [300 ms](../../../../maintenance/repo-cleanup-audit.md#archive-0818) |
+| P24 合拢轨道 | [1200 ms](../../../../maintenance/repo-cleanup-audit.md#archive-0824) | [1200 ms](../../../../maintenance/repo-cleanup-audit.md#archive-0819) |
+| P24 已点灯，转入低亮待机 | [2400 ms](../../../../maintenance/repo-cleanup-audit.md#archive-0826) | [2400 ms](../../../../maintenance/repo-cleanup-audit.md#archive-0821) |
+| P24 减少动态效果 | [稳定完成态](../../../../maintenance/repo-cleanup-audit.md#archive-0825) | [稳定完成态](../../../../maintenance/repo-cleanup-audit.md#archive-0820) |
 
-[减动效同泊位双尺寸对照](packing-route-p5-reduced.png)
+[减动效同泊位双尺寸对照](../../../../maintenance/repo-cleanup-audit.md#archive-0827)
 
 P24 默认焦点在 P25，章节 2 船坞位于屏幕下方。补充测试确认先等待 1000 ms 时，地图偏移不变、船坞时间仍为 `null`；真实向上拖动地图使其出现后，船坞才从 `0` 开始。勾记和下一关解锁在返回时发生，不随船坞等待重播。详见 [屏外等待检查](offscreen-wait.json)。
 

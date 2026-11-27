@@ -7,7 +7,7 @@ Godot 的大厅「设置」、选关菜单、P01 局内菜单与重玩确认使�
 本目录下列图片与采集记录来自此前客户端，保留当时的素材与数据；其中旧设置子页不能作为新版菜单的现行画面或验收基准。
 
 - [此前采集图册](index.html)
-- [封面](cover.png)
+- [封面](../../../maintenance/repo-cleanup-audit.md#archive-0084)
 - [状态图](states-sheet.png)：5 个真实状态，390 × 844。
 - [尺寸图](sizes-sheet.png)：同一批状态在 390 × 844 和 320 × 568 下分别采集。
 - [采集记录与图片校验值](../../shared/screenshots.json)

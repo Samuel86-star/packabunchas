@@ -10,10 +10,10 @@
 
 | 必保部件 | 依据 | Godot 实帧 |
 | --- | --- | --- |
-| 暮紫石坪、青蓝水岸、木箱推车、暖窗站棚与信号灯塔 | [星港站台](../../../../../art/concepts/starport-convoy/board/style-anchor-concept.png) · [星港选关](../../../../../art/concepts/route/starport-level-select-final.png) | [390 选关](screenshots/390-c01-return-route.png) · [390 进局](screenshots/390-c24-opening.png) |
+| 暮紫石坪、青蓝水岸、木箱推车、暖窗站棚与信号灯塔 | [星港站台](../../../../../art/concepts/starport-convoy/board/style-anchor-concept.png) · [星港选关](../../../../../art/concepts/route/starport-level-select-final.png) | [390 选关](../../../../maintenance/repo-cleanup-audit.md#archive-0705) · [390 进局](screenshots/390-c24-opening.png) |
 | 深青缝线导航、暖纸目标与说明、暖棕双行操作台 | [陨石立交](../../../../../art/concepts/bridge-workshop/board/style-anchor-concept.png) · [星港局内母版](../../../../game-design/gameplay/starport-convoy/ui-art/board.png) | [320 全屏](screenshots/320-c24-opening.png) · [390 全屏](screenshots/390-c24-opening.png) |
 | 奶油漆×黄铜敞篷车、短绒伙伴、动态编号、闭合磨砂铜框 | [星港局内母版](../../../../game-design/gameplay/starport-convoy/ui-art/board.png) | [320 原像素](screenshots/320-pixel-review.png) · [390 原像素](screenshots/390-pixel-review.png) |
-| 银蓝新轨、古铜旧轨、二进一出、木箱、暖灯出口与绿灯放行 | [规格第三节](../../../../game-design/gameplay/starport-convoy/ui-art/godot-art-direction.md#三棋盘核心元素与操作语义规范) | [320 完整轨路](screenshots/320-c24-route-interfaces.png) · [390 完整轨路](screenshots/390-c24-route-interfaces.png) |
+| 银蓝新轨、古铜旧轨、二进一出、木箱、暖灯出口与绿灯放行 | [规格第三节](../../../../game-design/gameplay/starport-convoy/ui-art/godot-art-direction.md#三棋盘核心元素与操作语义规范) | [320 完整轨路](../../../../maintenance/repo-cleanup-audit.md#archive-0646) · [390 完整轨路](../../../../maintenance/repo-cleanup-audit.md#archive-0715) |
 
 背景、货箱、伙伴、出口和铜章采用独立切件，网格、轨道、箭头与文案由题面驱动。场景由四段原生 1536×1024 的 ImageGen 绘画按原像素裁接成 1440×3116，水岸与轨道接缝对齐，局部轨条仅缩窄。左岸运河用低亮度青蓝波光，木箱、系缆桩与站棚仍是独立可读的场景部件。 [1440×3116 原画](../../../../../art/backgrounds/starport-convoy/convoy_yard_workshop@2x.png) · [底稿、提示词与切件来源](../../../../../art/ui/starport-convoy/README.md)
 
@@ -22,16 +22,16 @@
 | 状态 | 320×568 @2× | 390×844 @2× |
 | --- | --- | --- |
 | C01 首教 | [开局](screenshots/320-c01-opening.png) | [开局](screenshots/390-c01-opening.png) |
-| C02 首次汇口 | [开局](screenshots/320-c02-opening.png) | [开局](screenshots/390-c02-opening.png) |
+| C02 首次汇口 | [开局](../../../../maintenance/repo-cleanup-audit.md#archive-0640) | [开局](../../../../maintenance/repo-cleanup-audit.md#archive-0709) |
 | C24 三艇预算关 | [开局](screenshots/320-c24-opening.png) | [开局](screenshots/390-c24-opening.png) |
-| C24 操作 | [铺轨预览](screenshots/320-c24-rail-preview.png) · [拆除激活](screenshots/320-c24-erase.png) | [铺轨预览](screenshots/390-c24-rail-preview.png) · [拆除激活](screenshots/390-c24-erase.png) |
-| C17 超额 | [预计 6/5](screenshots/320-c17-budget.png) | [预计 6/5](screenshots/390-c17-budget.png) |
-| 同步试运行 | [C02 行驶](screenshots/320-c02-trial-running.png) · [C24 单步](screenshots/320-c24-single-step.png) | [C02 行驶](screenshots/390-c02-trial-running.png) · [C24 单步](screenshots/390-c24-single-step.png) |
-| C02 同拍冲突 | [失败](screenshots/320-c02-failure.png) · [定位问题](screenshots/320-c02-find-problem.png) · [查来路](screenshots/320-c02-check-approaches.png) | [失败](screenshots/390-c02-failure.png) · [定位问题](screenshots/390-c02-find-problem.png) · [查来路](screenshots/390-c02-check-approaches.png) |
-| 只读复盘 | [上次试运行](screenshots/320-c02-previous-trial.png) | [上次试运行](screenshots/390-c02-previous-trial.png) |
-| 三层提示 | [观察](screenshots/320-c01-hint-1.png) · [关系](screenshots/320-c01-hint-2.png) · [具体一步](screenshots/320-c01-hint-3.png) | [观察](screenshots/390-c01-hint-1.png) · [关系](screenshots/390-c01-hint-2.png) · [具体一步](screenshots/390-c01-hint-3.png) |
-| 共用菜单与玩法说明 | [局内菜单](screenshots/320-c01-menu.png) · [铺轨](screenshots/320-c01-guide.png) · [汇口](screenshots/320-c01-guide-2.png) · [归队](screenshots/320-c01-guide-3.png) | [局内菜单](screenshots/390-c01-menu.png) · [铺轨](screenshots/390-c01-guide.png) · [汇口](screenshots/390-c01-guide-2.png) · [归队](screenshots/390-c01-guide-3.png) |
-| 回执稳态与返航 | [落印](screenshots/320-a-stamp-settled.png) · [减动效](screenshots/320-c01-reduced-result.png) · [点绿](screenshots/320-c01-return-signal.png) · [C02 解锁](screenshots/320-c01-return-route.png) | [落印](screenshots/390-a-stamp-settled.png) · [减动效](screenshots/390-c01-reduced-result.png) · [点绿](screenshots/390-c01-return-signal.png) · [C02 解锁](screenshots/390-c01-return-route.png) |
+| C24 操作 | [铺轨预览](../../../../maintenance/repo-cleanup-audit.md#archive-0645) · [拆除激活](../../../../maintenance/repo-cleanup-audit.md#archive-0644) | [铺轨预览](../../../../maintenance/repo-cleanup-audit.md#archive-0714) · [拆除激活](../../../../maintenance/repo-cleanup-audit.md#archive-0713) |
+| C17 超额 | [预计 6/5](../../../../maintenance/repo-cleanup-audit.md#archive-0643) | [预计 6/5](../../../../maintenance/repo-cleanup-audit.md#archive-0712) |
+| 同步试运行 | [C02 行驶](../../../../maintenance/repo-cleanup-audit.md#archive-0642) · [C24 单步](../../../../maintenance/repo-cleanup-audit.md#archive-0647) | [C02 行驶](../../../../maintenance/repo-cleanup-audit.md#archive-0711) · [C24 单步](../../../../maintenance/repo-cleanup-audit.md#archive-0716) |
+| C02 同拍冲突 | [失败](screenshots/320-c02-failure.png) · [定位问题](../../../../maintenance/repo-cleanup-audit.md#archive-0639) · [查来路](../../../../maintenance/repo-cleanup-audit.md#archive-0638) | [失败](screenshots/390-c02-failure.png) · [定位问题](../../../../maintenance/repo-cleanup-audit.md#archive-0708) · [查来路](../../../../maintenance/repo-cleanup-audit.md#archive-0707) |
+| 只读复盘 | [上次试运行](../../../../maintenance/repo-cleanup-audit.md#archive-0641) | [上次试运行](../../../../maintenance/repo-cleanup-audit.md#archive-0710) |
+| 三层提示 | [观察](../../../../maintenance/repo-cleanup-audit.md#archive-0632) · [关系](../../../../maintenance/repo-cleanup-audit.md#archive-0633) · [具体一步](../../../../maintenance/repo-cleanup-audit.md#archive-0634) | [观察](../../../../maintenance/repo-cleanup-audit.md#archive-0701) · [关系](../../../../maintenance/repo-cleanup-audit.md#archive-0702) · [具体一步](../../../../maintenance/repo-cleanup-audit.md#archive-0703) |
+| 共用菜单与玩法说明 | [局内菜单](../../../../maintenance/repo-cleanup-audit.md#archive-0635) · [铺轨](../../../../maintenance/repo-cleanup-audit.md#archive-0631) · [汇口](../../../../maintenance/repo-cleanup-audit.md#archive-0629) · [归队](../../../../maintenance/repo-cleanup-audit.md#archive-0630) | [局内菜单](../../../../maintenance/repo-cleanup-audit.md#archive-0704) · [铺轨](../../../../maintenance/repo-cleanup-audit.md#archive-0700) · [汇口](../../../../maintenance/repo-cleanup-audit.md#archive-0698) · [归队](../../../../maintenance/repo-cleanup-audit.md#archive-0699) |
+| 回执稳态与返航 | [落印](../../../../maintenance/repo-cleanup-audit.md#archive-0626) · [减动效](screenshots/320-c01-reduced-result.png) · [点绿](../../../../maintenance/repo-cleanup-audit.md#archive-0637) · [C02 解锁](../../../../maintenance/repo-cleanup-audit.md#archive-0636) | [落印](../../../../maintenance/repo-cleanup-audit.md#archive-0662) · [减动效](screenshots/390-c01-reduced-result.png) · [点绿](../../../../maintenance/repo-cleanup-audit.md#archive-0706) · [C02 解锁](../../../../maintenance/repo-cleanup-audit.md#archive-0705) |
 
 ## 原像素与逻辑坐标
 
@@ -64,10 +64,10 @@
 
 | 档位 | 30 fps MP4 | 10 fps 按时序接触表 | 关键帧 |
 | --- | --- | --- | --- |
-| A · 320 · C01 首通 2.95 s | [播放](motion/320-a.mp4) | [接触表](motion/320-a-10fps.png) | [通电初段](screenshots/320-a-wave-early.png) · [通电后段](screenshots/320-a-wave-late.png) · [发车](screenshots/320-a-key-04.png) · [回位](screenshots/320-a-receding.png) · [落印](screenshots/320-a-seal-contact.png) |
-| A · 390 · C01 首通 2.95 s | [播放](motion/390-a.mp4) | [接触表](motion/390-a-10fps.png) | [通电初段](screenshots/390-a-wave-early.png) · [通电后段](screenshots/390-a-wave-late.png) · [发车](screenshots/390-a-key-04.png) · [回位](screenshots/390-a-receding.png) · [落印](screenshots/390-a-seal-contact.png) |
-| B · 390 · C24 终章 3.55 s | [播放](motion/390-b.mp4) | [接触表](motion/390-b-10fps.png) | [三艇连挂](screenshots/390-b-key-02.png) · [发车](screenshots/390-b-key-03.png) · [夜空与灯链](screenshots/390-b-sky-lights.png) · [星桥列车](screenshots/390-b-sky-train.png) · [落印](screenshots/390-b-seal-contact.png) |
-| C · 390 · C02 重玩 1.45 s | [播放](motion/390-c.mp4) | [接触表](motion/390-c-10fps.png) | [轻量发车](screenshots/390-c-key-03.png) · [纸卡落稳](screenshots/390-c-paper-rest.png) · [落印](screenshots/390-c-seal-contact.png) |
+| A · 320 · C01 首通 2.95 s | [播放](../../../../maintenance/repo-cleanup-audit.md#archive-0612) | [接触表](motion/320-a-10fps.png) | [通电初段](../../../../maintenance/repo-cleanup-audit.md#archive-0627) · [通电后段](../../../../maintenance/repo-cleanup-audit.md#archive-0628) · [发车](../../../../maintenance/repo-cleanup-audit.md#archive-0616) · [回位](../../../../maintenance/repo-cleanup-audit.md#archive-0621) · [落印](../../../../maintenance/repo-cleanup-audit.md#archive-0624) |
+| A · 390 · C01 首通 2.95 s | [播放](motion/390-a.mp4) | [接触表](motion/390-a-10fps.png) | [通电初段](../../../../maintenance/repo-cleanup-audit.md#archive-0663) · [通电后段](../../../../maintenance/repo-cleanup-audit.md#archive-0664) · [发车](../../../../maintenance/repo-cleanup-audit.md#archive-0652) · [回位](../../../../maintenance/repo-cleanup-audit.md#archive-0657) · [落印](../../../../maintenance/repo-cleanup-audit.md#archive-0660) |
+| B · 390 · C24 终章 3.55 s | [播放](motion/390-b.mp4) | [接触表](motion/390-b-10fps.png) | [三艇连挂](../../../../maintenance/repo-cleanup-audit.md#archive-0666) · [发车](../../../../maintenance/repo-cleanup-audit.md#archive-0667) · [夜空与灯链](../../../../maintenance/repo-cleanup-audit.md#archive-0678) · [星桥列车](../../../../maintenance/repo-cleanup-audit.md#archive-0679) · [落印](../../../../maintenance/repo-cleanup-audit.md#archive-0676) |
+| C · 390 · C02 重玩 1.45 s | [播放](motion/390-c.mp4) | [接触表](motion/390-c-10fps.png) | [轻量发车](../../../../maintenance/repo-cleanup-audit.md#archive-0685) · [纸卡落稳](../../../../maintenance/repo-cleanup-audit.md#archive-0689) · [落印](../../../../maintenance/repo-cleanup-audit.md#archive-0693) |
 
 图册包含 113 张全屏静帧、2 张原像素拼图和 4 张合计 123 格的接触表。MP4 将 Godot 实际触发的声音时标与随包 WAV 混合，片尾保留约 0.34 s 稳态。普通首通为 A，显式标记的 C02／08／12／17／24 首通为 B，重玩为 C。「减少动态效果」直接显示稳态回执。 [十条 WAV 与校验](../../../../../art/motion/starport-convoy/audio/manifest.json)
 
@@ -77,7 +77,7 @@
 | --- | --- |
 | 冲击波连续 | A/B 使用暖金与翠金双径向光环，C 使用单径向层。冲击波出自 [连续径向 Shader](../../../../../godot/scenes/starport-convoy/convoy_theatre.gdshader)，双尺寸接触表可逐帧核对。 |
 | 尾迹收尖 | 发车车首有实体灯和暖色光晕，车尾为沿弧线收尖的星尘。看 A 约 1.6–1.9 s 与 C 约 0.6–0.8 s。 |
-| 光束羽化 | A/B 的八道站棚光束横向和端部衰减。看 [B 档的发车峰帧](screenshots/390-b-key-03.png)。 |
+| 光束羽化 | A/B 的八道站棚光束横向和端部衰减。看 [B 档的发车峰帧](../../../../maintenance/repo-cleanup-audit.md#archive-0667)。 |
 | 纸卡先落，实体章后落 | [动效回归](../../../../../godot/tests/convoy_motion_test.gd)验证卡位与铜章触点，四段均实测纸卡落稳后静置 120 ms 才出现铜章。触纸时标为 A 2.88 s、B 3.48 s、C 1.28 s。跳过自 0.15 s 开放，关闭触区后留 0.15 s 空窗。 |
 | 亮部保持景深 | 逐帧统计满足 R、G、B 均 ≥247 的像素，单帧上限 0.2%。实测逐段记录见 [逐段扫描](measurements.json) |
 
@@ -110,18 +110,18 @@ python3 -B godot/tools/package_convoy_capture.py /tmp/convoy-r2-320 /tmp/convoy-
 | --- | --- | --- |
 | P0-1 七列边格 | 铜框移至格网外，七行七列等宽等高。 | [320 原像素](screenshots/320-pixel-review.png) · [390 原像素](screenshots/390-pixel-review.png) |
 | P0-2 出口字形 | 拱门完整在格内，铭牌用 CanvasText 实时绘制「出口」。 | [320 C24](screenshots/320-c24-opening.png) · [390 原像素](screenshots/390-pixel-review.png) |
-| P0-3 先卡后章 | A 纸卡 2.70 s 落稳，2.82 s 见章，2.88 s 触纸。B 为 3.30／3.42／3.48 s。C 保留 1.45 s 总长与 1.28 s 触纸，纸卡提前至 1.13 s 落稳。 | [A 落稳](screenshots/390-a-paper-rest.png) · [A 章前](screenshots/390-a-seal-before.png) · [A 章首现](screenshots/390-a-seal-first.png) · [四段时标](measurements.json) |
-| P0-4 通电、绿灯与余韵 | 暖金高亮沿实际行车路径前进，出口绿灯带可见灯晕。暮幕在 0.65 s 达到 0.78，A 用退场轨、回位和星尘延续 2.10–2.50 s。 | [320 A 连续帧](motion/320-a-10fps.png) · [390 A 回位](screenshots/390-a-receding.png) |
+| P0-3 先卡后章 | A 纸卡 2.70 s 落稳，2.82 s 见章，2.88 s 触纸。B 为 3.30／3.42／3.48 s。C 保留 1.45 s 总长与 1.28 s 触纸，纸卡提前至 1.13 s 落稳。 | [A 落稳](../../../../maintenance/repo-cleanup-audit.md#archive-0656) · [A 章前](../../../../maintenance/repo-cleanup-audit.md#archive-0659) · [A 章首现](../../../../maintenance/repo-cleanup-audit.md#archive-0661) · [四段时标](measurements.json) |
+| P0-4 通电、绿灯与余韵 | 暖金高亮沿实际行车路径前进，出口绿灯带可见灯晕。暮幕在 0.65 s 达到 0.78，A 用退场轨、回位和星尘延续 2.10–2.50 s。 | [320 A 连续帧](motion/320-a-10fps.png) · [390 A 回位](../../../../maintenance/repo-cleanup-audit.md#archive-0657) |
 | P1-5 新轨枕木 | 弯轨按弧长步长取样，枕木沿法向，钢轨格界对缝。 | [320 原像素](screenshots/320-pixel-review.png) · [390 原像素](screenshots/390-pixel-review.png) |
-| P1-6 发车爆点和星桥 | 增加可分辨星尘与金箔、渐尖尾迹和轻烟。原生绘制分层实测 A 峰帧 80 个、C 峰帧 32 个独立可见粒子。B 先铺深蓝夜空与灯链，再驶入列车。 | [B 发车](screenshots/390-b-key-03.png) · [夜空](screenshots/390-b-sky-lights.png) · [星桥列车](screenshots/390-b-sky-train.png) |
-| P1-7 按钮扫光 | 宽幅暖金柔光限制在返航按钮内，峰值透明度系数 0.33。 | [320 峰帧](screenshots/320-a-return-sheen.png) · [390 峰帧](screenshots/390-a-return-sheen.png) |
-| P1-8 底栏空行／重复 | 试运行与失败态收起无控件的工具行，第三层提示只有一个「收起提示」。 | [390 失败](screenshots/390-c02-failure.png) · [390 三层提示](screenshots/390-c01-hint-3.png) |
-| P1-9 短棋盘 | 铜框随 C01、C02 格网大小收拢，局内阶段共用同一格网坐标。 | [390 C01](screenshots/390-c01-opening.png) · [390 C02](screenshots/390-c02-opening.png) |
+| P1-6 发车爆点和星桥 | 增加可分辨星尘与金箔、渐尖尾迹和轻烟。原生绘制分层实测 A 峰帧 80 个、C 峰帧 32 个独立可见粒子。B 先铺深蓝夜空与灯链，再驶入列车。 | [B 发车](../../../../maintenance/repo-cleanup-audit.md#archive-0667) · [夜空](../../../../maintenance/repo-cleanup-audit.md#archive-0678) · [星桥列车](../../../../maintenance/repo-cleanup-audit.md#archive-0679) |
+| P1-7 按钮扫光 | 宽幅暖金柔光限制在返航按钮内，峰值透明度系数 0.33。 | [320 峰帧](../../../../maintenance/repo-cleanup-audit.md#archive-0622) · [390 峰帧](../../../../maintenance/repo-cleanup-audit.md#archive-0658) |
+| P1-8 底栏空行／重复 | 试运行与失败态收起无控件的工具行，第三层提示只有一个「收起提示」。 | [390 失败](screenshots/390-c02-failure.png) · [390 三层提示](../../../../maintenance/repo-cleanup-audit.md#archive-0703) |
+| P1-9 短棋盘 | 铜框随 C01、C02 格网大小收拢，局内阶段共用同一格网坐标。 | [390 C01](screenshots/390-c01-opening.png) · [390 C02](../../../../maintenance/repo-cleanup-audit.md#archive-0709) |
 | P1-10 场景底图 | 四段原生 1536 px 宽的新原画，水岸拓宽，去掉橙色碎点并保留系缆桩和箱车。 | [场景母图](../../../../../art/backgrounds/starport-convoy/convoy_yard_workshop@2x.png) · [390 开局](screenshots/390-c01-opening.png) |
-| P2-11 回执微徽 | 以实际归队顺序绘制伙伴微徽，数值与「拍／格」紧排。 | [A 回执](screenshots/320-a-stamp-settled.png) · [三艇回执](screenshots/390-b-stamp-settled.png) |
+| P2-11 回执微徽 | 以实际归队顺序绘制伙伴微徽，数值与「拍／格」紧排。 | [A 回执](../../../../maintenance/repo-cleanup-audit.md#archive-0626) · [三艇回执](../../../../maintenance/repo-cleanup-audit.md#archive-0680) |
 | P2-12 目标签微徽 | 320 基准 22 px、390 基准 26 px，车牌编号由代码绘制。 | [320 原像素](screenshots/320-pixel-review.png) · [390 原像素](screenshots/390-pixel-review.png) |
 | P2-13 有向汇口 | 实心深铜盘，暖象牙方向箭头描边至少 2.5 px。 | [390 原像素](screenshots/390-pixel-review.png) |
-| P2-14 三步规则 | 加暮色遮罩，说明示意沿用实际车、轨道、格面、汇口和出口绘法。 | [320 第一页](screenshots/320-c01-guide.png) · [390 第三页](screenshots/390-c01-guide-3.png) |
+| P2-14 三步规则 | 加暮色遮罩，说明示意沿用实际车、轨道、格面、汇口和出口绘法。 | [320 第一页](../../../../maintenance/repo-cleanup-audit.md#archive-0631) · [390 第三页](../../../../maintenance/repo-cleanup-audit.md#archive-0699) |
 | P2-15 大屏说明示意 | 放大轨道示意，与文字成组排版。 | [390 C01 行车说明](screenshots/390-c01-opening.png) |
 
 ## 主美复核意见（2026-11-27 · 首轮）

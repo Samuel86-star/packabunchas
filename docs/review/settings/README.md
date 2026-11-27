@@ -28,7 +28,7 @@ macOS Godot 4.7.2 Compatibility 实采 320×568、390×844 和 660×1428。选�
 
 ![三张 320 × 568 实际画面，从大厅到船舱选关图，再到已登船 1/4 的 P24](settings-320.png)
 
-[390 × 844 同状态对照](settings-390.png) · [微信两档美术稿](wechat-art/settings-states-320.png) · [长屏美术](wechat-art/settings-states-390.png) · [航行设置透明母版](wechat-art/navigation-settings-panel.png) · [局内透明母版](wechat-art/gameplay-settings-panel-8k.png) · [评审排版源](../../../demo/tools/settings-art-review/settings-context.html) · [各玩法的重玩规则](../../game-design/settings/flow.md)
+[390 × 844 同状态对照](settings-390.png) · [微信两档美术稿](wechat-art/settings-states-320.png) · [长屏美术](wechat-art/settings-states-390.png) · [航行设置透明母版](wechat-art/navigation-settings-panel.png) · [局内透明母版](../../maintenance/repo-cleanup-audit.md#archive-0836) · [评审排版源](../../../demo/tools/settings-art-review/settings-context.html) · [各玩法的重玩规则](../../game-design/settings/flow.md)
 
 ## 实际点按结果
 
@@ -51,7 +51,7 @@ macOS Godot 4.7.2 Compatibility 实采 320×568、390×844 和 660×1428。选�
 
 在 608 × 736 的预览窗口，船坞左缘在 x≈97，设置齿轮中心在 x≈131。首访和回访都实点了两处位置。点齿轮打开「航行设置」，点左侧留白的旧位置，大厅继续运行。关闭设置后分别回到原来的推荐或续玩入口。[608 × 736 全屏实图](dock-settings-wide.webp)
 
-在 320 × 568、390 × 844、430 × 932 三档浏览器竖屏均实点打开了设置，触区为 44 × 44 px。进入船舱 P01 和 P24 后也验证了「菜单 → 继续游戏」保留盘面。窗口缩放与左右安全区不对称的情况另有自动回归。本次位置修正通过正式微信构建和 177 项微信工程测试，实体微信仍待复验。[导航触区回归](../../../spikes/wechat-minigame/tests/navigation-touch.test.mjs)
+在 320 × 568、390 × 844、430 × 932 三档浏览器竖屏均实点打开了设置，触区为 44 × 44 px。进入船舱 P01 和 P24 后也验证了「菜单 → 继续游戏」保留盘面。窗口缩放与左右安全区不对称的情况另有自动回归。本次位置修正通过正式微信构建和 177 项微信工程测试，实体微信仍待复验。[导航触区回归](../../maintenance/repo-cleanup-audit.md#archive-1298)
 
 ### 微信实体机
 
@@ -67,4 +67,4 @@ macOS Godot 4.7.2 Compatibility 实采 320×568、390×844 和 660×1428。选�
 
 正式微信构建和分包预算检查通过。共享客户端与微信工程的 1,290 项 Node 回归全部通过。本次三档竖屏使用真实触摸事件。实采构建的共用面板 SHA-256 前 12 位为 `92f7c26ec5a1`，控制器为 `59dddfdab64e`。三列截图的每个像素段都与对应的原始单屏逐像素一致。P24 底部仍可见现有客户端的「查看船舱」，与设置排版稿里的单行工具栏有差异。
 
-采集脚本接收本地仓库静态服务 URL 与临时输出目录。它检查画布尺寸、已绘羊皮纸像素、实际触区、三键去向及重启后的存档，在三档手机尺寸上分别输出大厅、选关图和盘面的合图。[大厅与船舱实采](../../../spikes/wechat-minigame/tests/settings-record.mjs) · [立交、星图与编队实点](../../../spikes/working-dock-static/settings-routes-check.mjs) · [设置分件延迟与失败复验](../../../demo/tests/settings-resource-wait-browser.mjs) · [星讯试玩复验](../../dev/gameplay/star-letter-weaving/README.md)
+采集脚本接收本地仓库静态服务 URL 与临时输出目录。它检查画布尺寸、已绘羊皮纸像素、实际触区、三键去向及重启后的存档，在三档手机尺寸上分别输出大厅、选关图和盘面的合图。[大厅与船舱实采](../../maintenance/repo-cleanup-audit.md#archive-1316) · [立交、星图与编队实点](../../maintenance/repo-cleanup-audit.md#archive-1751) · [设置分件延迟与失败复验](../../../demo/tests/settings-resource-wait-browser.mjs) · [星讯试玩复验](../../dev/gameplay/star-letter-weaving/README.md)

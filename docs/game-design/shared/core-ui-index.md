@@ -23,8 +23,8 @@
 
 | 场景 | 标准屏390×844 | 小屏320×568 |
 | --- | --- | --- |
-| 资源加载 · 准备旅途 | [查看](../systems/loading/screenshots/390-loading.png) | [查看](../systems/loading/screenshots/320-loading.png) |
-| 资源加载失败 · 重试 | [查看](../systems/loading/screenshots/390-loading-failed.png) | [查看](../systems/loading/screenshots/320-loading-failed.png) |
+| 资源加载 · 准备旅途 | [查看](../../maintenance/repo-cleanup-audit.md#archive-0083) | [查看](../systems/loading/screenshots/320-loading.png) |
+| 资源加载失败 · 重试 | [查看](../../maintenance/repo-cleanup-audit.md#archive-0082) | [查看](../systems/loading/screenshots/320-loading-failed.png) |
 
 ## 首页 · 五玩法美术母版
 

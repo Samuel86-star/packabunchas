@@ -2,7 +2,7 @@
 
 2026-11-19，环形工作船坞隔离构建。在 320×568 的微信小游戏浏览器适配层，使用真实 Canvas 触区完成 B01–B04。390×844 另采 B01 工作台和成功回执。大厅沿用静态船坞。
 
-![从左到右为 B01 铺好桥件、试跑通行、回大厅续玩第 2 关、重启后恢复的 B02](small-screen.webp)
+[从左到右为 B01 铺好桥件、试跑通行、回大厅续玩第 2 关、重启后恢复的 B02](../../../maintenance/repo-cleanup-audit.md#archive-0718)
 
 | 玩家的操作 | 实际判定和去向 |
 | --- | --- |
@@ -16,6 +16,6 @@ C02 先由 C01 实玩解锁。P24 使用前 23 关已开放的隔离测试起点
 
 ## 复验
 
-从仓库根目录运行 `node spikes/working-dock-static/build.mjs`，再运行 `node spikes/working-dock-static/bridge-check.mjs <输出目录>`。依赖 Pillow、Playwright、Chromium 和 FFmpeg。可通过 `DOCK_PLAYWRIGHT_MODULE` 与 `DOCK_CHROME_PATH` 指定本机安装。脚本导出静音 H.264 小屏实录、截图以及记录实测关卡、盘面和构建哈希的 `checks.json`。[触控采集脚本](../../../../spikes/working-dock-static/bridge-check.mjs)
+从仓库根目录运行 `node spikes/working-dock-static/build.mjs`，再运行 `node spikes/working-dock-static/bridge-check.mjs <输出目录>`。依赖 Pillow、Playwright、Chromium 和 FFmpeg。可通过 `DOCK_PLAYWRIGHT_MODULE` 与 `DOCK_CHROME_PATH` 指定本机安装。脚本导出静音 H.264 小屏实录、截图以及记录实测关卡、盘面和构建哈希的 `checks.json`。[触控采集脚本](../../../maintenance/repo-cleanup-audit.md#archive-1420)
 
 编队与船舱的旧双线记录在内存中校验并补入空立交路线，首个成功的持久化操作写入三线格式。每线保留独立的草稿与完成记录，最近开过且尚可继续的路线获得大厅续玩签。试跑采用实际体素连通性和构件数量判定，遵循产品宣言的确定性空间规则与低压恢复。新增立交素材分包为 1,629,520 字节。实体微信的安全区、触感和读写时机仍待实机验收。

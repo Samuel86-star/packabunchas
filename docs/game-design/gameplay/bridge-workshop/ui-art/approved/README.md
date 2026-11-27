@@ -47,4 +47,4 @@
 | 说明 3/3 · 全部就位后试跑 | [2× PNG](session/04-guide-trial-320x568-2x.png) | [2× PNG](session/04-guide-trial-390x844-2x.png) |
 | 重玩本关 · 0/3 | [2× PNG](session/05-replay-320x568-2x.png) | [2× PNG](session/05-replay-390x844-2x.png) |
 | 撤销恢复 · 2/3 | [2× PNG](session/06-undo-320x568-2x.png) | [2× PNG](session/06-undo-390x844-2x.png) |
-| 有效存档冷启动 · 2/3 | [2× PNG](session/07-resume-320x568-2x.png) | [2× PNG](session/07-resume-390x844-2x.png) |
+| 有效存档冷启动 · 2/3 | [2× PNG](session/06-undo-320x568-2x.png) | [2× PNG](session/06-undo-390x844-2x.png) |

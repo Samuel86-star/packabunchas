@@ -5,7 +5,7 @@ import {layout,makeRenderer} from '../render.js';
 import {freshSave} from '../storage.js';
 import {newAttempt} from '../core.js';
 import {PRODUCTION_CAMPAIGN as catalog} from '../production-campaign.js';
-import {harness,loadRendererArt} from '../../spikes/wechat-minigame/tests/runtime-harness.mjs';
+import {harness,loadRendererArt} from './fixtures/canvas-runtime.js';
 
 function session({elapsed=0,reduced=false}={}){
  const h=harness(),save=freshSave(catalog),level=catalog.levels[6];

@@ -2,7 +2,7 @@
 
 使用 Godot **4.7.2**、GDScript 和 Compatibility 渲染器。从暖光舷窗进入船坞后，五站均可打开各自的选关界面。五站的选关菜单提供「玩法说明」和「返回游戏」，两处的返回动作都保留当前选关位置。船舱拼装 P01–P60 读取正式慢想目录，可按航线进度进入、游玩和续局。合法满载后自动起飞。普通首通和全部重玩采用 2.00 秒标准版，显式配置的 10 关首次通关采用 2.75 秒破云星海版。两档从第一帧可跳过，返航后播放对应庆祝。第 12 关首通返航后，由玩家点第 13 关出发。[章末流程](../docs/game-design/route/packing-12-to-13.md)
 
-星讯编织开放 S01 原生盘面，首通解锁 S02 关牌。拼合星图开放 J01、J03、J04、J07、J21，按该顺序解锁，每关支持旋转、三片分页、三级提示、重开与本机续拼。首通和重玩采用不同的「航图点亮」时间轴。其余关牌按素材准备状态处理。微信存档接续待迁移。
+星讯编织开放 S01 原生盘面，首通解锁 S02 关牌。拼合星图开放 J01、J03、J04、J07、J21，按该顺序解锁，每关支持旋转、三片分页、三级提示、重开与本机续拼。首通和重玩采用不同的「航图点亮」时间轴。其余关牌按素材准备状态处理。微信存档迁移属于阶段 1，尚待完成。
 
 星港编队开放 C01–C24 本机盘面与原生选关。每拍同步试运行，支持暂停、单步、失败诊断及一次性返航回执。通关演出有普通首通、里程碑首通与重玩三档。[星港编队 Godot 复核](../docs/review/gameplay/starport-convoy/godot/README.md)
 
@@ -47,6 +47,9 @@ GODOT_BIN=/Applications/Godot.app/Contents/MacOS/Godot
 "$GODOT_BIN" --headless --path godot --script res://tests/home_interaction_test.gd
 "$GODOT_BIN" --headless --path godot --script res://tests/home_journey_test.gd
 "$GODOT_BIN" --headless --path godot --script res://tests/home_journey_boot_test.gd
+"$GODOT_BIN" --headless --path godot --script res://tests/home_skiff_test.gd
+"$GODOT_BIN" --headless --path godot --script res://tests/home_sky_test.gd
+"$GODOT_BIN" --headless --path godot --script res://tests/home_water_test.gd
 "$GODOT_BIN" --headless --path godot --script res://tests/lobby_navigation_test.gd
 "$GODOT_BIN" --headless --path godot --script res://tests/settings_test.gd
 "$GODOT_BIN" --headless --path godot --script res://tests/packing_route_test.gd
@@ -54,14 +57,20 @@ GODOT_BIN=/Applications/Godot.app/Contents/MacOS/Godot
 "$GODOT_BIN" --headless --path godot --script res://tests/packing_attempt_test.gd
 "$GODOT_BIN" --headless --path godot --script res://tests/packing_motion_test.gd
 "$GODOT_BIN" --headless --path godot --script res://tests/station_routes_test.gd
+"$GODOT_BIN" --headless --path godot --script res://tests/bridge_attempt_test.gd
+"$GODOT_BIN" --headless --path godot --script res://tests/bridge_board_test.gd
+"$GODOT_BIN" --headless --path godot --script res://tests/bridge_motion_test.gd
 "$GODOT_BIN" --headless --path godot --script res://tests/signal_attempt_test.gd
 "$GODOT_BIN" --headless --path godot --script res://tests/signal_board_test.gd
 "$GODOT_BIN" --headless --path godot --script res://tests/chart_attempt_test.gd
 "$GODOT_BIN" --headless --path godot --script res://tests/chart_board_test.gd
+"$GODOT_BIN" --headless --path godot --script res://tests/convoy_attempt_test.gd
+"$GODOT_BIN" --headless --path godot --script res://tests/convoy_motion_test.gd
+node godot/tests/convoy_parity.mjs
 "$GODOT_BIN" --path godot -- --reduce-motion
 ```
 
-`--reduce-motion` 强制使用减动效，用于复验。正式微信工程仍通过仓库内的 `spikes/wechat-minigame/` 维护。 [Loading 验收](../docs/review/loading/godot/README.md) · [首页验收](../docs/review/home/godot/README.md) · [设置验收](../docs/review/settings/README.md#godot-设置)
+上列为 `godot/tests/` 当前 25 个 `*_test.gd` 与 1 个星港跨实现对照脚本的原生回归入口。`--reduce-motion` 强制使用减动效，用于复验。`spikes/` 已退役；阶段 1 的存档迁移和移动设备真机验证仍待完成。 [Loading 验收](../docs/review/loading/godot/README.md) · [首页验收](../docs/review/home/godot/README.md) · [设置验收](../docs/review/settings/README.md#godot-设置)
 
 运行 `"$GODOT_BIN" --path godot --fixed-fps 60 --script res://tests/capture_boot.gd -- round1 /tmp/loading-home-round1-review/390x844 390 844` 采集正常启动、五站由实际保存触发的续玩状态及地图往返转场。320×568 改填并另存对应输出目录，逐帧桥灯比较由采图入口执行。
 

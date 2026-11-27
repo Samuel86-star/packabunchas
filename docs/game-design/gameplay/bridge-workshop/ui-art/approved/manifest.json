@@ -652,5 +652,9 @@
       "file": "session/07-resume-390x844-2x.png",
       "sha256": "3311c72ebb2addc33f419311ac5d92c5542e266082bdca626b23e35501cf9ac7"
     }
-  ]
+  ],
+  "retiredAssetLocations": {
+    "docs/game-design/gameplay/bridge-workshop/ui-art/approved/session/07-resume-320x568-2x.png": "docs/game-design/gameplay/bridge-workshop/ui-art/approved/session/06-undo-320x568-2x.png",
+    "docs/game-design/gameplay/bridge-workshop/ui-art/approved/session/07-resume-390x844-2x.png": "docs/game-design/gameplay/bridge-workshop/ui-art/approved/session/06-undo-390x844-2x.png"
+  }
 }

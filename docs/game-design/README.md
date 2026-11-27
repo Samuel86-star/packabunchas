@@ -2,7 +2,7 @@
 
 [打开大厅与关卡地图总览](index.html)
 
-一期目录为 **五类玩法共 150 关**。Godot 已读取五站选关目录，当前原生可玩盘面为 P01。题目分配、学习链及原交错编号见[一期150关总策划](gameplay/phase-one-150.md)、[逐关航线表](gameplay/phase-one-route.md)和[CSV制作表](gameplay/phase-one-route.csv)。
+一期规划目录为 **五类玩法共 150 关**，不等于当前已接入内容。Godot 4.7.2 是唯一客户端：当前可证实的原生范围为船舱 P01–P60、陨石立交 B01–B04、星讯 S01、拼合星图 J01/J03/J04/J07/J21 和星港 C01–C24；阶段 1 迁移与真机验证仍待完成。题目分配、学习链及原交错编号见[一期150关总策划](gameplay/phase-one-150.md)、[逐关航线表](gameplay/phase-one-route.md)和[CSV制作表](gameplay/phase-one-route.csv)。
 
 ## 加载页、大厅、关卡地图与设置
 
@@ -15,13 +15,13 @@
 | [关卡地图](route/README.md) | [五站连续地图及四态](route/map-layout.md) | 五站美术与选关实现，选关设置返回原地图，原生盘面到 P01。 |
 | [设置](settings/README.md) | [四种弹窗两档低保真](settings/flow.md) | 共用暖纸组件、三项偏好、说明和对应位置的返回。 |
 
-微信旧客户端的运行结果及各玩法盘面迁移边界保留在对应验收记录。
+旧微信客户端的运行结果及发布证据保留在对应验收记录的[查阅归档](../maintenance/repo-cleanup-audit.md#查阅归档)；它们不代表当前原生客户端状态。
 
 两档低保真可通过 `python3 godot/tools/design_wireframes.py` 重绘，需 Pillow 和带完整中文字形的字体。Mac 默认使用系统黑体，其他环境可设置 `PACKABUNCHAS_WIREFRAME_FONT` 指向本机字体文件。
 
 ## 玩法
 
-[五玩法开发切片与当前验收](gameplay/development-slice.md)保留独立五站流程，并已增加[开场16关与专项练习](gameplay/opening-development.md)，共用五玩法规则说明与确认重开；研发截图按需输出临时目录，不维护整屏图册；[轻量验证记录与留存规则](shared/README.md#研发初期截图留存)与认可设计稿分开。现有60道船舱题保留，船坞另有已接入的 B／J／C 小范围路线；星讯沿用试玩边界。切片与菜单接入均不代表150关已上线。
+[五玩法开发切片与当前验收](gameplay/development-slice.md)保留独立五站流程，并已增加[开场16关与专项练习](gameplay/opening-development.md)，共用五玩法规则说明与确认重开；研发截图按需输出临时目录，不维护整屏图册；[轻量验证记录与留存规则](shared/README.md#研发初期截图留存)与认可设计稿分开。当前 Godot 原生范围与测试命令以 [Godot 客户端说明](../../godot/README.md) 为准；切片与菜单接入均不代表150关已上线。
 
 | 分类目录 | 当前内容与状态 |
 | --- | --- |

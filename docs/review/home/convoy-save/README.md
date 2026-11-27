@@ -2,7 +2,7 @@
 
 2026-11-19 在隔离微信小游戏工程的浏览器适配层实采。输入经过微信触摸适配和实际 Canvas 触区，重启使用同一浏览器存储重新加载整个客户端。录像和下图中的 C01 完成记录、C02 轨道、P24 伙伴位置均来自玩家操作。P24 用隔离夹具预先开放前 23 关。
 
-![从左到右为 C01 铺轨、归港后的续玩签、恢复的 C02 轨道和恢复的 P24 船舱](small-screen.webp)
+[从左到右为 C01 铺轨、归港后的续玩签、恢复的 C02 轨道和恢复的 P24 船舱](../../../maintenance/repo-cleanup-audit.md#archive-0723)
 
 ## 实测
 
@@ -20,6 +20,6 @@
 
 在仓库根目录执行 `node spikes/working-dock-static/build.mjs` 后可导入同目录的 `preview/` 微信工程。默认新档，启动参数 `dock=packing` 在空白测试档案中准备 P24。每种档案内可自由切换两条路线。`dock=convoy` 沿用默认档案，C02 由 C01 完成记录解锁。
 
-[实玩与冷启动检查](../../../../spikes/working-dock-static/convoy-check.mjs)通过[采集入口](../../../../spikes/working-dock-static/check.mjs)执行。运行 `node spikes/working-dock-static/check.mjs <输出目录>` 生成实录 MP4、各状态 PNG 与含实际断言结果的 JSON。需要 Playwright、Chromium 和 FFmpeg，支持通过 `DOCK_PLAYWRIGHT_MODULE`、`DOCK_CHROME_PATH` 指定本机安装。运行 `node --test spikes/working-dock-static/journey.test.mjs` 可单独检查异常存档和加载重试。
+[实玩与冷启动检查](../../../maintenance/repo-cleanup-audit.md#archive-1433)通过[采集入口](../../../maintenance/repo-cleanup-audit.md#archive-1429)执行。运行 `node spikes/working-dock-static/check.mjs <输出目录>` 生成实录 MP4、各状态 PNG 与含实际断言结果的 JSON。需要 Playwright、Chromium 和 FFmpeg，支持通过 `DOCK_PLAYWRIGHT_MODULE`、`DOCK_CHROME_PATH` 指定本机安装。运行 `node --test spikes/working-dock-static/journey.test.mjs` 可单独检查异常存档和加载重试。
 
-[存档实现](../../../../spikes/working-dock-static/journey.js)在当前隔离档案内将船舱原格式和编队轨道、撤销历史、完成记录一次写入并回读。编队草稿校验题目身份和规则版本。只有成功保存的正常开局改变最近路线。构建中规则模块 SHA-256 前缀为 `93ff316e2f3c5add`，两题配置为 `e6d45c364943abef`。
+[存档实现](../../../maintenance/repo-cleanup-audit.md#archive-1440)在当前隔离档案内将船舱原格式和编队轨道、撤销历史、完成记录一次写入并回读。编队草稿校验题目身份和规则版本。只有成功保存的正常开局改变最近路线。构建中规则模块 SHA-256 前缀为 `93ff316e2f3c5add`，两题配置为 `e6d45c364943abef`。
