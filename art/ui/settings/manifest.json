@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "encoding": "sharp max edge per runtime specification; PNG components: pngquant 3.x quality 45–85, no error-diffusion dithering, speed 3; opaque artwork: JPEG quality per asset (default 84, portraits 84), 4:4:4 unless jpegOptimized (per-asset quality with 4:2:0); PNG palette per asset, default 256 colors; metadata stripped; original blank component regions retained",
+  "assets": [
+    {
+      "id": "journal-settings-saddle-track",
+      "file": "settings-saddle-track.png",
+      "source": "../../source/settings/handmade/saddle-switch-track.webp",
+      "sourceWidth": 852,
+      "sourceHeight": 360,
+      "width": 213,
+      "height": 90,
+      "bytes": 11226,
+      "decodedRGBABytes": 76680,
+      "sourceSha256": "9a7aff562e21debd06f5bff9265ec5436c6ecb29af71aec4cf4cbff0b5d32d5e",
+      "sha256": "bd3bb7ab728b4bdf1c7c3d7aa58261f2362b2fff790c8c1cd7be72a49a3a8716",
+      "promptReferences": [
+        "../../source/settings/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-settings-green-track",
+      "file": "settings-green-track.png",
+      "source": "../../source/settings/handmade/green-switch-track.webp",
+      "sourceWidth": 852,
+      "sourceHeight": 360,
+      "width": 213,
+      "height": 90,
+      "bytes": 11469,
+      "decodedRGBABytes": 76680,
+      "sourceSha256": "bfb20be2703c47d4d4f62b5813a0474fe17c3c9509bbc014efa98ba3926ea4c5",
+      "sha256": "f1f47e29bb678c934e95cbd9b2e7dd6edfa454f68c922c2a1ef3701f07af97b8",
+      "promptReferences": [
+        "../../source/settings/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-settings-compass-thumb",
+      "file": "settings-compass-thumb.png",
+      "source": "../../source/settings/handmade/compass-switch-thumb.webp",
+      "sourceWidth": 360,
+      "sourceHeight": 366,
+      "width": 120,
+      "height": 122,
+      "bytes": 9416,
+      "decodedRGBABytes": 58560,
+      "sourceSha256": "40ba9b1f647e3db4c12422e50961a5c05dcfd167cb78d4f9d695e93aa06099c1",
+      "sha256": "901024fbd8629c611118bccf5636cac3db4b92ca07b30018d4c57c10add91b63",
+      "promptReferences": [
+        "../../source/settings/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-settings-rules",
+      "file": "settings-rules.png",
+      "source": "../../source/settings/handmade/action-book.webp",
+      "sourceWidth": 448,
+      "sourceHeight": 344,
+      "width": 112,
+      "height": 86,
+      "bytes": 5816,
+      "decodedRGBABytes": 38528,
+      "sourceSha256": "146e1ebe24cb6ad4a6d5a27af91dec485d394a3ce0f795c7b702516dad5c3cc8",
+      "sha256": "707ddda110770920a784410514becbcacac5b35365244d7bb646b9ff93f16c01",
+      "promptReferences": [
+        "../../source/settings/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-settings-restart",
+      "file": "settings-restart.png",
+      "source": "../../source/settings/handmade/action-restart.webp",
+      "sourceWidth": 392,
+      "sourceHeight": 396,
+      "width": 98,
+      "height": 99,
+      "bytes": 4982,
+      "decodedRGBABytes": 38808,
+      "sourceSha256": "ccf64fa5a70b4dbfe63fab74dff59f5f90dba2149fb88458269bf3904f72fdb9",
+      "sha256": "b0a0f7d386bb9c6a74482fa5236aeca68e7b4ddd9ee460510067d20822c0b5e0",
+      "promptReferences": [
+        "../../source/settings/prompts.json"
+      ]
+    },
+    {
+      "id": "journal-settings-resume",
+      "file": "settings-resume.png",
+      "source": "../../source/settings/handmade/action-rocket.webp",
+      "sourceWidth": 384,
+      "sourceHeight": 414,
+      "width": 128,
+      "height": 138,
+      "bytes": 8028,
+      "decodedRGBABytes": 70656,
+      "sourceSha256": "57ce41becb9b8d116c72ffe454d3f99afc0b632173d250e2ba5409bb5a265f9f",
+      "sha256": "6f351fd669b8a6f2961e2c28006257f3476e6e3fedbcb192a428c286986523b6",
+      "promptReferences": [
+        "../../source/settings/prompts.json"
+      ]
+    }
+  ],
+  "totalBytes": 50937,
+  "estimatedDecodedRGBABytes": 359912,
+  "scope": "Six settings PNG exports preserved byte-for-byte for Godot.",
+  "sourceManifest": "../../source/settings/asset-manifest.json"
+}

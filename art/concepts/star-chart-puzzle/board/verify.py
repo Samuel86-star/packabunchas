@@ -17,10 +17,20 @@ def manifest(directory):
     return json.loads((directory / "manifest.json").read_text())
 
 
+SIGNED_SOURCES = json.loads((ROOT / "art/source/star-chart-puzzle/signed-sources.json").read_text())
+
+
+def signed_source(file, checksum):
+    recipe = SIGNED_SOURCES["recipes"].get(file)
+    if recipe and recipe["sha256"] == checksum:
+        return ROOT / recipe["file"]
+    return ROOT / SIGNED_SOURCES["paths"].get(file, file)
+
+
 def verify_records(value, seen):
     if isinstance(value, dict):
         if "sha256" in value and "file" in value:
-            path = ROOT / value["file"]
+            path = signed_source(value["file"], value["sha256"])
             assert hashlib.sha256(path.read_bytes()).hexdigest() == value["sha256"], path
             assert path.stat().st_size == value["bytes"], path
             if "pixelSize" in value:
@@ -47,7 +57,8 @@ def luma(path, box):
 def verify_sums(directory):
     for line in (directory/"SHA256SUMS").read_text().splitlines():
         checksum,relative=line.split("  ",1)
-        assert hashlib.sha256((directory/relative).read_bytes()).hexdigest()==checksum, relative
+        file = (directory/relative).relative_to(ROOT).as_posix()
+        assert hashlib.sha256(signed_source(file, checksum).read_bytes()).hexdigest()==checksum, relative
 
 
 def verify_lamp(layout, screen):
@@ -208,7 +219,7 @@ def main():
         assert capacity["globalNo"]==142 and capacity["title"]=="完整的航程"
         assert len(capacity["pagePieces"])==2 and capacity["selection"]["slot"]==2
         assert [p["side"] for p in capacity["pagination"]["peeks"]]==["left"]
-        count=ImageFont.truetype(str(ROOT/"assets/fonts/storybook-display.ttf"),40 if viewport[0]==320 else 50)
+        count=ImageFont.truetype(str(ROOT/"art/fonts/storybook-display.ttf"),40 if viewport[0]==320 else 50)
         left,_,right,_=count.getbbox("20/20")
         assert right-left <= (56 if viewport[0]==320 else 68)*2
         modal=states["j04-initial"]["modal"]

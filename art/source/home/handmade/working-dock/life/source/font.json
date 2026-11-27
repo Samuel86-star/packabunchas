@@ -1,0 +1,9 @@
+{
+  "family": "Dock Display",
+  "source": "https://raw.githubusercontent.com/google/fonts/86aced91de05cd4f96a06838124cca45be337b2b/ofl/notoserifsc/NotoSerifSC%5Bwght%5D.ttf",
+  "sourceSha256": "050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9",
+  "weight": 600,
+  "license": "OFL-1.1",
+  "copy": "星讯编织拼合星图陨石立交船舱拼装星港编队推荐续玩第关 0123456789",
+  "recipe": "demo/tools/working-dock-motion/build-font.py"
+}

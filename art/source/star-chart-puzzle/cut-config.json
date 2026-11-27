@@ -1,0 +1,1677 @@
+{
+  "kind": "representative-design-cuts-not-production-pack",
+  "version": "star-chart-design-2026-11-07",
+  "sourcePaintings": [
+    {
+      "file": "assets/art/journal-source/play/star-chart-puzzle/j01.png",
+      "bytes": 2958131,
+      "sha256": "430c6da3e8c194c4d6116fcdc888e112318433ce817ad9c66ae61b4bd2130540",
+      "width": 1024,
+      "height": 1536
+    },
+    {
+      "file": "assets/art/journal-source/play/star-chart-puzzle/j03.png",
+      "bytes": 3254605,
+      "sha256": "f0c816fba414cd40e4d69915dc81c541048226e439b580b85d892edb40180a0f",
+      "width": 1254,
+      "height": 1254
+    },
+    {
+      "file": "assets/art/journal-source/play/star-chart-puzzle/j04.png",
+      "bytes": 3062914,
+      "sha256": "a44f09c53ab32c24c185af1293581954a62a64e2ff7dc27efa75723c17ea9e62",
+      "width": 1086,
+      "height": 1448
+    },
+    {
+      "file": "assets/art/journal-source/play/star-chart-puzzle/j07.png",
+      "bytes": 3058434,
+      "sha256": "09837a5488eb25f564c2d6a3aa5036624dc9e2432f332cc3bcf559a3605b141f",
+      "width": 1086,
+      "height": 1448
+    },
+    {
+      "file": "assets/art/journal-source/play/star-chart-puzzle/j21.png",
+      "bytes": 3435952,
+      "sha256": "dedfd325d8053c8600de2550d365bbc84e1b1b9c6259eebb31176ec1887c5522",
+      "width": 1122,
+      "height": 1402
+    }
+  ],
+  "edgeConvention": "+1 outward / -1 inward / 0 straight; CW top-right-bottom-left; normalized seam in render.mjs:piecePath",
+  "puzzles": {
+    "J01": {
+      "id": "J01",
+      "globalNo": 6,
+      "title": "窗边第一颗星",
+      "cols": 2,
+      "rows": 3,
+      "image": "j01.png",
+      "exampleOnly": false,
+      "version": "star-chart-design-2026-11-07",
+      "imageNote": "代表题设计净图；尚未接入游戏。",
+      "preset": [
+        "J01-r0c0",
+        "J01-r1c0",
+        "J01-r2c0"
+      ],
+      "trayOrder": [
+        "J01-r1c1",
+        "J01-r2c1",
+        "J01-r0c1"
+      ],
+      "hintOrder": [
+        "J01-r0c1",
+        "J01-r2c0",
+        "J01-r1c1",
+        "J01-r0c0",
+        "J01-r2c1",
+        "J01-r1c0"
+      ],
+      "pieces": [
+        {
+          "id": "J01-r0c0",
+          "row": 0,
+          "col": 0,
+          "initialTurn": 0,
+          "edges": {
+            "top": 0,
+            "right": 1,
+            "bottom": -1,
+            "left": 0
+          },
+          "clues": [
+            "观察窗沿与明暗交界的弧线。",
+            "沿已放窗沿比较弧线能否自然延长。"
+          ],
+          "sourceCell": {
+            "x": 0,
+            "y": 0,
+            "w": 512,
+            "h": 512
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": true
+        },
+        {
+          "id": "J01-r0c1",
+          "row": 0,
+          "col": 1,
+          "initialTurn": 0,
+          "edges": {
+            "top": 0,
+            "right": 0,
+            "bottom": 1,
+            "left": -1
+          },
+          "clues": [
+            "观察窗沿与明暗交界的弧线。",
+            "沿已放窗沿比较弧线能否自然延长。"
+          ],
+          "sourceCell": {
+            "x": 512,
+            "y": 0,
+            "w": 512,
+            "h": 512
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J01-r1c0",
+          "row": 1,
+          "col": 0,
+          "initialTurn": 0,
+          "edges": {
+            "top": 1,
+            "right": -1,
+            "bottom": 1,
+            "left": 0
+          },
+          "clues": [
+            "观察窗沿与明暗交界的弧线。",
+            "沿已放窗沿比较弧线能否自然延长。"
+          ],
+          "sourceCell": {
+            "x": 0,
+            "y": 512,
+            "w": 512,
+            "h": 512
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": true
+        },
+        {
+          "id": "J01-r1c1",
+          "row": 1,
+          "col": 1,
+          "initialTurn": 0,
+          "edges": {
+            "top": -1,
+            "right": 0,
+            "bottom": -1,
+            "left": 1
+          },
+          "clues": [
+            "观察窗沿与明暗交界的弧线。",
+            "沿已放窗沿比较弧线能否自然延长。"
+          ],
+          "sourceCell": {
+            "x": 512,
+            "y": 512,
+            "w": 512,
+            "h": 512
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J01-r2c0",
+          "row": 2,
+          "col": 0,
+          "initialTurn": 0,
+          "edges": {
+            "top": -1,
+            "right": 1,
+            "bottom": 0,
+            "left": 0
+          },
+          "clues": [
+            "观察窗沿与明暗交界的弧线。",
+            "沿已放窗沿比较弧线能否自然延长。"
+          ],
+          "sourceCell": {
+            "x": 0,
+            "y": 1024,
+            "w": 512,
+            "h": 512
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": true
+        },
+        {
+          "id": "J01-r2c1",
+          "row": 2,
+          "col": 1,
+          "initialTurn": 0,
+          "edges": {
+            "top": 1,
+            "right": 0,
+            "bottom": 0,
+            "left": -1
+          },
+          "clues": [
+            "观察窗沿与明暗交界的弧线。",
+            "沿已放窗沿比较弧线能否自然延长。"
+          ],
+          "sourceCell": {
+            "x": 512,
+            "y": 1024,
+            "w": 512,
+            "h": 512
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        }
+      ],
+      "sourceSha256": "430c6da3e8c194c4d6116fcdc888e112318433ce817ad9c66ae61b4bd2130540"
+    },
+    "J03": {
+      "id": "J03",
+      "globalNo": 18,
+      "title": "角落的小花",
+      "cols": 3,
+      "rows": 3,
+      "image": "j03.png",
+      "exampleOnly": false,
+      "version": "star-chart-design-2026-11-07",
+      "imageNote": "代表题设计净图；尚未接入游戏。",
+      "preset": [
+        "J03-r1c1"
+      ],
+      "trayOrder": [
+        "J03-r2c0",
+        "J03-r0c1",
+        "J03-r2c2",
+        "J03-r0c2",
+        "J03-r1c2",
+        "J03-r0c0",
+        "J03-r2c1",
+        "J03-r1c0"
+      ],
+      "hintOrder": [
+        "J03-r2c1",
+        "J03-r1c0",
+        "J03-r2c0",
+        "J03-r0c1",
+        "J03-r2c2",
+        "J03-r1c1",
+        "J03-r0c2",
+        "J03-r1c2",
+        "J03-r0c0"
+      ],
+      "pieces": [
+        {
+          "id": "J03-r0c0",
+          "row": 0,
+          "col": 0,
+          "initialTurn": 0,
+          "edges": {
+            "top": 0,
+            "right": 1,
+            "bottom": -1,
+            "left": 0
+          },
+          "clues": [
+            "观察这片有没有平直的外边。",
+            "比较两条外边的关系，再核对画面轮廓。"
+          ],
+          "sourceCell": {
+            "x": 0,
+            "y": 0,
+            "w": 418,
+            "h": 418
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J03-r0c1",
+          "row": 0,
+          "col": 1,
+          "initialTurn": 0,
+          "edges": {
+            "top": 0,
+            "right": -1,
+            "bottom": 1,
+            "left": -1
+          },
+          "clues": [
+            "观察这片有没有平直的外边。",
+            "比较两条外边的关系，再核对画面轮廓。"
+          ],
+          "sourceCell": {
+            "x": 418,
+            "y": 0,
+            "w": 418,
+            "h": 418
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J03-r0c2",
+          "row": 0,
+          "col": 2,
+          "initialTurn": 0,
+          "edges": {
+            "top": 0,
+            "right": 0,
+            "bottom": -1,
+            "left": 1
+          },
+          "clues": [
+            "观察这片有没有平直的外边。",
+            "比较两条外边的关系，再核对画面轮廓。"
+          ],
+          "sourceCell": {
+            "x": 836,
+            "y": 0,
+            "w": 418,
+            "h": 418
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J03-r1c0",
+          "row": 1,
+          "col": 0,
+          "initialTurn": 0,
+          "edges": {
+            "top": 1,
+            "right": -1,
+            "bottom": 1,
+            "left": 0
+          },
+          "clues": [
+            "观察这片有没有平直的外边。",
+            "比较两条外边的关系，再核对画面轮廓。"
+          ],
+          "sourceCell": {
+            "x": 0,
+            "y": 418,
+            "w": 418,
+            "h": 418
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J03-r1c1",
+          "row": 1,
+          "col": 1,
+          "initialTurn": 0,
+          "edges": {
+            "top": -1,
+            "right": 1,
+            "bottom": -1,
+            "left": 1
+          },
+          "clues": [
+            "观察这片有没有平直的外边。",
+            "比较两条外边的关系，再核对画面轮廓。"
+          ],
+          "sourceCell": {
+            "x": 418,
+            "y": 418,
+            "w": 418,
+            "h": 418
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": true
+        },
+        {
+          "id": "J03-r1c2",
+          "row": 1,
+          "col": 2,
+          "initialTurn": 0,
+          "edges": {
+            "top": 1,
+            "right": 0,
+            "bottom": 1,
+            "left": -1
+          },
+          "clues": [
+            "观察这片有没有平直的外边。",
+            "比较两条外边的关系，再核对画面轮廓。"
+          ],
+          "sourceCell": {
+            "x": 836,
+            "y": 418,
+            "w": 418,
+            "h": 418
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J03-r2c0",
+          "row": 2,
+          "col": 0,
+          "initialTurn": 0,
+          "edges": {
+            "top": -1,
+            "right": 1,
+            "bottom": 0,
+            "left": 0
+          },
+          "clues": [
+            "观察这片有没有平直的外边。",
+            "比较两条外边的关系，再核对画面轮廓。"
+          ],
+          "sourceCell": {
+            "x": 0,
+            "y": 836,
+            "w": 418,
+            "h": 418
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J03-r2c1",
+          "row": 2,
+          "col": 1,
+          "initialTurn": 0,
+          "edges": {
+            "top": 1,
+            "right": -1,
+            "bottom": 0,
+            "left": -1
+          },
+          "clues": [
+            "观察这片有没有平直的外边。",
+            "比较两条外边的关系，再核对画面轮廓。"
+          ],
+          "sourceCell": {
+            "x": 418,
+            "y": 836,
+            "w": 418,
+            "h": 418
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J03-r2c2",
+          "row": 2,
+          "col": 2,
+          "initialTurn": 0,
+          "edges": {
+            "top": -1,
+            "right": 0,
+            "bottom": 0,
+            "left": 1
+          },
+          "clues": [
+            "观察这片有没有平直的外边。",
+            "比较两条外边的关系，再核对画面轮廓。"
+          ],
+          "sourceCell": {
+            "x": 836,
+            "y": 836,
+            "w": 418,
+            "h": 418
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        }
+      ],
+      "sourceSha256": "f0c816fba414cd40e4d69915dc81c541048226e439b580b85d892edb40180a0f"
+    },
+    "J04": {
+      "id": "J04",
+      "globalNo": 23,
+      "title": "第一张航图",
+      "cols": 3,
+      "rows": 4,
+      "image": "j04.png",
+      "exampleOnly": false,
+      "version": "star-chart-design-2026-11-07",
+      "imageNote": "代表题设计净图；尚未接入游戏。",
+      "preset": [
+        "J04-r0c0",
+        "J04-r0c1",
+        "J04-r0c2",
+        "J04-r1c0",
+        "J04-r1c1",
+        "J04-r1c2"
+      ],
+      "trayOrder": [
+        "J04-r2c1",
+        "J04-r3c1",
+        "J04-r2c0",
+        "J04-r3c2",
+        "J04-r2c2",
+        "J04-r3c0"
+      ],
+      "hintOrder": [
+        "J04-r1c1",
+        "J04-r1c2",
+        "J04-r2c1",
+        "J04-r0c0",
+        "J04-r3c1",
+        "J04-r2c0",
+        "J04-r0c1",
+        "J04-r3c2",
+        "J04-r2c2",
+        "J04-r0c2",
+        "J04-r3c0",
+        "J04-r1c0"
+      ],
+      "pieces": [
+        {
+          "id": "J04-r0c0",
+          "row": 0,
+          "col": 0,
+          "initialTurn": 0,
+          "edges": {
+            "top": 0,
+            "right": 1,
+            "bottom": -1,
+            "left": 0
+          },
+          "clues": [
+            "观察月色与建筑的轮廓变化。",
+            "比较建筑边缘与云层的连续走向。"
+          ],
+          "sourceCell": {
+            "x": 0,
+            "y": 0,
+            "w": 362,
+            "h": 362
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": true
+        },
+        {
+          "id": "J04-r0c1",
+          "row": 0,
+          "col": 1,
+          "initialTurn": 0,
+          "edges": {
+            "top": 0,
+            "right": -1,
+            "bottom": 1,
+            "left": -1
+          },
+          "clues": [
+            "观察月色与建筑的轮廓变化。",
+            "比较建筑边缘与云层的连续走向。"
+          ],
+          "sourceCell": {
+            "x": 362,
+            "y": 0,
+            "w": 362,
+            "h": 362
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": true
+        },
+        {
+          "id": "J04-r0c2",
+          "row": 0,
+          "col": 2,
+          "initialTurn": 0,
+          "edges": {
+            "top": 0,
+            "right": 0,
+            "bottom": -1,
+            "left": 1
+          },
+          "clues": [
+            "观察月色与建筑的轮廓变化。",
+            "比较建筑边缘与云层的连续走向。"
+          ],
+          "sourceCell": {
+            "x": 724,
+            "y": 0,
+            "w": 362,
+            "h": 362
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": true
+        },
+        {
+          "id": "J04-r1c0",
+          "row": 1,
+          "col": 0,
+          "initialTurn": 0,
+          "edges": {
+            "top": 1,
+            "right": -1,
+            "bottom": 1,
+            "left": 0
+          },
+          "clues": [
+            "观察月色与建筑的轮廓变化。",
+            "比较建筑边缘与云层的连续走向。"
+          ],
+          "sourceCell": {
+            "x": 0,
+            "y": 362,
+            "w": 362,
+            "h": 362
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": true
+        },
+        {
+          "id": "J04-r1c1",
+          "row": 1,
+          "col": 1,
+          "initialTurn": 0,
+          "edges": {
+            "top": -1,
+            "right": 1,
+            "bottom": -1,
+            "left": 1
+          },
+          "clues": [
+            "观察月色与建筑的轮廓变化。",
+            "比较建筑边缘与云层的连续走向。"
+          ],
+          "sourceCell": {
+            "x": 362,
+            "y": 362,
+            "w": 362,
+            "h": 362
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": true
+        },
+        {
+          "id": "J04-r1c2",
+          "row": 1,
+          "col": 2,
+          "initialTurn": 0,
+          "edges": {
+            "top": 1,
+            "right": 0,
+            "bottom": 1,
+            "left": -1
+          },
+          "clues": [
+            "观察月色与建筑的轮廓变化。",
+            "比较建筑边缘与云层的连续走向。"
+          ],
+          "sourceCell": {
+            "x": 724,
+            "y": 362,
+            "w": 362,
+            "h": 362
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": true
+        },
+        {
+          "id": "J04-r2c0",
+          "row": 2,
+          "col": 0,
+          "initialTurn": 0,
+          "edges": {
+            "top": -1,
+            "right": 1,
+            "bottom": -1,
+            "left": 0
+          },
+          "clues": [
+            "观察云层弧线、岸线与物体边缘。",
+            "从已拼合的边界出发，比较轮廓和云层能否一起接续。"
+          ],
+          "sourceCell": {
+            "x": 0,
+            "y": 724,
+            "w": 362,
+            "h": 362
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J04-r2c1",
+          "row": 2,
+          "col": 1,
+          "initialTurn": 0,
+          "edges": {
+            "top": 1,
+            "right": -1,
+            "bottom": 1,
+            "left": -1
+          },
+          "clues": [
+            "观察云层弧线、岸线与物体边缘。",
+            "从已拼合的边界出发，比较轮廓和云层能否一起接续。"
+          ],
+          "sourceCell": {
+            "x": 362,
+            "y": 724,
+            "w": 362,
+            "h": 362
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J04-r2c2",
+          "row": 2,
+          "col": 2,
+          "initialTurn": 0,
+          "edges": {
+            "top": -1,
+            "right": 0,
+            "bottom": -1,
+            "left": 1
+          },
+          "clues": [
+            "观察云层弧线、岸线与物体边缘。",
+            "从已拼合的边界出发，比较轮廓和云层能否一起接续。"
+          ],
+          "sourceCell": {
+            "x": 724,
+            "y": 724,
+            "w": 362,
+            "h": 362
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J04-r3c0",
+          "row": 3,
+          "col": 0,
+          "initialTurn": 0,
+          "edges": {
+            "top": 1,
+            "right": -1,
+            "bottom": 0,
+            "left": 0
+          },
+          "clues": [
+            "观察云层弧线、岸线与物体边缘。",
+            "从已拼合的边界出发，比较轮廓和云层能否一起接续。"
+          ],
+          "sourceCell": {
+            "x": 0,
+            "y": 1086,
+            "w": 362,
+            "h": 362
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J04-r3c1",
+          "row": 3,
+          "col": 1,
+          "initialTurn": 0,
+          "edges": {
+            "top": -1,
+            "right": 1,
+            "bottom": 0,
+            "left": 1
+          },
+          "clues": [
+            "观察云层弧线、岸线与物体边缘。",
+            "从已拼合的边界出发，比较轮廓和云层能否一起接续。"
+          ],
+          "sourceCell": {
+            "x": 362,
+            "y": 1086,
+            "w": 362,
+            "h": 362
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J04-r3c2",
+          "row": 3,
+          "col": 2,
+          "initialTurn": 0,
+          "edges": {
+            "top": 1,
+            "right": 0,
+            "bottom": 0,
+            "left": -1
+          },
+          "clues": [
+            "观察云层弧线、岸线与物体边缘。",
+            "从已拼合的边界出发，比较轮廓和云层能否一起接续。"
+          ],
+          "sourceCell": {
+            "x": 724,
+            "y": 1086,
+            "w": 362,
+            "h": 362
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        }
+      ],
+      "sourceSha256": "a44f09c53ab32c24c185af1293581954a62a64e2ff7dc27efa75723c17ea9e62"
+    },
+    "J07": {
+      "id": "J07",
+      "globalNo": 43,
+      "title": "转回灯塔",
+      "cols": 3,
+      "rows": 4,
+      "image": "j07.png",
+      "exampleOnly": false,
+      "version": "star-chart-design-2026-11-07",
+      "imageNote": "代表题设计净图；尚未接入游戏。",
+      "preset": [
+        "J07-r3c2"
+      ],
+      "trayOrder": [
+        "J07-r1c2",
+        "J07-r0c0",
+        "J07-r2c1",
+        "J07-r0c2",
+        "J07-r3c0",
+        "J07-r1c0",
+        "J07-r3c1",
+        "J07-r1c1",
+        "J07-r0c1",
+        "J07-r2c2",
+        "J07-r2c0"
+      ],
+      "hintOrder": [
+        "J07-r2c2",
+        "J07-r2c0",
+        "J07-r1c2",
+        "J07-r0c0",
+        "J07-r2c1",
+        "J07-r0c2",
+        "J07-r3c0",
+        "J07-r1c0",
+        "J07-r3c1",
+        "J07-r1c1",
+        "J07-r0c1",
+        "J07-r3c2"
+      ],
+      "pieces": [
+        {
+          "id": "J07-r0c0",
+          "row": 0,
+          "col": 0,
+          "initialTurn": 0,
+          "edges": {
+            "top": 0,
+            "right": 1,
+            "bottom": -1,
+            "left": 0
+          },
+          "clues": [
+            "观察建筑的上下轮廓和海岸线。",
+            "同时比较灯塔轴线与岸线的关系，别只看颜色。"
+          ],
+          "sourceCell": {
+            "x": 0,
+            "y": 0,
+            "w": 362,
+            "h": 362
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J07-r0c1",
+          "row": 0,
+          "col": 1,
+          "initialTurn": 0,
+          "edges": {
+            "top": 0,
+            "right": -1,
+            "bottom": 1,
+            "left": -1
+          },
+          "clues": [
+            "观察建筑的上下轮廓和海岸线。",
+            "同时比较灯塔轴线与岸线的关系，别只看颜色。"
+          ],
+          "sourceCell": {
+            "x": 362,
+            "y": 0,
+            "w": 362,
+            "h": 362
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J07-r0c2",
+          "row": 0,
+          "col": 2,
+          "initialTurn": 0,
+          "edges": {
+            "top": 0,
+            "right": 0,
+            "bottom": -1,
+            "left": 1
+          },
+          "clues": [
+            "观察建筑的上下轮廓和海岸线。",
+            "同时比较灯塔轴线与岸线的关系，别只看颜色。"
+          ],
+          "sourceCell": {
+            "x": 724,
+            "y": 0,
+            "w": 362,
+            "h": 362
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J07-r1c0",
+          "row": 1,
+          "col": 0,
+          "initialTurn": 0,
+          "edges": {
+            "top": 1,
+            "right": -1,
+            "bottom": 1,
+            "left": 0
+          },
+          "clues": [
+            "观察建筑的上下轮廓和海岸线。",
+            "同时比较灯塔轴线与岸线的关系，别只看颜色。"
+          ],
+          "sourceCell": {
+            "x": 0,
+            "y": 362,
+            "w": 362,
+            "h": 362
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J07-r1c1",
+          "row": 1,
+          "col": 1,
+          "initialTurn": 0,
+          "edges": {
+            "top": -1,
+            "right": 1,
+            "bottom": -1,
+            "left": 1
+          },
+          "clues": [
+            "观察建筑的上下轮廓和海岸线。",
+            "同时比较灯塔轴线与岸线的关系，别只看颜色。"
+          ],
+          "sourceCell": {
+            "x": 362,
+            "y": 362,
+            "w": 362,
+            "h": 362
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J07-r1c2",
+          "row": 1,
+          "col": 2,
+          "initialTurn": 3,
+          "edges": {
+            "top": 1,
+            "right": 0,
+            "bottom": 1,
+            "left": -1
+          },
+          "clues": [
+            "观察建筑的上下轮廓和海岸线。",
+            "同时比较灯塔轴线与岸线的关系，别只看颜色。"
+          ],
+          "sourceCell": {
+            "x": 724,
+            "y": 362,
+            "w": 362,
+            "h": 362
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J07-r2c0",
+          "row": 2,
+          "col": 0,
+          "initialTurn": 0,
+          "edges": {
+            "top": -1,
+            "right": 1,
+            "bottom": -1,
+            "left": 0
+          },
+          "clues": [
+            "观察建筑的上下轮廓和海岸线。",
+            "同时比较灯塔轴线与岸线的关系，别只看颜色。"
+          ],
+          "sourceCell": {
+            "x": 0,
+            "y": 724,
+            "w": 362,
+            "h": 362
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J07-r2c1",
+          "row": 2,
+          "col": 1,
+          "initialTurn": 1,
+          "edges": {
+            "top": 1,
+            "right": -1,
+            "bottom": 1,
+            "left": -1
+          },
+          "clues": [
+            "观察建筑的上下轮廓和海岸线。",
+            "同时比较灯塔轴线与岸线的关系，别只看颜色。"
+          ],
+          "sourceCell": {
+            "x": 362,
+            "y": 724,
+            "w": 362,
+            "h": 362
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J07-r2c2",
+          "row": 2,
+          "col": 2,
+          "initialTurn": 0,
+          "edges": {
+            "top": -1,
+            "right": 0,
+            "bottom": -1,
+            "left": 1
+          },
+          "clues": [
+            "观察建筑的上下轮廓和海岸线。",
+            "同时比较灯塔轴线与岸线的关系，别只看颜色。"
+          ],
+          "sourceCell": {
+            "x": 724,
+            "y": 724,
+            "w": 362,
+            "h": 362
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J07-r3c0",
+          "row": 3,
+          "col": 0,
+          "initialTurn": 2,
+          "edges": {
+            "top": 1,
+            "right": -1,
+            "bottom": 0,
+            "left": 0
+          },
+          "clues": [
+            "观察建筑的上下轮廓和海岸线。",
+            "同时比较灯塔轴线与岸线的关系，别只看颜色。"
+          ],
+          "sourceCell": {
+            "x": 0,
+            "y": 1086,
+            "w": 362,
+            "h": 362
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J07-r3c1",
+          "row": 3,
+          "col": 1,
+          "initialTurn": 0,
+          "edges": {
+            "top": -1,
+            "right": 1,
+            "bottom": 0,
+            "left": 1
+          },
+          "clues": [
+            "观察建筑的上下轮廓和海岸线。",
+            "同时比较灯塔轴线与岸线的关系，别只看颜色。"
+          ],
+          "sourceCell": {
+            "x": 362,
+            "y": 1086,
+            "w": 362,
+            "h": 362
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J07-r3c2",
+          "row": 3,
+          "col": 2,
+          "initialTurn": 0,
+          "edges": {
+            "top": 1,
+            "right": 0,
+            "bottom": 0,
+            "left": -1
+          },
+          "clues": [
+            "观察建筑的上下轮廓和海岸线。",
+            "同时比较灯塔轴线与岸线的关系，别只看颜色。"
+          ],
+          "sourceCell": {
+            "x": 724,
+            "y": 1086,
+            "w": 362,
+            "h": 362
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": true
+        }
+      ],
+      "sourceSha256": "09837a5488eb25f564c2d6a3aa5036624dc9e2432f332cc3bcf559a3605b141f"
+    },
+    "J21": {
+      "id": "J21",
+      "globalNo": 142,
+      "title": "完整的航程",
+      "cols": 4,
+      "rows": 5,
+      "image": "j21.png",
+      "exampleOnly": false,
+      "version": "star-chart-design-2026-11-07",
+      "imageNote": "代表题设计净图；尚未接入游戏。",
+      "preset": [],
+      "trayOrder": [
+        "J21-r1c2",
+        "J21-r0c0",
+        "J21-r3c3",
+        "J21-r0c3",
+        "J21-r2c1",
+        "J21-r4c2",
+        "J21-r1c0",
+        "J21-r2c3",
+        "J21-r0c1",
+        "J21-r4c0",
+        "J21-r1c3",
+        "J21-r3c0",
+        "J21-r4c3",
+        "J21-r0c2",
+        "J21-r2c2",
+        "J21-r1c1",
+        "J21-r4c1",
+        "J21-r2c0",
+        "J21-r3c1",
+        "J21-r3c2"
+      ],
+      "hintOrder": [
+        "J21-r3c1",
+        "J21-r3c2",
+        "J21-r1c2",
+        "J21-r0c0",
+        "J21-r3c3",
+        "J21-r0c3",
+        "J21-r2c1",
+        "J21-r4c2",
+        "J21-r1c0",
+        "J21-r2c3",
+        "J21-r0c1",
+        "J21-r4c0",
+        "J21-r1c3",
+        "J21-r3c0",
+        "J21-r4c3",
+        "J21-r0c2",
+        "J21-r2c2",
+        "J21-r1c1",
+        "J21-r4c1",
+        "J21-r2c0"
+      ],
+      "pieces": [
+        {
+          "id": "J21-r0c0",
+          "row": 0,
+          "col": 0,
+          "initialTurn": 2,
+          "edges": {
+            "top": 0,
+            "right": 1,
+            "bottom": -1,
+            "left": 0
+          },
+          "clues": [
+            "观察岛屿、桥与港口中最明确的轮廓。",
+            "把主体边缘与跨区接缝作为两条证据一起比较。"
+          ],
+          "sourceCell": {
+            "x": 0,
+            "y": 0,
+            "w": 280.5,
+            "h": 280.4
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J21-r0c1",
+          "row": 0,
+          "col": 1,
+          "initialTurn": 3,
+          "edges": {
+            "top": 0,
+            "right": -1,
+            "bottom": 1,
+            "left": -1
+          },
+          "clues": [
+            "观察岛屿、桥与港口中最明确的轮廓。",
+            "把主体边缘与跨区接缝作为两条证据一起比较。"
+          ],
+          "sourceCell": {
+            "x": 280.5,
+            "y": 0,
+            "w": 280.5,
+            "h": 280.4
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J21-r0c2",
+          "row": 0,
+          "col": 2,
+          "initialTurn": 0,
+          "edges": {
+            "top": 0,
+            "right": 1,
+            "bottom": -1,
+            "left": 1
+          },
+          "clues": [
+            "观察岛屿、桥与港口中最明确的轮廓。",
+            "把主体边缘与跨区接缝作为两条证据一起比较。"
+          ],
+          "sourceCell": {
+            "x": 561,
+            "y": 0,
+            "w": 280.5,
+            "h": 280.4
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J21-r0c3",
+          "row": 0,
+          "col": 3,
+          "initialTurn": 1,
+          "edges": {
+            "top": 0,
+            "right": 0,
+            "bottom": 1,
+            "left": -1
+          },
+          "clues": [
+            "观察岛屿、桥与港口中最明确的轮廓。",
+            "把主体边缘与跨区接缝作为两条证据一起比较。"
+          ],
+          "sourceCell": {
+            "x": 841.5,
+            "y": 0,
+            "w": 280.5,
+            "h": 280.4
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J21-r1c0",
+          "row": 1,
+          "col": 0,
+          "initialTurn": 1,
+          "edges": {
+            "top": 1,
+            "right": -1,
+            "bottom": 1,
+            "left": 0
+          },
+          "clues": [
+            "观察岛屿、桥与港口中最明确的轮廓。",
+            "把主体边缘与跨区接缝作为两条证据一起比较。"
+          ],
+          "sourceCell": {
+            "x": 0,
+            "y": 280.4,
+            "w": 280.5,
+            "h": 280.4
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J21-r1c1",
+          "row": 1,
+          "col": 1,
+          "initialTurn": 0,
+          "edges": {
+            "top": -1,
+            "right": 1,
+            "bottom": -1,
+            "left": 1
+          },
+          "clues": [
+            "观察岛屿、桥与港口中最明确的轮廓。",
+            "把主体边缘与跨区接缝作为两条证据一起比较。"
+          ],
+          "sourceCell": {
+            "x": 280.5,
+            "y": 280.4,
+            "w": 280.5,
+            "h": 280.4
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J21-r1c2",
+          "row": 1,
+          "col": 2,
+          "initialTurn": 1,
+          "edges": {
+            "top": 1,
+            "right": -1,
+            "bottom": 1,
+            "left": -1
+          },
+          "clues": [
+            "观察岛屿、桥与港口中最明确的轮廓。",
+            "把主体边缘与跨区接缝作为两条证据一起比较。"
+          ],
+          "sourceCell": {
+            "x": 561,
+            "y": 280.4,
+            "w": 280.5,
+            "h": 280.4
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J21-r1c3",
+          "row": 1,
+          "col": 3,
+          "initialTurn": 0,
+          "edges": {
+            "top": -1,
+            "right": 0,
+            "bottom": -1,
+            "left": 1
+          },
+          "clues": [
+            "观察岛屿、桥与港口中最明确的轮廓。",
+            "把主体边缘与跨区接缝作为两条证据一起比较。"
+          ],
+          "sourceCell": {
+            "x": 841.5,
+            "y": 280.4,
+            "w": 280.5,
+            "h": 280.4
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J21-r2c0",
+          "row": 2,
+          "col": 0,
+          "initialTurn": 0,
+          "edges": {
+            "top": -1,
+            "right": 1,
+            "bottom": -1,
+            "left": 0
+          },
+          "clues": [
+            "观察岛屿、桥与港口中最明确的轮廓。",
+            "把主体边缘与跨区接缝作为两条证据一起比较。"
+          ],
+          "sourceCell": {
+            "x": 0,
+            "y": 560.8,
+            "w": 280.5,
+            "h": 280.4
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J21-r2c1",
+          "row": 2,
+          "col": 1,
+          "initialTurn": 2,
+          "edges": {
+            "top": 1,
+            "right": -1,
+            "bottom": 1,
+            "left": -1
+          },
+          "clues": [
+            "观察岛屿、桥与港口中最明确的轮廓。",
+            "把主体边缘与跨区接缝作为两条证据一起比较。"
+          ],
+          "sourceCell": {
+            "x": 280.5,
+            "y": 560.8,
+            "w": 280.5,
+            "h": 280.4
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J21-r2c2",
+          "row": 2,
+          "col": 2,
+          "initialTurn": 0,
+          "edges": {
+            "top": -1,
+            "right": 1,
+            "bottom": -1,
+            "left": 1
+          },
+          "clues": [
+            "观察岛屿、桥与港口中最明确的轮廓。",
+            "把主体边缘与跨区接缝作为两条证据一起比较。"
+          ],
+          "sourceCell": {
+            "x": 561,
+            "y": 560.8,
+            "w": 280.5,
+            "h": 280.4
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J21-r2c3",
+          "row": 2,
+          "col": 3,
+          "initialTurn": 2,
+          "edges": {
+            "top": 1,
+            "right": 0,
+            "bottom": 1,
+            "left": -1
+          },
+          "clues": [
+            "观察岛屿、桥与港口中最明确的轮廓。",
+            "把主体边缘与跨区接缝作为两条证据一起比较。"
+          ],
+          "sourceCell": {
+            "x": 841.5,
+            "y": 560.8,
+            "w": 280.5,
+            "h": 280.4
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J21-r3c0",
+          "row": 3,
+          "col": 0,
+          "initialTurn": 0,
+          "edges": {
+            "top": 1,
+            "right": -1,
+            "bottom": 1,
+            "left": 0
+          },
+          "clues": [
+            "观察岛屿、桥与港口中最明确的轮廓。",
+            "把主体边缘与跨区接缝作为两条证据一起比较。"
+          ],
+          "sourceCell": {
+            "x": 0,
+            "y": 841.2,
+            "w": 280.5,
+            "h": 280.4
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J21-r3c1",
+          "row": 3,
+          "col": 1,
+          "initialTurn": 0,
+          "edges": {
+            "top": -1,
+            "right": 1,
+            "bottom": -1,
+            "left": 1
+          },
+          "clues": [
+            "观察岛屿、桥与港口中最明确的轮廓。",
+            "把主体边缘与跨区接缝作为两条证据一起比较。"
+          ],
+          "sourceCell": {
+            "x": 280.5,
+            "y": 841.2,
+            "w": 280.5,
+            "h": 280.4
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J21-r3c2",
+          "row": 3,
+          "col": 2,
+          "initialTurn": 0,
+          "edges": {
+            "top": 1,
+            "right": -1,
+            "bottom": 1,
+            "left": -1
+          },
+          "clues": [
+            "观察岛屿、桥与港口中最明确的轮廓。",
+            "把主体边缘与跨区接缝作为两条证据一起比较。"
+          ],
+          "sourceCell": {
+            "x": 561,
+            "y": 841.2,
+            "w": 280.5,
+            "h": 280.4
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J21-r3c3",
+          "row": 3,
+          "col": 3,
+          "initialTurn": 3,
+          "edges": {
+            "top": -1,
+            "right": 0,
+            "bottom": -1,
+            "left": 1
+          },
+          "clues": [
+            "观察岛屿、桥与港口中最明确的轮廓。",
+            "把主体边缘与跨区接缝作为两条证据一起比较。"
+          ],
+          "sourceCell": {
+            "x": 841.5,
+            "y": 841.2,
+            "w": 280.5,
+            "h": 280.4
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J21-r4c0",
+          "row": 4,
+          "col": 0,
+          "initialTurn": 1,
+          "edges": {
+            "top": -1,
+            "right": 1,
+            "bottom": 0,
+            "left": 0
+          },
+          "clues": [
+            "观察岛屿、桥与港口中最明确的轮廓。",
+            "把主体边缘与跨区接缝作为两条证据一起比较。"
+          ],
+          "sourceCell": {
+            "x": 0,
+            "y": 1121.6,
+            "w": 280.5,
+            "h": 280.4
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J21-r4c1",
+          "row": 4,
+          "col": 1,
+          "initialTurn": 0,
+          "edges": {
+            "top": 1,
+            "right": -1,
+            "bottom": 0,
+            "left": -1
+          },
+          "clues": [
+            "观察岛屿、桥与港口中最明确的轮廓。",
+            "把主体边缘与跨区接缝作为两条证据一起比较。"
+          ],
+          "sourceCell": {
+            "x": 280.5,
+            "y": 1121.6,
+            "w": 280.5,
+            "h": 280.4
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J21-r4c2",
+          "row": 4,
+          "col": 2,
+          "initialTurn": 3,
+          "edges": {
+            "top": -1,
+            "right": 1,
+            "bottom": 0,
+            "left": 1
+          },
+          "clues": [
+            "观察岛屿、桥与港口中最明确的轮廓。",
+            "把主体边缘与跨区接缝作为两条证据一起比较。"
+          ],
+          "sourceCell": {
+            "x": 561,
+            "y": 1121.6,
+            "w": 280.5,
+            "h": 280.4
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        },
+        {
+          "id": "J21-r4c3",
+          "row": 4,
+          "col": 3,
+          "initialTurn": 0,
+          "edges": {
+            "top": 1,
+            "right": 0,
+            "bottom": 0,
+            "left": -1
+          },
+          "clues": [
+            "观察岛屿、桥与港口中最明确的轮廓。",
+            "把主体边缘与跨区接缝作为两条证据一起比较。"
+          ],
+          "sourceCell": {
+            "x": 841.5,
+            "y": 1121.6,
+            "w": 280.5,
+            "h": 280.4
+          },
+          "coordinateMeaning": "unrotated cell bounding rectangle; tabs include neighbouring pixels from same painting",
+          "preset": false
+        }
+      ],
+      "sourceSha256": "dedfd325d8053c8600de2550d365bbc84e1b1b9c6259eebb31176ec1887c5522"
+    }
+  }
+}

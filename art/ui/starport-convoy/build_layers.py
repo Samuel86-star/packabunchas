@@ -12,7 +12,7 @@ UI = ROOT / "art/ui/starport-convoy"
 BACK = ROOT / "art/backgrounds/starport-convoy"
 SOURCES = UI / "sources"
 RESAMPLE = Image.Resampling.LANCZOS
-BOARD = ROOT / "docs/game-design/gameplay/starport-convoy/ui-art/board.png"
+BOARD = ROOT / "art/source/starport-convoy/approved-board.png"
 YARD_SIZE = (1440, 3116)
 # Integer offsets are measured from the raw paintings for the continuous quay.
 # Each seam uses the overlapped pixels at their original sampling density.

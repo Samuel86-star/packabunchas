@@ -2,6 +2,9 @@
 
 This is a documentation template, independent of runtime images and player saves.
 """
+import argparse
+import tempfile
+
 from functools import lru_cache
 from math import cos, pi
 from os import environ
@@ -9,8 +12,6 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = Path(__file__).resolve().parents[2]
-DOCS = ROOT / "docs/game-design"
 FONT = environ.get("PACKABUNCHAS_WIREFRAME_FONT", "/System/Library/Fonts/STHeiti Medium.ttc")
 INK, EDGE, PAPER = "#273934", "#647670", "#faf8ee"
 FIELD, ACTIVE, DISABLED = "#e4e9e3", "#d0dcd2", "#e1dfd4"
@@ -166,7 +167,7 @@ def guide(w, h):
     return image
 
 
-def sheet(path, panels):
+def sheet(path, panels, output):
     w, h = panels[0][1].size
     image = Image.new("RGB", (len(panels)*(w+18)+18,h+54), "#f0eee6")
     d = ImageDraw.Draw(image)
@@ -175,12 +176,23 @@ def sheet(path, panels):
         label(d, (x,17), title, 15, "lm")
         image.paste(panel, (x,36))
         d.rectangle((x,36,x+w-1,36+h-1), outline=EDGE)
-    image.save(DOCS / path, optimize=True)
+    destination = output / path
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    image.save(destination, optimize=True)
+    print(f"Wrote {destination}")
 
 
-for w,h in SIZES:
-    sheet(f"loading/flow-{w}.png", [(name,loading(w,h,i)) for i,name in enumerate(["加载", "失败", "重试中"])])
-    sheet(f"route/shared-selection-{w}.png", [(name,route(w,h,name)) for name in STATIONS])
-    sheet(f"settings/settings-context-{w}.png",
-          [(name,preferences(w,h,name)) for name in ["设置","选关菜单","局内菜单"]]+[("玩法说明",guide(w,h))])
-    sheet(f"home/lobby-layout-{w}.png", [(f"{w} × {h}", home(w,h))])
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, help="Output root for generated wireframes")
+    output = parser.parse_args().output or Path(tempfile.mkdtemp(prefix="godot-wireframes-"))
+    for w,h in SIZES:
+        sheet(f"loading/flow-{w}.png", [(name,loading(w,h,i)) for i,name in enumerate(["加载", "失败", "重试中"])], output)
+        sheet(f"route/shared-selection-{w}.png", [(name,route(w,h,name)) for name in STATIONS], output)
+        sheet(f"settings/settings-context-{w}.png",
+              [(name,preferences(w,h,name)) for name in ["设置","选关菜单","局内菜单"]]+[("玩法说明",guide(w,h))], output)
+        sheet(f"home/lobby-layout-{w}.png", [(f"{w} × {h}", home(w,h))], output)
+
+
+if __name__ == "__main__":
+    main()

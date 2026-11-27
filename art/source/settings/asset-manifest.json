@@ -1,0 +1,112 @@
+{
+  "generatedAssets": [
+    {
+      "file": "handmade/action-book.webp",
+      "sourceFile": "exec-23228b87-5eb9-4521-be30-e6d4da264de3.png",
+      "sourceSha256": "d3254acd183fd852bc4e3aef0ab550a3a79281e7ef7d867b528427a86347652d",
+      "sourceSize": [
+        2172,
+        724
+      ],
+      "export": "cwebp -q 94 -alpha_q 100 -crop 170 198 448 344"
+    },
+    {
+      "file": "handmade/action-restart.webp",
+      "sourceFile": "exec-23228b87-5eb9-4521-be30-e6d4da264de3.png",
+      "sourceSha256": "d3254acd183fd852bc4e3aef0ab550a3a79281e7ef7d867b528427a86347652d",
+      "sourceSize": [
+        2172,
+        724
+      ],
+      "export": "cwebp -q 94 -alpha_q 100 -crop 880 168 392 396"
+    },
+    {
+      "file": "handmade/action-rocket.webp",
+      "sourceFile": "exec-23228b87-5eb9-4521-be30-e6d4da264de3.png",
+      "sourceSha256": "d3254acd183fd852bc4e3aef0ab550a3a79281e7ef7d867b528427a86347652d",
+      "sourceSize": [
+        2172,
+        724
+      ],
+      "export": "cwebp -q 94 -alpha_q 100 -crop 1604 156 384 414"
+    },
+    {
+      "file": "handmade/saddle-switch-track.webp",
+      "sourceFile": "exec-5f559bd1-c556-42fc-a7dc-10df77ea38c0.png",
+      "sourceSha256": "700b989f61874a97ebce2166ec28ff49ce8df515cdd9b9a11a95de5a672ecfb1",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "export": "cwebp -q 94 -alpha_q 100 -crop 84 132 852 360"
+    },
+    {
+      "file": "handmade/green-switch-track.webp",
+      "sourceFile": "exec-5f559bd1-c556-42fc-a7dc-10df77ea38c0.png",
+      "sourceSha256": "700b989f61874a97ebce2166ec28ff49ce8df515cdd9b9a11a95de5a672ecfb1",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "export": "cwebp -q 94 -alpha_q 100 -crop 84 582 852 360"
+    },
+    {
+      "file": "handmade/compass-switch-thumb.webp",
+      "sourceFile": "exec-5f559bd1-c556-42fc-a7dc-10df77ea38c0.png",
+      "sourceSha256": "700b989f61874a97ebce2166ec28ff49ce8df515cdd9b9a11a95de5a672ecfb1",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "export": "cwebp -q 94 -alpha_q 100 -crop 326 1038 360 366"
+    }
+  ],
+  "files": [
+    {
+      "file": "handmade/action-book.webp",
+      "width": 448,
+      "height": 344,
+      "bytes": 53962,
+      "sha256": "146e1ebe24cb6ad4a6d5a27af91dec485d394a3ce0f795c7b702516dad5c3cc8"
+    },
+    {
+      "file": "handmade/action-restart.webp",
+      "width": 392,
+      "height": 396,
+      "bytes": 51744,
+      "sha256": "ccf64fa5a70b4dbfe63fab74dff59f5f90dba2149fb88458269bf3904f72fdb9"
+    },
+    {
+      "file": "handmade/action-rocket.webp",
+      "width": 384,
+      "height": 414,
+      "bytes": 47606,
+      "sha256": "57ce41becb9b8d116c72ffe454d3f99afc0b632173d250e2ba5409bb5a265f9f"
+    },
+    {
+      "file": "handmade/saddle-switch-track.webp",
+      "width": 852,
+      "height": 360,
+      "bytes": 151408,
+      "sha256": "9a7aff562e21debd06f5bff9265ec5436c6ecb29af71aec4cf4cbff0b5d32d5e"
+    },
+    {
+      "file": "handmade/green-switch-track.webp",
+      "width": 852,
+      "height": 360,
+      "bytes": 139708,
+      "sha256": "bfb20be2703c47d4d4f62b5813a0474fe17c3c9509bbc014efa98ba3926ea4c5"
+    },
+    {
+      "file": "handmade/compass-switch-thumb.webp",
+      "width": 360,
+      "height": 366,
+      "bytes": 58816,
+      "sha256": "40ba9b1f647e3db4c12422e50961a5c05dcfd167cb78d4f9d695e93aa06099c1"
+    }
+  ],
+  "scope": "Current Godot settings: only the six retained controls and their source records.",
+  "rights": "Project-generated with Built-in image_gen using user-supplied references; no third-party license grant is asserted.",
+  "actionReference": "../../reference/settings/menu-actions-user-reference.png",
+  "switchReference": "../../reference/settings/leather-switch-user-reference.png"
+}

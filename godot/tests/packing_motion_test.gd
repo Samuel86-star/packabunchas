@@ -203,7 +203,7 @@ func _finish_static_board(view: SubViewport, board: Control) -> void:
 
 
 func _finish_p40(view: SubViewport, board: Control) -> void:
-	var source := ProjectSettings.globalize_path("res://").path_join("../demo/tests/fixtures/levels-31-40.json")
+	var source := ProjectSettings.globalize_path("res://").path_join("source/tests/fixtures/levels-31-40.json")
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(source))
 	var steps: Array = data.candidates.filter(func(level: Dictionary): return int(level.id) == 40)[0].referenceSteps
 	var state = board.attempt

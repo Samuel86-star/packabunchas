@@ -1,0 +1,156 @@
+{
+  "kind": "packing-production-sources",
+  "prompts": "art/source/packing/prompts.json",
+  "resourceSpecification": "art/source/packing/resource-spec.json",
+  "exporter": "assets/art/build-packing.mjs",
+  "runtimeManifest": "art/source/packing/exports/manifest.json",
+  "runtimeIntegrated": false,
+  "files": [
+    {
+      "id": "pk-cabin-single",
+      "source": "art/source/packing/single-shell.png",
+      "sourceSha256": "6af5785e287a2b7768eccf1f784cd56a0818761cd3999483ecad3e3a707434e3",
+      "output": "art/source/packing/exports/cabin/single-shell.png",
+      "recipe": {
+        "crop": [
+          120,
+          0,
+          1210,
+          1065
+        ],
+        "maxEdge": 768,
+        "grayscale": false,
+        "alphaCleanup": {
+          "method": "keep-largest-connected-alpha-component",
+          "removedDisconnectedPixels": 13,
+          "keptPixels": 368412
+        },
+        "encoding": "sharp then pngquant quality45-85 nofs speed3"
+      },
+      "provenance": "art/source/packing/prompts.json"
+    },
+    {
+      "id": "pk-cabin-wide",
+      "source": "art/source/packing/wide-shell.png",
+      "sourceSha256": "0b0619bf72fedd8e7289de02af5bc1e8af13eecb12bfe66bfe5f1774ff6b386a",
+      "output": "art/source/packing/exports/cabin/wide-shell.png",
+      "recipe": {
+        "crop": [
+          150,
+          10,
+          1474,
+          857
+        ],
+        "maxEdge": 896,
+        "grayscale": false,
+        "alphaCleanup": null,
+        "encoding": "sharp then pngquant quality45-85 nofs speed3"
+      },
+      "provenance": "art/source/packing/prompts.json"
+    },
+    {
+      "id": "pk-paper-panel",
+      "source": "art/source/handmade/single-ui.png",
+      "sourceSha256": "183badb5acb9ea1d36bd939222db6e5ac8398f60707c30f20bea80c68e46ee27",
+      "output": "art/source/packing/exports/ui/paper-panel.png",
+      "recipe": {
+        "crop": [
+          300,
+          65,
+          340,
+          90
+        ],
+        "maxEdge": 384,
+        "grayscale": false,
+        "alphaCleanup": null,
+        "encoding": "sharp then pngquant quality45-85 nofs speed3"
+      },
+      "provenance": "art/source/prompts.json"
+    },
+    {
+      "id": "pk-pocket-panel",
+      "source": "art/source/handmade/single-ui.png",
+      "sourceSha256": "183badb5acb9ea1d36bd939222db6e5ac8398f60707c30f20bea80c68e46ee27",
+      "output": "art/source/packing/exports/ui/pocket-panel.png",
+      "recipe": {
+        "crop": [
+          0,
+          988,
+          941,
+          417
+        ],
+        "maxEdge": 625,
+        "grayscale": false,
+        "alphaCleanup": null,
+        "encoding": "sharp then pngquant quality45-85 nofs speed3"
+      },
+      "provenance": "art/source/prompts.json"
+    },
+    {
+      "id": "pk-leather-button",
+      "source": "art/source/handmade/single-ui.png",
+      "sourceSha256": "183badb5acb9ea1d36bd939222db6e5ac8398f60707c30f20bea80c68e46ee27",
+      "output": "art/source/packing/exports/ui/leather-button.png",
+      "recipe": {
+        "crop": [
+          25,
+          1456,
+          293,
+          146
+        ],
+        "maxEdge": 192,
+        "grayscale": false,
+        "alphaCleanup": null,
+        "encoding": "sharp then pngquant quality45-85 nofs speed3"
+      },
+      "provenance": "art/source/prompts.json"
+    },
+    {
+      "id": "pk-cloth",
+      "source": "art/reference/packing-sample/component-assets/partners.png",
+      "sourceSha256": "d89d993c7755980d96a374bf8f07c98b9b9ef23076d3fdcc2e42b63a7d20ba25",
+      "output": "art/source/packing/exports/partners/cloth.png",
+      "recipe": {
+        "crop": [
+          1005,
+          150,
+          70,
+          70
+        ],
+        "maxEdge": 128,
+        "grayscale": true,
+        "alphaCleanup": null,
+        "encoding": "sharp then pngquant quality45-85 nofs speed3"
+      },
+      "provenance": "art/reference/packing-sample/fixed-component-inputs.json"
+    },
+    {
+      "id": "pk-font",
+      "source": "art/fonts/packing/packing-journal.ttf",
+      "sourceSha256": "22f803e6cbfbb55af537d13e72fb9fb7012201679472fb07b5440d1f426646fd",
+      "output": "art/fonts/packing/packing-journal.ttf",
+      "recipe": {
+        "copySource": true
+      },
+      "provenance": "art/source/packing/typography/source.json"
+    }
+  ],
+  "code": [
+    "art/source/packing/draw.mjs",
+    "art/source/packing/drawing-contract.json"
+  ],
+  "sharedReferences": [
+    {
+      "id": "journal-play-sky",
+      "source": "art/source/handmade/watercolor-sky.png",
+      "export": "art/source/shared/exports/play-sky.jpg",
+      "provenance": "art/source/prompts.json"
+    },
+    {
+      "id": "journal-crumpled-paper",
+      "source": "art/source/friends/handmade/crumpled-paper.png",
+      "export": "art/source/shared/exports/crumpled-paper.jpg",
+      "provenance": "art/source/friends/prompts.json"
+    }
+  ]
+}

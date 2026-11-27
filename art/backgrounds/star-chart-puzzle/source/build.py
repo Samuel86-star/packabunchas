@@ -14,7 +14,7 @@ SIZE = (1440, 3116)
 CORE = (0, 278, 1440, 2838)
 LAMP_SIZE = (240, 154)
 SOCKET = (.283, .869)
-FONT = ROOT / "assets/art/journal-source/play/star-chart-puzzle/ui/journal.ttf"
+FONT = ROOT / "art/fonts/star-chart-puzzle/journal.ttf"
 RESAMPLE = Image.Resampling.LANCZOS
 
 
@@ -96,7 +96,7 @@ def main():
     references=[
         ROOT/"art/concepts/star-chart-puzzle/board/style-anchor-concept.png",
         ROOT/"art/concepts/star-letter-weaving/s01/s01-390x844@2x.png",
-        ROOT/"docs/game-design/gameplay/packing/ui-art/details/mobile-controls.png",
+        ROOT/"art/source/packing/approved-mobile-controls.png",
     ]
     placements={
         "320x568":{"visibleWidthLogical":69,"topLogical":1,"rightInsetLogical":8,"capsuleClearanceLogical":7},

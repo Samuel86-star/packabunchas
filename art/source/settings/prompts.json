@@ -1,0 +1,32 @@
+{
+  "provider": "Built-in image_gen",
+  "scope": "Six retained Godot settings controls only. Other old Web panel assets are excluded.",
+  "generatedAssets": [
+    {
+      "file": "handmade/action-book.webp",
+      "otherExports": [
+        "handmade/action-restart.webp",
+        "handmade/action-rocket.webp"
+      ],
+      "sourceFile": "exec-23228b87-5eb9-4521-be30-e6d4da264de3.png",
+      "transparentBackground": true,
+      "references": [
+        "../../reference/settings/menu-actions-user-reference.png"
+      ],
+      "prompt": "UI production asset, isolated glyph sprite sheet. The attached screenshot shows three small decorative icons immediately to the left of Chinese menu button text. Reproduce ONLY those three small warm-gold glyphs, enlarged for clean export. Output one transparent wide canvas with exactly three separate symbols evenly spaced in one horizontal row, each completely visible, centered at 1/6, 1/2, and 5/6 of the canvas, with generous empty clear gutters. On the left: a clearly recognizable OPEN BOOK, two broad cream-gold pages, front view, central incised fold, one or two bold short engraved lines on each page, no lettering. In the middle: a single stout warm-gold clockwise circular RESTART ARROW almost one turn, clear empty center, an open gap at the upper right and one unambiguous triangular arrowhead on the upper right sweeping clockwise. The left side of the ring must be complete. On the right: a small simple warm-gold ROCKET angled 45 degrees toward upper right, rounded nose, two fins, one short exhaust flame to lower left, one large circular cut-through porthole. All three are simple solid silhouettes in identical muted honey brass like the screenshot, shallow pressed-metal relief, a single fine top-left glint and a narrow darker lower bevel. Orthographic and perfectly front-facing when stamped onto a leather button. No plaques, support rings, surrounding coins or other objects. No background, secondary framing, glow, shadows beyond the silhouettes, stars, text, button or leather. This is a clean component sheet on genuine alpha. They should read effortlessly at 14 pixels; fidelity to the screenshot is more important than elaboration."
+    },
+    {
+      "file": "handmade/saddle-switch-track.webp",
+      "otherExports": [
+        "handmade/green-switch-track.webp",
+        "handmade/compass-switch-thumb.webp"
+      ],
+      "sourceFile": "exec-5f559bd1-c556-42fc-a7dc-10df77ea38c0.png",
+      "transparentBackground": true,
+      "references": [
+        "../../reference/settings/leather-switch-user-reference.png"
+      ],
+      "prompt": "High-fidelity reconstruction of one tiny handcrafted game switch from the attached 90 × 132 pixel menu detail. Use the supplied screenshot as the visual specification. Produce ONE transparent production sprite sheet with THREE horizontally centered, clearly separated cutout pieces in a vertical column, all viewed completely straight-on. The game engine will lay the same coin on either end of a track.\nTop row: ONLY the empty OFF track with the entire knob removed and its place invisibly filled with matching saddle-tan leather (#cfa16d). Middle row: ONLY the empty ON track in muted spruce / bottle GREEN leather (#32744d). Exact same compact silhouette, outline thickness and proportions in both rows: about 2.35 times as wide as high, flattened top and bottom with gently rounded ends, a narrow dark leather welt, one thin aged warm brass rim, fine short understated brown saddle stitches around the inside perimeter. Continuous leather faces, including the two ends. Natural fine grain; very little wear. No end sockets, no dials or knobs in either track.\nBottom row: ONLY ONE round sliding thumb, separate. A completely circular, matte warm cream enamel coin (#f4d19e) with a softly worn, very thin honey/brass double lip and a short dark lower edge. The centre carries the delicate engraved antique compass star in the screenshot, long very fine four cardinal points and four shorter diagonal points, warm brown incised lines. No lettering around it. The coin is almost exactly as tall as one track, so it fills the end cap when assembled. Both states use this identical cream thumb. These are modest pieces of an old starship navigator's hand-sewn leather folio, softly lit from upper left, convincing relief under the brass lip, quiet mattes, metal wear only along edges. Match reference colours and simplicity when the assembled switch is only 50 pixels wide. Show each piece fully with generous transparent gaps and truly transparent exterior and corners. No parchment, panel, background, text, ON/OFF labels, arrows, jewel, glow, mechanical lever, modern plastic, raised gold medallion or extra ornaments."
+    }
+  ]
+}

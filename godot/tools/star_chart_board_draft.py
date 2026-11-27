@@ -2,25 +2,26 @@
 """Render the revised Godot star-chart-puzzle low-fi design drafts (320x568 & 390x844).
 
 Uses real puzzle images, real cut-config piece paths, and real state snapshots from
-demo/tools/star-chart-puzzle-planning/export-data.mjs, while asserting all touch-zone
+godot/source/tools/star-chart-puzzle-planning/export-data.mjs, while asserting all touch-zone
 dimensions (>=44x44), inter-control gaps (>=8px), safe areas, and tab clearances.
 """
+import argparse
 import json
 import math
 import subprocess
+import tempfile
 from functools import lru_cache
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parents[2]
-EXPORTER = ROOT / "demo/tools/star-chart-puzzle-planning/export-data.mjs"
-OUT_DIR = ROOT / "docs/game-design/gameplay/star-chart-puzzle/planning/godot-board-draft"
+EXPORTER = ROOT / "godot/source/tools/star-chart-puzzle-planning/export-data.mjs"
 
 FONT_REG = Path("/System/Library/Fonts/STHeiti Light.ttc")
 FONT_BOLD = Path("/System/Library/Fonts/STHeiti Medium.ttc")
-COUNT_FONT = ROOT / "assets/fonts/storybook-display.ttf"
-JOURNAL_FONT = ROOT / "assets/art/journal-source/play/star-chart-puzzle/ui/journal.ttf"
+COUNT_FONT = ROOT / "art/fonts/storybook-display.ttf"
+JOURNAL_FONT = ROOT / "art/fonts/star-chart-puzzle/journal.ttf"
 
 # Low-fi palette encoding the observatory drafting-table value hierarchy
 SHEET_BG = "#f2efe7"
@@ -733,6 +734,9 @@ def compose_sheet(title, subtitle, rows, out_path):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, help="Output directory for generated draft sheets")
+    output = parser.parse_args().output or Path(tempfile.mkdtemp(prefix="star-chart-board-draft-"))
     raw = subprocess.check_output(["node", str(EXPORTER)], cwd=str(ROOT))
     data = json.loads(raw)
     r = DraftRenderer(data)
@@ -768,7 +772,7 @@ def main():
         "拼合星图 · Godot 局内触区与布局",
         "深青观星台制图台 · 木铜框 9/13 px · 大拼片 41/62 px · 旋转钮固定骑托盘底沿 · 触区 ≥44×44 且净距 ≥8 px",
         interaction_rows,
-        OUT_DIR / "interaction-lowfi.png",
+        output / "interaction-lowfi.png",
     )
 
     completion_rows = [
@@ -792,7 +796,7 @@ def main():
         "拼合星图 · Godot 通关与返航布局",
         "单机离线即时落盘，不设「保存中/保存失败」界面 · 棋盘全程同位同尺 · 「跳过」与「返回航线」错位防误触",
         completion_rows,
-        OUT_DIR / "completion-lowfi.png",
+        output / "completion-lowfi.png",
     )
 
 

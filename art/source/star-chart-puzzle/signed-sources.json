@@ -1,0 +1,42 @@
+{
+  "paths": {
+    "assets/art/journal-source/play/star-chart-puzzle/cut-config.json": "art/source/star-chart-puzzle/cut-config.json",
+    "assets/art/journal-source/play/star-chart-puzzle/j01.png": "art/source/star-chart-puzzle/j01.png",
+    "assets/art/journal-source/play/star-chart-puzzle/j03.png": "art/source/star-chart-puzzle/j03.png",
+    "assets/art/journal-source/play/star-chart-puzzle/j04.png": "art/source/star-chart-puzzle/j04.png",
+    "assets/art/journal-source/play/star-chart-puzzle/j07.png": "art/source/star-chart-puzzle/j07.png",
+    "assets/art/journal-source/play/star-chart-puzzle/j21.png": "art/source/star-chart-puzzle/j21.png",
+    "assets/art/journal-source/play/star-chart-puzzle/ui/journal.ttf": "art/fonts/star-chart-puzzle/journal.ttf",
+    "assets/art/journal-source/play/star-letter-weaving/finish-components/leather-tool-disabled.png": "art/source/star-letter-weaving/finish-components/leather-tool-disabled.png",
+    "assets/art/journal-source/play/star-letter-weaving/finish-components/leather-tool-pressed.png": "art/source/star-letter-weaving/finish-components/leather-tool-pressed.png",
+    "assets/art/journal-source/play/star-letter-weaving/finish-components/leather-tool.png": "art/source/star-letter-weaving/finish-components/leather-tool.png",
+    "assets/art/journal-source/play/star-letter-weaving/finish-components/tool-hint.png": "art/source/star-letter-weaving/finish-components/tool-hint.png",
+    "assets/art/journal-source/play/star-letter-weaving/finish-components/tool-undo.png": "art/source/star-letter-weaving/finish-components/tool-undo.png",
+    "assets/fonts/storybook-display.ttf": "art/fonts/storybook-display.ttf",
+    "docs/game-design/gameplay/packing/ui-art/details/mobile-controls.png": "art/source/packing/approved-mobile-controls.png",
+    "godot/assets/packing-route/back.png": "art/ui/route/starport/back.png",
+    "godot/assets/settings.png": "art/ui/home/lobby-plaques/settings.png"
+  },
+  "recipes": {
+    "art/backgrounds/star-chart-puzzle/source/build.py": {
+      "file": "art/source/star-chart-puzzle/signed-recipes/background-build.py.txt",
+      "sha256": "69d5a67a5e66aa55ae4cd7817ed5f8338a6a037ba97dcef69997f54566ead13c"
+    },
+    "art/concepts/star-chart-puzzle/board/render.py": {
+      "file": "art/source/star-chart-puzzle/signed-recipes/render.py.txt",
+      "sha256": "a8782d58f25a07486cb01acda7491a46ea6796d64a5e883fb5c0e0674e2d21d5"
+    },
+    "art/concepts/star-chart-puzzle/board/verify.py": {
+      "file": "art/source/star-chart-puzzle/signed-recipes/verify.py.txt",
+      "sha256": "132a75e82608f5e7f9b0cc6398972f258e76daa4d8d5217f3e7ea10d55dfaecb"
+    },
+    "demo/tools/star-chart-puzzle-planning/export-data.mjs": {
+      "file": "art/source/star-chart-puzzle/signed-recipes/export-data.mjs.txt",
+      "sha256": "2f13b3bd02a2abc84f1ab77702eeb93f0c6de46834000643415640073aeeeebf"
+    },
+    "godot/tools/star_chart_board_draft.py": {
+      "file": "art/source/star-chart-puzzle/signed-recipes/godot-board-draft.py.txt",
+      "sha256": "f2f6953ab0de7f52c3a220f751fe75616504ba42b425df5a1435753c3c0e562d"
+    }
+  }
+}

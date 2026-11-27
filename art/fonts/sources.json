@@ -1,0 +1,79 @@
+{
+  "fonts": [
+    {
+      "file": "art/fonts/dock-display.ttf",
+      "sha256": "b0be7f8f4f1c9827fd921d16646f8dfe9a44fd6254ecfe39d330fcbfc64f9d2c",
+      "originalPaths": [
+        "assets/art/journal-source/home/handmade/working-dock/life/dock-display.ttf"
+      ],
+      "license": "OFL-1.1",
+      "licenseFile": "art/fonts/storybook-OFL.txt"
+    },
+    {
+      "file": "art/fonts/arrival.ttf",
+      "sha256": "aa96cbf1da06339e9eeedb0fb4d755c90fed465c79695d824263a87cb5af36fe",
+      "originalPaths": [
+        "assets/art/journal-source/loading/brass-compass/type/arrival.ttf"
+      ],
+      "license": "OFL-1.1",
+      "licenseFile": "art/fonts/OFL.txt",
+      "recipeEvidence": "Loading source README: hb-subset from Star Journal for the three arrival states."
+    },
+    {
+      "file": "art/fonts/bridge-workshop/bridge-journal.ttf",
+      "sha256": "f1fdf992832047a7a2f5bc0b9575947595eaa9cb859d6f38301bc66bab504ee0",
+      "originalPaths": [
+        "assets/art/journal-source/play/bridge-workshop/production/bridge-journal.ttf"
+      ],
+      "license": "OFL-1.1",
+      "licenseFile": "art/fonts/OFL.txt"
+    },
+    {
+      "file": "art/fonts/packing/packing-journal.ttf",
+      "sha256": "22f803e6cbfbb55af537d13e72fb9fb7012201679472fb07b5440d1f426646fd",
+      "originalPaths": [
+        "assets/art/journal-source/play/packing/typography/packing-journal.ttf",
+        "demo/assets/packing/ui/packing-journal.ttf"
+      ],
+      "license": "OFL-1.1",
+      "licenseFile": "art/fonts/OFL.txt"
+    },
+    {
+      "file": "art/fonts/star-chart-puzzle/journal.ttf",
+      "sha256": "f05fefde2285af5be57c7d19929189cf4a3c8585a8614eba50a212f555d01e6b",
+      "originalPaths": [
+        "assets/art/journal-source/play/star-chart-puzzle/ui/journal.ttf"
+      ],
+      "license": "OFL-1.1",
+      "licenseFile": "art/fonts/OFL.txt"
+    },
+    {
+      "file": "art/fonts/star-journal.ttf",
+      "sha256": "2035499508a8730214262be105885e5dc70018b1293a4c3db793e90cdc641925",
+      "originalPaths": [
+        "assets/fonts/star-journal.ttf"
+      ],
+      "license": "OFL-1.1",
+      "licenseFile": "art/fonts/OFL.txt"
+    },
+    {
+      "file": "art/fonts/starport-convoy/starport-journal.ttf",
+      "sha256": "8d78f83550be9b93812ce84eab6f3fb165bfd716932e486c11d3391b7e0319ab",
+      "originalPaths": [
+        "assets/fonts/starport-convoy/starport-journal.ttf"
+      ],
+      "license": "OFL-1.1",
+      "licenseFile": "art/fonts/OFL.txt"
+    },
+    {
+      "file": "art/fonts/storybook-display.ttf",
+      "sha256": "fda003c2047fc1a6d9a5f8fc2a87211aad81df3ca1ba3909c85195e1c08d314d",
+      "originalPaths": [
+        "assets/fonts/storybook-display.ttf"
+      ],
+      "license": "OFL-1.1",
+      "licenseFile": "art/fonts/storybook-OFL.txt"
+    }
+  ],
+  "note": "Binary copies retain original SHA; source URLs and generation records remain in the per-family manifests. The shared subset builder no longer invokes the retired Web packing builder. The convoy recipe uses its pinned manifest codepoints."
+}

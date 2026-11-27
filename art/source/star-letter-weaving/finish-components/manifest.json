@@ -1,0 +1,445 @@
+{
+  "status": "runtime-captured-art-pending",
+  "runtimeIntegrated": true,
+  "runtimeMapping": "spikes/wechat-signal/finish-components.js",
+  "runtimeAssetDirectory": "assets/finish-components",
+  "browserVerification": "/var/folders/rf/y1zmq3_11yq0fpy21stx800r0000gn/T/packabunchas-star-letter-runtime-XyCfuC/verification.json",
+  "nativeWechatVerified": false,
+  "packingAtlas": "art/source/packing/exports/ui/leather-button.png",
+  "packingAtlasSha256": "0aeaaaff8340131a0f74b45f2870fab5943cf3161149089691cc88b6a98ebbb0",
+  "totalPngBytes": 102767,
+  "assets": [
+    {
+      "id": "copper-clip",
+      "file": "copper-clip.png",
+      "pixelSize": [
+        48,
+        64
+      ],
+      "visibleBoundsLTRB": [
+        4,
+        5,
+        44,
+        62
+      ],
+      "bytes": 1661,
+      "sha256": "dc69b04fbd677435224907664749be633ffe198f40cd571fecaa46aa717b770a",
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ],
+      "nominalSizeInCells": [
+        0.38,
+        0.506667
+      ]
+    },
+    {
+      "id": "leather-base",
+      "file": "leather-base.png",
+      "pixelSize": [
+        512,
+        155
+      ],
+      "visibleBoundsLTRB": [
+        0,
+        0,
+        511,
+        155
+      ],
+      "bytes": 37747,
+      "sha256": "e0217f9c20e11543b60fd29efd4810d102f9666b5df29c702c6c7d3be8ddfe58",
+      "sourceCropXYWH": [
+        0,
+        0,
+        512,
+        155
+      ],
+      "sliceLTRB": [
+        26,
+        26,
+        26,
+        26
+      ]
+    },
+    {
+      "id": "leather-primary-disabled",
+      "file": "leather-primary-disabled.png",
+      "pixelSize": [
+        512,
+        75
+      ],
+      "visibleBoundsLTRB": [
+        1,
+        0,
+        511,
+        75
+      ],
+      "bytes": 5238,
+      "sha256": "9931af73ef58b56d4e007f7bdd562b198864f5699bd1053e67d91f8ae4a16a71",
+      "sourceCropXYWH": [
+        0,
+        160,
+        512,
+        75
+      ],
+      "sliceLTRB": [
+        42,
+        30,
+        42,
+        30
+      ],
+      "stateTransform": {
+        "brightness": 0.65,
+        "saturation": 0.46
+      }
+    },
+    {
+      "id": "leather-primary-pressed",
+      "file": "leather-primary-pressed.png",
+      "pixelSize": [
+        512,
+        75
+      ],
+      "visibleBoundsLTRB": [
+        1,
+        0,
+        511,
+        75
+      ],
+      "bytes": 7750,
+      "sha256": "65af424fd0882e3d2c2d94e9073685d204d28e059bd0061811c1d5efa97c97d0",
+      "sourceCropXYWH": [
+        0,
+        160,
+        512,
+        75
+      ],
+      "sliceLTRB": [
+        42,
+        30,
+        42,
+        30
+      ],
+      "stateTransform": {
+        "brightness": 0.77,
+        "saturation": 0.87
+      }
+    },
+    {
+      "id": "leather-primary",
+      "file": "leather-primary.png",
+      "pixelSize": [
+        512,
+        75
+      ],
+      "visibleBoundsLTRB": [
+        1,
+        0,
+        511,
+        75
+      ],
+      "bytes": 17515,
+      "sha256": "380b8309c45f6eb696f85617823487f0aeee890c3581c9044bac43b404f623a9",
+      "sourceCropXYWH": [
+        0,
+        160,
+        512,
+        75
+      ],
+      "sliceLTRB": [
+        42,
+        30,
+        42,
+        30
+      ]
+    },
+    {
+      "id": "leather-tool-disabled",
+      "file": "leather-tool-disabled.png",
+      "pixelSize": [
+        200,
+        99
+      ],
+      "visibleBoundsLTRB": [
+        0,
+        0,
+        200,
+        99
+      ],
+      "bytes": 3646,
+      "sha256": "fcb0d7ec463b32586386f8b58ab4e03f5319dc63fa3818fecc2b7d4f25244c74",
+      "sourceCropXYWH": [
+        0,
+        240,
+        200,
+        99
+      ],
+      "sliceLTRB": [
+        30,
+        30,
+        30,
+        30
+      ],
+      "stateTransform": {
+        "brightness": 0.65,
+        "saturation": 0.46
+      }
+    },
+    {
+      "id": "leather-tool-pressed",
+      "file": "leather-tool-pressed.png",
+      "pixelSize": [
+        200,
+        99
+      ],
+      "visibleBoundsLTRB": [
+        0,
+        0,
+        200,
+        99
+      ],
+      "bytes": 5019,
+      "sha256": "a61569873d192b2f3b59fbea3931dda699e92c403f825f682505b8c79fe9a4a3",
+      "sourceCropXYWH": [
+        0,
+        240,
+        200,
+        99
+      ],
+      "sliceLTRB": [
+        30,
+        30,
+        30,
+        30
+      ],
+      "stateTransform": {
+        "brightness": 0.77,
+        "saturation": 0.87
+      }
+    },
+    {
+      "id": "leather-tool",
+      "file": "leather-tool.png",
+      "pixelSize": [
+        200,
+        99
+      ],
+      "visibleBoundsLTRB": [
+        0,
+        0,
+        200,
+        99
+      ],
+      "bytes": 10067,
+      "sha256": "d0b39b28d0d6792770412eb994e2def89f6f1ae7987a4cbbec74736e17db4c1e",
+      "sourceCropXYWH": [
+        0,
+        240,
+        200,
+        99
+      ],
+      "sliceLTRB": [
+        30,
+        30,
+        30,
+        30
+      ]
+    },
+    {
+      "id": "symbol-0-moon",
+      "file": "symbol-0-moon.png",
+      "pixelSize": [
+        48,
+        48
+      ],
+      "visibleBoundsLTRB": [
+        5,
+        3,
+        43,
+        45
+      ],
+      "bytes": 1598,
+      "sha256": "48b36bfae4997b9d8abc6645b7b43c90156f2242f5b790a02d99d9b1763122dd",
+      "symbolId": 0,
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "symbol-1-sun",
+      "file": "symbol-1-sun.png",
+      "pixelSize": [
+        48,
+        48
+      ],
+      "visibleBoundsLTRB": [
+        2,
+        3,
+        46,
+        45
+      ],
+      "bytes": 948,
+      "sha256": "890230e32e61a502c260964803ebeec6ebcddd1132bb645754818d2200cfb563",
+      "symbolId": 1,
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "symbol-2-star",
+      "file": "symbol-2-star.png",
+      "pixelSize": [
+        48,
+        48
+      ],
+      "visibleBoundsLTRB": [
+        3,
+        3,
+        45,
+        43
+      ],
+      "bytes": 1495,
+      "sha256": "ecb9f733a268b4065d23e49afcb40a6b29b534027da1b433aa15d93bed542f57",
+      "symbolId": 2,
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "symbol-3-waves",
+      "file": "symbol-3-waves.png",
+      "pixelSize": [
+        48,
+        48
+      ],
+      "visibleBoundsLTRB": [
+        3,
+        6,
+        45,
+        38
+      ],
+      "bytes": 1245,
+      "sha256": "5ce7e514aa845b229f02530151bb9b589a3e0fc5b638a59ba1b4866b9dad5256",
+      "symbolId": 3,
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "symbol-4-leaf",
+      "file": "symbol-4-leaf.png",
+      "pixelSize": [
+        48,
+        48
+      ],
+      "visibleBoundsLTRB": [
+        4,
+        5,
+        43,
+        45
+      ],
+      "bytes": 1770,
+      "sha256": "ed04e040e11e622af28c5c50ea3e7353cb3b83610472b41f501f6018eecaeabd",
+      "symbolId": 4,
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "symbol-5-diamond",
+      "file": "symbol-5-diamond.png",
+      "pixelSize": [
+        48,
+        48
+      ],
+      "visibleBoundsLTRB": [
+        6,
+        2,
+        42,
+        46
+      ],
+      "bytes": 1251,
+      "sha256": "ed949c1c04c882a1d2df4f6a1c24682be8c64af5b695a28a4b520ede0cfd7cf9",
+      "symbolId": 5,
+      "anchorNormalized": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "tool-hint",
+      "file": "tool-hint.png",
+      "pixelSize": [
+        64,
+        91
+      ],
+      "visibleBoundsLTRB": [
+        2,
+        1,
+        62,
+        89
+      ],
+      "bytes": 2238,
+      "sha256": "a7699fae7cbeadfa25225f2d9b32dff8d3058eca3a51898f85aa0bc03aa065b5",
+      "sourceCropXYWH": [
+        224,
+        240,
+        64,
+        91
+      ]
+    },
+    {
+      "id": "tool-read",
+      "file": "tool-read.png",
+      "pixelSize": [
+        72,
+        72
+      ],
+      "visibleBoundsLTRB": [
+        5,
+        16,
+        67,
+        57
+      ],
+      "bytes": 1030,
+      "sha256": "f2f1af2cb5981aac3bd9df555d4b9ccebf966669916ba129fc34aebadcd4bab8"
+    },
+    {
+      "id": "tool-rotate",
+      "file": "tool-rotate.png",
+      "pixelSize": [
+        72,
+        72
+      ],
+      "visibleBoundsLTRB": [
+        6,
+        7,
+        66,
+        65
+      ],
+      "bytes": 1520,
+      "sha256": "b9b6b03add9a881479ea5b9aba9ce3a592e26101adfabbd2f1a6b1f2a11faecb"
+    },
+    {
+      "id": "tool-undo",
+      "file": "tool-undo.png",
+      "pixelSize": [
+        72,
+        72
+      ],
+      "visibleBoundsLTRB": [
+        7,
+        13,
+        63,
+        61
+      ],
+      "bytes": 1029,
+      "sha256": "81c9f0056034645bc92e973fe2f58c14492dca18c1c5fd0e76ea5abeeb3167bc"
+    }
+  ]
+}

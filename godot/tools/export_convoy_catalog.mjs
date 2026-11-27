@@ -1,4 +1,4 @@
-import { LEVELS } from '../../demo/starport-convoy/levels.js';
+import { LEVELS } from '../source/starport-convoy/levels.js';
 
 const grandMilestones = new Set([2, 8, 12, 17, 24]);
 

@@ -1,0 +1,24 @@
+{
+  "kind": "packing-production-provenance",
+  "entries": [
+    {
+      "id": "single-shell",
+      "tool": "built-in image_gen",
+      "intent": "Extract blank shell; no layout or rules redesign",
+      "input": "docs/game-design/gameplay/packing/ui-art/board.png",
+      "prompt": "Use case: background-extraction. Edit target: approved packing game UI image. Produce ONLY its central single spaceship cabin shell as one isolated transparent RGBA sprite. Preserve EXACT recognizable cream enamel and teal curved shape, star roof medallion, upper antenna, two warm lamps, side round windows and brass latches, wide lower boarding ramp. Match reference central ship, no style redesign. Remove ALL surrounding sky, clouds, paper, labels, panels, buttons, Chinese text and characters. Remove all gridlines from the inner opening: replace with uniform matte deep teal felt (#245e59), NO cells, NO words or symbols within opening. Ship should be front-facing, full complete silhouette, 4% transparent padding all around including feet/ramp, not cropped at sides. Opening roughly 4:3 ratio as reference, with identical large relative area. Preserve warm hand-painted paper and brass materials, restrain glossy highlights; no checkerboard, no external halo. One clean standalone ship. No textual annotations, no separate assets.",
+      "output": "art/source/packing/single-shell.png",
+      "generatedFile": "exec-cb98b945-54c8-47c7-9626-b811b2e91977.png",
+      "status": "executor inspected isolated output and production composites; not-user-approved",
+      "exportCleanup": "Deterministic exporter removes only disconnected alpha components (13 output pixels); preserves main shell silhouette. Original generated source retained."
+    },
+    {
+      "id": "wide-shell",
+      "tool": "existing built-in image_gen material migration; no regeneration",
+      "source": "assets/art/reference/packing-sample/component-assets/cabin-shell.png",
+      "promptRecord": "assets/art/reference/packing-sample/component-assets/cabin-shell.json",
+      "output": "art/source/packing/wide-shell.png",
+      "status": "blank material reused; not-user-approved"
+    }
+  ]
+}

@@ -884,6 +884,281 @@
 - 签收原图、派生配方、裁切、提示词和授权收拢至 `art/`。`settings-*.png` 仍依赖 `assets/art/build-journal.mjs` 的整套生产导出。拆出 Godot 六项设置输入后复算闭包。
 - 关键入口为 `godot/tests/packing_attempt_test.gd:77`、`packing_motion_test.gd:206`、`chart_attempt_test.gd:24`、`convoy_parity.mjs:8–15`、`godot/tools/star_chart_board_draft.py:16–23,364,736` 和 `export_packing_route_ui.mjs:4–5`。
 
+### 阶段 1B-lite 单源收拢记录
+
+**2026-11-27 · 已完成收拢。** 以 Git `ad873430` 和阶段 0 的 253 项产物为冻结基线。附录 D 的 221 项全部核对，153 个旧路径对应新的主源，68 个旧闭包入口经剥离退出。另两处文档生产原件逐字节复制到 `art/source/`。原 `demo/`、`assets/` 与文档图片保留。
+
+船舱 P01–P60、五站选关目录、陨石立交、星讯、星港及星图设计数据保持序列化数据。船舱和星讯从各自旧入口提取可审阅的关卡数据，精简旧 Canvas 主流程的传递导入。星港保留对照模型和存档协议，双端逐拍比较。设置只读取经签收的六个 PNG；源裁切、提示与哈希由独立的设置清单记录。
+
+已签收的星图清单和三项含历史来源文字的运行资源保持原字节。新签收映射将每个历史标识指向现行艺术原件或签收工具快照。运行时与构建只读取当前主源或本地生成物。
+
+#### 新主源按目录统计
+
+| 目录 | 新增文件 | 逻辑体积 | 用途 |
+| --- | --- | --- | --- |
+| `art/audio/` | 10 | 482,839 B（0.48 MB） | 船舱音乐、音效和来源配方 |
+| `art/fonts/` | 21 | 1,255,159 B（1.26 MB） | 生产字体、授权、字形与来源工具 |
+| `art/reference/` | 4 | 1,388,370 B（1.39 MB） | 设置提示与船舱配方直接引用的参考 |
+| `art/source/` | 100 | 81,605,611 B（81.61 MB） | 无转码的原件与导出件、两张文档生产原件、签收映射与历史工具快照 |
+| `art/ui/settings/` | 8 | 56,060 B（0.06 MB） | 六项 PNG、签收清单和说明 |
+| `godot/source/` | 14 | 552,182 B（0.55 MB） | 关卡、规则对照、规划数据和夹具 |
+| 合计 | 157 | 85,340,221 B（85.34 MB） | Godot 生成缓存另计 |
+
+#### 同步、导入与回归
+
+| 验收 | 执行证据 |
+| --- | --- |
+| 静态路径检查 | Godot 工具、测试、场景、共用代码、应用与产物清单中，对三个旧目录的可执行输入引用为 0。保留的旧路径文字来自历史注释、签收资料或题目证据。 |
+| 253 项产物 | 原工作区与隔离副本均逐项匹配基线 SHA-256。生成清单自身的来源字段更新到 Godot 和 art，清单不计入这 253 项。 |
+| 隔离副本 | 根目录只有 godot/ 与 art/，首次同步前无 godot/assets/。Node 与 Python 文件追踪无旧目录读取。星图签收复核覆盖 76 项哈希、20 个透明切件和 16 张证明图。 |
+| Godot 导入 | 在空缓存隔离副本按阶段 0 的诊断验收口径临时关闭并行导入，完整导入退出 0，再用默认配置复跑退出 0。234 个有效 .import 和 95 个有效 .uid，孤立 0。 |
+| Godot 全量回归 | 25/25 个原生测试及星港 parity 退出 0。对照 24 关、32 个反例、56 个夹具和 322 个合法帧。保留既有退出资源诊断及测试主动触发的存档保护提示。 |
+| 辅助工具 | 五站数据和星图规划导出序列化对照通过。星图两张校验草图、八张结构线框、船舱航线图集在同工具环境中与迁移前生成物逐字节一致。 |
+
+本轮保持产品宣言中的确定性因果与安全试错。原有局面、规则、存档恢复、出发与返航行为通过同一批产物哈希、隔离局内用例与星港对照验证。微信真机冒烟仍属于阶段 1A。
+
+#### 旧目录可退役评估
+
+| 目录 | 盘点件数 | 工作区逻辑体积 | 下轮清理边界 |
+| --- | --- | --- | --- |
+| `demo/` | 587 | 24,810,255 B（24.81 MB） | 对 Godot 可脱离。旧网页历史入口、研究复现、共享证据测试和 art/motion/route 的 Spine 预览工具仍有调用。 |
+| `assets/` | 793 | 455,468,086 B（455.47 MB） | 对 Godot 可脱离。旧网页资源、历史文档图例、制作工具与其他许可记录仍有读入；本轮保留完整目录。 |
+
+可批准停用的 Godot 输入链见下方逐项映射。整目录删除前需把旧网页入口、流程文档、可执行研究证据与剩余授权作相应归档处理。其中 `art/motion/route/shared/preview.mjs`、`art/motion/route/packing/check.mjs` 仍使用旧 Canvas Spine 流程。
+
+#### 221 项与两处文档输入逐路径映射
+
+<details>
+<summary>展开迁移和解绑清单（223 个旧路径）</summary>
+
+| 旧路径 | 旧大小（B） | 当前主源或解绑结果 |
+| --- | --- | --- |
+| `assets/art/build-journal.mjs` | 5,670 | 旧 Web 全量导出/预算入口；当前 Godot 同步使用已签收资源，不迁移旧生产入口。 |
+| `assets/art/build-packing.mjs` | 10,964 | 旧 Web 全量导出/预算入口；当前 Godot 同步使用已签收资源，不迁移旧生产入口。 |
+| `assets/art/journal-native/crumpled-paper.jpg` | 57,028 | `art/source/shared/exports/crumpled-paper.jpg` |
+| `assets/art/journal-native/manifest.json` | 27,783 | `art/ui/settings/manifest.json` |
+| `assets/art/journal-native/play-sky.jpg` | 95,961 | `art/source/shared/exports/play-sky.jpg` |
+| `assets/art/journal-native/settings-compass-thumb.png` | 9,416 | `art/ui/settings/settings-compass-thumb.png` |
+| `assets/art/journal-native/settings-green-track.png` | 11,469 | `art/ui/settings/settings-green-track.png` |
+| `assets/art/journal-native/settings-restart.png` | 4,982 | `art/ui/settings/settings-restart.png` |
+| `assets/art/journal-native/settings-resume.png` | 8,028 | `art/ui/settings/settings-resume.png` |
+| `assets/art/journal-native/settings-rules.png` | 5,816 | `art/ui/settings/settings-rules.png` |
+| `assets/art/journal-native/settings-saddle-track.png` | 11,226 | `art/ui/settings/settings-saddle-track.png` |
+| `assets/art/journal-source/album/handmade/journal-paper.png` | 2,611,442 | `art/source/album/handmade/journal-paper.png` |
+| `assets/art/journal-source/album/handmade/mint-postcard.png` | 3,466,492 | `art/source/album/handmade/mint-postcard.png` |
+| `assets/art/journal-source/album/handmade/planet-watercolors.png` | 3,688,852 | `art/source/album/handmade/planet-watercolors.png` |
+| `assets/art/journal-source/friends/handmade/crumpled-paper.png` | 2,955,323 | `art/source/friends/handmade/crumpled-paper.png` |
+| `assets/art/journal-source/friends/handmade/journal-components.png` | 2,377,867 | `art/source/friends/handmade/journal-components.png` |
+| `assets/art/journal-source/friends/handmade/portraits/buddy-04.png` | 2,904,271 | `art/source/friends/handmade/portraits/buddy-04.png` |
+| `assets/art/journal-source/friends/handmade/portraits/buddy-08.png` | 2,758,699 | `art/source/friends/handmade/portraits/buddy-08.png` |
+| `assets/art/journal-source/friends/handmade/portraits/buddy-12.png` | 2,742,767 | `art/source/friends/handmade/portraits/buddy-12.png` |
+| `assets/art/journal-source/friends/handmade/portraits/buddy-16.png` | 2,681,137 | `art/source/friends/handmade/portraits/buddy-16.png` |
+| `assets/art/journal-source/friends/handmade/portraits/buddy-19.png` | 2,787,295 | `art/source/friends/handmade/portraits/buddy-19.png` |
+| `assets/art/journal-source/friends/handmade/portraits/buddy-25.png` | 2,714,872 | `art/source/friends/handmade/portraits/buddy-25.png` |
+| `assets/art/journal-source/friends/prompts.json` | 9,156 | `art/source/friends/prompts.json` |
+| `assets/art/journal-source/home/handmade/approved-lobby-reference.png` | 2,504,509 | `art/source/home/handmade/approved-lobby-reference.png` |
+| `assets/art/journal-source/home/handmade/approved-lobby-reference.source.json` | 245 | `art/source/home/handmade/approved-lobby-reference.source.json` |
+| `assets/art/journal-source/home/handmade/lobby-material-components.png` | 2,826,933 | `art/source/home/handmade/lobby-material-components.png` |
+| `assets/art/journal-source/home/handmade/lobby-material-components.source.json` | 1,479 | `art/source/home/handmade/lobby-material-components.source.json` |
+| `assets/art/journal-source/home/handmade/working-dock/hero/audio/cloth.wav` | 8,684 | `art/audio/packing/cloth.wav` |
+| `assets/art/journal-source/home/handmade/working-dock/life/OFL.txt` | 4,350 | `art/fonts/storybook-OFL.txt` |
+| `assets/art/journal-source/home/handmade/working-dock/life/dock-display.ttf` | 12,568 | `art/fonts/dock-display.ttf` |
+| `assets/art/journal-source/home/handmade/working-dock/life/manifest.json` | 8,111 | `art/source/home/handmade/working-dock/life/manifest.json` |
+| `assets/art/journal-source/home/handmade/working-dock/life/source/font.json` | 466 | `art/source/home/handmade/working-dock/life/source/font.json` |
+| `assets/art/journal-source/loading/brass-compass/type/arrival.ttf` | 11,336 | `art/fonts/arrival.ttf` |
+| `assets/art/journal-source/play/bridge-workshop/manifest.json` | 19,941 | `art/source/bridge-workshop/manifest.json` |
+| `assets/art/journal-source/play/bridge-workshop/production/bridge-journal.ttf` | 123,492 | `art/fonts/bridge-workshop/bridge-journal.ttf` |
+| `assets/art/journal-source/play/bridge-workshop/production/guide-01-320.png` | 146,189 | `art/source/bridge-workshop/production/guide-01-320.png` |
+| `assets/art/journal-source/play/bridge-workshop/production/guide-02-320.png` | 144,681 | `art/source/bridge-workshop/production/guide-02-320.png` |
+| `assets/art/journal-source/play/bridge-workshop/production/guide-03-320.png` | 147,702 | `art/source/bridge-workshop/production/guide-03-320.png` |
+| `assets/art/journal-source/play/handmade/approved-dual.png` | 2,629,515 | `art/source/handmade/approved-dual.png` |
+| `assets/art/journal-source/play/handmade/single-ui.png` | 2,443,273 | `art/source/handmade/single-ui.png` |
+| `assets/art/journal-source/play/handmade/watercolor-sky.png` | 2,876,010 | `art/source/handmade/watercolor-sky.png` |
+| `assets/art/journal-source/play/packing/draw.mjs` | 27,232 | `art/source/packing/draw.mjs` |
+| `assets/art/journal-source/play/packing/drawing-contract.json` | 7,924 | `art/source/packing/drawing-contract.json` |
+| `assets/art/journal-source/play/packing/manifest.json` | 5,203 | `art/source/packing/manifest.json` |
+| `assets/art/journal-source/play/packing/prompts.json` | 2,198 | `art/source/packing/prompts.json` |
+| `assets/art/journal-source/play/packing/resource-spec.json` | 21,767 | `art/source/packing/resource-spec.json` |
+| `assets/art/journal-source/play/packing/single-shell.png` | 1,692,630 | `art/source/packing/single-shell.png` |
+| `assets/art/journal-source/play/packing/takeoff/README.md` | 3,185 | `art/source/packing/takeoff/README.md` |
+| `assets/art/journal-source/play/packing/takeoff/compose_takeoff.py` | 2,195 | `art/audio/packing/compose_takeoff.py` |
+| `assets/art/journal-source/play/packing/takeoff/ship_distant_single.png` | 41,171 | `art/source/packing/takeoff/ship_distant_single.png` |
+| `assets/art/journal-source/play/packing/takeoff/ship_distant_wide.png` | 35,016 | `art/source/packing/takeoff/ship_distant_wide.png` |
+| `assets/art/journal-source/play/packing/takeoff/sky_breakout.png` | 1,560,923 | `art/source/packing/takeoff/sky_breakout.png` |
+| `assets/art/journal-source/play/packing/takeoff/steam_puff.png` | 21,487 | `art/source/packing/takeoff/steam_puff.png` |
+| `assets/art/journal-source/play/packing/takeoff/takeoff.wav` | 132,044 | `art/audio/packing/takeoff.wav` |
+| `assets/art/journal-source/play/packing/typography/packing-journal.ttf` | 242,712 | `art/fonts/packing/packing-journal.ttf` |
+| `assets/art/journal-source/play/packing/typography/source.json` | 7,193 | `art/source/packing/typography/source.json` |
+| `assets/art/journal-source/play/packing/ui-materials.png` | 2,306,687 | `art/source/packing/ui-materials.png` |
+| `assets/art/journal-source/play/packing/ui-materials.source.json` | 640 | `art/source/packing/ui-materials.source.json` |
+| `assets/art/journal-source/play/packing/wide-shell.png` | 2,010,464 | `art/source/packing/wide-shell.png` |
+| `assets/art/journal-source/play/prompts.json` | 2,947 | `art/source/prompts.json` |
+| `assets/art/journal-source/play/star-chart-puzzle/cut-config.json` | 46,906 | `art/source/star-chart-puzzle/cut-config.json` |
+| `assets/art/journal-source/play/star-chart-puzzle/design-data.mjs` | 28,786 | `art/source/star-chart-puzzle/design-data.mjs` |
+| `assets/art/journal-source/play/star-chart-puzzle/design-transactions.mjs` | 9,649 | `art/source/star-chart-puzzle/design-transactions.mjs` |
+| `assets/art/journal-source/play/star-chart-puzzle/design-validation.mjs` | 22,094 | `art/source/star-chart-puzzle/design-validation.mjs` |
+| `assets/art/journal-source/play/star-chart-puzzle/j01.png` | 2,958,131 | `art/source/star-chart-puzzle/j01.png` |
+| `assets/art/journal-source/play/star-chart-puzzle/j03.png` | 3,254,605 | `art/source/star-chart-puzzle/j03.png` |
+| `assets/art/journal-source/play/star-chart-puzzle/j04.png` | 3,062,914 | `art/source/star-chart-puzzle/j04.png` |
+| `assets/art/journal-source/play/star-chart-puzzle/j07.png` | 3,058,434 | `art/source/star-chart-puzzle/j07.png` |
+| `assets/art/journal-source/play/star-chart-puzzle/j21.png` | 3,435,952 | `art/source/star-chart-puzzle/j21.png` |
+| `assets/art/journal-source/play/star-chart-puzzle/ui/journal.ttf` | 185,824 | `art/fonts/star-chart-puzzle/journal.ttf` |
+| `assets/art/journal-source/play/star-letter-weaving/finish-components/README.md` | 5,345 | `art/source/star-letter-weaving/finish-components/README.md` |
+| `assets/art/journal-source/play/star-letter-weaving/finish-components/copper-clip.png` | 1,661 | `art/source/star-letter-weaving/finish-components/copper-clip.png` |
+| `assets/art/journal-source/play/star-letter-weaving/finish-components/leather-tool-disabled.png` | 3,646 | `art/source/star-letter-weaving/finish-components/leather-tool-disabled.png` |
+| `assets/art/journal-source/play/star-letter-weaving/finish-components/leather-tool-pressed.png` | 5,019 | `art/source/star-letter-weaving/finish-components/leather-tool-pressed.png` |
+| `assets/art/journal-source/play/star-letter-weaving/finish-components/leather-tool.png` | 10,067 | `art/source/star-letter-weaving/finish-components/leather-tool.png` |
+| `assets/art/journal-source/play/star-letter-weaving/finish-components/manifest.json` | 8,529 | `art/source/star-letter-weaving/finish-components/manifest.json` |
+| `assets/art/journal-source/play/star-letter-weaving/finish-components/symbol-0-moon.png` | 1,598 | `art/source/star-letter-weaving/finish-components/symbol-0-moon.png` |
+| `assets/art/journal-source/play/star-letter-weaving/finish-components/symbol-1-sun.png` | 948 | `art/source/star-letter-weaving/finish-components/symbol-1-sun.png` |
+| `assets/art/journal-source/play/star-letter-weaving/finish-components/symbol-2-star.png` | 1,495 | `art/source/star-letter-weaving/finish-components/symbol-2-star.png` |
+| `assets/art/journal-source/play/star-letter-weaving/finish-components/symbol-3-waves.png` | 1,245 | `art/source/star-letter-weaving/finish-components/symbol-3-waves.png` |
+| `assets/art/journal-source/play/star-letter-weaving/finish-components/symbol-4-leaf.png` | 1,770 | `art/source/star-letter-weaving/finish-components/symbol-4-leaf.png` |
+| `assets/art/journal-source/play/star-letter-weaving/finish-components/symbol-5-diamond.png` | 1,251 | `art/source/star-letter-weaving/finish-components/symbol-5-diamond.png` |
+| `assets/art/journal-source/play/star-letter-weaving/finish-components/tool-hint.png` | 2,238 | `art/source/star-letter-weaving/finish-components/tool-hint.png` |
+| `assets/art/journal-source/play/star-letter-weaving/finish-components/tool-read.png` | 1,030 | `art/source/star-letter-weaving/finish-components/tool-read.png` |
+| `assets/art/journal-source/play/star-letter-weaving/finish-components/tool-undo.png` | 1,029 | `art/source/star-letter-weaving/finish-components/tool-undo.png` |
+| `assets/art/journal-source/play/star-letter-weaving/review-materials.png` | 2,441,014 | `art/source/star-letter-weaving/review-materials.png` |
+| `assets/art/journal-source/play/star-letter-weaving/review-materials.prompt.md` | 2,124 | `art/source/star-letter-weaving/review-materials.prompt.md` |
+| `assets/art/journal-source/route/handmade/components.png` | 620,315 | `art/source/route/handmade/components.png` |
+| `assets/art/journal-source/route/handmade/islands.png` | 2,794,237 | `art/source/route/handmade/islands.png` |
+| `assets/art/journal-source/route/handmade/ring-planet.png` | 1,569,987 | `art/source/route/handmade/ring-planet.png` |
+| `assets/art/journal-source/settings/asset-manifest.json` | 13,035 | `art/source/settings/asset-manifest.json` |
+| `assets/art/journal-source/settings/handmade/action-book.webp` | 53,962 | `art/source/settings/handmade/action-book.webp` |
+| `assets/art/journal-source/settings/handmade/action-restart.webp` | 51,744 | `art/source/settings/handmade/action-restart.webp` |
+| `assets/art/journal-source/settings/handmade/action-rocket.webp` | 47,606 | `art/source/settings/handmade/action-rocket.webp` |
+| `assets/art/journal-source/settings/handmade/brass-lever-handle.webp` | 58,392 | 仅服务旧 Web 设置面板或已替代控件，不属于六项有效设置 PNG 的来源闭包。 |
+| `assets/art/journal-source/settings/handmade/brass-lever-mount.webp` | 103,104 | 仅服务旧 Web 设置面板或已替代控件，不属于六项有效设置 PNG 的来源闭包。 |
+| `assets/art/journal-source/settings/handmade/close-key.webp` | 6,874 | 仅服务旧 Web 设置面板或已替代控件，不属于六项有效设置 PNG 的来源闭包。 |
+| `assets/art/journal-source/settings/handmade/compass-frame.webp` | 200,344 | 仅服务旧 Web 设置面板或已替代控件，不属于六项有效设置 PNG 的来源闭包。 |
+| `assets/art/journal-source/settings/handmade/compass-plaque.webp` | 36,226 | 仅服务旧 Web 设置面板或已替代控件，不属于六项有效设置 PNG 的来源闭包。 |
+| `assets/art/journal-source/settings/handmade/compass-primary.webp` | 42,634 | 仅服务旧 Web 设置面板或已替代控件，不属于六项有效设置 PNG 的来源闭包。 |
+| `assets/art/journal-source/settings/handmade/compass-secondary.webp` | 21,310 | 仅服务旧 Web 设置面板或已替代控件，不属于六项有效设置 PNG 的来源闭包。 |
+| `assets/art/journal-source/settings/handmade/compass-switch-thumb.webp` | 58,816 | `art/source/settings/handmade/compass-switch-thumb.webp` |
+| `assets/art/journal-source/settings/handmade/compass-switches.webp` | 33,796 | 仅服务旧 Web 设置面板或已替代控件，不属于六项有效设置 PNG 的来源闭包。 |
+| `assets/art/journal-source/settings/handmade/controls.png` | 1,684,382 | 仅服务旧 Web 设置面板或已替代控件，不属于六项有效设置 PNG 的来源闭包。 |
+| `assets/art/journal-source/settings/handmade/dock-clipboard.webp` | 464,198 | 仅服务旧 Web 设置面板或已替代控件，不属于六项有效设置 PNG 的来源闭包。 |
+| `assets/art/journal-source/settings/handmade/green-switch-track.webp` | 139,708 | `art/source/settings/handmade/green-switch-track.webp` |
+| `assets/art/journal-source/settings/handmade/instrument-toggle-handle.webp` | 90,396 | 仅服务旧 Web 设置面板或已替代控件，不属于六项有效设置 PNG 的来源闭包。 |
+| `assets/art/journal-source/settings/handmade/instrument-toggle-plate.webp` | 238,508 | 仅服务旧 Web 设置面板或已替代控件，不属于六项有效设置 PNG 的来源闭包。 |
+| `assets/art/journal-source/settings/handmade/instrument-window-dark.webp` | 77,502 | 仅服务旧 Web 设置面板或已替代控件，不属于六项有效设置 PNG 的来源闭包。 |
+| `assets/art/journal-source/settings/handmade/panel.png` | 2,188,118 | 仅服务旧 Web 设置面板或已替代控件，不属于六项有效设置 PNG 的来源闭包。 |
+| `assets/art/journal-source/settings/handmade/recessed-compass-frame.webp` | 470,204 | 仅服务旧 Web 设置面板或已替代控件，不属于六项有效设置 PNG 的来源闭包。 |
+| `assets/art/journal-source/settings/handmade/saddle-switch-track.webp` | 151,408 | `art/source/settings/handmade/saddle-switch-track.webp` |
+| `assets/art/journal-source/settings/prompts.json` | 25,567 | `art/source/settings/prompts.json` |
+| `assets/art/reference/packing-sample/component-assets/partners.png` | 1,243,323 | `art/reference/packing-sample/component-assets/partners.png` |
+| `assets/art/reference/packing-sample/fixed-component-inputs.json` | 2,916 | `art/reference/packing-sample/fixed-component-inputs.json` |
+| `assets/art/reference/settings/compass-menu-lettering-reference.png` | 1,466,491 | 仅服务旧 Web 设置面板或已替代控件，不属于六项有效设置 PNG 的来源闭包。 |
+| `assets/art/reference/settings/compass-menu-user-reference.png` | 4,052,437 | 仅服务旧 Web 设置面板或已替代控件，不属于六项有效设置 PNG 的来源闭包。 |
+| `assets/art/reference/settings/dock-menu-lever-reference.png` | 1,663,241 | 仅服务旧 Web 设置面板或已替代控件，不属于六项有效设置 PNG 的来源闭包。 |
+| `assets/art/reference/settings/instrument-lit-window-reference.png` | 217,581 | 仅服务旧 Web 设置面板或已替代控件，不属于六项有效设置 PNG 的来源闭包。 |
+| `assets/art/reference/settings/leather-switch-user-reference.png` | 24,806 | `art/reference/settings/leather-switch-user-reference.png` |
+| `assets/art/reference/settings/menu-actions-user-reference.png` | 117,325 | `art/reference/settings/menu-actions-user-reference.png` |
+| `assets/art/resource-budget.mjs` | 19,531 | 旧 Web 全量导出/预算入口；当前 Godot 同步使用已签收资源，不迁移旧生产入口。 |
+| `assets/audio/level-complete.mp3` | 24,813 | `art/audio/level-complete.mp3` |
+| `assets/audio/quiet-orbit.mp3` | 151,245 | `art/audio/quiet-orbit.mp3` |
+| `assets/audio/star-voyage.mp3` | 151,245 | `art/audio/star-voyage.mp3` |
+| `assets/fonts/OFL.txt` | 5,171 | `art/fonts/OFL.txt` |
+| `assets/fonts/add-settings-glyph.py` | 2,937 | `art/fonts/add-settings-glyph.py` |
+| `assets/fonts/build-storybook-subset.py` | 3,415 | `art/fonts/build-storybook-subset.py` |
+| `assets/fonts/build-subset.py` | 2,319 | `art/fonts/build-subset.py` |
+| `assets/fonts/journal-glyphs.txt` | 2,090 | `art/fonts/journal-glyphs.txt` |
+| `assets/fonts/manifest.json` | 24,325 | `art/fonts/manifest.json` |
+| `assets/fonts/star-journal.ttf` | 295,384 | `art/fonts/star-journal.ttf` |
+| `assets/fonts/starport-convoy/OFL.txt` | 5,171 | `art/fonts/starport-convoy/OFL.txt` |
+| `assets/fonts/starport-convoy/manifest.json` | 7,245 | `art/fonts/starport-convoy/manifest.json` |
+| `assets/fonts/starport-convoy/starport-journal.ttf` | 242,952 | `art/fonts/starport-convoy/starport-journal.ttf` |
+| `assets/fonts/storybook-OFL.txt` | 4,350 | `art/fonts/storybook-OFL.txt` |
+| `assets/fonts/storybook-display.ttf` | 72,484 | `art/fonts/storybook-display.ttf` |
+| `assets/fonts/storybook-glyphs.txt` | 785 | `art/fonts/storybook-glyphs.txt` |
+| `demo/art-assets.js` | 2,987 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/assets/packing/cabin/single-shell.png` | 214,099 | `art/source/packing/exports/cabin/single-shell.png` |
+| `demo/assets/packing/cabin/wide-shell.png` | 222,217 | `art/source/packing/exports/cabin/wide-shell.png` |
+| `demo/assets/packing/manifest.json` | 78,693 | `art/source/packing/exports/manifest.json` |
+| `demo/assets/packing/partners/cloth.png` | 1,280 | `art/source/packing/exports/partners/cloth.png` |
+| `demo/assets/packing/ui/leather-button.png` | 66,062 | `art/source/packing/exports/ui/leather-button.png` |
+| `demo/assets/packing/ui/packing-journal.ttf` | 242,712 | `art/fonts/packing/packing-journal.ttf` |
+| `demo/assets/packing/ui/paper-panel.png` | 24,900 | `art/source/packing/exports/ui/paper-panel.png` |
+| `demo/assets/packing/ui/pocket-panel.png` | 88,980 | `art/source/packing/exports/ui/pocket-panel.png` |
+| `demo/assets/star-letter-weaving/card-back-stars.jpg` | 130,515 | `art/source/star-letter-weaving/exports/card-back-stars.jpg` |
+| `demo/assets/star-letter-weaving/envelope-emblem.jpg` | 141,579 | `art/source/star-letter-weaving/exports/envelope-emblem.jpg` |
+| `demo/assets/star-letter-weaving/manifest.json` | 6,888 | `art/source/star-letter-weaving/exports/manifest.json` |
+| `demo/assets/star-letter-weaving/warm-paper.jpg` | 99,800 | `art/source/star-letter-weaving/exports/warm-paper.jpg` |
+| `demo/canvas-path.js` | 3,669 | `godot/source/canvas-path.js` |
+| `demo/core.js` | 15,263 | 旧浏览器规则/存档/引导闭包不被 Godot 导出器消费；船舱完整可序列化数据已物化到 godot/source/packing-campaign.js，原生规则、提示和隔离存档由 Godot packing_attempt.gd 及测试维护。旧文件仍保留，不迁移浏览器适配实现。 |
+| `demo/crew-family-data.js` | 2,698 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/crew-family-materials.js` | 2,328 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/crew-l-sample.js` | 2,047 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/crew-surface.js` | 4,433 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/fusion-lab/signal-rules.js` | 7,914 | 信号牌组常量与规则版本已物化进 godot/source/phase-one/signal-levels.js，运行规则由 Godot signal_attempt.gd 执行；旧浏览器模拟器不属于本次原生构建或 parity 输入。旧文件仍保留。 |
+| `demo/journal-art.js` | 6,243 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/journal-atmosphere.js` | 12,183 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/journal-collections.js` | 21,139 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/journal-home-view.js` | 6,687 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/journal-home.js` | 6,772 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/journal-navigation.js` | 1,211 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/journal-ui.js` | 50,993 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/levels.js` | 8,997 | `godot/source/packing-campaign.js` |
+| `demo/linked-campaign-data.js` | 11,596 | `godot/source/packing-campaign.js` |
+| `demo/linked-clutch.js` | 3,777 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/linked-creature.js` | 1,545 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/linked-dock.js` | 5,900 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/linked-feel.js` | 10,454 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/linked-guide.js` | 4,662 | 旧浏览器规则/存档/引导闭包不被 Godot 导出器消费；船舱完整可序列化数据已物化到 godot/source/packing-campaign.js，原生规则、提示和隔离存档由 Godot packing_attempt.gd 及测试维护。旧文件仍保留，不迁移浏览器适配实现。 |
+| `demo/linked-hint-ui.js` | 4,820 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/linked-hint.js` | 11,115 | 旧浏览器规则/存档/引导闭包不被 Godot 导出器消费；船舱完整可序列化数据已物化到 godot/source/packing-campaign.js，原生规则、提示和隔离存档由 Godot packing_attempt.gd 及测试维护。旧文件仍保留，不迁移浏览器适配实现。 |
+| `demo/linked-materials.js` | 7,687 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/linked-ui.js` | 17,587 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/package.json` | 620 | `godot/source/package.json` |
+| `demo/packing-art.js` | 4,726 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/packing-campaign.js` | 756 | `godot/source/packing-campaign.js` |
+| `demo/packing-draw.js` | 41,052 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/packing-hangar.js` | 4,408 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/packing-plush.js` | 8,746 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/packing-route-badges.js` | 7,625 | `godot/source/packing-route-badges.js` |
+| `demo/packing-route-spine-data.js` | 10,622 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/packing-route-spine.js` | 5,091 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/packing-route-trim.js` | 6,427 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/packing-route.js` | 12,127 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/packing-storage.js` | 12,942 | 旧浏览器规则/存档/引导闭包不被 Godot 导出器消费；船舱完整可序列化数据已物化到 godot/source/packing-campaign.js，原生规则、提示和隔离存档由 Godot packing_attempt.gd 及测试维护。旧文件仍保留，不迁移浏览器适配实现。 |
+| `demo/packing-view.js` | 9,446 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/phase-one/bridge-levels.js` | 4,074 | `godot/source/phase-one/bridge-levels.js` |
+| `demo/phase-one/route-data.js` | 28,246 | `godot/source/phase-one/route-data.js` |
+| `demo/phase-one/signal-levels.js` | 8,406 | `godot/source/phase-one/signal-levels.js` |
+| `demo/phase-one/signal-levels/s05-s07.js` | 6,714 | `godot/source/phase-one/signal-levels.js` |
+| `demo/phase-one/signal-levels/s08-s11.js` | 17,805 | `godot/source/phase-one/signal-levels.js` |
+| `demo/phase-one/signal-levels/s12-s14.js` | 13,567 | `godot/source/phase-one/signal-levels.js` |
+| `demo/phase-one/signal-levels/s15-s18.js` | 18,245 | `godot/source/phase-one/signal-levels.js` |
+| `demo/phase-one/signal-levels/s19-s22.js` | 19,668 | `godot/source/phase-one/signal-levels.js` |
+| `demo/production-campaign.js` | 2,646 | `godot/source/packing-campaign.js` |
+| `demo/relay-campaign-data.js` | 12,734 | `godot/source/packing-campaign.js` |
+| `demo/render.js` | 41,404 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/resource-loading.js` | 7,900 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/settings-art.js` | 1,762 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/settings-panel.js` | 11,689 | 旧 Canvas 界面/素材装配依赖曾随 packing-campaign 的 production-campaign 导入链加载；Godot 仅消费已物化的关卡数据，原生场景和 art 生产素材另有独立输入。此模块未被新的 Godot 数据/工具闭包引用，不重复迁入；旧文件仍保留。 |
+| `demo/star-chart-puzzle/art.js` | 4,907 | `godot/source/star-chart-puzzle/art.js` |
+| `demo/starport-convoy/art.js` | 5,407 | 旧浏览器启动、宿主或 Canvas 表现层不属于原生运行入口；24 关、规则模型、存档参考实现已单独迁入 godot/source/starport-convoy/ 供目录导出与 parity 使用，原生表现由 Godot 场景负责。旧文件仍保留。 |
+| `demo/starport-convoy/audio.js` | 5,407 | 旧浏览器启动、宿主或 Canvas 表现层不属于原生运行入口；24 关、规则模型、存档参考实现已单独迁入 godot/source/starport-convoy/ 供目录导出与 parity 使用，原生表现由 Godot 场景负责。旧文件仍保留。 |
+| `demo/starport-convoy/boot.js` | 502 | 旧浏览器启动、宿主或 Canvas 表现层不属于原生运行入口；24 关、规则模型、存档参考实现已单独迁入 godot/source/starport-convoy/ 供目录导出与 parity 使用，原生表现由 Godot 场景负责。旧文件仍保留。 |
+| `demo/starport-convoy/index.html` | 12,702 | 旧浏览器启动、宿主或 Canvas 表现层不属于原生运行入口；24 关、规则模型、存档参考实现已单独迁入 godot/source/starport-convoy/ 供目录导出与 parity 使用，原生表现由 Godot 场景负责。旧文件仍保留。 |
+| `demo/starport-convoy/levels.js` | 22,655 | `godot/source/starport-convoy/levels.js` |
+| `demo/starport-convoy/model.js` | 10,686 | `godot/source/starport-convoy/model.js` |
+| `demo/starport-convoy/play.js` | 30,762 | 旧浏览器启动、宿主或 Canvas 表现层不属于原生运行入口；24 关、规则模型、存档参考实现已单独迁入 godot/source/starport-convoy/ 供目录导出与 parity 使用，原生表现由 Godot 场景负责。旧文件仍保留。 |
+| `demo/starport-convoy/preferences.js` | 1,691 | 旧浏览器启动、宿主或 Canvas 表现层不属于原生运行入口；24 关、规则模型、存档参考实现已单独迁入 godot/source/starport-convoy/ 供目录导出与 parity 使用，原生表现由 Godot 场景负责。旧文件仍保留。 |
+| `demo/starport-convoy/renderer.js` | 11,357 | 旧浏览器启动、宿主或 Canvas 表现层不属于原生运行入口；24 关、规则模型、存档参考实现已单独迁入 godot/source/starport-convoy/ 供目录导出与 parity 使用，原生表现由 Godot 场景负责。旧文件仍保留。 |
+| `demo/starport-convoy/storage.js` | 2,361 | `godot/source/starport-convoy/storage.js` |
+| `demo/storage.js` | 6,493 | 旧浏览器规则/存档/引导闭包不被 Godot 导出器消费；船舱完整可序列化数据已物化到 godot/source/packing-campaign.js，原生规则、提示和隔离存档由 Godot packing_attempt.gd 及测试维护。旧文件仍保留，不迁移浏览器适配实现。 |
+| `demo/tests/fixtures/levels-31-40.json` | 52,073 | `godot/source/tests/fixtures/levels-31-40.json` |
+| `demo/tools/build-starport-convoy-font.py` | 2,025 | `art/fonts/starport-convoy/build-subset.py` |
+| `demo/tools/star-chart-puzzle-planning/export-data.mjs` | 9,387 | `godot/source/tools/star-chart-puzzle-planning/export-data.mjs` |
+| `demo/tools/star-chart-puzzle-planning/planning-panels.mjs` | 11,472 | `godot/source/tools/star-chart-puzzle-planning/planning-panels.mjs` |
+| `demo/tools/star-chart-puzzle-planning/render.py` | 45,829 | 旧企划整页 Python 渲染器不在 Godot 草图调用链；当前草图由 godot/tools/star_chart_board_draft.py 生成，设计状态、交互与交易模型保留在迁移后的 exporter/设计模块。旧文件仍保留，仅退出独立来源闭包。 |
+| `demo/transfer-campaign-data.js` | 13,052 | `godot/source/packing-campaign.js` |
+| `docs/game-design/gameplay/packing/ui-art/details/mobile-controls.png` | 895,584 | `art/source/packing/approved-mobile-controls.png` |
+| `docs/game-design/gameplay/starport-convoy/ui-art/board.png` | 2,326,007 | `art/source/starport-convoy/approved-board.png` |
+
+</details>
+
 ## 审批后的执行与验收
 
 1. 冻结批准编号和例外路径，复查工作区和 SHA-256。建立经授权的保护提交和标签，例如 `archive-before-godot-only-cleanup`。验证应留的未跟踪、忽略及独有旧工程成果可恢复。
@@ -3363,6 +3638,8 @@ SHA-256 相同。保留一个物理文件与全部语义标签，合并链接后
 </details>
 
 ## 附录 D · 档 4 保护路径、用途和调用点
+
+以下是阶段 0 审计快照。现行来源见[阶段 1B-lite 单源收拢记录](#阶段-1b-lite-单源收拢记录)。
 
 <details>
 <summary>`demo/` · 83 件，2,120,648 B（2.12 MB），15 件未提交，0 件忽略</summary>

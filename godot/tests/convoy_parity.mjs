@@ -5,8 +5,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { LEVELS } from '../../demo/starport-convoy/levels.js';
-import { applyStroke, initialTracks, simulate } from '../../demo/starport-convoy/model.js';
+import { LEVELS } from '../source/starport-convoy/levels.js';
+import { applyStroke, initialTracks, simulate } from '../source/starport-convoy/model.js';
 import { exportConvoyCatalog } from '../tools/export_convoy_catalog.mjs';
 
 const project = fileURLToPath(new URL('../', import.meta.url));

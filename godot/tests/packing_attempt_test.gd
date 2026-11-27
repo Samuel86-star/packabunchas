@@ -74,7 +74,7 @@ func _legacy_and_progress() -> void:
 
 
 func _witness() -> void:
-	var source := ProjectSettings.globalize_path("res://").path_join("../demo/tests/fixtures/levels-31-40.json")
+	var source := ProjectSettings.globalize_path("res://").path_join("source/tests/fixtures/levels-31-40.json")
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(source))
 	var attempt := Attempt.new(fixture, 39)
 	check(not attempt.can_move(0, Vector3i(-1, -1, 1)), "Locked partner cannot leave cabin")

@@ -15,7 +15,9 @@ node godot/tools/sync_assets.mjs
 /Applications/Godot.app/Contents/MacOS/Godot --editor --path godot
 ```
 
-素材脚本将批准的原画、切件、字体及大厅受光与铭牌材质同步到 `godot/assets/`，并生成来源和 SHA-256 清单。上方天空开口用 Python Pillow 按原微信构建规则从当前原画导出。Godot 导入缓存和同步副本均为本机生成文件，场景、脚本及 UID 纳入版本管理。
+同步以 `godot/source/` 的关卡目录、规则对照及夹具，以及 `art/` 的生产原件为输入，生成 `godot/assets/` 与来源 SHA-256 清单。仅有这两个目录的副本可执行同步、导入及全部回归。同步需要 Node.js 和 Python Pillow。上方天空开口仍按原遮罩规则生成。
+
+运行资源与导入缓存为本机生成文件。编辑应从对应主源进行，`godot/assets/` 中的副本由同步器更新。星图签收清单保留原有文本和哈希，实际文件由 [签收来源映射](../art/source/star-chart-puzzle/signed-sources.json) 定位。设置只读取 [六项独立切件](../art/ui/settings/README.md)。逐文件迁移见[单源收拢记录](../docs/maintenance/repo-cleanup-audit.md#阶段-1b-lite-单源收拢记录)。
 
 | 位置 | 职责 |
 | --- | --- |
@@ -26,7 +28,7 @@ node godot/tools/sync_assets.mjs
 | `scenes/home/home_motion.tscn` | 首页动效图层与共用时钟，覆盖天空、水灯、船舱、浮舟和货车。 |
 | `scenes/home/home_actors.tscn`、`scenes/home/home_skiff_motion.tres` | 船舱伙伴、货车和浮舟的可编辑 Godot 时间轴。 |
 | `scenes/packing/packing_route.tscn` | 船舱拼装纵向选关、四态、固定导航、拖动和 52×52 px 关牌触区。从现有正式目录和 2× 分层生成运行资源。 |
-| `scenes/route/route_map.gd`、`station_route.tscn` | 共用选关触控和四态渲染。四站按各自无字原画、接缝、徽章和路径回拼，关卡目录由 `demo/phase-one/route-data.js` 生成。 |
+| `scenes/route/route_map.gd`、`station_route.tscn` | 共用选关触控和四态渲染。四站按各自无字原画、接缝、徽章和路径回拼，关卡目录由 `source/phase-one/route-data.js` 生成。 |
 | `scenes/packing/packing_board.tscn`、`packing_attempt.gd` | P01 机库与原题面、拖放校验、落位／受阻／满载反馈、指导与本机存档。 |
 | `scenes/star-letter-weaving/signal_board.tscn`、`signal_attempt.gd` | S01 青木工作台、单行工具、真实九卡目录、本机续局、译读与首通回执。 |
 | `scenes/star-chart-puzzle/chart_board.tscn`、`chart_attempt.gd`、`chart_motion.tres` | 拼合星图的真实净图切分、托盘交互、本机进度与可编辑点亮时间轴。 |
@@ -34,6 +36,7 @@ node godot/tools/sync_assets.mjs
 | `scenes/settings/settings.tscn`、`shared/preferences.gd` | 大厅设置、船舱菜单、重玩确认与本机偏好。音乐与摆放／满载音效分别使用 `Music`、`SFX` 总线。 |
 | `shared/paper_dialog.gd` | 设置与玩法说明共用的暖纸、深青铭牌、关闭键、遮罩和皮革主按钮。 |
 | `shared/portrait_layout.gd` | 720×1280 逻辑坐标、等比取景与移动端安全区换算。 |
+| `source/` | 船舱、陨石立交、星讯和星港的关卡来源，星图规划导出、选关数据与回归夹具。星图切图数据归 `art/source/star-chart-puzzle/`。 |
 | `tests/` | 启动状态回归和独立的双尺寸实采入口。 |
 
 ## 验证
@@ -78,7 +81,9 @@ node godot/tests/convoy_parity.mjs
 
 运行 `"$GODOT_BIN" --path godot --script res://tests/packing_menu_test.gd -- /tmp/packing-menu-review` 可用隔离存档采集三档选关菜单、两档局内菜单、重玩确认和 P01 引导图。
 
-运行 `"$GODOT_BIN" --path godot --script res://tests/packing_motion_test.gd -- /tmp/packing-motion-review` 采集两档 P04 标准起飞、P12 单舱与 P40 宽舱破云关键帧、P18 减动效，以及 P05 候船补位、P08 伙伴下方旋转钮与横滑后第二页、P12 分页、P39 联动与阻转、P51 换锁。测试用合成触控事件、独立存档及正式大厅、航线和棋盘。起飞档位源见 [Godot 关卡配置](tools/packing_takeoff_tiers.json)，素材与音轨见 [源文件清单](../assets/art/journal-source/play/packing/takeoff/README.md)。
+运行 `"$GODOT_BIN" --path godot --script res://tests/packing_motion_test.gd -- /tmp/packing-motion-review` 采集两档 P04 标准起飞、P12 单舱与 P40 宽舱破云关键帧、P18 减动效，以及 P05 候船补位、P08 伙伴下方旋转钮与横滑后第二页、P12 分页、P39 联动与阻转、P51 换锁。测试用合成触控事件、独立存档及正式大厅、航线和棋盘。起飞档位源见 [Godot 关卡配置](tools/packing_takeoff_tiers.json)，素材与音轨见 [源文件清单](../art/source/packing/takeoff/README.md)。
+
+设计草图使用 `python3 godot/tools/design_wireframes.py` 或 `python3 godot/tools/star_chart_board_draft.py`。两者默认写独立临时目录，也可用 `--output` 指定输出。
 
 运行 `"$GODOT_BIN" --path godot --script res://tests/packing_route_test.gd -- /tmp/packing-route-review` 采集船舱两档选关、返航与环境带。末尾可加 `--clips` 或 `--scroll-clip`，分别采 30 fps 返航或 P01–P60 连续滚动帧。 [分期规则与资产](../art/motion/route/packing/visual-motion-upgrade.md)
 

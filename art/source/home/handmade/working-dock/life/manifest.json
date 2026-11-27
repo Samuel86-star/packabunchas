@@ -1,0 +1,262 @@
+{
+  "master": "docs/review/home/legacy-art/lobby-first-visit.png",
+  "tool": "built-in imagegen + native Canvas alpha cuts",
+  "assets": [
+    {
+      "file": "companions.json",
+      "bytes": 4275,
+      "sha256": "704968fe77627faf29218582588a353788cb1a24f8ed1ee5d0ad69c2eb076a8b"
+    },
+    {
+      "file": "companions.atlas",
+      "bytes": 178,
+      "sha256": "19dadf2f1cfc79f66eac34f0106b10925cb8b9ecac95c9607edd1bb62c9d8e73"
+    },
+    {
+      "file": "dock-display.ttf",
+      "bytes": 12568,
+      "sha256": "b0be7f8f4f1c9827fd921d16646f8dfe9a44fd6254ecfe39d330fcbfc64f9d2c"
+    },
+    {
+      "file": "OFL.txt",
+      "bytes": 4350,
+      "sha256": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6"
+    },
+    {
+      "file": "source/font.json",
+      "bytes": 466,
+      "sha256": "f665b5cd264656e472517e730c9890d085a645b2486220824f32a1f1b044d383"
+    },
+    {
+      "file": "source/prompts.json",
+      "bytes": 3877,
+      "sha256": "0b99b8de9f41c5f68bb65c7ea2dd48188c40264e6fc5bccc94493f54bf5dad3f"
+    },
+    {
+      "file": "source/scene-clean.png",
+      "bytes": 2436835,
+      "sha256": "d541ffe1615e6fe346fb3861d336d8a0821fd7e1d51cb69bfbe1697c1d28f30b"
+    },
+    {
+      "file": "source/empty-boards.png",
+      "bytes": 2502776,
+      "sha256": "98f9a45c285c04aa66b9dff20cdf73e0a3780b9ef99fdaad90a10b19661d37f7"
+    },
+    {
+      "file": "source/cart-poses.png",
+      "bytes": 1156802,
+      "sha256": "79c7a19feb6240be8c67dc47732af5232acd2b66abb437ff61cb3aeec28d4f2a"
+    },
+    {
+      "file": "source/crew-blink.png",
+      "bytes": 1743547,
+      "sha256": "8987e23d40ba5808ef318dfcf34da872f0f6207b35c2007937f4116ea7f1d239"
+    },
+    {
+      "file": "source/tag-clean.png",
+      "bytes": 2397098,
+      "sha256": "68718eedc73dd7fdea348991595428cd9558c96acf18256926e1651a35aed637"
+    },
+    {
+      "file": "source/cuts.json",
+      "bytes": 5057,
+      "sha256": "9bcc33a017c4ca47a9909ca122a62e15634978db50f9aab87165ea057330c26e"
+    },
+    {
+      "file": "scene-patches.png",
+      "bytes": 844276,
+      "sha256": "a5c35273451448bbfc8731c22d44966e8997f9b4d3554f128dd0e2c2247b369c"
+    },
+    {
+      "file": "crew-underpaint.png",
+      "bytes": 31966,
+      "sha256": "e2f41829b0bb492c822d0b927e92cc8cbe565e0d28ab79824af068ec6fa13863"
+    },
+    {
+      "file": "berth-clean.png",
+      "bytes": 720066,
+      "sha256": "8fe559152fb4817290e1d1c8931e68bb589ff37e80f9654fc0aad8ffbde73921"
+    },
+    {
+      "file": "berth-foreground.png",
+      "bytes": 31831,
+      "sha256": "304636fd5065381b6061a832d22b83648a274fb5410d12931495ccb1a7b03073"
+    },
+    {
+      "file": "mint.png",
+      "bytes": 13645,
+      "sha256": "8fc022bf26364721ff61e1f77156d2923e23adc65f81dc6117f26b7b9b0d3d8e"
+    },
+    {
+      "file": "mint-eyes.png",
+      "bytes": 1304,
+      "sha256": "0b23c1117b45d6e696944498a3cce168780744b90b373488024496fec6e7fd1e"
+    },
+    {
+      "file": "peach.png",
+      "bytes": 11250,
+      "sha256": "2cd9c413fb19ddd4851c5b8241b291e89aec7e43b42efa9fb8752fe3537a496f"
+    },
+    {
+      "file": "peach-eyes.png",
+      "bytes": 1141,
+      "sha256": "2845fd413eedd7717e429bc994b09df1a96d72f6ce23871aa46ed73b126eae46"
+    },
+    {
+      "file": "companions.png",
+      "bytes": 29002,
+      "sha256": "730386c4c643bd271083139bf2034ca66eda9ce6cb9183af9a938ebe366f001f"
+    },
+    {
+      "file": "plates/signal-frame.png",
+      "bytes": 111754,
+      "sha256": "50ac7631782cc544c2337067b85395370318084ed859a038ced2b276294967c0"
+    },
+    {
+      "file": "plates/signal-preview.png",
+      "bytes": 45521,
+      "sha256": "f9403a6ff8d88d209cad05de1ecaa988cfc059602c2adb4692550153bf333dfd"
+    },
+    {
+      "file": "plates/signal-icon.png",
+      "bytes": 6416,
+      "sha256": "ce2be9d758aa78a07fc0aa2b598b5361913e93e073b670e5d71feb09e6726b71"
+    },
+    {
+      "file": "plates/signal-rim.png",
+      "bytes": 2892,
+      "sha256": "0acf4d4b51ccc449cb40b9e1d7896ea42f2f99fe6e7bc3c5ae8a2a6898295c24"
+    },
+    {
+      "file": "plates/chart-frame.png",
+      "bytes": 119449,
+      "sha256": "bc1bc3422a6508b77c966e08ceb651c480fa1331ec6d77d6855b86131ecfcea9"
+    },
+    {
+      "file": "plates/chart-preview.png",
+      "bytes": 54323,
+      "sha256": "d84954f8ea24bf96c0eed6c69a69dd1c68ec428cc7a8d00ad9b62467b14a4782"
+    },
+    {
+      "file": "plates/chart-icon.png",
+      "bytes": 6438,
+      "sha256": "0f228f24bf3c56911efc51c50f6d8d249edf9a9858ab8d2fed9935d948e282a1"
+    },
+    {
+      "file": "plates/chart-rim.png",
+      "bytes": 3999,
+      "sha256": "f0162aa545acd8a8291b98ee32212d5e4b4d51f06b17d05937989af20f6c046e"
+    },
+    {
+      "file": "plates/bridge-frame.png",
+      "bytes": 121198,
+      "sha256": "087432f42d0f20302bc0edac9f5560ce9e5f355145003d0237ba6f4f5116f695"
+    },
+    {
+      "file": "plates/bridge-preview.png",
+      "bytes": 66646,
+      "sha256": "f648e966e2633bb5b5c7639227adfb661ee1d7b4d00c8400537823b7b06bafeb"
+    },
+    {
+      "file": "plates/bridge-icon.png",
+      "bytes": 6701,
+      "sha256": "be3e45a6751dbdaafd439f040202369d927d2c6d32c7d5d95f85600762bf10e6"
+    },
+    {
+      "file": "plates/bridge-rim.png",
+      "bytes": 3460,
+      "sha256": "1209d92a40b48ef42efc6b4e61903c70b13119475bd4afc6ff6f089356e8bb5e"
+    },
+    {
+      "file": "plates/packing-frame.png",
+      "bytes": 188596,
+      "sha256": "7f208ff53fb5a3fd20fded215541a51d26fba2037ad773340c232e50b08a22e9"
+    },
+    {
+      "file": "plates/packing-preview.png",
+      "bytes": 70127,
+      "sha256": "d403b0bd39501e1c5fb3492c2173ef6dcc962c03f67f628182d46f2f7c79caad"
+    },
+    {
+      "file": "plates/packing-icon.png",
+      "bytes": 10584,
+      "sha256": "e8536f91ec5c0ff16de8b629012d4d637e1bbc8f9aee38471c197f8ea9d0b88b"
+    },
+    {
+      "file": "plates/packing-rim.png",
+      "bytes": 5995,
+      "sha256": "48cd8860c5501981c671e6353b59e1880d121119f29bb858d6ba91997338c19e"
+    },
+    {
+      "file": "plates/convoy-frame.png",
+      "bytes": 153357,
+      "sha256": "6bfa834b5955b8695681eddc386bb8a9ebaf10b18df0bb4bb8570cabb3fe1e56"
+    },
+    {
+      "file": "plates/convoy-preview.png",
+      "bytes": 69411,
+      "sha256": "16da9fae8dc223b360d04a8158e84938f63f76f085547b72c67480a204431181"
+    },
+    {
+      "file": "plates/convoy-icon.png",
+      "bytes": 8706,
+      "sha256": "9c0bf7c75e4c4909f5e9692b2c90b093a007cc22cdd63933e4efef4980e3254e"
+    },
+    {
+      "file": "plates/convoy-rim.png",
+      "bytes": 4575,
+      "sha256": "9e4d985a37d0a6082e2c92ee791054e46912b46a507b80e45f61d902cd232ff2"
+    },
+    {
+      "file": "recommend-blank.png",
+      "bytes": 21598,
+      "sha256": "94c81eb024f88c5b6143e74162886745269ed6e19c1aafc4529e5942408db21f"
+    },
+    {
+      "file": "track-foreground.png",
+      "bytes": 1929967,
+      "sha256": "dd176a27bd8720b1b6b2b3c48a8203ec31c553860f432ee288f87661685a98e2"
+    },
+    {
+      "file": "cart-0.png",
+      "bytes": 447921,
+      "sha256": "d71a5bb4e991f6d1876cc676423aa29a41a47ee87b5c402c5ff7b18c71485378"
+    },
+    {
+      "file": "cart-1.png",
+      "bytes": 429454,
+      "sha256": "2a80fad4c51635dde29e05b67ef8ad1e6933d98889444b4d80b0eb79e957e0b4"
+    },
+    {
+      "file": "wheel-0.png",
+      "bytes": 25270,
+      "sha256": "8e7b0ad2c681dfa9fa4362c910a49fd0c959323c0e86ad001610130e3f588e8e"
+    },
+    {
+      "file": "wheel-1.png",
+      "bytes": 21239,
+      "sha256": "d399eb0df485dc3c8bc6d1b70a73362492f70758c799ceb3a94e854844c15158"
+    },
+    {
+      "file": "cart-2.png",
+      "bytes": 445011,
+      "sha256": "b3c5085b4f58b51525fe4cc7795c613ff8351d776a5295340f0c2fb348f7da96"
+    },
+    {
+      "file": "crew-reassembled.png",
+      "bytes": 3499874,
+      "sha256": "65528e7fd7dd661972ef5dfaefcc07fccc3992025126c296936e59f89dd9dccc"
+    },
+    {
+      "file": "layer-preview.png",
+      "bytes": 2100604,
+      "sha256": "28ddde7aa6e097ea7449d50ee155644182f0e83964f5de05cf9138c156a91614"
+    },
+    {
+      "file": "placements.json",
+      "bytes": 1462,
+      "sha256": "bf791310b34aad76eece1737068b3d21bd0d723f581db04dd26a575f90b51c35"
+    }
+  ],
+  "masterSha256": "114d1c9f984459f92ac4fc7c98b13fdc6e2b07b774ac9aa78fc2da2f35afaaac"
+}

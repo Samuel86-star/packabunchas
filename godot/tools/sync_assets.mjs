@@ -3,18 +3,18 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import path from 'node:path';
-import {PACKING_CAMPAIGN} from '../../demo/packing-campaign.js';
-import {PHASE_ONE_ROUTE} from '../../demo/phase-one/route-data.js';
+import {PACKING_CAMPAIGN} from '../source/packing-campaign.js';
+import {PHASE_ONE_ROUTE} from '../source/phase-one/route-data.js';
 import {exportConvoyCatalog} from './export_convoy_catalog.mjs';
-import {BRIDGE_LEVELS} from '../../demo/phase-one/bridge-levels.js';
-import {getSignalLevel} from '../../demo/phase-one/signal-levels.js';
-import {STAR_CHART_FINISH_MARKS} from '../../demo/star-chart-puzzle/art.js';
+import {BRIDGE_LEVELS} from '../source/phase-one/bridge-levels.js';
+import {getSignalLevel} from '../source/phase-one/signal-levels.js';
+import {STAR_CHART_FINISH_MARKS} from '../source/star-chart-puzzle/art.js';
 
 const project = fileURLToPath(new URL('../', import.meta.url));
 const repository = path.join(project, '..');
 const plates = ['star-letter', 'star-chart', 'meteor-bridge', 'cabin-packing', 'starport-convoy', 'settings'];
 const motionSource = 'art/motion/home/';
-const takeoffSource = 'assets/art/journal-source/play/packing/takeoff/';
+const takeoffSource = 'art/source/packing/takeoff/';
 const takeoffTiersSource = 'godot/tools/packing_takeoff_tiers.json';
 const takeoffTiers = JSON.parse(await readFile(path.join(repository, takeoffTiersSource), 'utf8'));
 const packingCheckpoints = new Set([12, 24, 30, 40, 50, 60]);
@@ -33,7 +33,10 @@ const stationArt = {
 };
 const routeArt = 'art/concepts/route/';
 const guideArt = 'art/ui/guides/';
-const chartSource = 'assets/art/journal-source/play/star-chart-puzzle/';
+const chartSource = 'art/source/star-chart-puzzle/';
+const {paths: signedPaths, recipes: signedRecipes} = JSON.parse(
+  await readFile(path.join(repository, chartSource + 'signed-sources.json'), 'utf8'),
+);
 const chartBackgroundSource = 'art/backgrounds/star-chart-puzzle/manifest.json';
 const chartUISource = 'art/ui/star-chart-puzzle/manifest.json';
 const chartApprovalSource = 'art/concepts/star-chart-puzzle/board/manifest.json';
@@ -44,17 +47,28 @@ const chartUI = JSON.parse(await readFile(path.join(repository, chartUISource), 
 const chartCuts = JSON.parse(await readFile(path.join(repository, chartSource + 'cut-config.json'), 'utf8'));
 const chartAudio = JSON.parse(await readFile(path.join(repository, chartAudioSource + 'manifest.json'), 'utf8'));
 const verifiedChartHashes = new Map();
+// Signed catalogs retain their original provenance text. Open only the
+// current artwork source, including when a signed entry named a runtime copy.
+function artSource(file, sha256) {
+  const recipe = signedRecipes[file];
+  const source = recipe && recipe.sha256 === sha256 ? recipe.file : signedPaths[file] ?? file;
+  if (!source.startsWith('art/') || path.posix.normalize(source) !== source) {
+    throw new Error(`Signed input has no canonical art source: ${file}`);
+  }
+  return source;
+}
 // Fail before writing any outputs when signed inputs have drifted. Only the
 // approved inputs are traversed, never the historical recomposition outputs.
 async function verifyChartInputs(value) {
   if (!value || typeof value !== 'object') return;
   if (value.file && value.sha256) {
-    const bytes = await readFile(path.join(repository, value.file));
+    const source = artSource(value.file, value.sha256);
+    const bytes = await readFile(path.join(repository, source));
     if (createHash('sha256').update(bytes).digest('hex') !== value.sha256 ||
         (value.bytes !== undefined && bytes.length !== value.bytes)) {
-      throw new Error(`Signed chart input differs: ${value.file}`);
+      throw new Error(`Signed input differs: ${source}`);
     }
-    verifiedChartHashes.set(value.file, value.sha256);
+    verifiedChartHashes.set(source, value.sha256);
   }
   for (const child of Object.values(value)) await verifyChartInputs(child);
 }
@@ -95,7 +109,7 @@ await verifyChartInputs([
   {file: convoyAudioSource + convoyAudio.source, sha256: convoyAudio.sourceSha256},
   convoyAudio.assets.map(asset => ({...asset, file: convoyAudioSource + asset.file})),
 ]);
-const signalFinish = 'assets/art/journal-source/play/star-letter-weaving/finish-components/';
+const signalFinish = 'art/source/star-letter-weaving/finish-components/';
 const signalComponents = ['copper-clip', 'tool-undo', 'tool-hint', 'tool-read', 'symbol-0-moon', 'symbol-1-sun',
   'symbol-2-star', 'symbol-3-waves', 'symbol-4-leaf', 'symbol-5-diamond',
   'leather-tool', 'leather-tool-pressed', 'leather-tool-disabled'];
@@ -107,7 +121,7 @@ const signalUI = ['turn_tab_idle', 'turn_tab_pressed', 'read_teal_idle', 'read_t
 const signalReadCues = ['seam_chime', 'gather_breath', 'seal_resonance', 'paper_foley'];
 const guideSteps = {
   packing: [1, 2, 3].map(page => `${guideArt}packing/step-${page}.png`),
-  bridge: [1, 2, 3].map(page => `assets/art/journal-source/play/bridge-workshop/production/guide-0${page}-320.png`),
+  bridge: [1, 2, 3].map(page => `art/source/bridge-workshop/production/guide-0${page}-320.png`),
   signal: [1, 2, 3].map(page => `${guideArt}signal/step-${page}.png`),
   chart: [chartSource + 'j04.png', ...[2, 3, 4, 5].map(page => `${guideArt}chart/step-${page}.png`)],
 };
@@ -120,30 +134,31 @@ const resources = {
   'surround.png': 'art/backgrounds/loading/arrival-surround.png',
   'retry.png': 'art/ui/loading/retry.png',
   'retry-disabled.png': 'art/ui/loading/retry-disabled.png',
-  'arrival.ttf': 'assets/art/journal-source/loading/brass-compass/type/arrival.ttf',
-  'star-journal.ttf': 'assets/fonts/star-journal.ttf',
-  'storybook-display.ttf': 'assets/fonts/storybook-display.ttf',
-  'storybook-OFL.txt': 'assets/fonts/storybook-OFL.txt',
-  'dock-display.ttf': 'assets/art/journal-source/home/handmade/working-dock/life/dock-display.ttf',
-  'OFL.txt': 'assets/fonts/OFL.txt',
+  'arrival.ttf': 'art/fonts/arrival.ttf',
+  'star-journal.ttf': 'art/fonts/star-journal.ttf',
+  'storybook-display.ttf': 'art/fonts/storybook-display.ttf',
+  'storybook-OFL.txt': 'art/fonts/storybook-OFL.txt',
+  'dock-display.ttf': 'art/fonts/dock-display.ttf',
+  'OFL.txt': 'art/fonts/OFL.txt',
   ...Object.fromEntries(plates.map(id => [id + '.png', 'art/ui/home/lobby-plaques/' + id + '.png'])),
   ...Object.fromEntries(hd.map(id => [id + '.png', motionSource + 'lobby/hd/' + id + '.png'])),
   ...Object.fromEntries(berth.map(id => [id + '.png', motionSource + id + '.png'])),
-  ...Object.fromEntries(settings.map(id => ['settings-' + id + '.png', 'assets/art/journal-native/settings-' + id + '.png'])),
+  ...Object.fromEntries(settings.map(id => ['settings-' + id + '.png', 'art/ui/settings/settings-' + id + '.png'])),
   'packing-play/hangar.png': 'art/backgrounds/packing/hangar-master.png',
   'packing-play/hangar-hull.png': 'art/concepts/packing/p04-harbor-cabin.png',
-  'packing-play/wide-shell.png': 'demo/assets/packing/cabin/wide-shell.png',
-  'packing-play/paper.png': 'demo/assets/packing/ui/paper-panel.png',
-  'packing-play/pocket.png': 'demo/assets/packing/ui/pocket-panel.png',
-  'packing-play/leather.png': 'demo/assets/packing/ui/leather-button.png',
-  'packing-play/cloth.png': 'demo/assets/packing/partners/cloth.png',
-  'packing-play/journal.ttf': 'demo/assets/packing/ui/packing-journal.ttf',
-  'packing-play/star-voyage.mp3': 'assets/audio/star-voyage.mp3',
-  'packing-play/quiet-orbit.mp3': 'assets/audio/quiet-orbit.mp3',
-  'packing-play/level-complete.mp3': 'assets/audio/level-complete.mp3',
-  'packing-play/cloth.wav': 'assets/art/journal-source/home/handmade/working-dock/hero/audio/cloth.wav',
-  ...Object.fromEntries(['steam_puff.png', 'sky_breakout.png', 'ship_distant_single.png', 'ship_distant_wide.png', 'takeoff.wav']
+  'packing-play/wide-shell.png': 'art/source/packing/exports/cabin/wide-shell.png',
+  'packing-play/paper.png': 'art/source/packing/exports/ui/paper-panel.png',
+  'packing-play/pocket.png': 'art/source/packing/exports/ui/pocket-panel.png',
+  'packing-play/leather.png': 'art/source/packing/exports/ui/leather-button.png',
+  'packing-play/cloth.png': 'art/source/packing/exports/partners/cloth.png',
+  'packing-play/journal.ttf': 'art/fonts/packing/packing-journal.ttf',
+  'packing-play/star-voyage.mp3': 'art/audio/star-voyage.mp3',
+  'packing-play/quiet-orbit.mp3': 'art/audio/quiet-orbit.mp3',
+  'packing-play/level-complete.mp3': 'art/audio/level-complete.mp3',
+  'packing-play/cloth.wav': 'art/audio/packing/cloth.wav',
+  ...Object.fromEntries(['steam_puff.png', 'sky_breakout.png', 'ship_distant_single.png', 'ship_distant_wide.png']
     .map(name => ['packing-play/' + name, takeoffSource + name])),
+  'packing-play/takeoff.wav': 'art/audio/packing/takeoff.wav',
   'packing-route/trim.png': 'art/ui/route/packing/godot/trim.png',
   'packing-route/milestone_pipes_lamp.png': 'art/ui/route/packing/godot/milestone_pipes_lamp.png',
   'packing-route/berth_bunting.png': 'art/ui/route/packing/godot/berth_bunting.png',
@@ -154,9 +169,9 @@ const resources = {
   'packing-route/window_warm.png': 'art/motion/route/packing/images/window_warm.png',
   ...Object.fromEntries(packingLayers.map(layer => ['packing-route/' + path.basename(layer.export_file), layer.export_file])),
   'stations/bridge-cover.png': routeArt + 'bridge/culvert-traverse-cover.png',
-  'guides/warm-paper.jpg': 'demo/assets/star-letter-weaving/warm-paper.jpg',
-  'signal-play/envelope-emblem.jpg': 'demo/assets/star-letter-weaving/envelope-emblem.jpg',
-  'signal-play/read-night-stars.jpg': 'demo/assets/star-letter-weaving/card-back-stars.jpg',
+  'guides/warm-paper.jpg': 'art/source/star-letter-weaving/exports/warm-paper.jpg',
+  'signal-play/envelope-emblem.jpg': 'art/source/star-letter-weaving/exports/envelope-emblem.jpg',
+  'signal-play/read-night-stars.jpg': 'art/source/star-letter-weaving/exports/card-back-stars.jpg',
   ...Object.fromEntries(signalReadCues.map(name => [`signal-play/${name}.wav`,
     `art/motion/star-letter-weaving/audio/${name}.wav`])),
   'signal-play/leather-base.png': 'art/ui/star-letter-weaving/workbench_leather@2x.png',
@@ -166,17 +181,17 @@ const resources = {
   ...Object.fromEntries(signalUI.map(name => [`signal-play/${name}.png`,
     `art/ui/star-letter-weaving/${name}@2x.png`])),
   ...Object.fromEntries([...chartBackgroundFiles, ...chartUI.assets].map(asset =>
-    [`chart-play/${path.basename(asset.file).replace('@2x', '')}`, asset.file])),
+    [`chart-play/${path.basename(asset.file).replace('@2x', '')}`, artSource(asset.file)])),
   ...Object.fromEntries(chartCuts.sourcePaintings.map(asset =>
-    [`chart-play/${path.basename(asset.file)}`, asset.file])),
-  'chart-play/journal.ttf': chartSource + 'ui/journal.ttf',
+    [`chart-play/${path.basename(asset.file)}`, artSource(asset.file)])),
+  'chart-play/journal.ttf': 'art/fonts/star-chart-puzzle/journal.ttf',
   'chart-play/cut-config.json': chartSource + 'cut-config.json',
   ...Object.fromEntries(chartAudio.assets.map(asset => [`chart-play/${asset.file}`, chartAudioSource + asset.file])),
   ...Object.fromEntries(bridgeArt.map(asset => [`bridge-play/${asset.id}.png`, asset.file])),
   ...Object.fromEntries(bridgeAudio.assets.map(asset => [`bridge-play/${asset.file}`, bridgeAudioSource + asset.file])),
   ...Object.fromEntries(convoyArt.map(asset => [`convoy-play/${path.basename(asset.file)}`, asset.file])),
   ...Object.fromEntries(convoyAudio.assets.map(asset => [`convoy-play/${asset.file}`, convoyAudioSource + asset.file])),
-  'convoy-play/starport-journal.ttf': 'assets/fonts/starport-convoy/starport-journal.ttf',
+  'convoy-play/starport-journal.ttf': 'art/fonts/starport-convoy/starport-journal.ttf',
   'bridge-play/bridge_steam_puff.png': takeoffSource + 'steam_puff.png',
   ...Object.fromEntries(Object.entries(guideSteps).flatMap(([station, pages]) =>
     pages.map((source, index) => [guideTexture(station, index), source]))),
@@ -253,7 +268,7 @@ const packingResource = [
 ].join('\n');
 await writeFile(path.join(output, 'packing-route/catalog.tres'), packingResource);
 manifest['packing-route/catalog.tres'] = {
-  source: 'demo/packing-campaign.js', geometry: packingLayersSource, takeoffTiers: takeoffTiersSource,
+  source: 'godot/source/packing-campaign.js', geometry: packingLayersSource, takeoffTiers: takeoffTiersSource,
   sha256: createHash('sha256').update(packingResource).digest('hex'),
 };
 const signalLevel = getSignalLevel('signal:01');
@@ -261,10 +276,10 @@ const signalCatalog = ['[gd_resource type="JSON" format=3]', '', '[resource]',
   `data = ${JSON.stringify(signalLevel)}`, ''].join('\n');
 await writeFile(path.join(output, 'signal-play/s01.tres'), signalCatalog);
 manifest['signal-play/s01.tres'] = {
-  source: 'demo/phase-one/signal-levels.js',
+  source: 'godot/source/phase-one/signal-levels.js',
   sha256: createHash('sha256').update(signalCatalog).digest('hex'),
 };
-const bridgeSource = 'demo/phase-one/bridge-levels.js';
+const bridgeSource = 'godot/source/phase-one/bridge-levels.js';
 const bridgeCatalog = ['[gd_resource type="JSON" format=3]', '', '[resource]',
   `data = ${JSON.stringify({levels: BRIDGE_LEVELS})}`, ''].join('\n');
 const bridgeCatalogPath = path.join(output, 'bridge-play/levels.tres');
@@ -280,7 +295,7 @@ const convoyCatalogPath = path.join(output, 'convoy-play/levels.tres');
 await writeFile(convoyCatalogPath, convoyCatalog);
 if (await readFile(convoyCatalogPath, 'utf8') !== convoyCatalog) throw new Error('Convoy rules catalog differs');
 const convoyRulesSources = [
-  'demo/starport-convoy/levels.js', 'demo/starport-convoy/model.js', 'demo/starport-convoy/storage.js',
+  'godot/source/starport-convoy/levels.js', 'godot/source/starport-convoy/model.js', 'godot/source/starport-convoy/storage.js',
   'godot/tools/export_convoy_catalog.mjs', 'godot/scenes/starport-convoy/convoy_model.gd',
   'godot/scenes/starport-convoy/convoy_attempt.gd',
 ];
@@ -292,7 +307,7 @@ manifest['convoy-play/levels.tres'] = {
 };
 for (const [name, data, sources] of [
   ['catalog', {...chartCuts, finishMarks: STAR_CHART_FINISH_MARKS},
-    [chartSource + 'cut-config.json', 'demo/star-chart-puzzle/art.js']],
+    [chartSource + 'cut-config.json', 'godot/source/star-chart-puzzle/art.js']],
   ['art', {background: chartBackground, ui: chartUI}, [chartBackgroundSource, chartUISource]],
 ]) {
   const resource = ['[gd_resource type="JSON" format=3]', '', '[resource]',
@@ -336,7 +351,10 @@ for (const [key, [tile, title]] of Object.entries(stationArt)) {
     `data = {"title":${JSON.stringify(title)},"levels":${JSON.stringify(levels)},"tile":ExtResource("1"),"badges":ExtResource("2")${key === 'bridge' ? ',"cover":ExtResource("3")' : ''}}`, '',
   ].join('\n');
   await writeFile(path.join(output, `stations/${key}.tres`), catalog);
-  manifest[`stations/${key}.tres`] = {source: 'demo/phase-one/route-data.js', sha256: createHash('sha256').update(catalog).digest('hex')};
+  manifest[`stations/${key}.tres`] = {
+    source: 'godot/source/phase-one/route-data.js',
+    sha256: createHash('sha256').update(catalog).digest('hex'),
+  };
 }
 // Same sky selection as spikes/working-dock-static/outdoor-build.mjs. The
 // approved upper illustration stays intact while it masks front/back depth.

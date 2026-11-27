@@ -21,7 +21,7 @@ func make(id: String = "J04", path: String = ""):
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
-	var source := args[0] if not args.is_empty() else ProjectSettings.globalize_path("res://../assets/art/journal-source/play/star-chart-puzzle/cut-config.json")
+	var source := args[0] if not args.is_empty() else ProjectSettings.globalize_path("res://../art/source/star-chart-puzzle/cut-config.json")
 	catalog = JSON.parse_string(FileAccess.get_file_as_string(source)).puzzles
 	DirAccess.make_dir_recursive_absolute(fixture)
 	_rules()

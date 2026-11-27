@@ -15,8 +15,8 @@ OUT = Path(__file__).resolve().parent
 ROOT = OUT.parents[3]
 UI = ROOT / "art/ui/star-chart-puzzle"
 BG = ROOT / "art/backgrounds/star-chart-puzzle"
-CHART = ROOT / "assets/art/journal-source/play/star-chart-puzzle"
-LEATHER = ROOT / "assets/art/journal-source/play/star-letter-weaving/finish-components"
+CHART = ROOT / "art/source/star-chart-puzzle"
+LEATHER = ROOT / "art/source/star-letter-weaving/finish-components"
 LAYOUT = ROOT / "godot/tools/star_chart_board_draft.py"
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(LAYOUT.parent))
@@ -36,7 +36,7 @@ BG_MANIFEST = json.loads((BG / "manifest.json").read_text())
 SIGNAL = ROOT / "art/ui/star-letter-weaving"
 UI_MANIFEST = json.loads((UI / "manifest.json").read_text())
 ASSETS = {a["id"]: a for a in UI_MANIFEST["assets"]}
-FONT_FILES = {"journal": CHART / "ui/journal.ttf", "count": ROOT / "assets/fonts/storybook-display.ttf"}
+FONT_FILES = {"journal": ROOT / "art/fonts/star-chart-puzzle/journal.ttf", "count": ROOT / "art/fonts/storybook-display.ttf"}
 GLYPHS = {kind: set() for kind in FONT_FILES}
 
 
@@ -623,10 +623,10 @@ def record(path):
 
 
 def fixture_data():
-    base=json.loads(subprocess.check_output(["node","demo/tools/star-chart-puzzle-planning/export-data.mjs"],cwd=ROOT))
+    base=json.loads(subprocess.check_output(["node","godot/source/tools/star-chart-puzzle-planning/export-data.mjs"],cwd=ROOT))
     new=json.loads(subprocess.check_output(["node","--input-type=module","-e",'''
         import {applyAction, projectState, states} from
-          './assets/art/journal-source/play/star-chart-puzzle/design-data.mjs';
+          './art/source/star-chart-puzzle/design-data.mjs';
         const compose = (state, actions) => {
           for (const action of actions) state = applyAction(state, action);
           return {...state, derived: projectState(state)};
@@ -707,7 +707,7 @@ def main():
         "source":record(Path(__file__).resolve()),"layoutSource":record(LAYOUT),
         "styleAnchor":record(OUT/"style-anchor-concept.png"),
         "backgroundAssetManifest":record(BG/"manifest.json"),"uiAssetManifest":record(UI/"manifest.json"),
-        "cutSource":record(CHART/"cut-config.json"),"fixtureExporter":record(ROOT/"demo/tools/star-chart-puzzle-planning/export-data.mjs"),
+        "cutSource":record(CHART/"cut-config.json"),"fixtureExporter":record(ROOT/"godot/source/tools/star-chart-puzzle-planning/export-data.mjs"),
         "paintings":{k:data["sources"][k] for k in ("J01","J04","J07","J21")},
         "fonts":[record(p) for p in FONT_FILES.values()],"sharedArt":[record(ROOT/p) for p in shared],
         "screens":records

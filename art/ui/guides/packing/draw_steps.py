@@ -9,10 +9,10 @@ from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
-ART = ROOT / "demo/assets/packing"
+ART = ROOT / "art/source/packing/exports"
 level = json.loads(subprocess.check_output(
     ["node", "--input-type=module", "-e",
-     "import {PACKING_CAMPAIGN} from './demo/packing-campaign.js';"
+     "import {PACKING_CAMPAIGN} from './godot/source/packing-campaign.js';"
      "console.log(JSON.stringify(PACKING_CAMPAIGN.levels[0]));"],
     cwd=ROOT, text=True,
 ))

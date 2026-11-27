@@ -2,7 +2,7 @@
 // CANVAS_MODULE can point to an existing @napi-rs/canvas entry point.
 import {writeFile} from 'node:fs/promises';
 import {createPackingRenderer} from '../../art/ui/route/packing/source.mjs';
-import {createPackingRouteBadges} from '../../demo/packing-route-badges.js';
+import {createPackingRouteBadges} from '../source/packing-route-badges.js';
 
 const {createCanvas} = await import(process.env.CANVAS_MODULE || '@napi-rs/canvas');
 const tile = 96;
