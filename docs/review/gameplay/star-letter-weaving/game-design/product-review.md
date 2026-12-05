@@ -49,7 +49,7 @@
 
 【诊断】
 
-- **低保真。** “已接入 7/7”混淆“放上纸面”和“正确连接”；“可放预览”可能被理解为接缝正确。[Local：[局内过程状态](../../../../game-design/gameplay/star-letter-weaving/planning/board-states/board-states.md#L9-L25) · [低保真图](../../../../game-design/gameplay/star-letter-weaving/planning/board-states/board-states-design.png)]
+- **低保真。** “已接入 7/7”混淆“放上纸面”和“正确连接”；“可放预览”可能被理解为接缝正确。[Local：[局内过程状态（审查时 L9-L25）](../../../../game-design/gameplay/star-letter-weaving/planning/board-states/board-states.md) · [低保真图](../../../../game-design/gameplay/star-letter-weaving/planning/board-states/board-states-design.png)]
 - **微信试玩。** 计数已变成“7/7 已摆”，虚影文字已删除。可放虚影仍用绿色，正确接点也使用绿色；虚影的 `valid` 只来自几何 `fits`，不检查符号与连通。[Local：[试玩计数](../../../../maintenance/repo-cleanup-audit.md#archive-1330) · [虚影与接缝着色](../../../../../demo/phase-one/slice-view.js#L161-L191) · [落点判定](../../../../../demo/phase-one/slice-input.js#L50-L63)]
 - **证据边界。** 绿色是否会被玩家理解为“接对了”，仍是待试玩验证的风险，不是已证实的人类误读。
 
@@ -151,9 +151,9 @@
 【诊断】
 
 - “下一步免费”是五字按钮。观察层使用硬编码泛句；关系层多数时候复述规则，没有优先使用逐关提示配置。[Local：[试玩信签](../../../../maintenance/repo-cleanup-audit.md#archive-1330) · [S01–S04 提示配置](../../../../../demo/phase-one/signal-levels.js#L16-L62)]
-- 静态逐关文案缺少启用条件。S03 开局只有两张、一组，不能直接显示“数数七张分成几组”或“把两组接成一组”。目标移动、收回或失效时，应回退到当前关系；目标仅移出视野不算失效。[Local：[S03 初局](../../../../../demo/phase-one/signal-levels.js#L39-L51) · [现行提示规格](../../../../game-design/gameplay/star-letter-weaving/planning/hint-drawer/hint-drawer.md#L45-L59)]
+- 静态逐关文案缺少启用条件。S03 开局只有两张、一组，不能直接显示“数数七张分成几组”或“把两组接成一组”。目标移动、收回或失效时，应回退到当前关系；目标仅移出视野不算失效。[Local：[S03 初局](../../../../../demo/phase-one/signal-levels.js#L39-L51) · [现行提示规格（审查时 L45-L59）](../../../../game-design/gameplay/star-letter-weaving/planning/hint-drawer/hint-drawer.md)]
 - 改盘后旧步骤失效会回到关系层；没有可靠一步时保留免费帮助。这两个行为保持，不重写提示求解器。[Local：[失效回退](../../../../maintenance/repo-cleanup-audit.md#archive-1410)]
-- 当前试玩没有广告入口。视频异常、广告日额度和补领全部归入后置候选，不作为本轮验收项。[Local：[试玩覆盖](../README.md#L22-L30)]
+- 当前试玩没有广告入口。视频异常、广告日额度和补领全部归入后置候选，不作为本轮验收项。[Local：[试玩覆盖（审查时 L22-L30）](../README.md)]
 - 提示保存异常还涉及未决指引快照，不能只改一句“保存失败”。处理规则见第 7 项。
 
 【极简重构方案】

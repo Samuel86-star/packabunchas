@@ -1,0 +1,234 @@
+{
+  "localId": "ch4-c19",
+  "title": "固定轨不计额度",
+  "levelVersion": 1,
+  "rulesVersion": "godot/source/starport-convoy/model.js@d7a53219",
+  "evidenceBoundary": "Node真实模型功能证据；真人、视觉与Godot原生验收未运行。",
+  "optimality": "unproven",
+  "human": "not-run",
+  "w": 5,
+  "h": 5,
+  "ships": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 2
+    }
+  ],
+  "order": [
+    "a"
+  ],
+  "exit": {
+    "x": 3,
+    "y": 2
+  },
+  "blocks": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      4,
+      2
+    ],
+    [
+      4,
+      3
+    ],
+    [
+      0,
+      4
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      4
+    ]
+  ],
+  "fixed": {
+    "1,2": 10,
+    "1,3": 10
+  },
+  "junctions": {},
+  "initial": {},
+  "budget": 3,
+  "routes": [
+    {
+      "id": "recover-borrow-fixed",
+      "cells": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ]
+      ]
+    }
+  ],
+  "arrivalTicks": {
+    "a": 3
+  },
+  "counterexamples": [
+    {
+      "id": "greedy-independent-detour",
+      "phase": "budget",
+      "greedy": true,
+      "routes": [
+        {
+          "id": "recover-independent-detour",
+          "cells": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              3,
+              2
+            ]
+          ]
+        }
+      ],
+      "result": {
+        "code": "budget",
+        "tick": 0,
+        "cells": [],
+        "attempts": [],
+        "frames": 0,
+        "arrivals": []
+      },
+      "evidence": {
+        "greedyUsedCells": 5
+      },
+      "recovery": {
+        "operations": [
+          {
+            "id": "recover-borrow-fixed",
+            "cells": [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                2
+              ]
+            ]
+          }
+        ],
+        "arrivalTicks": {
+          "a": 3
+        }
+      }
+    }
+  ],
+  "hints": [
+    "L1：逐格数可编辑轨，固定横轨不占额度。",
+    "L2：独立绕路看似可行，但会多花两个可编辑格。",
+    "L3：从起点沿上排直走，借固定轨接到出口。"
+  ],
+  "evidence": {
+    "solutionUsedCells": 3,
+    "minimum": "unproven",
+    "pathCounts": {
+      "a": 4
+    },
+    "pathLengths": {
+      "a": [
+        3,
+        5
+      ]
+    },
+    "antiSkip": "verifier 在无预算副本验证贪心几何和端口，再用真实预算得到 tick0/0帧 budget；正解 3 格实跑成功，minimum 保持 unproven。",
+    "viewport": {
+      "width": 320,
+      "height": 568,
+      "cell": 44,
+      "boardWidth": 220,
+      "boardHeight": 220,
+      "scaling": "none",
+      "panning": "none",
+      "status": "self-check"
+    }
+  }
+}

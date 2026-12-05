@@ -1,0 +1,799 @@
+{
+  "id": "signal:12",
+  "localId": "S12",
+  "title": "中枢之前先审替身",
+  "difficulty": "D4",
+  "rulesVersion": 1,
+  "levelVersion": 1,
+  "deck": {
+    "A": [
+      3,
+      1,
+      4,
+      3,
+      3,
+      1
+    ],
+    "B": [
+      5,
+      2,
+      3,
+      0,
+      2,
+      0
+    ],
+    "C": [
+      2,
+      1,
+      2,
+      2,
+      5,
+      0
+    ],
+    "D": [
+      2,
+      0,
+      1,
+      1,
+      4,
+      5
+    ],
+    "E": [
+      3,
+      1,
+      1,
+      0,
+      1,
+      5
+    ],
+    "F": [
+      1,
+      3,
+      2,
+      4,
+      5,
+      0
+    ],
+    "G": [
+      2,
+      2,
+      1,
+      1,
+      4,
+      5
+    ],
+    "H": [
+      2,
+      3,
+      5,
+      2,
+      5,
+      4
+    ],
+    "I": [
+      3,
+      1,
+      1,
+      0,
+      1,
+      1
+    ]
+  },
+  "initialPoses": {
+    "F": {
+      "x": 6,
+      "y": 3,
+      "r": 0
+    },
+    "H": {
+      "x": 4,
+      "y": -1,
+      "r": 0
+    }
+  },
+  "expectedTopology": "double-fork-tree",
+  "witness": [
+    {
+      "type": "rotate",
+      "id": "D"
+    },
+    {
+      "type": "place",
+      "id": "D",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "type": "rotate",
+      "id": "E"
+    },
+    {
+      "type": "rotate",
+      "id": "E"
+    },
+    {
+      "type": "rotate",
+      "id": "E"
+    },
+    {
+      "type": "place",
+      "id": "E",
+      "x": 1,
+      "y": 2
+    },
+    {
+      "type": "rotate",
+      "id": "G"
+    },
+    {
+      "type": "rotate",
+      "id": "G"
+    },
+    {
+      "type": "place",
+      "id": "G",
+      "x": 4,
+      "y": 2
+    },
+    {
+      "type": "place",
+      "id": "B",
+      "x": 6,
+      "y": -2
+    },
+    {
+      "type": "rotate",
+      "id": "A"
+    },
+    {
+      "type": "rotate",
+      "id": "A"
+    },
+    {
+      "type": "rotate",
+      "id": "A"
+    },
+    {
+      "type": "place",
+      "id": "A",
+      "x": 0,
+      "y": 4
+    },
+    {
+      "type": "read"
+    }
+  ],
+  "extraReplays": [],
+  "counterexamples": [
+    {
+      "id": "c-left-branch-dead-end",
+      "actions": [
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": 4,
+          "y": 2
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 6,
+          "y": -2
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 2,
+          "y": 3
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 30,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 35,
+          "y": 0
+        },
+        {
+          "type": "read"
+        }
+      ],
+      "expected": {
+        "layer": "groups",
+        "count": 7,
+        "badSeams": 0,
+        "connected": false,
+        "pair": [
+          "G",
+          "C"
+        ],
+        "contacts": 2,
+        "matches": 2,
+        "components": [
+          [
+            "B",
+            "C",
+            "F",
+            "G",
+            "H"
+          ],
+          [
+            "A"
+          ],
+          [
+            "D"
+          ]
+        ]
+      },
+      "recovery": [
+        {
+          "type": "return",
+          "id": "D"
+        },
+        {
+          "type": "return",
+          "id": "A"
+        },
+        {
+          "type": "return",
+          "id": "C"
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "type": "rotate",
+          "id": "A"
+        },
+        {
+          "type": "rotate",
+          "id": "A"
+        },
+        {
+          "type": "rotate",
+          "id": "A"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 0,
+          "y": 4
+        },
+        {
+          "type": "read"
+        }
+      ]
+    },
+    {
+      "id": "c-lower-branch-dead-end",
+      "actions": [
+        {
+          "type": "return",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": 4,
+          "y": 2
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 6,
+          "y": -2
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 3,
+          "y": 5
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "x": 30,
+          "y": 0
+        },
+        {
+          "type": "read"
+        }
+      ],
+      "expected": {
+        "layer": "groups",
+        "count": 7,
+        "badSeams": 0,
+        "connected": false,
+        "pair": [
+          "G",
+          "C"
+        ],
+        "contacts": 2,
+        "matches": 2,
+        "components": [
+          [
+            "B",
+            "C",
+            "D",
+            "E",
+            "G",
+            "H"
+          ],
+          [
+            "F"
+          ]
+        ]
+      },
+      "recovery": [
+        {
+          "type": "return",
+          "id": "F"
+        },
+        {
+          "type": "return",
+          "id": "C"
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "x": 6,
+          "y": 3
+        },
+        {
+          "type": "rotate",
+          "id": "A"
+        },
+        {
+          "type": "rotate",
+          "id": "A"
+        },
+        {
+          "type": "rotate",
+          "id": "A"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 0,
+          "y": 4
+        },
+        {
+          "type": "read"
+        }
+      ]
+    },
+    {
+      "id": "first-pair-center-decoy",
+      "actions": [
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": 4,
+          "y": 2
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 6,
+          "y": -2
+        },
+        {
+          "type": "rotate",
+          "id": "A"
+        },
+        {
+          "type": "rotate",
+          "id": "A"
+        },
+        {
+          "type": "rotate",
+          "id": "A"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 0,
+          "y": 4
+        },
+        {
+          "type": "rotate",
+          "id": "I"
+        },
+        {
+          "type": "rotate",
+          "id": "I"
+        },
+        {
+          "type": "rotate",
+          "id": "I"
+        },
+        {
+          "type": "place",
+          "id": "I",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "type": "read"
+        }
+      ],
+      "expected": {
+        "layer": "symbol",
+        "count": 7,
+        "badSeams": 1,
+        "connected": false,
+        "pair": [
+          "G",
+          "I"
+        ],
+        "contacts": 2,
+        "matches": 1
+      },
+      "recovery": [
+        {
+          "type": "return",
+          "id": "I"
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "type": "read"
+        }
+      ]
+    }
+  ],
+  "discards": [
+    {
+      "id": "C",
+      "role": "dead-end",
+      "pair": [
+        "G",
+        "C"
+      ],
+      "actions": [
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": 4,
+          "y": 2
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 6,
+          "y": -2
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 2,
+          "y": 3
+        }
+      ],
+      "contacts": 2,
+      "matches": 2
+    },
+    {
+      "id": "I",
+      "role": "first-pair",
+      "pair": [
+        "G",
+        "I"
+      ],
+      "actions": [
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": 4,
+          "y": 2
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 6,
+          "y": -2
+        },
+        {
+          "type": "rotate",
+          "id": "A"
+        },
+        {
+          "type": "rotate",
+          "id": "A"
+        },
+        {
+          "type": "rotate",
+          "id": "A"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 0,
+          "y": 4
+        },
+        {
+          "type": "rotate",
+          "id": "I"
+        },
+        {
+          "type": "rotate",
+          "id": "I"
+        },
+        {
+          "type": "rotate",
+          "id": "I"
+        },
+        {
+          "type": "place",
+          "id": "I",
+          "x": 1,
+          "y": 2
+        }
+      ],
+      "contacts": 2,
+      "matches": 1
+    }
+  ],
+  "opening": {
+    "anchorIds": null,
+    "authorFirstId": "G"
+  },
+  "hints": {
+    "observe": "先比较能接通F/H的中枢候选，再看C朝左和朝下两种支路会占住哪里。",
+    "relation": "C朝左会截断E分叉，朝下会让F与A的后续都失去空间；I只中一格，不能替代E。",
+    "action": "以G连接F/H，左接E并安排D/A；保留F的右侧位置，再把B接到H外侧，主动译读。"
+  },
+  "evidence": {
+    "status": "candidate",
+    "solvability": "witness",
+    "necessity": "two-branch-traps-proven",
+    "optimality": "unproven",
+    "humanPlaytest": "not-run",
+    "visual": "not-run"
+  },
+  "evidenceBoundary": "两种C分别接G的左侧、下侧，形成不同支路的固定局面；完整增量搜索自然耗尽。作者是E/G双叉、H带B尾枝，未强迫唯一中枢/拓扑或七卡牌组。初始两锚可自由移动。最优、真人、视觉与Godot均未验。",
+  "viewportCheck": {
+    "width": 320,
+    "height": 568,
+    "boardWidth": 280,
+    "boardHeight": 254,
+    "trayPageSize": 3,
+    "initialAnchorIds": [
+      "F",
+      "H"
+    ]
+  },
+  "extraDeadEnds": [
+    {
+      "id": "C",
+      "role": "dead-end",
+      "pair": [
+        "G",
+        "C"
+      ],
+      "actions": [
+        {
+          "type": "return",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": 4,
+          "y": 2
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 6,
+          "y": -2
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 3,
+          "y": 5
+        }
+      ],
+      "contacts": 2,
+      "matches": 2
+    }
+  ],
+  "proofResults": [
+    {
+      "id": "C-left-branch",
+      "visited": 1,
+      "found": 0,
+      "maxCards": 5,
+      "exhausted": true,
+      "cap": "NONE",
+      "timeout": "NONE"
+    },
+    {
+      "id": "C-lower-branch",
+      "visited": 1,
+      "found": 0,
+      "maxCards": 6,
+      "exhausted": true,
+      "cap": "NONE",
+      "timeout": "NONE"
+    }
+  ]
+}

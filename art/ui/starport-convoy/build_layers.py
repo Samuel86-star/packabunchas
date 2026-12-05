@@ -14,13 +14,22 @@ SOURCES = UI / "sources"
 RESAMPLE = Image.Resampling.LANCZOS
 BOARD = ROOT / "art/source/starport-convoy/approved-board.png"
 YARD_SIZE = (1440, 3116)
-# Integer offsets are measured from the raw paintings for the continuous quay.
-# Each seam uses the overlapped pixels at their original sampling density.
+EDGE_ATLAS = SOURCES / "yard-quay-edge.png"
+NIGHT_ATLAS = SOURCES / "yard-night-details.png"
+# Each crop is at native scale. Destinations use the full 1440×3116 painting.
+NIGHT_PATCHES = [
+    ("upper_quay", (0, 0, 540, 510), (0, 0)),
+    ("loading_marks", (544, 0, 734, 191), (1220, 217)),
+    ("ground_lantern", (544, 196, 824, 400), (45, 2405)),
+    ("shelter_window", (760, 0, 850, 180), (1350, 2762)),
+]
+# Sources are native 1536x1024 paintings; crop at 1:1, never upscale.
+# (file, source crop x, destination y, vertical seam center, left retouch width)
 YARD_SECTIONS = [
-    ("yard-north.png", 65, 0, 1232, 1289),
-    ("yard-signal.png", 50, 720, 1238, 1283),
-    ("yard-platform.png", 76, 1440, 1252, 1295),
-    ("yard-departure.png", 71, 2320, 1241, 1281),
+    ("yard-north.png", 0, 0, 0, 552),
+    ("yard-signal.png", 0, 780, 992, 336),
+    ("yard-platform.png", 0, 1520, 1690, 320),
+    ("yard-departure.png", 0, 2092, 2320, 328),
 ]
 CUTS = [
     ("cart_mint", (13, 69, 313, 412), (165, 404)),
@@ -32,8 +41,6 @@ CUTS = [
     ("cart_nebula_happy", (622, 451, 923, 797), (779, 788)),
     ("exit_gate", (921, 436, 1245, 795), None),
     ("signal_post", (70, 816, 250, 1209), None),
-    ("tool_rail", (302, 868, 622, 1193), None),
-    ("tool_erase", (637, 894, 904, 1150), None),
     ("dispatch_seal", (921, 842, 1242, 1180), None),
 ]
 
@@ -55,31 +62,20 @@ def save(image, directory, name, assets, source):
 
 def manifest(directory, assets, **details):
     (directory / "manifest.json").write_text(
-        json.dumps({"status": "待主美复核", "assets": assets, **details}, ensure_ascii=False, indent=2) + "\n"
+        json.dumps({"status": "生产切件", "assets": assets, **details}, ensure_ascii=False, indent=2) + "\n"
     )
 
 
-def register_yard_section(source, left, rows, rail_left, rail_right):
-    target_left, target_right, margin = 1170, 1210, 23
-    target_start, target_end = target_left - margin, target_right + margin
-    width = YARD_SIZE[0]
-    tile = np.asarray(source.crop((left, 0, left + width, rows)), dtype=np.float32).copy()
-    # Pick up the right side from the registered rail, across quiet stone.
-    # The track's inset crop is at least as wide as the destination.
-    blend_start = 930
-    offset = rail_left - target_left
-    matched_stone = np.asarray(source.crop((blend_start + offset, 0, rail_left - margin, rows)),
-                               dtype=np.float32)
-    blend = np.clip(np.arange(target_start - blend_start, dtype=np.float32) / 135, 0, 1)
-    blend = (blend * blend * (3 - 2 * blend))[None, :, None]
-    tile[:, blend_start:target_start] = tile[:, blend_start:target_start] * (1 - blend) + matched_stone * blend
-    rail = source.crop((rail_left - margin, 0, rail_right + margin, rows))
-    if rail.width < target_end - target_start:
-        raise ValueError("Rail registration would upscale the source")
-    tile[:, target_start:target_end] = np.asarray(rail.resize((target_end - target_start, rows), RESAMPLE))
-    edge = rail_right + margin
-    tile[:, target_end:] = np.asarray(source.crop((edge, 0, edge + width - target_end, rows)))
-    return tile
+def export_oops_faces(assets):
+    source = "art/ui/starport-convoy/sources/oops-faces.png"
+    atlas = Image.open(ROOT / source).convert("RGBA")
+    for i, (cart, at) in enumerate([("mint", (30, 20)), ("coral", (49, 42)), ("nebula", (73, 22))]):
+        base = Image.open(UI / f"convoy_cart_{cart}@2x.png").convert("RGBA")
+        face = atlas.crop((256*i, 0, 256*(i+1), 160)).resize((64, 40), RESAMPLE)
+        silhouette = base.getchannel("A")
+        base.alpha_composite(face, at)
+        base.putalpha(silhouette)
+        save(base, UI, f"convoy_cart_{cart}_oops", assets, source)
 
 
 def assemble_yard():
@@ -87,7 +83,11 @@ def assemble_yard():
     painting = np.zeros((height, width, 3), dtype=np.float32)
     sources = []
     filled = 0
-    for filename, left, top, rail_left, rail_right in YARD_SECTIONS:
+    edge_atlas = Image.open(EDGE_ATLAS).convert("RGB")
+    if edge_atlas.size != (sum(section[-1] for section in YARD_SECTIONS), 1024):
+        raise ValueError("Quay retouch strips must match the native section dimensions")
+    strip_x = 0
+    for filename, left, top, seam, strip_width in YARD_SECTIONS:
         path = SOURCES / filename
         source = Image.open(path).convert("RGB")
         if source.width < width or left < 0 or source.width < left + width:
@@ -95,56 +95,82 @@ def assemble_yard():
         end = min(height, top + source.height)
         if top > filled or end <= filled:
             raise ValueError(f"{filename} does not extend the continuous yard: {top}..{end} after {filled}")
-        tile = register_yard_section(source, left, end - top, rail_left, rail_right)
+        tile = np.asarray(source.crop((left, 0, left + width, end - top)), dtype=np.float32)
+        strip = edge_atlas.crop((strip_x, 0, strip_x + strip_width, end - top))
+        weight = np.clip((strip_width - 1 - np.arange(strip_width)) / 24, 0, 1)[None, :, None]
+        tile[:, :strip_width] += (np.asarray(strip) - tile[:, :strip_width]) * weight
+        strip_x += strip_width
         overlap = filled - top
         if overlap > 0:
-            blend = np.linspace(0.0, 1.0, overlap, dtype=np.float32)
+            # Keep native detail outside a 24px transition. Broad overlap blending
+            # would double stone joints and blur the 2x artwork.
+            blend = np.clip((np.arange(overlap, dtype=np.float32) + top - seam + 12) / 24, 0, 1)
             blend = (blend * blend * (3 - 2 * blend))[:, None, None]
             painting[top:filled] = painting[top:filled] * (1 - blend) + tile[:overlap] * blend
         painting[filled:end] = tile[overlap:]
         sources.append({"file": path.relative_to(ROOT).as_posix(), "dimensions": list(source.size),
                         "sha256": sha256(path.read_bytes()).hexdigest(), "sourceCropX": left,
                         "destinationY": top, "overlapPx": overlap, "scale": 1,
-                        "sourceRailCenters": [rail_left, rail_right], "destinationRailCenters": [1170, 1210]})
+                        "seamCenterY": seam, "blendWidthPx": 24 if overlap else 0,
+                        "edgeAtlasX": strip_x - strip_width, "edgeWidth": strip_width})
         filled = end
     if filled != height:
         raise ValueError(f"Only {filled} of {height} rows are covered")
-    return Image.fromarray(np.rint(painting).astype("uint8")), sources
+    # Cool the shadowed perimeter, retaining the painted joints in the open yard.
+    yy, xx = np.ogrid[-1:1:complex(height), -1:1:complex(width)]
+    shade = np.clip(.45 * xx**2 + .58 * yy**2, 0, 1)[:, :, None]
+    painting *= .97 - shade * np.array([.16, .115, .085], dtype=np.float32)
+    yard = Image.fromarray(np.rint(painting).astype("uint8"))
+    detail = Image.open(NIGHT_ATLAS).convert("RGBA")
+    for _, crop, position in NIGHT_PATCHES:
+        panel = detail.crop(crop)
+        yard.paste(panel, position, panel.getchannel("A"))
+    return yard, sources
 
 
 def main():
     scene, props = [], []
     yard, sources = assemble_yard()
-    save(yard, BACK, "convoy_yard_workshop", scene, "原生宽幅分段原画，按像素裁切并在纵向接缝混合")
-    pixels = np.asarray(yard, dtype=np.float32) / 255
-    height, width = pixels.shape[:2]
-    y, x = np.ogrid[:height, :width]
-    x, y = x / width, y / height
-    red, green, blue = np.moveaxis(pixels, 2, 0)
-    warm = np.clip((red - blue) * 1.8, 0, 1) * np.clip((red - 0.42) * 1.6, 0, 1)
-    lamps = np.zeros((height, width), dtype=np.float32)
-    for cx, cy, sx, sy in [(.94,.175,.07,.038),(.95,.352,.07,.034),(.94,.655,.07,.032),(.23,.981,.06,.026)]:
-        lamps += np.exp(-(((x-cx)/sx)**2 + ((y-cy)/sy)**2)*2.1)*32
-    lamp_alpha = np.clip(lamps * (0.45 + warm * 0.55), 0, 52).astype("uint8")
-    lamp = Image.new("RGBA", yard.size, (248, 159, 64, 0))
-    lamp.putalpha(Image.fromarray(lamp_alpha))
-    save(lamp, BACK, "convoy_lantern_glow", scene, "暖光区域遮罩与原画色度")
-    # Broad teal ripples only. Thresholding warm pixels here turns highlights
-    # into isolated orange specks when the finished plate is sampled in game.
-    wave = np.clip((blue - red) * 2.5, 0, 1)
-    exposure = np.clip((green - .16) * 4, 0, 1)
-    edge = np.clip((.155 - x) / .06, 0, 1)
-    water_alpha = np.clip(wave * exposure * edge * 15, 0, 15).astype("uint8")
+    save(yard, BACK, "convoy_yard_workshop", scene, "暮夜码头分段原画与四处边景修绘，原像素合成")
+    # The painted lamp already lights the stone. Limit animated light to its wick
+    # and the glass behind the shelter's mullions.
+    lamp = Image.new("RGBA", yard.size, (217, 173, 106, 0))
+    lamp_alpha = Image.new("L", yard.size)
+    for box, peak in [((120, 2500, 142, 2523), 16), ((1382, 2790, 1440, 2916), 8)]:
+        light = np.asarray(yard.crop(box), dtype=np.float32)
+        warmth = np.clip((light[:, :, 0] - light[:, :, 2] - 22) / 68, 0, 1)
+        lamp_alpha.paste(Image.fromarray(np.rint(warmth * peak).astype("uint8")), box[:2])
+    lamp.putalpha(lamp_alpha)
+    save(lamp, BACK, "convoy_lantern_glow", scene, "地灯灯芯与站棚窗格微光，沿原画玻璃取形")
+    # Leave 12 source pixels of shore clearance for the native ±2.2px drift.
+    corner_image = yard.crop((0, 0, 552, 420))
+    corner = np.asarray(corner_image, dtype=np.float32)
+    red, green, blue = np.moveaxis(corner, 2, 0)
+    wet = (green - red > 3) & (blue - red > 3)
+    interior = Image.fromarray(wet.astype("uint8") * 255).filter(ImageFilter.MinFilter(25))
+    average = np.asarray(corner_image.getchannel("G").filter(ImageFilter.GaussianBlur(7)))
+    ripples = np.clip((green - average) * 2, 0, 15)
+    corner_alpha = (np.asarray(interior) / 255 * ripples).astype("uint8")
     water = Image.new("RGBA", yard.size, (119, 181, 177, 0))
-    water.putalpha(Image.fromarray(water_alpha).filter(ImageFilter.GaussianBlur(3)))
-    save(water, BACK, "convoy_water_shimmer", scene, "左岸青蓝水面光罩")
-    manifest(BACK, scene, nativeSources=sources)
+    alpha = Image.new("L", yard.size)
+    alpha.paste(Image.fromarray(corner_alpha), (0, 0))
+    water.putalpha(alpha)
+    save(water, BACK, "convoy_water_shimmer", scene, "左上弧岸内的碎水纹，为水平漂移预留石沿净空")
+    manifest(BACK, scene, nativeSources=sources,
+             edgeAtlas={"file": EDGE_ATLAS.relative_to(ROOT).as_posix(),
+                        "sha256": sha256(EDGE_ATLAS.read_bytes()).hexdigest()},
+             nightAtlas={"file": NIGHT_ATLAS.relative_to(ROOT).as_posix(),
+                         "sha256": sha256(NIGHT_ATLAS.read_bytes()).hexdigest(),
+                         "patches": [{"id": name, "crop": crop, "at": at} for name, crop, at in NIGHT_PATCHES]},
+             reference="assets/art/journal-source/starport-convoy/interaction-redesign/dispatch-quay.png",
+             coreFrame={"x": 0, "y": 278, "width": 1440, "height": 2560},
+             extension={"top": 278, "bottom": 278},
+             provenance="四张原生1536×1024分段重绘；原像素裁切，24px接缝混合；无上采样")
 
     atlas = clean_alpha(Image.open(SOURCES / "props.png").convert("RGBA"))
     for name, crop, anchor in CUTS:
         cut = atlas.crop(crop)
-        is_tool = name.startswith("tool_")
-        size = 96 if is_tool else (256 if name == "dispatch_seal" else 160)
+        size = 256 if name == "dispatch_seal" else 160
         if name.startswith("cart_"):
             # Shared axle and plate registration keeps every expression in place.
             stage = Image.new("RGBA", (352, 352))
@@ -157,7 +183,7 @@ def main():
             stage = Image.new("RGBA", (size, size))
             stage.alpha_composite(cut, ((size-cut.width)//2, (size-cut.height)//2))
             cut = stage
-        id = name if is_tool else "convoy_" + name
+        id = "convoy_" + name
         save(cut, UI, id, props, "art/ui/starport-convoy/sources/props.png")
     viaduct = clean_alpha(Image.open(SOURCES / "viaduct.png").convert("RGBA"))
     save(viaduct.crop((0,230,2172,569)).resize((1440,224),RESAMPLE), UI,
@@ -171,10 +197,7 @@ def main():
     vignette = (xx*xx+yy*yy)[:,:,None]*-3.0
     stone = Image.fromarray(np.clip(grain * .46 + [31,73,68] + vignette, 0, 255).astype("uint8"))
     save(stone, UI, "convoy_board_stone", props, BOARD.relative_to(ROOT).as_posix())
-    blank = ROOT / "art/ui/star-chart-puzzle/goal_paper_card@2x.png"
-    # Shared undecorated paper takes separate convoy receipt heights at runtime.
-    save(Image.open(blank).convert("RGBA").crop((1, 0, 699, 120)), UI,
-         "convoy_receipt_paper", props, blank.relative_to(ROOT).as_posix())
+    export_oops_faces(props)
     manifest(UI, props)
 
 

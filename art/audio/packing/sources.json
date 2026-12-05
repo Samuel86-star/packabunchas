@@ -1,16 +1,14 @@
 {
   "cloth": {
     "file": "cloth.wav",
-    "sourceRecord": "assets/art/journal-source/home/handmade/working-dock/hero/manifest.json",
-    "sourcePurpose": "Handmade dock expressive crew and physical continuation tag",
-    "sourceTool": "built-in imagegen, Canvas cuts, official Spine 4.2 runtime",
-    "sha256": "d330d5ee56f964fd58ce7a6222387f5fe554a359f2be4aa37c70337b9e5cdc5d",
-    "rights": "Original project asset; no additional license claim is recorded."
+    "sourceRecord": "art/audio/build_storybook_audio.py + assets/art/journal-source/home/handmade/working-dock/hero/audio/cloth.wav + Kenney Interface Sounds (CC0)",
+    "sha256": "f15dfff0410ade563a75329ed49aafaa846e8411d6fd397700b3fbbd6c5c4f1d",
+    "rights": "Project original + CC0; see art/audio/LICENSES.md"
   },
   "takeoff": {
     "file": "takeoff.wav",
-    "recipe": "compose_takeoff.py",
-    "sha256": "20f1cbf0e5cf9110dc81a6ee295d606df33ebaf7dce82e6b575ca27383b7adf6",
-    "rights": "Project-authored deterministic synthesis; no third-party samples."
+    "recipe": "art/audio/build_storybook_audio.py",
+    "sha256": "1f9ba19e93b87cb611afbc1dd18402169af78196f67cda9e19774b1163158c4f",
+    "rights": "Project original + MuseScore_General (MIT) + Kenney Interface Sounds (CC0); see art/audio/LICENSES.md"
   }
 }

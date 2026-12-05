@@ -115,8 +115,7 @@ func _capture() -> void:
 		return
 	_boot = BOOT.instantiate()
 	_boot.set_script(CaptureBoot)
-	_boot.journey_save_path = ""
-	_boot.preferences_path = "user://boot-capture-%s.cfg" % OS.get_process_id()
+	JourneyTest.use_fixture(_boot, "/tmp/packabunchas-boot-capture-%d" % OS.get_process_id())
 	if retry:
 		_boot.resource_paths["home"] = "res://tests/unavailable_home.tscn"
 	_viewport.add_child(_boot)
@@ -211,12 +210,14 @@ func _capture_round_one() -> void:
 		return
 	var stage := _boot.get_node("Stage") as Control
 	var home := stage.get_node("Home") as Control
-	if not await _wait_for(func(): return home.focus_tag_text() == "推荐"):
+	if not await _wait_for(func(): return home.packing_recommended):
 		return
 	home.motion.suspend(true)
 	await _shot("home-recommend")
 
 	for station in JourneyTest.STATIONS:
+		if station in home.HIDDEN_ROUTES:
+			continue
 		_tap(home.get_global_transform() * HOME_PLAQUES[station])
 		var shade := _boot.get_node("RouteTransition/Shade") as ColorRect
 		if station == &"packing" and not await _shot_transition(shade, "home-to-packing-mid"):
@@ -241,7 +242,7 @@ func _capture_round_one() -> void:
 		if station == &"packing" and not await _shot_transition(shade, "packing-to-home-mid"):
 			return
 		await LobbyTest.wait_for_route(_boot)
-		if not stage.visible or home.focus_station != station or home.focus_tag_text() != "续玩第 1 关":
+		if not stage.visible or home.station_tag_text(station) != "续玩第 1 关":
 			_capture_error("Home did not show verified continuation for " + String(station))
 			return
 		home.motion.suspend(true)
@@ -249,7 +250,7 @@ func _capture_round_one() -> void:
 		home.motion.seek(0.0)
 		await _shot("home-resume-" + String(station))
 	print("ROUND 1 CAPTURE ", _expected, ": ", _arrival_frames, " arrival frames, ", _lamp_samples,
-		" bit-identical 9x9 bridge-light samples, five real saved Home continuations, both route fades")
+		" bit-identical 9x9 bridge-light samples, four visible saved Home continuations, both route fades")
 	_boot.queue_free()
 	await process_frame
 	quit(0)

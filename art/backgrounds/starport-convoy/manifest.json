@@ -1,5 +1,5 @@
 {
-  "status": "待主美复核",
+  "status": "生产切件",
   "assets": [
     {
       "id": "convoy_yard_workshop",
@@ -8,8 +8,8 @@
         1440,
         3116
       ],
-      "sha256": "d5ebb105a18173a49714a9b108428238cfc4ec2c5794bc8fbf403e485760e1ce",
-      "source": "原生宽幅分段原画，按像素裁切并在纵向接缝混合"
+      "sha256": "2a10a1b2b7f842f2c7181e177e1d98a6e09836f11c8c9ea45a73650fcba75f88",
+      "source": "暮夜码头分段原画与四处边景修绘，原像素合成"
     },
     {
       "id": "convoy_lantern_glow",
@@ -18,8 +18,8 @@
         1440,
         3116
       ],
-      "sha256": "04d2a4e50f0cd7e8bce25d911c66c4633a4300537afd5ef4c2c10fe333047c98",
-      "source": "暖光区域遮罩与原画色度"
+      "sha256": "d850104c5810965819b2a72f6185108219746a4b87986137bc8caab3d9999230",
+      "source": "地灯灯芯与站棚窗格微光，沿原画玻璃取形"
     },
     {
       "id": "convoy_water_shimmer",
@@ -28,8 +28,8 @@
         1440,
         3116
       ],
-      "sha256": "ef5bea10fb0e86080e4c899e77930a0b10d1731988ecb22b52bec64dbd3a4a6e",
-      "source": "左岸青蓝水面光罩"
+      "sha256": "e1f047d615988a595abb7dbd151d6450085caab0adafd0b6c8fed439e8562e7c",
+      "source": "左上弧岸内的碎水纹，为水平漂移预留石沿净空"
     }
   ],
   "nativeSources": [
@@ -39,19 +39,15 @@
         1536,
         1024
       ],
-      "sha256": "0c7c70b1a9ff3cf507e764f1a2117f728dbdb98574374ad9e8aa6347dfc71b77",
-      "sourceCropX": 65,
+      "sha256": "6a1da9213e0efc48acea19c04007d099ec1dc67bff4f026924d8de2e8bddd823",
+      "sourceCropX": 0,
       "destinationY": 0,
       "overlapPx": 0,
       "scale": 1,
-      "sourceRailCenters": [
-        1232,
-        1289
-      ],
-      "destinationRailCenters": [
-        1170,
-        1210
-      ]
+      "seamCenterY": 0,
+      "blendWidthPx": 0,
+      "edgeAtlasX": 0,
+      "edgeWidth": 552
     },
     {
       "file": "art/ui/starport-convoy/sources/yard-signal.png",
@@ -59,19 +55,15 @@
         1536,
         1024
       ],
-      "sha256": "0d5c0e4e53eb71f87c11f7fd1036bee0b909354b285323660eb07ae234a35376",
-      "sourceCropX": 50,
-      "destinationY": 720,
-      "overlapPx": 304,
+      "sha256": "7b0a5a1725f812af56bc813e13d48715c4baa9d5b0cde24069e69d91da030757",
+      "sourceCropX": 0,
+      "destinationY": 780,
+      "overlapPx": 244,
       "scale": 1,
-      "sourceRailCenters": [
-        1238,
-        1283
-      ],
-      "destinationRailCenters": [
-        1170,
-        1210
-      ]
+      "seamCenterY": 992,
+      "blendWidthPx": 24,
+      "edgeAtlasX": 552,
+      "edgeWidth": 336
     },
     {
       "file": "art/ui/starport-convoy/sources/yard-platform.png",
@@ -79,19 +71,15 @@
         1536,
         1024
       ],
-      "sha256": "2d08c4d60f5a02750445336c5d2216a2c19fdcd1c5bb0887ca3801ad1541b6c5",
-      "sourceCropX": 76,
-      "destinationY": 1440,
-      "overlapPx": 304,
+      "sha256": "6d428315edac78f8983829e2d4e6d36c452061879413a3cfd2b3171feb1270da",
+      "sourceCropX": 0,
+      "destinationY": 1520,
+      "overlapPx": 284,
       "scale": 1,
-      "sourceRailCenters": [
-        1252,
-        1295
-      ],
-      "destinationRailCenters": [
-        1170,
-        1210
-      ]
+      "seamCenterY": 1690,
+      "blendWidthPx": 24,
+      "edgeAtlasX": 888,
+      "edgeWidth": 320
     },
     {
       "file": "art/ui/starport-convoy/sources/yard-departure.png",
@@ -99,19 +87,89 @@
         1536,
         1024
       ],
-      "sha256": "91cda297f0947a20b27f91560f2b73a40b3b794512b874ae2ba8a14a9cc74937",
-      "sourceCropX": 71,
-      "destinationY": 2320,
-      "overlapPx": 144,
+      "sha256": "ebc10331d1febf92c56789537dfb6d186a65083a9a2dcba314e994f47d6d2864",
+      "sourceCropX": 0,
+      "destinationY": 2092,
+      "overlapPx": 452,
       "scale": 1,
-      "sourceRailCenters": [
-        1241,
-        1281
-      ],
-      "destinationRailCenters": [
-        1170,
-        1210
-      ]
+      "seamCenterY": 2320,
+      "blendWidthPx": 24,
+      "edgeAtlasX": 1208,
+      "edgeWidth": 328
     }
-  ]
+  ],
+  "edgeAtlas": {
+    "file": "art/ui/starport-convoy/sources/yard-quay-edge.png",
+    "sha256": "6d05f571951d2dfb1eda51896f7a96fa1be6c43cf3b60bbbda692bbd8eaf8100"
+  },
+  "nightAtlas": {
+    "file": "art/ui/starport-convoy/sources/yard-night-details.png",
+    "sha256": "a74377d5322f2065a5a247a714e7947ce6b423c5c99c0e7992930bd873464aaf",
+    "patches": [
+      {
+        "id": "upper_quay",
+        "crop": [
+          0,
+          0,
+          540,
+          510
+        ],
+        "at": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "loading_marks",
+        "crop": [
+          544,
+          0,
+          734,
+          191
+        ],
+        "at": [
+          1220,
+          217
+        ]
+      },
+      {
+        "id": "ground_lantern",
+        "crop": [
+          544,
+          196,
+          824,
+          400
+        ],
+        "at": [
+          45,
+          2405
+        ]
+      },
+      {
+        "id": "shelter_window",
+        "crop": [
+          760,
+          0,
+          850,
+          180
+        ],
+        "at": [
+          1350,
+          2762
+        ]
+      }
+    ]
+  },
+  "reference": "assets/art/journal-source/starport-convoy/interaction-redesign/dispatch-quay.png",
+  "coreFrame": {
+    "x": 0,
+    "y": 278,
+    "width": 1440,
+    "height": 2560
+  },
+  "extension": {
+    "top": 278,
+    "bottom": 278
+  },
+  "provenance": "四张原生1536×1024分段重绘；原像素裁切，24px接缝混合；无上采样"
 }

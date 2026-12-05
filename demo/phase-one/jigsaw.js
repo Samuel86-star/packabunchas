@@ -44,14 +44,29 @@ export function createPuzzle(config) {
       Object.entries(initialTurns).some(([p, t]) => !ids.includes(p) || !turnOK(t) || (preplaced.includes(p) && t !== 0))) throw Error('Invalid jigsaw initial pieces');
   const trayIDs = ids.filter(p => !preplaced.includes(p));
   if (!sameIDs(config.trayOrder, trayIDs)) throw Error('Tray order must contain every loose piece exactly once');
+  // Authored cuts are complete per-piece polarity maps. Validate both owners
+  // before constructing the one shared curve; never repair inconsistent input.
+  const cuts = config.edges;
+  if (cuts !== undefined) {
+    if (!record(cuts) || !sameIDs(Object.keys(cuts), ids)) throw Error('Invalid jigsaw cut coverage');
+    for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
+      const cut = cuts[pieceID(row, col)];
+      if (!record(cut) || !sameIDs(Object.keys(cut), ['top', 'right', 'bottom', 'left'])) throw Error('Invalid jigsaw cut sides');
+      for (const [side, boundary] of [['top', row === 0], ['right', col === cols - 1], ['bottom', row === rows - 1], ['left', col === 0]]) {
+        if (boundary ? cut[side] !== 0 : ![-1, 1].includes(cut[side])) throw Error('Invalid jigsaw cut boundary');
+      }
+      if (col > 0 && cuts[pieceID(row, col - 1)].right !== -cut.left) throw Error('Noncomplementary jigsaw cut');
+      if (row > 0 && cuts[pieceID(row - 1, col)].bottom !== -cut.top) throw Error('Noncomplementary jigsaw cut');
+    }
+  }
   const seams = {};
   for (let row = 1; row < rows; row++) for (let col = 0; col < cols; col++) {
     const key = `h:${row}:${col}`;
-    seams[key] = seam(key, col, row, false, (row + col) % 2 ? 1 : -1);
+    seams[key] = seam(key, col, row, false, cuts ? -cuts[pieceID(row, col)].top : (row + col) % 2 ? 1 : -1);
   }
   for (let row = 0; row < rows; row++) for (let col = 1; col < cols; col++) {
     const key = `v:${row}:${col}`;
-    seams[key] = seam(key, col, row, true, (row + col) % 2 ? -1 : 1);
+    seams[key] = seam(key, col, row, true, cuts ? -cuts[pieceID(row, col)].left : (row + col) % 2 ? -1 : 1);
   }
   const pieces = ids.map((piece, i) => {
     const row = Math.floor(i / cols), col = i % cols;

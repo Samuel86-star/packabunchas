@@ -1,7 +1,7 @@
 {
   "source": "build_bridge_cues.py",
   "sourceSha256": "b3cf9c8650f7f4e7c3fcffc19fee22952b0de715ed57adcbddcd882b55130572",
-  "provenance": "Original deterministic procedural synthesis; no samples, recordings, or external media.",
+  "provenance": "art/audio/build_storybook_audio.py — MuseScore_General.sf3 (MIT) + Kenney Interface Sounds (CC0); see art/audio/LICENSES.md",
   "specification": "../b04-motion.md#五声画同步与-sfx-清单",
   "format": "48 kHz mono PCM16",
   "sampleRate": 48000,
@@ -10,102 +10,102 @@
     {
       "file": "bridge_pickup.wav",
       "description": "砂岩木件离台轻擦与短促吸脱共鸣",
-      "frames": 4080,
-      "durationSeconds": 0.085,
-      "peakDbFS": -12.77,
-      "rmsDbFS": -25.46,
-      "bytes": 8204,
-      "sha256": "f249d15f7fe35db356b7421b64bc191c9780b8c3fde5586b440d907fdc12d05e"
+      "frames": 7200,
+      "durationSeconds": 0.15,
+      "peakDbFS": -4.0,
+      "rmsDbFS": -16.03,
+      "bytes": 14444,
+      "sha256": "c2494ed9fd702c7b7835ff83e1a789caf6a703311d6c485f6ca1c05c394b29bf"
     },
     {
       "file": "bridge_rotate.wav",
       "description": "厚实黄铜机械棘轮双触点",
-      "frames": 5040,
-      "durationSeconds": 0.105,
-      "peakDbFS": -10.17,
-      "rmsDbFS": -25.11,
-      "bytes": 10124,
-      "sha256": "d72f1ece06d29fa5693d9b6397aaf81cb7148c8d1878c4a1b2ed01442ca0c65d"
+      "frames": 9120,
+      "durationSeconds": 0.19,
+      "peakDbFS": -3.5,
+      "rmsDbFS": -17.22,
+      "bytes": 18284,
+      "sha256": "7a223a9c87ee29d45db17b3076c1321c6f13fab32877f00c664814709b4e04c6"
     },
     {
       "file": "bridge_place.wav",
       "description": "砂岩落座低音、木石接触与微量黄铜泛音",
-      "frames": 6480,
-      "durationSeconds": 0.135,
-      "peakDbFS": -7.13,
-      "rmsDbFS": -21.17,
-      "bytes": 13004,
-      "sha256": "af44a8d6148eb9b79ef8b02ae76836fa10406a68227eb50a0f263dba7d9406e3"
+      "frames": 11520,
+      "durationSeconds": 0.24,
+      "peakDbFS": -2.5,
+      "rmsDbFS": -18.16,
+      "bytes": 23084,
+      "sha256": "d881ad5e17a8ac1446a15b053076997e4ce3bf45268c4619f5b2428b13bb84de"
     },
     {
       "file": "bridge_reject.wav",
       "description": "低柔木石轻叩",
-      "frames": 5520,
-      "durationSeconds": 0.115,
-      "peakDbFS": -11.37,
-      "rmsDbFS": -24.92,
-      "bytes": 11084,
-      "sha256": "dac9235c4465c8e23da1e038e94fcb0e518d617a3acb50d5cb4ea7b46789c3e9"
+      "frames": 11520,
+      "durationSeconds": 0.24,
+      "peakDbFS": -4.0,
+      "rmsDbFS": -14.84,
+      "bytes": 23084,
+      "sha256": "880e281b9306ee753ae3ce4f058d3740d844f8cc19a9a8600158e6951e8fb081"
     },
     {
       "file": "bridge_layer.wav",
       "description": "黄铜导轨卡槽微响",
-      "frames": 3360,
-      "durationSeconds": 0.07,
-      "peakDbFS": -12.04,
-      "rmsDbFS": -26.13,
-      "bytes": 6764,
-      "sha256": "d8d00f24a5f25310e16ed9eecef20cfc2b3aef25836fe48ab1460c6cb42b926c"
+      "frames": 6720,
+      "durationSeconds": 0.14,
+      "peakDbFS": -3.8,
+      "rmsDbFS": -17.73,
+      "bytes": 13484,
+      "sha256": "0ab5c9d465b01a44b1f56ca8f0a4fdffd87c072a9721b54a02f9db0e2980f9a5"
     },
     {
       "file": "bridge_truck_go.wav",
       "description": "双音短汽笛与轻柔轮轨滚动",
       "frames": 28800,
       "durationSeconds": 0.6,
-      "peakDbFS": -9.37,
-      "rmsDbFS": -19.14,
+      "peakDbFS": -3.0,
+      "rmsDbFS": -15.8,
       "bytes": 57644,
-      "sha256": "85b7db44871a0362108b507dbbf25dd4875f1da1be352146d2e9ea4498a50ab7"
+      "sha256": "ba1b23a9a693137c5690eaefd3f25608657d599522d5ae0c0620d6eb63450c79"
     },
     {
       "file": "bridge_skiff_go.wav",
       "description": "柔和水波、低音浮空引擎与短水珠泛音",
       "frames": 27840,
       "durationSeconds": 0.58,
-      "peakDbFS": -11.06,
-      "rmsDbFS": -22.08,
+      "peakDbFS": -3.2,
+      "rmsDbFS": -15.14,
       "bytes": 55724,
-      "sha256": "44a7a874f7df41da725b5e7de0d53cf23e9d26cb53e71e5935309adef01575f0"
+      "sha256": "bc9cb40726a4d118af3dfe9b35815f5d127857a1f72627bdd5f58b7bd6435d9f"
     },
     {
       "file": "bridge_trial_fail.wav",
       "description": "温柔机械泄气刹停",
-      "frames": 10080,
-      "durationSeconds": 0.21,
-      "peakDbFS": -11.06,
-      "rmsDbFS": -22.62,
-      "bytes": 20204,
-      "sha256": "46b632cd08e2e271bf92995a1cbb41eae17bc25da052a2e8ce38b6350592897e"
+      "frames": 15360,
+      "durationSeconds": 0.32,
+      "peakDbFS": -3.5,
+      "rmsDbFS": -14.5,
+      "bytes": 30764,
+      "sha256": "e9d92fb0cd3f1f11a18e5a22547b2b08da1cc61fddd0e8aa13a4568726254198"
     },
     {
       "file": "bridge_cross_climax.wav",
       "description": "八度铜铃大三和弦齐鸣、竖琴与轻蒸汽",
       "frames": 57600,
       "durationSeconds": 1.2,
-      "peakDbFS": -6.2,
-      "rmsDbFS": -23.22,
+      "peakDbFS": -2.2,
+      "rmsDbFS": -15.23,
       "bytes": 115244,
-      "sha256": "d171b070fe43e3155769bb24862f7af4e9ed4f03f877ed2caeb176b4d3db9190"
+      "sha256": "104a5b2334297bd11620a166e73ca57f25fa64b8b061d4c2247ffff887de3595"
     },
     {
       "file": "bridge_seal_stamp.wav",
       "description": "黄铜印章落纸重音、轻脆金粉微响",
-      "frames": 12000,
-      "durationSeconds": 0.25,
-      "peakDbFS": -5.04,
-      "rmsDbFS": -19.99,
-      "bytes": 24044,
-      "sha256": "c8c692d462352930943fd372843b015b05d93318300f8dcc78776876b5f4efc5"
+      "frames": 21600,
+      "durationSeconds": 0.45,
+      "peakDbFS": -2.0,
+      "rmsDbFS": -15.18,
+      "bytes": 43244,
+      "sha256": "55007480d5447b2a662a8c1cb4a4f547f11f6b0891a32851b55f20b675f548d1"
     }
   ]
 }

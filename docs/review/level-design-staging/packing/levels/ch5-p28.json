@@ -1,0 +1,345 @@
+{
+  "id": 28,
+  "localId": "P28",
+  "version": 1,
+  "chapterId": 5,
+  "title": "开局已经替你锁好",
+  "difficulty": "D2",
+  "optimal": "unproven",
+  "instruction": "净空检查从读初态开始。右侧在开局已经锁住，直接转左舱就能继续。",
+  "lesson": "净空检查从读初态开始。右侧在开局已经锁住，直接转左舱就能继续。",
+  "width": 5,
+  "height": 3,
+  "board": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      4,
+      2
+    ]
+  ],
+  "pieces": [
+    {
+      "id": "A",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "initialRotation": 3,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ],
+      "locked": true,
+      "cabinIndex": 0
+    },
+    {
+      "id": "B",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ],
+      "locked": true,
+      "cabinIndex": 1
+    },
+    {
+      "id": "C",
+      "cells": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ]
+    },
+    {
+      "id": "D",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ]
+    }
+  ],
+  "solution": {
+    "A": {
+      "x": 0,
+      "y": 0,
+      "r": 0
+    },
+    "B": {
+      "x": 3,
+      "y": 0,
+      "r": 0
+    },
+    "C": {
+      "x": 0,
+      "y": 1,
+      "r": 0
+    },
+    "D": {
+      "x": 3,
+      "y": 1,
+      "r": 0
+    }
+  },
+  "witness": [
+    {
+      "type": "turnCabin",
+      "index": 0
+    },
+    {
+      "type": "place",
+      "id": "C",
+      "x": 0,
+      "y": 1
+    },
+    {
+      "type": "place",
+      "id": "D",
+      "x": 3,
+      "y": 1
+    }
+  ],
+  "counterexamples": [
+    {
+      "id": "legal-unlock-then-turn-as-if-protected",
+      "actions": [
+        {
+          "type": "holdCabin",
+          "index": 1
+        },
+        {
+          "type": "turnCabin",
+          "index": 0
+        }
+      ],
+      "expected": {
+        "category": "legal-misstep",
+        "setupLength": 0,
+        "effect": "wrong-cabin-turn",
+        "affectedAction": {
+          "type": "turnCabin",
+          "index": 0
+        }
+      },
+      "recovery": [
+        {
+          "type": "undo"
+        },
+        {
+          "type": "undo"
+        },
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 3,
+          "y": 1
+        }
+      ],
+      "note": "再次点击右锁会解锁，随后联动合法但右侧已失去可铺满的局部空位。撤销两步恢复开局预设"
+    },
+    {
+      "id": "geometry-try-loading-left-pocket-early",
+      "actions": [
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 1,
+          "accepted": false
+        }
+      ],
+      "expected": {
+        "category": "geometry-rejection",
+        "reason": "overlap",
+        "blockingPiece": "A"
+      },
+      "recovery": [
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 3,
+          "y": 1
+        }
+      ],
+      "note": "左侧 A 仍占用落点。右锁已设好，下一步可以直接转左舱"
+    }
+  ],
+  "hints": {
+    "L1": "看初始右锁，右侧已经不会跟转。",
+    "L2": "直接按左舱转动，然后补两块空位。"
+  },
+  "evidence": {
+    "status": "candidate",
+    "solvability": "witness",
+    "necessity": "cabin-free-unsat-proven",
+    "optimality": "unproven",
+    "humanPlaytest": "not-run",
+    "visual": "not-run",
+    "cabinDisabled": "exact-cover-exhausted-zero",
+    "zeroTurn": "exact-cover-exhausted-zero"
+  },
+  "evidenceBoundary": "使用暂存区 Node 规则模型回放，合法满载即可完成。动作数为见证上界。真人、视觉和 Godot 原生未运行。",
+  "cabin": {
+    "x": 0,
+    "y": 0,
+    "size": 3
+  },
+  "cabins": [
+    {
+      "x": 0,
+      "y": 0,
+      "size": 3
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "size": 2
+    }
+  ],
+  "gears": true,
+  "clutch": true,
+  "initialHeldCabin": 1,
+  "initialPlacements": {
+    "A": {
+      "x": 0,
+      "y": 0,
+      "r": 3
+    },
+    "B": {
+      "x": 3,
+      "y": 0,
+      "r": 0
+    }
+  }
+}

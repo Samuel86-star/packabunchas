@@ -1,8 +1,7 @@
 shader_type canvas_item;
 render_mode unshaded, blend_disabled;
 
-uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_nearest;
-uniform sampler2D dock : source_color, repeat_disable, filter_linear;
+uniform sampler2D dock : source_color, repeat_disable, filter_linear_mipmap;
 uniform sampler2D water_mask : repeat_disable, filter_linear;
 uniform sampler2D warm_mask : repeat_disable, filter_linear;
 uniform float phase = 0.0;
@@ -11,8 +10,16 @@ uniform float startup_blend = 0.0;
 uniform int glow_count = 0;
 uniform vec4 glow_rects[39];
 uniform vec4 glow_colors[39];
+// Conservative ordered candidates for each 32-unit horizontal stage row.
+uniform vec2 glow_rows[53];
 uniform float reflection_strength[6];
 uniform float lamp_strength[5];
+
+varying vec2 stage_position;
+
+void vertex() {
+	stage_position = VERTEX;
+}
 
 const vec2 STAGE = vec2(942.0, 1670.0);
 const vec2 REFLECTION_CENTERS[6] = {vec2(327, 936), vec2(586, 944), vec2(430, 1487), vec2(566, 1519), vec2(686, 1565), vec2(908, 1620)};
@@ -33,17 +40,18 @@ vec2 dock_uv(vec2 stage_uv) {
 }
 
 void fragment() {
-	vec2 point = UV * STAGE;
-	vec3 result = texture(screen_texture, SCREEN_UV).rgb;
-	float mask_alpha = texture(water_mask, UV).a;
+	vec2 stage_uv = stage_position / STAGE;
+	vec2 point = stage_position;
+	vec3 result = texture(dock, dock_uv(stage_uv)).rgb;
+	float mask_alpha = texture(water_mask, stage_uv).r;
 	if (mask_alpha > 0.0 && point.y >= 770.0) {
 		// Keep the source painter's 3-unit horizontal bands. Both source and
 		// destination are masked, so a displaced bank cannot bleed into water.
 		float band_y = 770.0 + floor((point.y - 770.0) / 3.0) * 3.0;
 		float reflection_scale = 1.0 + 0.60 * smoothstep(800.0, 1420.0, band_y);
 		float dx = (sin(phase * 3.0 + band_y * 0.066) - sin(band_y * 0.066)) * reflection_scale * 2.1;
-		vec2 source_uv = UV - vec2(dx / STAGE.x, 0.0);
-		float source_alpha = texture(water_mask, source_uv).a;
+		vec2 source_uv = stage_uv - vec2(dx / STAGE.x, 0.0);
+		float source_alpha = texture(water_mask, source_uv).r;
 		if (source_uv.x < 0.0 || source_uv.x > 1.0) { source_alpha = 0.0; }
 		result = mix(result, texture(dock, dock_uv(source_uv)).rgb, displacement_blend * mask_alpha * source_alpha);
 	}
@@ -51,7 +59,7 @@ void fragment() {
 		// Accumulate the source-over light buffer in premultiplied form, then
 		// screen it once. This preserves overlaps between individual streaks.
 		vec3 water_light = vec3(0.0);
-		float warm_alpha = texture(warm_mask, UV).a;
+		float warm_alpha = texture(warm_mask, stage_uv).r;
 		for (int i = 0; i < 6; i++) {
 			vec2 relative = point - REFLECTION_CENTERS[i];
 			float row = floor((relative.y + 59.0) / 5.0);
@@ -62,7 +70,8 @@ void fragment() {
 				water_light = vec3(255, 208, 121) / 255.0 * alpha + water_light * (1.0 - alpha);
 			}
 		}
-		for (int i = 0; i < 39; i++) {
+		vec2 glow_span = glow_rows[clamp(int(floor(point.y / 32.0)), 0, 52)];
+		for (int i = int(glow_span.x); i < int(glow_span.y); i++) {
 			if (i >= glow_count) { break; }
 			float alpha = lens(point, glow_rects[i]) * glow_colors[i].a;
 			water_light = glow_colors[i].rgb * alpha + water_light * (1.0 - alpha);

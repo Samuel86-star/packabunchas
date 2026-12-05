@@ -25,6 +25,7 @@ func _run() -> void:
 	var boot := BOOT.instantiate()
 	boot.reduced_motion = true
 	boot.journey_save_path = ""
+	boot.preferences_path = ""
 	view.add_child(boot)
 	var deadline := Time.get_ticks_msec() + 6000
 	while boot.phase_name() != "home":

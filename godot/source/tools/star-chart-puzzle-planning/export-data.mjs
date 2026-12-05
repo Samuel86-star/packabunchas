@@ -88,12 +88,13 @@ function sessionScenes() {
 export async function buildExportData() {
   const validation = validateDesign(puzzles, states);
   require(validation.passed, `design validation failed:\n${validation.failures.join('\n')}`);
-  const cutRelative = `${sourceRoot}/cut-config.json`;
+  const designArt = 'assets/art/journal-source/play/star-chart-puzzle';
+  const cutRelative = `${designArt}/cut-config.json`;
   const cutBytes = await fs.readFile(root + cutRelative), cutSha256 = hash(cutBytes), cut = JSON.parse(cutBytes);
   require(cut.version === DATA_VERSION, 'cut config and design data versions differ');
   const sources = {};
   for (const puzzle of Object.values(puzzles)) {
-    const image = await info(`${sourceRoot}/${puzzle.image}`), cutPuzzle = cut.puzzles[puzzle.id];
+    const image = await info(`${designArt}/${puzzle.image}`), cutPuzzle = cut.puzzles[puzzle.id];
     require(cutPuzzle, `${puzzle.id}: missing cut config`);
     require(cutPuzzle.sourceSha256 === image.sha256, `${puzzle.id}: source image hash differs from cut config`);
     require(cutPuzzle.cols === puzzle.cols && cutPuzzle.rows === puzzle.rows, `${puzzle.id}: grid differs`);

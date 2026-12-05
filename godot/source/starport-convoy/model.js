@@ -20,7 +20,7 @@ const validMask = m => Number.isInteger(m) && m > 0 && m <= 15;
 
 function inspectLevel(level) {
   if (!record(level) || !Number.isSafeInteger(level.w) || !Number.isSafeInteger(level.h) || level.w < 1 || level.h < 1 || !Array.isArray(level.ships) || !level.ships.length || !Array.isArray(level.order) || !record(level.exit) || !inside(level, level.exit.x, level.exit.y)) return failure('invalid', '题面格式无效');
-  if ((level.blocks != null && !Array.isArray(level.blocks)) || (level.fixed != null && !record(level.fixed)) || (level.junctions != null && !record(level.junctions)) || (level.initial != null && !record(level.initial)) || (level.budget != null && (!Number.isSafeInteger(level.budget) || level.budget < 0))) return failure('invalid', '题面格式无效');
+  if ((level.blocks != null && !Array.isArray(level.blocks)) || (level.fixed != null && !record(level.fixed)) || (level.junctions != null && !record(level.junctions)) || (own(level, 'stops') && !record(level.stops)) || (level.initial != null && !record(level.initial)) || (level.budget != null && (!Number.isSafeInteger(level.budget) || level.budget < 0))) return failure('invalid', '题面格式无效');
   const blocks = new Set();
   for (const p of level.blocks || []) {
     if (!Array.isArray(p) || p.length !== 2 || !inside(level, ...p) || blocks.has(cellKey(...p))) return failure('invalid', '障碍位置无效');
@@ -40,6 +40,11 @@ function inspectLevel(level) {
     if (!p || !inside(level, ...p) || blocks.has(k) || sources.has(k) || k === cellKey(level.exit.x, level.exit.y) || !record(j) || !Array.isArray(j.inputs) || j.inputs.length !== 2 || !j.inputs.every(d => own(DIRS, d)) || !own(DIRS, j.output) || new Set([...j.inputs, j.output]).size !== 3) return failure('invalid', '汇口格式无效');
     const mask = [...j.inputs, j.output].reduce((m, d) => m | DIRS[d], 0);
     if (own(fixed, k) && fixed[k] !== mask) return failure('invalid', '固定轨与汇口不一致');
+    Object.defineProperty(fixed, k, { value: mask, writable: true, enumerable: true, configurable: true });
+  }
+  for (const [k, mask] of Object.entries(level.stops || {})) {
+    const p = parseKey(k);
+    if (!p || !inside(level, ...p) || blocks.has(k) || sources.has(k) || k === cellKey(level.exit.x, level.exit.y) || own(level.junctions || {}, k) || ![5, 10].includes(mask) || (own(fixed, k) && fixed[k] !== mask)) return failure('invalid', '停靠台格式无效');
     Object.defineProperty(fixed, k, { value: mask, writable: true, enumerable: true, configurable: true });
   }
   for (const [k, mask] of Object.entries(fixed)) {
@@ -123,18 +128,23 @@ export function simulate(level, tracks) {
     const junctions = level.junctions || {}, k = cellKey(x, y);
     return own(junctions, k) ? junctions[k] : null;
   };
-  let boats = level.ships.map(s => ({ id: s.id, x: s.x, y: s.y, arrived: false })).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  const hasStops = Object.keys(level.stops || {}).length > 0;
+  let boats = level.ships.map(s => ({ id: s.id, x: s.x, y: s.y, arrived: false, ...(hasStops ? { wait: 0 } : {}) })).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   let arrivals = [];
   const frames = [{ tick: 0, boats: boats.map(b => ({ ...b })), arrivals: [] }];
   const seen = new Set();
   const fail = (code, message, cells, tick, attempts) => ({ status: 'failure', frames, error: { code, message, cells, tick, ...(attempts ? { attempts } : {}) }, arrivals: [...arrivals], ticks: frames.length - 1 });
   for (let tick = 1; ; tick++) {
-    const state = JSON.stringify([boats.map(b => [b.id, b.x, b.y, b.dir || null, b.arrived]), arrivals]);
+    const state = JSON.stringify([boats.map(b => [b.id, b.x, b.y, b.dir || null, b.arrived, ...(hasStops ? [b.wait] : [])]), arrivals]);
     if (seen.has(state)) return fail('cycle', '当前路线会一直绕行', boats.filter(b => !b.arrived).map(b => [b.x, b.y]), tick);
     seen.add(state);
     const attempts = [], bad = [];
     for (const b of boats) {
       if (b.arrived) continue;
+      if (b.wait) {
+        attempts.push({ id: b.id, from: [b.x, b.y], to: [b.x, b.y], dir: b.dir, wait: true });
+        continue;
+      }
       const mask = maskAt(b.x, b.y), junction = junctionAt(b.x, b.y);
       let outgoing;
       if (!b.dir) outgoing = ports(mask)[0];
@@ -162,13 +172,16 @@ export function simulate(level, tracks) {
       const cells = [...new Map([...bad, ...collisions].map(p => [cellKey(...p), p])).values()];
       return fail('broken', '轨道未接通或汇口方向不对', cells, tick, attempts);
     }
-    if (collisions.length) return fail('collision', '小艇在同一时刻相遇', collisions, tick, attempts);
+    if (collisions.length) {
+      const rearEnd = attempts.some(a => a.wait && collisions.some(p => p[0] === a.to[0] && p[1] === a.to[1]));
+      return fail('collision', rearEnd ? '前车停一拍，后车追上啦。' : '小艇在同一时刻相遇', collisions, tick, attempts);
+    }
     const arriving = attempts.filter(a => cellKey(...a.to) === info.exitKey);
     if (arriving.some((a, i) => level.order[arrivals.length + i] !== a.id)) return fail('order', '归队顺序不对', arriving.map(a => a.to), tick, attempts);
     const byId = new Map(attempts.map(a => [a.id, a]));
     boats = boats.map(b => {
       const a = byId.get(b.id);
-      return a ? { id: b.id, x: a.to[0], y: a.to[1], dir: a.dir, arrived: cellKey(...a.to) === info.exitKey } : { ...b };
+      return a ? { id: b.id, x: a.to[0], y: a.to[1], dir: a.dir, arrived: cellKey(...a.to) === info.exitKey, ...(hasStops ? { wait: !a.wait && own(level.stops, cellKey(...a.to)) ? 1 : 0 } : {}) } : { ...b };
     });
     arrivals = [...arrivals, ...arriving.map(a => a.id)];
     frames.push({ tick, boats: boats.map(b => ({ ...b })), arrivals: [...arrivals] });

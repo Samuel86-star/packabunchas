@@ -1,5 +1,7 @@
 # Loading & Home（Godot 端）· 视觉与体验优化确认清单
 
+> 历史评审与实施记录：其中迁移焦点、跨站游玩顺序和最近标签属于当时方案。当前大厅采用各站独立进度与船舱全通前推荐，以[现行产品规则](../../../game-design/home/PRD.md)为准。
+
 > **用途**：五类玩法（船舱拼装、拼合星图、星讯编织、陨石立交、星港编队）的选关与局内均已完成后，针对冷启动（Loading）与暖光船坞大厅（Home）开展成品质感与体验闭环升级。请 Codex 先**只读核对**本清单，确认现有测试、存档与素材边界后再分轮实施。  
 > **评审对象**：Godot 4.7.2 客户端启动与大厅实现（`godot/app/boot.gd`、`godot/scenes/loading/`、`godot/scenes/home/`）。  
 > **对照基准**：[产品宣言](../../../game-design/product/brainstorm/product-manifesto.md) · [大厅产品规则](../../../game-design/home/PRD.md) · [大厅操作流程](../../../game-design/home/lobby-flow.md) · [冷启动加载流程](../../../game-design/loading/flow.md) · [暖光船坞原画母版](../../../../art/backgrounds/home/lobby-master.md) · [大厅动效交接](../../../../art/motion/home/lobby-motion.md) · [Loading Godot 验收](../../loading/godot/README.md) · [Home Godot 验收](README.md) · [项目风格总纲](../../../../art/style-guide.md)  

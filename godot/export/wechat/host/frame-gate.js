@@ -1,0 +1,103 @@
+'use strict';
+
+const ACTIVE_TAIL_MS = 300;
+const IDLE_RATES = { ambient: 30, still: 0, breathing: 15, clock: 1 };
+
+function createFrameGate({ request, timeout = setTimeout, cancel = clearTimeout, now, sample }) {
+  let pending = null;
+  let timer = null;
+  let requested = false;
+  let last = -Infinity;
+  let awakeUntil = -Infinity;
+  let page = 'ambient';
+  let busy = true;
+  let down = false;
+  let hidden = false;
+  let wakePending = true;
+
+  function rate(at) {
+    return busy || down || at < awakeUntil ? 60 : IDLE_RATES[page];
+  }
+  function schedule() {
+    if (hidden || !pending || requested || timer !== null) return;
+    const at = now();
+    const hz = rate(at);
+    if (hz === 0) {
+      // Keep the outstanding engine callback, but do not poll a static page.
+      // A wake flag guarantees the initial paint and one frame after each wake.
+      if (wakePending) requestFrame();
+      return;
+    }
+    // Drive >=24 Hz via native rAF skipping so OS setTimeout jitter never slips 30 fps to 20/12 fps.
+    if (hz >= 24) {
+      requestFrame();
+      return;
+    }
+    const delay = last + 1000 / hz - at - 7;
+    if (delay > 0) {
+      timer = timeout(() => {
+        timer = null;
+        requestFrame();
+      }, delay);
+    } else {
+      requestFrame();
+    }
+  }
+  function requestFrame() {
+    if (requested || hidden || !pending) return;
+    requested = true;
+    request(timestamp => {
+      requested = false;
+      if (hidden || !pending) return;
+      const started = now();
+      const hz = rate(started);
+      if (hz === 0 && !wakePending) return;
+      if (hz > 0 && started - last < 1000 / hz - 5) {
+        schedule();
+        return;
+      }
+      const callback = pending;
+      pending = null;
+      wakePending = false;
+      last = started;
+      sample(callback, timestamp, hz === 60);
+      schedule();
+    });
+  }
+  function reconsider() {
+    if (timer !== null) cancel(timer);
+    timer = null;
+    schedule();
+  }
+  function wake() {
+    wakePending = true;
+    reconsider();
+  }
+  return {
+    wake,
+    request(callback) {
+      // The Emscripten main-loop owns one outstanding callback.
+      pending = callback;
+      schedule();
+    },
+    setActivity(nextPage, nextBusy) {
+      if (page === nextPage && busy === nextBusy) return;
+      page = nextPage;
+      busy = nextBusy;
+      wake();
+    },
+    touch(event, count) {
+      if (event !== 'touch_cancel') awakeUntil = now() + ACTIVE_TAIL_MS;
+      down = event !== 'touch_cancel' && count > 0;
+      wake();
+    },
+    setHidden(value) {
+      hidden = value;
+      if (hidden) down = false;
+      else awakeUntil = now() + ACTIVE_TAIL_MS;
+      wake();
+    },
+  };
+}
+
+module.exports = { createFrameGate };

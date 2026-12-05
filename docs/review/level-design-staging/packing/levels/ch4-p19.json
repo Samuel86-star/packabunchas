@@ -1,0 +1,366 @@
+{
+  "id": 19,
+  "localId": "P19",
+  "version": 1,
+  "chapterId": 4,
+  "title": "一边顺，一边逆",
+  "difficulty": "D2",
+  "optimal": "unproven",
+  "instruction": "左舱按下后顺转，右舱同时逆转。两位固定伙伴改变朝向，给后面两块留下相连空位。",
+  "lesson": "左舱按下后顺转，右舱同时逆转。两位固定伙伴改变朝向，给后面两块留下相连空位。",
+  "width": 6,
+  "height": 3,
+  "board": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      5,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      4,
+      2
+    ],
+    [
+      5,
+      2
+    ]
+  ],
+  "pieces": [
+    {
+      "id": "A",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "initialRotation": 3,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ],
+      "locked": true,
+      "cabinIndex": 0
+    },
+    {
+      "id": "B",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "initialRotation": 1,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ],
+      "locked": true,
+      "cabinIndex": 1
+    },
+    {
+      "id": "C",
+      "cells": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ]
+    },
+    {
+      "id": "D",
+      "cells": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ]
+    }
+  ],
+  "solution": {
+    "A": {
+      "x": 0,
+      "y": 0,
+      "r": 0
+    },
+    "B": {
+      "x": 3,
+      "y": 0,
+      "r": 0
+    },
+    "C": {
+      "x": 0,
+      "y": 1,
+      "r": 0
+    },
+    "D": {
+      "x": 4,
+      "y": 1,
+      "r": 0
+    }
+  },
+  "witness": [
+    {
+      "type": "turnCabin",
+      "index": 0
+    },
+    {
+      "type": "place",
+      "id": "C",
+      "x": 0,
+      "y": 1
+    },
+    {
+      "type": "place",
+      "id": "D",
+      "x": 4,
+      "y": 1
+    }
+  ],
+  "counterexamples": [
+    {
+      "id": "legal-wrong-active-side",
+      "actions": [
+        {
+          "type": "turnCabin",
+          "index": 1
+        }
+      ],
+      "expected": {
+        "category": "legal-misstep",
+        "setupLength": 0,
+        "effect": "wrong-cabin-turn",
+        "affectedAction": {
+          "type": "turnCabin",
+          "index": 0
+        }
+      },
+      "recovery": [
+        {
+          "type": "undo"
+        },
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 4,
+          "y": 1
+        }
+      ],
+      "note": "主动点右舱会变成左逆右顺。此时余格无静态满载解，撤销后改点左边"
+    },
+    {
+      "id": "geometry-fill-before-linkage",
+      "actions": [
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 1,
+          "accepted": false
+        }
+      ],
+      "expected": {
+        "category": "geometry-rejection",
+        "reason": "overlap",
+        "blockingPiece": "A"
+      },
+      "recovery": [
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 4,
+          "y": 1
+        }
+      ],
+      "note": "当前左舱 A 仍占着 C 的空位，联动完成后这里才可落位"
+    }
+  ],
+  "hints": {
+    "L1": "找到 A 和 B 各露出的长边，想一想哪个要顺转。",
+    "L2": "点左舱一次，等右舱一起逆转后放 C。"
+  },
+  "evidence": {
+    "status": "candidate",
+    "solvability": "witness",
+    "necessity": "unproven",
+    "optimality": "unproven",
+    "humanPlaytest": "not-run",
+    "visual": "not-run"
+  },
+  "evidenceBoundary": "使用暂存区 Node 规则模型回放，合法满载即可完成。动作数为见证上界。真人、视觉和 Godot 原生未运行。",
+  "cabin": {
+    "x": 0,
+    "y": 0,
+    "size": 3
+  },
+  "cabins": [
+    {
+      "x": 0,
+      "y": 0,
+      "size": 3
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "size": 3
+    }
+  ],
+  "gears": true,
+  "initialPlacements": {
+    "A": {
+      "x": 0,
+      "y": 0,
+      "r": 3
+    },
+    "B": {
+      "x": 4,
+      "y": 0,
+      "r": 1
+    }
+  }
+}

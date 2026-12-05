@@ -1,0 +1,221 @@
+{
+  "id": "bridge:25",
+  "localId": "ch5-b25",
+  "title": "请桥座挪个位",
+  "difficulty": "D2",
+  "optimal": "unproven",
+  "humanPlaytest": "not-run",
+  "rulesVersion": "bridge-voxel-1",
+  "revision": 1,
+  "bounds": [
+    3,
+    3,
+    2
+  ],
+  "routes": [
+    {
+      "key": "lower",
+      "z": 0,
+      "start": [
+        1,
+        0
+      ],
+      "end": [
+        1,
+        2
+      ],
+      "solid": false
+    },
+    {
+      "key": "upper",
+      "z": 1,
+      "start": [
+        0,
+        1
+      ],
+      "end": [
+        2,
+        1
+      ],
+      "solid": true
+    }
+  ],
+  "initial": {
+    "poses": {
+      "A": {
+        "x": 1,
+        "y": 0,
+        "z": 0
+      }
+    },
+    "turns": {
+      "A": 0,
+      "B": 0
+    }
+  },
+  "pieces": {
+    "A": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "B": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        1
+      ]
+    ]
+  },
+  "witness": [
+    {
+      "type": "rotate",
+      "id": "A",
+      "axis": "Y"
+    },
+    {
+      "type": "place",
+      "id": "A",
+      "x": 0,
+      "y": 1,
+      "z": 1
+    },
+    {
+      "type": "rotate",
+      "id": "B",
+      "axis": "X"
+    },
+    {
+      "type": "rotate",
+      "id": "B",
+      "axis": "X"
+    },
+    {
+      "type": "rotate",
+      "id": "B",
+      "axis": "Z"
+    },
+    {
+      "type": "place",
+      "id": "B",
+      "x": 2,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "type": "trial"
+    }
+  ],
+  "counterexample": {
+    "claim": "桥座留在初始位置，另一件合法安装，但双路未通。只允许桥座原锚点转向仍无完整解；移动桥座后恢复。",
+    "actions": [
+      {
+        "type": "place",
+        "id": "B",
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      {
+        "type": "trial"
+      }
+    ],
+    "recovery": [
+      {
+        "type": "rotate",
+        "id": "A",
+        "axis": "Y"
+      },
+      {
+        "type": "return",
+        "id": "B"
+      },
+      {
+        "type": "place",
+        "id": "A",
+        "x": 0,
+        "y": 1,
+        "z": 1
+      },
+      {
+        "type": "rotate",
+        "id": "B",
+        "axis": "X"
+      },
+      {
+        "type": "rotate",
+        "id": "B",
+        "axis": "X"
+      },
+      {
+        "type": "rotate",
+        "id": "B",
+        "axis": "Z"
+      },
+      {
+        "type": "place",
+        "id": "B",
+        "x": 2,
+        "y": 0,
+        "z": 0
+      },
+      {
+        "type": "trial"
+      }
+    ]
+  },
+  "hintScope": "initial-state-only",
+  "status": "candidate-verified",
+  "evidence": {
+    "solvable": "witness",
+    "optimal": "unproven",
+    "humanPlaytest": "not-run",
+    "blueprintConflicts": [],
+    "initialHintScope": "initial-state-only",
+    "nearDuplicateAudit": {
+      "comparedLevelCount": 28,
+      "sameShapes": 0,
+      "oneVoxel": 0,
+      "missing": [
+        "bridge:24"
+      ]
+    }
+  },
+  "hints": {
+    "observation": "看看桥座占着的位置，尤其是桥沿下面。",
+    "relation": "预置也能搬；只在原位转桥座，另一层仍然接不上。",
+    "stepText": "把台上两格桥座朝西的一面翻到上方，转四分之一圈。",
+    "action": {
+      "type": "rotate",
+      "id": "A",
+      "axis": "Y"
+    }
+  }
+}

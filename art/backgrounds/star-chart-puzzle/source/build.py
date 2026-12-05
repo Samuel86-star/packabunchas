@@ -93,11 +93,10 @@ def main():
     emitter=OUT/"lamp_wick@2x.png"
     for path,image in ((body,copper()),(light,reflected_light()),(emitter,wick())):
         image.save(path,optimize=True)
-    references=[
-        ROOT/"art/concepts/star-chart-puzzle/board/style-anchor-concept.png",
-        ROOT/"art/concepts/star-letter-weaving/s01/s01-390x844@2x.png",
-        ROOT/"art/source/packing/approved-mobile-controls.png",
-    ]
+    # Preserve the original generation-time visual references. They are not
+    # pixel inputs to this offline builder and must not be re-signed as current.
+    direction_path=SOURCE/"visual-direction.json"
+    direction=json.loads(direction_path.read_text())
     placements={
         "320x568":{"visibleWidthLogical":69,"topLogical":1,"rightInsetLogical":8,"capsuleClearanceLogical":7},
         "390x844":{"visibleWidthLogical":92,"topLogical":5,"rightInsetLogical":9,"capsuleClearanceLogical":7},
@@ -107,7 +106,8 @@ def main():
         "pixelRatio":2,
         "master":info(master), "masterSource":info(source), "lampSource":info(SOURCE/"lamp-brass.png"),
         "sourceRecipe":info(Path(__file__).resolve()),"prompt":info(SOURCE/"prompts.md"),
-        "styleReferences":[info(path) for path in references],"cropGuide":info(guide),
+        "visualDirectionRecord":info(direction_path),
+        "historicalStyleReferences":direction["references"],"cropGuide":info(guide),
         "coreLTRB2x":list(CORE),"coreLogicalXYWH":[0,139,720,1280],"extensionHeights2x":[278,278],
         "viewportCrop":{
             "320x568":{"nominalCoreLTRB":[0,280,1440,2836],"headerSourceYOffsetPx":0,
@@ -126,7 +126,7 @@ def main():
     manifest=OUT/"manifest.json"
     manifest.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n")
     tracked = [master, guide, body, light, emitter, source, SOURCE/"lamp-brass.png",
-               Path(__file__).resolve(), SOURCE/"prompts.md",manifest]
+               Path(__file__).resolve(), SOURCE/"prompts.md", direction_path,manifest]
     (OUT/"SHA256SUMS").write_text("".join(f"{info(path)['sha256']}  {path.relative_to(OUT)}\n" for path in tracked))
 
 

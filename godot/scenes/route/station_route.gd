@@ -1,5 +1,13 @@
 extends "res://scenes/route/route_map.gd"
 
+signal album_requested
+
+const AlbumPaper := preload("res://shared/paper_dialog.gd")
+# Isolated paper tag in column five of the chart badge atlas (the 出发 plate).
+const CHART_DEPART_TAG := Rect2(807, 148, 114, 37)
+const ALBUM_CARD := Rect2(8, 6, 68, 58)
+const ALBUM_TAG := Rect2(2, 63, 80, 23)
+const CanvasText := preload("res://shared/canvas_text.gd")
 const SIGNAL_RETURN_MOTION := preload("res://scenes/route/signal_return.tres")
 
 # Coordinates in the original tiles. The reference role is level 18 in the
@@ -33,6 +41,12 @@ const EDGE_RIPPLES := [
 ]
 
 var station_key: StringName
+var _album_entry: TouchTarget
+var _album_font: Font
+var _album_picture: Texture2D
+var _album_picture_id := 0
+var _album_pressure := 0.0
+var _album_tween: Tween
 var _chart_available := PackedInt32Array()
 var _chart_progress_configured := false
 var _tile: Texture2D
@@ -41,6 +55,7 @@ var _scene_scale := 1.0
 var _tile_height := 0.0
 var _origins: Array[float] = []
 var _bridge_last_playable := 0
+var _signal_return_id := 0
 var _bridge_return_id := 0
 var _convoy_return_id := 0
 var _signal_return_motion: AnimationPlayer
@@ -66,9 +81,158 @@ func load_station(key: StringName, catalog: JSON) -> void:
 	_tile = catalog.data.tile
 	trim = catalog.data.badges
 	_cover = catalog.data.get("cover")
+	if key != &"chart" and _album_entry != null:
+		_reset_album_press()
+		_album_font = null
+		_album_picture = null
+		_album_picture_id = 0
+		remove_child(_album_entry)
+		_album_entry.queue_free()
+		_album_entry = null
+	if key == &"chart" and _album_entry == null:
+		var chart_art := load("res://scenes/star-chart-puzzle/chart_art.gd") as GDScript
+		# The WeChat scene already supplies a FontVariation with its packaged fallback.
+		_album_font = chart_art._pixel_font(body_font) if body_font is FontFile else body_font
+		_album_entry = TouchTarget.new("航线画册")
+		_album_entry.name = "ChartAlbumEntry"
+		_album_entry.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_album_entry.draw.connect(_draw_album_entry)
+		_album_entry.button_down.connect(_press_album.bind(true))
+		_album_entry.button_up.connect(_press_album.bind(false))
+		_album_entry.mouse_exited.connect(_release_dragged_album)
+		_album_entry.pressed.connect(func():
+			if _active and is_visible_in_tree():
+				album_requested.emit())
+		add_child(_album_entry)
 	if key == &"convoy":
 		_berth_motion.speed_scale = 6.0 / 5.6
 	set_progress(PackedInt32Array(), 0)
+
+
+func fit(safe: Rect2, unit: float) -> void:
+	super.fit(safe, unit)
+	_place_album_entry()
+
+
+func set_album_capsule(_bounds: Rect2) -> void:
+	# Keep the host update contract; the bottom keepsake never follows its capsule.
+	_place_album_entry()
+
+
+func _place_album_entry() -> void:
+	if _album_entry == null or not _safe.has_area():
+		return
+	# Fixed to the safe area, independent of route scroll and repeated easel art.
+	# Its right edge stays left of every chart badge, including 320 px screens.
+	var hit := Vector2(84, 90) * _unit
+	_album_entry.place(Rect2(Vector2(_safe.position.x + 12 * _unit,
+		_safe.end.y - hit.y - 20 * _unit), hit))
+	_album_entry.queue_redraw()
+
+
+func album_entry_label() -> String:
+	return "画册 %d/%d" % [_cleared.size(), _levels.size()]
+
+
+func _refresh_album_cover(recent_id: int) -> void:
+	if _album_entry == null:
+		return
+	# The linear route can restore its newest collected work from legacy saves.
+	# A confirmed live completion also supplies the exact cover after a replay.
+	var id := recent_id if recent_id in _cleared else (0 if _cleared.is_empty() else _cleared[-1])
+	if id != _album_picture_id:
+		_album_picture_id = id
+		_album_picture = null
+		if id > 0:
+			var catalog := load("res://assets/chart-play/catalog.tres") as JSON
+			var puzzle: Dictionary = catalog.data.puzzles["J%02d" % id]
+			_album_picture = load("res://assets/chart-play/" + str(puzzle.image)) as Texture2D
+	_album_entry.accessibility_name = album_entry_label()
+	_album_entry.queue_redraw()
+
+
+func _set_album_pressure(value: float) -> void:
+	_album_pressure = value
+	_album_entry.queue_redraw()
+
+
+func _reset_album_press() -> void:
+	if _album_tween != null:
+		_album_tween.kill()
+		_album_tween = null
+	_set_album_pressure(0.0)
+
+
+func _release_dragged_album() -> void:
+	if _album_entry.button_pressed:
+		_press_album(false)
+
+
+func _press_album(down: bool) -> void:
+	if _album_tween != null:
+		_album_tween.kill()
+		_album_tween = null
+	var target := 1.0 if down else 0.0
+	if _reduced or is_equal_approx(_album_pressure, target):
+		_set_album_pressure(target)
+		return
+	_album_tween = _album_entry.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_album_tween.tween_method(_set_album_pressure, _album_pressure, target, 0.060 if down else 0.090)
+
+
+func _draw_album_cover(window: Rect2) -> void:
+	if _album_picture != null:
+		var pixels := _album_picture.get_size()
+		var crop := window.size / maxf(window.size.x / pixels.x, window.size.y / pixels.y)
+		# A horizontal window looks into the upper part of a portrait (arches and rooftops).
+		var source := Rect2((pixels - crop) * Vector2(0.5, 0.16), crop)
+		_album_entry.draw_texture_rect_region(_album_picture, window, source)
+		return
+	_album_entry.draw_texture_rect(AlbumPaper.PAPER, window, false)
+	var copper := Color("#ab824d")
+	_album_entry.draw_rect(window.grow(-2), Color("#b994634f"), false, 0.8, true)
+	var center := window.get_center()
+	_album_entry.draw_arc(center, 11.4, 0, TAU, 64, Color("#b692686b"), 0.8, true)
+	for point in 4:
+		var ray := Vector2.UP.rotated(point * PI / 2.0)
+		var wing := ray.orthogonal() * 2.9
+		var tip := center + ray * (15 if point % 2 == 0 else 12)
+		_album_entry.draw_colored_polygon(PackedVector2Array([center - wing, tip, center]), copper)
+		_album_entry.draw_colored_polygon(PackedVector2Array([center, tip, center + wing]), Color("#d2b889"))
+	_album_entry.draw_circle(center, 1.3, Color("#f8e3b7"), true, -1, true)
+
+
+func _draw_album_entry() -> void:
+	var sink := 0.0 if _reduced else 1.8 * _album_pressure
+	var stack := Transform2D(0, Vector2.ONE * _unit, 0, Vector2.DOWN * sink * _unit)
+	var sheet := Rect2(-ALBUM_CARD.size * 0.5, ALBUM_CARD.size)
+	var back := Transform2D(deg_to_rad(-6.0), Vector2(40.5, 36))
+	_album_entry.draw_set_transform_matrix(stack * back)
+	var shadow := StyleBoxFlat.new()
+	shadow.bg_color = Color("#d2b990")
+	shadow.set_corner_radius_all(2)
+	shadow.shadow_color = Color("#21180ed6")
+	var pressure := 0.0 if _reduced else _album_pressure
+	shadow.shadow_size = roundi(lerpf(4, 2, pressure))
+	shadow.shadow_offset = Vector2(0.5, lerpf(3.6, 1.4, pressure))
+	_album_entry.draw_style_box(shadow, sheet)
+	AlbumPaper.rounded(_album_entry, sheet, Color("#e5d2ad"), Color("#af936e"), 2)
+	_album_entry.draw_set_transform_matrix(stack * Transform2D(deg_to_rad(5.0), Vector2(43, 37.5)))
+	AlbumPaper.rounded(_album_entry, sheet, Color("#f2e3c7"), Color("#bca27d"), 2)
+	_album_entry.draw_set_transform_matrix(stack)
+	AlbumPaper.rounded(_album_entry, ALBUM_CARD, Color("#fff4dd"), Color("#b19973"), 2)
+	var picture := ALBUM_CARD.grow(-3.6)
+	_album_entry.draw_rect(picture.grow(0.65), Color("#ab865b"))
+	_draw_album_cover(picture)
+	var tint := Color.WHITE.lerp(Color("#e8d3af"), _album_pressure)
+	_album_entry.draw_texture_rect_region(trim, ALBUM_TAG, CHART_DEPART_TAG, tint)
+	# Snap the actual ink to framebuffer pixels, centered between the two rivets.
+	var physical := CanvasText.physical_transform(_album_entry)
+	var pixels := maxi(1, roundi(12.0 * (physical * stack).get_scale().x))
+	var copy := album_entry_label()
+	var ink := CanvasText.ink_bounds(_album_font, copy, pixels)
+	var origin := stack * ALBUM_TAG.get_center() - ink.get_center() / physical.get_scale()
+	CanvasText.draw_pixel_aligned(_album_entry, _album_font, copy, origin, pixels, Color("#4d3526"), physical)
 
 
 func set_bridge_progress(cleared: PackedInt32Array, resume_id: int, last_playable: int) -> void:
@@ -82,7 +246,7 @@ func set_bridge_progress(cleared: PackedInt32Array, resume_id: int, last_playabl
 
 
 func celebrate_bridge_return(receipt: Dictionary) -> void:
-	if station_key != &"bridge" or _reduced or not _active or receipt.get("station") != "bridge":
+	if station_key != &"bridge" or _reduced or not _active or receipt.get("station") != "bridge" or not receipt.get("firstClear", false):
 		return
 	var id := str(receipt.get("levelId","")).get_slice(":",1).to_int()
 	if id not in _cleared or id < 1 or id > _bridge_last_playable:
@@ -93,7 +257,7 @@ func celebrate_bridge_return(receipt: Dictionary) -> void:
 
 
 func celebrate_convoy_return(receipt: Dictionary) -> void:
-	if station_key != &"convoy" or _reduced or not _active or receipt.get("station") != "convoy":
+	if station_key != &"convoy" or _reduced or not _active or receipt.get("station") != "convoy" or not receipt.get("firstClear", false):
 		return
 	var id := str(receipt.get("levelId", "")).get_slice(":", 1).to_int()
 	if not id in _cleared:
@@ -103,16 +267,21 @@ func celebrate_convoy_return(receipt: Dictionary) -> void:
 	_signal_return_motion.play(&"signal_return")
 
 
-func set_chart_progress(available: PackedInt32Array, cleared: PackedInt32Array, resume_id: int) -> void:
+func confirmed_chart_levels() -> PackedInt32Array:
+	return _cleared.duplicate()
+
+
+func set_chart_progress(available: PackedInt32Array, cleared: PackedInt32Array, resume_id: int, recent_id := 0) -> void:
 	_chart_available = available.duplicate()
 	_chart_available.sort()
 	_chart_progress_configured = true
-	set_progress(cleared, resume_id)
+	set_progress(cleared, resume_id, recent_id)
 
 
-func set_progress(cleared: PackedInt32Array, resume_id: int) -> void:
+func set_progress(cleared: PackedInt32Array, resume_id: int, recent_id := 0) -> void:
 	if station_key != &"chart" or not _chart_progress_configured:
 		super.set_progress(cleared, resume_id)
+		_refresh_album_cover(recent_id)
 		return
 	_cleared.clear()
 	_current = 0
@@ -122,6 +291,7 @@ func set_progress(cleared: PackedInt32Array, resume_id: int) -> void:
 		elif _current == 0:
 			_current = id
 	_resume = resume_id > 0 and resume_id == _current
+	_refresh_album_cover(recent_id)
 	_stop_focus()
 	_rearm_focus()
 	queue_redraw()
@@ -139,16 +309,18 @@ func focus_current() -> void:
 		super.focus_current()
 
 
-## Consume the confirmed S01 completion after Boot has applied route progress.
+## Consume the confirmed Signal completion after Boot has applied route progress.
 ## Returns true only when this instance starts the one-shot route celebration.
 func celebrate_signal_return(receipt: Dictionary) -> bool:
 	if station_key != &"signal" or _reduced or not _active:
 		return false
-	if receipt.get("station", &"") != "signal" or receipt.get("levelId", &"") != "signal:01":
+	if receipt.get("station") != "signal" or receipt.get("firstClear") != true:
 		return false
-	if receipt.get("firstClear", false) != true or level_count() < 2 or _current != 2:
+	var level_id := str(receipt.get("levelId", ""))
+	var id := level_id.get_slice(":", 1).to_int()
+	if id < 1 or id > level_count() or level_key(id) != level_id or id not in _cleared:
 		return false
-	if not (1 in _cleared) or level_key(1) != "signal:01":
+	if (id < level_count() and _current != id + 1) or (id == level_count() and _current != 0):
 		return false
 	var completion_id := str(receipt.get("completionId", ""))
 	var receipt_key := "signal|" + completion_id
@@ -156,6 +328,7 @@ func celebrate_signal_return(receipt: Dictionary) -> bool:
 		return false
 	_signal_return_consumed[receipt_key] = true
 	_stop_signal_return()
+	_signal_return_id = id
 	_signal_return_motion.play(&"signal_return")
 	return true
 
@@ -163,6 +336,7 @@ func celebrate_signal_return(receipt: Dictionary) -> bool:
 func _stop_signal_return() -> void:
 	if _signal_return_motion != null:
 		_signal_return_motion.stop()
+	_signal_return_id = 0
 	_bridge_return_id = 0
 	_convoy_return_id = 0
 	_return_clear_glow = 0.0
@@ -172,12 +346,21 @@ func _stop_signal_return() -> void:
 
 func set_active(active: bool) -> void:
 	super.set_active(active)
+	if _album_entry != null:
+		_album_entry.disabled = not active
+		if not active:
+			_reset_album_press()
 	if not active:
 		_stop_signal_return()
 
 
 func set_reduced_motion(reduced: bool) -> void:
+	var changed := _reduced != reduced
 	super.set_reduced_motion(reduced)
+	if changed and _album_entry != null:
+		_reset_album_press()
+		if _album_entry.button_pressed:
+			_press_album(true)
 	if reduced:
 		_stop_signal_return()
 
@@ -384,7 +567,7 @@ func _draw_signal_path(a: Vector2, b: Vector2, lower: int, reached: bool) -> voi
 	draw_set_transform(Vector2.ZERO)
 	if lower == _current:
 		_draw_path_hint(center)
-	if lower == 1 and _return_path_phase > 0.0:
+	if lower == _signal_return_id and _return_path_phase > 0.0:
 		_draw_signal_return_light(center)
 
 
@@ -547,17 +730,17 @@ func _draw_badge(id: int, center: Vector2) -> void:
 	var tint := Color(Color("#e6e6e6") if id == _pressed_id else Color.WHITE, visibility)
 	draw_set_transform(center, 0.0, Vector2.ONE * _unit)
 	_draw_trim(Vector2.ZERO, STATES.find(state), 0, tint)
-	if station_key == &"signal" and id == 1 and _return_clear_glow > 0.0:
-		_glow(Vector2.ZERO, 42.0 * _unit, _return_clear_glow * visibility * 0.74)
+	if station_key == &"signal" and id == _signal_return_id and _return_clear_glow > 0.0:
+		_glow(Vector2.ZERO, 42.0, _return_clear_glow * visibility * 0.74)
 		draw_arc(Vector2.ZERO, 31.0, 0.0, TAU, 24,
-			Color(1.0, 0.82, 0.43, _return_clear_glow * visibility), 2.1 * _unit, true)
-	if station_key == &"signal" and id == 2 and _return_arrival_glow > 0.0:
-		_glow(Vector2.ZERO, 38.0 * _unit, _return_arrival_glow * visibility * 0.68)
+			Color(1.0, 0.82, 0.43, _return_clear_glow * visibility), 2.1, true)
+	if station_key == &"signal" and _signal_return_id > 0 and id == _signal_return_id + 1 and _return_arrival_glow > 0.0:
+		_glow(Vector2.ZERO, 38.0, _return_arrival_glow * visibility * 0.68)
 	if station_key == &"convoy" and id == _convoy_return_id and _return_clear_glow > 0.0:
-		_glow(Vector2.ZERO, 41.0 * _unit, _return_clear_glow * visibility * 0.76)
+		_glow(Vector2.ZERO, 41.0, _return_clear_glow * visibility * 0.76)
 		draw_circle(Vector2(24, -23), 4.0, Color(0.64, 0.91, 0.51, _return_clear_glow * visibility), true, -1, true)
 	if station_key == &"convoy" and id == _convoy_return_id + 1 and _convoy_return_id > 0 and _return_arrival_glow > 0.0:
-		_glow(Vector2.ZERO, 43.0 * _unit, _return_arrival_glow * visibility * 0.72)
+		_glow(Vector2.ZERO, 43.0, _return_arrival_glow * visibility * 0.72)
 	if current:
 		_draw_trim(Vector2.ZERO, 4, 0, tint)
 		if _focus_gain > 0.0:
@@ -568,3 +751,7 @@ func _draw_badge(id: int, center: Vector2) -> void:
 	_text_center(title_font, str(id), center, Vector2(0.45, 0.65), digits, Color("#553b2a", visibility * 0.47))
 	_text_center(title_font, str(id), center, Vector2.ZERO, digits, Color(ink, visibility))
 	draw_set_transform(Vector2.ZERO)
+
+
+func wechat_has_motion() -> bool:
+	return (_album_tween != null and _album_tween.is_running()) or _tracking or _coast != null or (is_instance_valid(_signal_return_motion) and _signal_return_motion.is_playing())

@@ -8,4 +8,4 @@
 - [产品与投资提案](investment-proposal.md)：保留提案身份，不视为已实现。
 - [动态航线及其他设计探索](brainstorm/README.md)：此前方案与验证材料，不自动纳入本次交付。
 
-用户已确认：五类玩法合计150关，保留现有60道船舱题并交错编排；拼合星图采用传统凹凸散片。[一期总策划](../gameplay/phase-one-150.md)与[逐关航线](../gameplay/phase-one-route.md)是当前内容规划入口。具体规则、视觉与运行状态仍以[玩法目录](../gameplay/README.md)区分；规划未接入正式关卡，产品宣言保持锁定。
+当前 Godot 已接入五类玩法各30关，共150关；拼合星图采用传统凹凸散片。正式题序与五章六关编排见[玩法目录](../gameplay/README.md)和[五航线迁移契约](../../dev/godot-five-routes-level-migration.md)。[早期一期总策划](../gameplay/phase-one-150.md)与[旧交错航线](../gameplay/phase-one-route.md)保留原60道船舱题的研究与迁移依据，不作为当前开放题库或入口。产品宣言正文保持锁定。

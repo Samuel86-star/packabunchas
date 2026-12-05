@@ -1,5 +1,6 @@
 extends RefCounted
 
+const NinePatch := preload("res://shared/nine_patch.gd")
 const Dialog := preload("res://shared/paper_dialog.gd")
 const CanvasText := preload("res://shared/canvas_text.gd")
 const FONT := preload("res://assets/star-journal.ttf")
@@ -95,19 +96,8 @@ func patch(canvas: CanvasItem, key: String, box: Rect2, edge: float, tint := Col
 	var art := image(key)
 	if art == null:
 		return false
-	var pixels := art.get_size()
 	var inset := minf(edge * 0.5, minf(box.size.x, box.size.y) * 0.47)
-	var xs := [0.0, edge, pixels.x - edge, pixels.x]
-	var ys := [0.0, edge, pixels.y - edge, pixels.y]
-	var x := [0.0, inset, box.size.x - inset, box.size.x]
-	var y := [0.0, inset, box.size.y - inset, box.size.y]
-	for row in 3:
-		for column in 3:
-			var source := Rect2(xs[column], ys[row], xs[column + 1] - xs[column], ys[row + 1] - ys[row])
-			var destination := Rect2(box.position + Vector2(x[column], y[row]),
-				Vector2(x[column + 1] - x[column], y[row + 1] - y[row]))
-			if destination.has_area():
-				canvas.draw_texture_rect_region(art, destination, source, tint)
+	NinePatch.paint(canvas, art, box, Vector4.ONE * edge, Vector4.ONE * inset, tint)
 	return true
 
 

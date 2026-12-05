@@ -39,7 +39,7 @@
 
 - [cabin-motion.png](../../../game-design/gameplay/packing/ui-art/details/cabin-motion.png) A组的01、02及提交／取消两分支，仍将P36画成“两侧开锁”，两个锁都是正常可操作外观。
 - [题库](../../../../demo/linked-campaign-data.js)第90–107行的P36只有 `gears:true`，没有 `clutch`；第109–127行的P37才同时有 `gears:true` 与 `clutch:true`。
-- [一期学习链](../../../game-design/gameplay/packing/planning/level-design/overview.md#学习链)与[第二章题卡](../../../game-design/gameplay/packing/planning/level-design/levels.md#第-2-章)将P36的反向联动和P37的固定侧分开引入。
+- [一期学习链](../../../game-design/gameplay/packing/planning/level-design/overview.md#学习链)与[第二章题卡](../../../game-design/gameplay/packing/planning/level-design/levels.md#一期候选第-2-章)将P36的反向联动和P37的固定侧分开引入。
 - [分镜校核](../../../../demo/tests/packing-review-scenes.mjs)第77行附近已明确验证P36不能锁定，然后通过 `lockDesign` 人工增加图中开锁入口。[实施说明](implementation.md)也如实披露了这一差别。
 
 这不是因为“设计还没实装”而不予关闭，而是当前交付所声称的同一道真实题，其可用动作与控件不一致：玩家看到锁，会认为这关能固定一侧，甚至会提前学到P37才引入的机制。旁注“仅设计入口”解释了来源，但没有消除图面的错误承诺。

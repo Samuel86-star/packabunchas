@@ -1,0 +1,354 @@
+{
+  "id": 3,
+  "localId": "P03",
+  "version": 1,
+  "chapterId": 1,
+  "title": "固定伙伴也会搬家",
+  "difficulty": "D3",
+  "optimal": "unproven",
+  "instruction": "让所有伙伴登船。",
+  "lesson": "固定伙伴只能由船舱带动，先转再读空缺。",
+  "width": 5,
+  "height": 3,
+  "board": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      4,
+      2
+    ]
+  ],
+  "pieces": [
+    {
+      "id": "A",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "initialRotation": 3,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ],
+      "locked": true,
+      "cabinIndex": 0
+    },
+    {
+      "id": "B",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "initialRotation": 3,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ],
+      "locked": true,
+      "cabinIndex": 0
+    },
+    {
+      "id": "C",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ]
+    },
+    {
+      "id": "D",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ]
+    }
+  ],
+  "solution": {
+    "A": {
+      "x": 1,
+      "y": 0,
+      "r": 0
+    },
+    "B": {
+      "x": 2,
+      "y": 0,
+      "r": 0
+    },
+    "C": {
+      "x": 0,
+      "y": 0,
+      "r": 0
+    },
+    "D": {
+      "x": 3,
+      "y": 0,
+      "r": 2
+    }
+  },
+  "witness": [
+    {
+      "type": "turnCabin",
+      "index": 0,
+      "accepted": true
+    },
+    {
+      "type": "place",
+      "id": "C",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "type": "rotate",
+      "id": "D"
+    },
+    {
+      "type": "rotate",
+      "id": "D"
+    },
+    {
+      "type": "place",
+      "id": "D",
+      "x": 3,
+      "y": 0
+    }
+  ],
+  "counterexamples": [
+    {
+      "id": "legal-extra-turn-changes-fixed-pair",
+      "actions": [
+        {
+          "type": "turnCabin",
+          "index": 0,
+          "accepted": true
+        },
+        {
+          "type": "turnCabin",
+          "index": 0,
+          "accepted": true
+        }
+      ],
+      "expected": {
+        "category": "legal-misstep",
+        "complete": false,
+        "effect": "static-continuation-unsat",
+        "setupLength": 1,
+        "staticWithoutCabinContinuation": 0
+      },
+      "recovery": [
+        {
+          "type": "undo"
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 3,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "geometry-outside-board",
+      "actions": [
+        {
+          "type": "place",
+          "id": "D",
+          "x": 6,
+          "y": 4,
+          "accepted": false
+        }
+      ],
+      "expected": {
+        "category": "geometry-rejection",
+        "complete": false,
+        "reason": "missing-board-cell",
+        "piece": "D",
+        "pureMissing": true
+      },
+      "recovery": [
+        {
+          "type": "turnCabin",
+          "index": 0,
+          "accepted": true
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 3,
+          "y": 0
+        }
+      ]
+    }
+  ],
+  "hints": {
+    "L1": "比较固定伙伴与转区的位置。",
+    "L2": "先执行 turnCabin(0)，再以 r0 放置 C 到 (0,0)。"
+  },
+  "evidence": {
+    "status": "candidate",
+    "solvability": "witness",
+    "necessity": "cabin-free-unsat-proven",
+    "optimality": "unproven",
+    "humanPlaytest": "not-run"
+  },
+  "evidenceBoundary": "见证由真实动作回放；接受全部合法满载。未证明最少动作。具体必要性仅覆盖 verification-report 中列出的关闭机制对照。",
+  "cabin": {
+    "x": 1,
+    "y": 0,
+    "size": 3
+  },
+  "initialPlacements": {
+    "A": {
+      "x": 1,
+      "y": 1,
+      "r": 3
+    },
+    "B": {
+      "x": 1,
+      "y": 0,
+      "r": 3
+    }
+  }
+}

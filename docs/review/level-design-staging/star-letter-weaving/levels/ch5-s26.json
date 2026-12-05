@@ -1,0 +1,384 @@
+{
+  "id": "signal:26",
+  "localId": "S26",
+  "title": "闭环之前看侧缝",
+  "difficulty": "D2",
+  "rulesVersion": 1,
+  "levelVersion": 1,
+  "deck": {
+    "A": [
+      5,
+      3,
+      4,
+      5,
+      1,
+      5
+    ],
+    "B": [
+      1,
+      1,
+      2,
+      2,
+      5,
+      3
+    ],
+    "C": [
+      4,
+      3,
+      5,
+      2,
+      2,
+      1
+    ],
+    "D": [
+      3,
+      3,
+      4,
+      3,
+      4,
+      4
+    ],
+    "E": [
+      4,
+      0,
+      5,
+      4,
+      3,
+      4
+    ],
+    "F": [
+      5,
+      5,
+      3,
+      4,
+      0,
+      1
+    ],
+    "G": [
+      3,
+      1,
+      5,
+      5,
+      3,
+      2
+    ],
+    "H": [
+      1,
+      0,
+      1,
+      2,
+      3,
+      5
+    ],
+    "I": [
+      1,
+      3,
+      0,
+      0,
+      1,
+      4
+    ]
+  },
+  "initialPoses": {
+    "C": {
+      "x": 0,
+      "y": 0,
+      "r": 0
+    },
+    "D": {
+      "x": 0,
+      "y": -2,
+      "r": 1
+    },
+    "E": {
+      "x": -2,
+      "y": -3,
+      "r": 0
+    },
+    "H": {
+      "x": -5,
+      "y": -2,
+      "r": 3
+    },
+    "I": {
+      "x": -4,
+      "y": 0,
+      "r": 0
+    }
+  },
+  "expectedTopology": "seven-node-ring",
+  "witness": [
+    {
+      "type": "rotate",
+      "id": "A"
+    },
+    {
+      "type": "place",
+      "id": "A",
+      "x": -4,
+      "y": 3
+    },
+    {
+      "type": "rotate",
+      "id": "B"
+    },
+    {
+      "type": "place",
+      "id": "B",
+      "x": -1,
+      "y": 3
+    },
+    {
+      "type": "read"
+    }
+  ],
+  "extraReplays": [],
+  "counterexamples": [
+    {
+      "id": "F-closure-side-seam",
+      "actions": [
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": -1,
+          "y": 3
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "x": -7,
+          "y": 0
+        },
+        {
+          "type": "read"
+        }
+      ],
+      "expected": {
+        "layer": "length",
+        "count": 7,
+        "badSeams": 1,
+        "connected": true,
+        "pair": [
+          "H",
+          "F"
+        ],
+        "contacts": 1,
+        "matches": 1
+      },
+      "recovery": [
+        {
+          "type": "return",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "A"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": -4,
+          "y": 3
+        },
+        {
+          "type": "read"
+        }
+      ]
+    },
+    {
+      "id": "G-closure-side-seam",
+      "actions": [
+        {
+          "type": "rotate",
+          "id": "A"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": -4,
+          "y": 3
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "type": "read"
+        }
+      ],
+      "expected": {
+        "layer": "length",
+        "count": 7,
+        "badSeams": 1,
+        "connected": true,
+        "pair": [
+          "D",
+          "G"
+        ],
+        "contacts": 1,
+        "matches": 1
+      },
+      "recovery": [
+        {
+          "type": "return",
+          "id": "G"
+        },
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": -1,
+          "y": 3
+        },
+        {
+          "type": "read"
+        }
+      ]
+    }
+  ],
+  "discards": [
+    {
+      "id": "F",
+      "role": "side-seam",
+      "pair": [
+        "H",
+        "F"
+      ],
+      "actions": [
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": -1,
+          "y": 3
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "x": -7,
+          "y": 0
+        }
+      ],
+      "contacts": 1,
+      "matches": 1,
+      "mainPair": [
+        "I",
+        "F"
+      ],
+      "mainContacts": 2,
+      "mainMatches": 2,
+      "expectedLayer": "length"
+    },
+    {
+      "id": "G",
+      "role": "side-seam",
+      "pair": [
+        "D",
+        "G"
+      ],
+      "actions": [
+        {
+          "type": "rotate",
+          "id": "A"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": -4,
+          "y": 3
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": 2,
+          "y": 0
+        }
+      ],
+      "contacts": 1,
+      "matches": 1,
+      "mainPair": [
+        "C",
+        "G"
+      ],
+      "mainContacts": 2,
+      "mainMatches": 2,
+      "expectedLayer": "length"
+    }
+  ],
+  "opening": {
+    "anchorIds": null,
+    "authorFirstId": "A"
+  },
+  "hints": {
+    "observe": "补完一个环时，看看新卡另一侧还有谁。",
+    "relation": "主缝正确并不代表整张卡所有新接触都合法。",
+    "action": "保留 C–D–E–H–I，依次接 A、B；译读前检查 B 与 C 也恰好两格匹配。"
+  },
+  "evidence": {
+    "status": "candidate",
+    "solvability": "witness",
+    "necessity": "seven-node-cycle-witness",
+    "optimality": "unproven",
+    "humanPlaytest": "not-run",
+    "visual": "not-run"
+  },
+  "evidenceBoundary": "原始规则已验证真七节点环、两个不同位置的一格侧缝及恢复；不禁止其他合法树解，不证明唯一拓扑或最优。首步2，作者A后次步3。未做Godot集成、真人和视觉验证。",
+  "viewportCheck": {
+    "width": 320,
+    "height": 568,
+    "boardWidth": 280,
+    "boardHeight": 254,
+    "trayPageSize": 3,
+    "initialAnchorIds": [
+      "C",
+      "D",
+      "E",
+      "H",
+      "I"
+    ]
+  }
+}

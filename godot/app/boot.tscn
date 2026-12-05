@@ -1,14 +1,13 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://app/boot.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/loading/loading.tscn" id="2"]
-[ext_resource type="Shader" path="res://assets/lobby-lighting.gdshader" id="3"]
 [ext_resource type="AudioStream" path="res://assets/packing-play/star-voyage.mp3" id="4"]
 [ext_resource type="AudioStream" path="res://assets/packing-play/quiet-orbit.mp3" id="5"]
 [ext_resource type="AudioStream" path="res://assets/chart-play/chart_select.wav" id="6"]
 
-[sub_resource type="ShaderMaterial" id="LobbyLighting"]
-shader = ExtResource("3")
+[sub_resource type="CanvasItemMaterial" id="LobbyGrade"]
+blend_mode = 4
 
 [node name="Boot" type="Control"]
 layout_mode = 3
@@ -35,16 +34,15 @@ offset_bottom = 1480.0
 mouse_filter = 2
 expand_mode = 1
 
-[node name="SceneCopy" type="BackBufferCopy" parent="Stage"]
-copy_mode = 2
-
-[node name="LobbyLighting" type="ColorRect" parent="Stage"]
-material = SubResource("LobbyLighting")
+[node name="LobbyGrade" type="TextureRect" parent="Stage"]
+texture_filter = 4
+material = SubResource("LobbyGrade")
 layout_mode = 0
 offset_top = -176.0
 offset_right = 720.0
 offset_bottom = 1480.0
 mouse_filter = 2
+expand_mode = 1
 
 [node name="Loading" parent="Stage" instance=ExtResource("2")]
 
@@ -70,4 +68,5 @@ bus = &"Music"
 
 [node name="HomeClick" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("6")
+volume_db = -3.0
 bus = &"SFX"

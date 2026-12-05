@@ -1,6 +1,6 @@
 # 拼合星图 · 22关逐题生产任务书
 
-[规则与验收](overview.md) · [分页与提示契约](../interaction-contract.md) · [原画与切片生产Prompt](../../../../../../assets/art/journal-source/play/star-chart-puzzle/art-production-prompt.md) · [150关总路线](../../../phase-one-150.md) · [全局编号对照](../../../phase-one-route.csv)
+[规则与验收](overview.md) · [关卡设计思路与量化标准](difficulty-metrics.md) · [分页与提示契约](../interaction-contract.md) · [原画与切片生产Prompt](../../../../../../assets/art/journal-source/play/star-chart-puzzle/art-production-prompt.md) · [150关总路线](../../../phase-one-150.md) · [全局编号对照](../../../phase-one-route.csv)
 
 所有场景、难度、旋转数量与预置均为**待制作设计参数**。22题正式生产包尚未完成；本轮J01/J03/J04/J07/J21已有代表题/首教设计净图及切分，见[设计图册](../../ui-art/README.md)，不宣称正式可玩或真人可读性验收通过。列×行；“转向n”表示n片待拼片以非零90°倍数开局，具体角度需在切分后冻结，不随机改变题面。预置片不属于转向片。每题全局前置为航线上一关，下表“技能前置”表达该玩法学习依赖。
 

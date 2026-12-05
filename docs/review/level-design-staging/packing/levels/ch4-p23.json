@@ -1,0 +1,503 @@
+{
+  "id": 23,
+  "localId": "P23",
+  "version": 1,
+  "chapterId": 4,
+  "title": "从动侧缺格也阻转",
+  "difficulty": "D4",
+  "optimal": "unproven",
+  "instruction": "让所有伙伴登船。",
+  "lesson": "从动侧乘客旋入缺格会拒绝整次联动；先收回乘客。",
+  "width": 6,
+  "height": 4,
+  "board": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      5,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      5,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      3
+    ],
+    [
+      4,
+      3
+    ],
+    [
+      5,
+      3
+    ]
+  ],
+  "pieces": [
+    {
+      "id": "A",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "initialRotation": 1,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ]
+    },
+    {
+      "id": "B",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ]
+    },
+    {
+      "id": "C",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "initialRotation": 3,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ],
+      "locked": true,
+      "cabinIndex": 0
+    },
+    {
+      "id": "D",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "initialRotation": 1,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ],
+      "locked": true,
+      "cabinIndex": 1
+    },
+    {
+      "id": "E",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ]
+    }
+  ],
+  "solution": {
+    "C": {
+      "x": 0,
+      "y": 0,
+      "r": 0
+    },
+    "D": {
+      "x": 3,
+      "y": 0,
+      "r": 0
+    },
+    "A": {
+      "x": 2,
+      "y": 1,
+      "r": 2
+    },
+    "B": {
+      "x": 1,
+      "y": 2,
+      "r": 2
+    },
+    "E": {
+      "x": 3,
+      "y": 1,
+      "r": 3
+    }
+  },
+  "witness": [
+    {
+      "type": "return",
+      "id": "A"
+    },
+    {
+      "type": "turnCabin",
+      "index": 0,
+      "accepted": true
+    },
+    {
+      "type": "rotate",
+      "id": "A"
+    },
+    {
+      "type": "place",
+      "id": "A",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "type": "rotate",
+      "id": "B"
+    },
+    {
+      "type": "rotate",
+      "id": "B"
+    },
+    {
+      "type": "place",
+      "id": "B",
+      "x": 1,
+      "y": 2
+    },
+    {
+      "type": "rotate",
+      "id": "E"
+    },
+    {
+      "type": "rotate",
+      "id": "E"
+    },
+    {
+      "type": "rotate",
+      "id": "E"
+    },
+    {
+      "type": "place",
+      "id": "E",
+      "x": 3,
+      "y": 1
+    }
+  ],
+  "counterexamples": [
+    {
+      "id": "legal-wrong-passenger-orientation",
+      "actions": [
+        {
+          "type": "return",
+          "id": "A"
+        },
+        {
+          "type": "turnCabin",
+          "index": 0,
+          "accepted": true
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 2,
+          "y": 1
+        }
+      ],
+      "expected": {
+        "category": "legal-misstep",
+        "complete": false,
+        "effect": "static-continuation-unsat",
+        "setupLength": 2,
+        "staticWithoutCabinContinuation": 0
+      },
+      "recovery": [
+        {
+          "type": "undo"
+        },
+        {
+          "type": "rotate",
+          "id": "A"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 3,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "id": "geometry-driven-passenger-missing-cell",
+      "actions": [
+        {
+          "type": "turnCabin",
+          "index": 0,
+          "accepted": false
+        }
+      ],
+      "expected": {
+        "category": "geometry-rejection",
+        "complete": false,
+        "reason": "missing-board-cell",
+        "piece": "A"
+      },
+      "recovery": [
+        {
+          "type": "return",
+          "id": "A"
+        },
+        {
+          "type": "turnCabin",
+          "index": 0,
+          "accepted": true
+        },
+        {
+          "type": "rotate",
+          "id": "A"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 3,
+          "y": 1
+        }
+      ]
+    }
+  ],
+  "hints": {
+    "L1": "看右舱普通乘客逆旋转后的占格。",
+    "L2": "先收回 A，再执行 turnCabin(0)。"
+  },
+  "evidence": {
+    "status": "candidate",
+    "solvability": "witness",
+    "necessity": "unproven",
+    "optimality": "unproven",
+    "humanPlaytest": "not-run"
+  },
+  "evidenceBoundary": "见证由真实动作回放；接受全部合法满载。未证明最少动作。具体必要性仅覆盖 verification-report 中列出的关闭机制对照。",
+  "cabin": {
+    "x": 0,
+    "y": 0,
+    "size": 3
+  },
+  "cabins": [
+    {
+      "x": 0,
+      "y": 0,
+      "size": 3
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "size": 3
+    }
+  ],
+  "gears": true,
+  "initialPlacements": {
+    "C": {
+      "x": 0,
+      "y": 1,
+      "r": 3
+    },
+    "D": {
+      "x": 4,
+      "y": 0,
+      "r": 1
+    },
+    "A": {
+      "x": 3,
+      "y": 0,
+      "r": 1
+    }
+  }
+}

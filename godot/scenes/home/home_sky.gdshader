@@ -20,12 +20,12 @@ void fragment() {
 		if (upper_layer && stage_position.y < 0.0 && upper_height > 0.0) {
 			if (stage_position.y >= -upper_height) {
 				mask_alpha = texture(upper_opening, vec2(stage_position.x / 942.0,
-					(stage_position.y + upper_height) / upper_height)).a;
+					(stage_position.y + upper_height) / upper_height)).r;
 			}
 		} else if (stage_position.y >= 0.0 && stage_position.y < opening_height) {
 			if (!upper_layer || stage_position.y < 288.0 / 2560.0 * 1670.0) {
 				mask_alpha = texture(opening, vec2(stage_position.x / 942.0,
-					stage_position.y / opening_height)).a;
+					stage_position.y / opening_height)).r;
 			}
 		}
 	}

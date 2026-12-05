@@ -1,0 +1,2836 @@
+{
+  "fixtureSha256": "82e9b4e5f81c5785a6795c482ccd0f21f1b82b59a231e19be394da0e1a65a132",
+  "source": "health.mjs analyzeLevel + production applyStroke/simulate",
+  "levels": [
+    {
+      "id": "C09",
+      "meetsRate": true,
+      "longSnakeWarning": true,
+      "witness": {
+        "paidCells": 13,
+        "arrivalTicks": {
+          "a": 6,
+          "b": 8
+        }
+      },
+      "counterexamples": [
+        {
+          "id": "c09-counter-1",
+          "name": "两艘各接最近入口",
+          "code": "order",
+          "tick": 4,
+          "cells": [
+            [
+              4,
+              2
+            ]
+          ]
+        },
+        {
+          "id": "c09-counter-2",
+          "name": "让抢先的小艇绕一个小弯",
+          "code": "collision",
+          "tick": 5,
+          "cells": [
+            [
+              3,
+              2
+            ]
+          ]
+        }
+      ],
+      "geometry": {
+        "width": 5,
+        "height": 5,
+        "area": 25,
+        "crates": 0,
+        "ordinaryFixed": 0,
+        "junctions": 1,
+        "editableCells": 24,
+        "R_open": 0.96
+      },
+      "slack": 11,
+      "connected": {
+        "wins": 23,
+        "layouts": 120,
+        "outcomes": {
+          "order": 54,
+          "collision": 43,
+          "success": 23
+        }
+      },
+      "trapTier": 2,
+      "tierScope": "observed-coupled-failure-not-minimum-tier-proof",
+      "deltaB": null,
+      "sharing": {
+        "unit": "cell visits including source and exit; fixed/junction cells included in total",
+        "totalCellVisits": 16,
+        "uniqueUsedCells": 14,
+        "U_share": 0.125,
+        "sharedEditableCells": [
+          "4,2"
+        ],
+        "sharedEditableCellCount": 1,
+        "editableCellVisits": 14,
+        "editableReuseFraction": 0.07142857142857142
+      },
+      "minimumGap": 2,
+      "ablations": [],
+      "junctionRemoval": [
+        {
+          "removed": "3,2",
+          "sameStrokes": "degree",
+          "remainingMerges": 0,
+          "minimumMergesForAllShips": 1
+        }
+      ],
+      "shortPathBands": {
+        "plus0": {
+          "wins": 0,
+          "layouts": 4,
+          "outcomes": {
+            "order": 4
+          }
+        },
+        "plus2": {
+          "wins": 0,
+          "layouts": 43,
+          "outcomes": {
+            "order": 27,
+            "collision": 16
+          }
+        },
+        "plus4": {
+          "wins": 23,
+          "layouts": 120,
+          "outcomes": {
+            "order": 54,
+            "collision": 43,
+            "success": 23
+          }
+        }
+      },
+      "localArrivalRule": {
+        "junction": "3,2",
+        "requestedLocalOrder": [
+          "a",
+          "b"
+        ],
+        "wins": 23,
+        "layouts": 23
+      },
+      "equalLengthControl": {
+        "firstRouteEdges": 6,
+        "secondRouteEdges": 8,
+        "blocked": "degree",
+        "openArrivals": {
+          "a": 6,
+          "b": 8
+        }
+      }
+    },
+    {
+      "id": "C21",
+      "meetsRate": true,
+      "longSnakeWarning": false,
+      "witness": {
+        "paidCells": 10,
+        "arrivalTicks": {
+          "a": 7,
+          "b": 9
+        }
+      },
+      "counterexamples": [
+        {
+          "id": "c21-counter-1",
+          "name": "就近驶入右侧汇口",
+          "code": "order",
+          "tick": 5,
+          "cells": [
+            [
+              4,
+              0
+            ]
+          ]
+        },
+        {
+          "id": "c21-counter-2",
+          "name": "第二艇多绕两格",
+          "code": "collision",
+          "tick": 4,
+          "cells": [
+            [
+              3,
+              2
+            ]
+          ]
+        },
+        {
+          "id": "c21-counter-3",
+          "name": "改走左侧汇口但仍取最短支路",
+          "code": "collision",
+          "tick": 2,
+          "cells": [
+            [
+              1,
+              2
+            ]
+          ]
+        }
+      ],
+      "geometry": {
+        "width": 6,
+        "height": 6,
+        "area": 36,
+        "crates": 0,
+        "ordinaryFixed": 0,
+        "junctions": 2,
+        "editableCells": 34,
+        "R_open": 0.9444444444444444
+      },
+      "slack": 24,
+      "connected": {
+        "wins": 2,
+        "layouts": 23,
+        "outcomes": {
+          "collision": 11,
+          "order": 10,
+          "success": 2
+        }
+      },
+      "trapTier": 2,
+      "tierScope": "observed-coupled-failure-not-minimum-tier-proof",
+      "deltaB": 0,
+      "sharing": {
+        "unit": "cell visits including source and exit; fixed/junction cells included in total",
+        "totalCellVisits": 18,
+        "uniqueUsedCells": 12,
+        "U_share": 0.3333333333333333,
+        "sharedEditableCells": [
+          "2,2",
+          "3,1",
+          "3,0",
+          "4,0"
+        ],
+        "sharedEditableCellCount": 4,
+        "editableCellVisits": 14,
+        "editableReuseFraction": 0.2857142857142857
+      },
+      "minimumGap": 2,
+      "ablations": [],
+      "junctionRemoval": [
+        {
+          "removed": "1,2",
+          "sameStrokes": "degree",
+          "wholeBudgetAfterDeletion": {
+            "wins": 0,
+            "layouts": 4,
+            "outcomes": {
+              "order": 4
+            }
+          }
+        },
+        {
+          "removed": "3,2",
+          "sameStrokes": "budget",
+          "wholeBudgetAfterDeletion": {
+            "wins": 0,
+            "layouts": 6,
+            "outcomes": {
+              "collision": 6
+            }
+          }
+        }
+      ],
+      "shortPathBands": {
+        "plus0": {
+          "wins": 0,
+          "layouts": 4,
+          "outcomes": {
+            "order": 4
+          }
+        },
+        "plus2": {
+          "wins": 0,
+          "layouts": 19,
+          "outcomes": {
+            "collision": 9,
+            "order": 10
+          }
+        },
+        "plus4": {
+          "wins": 2,
+          "layouts": 23,
+          "outcomes": {
+            "collision": 11,
+            "order": 10,
+            "success": 2
+          }
+        }
+      },
+      "localArrivalRule": {
+        "junction": "1,2",
+        "requestedLocalOrder": [
+          "a",
+          "b"
+        ],
+        "wins": 2,
+        "layouts": 2
+      },
+      "budgetProof": {
+        "fullBudget": {
+          "wins": 2,
+          "layouts": 23,
+          "outcomes": {
+            "collision": 11,
+            "order": 10,
+            "success": 2
+          }
+        },
+        "minimumPaidCells": 10,
+        "skipEarly": [
+          {
+            "ship": "a",
+            "wins": 0,
+            "layouts": 0,
+            "outcomes": {}
+          },
+          {
+            "ship": "b",
+            "wins": 0,
+            "layouts": 14,
+            "outcomes": {
+              "order": 10,
+              "collision": 4
+            }
+          }
+        ],
+        "lateControl": {
+          "editAtPublicBudget": "budget",
+          "failureTick": null,
+          "acceptedAt": 12,
+          "arrivals": {
+            "a": 7,
+            "b": 9
+          }
+        }
+      }
+    },
+    {
+      "id": "C30",
+      "meetsRate": false,
+      "longSnakeWarning": true,
+      "witness": {
+        "paidCells": 18,
+        "arrivalTicks": {
+          "a": 10,
+          "b": 8,
+          "c": 9
+        }
+      },
+      "counterexamples": [
+        {
+          "id": "c30-counter-1",
+          "name": "三艘各接最近入口",
+          "code": "collision",
+          "tick": 3,
+          "cells": [
+            [
+              3,
+              2
+            ]
+          ]
+        },
+        {
+          "id": "c30-counter-2",
+          "name": "只修上汇口的同拍",
+          "code": "order",
+          "tick": 7,
+          "cells": [
+            [
+              6,
+              4
+            ]
+          ]
+        }
+      ],
+      "geometry": {
+        "width": 7,
+        "height": 7,
+        "area": 49,
+        "crates": 0,
+        "ordinaryFixed": 0,
+        "junctions": 2,
+        "editableCells": 47,
+        "R_open": 0.9591836734693877
+      },
+      "slack": 29,
+      "connected": {
+        "wins": 252,
+        "layouts": 3055,
+        "outcomes": {
+          "collision": 1252,
+          "order": 1551,
+          "success": 252
+        }
+      },
+      "trapTier": 2,
+      "tierScope": "observed-coupled-failure-not-minimum-tier-proof",
+      "deltaB": null,
+      "sharing": {
+        "unit": "cell visits including source and exit; fixed/junction cells included in total",
+        "totalCellVisits": 30,
+        "uniqueUsedCells": 20,
+        "U_share": 0.3333333333333333,
+        "sharedEditableCells": [
+          "3,3",
+          "4,4",
+          "5,4",
+          "6,4"
+        ],
+        "sharedEditableCellCount": 4,
+        "editableCellVisits": 25,
+        "editableReuseFraction": 0.28
+      },
+      "minimumGap": 1,
+      "ablations": [],
+      "junctionRemoval": [
+        {
+          "removed": "3,2",
+          "sameStrokes": "degree",
+          "remainingMerges": 1,
+          "minimumMergesForAllShips": 2
+        },
+        {
+          "removed": "3,4",
+          "sameStrokes": "degree",
+          "remainingMerges": 1,
+          "minimumMergesForAllShips": 2
+        }
+      ],
+      "shortPathBands": {
+        "plus0": {
+          "wins": 0,
+          "layouts": 6,
+          "outcomes": {
+            "collision": 6
+          }
+        },
+        "plus2": {
+          "wins": 18,
+          "layouts": 300,
+          "outcomes": {
+            "collision": 156,
+            "order": 126,
+            "success": 18
+          }
+        },
+        "plus4": {
+          "wins": 252,
+          "layouts": 3055,
+          "outcomes": {
+            "collision": 1252,
+            "order": 1551,
+            "success": 252
+          }
+        }
+      },
+      "longSnakeProbe": {
+        "status": "completed-held-other-ships-probe",
+        "required": true,
+        "trigger": "no-budget",
+        "ship": "a",
+        "routedMinimumEdges": 8,
+        "baselineTerminalGaps": {
+          "3,2": 2,
+          "3,4": 1,
+          "6,4": 1
+        },
+        "baselinePaths": [
+          [
+            [
+              4,
+              0
+            ],
+            [
+              5,
+              0
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ]
+          ],
+          [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ]
+          ],
+          [
+            [
+              0,
+              5
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ]
+          ]
+        ],
+        "probes": [
+          {
+            "extraEdges": 6,
+            "targetEdges": 14,
+            "relativeTo": "Lmin_routed",
+            "pathCount": 6,
+            "visits": 3338,
+            "complete": true,
+            "cutoff": null,
+            "status": "exact-held-other-ships-family",
+            "outcomes": {
+              "success": 6
+            },
+            "relaxedOutcomes": {
+              "success": 6
+            },
+            "widestTerminalGap": 6,
+            "firstSuccess": {
+              "paths": [
+                [
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    6,
+                    0
+                  ],
+                  [
+                    6,
+                    1
+                  ],
+                  [
+                    6,
+                    2
+                  ],
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ],
+                [
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ],
+                [
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ]
+              ],
+              "result": {
+                "code": "success",
+                "phase": "run",
+                "tick": null,
+                "cells": [],
+                "arrivals": [
+                  "b",
+                  "c",
+                  "a"
+                ]
+              },
+              "relaxedResult": {
+                "code": "success",
+                "phase": "run",
+                "tick": null,
+                "cells": [],
+                "arrivals": [
+                  "b",
+                  "c",
+                  "a"
+                ]
+              },
+              "cost": 22,
+              "terminalGaps": {
+                "3,2": 6,
+                "3,4": 5,
+                "6,4": 5
+              },
+              "widenedCells": [
+                "3,2",
+                "3,4",
+                "6,4"
+              ]
+            },
+            "wideningWitness": {
+              "paths": [
+                [
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    6,
+                    0
+                  ],
+                  [
+                    6,
+                    1
+                  ],
+                  [
+                    6,
+                    2
+                  ],
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ],
+                [
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ],
+                [
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ]
+              ],
+              "result": {
+                "code": "success",
+                "phase": "run",
+                "tick": null,
+                "cells": [],
+                "arrivals": [
+                  "b",
+                  "c",
+                  "a"
+                ]
+              },
+              "relaxedResult": {
+                "code": "success",
+                "phase": "run",
+                "tick": null,
+                "cells": [],
+                "arrivals": [
+                  "b",
+                  "c",
+                  "a"
+                ]
+              },
+              "cost": 22,
+              "terminalGaps": {
+                "3,2": 6,
+                "3,4": 5,
+                "6,4": 5
+              },
+              "widenedCells": [
+                "3,2",
+                "3,4",
+                "6,4"
+              ]
+            },
+            "budgetBlockedWitness": null
+          },
+          {
+            "extraEdges": 8,
+            "targetEdges": 16,
+            "relativeTo": "Lmin_routed",
+            "pathCount": 9,
+            "visits": 5286,
+            "complete": true,
+            "cutoff": null,
+            "status": "exact-held-other-ships-family",
+            "outcomes": {
+              "success": 9
+            },
+            "relaxedOutcomes": {
+              "success": 9
+            },
+            "widestTerminalGap": 8,
+            "firstSuccess": {
+              "paths": [
+                [
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    6,
+                    0
+                  ],
+                  [
+                    6,
+                    1
+                  ],
+                  [
+                    6,
+                    2
+                  ],
+                  [
+                    6,
+                    3
+                  ],
+                  [
+                    5,
+                    3
+                  ],
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ],
+                [
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ],
+                [
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ]
+              ],
+              "result": {
+                "code": "success",
+                "phase": "run",
+                "tick": null,
+                "cells": [],
+                "arrivals": [
+                  "b",
+                  "c",
+                  "a"
+                ]
+              },
+              "relaxedResult": {
+                "code": "success",
+                "phase": "run",
+                "tick": null,
+                "cells": [],
+                "arrivals": [
+                  "b",
+                  "c",
+                  "a"
+                ]
+              },
+              "cost": 24,
+              "terminalGaps": {
+                "3,2": 8,
+                "3,4": 7,
+                "6,4": 7
+              },
+              "widenedCells": [
+                "3,2",
+                "3,4",
+                "6,4"
+              ]
+            },
+            "wideningWitness": {
+              "paths": [
+                [
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    6,
+                    0
+                  ],
+                  [
+                    6,
+                    1
+                  ],
+                  [
+                    6,
+                    2
+                  ],
+                  [
+                    6,
+                    3
+                  ],
+                  [
+                    5,
+                    3
+                  ],
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ],
+                [
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ],
+                [
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ]
+              ],
+              "result": {
+                "code": "success",
+                "phase": "run",
+                "tick": null,
+                "cells": [],
+                "arrivals": [
+                  "b",
+                  "c",
+                  "a"
+                ]
+              },
+              "relaxedResult": {
+                "code": "success",
+                "phase": "run",
+                "tick": null,
+                "cells": [],
+                "arrivals": [
+                  "b",
+                  "c",
+                  "a"
+                ]
+              },
+              "cost": 24,
+              "terminalGaps": {
+                "3,2": 8,
+                "3,4": 7,
+                "6,4": 7
+              },
+              "widenedCells": [
+                "3,2",
+                "3,4",
+                "6,4"
+              ]
+            },
+            "budgetBlockedWitness": null
+          }
+        ],
+        "shortDetourControls": [
+          {
+            "extraEdges": 2,
+            "targetEdges": 10,
+            "relativeTo": "Lmin_routed",
+            "pathCount": 2,
+            "visits": 914,
+            "complete": true,
+            "cutoff": null,
+            "status": "exact-held-other-ships-family",
+            "outcomes": {
+              "success": 2
+            },
+            "relaxedOutcomes": {
+              "success": 2
+            },
+            "widestTerminalGap": 2,
+            "firstSuccess": {
+              "paths": [
+                [
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ],
+                [
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ],
+                [
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ]
+              ],
+              "result": {
+                "code": "success",
+                "phase": "run",
+                "tick": null,
+                "cells": [],
+                "arrivals": [
+                  "b",
+                  "c",
+                  "a"
+                ]
+              },
+              "relaxedResult": {
+                "code": "success",
+                "phase": "run",
+                "tick": null,
+                "cells": [],
+                "arrivals": [
+                  "b",
+                  "c",
+                  "a"
+                ]
+              },
+              "cost": 18,
+              "terminalGaps": {
+                "3,2": 2,
+                "3,4": 1,
+                "6,4": 1
+              },
+              "widenedCells": []
+            },
+            "wideningWitness": null,
+            "budgetBlockedWitness": null
+          },
+          {
+            "extraEdges": 4,
+            "targetEdges": 12,
+            "relativeTo": "Lmin_routed",
+            "pathCount": 3,
+            "visits": 1894,
+            "complete": true,
+            "cutoff": null,
+            "status": "exact-held-other-ships-family",
+            "outcomes": {
+              "success": 3
+            },
+            "relaxedOutcomes": {
+              "success": 3
+            },
+            "widestTerminalGap": 4,
+            "firstSuccess": {
+              "paths": [
+                [
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    6,
+                    0
+                  ],
+                  [
+                    6,
+                    1
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ],
+                [
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ],
+                [
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ]
+              ],
+              "result": {
+                "code": "success",
+                "phase": "run",
+                "tick": null,
+                "cells": [],
+                "arrivals": [
+                  "b",
+                  "c",
+                  "a"
+                ]
+              },
+              "relaxedResult": {
+                "code": "success",
+                "phase": "run",
+                "tick": null,
+                "cells": [],
+                "arrivals": [
+                  "b",
+                  "c",
+                  "a"
+                ]
+              },
+              "cost": 20,
+              "terminalGaps": {
+                "3,2": 4,
+                "3,4": 3,
+                "6,4": 3
+              },
+              "widenedCells": [
+                "3,2",
+                "3,4",
+                "6,4"
+              ]
+            },
+            "wideningWitness": {
+              "paths": [
+                [
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    6,
+                    0
+                  ],
+                  [
+                    6,
+                    1
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ],
+                [
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ],
+                [
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ]
+              ],
+              "result": {
+                "code": "success",
+                "phase": "run",
+                "tick": null,
+                "cells": [],
+                "arrivals": [
+                  "b",
+                  "c",
+                  "a"
+                ]
+              },
+              "relaxedResult": {
+                "code": "success",
+                "phase": "run",
+                "tick": null,
+                "cells": [],
+                "arrivals": [
+                  "b",
+                  "c",
+                  "a"
+                ]
+              },
+              "cost": 20,
+              "terminalGaps": {
+                "3,2": 4,
+                "3,4": 3,
+                "6,4": 3
+              },
+              "widenedCells": [
+                "3,2",
+                "3,4",
+                "6,4"
+              ]
+            },
+            "budgetBlockedWitness": null
+          }
+        ],
+        "shortDetourWidened": true,
+        "shortDetourMeaning": "Separate +2/+4 timing observations, already represented in the main bounded family. These are normal short-detour controls, not the +6/+8 long-snake rejection gate.",
+        "widened": true,
+        "budgetBlockedWidening": false,
+        "limitations": "Only the last ship changes; other ships are held at the supplied successful baseline. Complete means exact in this held-route +6/+8 family, not all joint topologies. A negative sampled result proves nothing. Gap is last ship minus preceding visitor at each shared junction/exit, not the global minimum gap. All budgets are tested, including tight-budget relaxed controls."
+      },
+      "officialBounded": {
+        "wins": 18,
+        "layouts": 735,
+        "outcomes": {
+          "collision": 284,
+          "order": 433,
+          "success": 18
+        }
+      },
+      "budget18LongSnakeControl": {
+        "status": "completed-held-other-ships-probe",
+        "required": false,
+        "trigger": "tight-budget-control",
+        "ship": "a",
+        "routedMinimumEdges": 8,
+        "baselineTerminalGaps": {
+          "3,2": 2,
+          "3,4": 1,
+          "6,4": 1
+        },
+        "baselinePaths": [
+          [
+            [
+              4,
+              0
+            ],
+            [
+              5,
+              0
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ]
+          ],
+          [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ]
+          ],
+          [
+            [
+              0,
+              5
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ]
+          ]
+        ],
+        "probes": [
+          {
+            "extraEdges": 6,
+            "targetEdges": 14,
+            "relativeTo": "Lmin_routed",
+            "pathCount": 6,
+            "visits": 3338,
+            "complete": true,
+            "cutoff": null,
+            "status": "exact-held-other-ships-family",
+            "outcomes": {
+              "budget": 6
+            },
+            "relaxedOutcomes": {
+              "success": 6
+            },
+            "widestTerminalGap": null,
+            "firstSuccess": null,
+            "wideningWitness": null,
+            "budgetBlockedWitness": {
+              "paths": [
+                [
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    6,
+                    0
+                  ],
+                  [
+                    6,
+                    1
+                  ],
+                  [
+                    6,
+                    2
+                  ],
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ],
+                [
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ],
+                [
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ]
+              ],
+              "result": {
+                "code": "budget",
+                "phase": "edit",
+                "tick": null,
+                "cells": [],
+                "arrivals": []
+              },
+              "relaxedResult": {
+                "code": "success",
+                "phase": "run",
+                "tick": null,
+                "cells": [],
+                "arrivals": [
+                  "b",
+                  "c",
+                  "a"
+                ]
+              },
+              "cost": 22,
+              "terminalGaps": {
+                "3,2": 6,
+                "3,4": 5,
+                "6,4": 5
+              },
+              "widenedCells": [
+                "3,2",
+                "3,4",
+                "6,4"
+              ]
+            }
+          },
+          {
+            "extraEdges": 8,
+            "targetEdges": 16,
+            "relativeTo": "Lmin_routed",
+            "pathCount": 9,
+            "visits": 5286,
+            "complete": true,
+            "cutoff": null,
+            "status": "exact-held-other-ships-family",
+            "outcomes": {
+              "budget": 9
+            },
+            "relaxedOutcomes": {
+              "success": 9
+            },
+            "widestTerminalGap": null,
+            "firstSuccess": null,
+            "wideningWitness": null,
+            "budgetBlockedWitness": {
+              "paths": [
+                [
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    6,
+                    0
+                  ],
+                  [
+                    6,
+                    1
+                  ],
+                  [
+                    6,
+                    2
+                  ],
+                  [
+                    6,
+                    3
+                  ],
+                  [
+                    5,
+                    3
+                  ],
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ],
+                [
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ],
+                [
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ]
+              ],
+              "result": {
+                "code": "budget",
+                "phase": "edit",
+                "tick": null,
+                "cells": [],
+                "arrivals": []
+              },
+              "relaxedResult": {
+                "code": "success",
+                "phase": "run",
+                "tick": null,
+                "cells": [],
+                "arrivals": [
+                  "b",
+                  "c",
+                  "a"
+                ]
+              },
+              "cost": 24,
+              "terminalGaps": {
+                "3,2": 8,
+                "3,4": 7,
+                "6,4": 7
+              },
+              "widenedCells": [
+                "3,2",
+                "3,4",
+                "6,4"
+              ]
+            }
+          }
+        ],
+        "shortDetourControls": [
+          {
+            "extraEdges": 2,
+            "targetEdges": 10,
+            "relativeTo": "Lmin_routed",
+            "pathCount": 2,
+            "visits": 914,
+            "complete": true,
+            "cutoff": null,
+            "status": "exact-held-other-ships-family",
+            "outcomes": {
+              "success": 2
+            },
+            "relaxedOutcomes": {
+              "success": 2
+            },
+            "widestTerminalGap": 2,
+            "firstSuccess": {
+              "paths": [
+                [
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ],
+                [
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ],
+                [
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ]
+              ],
+              "result": {
+                "code": "success",
+                "phase": "run",
+                "tick": null,
+                "cells": [],
+                "arrivals": [
+                  "b",
+                  "c",
+                  "a"
+                ]
+              },
+              "relaxedResult": {
+                "code": "success",
+                "phase": "run",
+                "tick": null,
+                "cells": [],
+                "arrivals": [
+                  "b",
+                  "c",
+                  "a"
+                ]
+              },
+              "cost": 18,
+              "terminalGaps": {
+                "3,2": 2,
+                "3,4": 1,
+                "6,4": 1
+              },
+              "widenedCells": []
+            },
+            "wideningWitness": null,
+            "budgetBlockedWitness": null
+          },
+          {
+            "extraEdges": 4,
+            "targetEdges": 12,
+            "relativeTo": "Lmin_routed",
+            "pathCount": 3,
+            "visits": 1894,
+            "complete": true,
+            "cutoff": null,
+            "status": "exact-held-other-ships-family",
+            "outcomes": {
+              "budget": 3
+            },
+            "relaxedOutcomes": {
+              "success": 3
+            },
+            "widestTerminalGap": null,
+            "firstSuccess": null,
+            "wideningWitness": null,
+            "budgetBlockedWitness": {
+              "paths": [
+                [
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    6,
+                    0
+                  ],
+                  [
+                    6,
+                    1
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ],
+                [
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ],
+                [
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ]
+              ],
+              "result": {
+                "code": "budget",
+                "phase": "edit",
+                "tick": null,
+                "cells": [],
+                "arrivals": []
+              },
+              "relaxedResult": {
+                "code": "success",
+                "phase": "run",
+                "tick": null,
+                "cells": [],
+                "arrivals": [
+                  "b",
+                  "c",
+                  "a"
+                ]
+              },
+              "cost": 20,
+              "terminalGaps": {
+                "3,2": 4,
+                "3,4": 3,
+                "6,4": 3
+              },
+              "widenedCells": [
+                "3,2",
+                "3,4",
+                "6,4"
+              ]
+            }
+          }
+        ],
+        "shortDetourWidened": false,
+        "shortDetourMeaning": "Separate +2/+4 timing observations, already represented in the main bounded family. These are normal short-detour controls, not the +6/+8 long-snake rejection gate.",
+        "widened": false,
+        "budgetBlockedWidening": true,
+        "limitations": "Only the last ship changes; other ships are held at the supplied successful baseline. Complete means exact in this held-route +6/+8 family, not all joint topologies. A negative sampled result proves nothing. Gap is last ship minus preceding visitor at each shared junction/exit, not the global minimum gap. All budgets are tested, including tight-budget relaxed controls."
+      },
+      "localArrivalRule": {
+        "junction": "3,4",
+        "requestedLocalOrder": [
+          "b",
+          "c",
+          "a"
+        ],
+        "wins": 252,
+        "layouts": 252
+      },
+      "junctionTicks": {
+        "a": {
+          "3,2": 5,
+          "3,4": 7
+        },
+        "b": {
+          "3,2": 3,
+          "3,4": 5
+        },
+        "c": {
+          "3,4": 6
+        }
+      }
+    }
+  ]
+}

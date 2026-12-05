@@ -1,0 +1,2548 @@
+{
+  "schema": 1,
+  "fixtureSha256": "08bff2932e39563da3f0d3e6ec6919674966321e6c9d075d8c79d66ff8d5e627",
+  "modelSha256": "6e78d833710dbbe369bec5a90a5dad92ecc3d0c14c9790c2289311792a517854",
+  "scope": "Two isolated mechanism benchmarks, not formal chapter levels; no human difficulty or optimal-edit certification.",
+  "levels": [
+    {
+      "id": "S01",
+      "health": {
+        "geometry": {
+          "width": 5,
+          "height": 5,
+          "area": 25,
+          "crates": 0,
+          "ordinaryFixed": 0,
+          "stops": 1,
+          "junctions": 1,
+          "editableCells": 23,
+          "R_open": 0.92
+        },
+        "cost": {
+          "knownBestEditableCells": 10,
+          "status": "minimum-paid-cells-in-complete-constructive-layouts",
+          "S_slack": 13,
+          "budget": 11,
+          "deltaB": 1,
+          "deltaL": 0
+        },
+        "fullBudget": {
+          "nodes": 3465,
+          "layouts": 12,
+          "scope": "all budget-admissible connected simple routes, no unused decorations",
+          "wins": 6,
+          "inWindowLayouts": 12,
+          "inWindowWins": 6,
+          "minimumPaid": 10,
+          "greedyEntries": "2,2<2,1|2,2<1,2",
+          "winsWithGreedyEntries": 6,
+          "winsWithOneLongerBranch": 0,
+          "greedyPair": null,
+          "winningPairs": {},
+          "longLast": {
+            "6": {
+              "layouts": 0,
+              "wins": 0
+            },
+            "8": {
+              "layouts": 0,
+              "wins": 0
+            }
+          }
+        },
+        "connected": {
+          "denominator": 12,
+          "success": 6,
+          "status": "exact-in-bounded-model"
+        },
+        "sharing": {
+          "unit": "cell visits including source and exit; fixed/junction cells included in total",
+          "totalCellVisits": 16,
+          "uniqueUsedCells": 12,
+          "U_share": 0.25,
+          "sharedEditableCells": [
+            "3,2",
+            "4,2",
+            "4,3"
+          ],
+          "sharedEditableCellCount": 3,
+          "editableCellVisits": 13,
+          "editableReuseFraction": 0.23076923076923078
+        },
+        "timing": {
+          "lengthEdges": [
+            7,
+            7
+          ],
+          "elapsedTicks": [
+            8,
+            7
+          ],
+          "occupancy": [
+            {
+              "ship": "a",
+              "cell": "1,0",
+              "enteredTick": 1,
+              "heldTick": 2,
+              "departureTick": 3
+            }
+          ]
+        }
+      },
+      "witness": {
+        "status": "success",
+        "cost": 10,
+        "error": null,
+        "arrivals": [
+          "b",
+          "a"
+        ],
+        "finalTick": 8,
+        "frames": [
+          {
+            "tick": 0,
+            "boats": [
+              {
+                "id": "a",
+                "x": 0,
+                "y": 0,
+                "arrived": false,
+                "wait": 0
+              },
+              {
+                "id": "b",
+                "x": 0,
+                "y": 4,
+                "arrived": false,
+                "wait": 0
+              }
+            ],
+            "arrivals": []
+          },
+          {
+            "tick": 1,
+            "boats": [
+              {
+                "id": "a",
+                "x": 1,
+                "y": 0,
+                "dir": "E",
+                "arrived": false,
+                "wait": 1
+              },
+              {
+                "id": "b",
+                "x": 0,
+                "y": 3,
+                "dir": "N",
+                "arrived": false,
+                "wait": 0
+              }
+            ],
+            "arrivals": []
+          },
+          {
+            "tick": 2,
+            "boats": [
+              {
+                "id": "a",
+                "x": 1,
+                "y": 0,
+                "dir": "E",
+                "arrived": false,
+                "wait": 0
+              },
+              {
+                "id": "b",
+                "x": 0,
+                "y": 2,
+                "dir": "N",
+                "arrived": false,
+                "wait": 0
+              }
+            ],
+            "arrivals": []
+          },
+          {
+            "tick": 3,
+            "boats": [
+              {
+                "id": "a",
+                "x": 2,
+                "y": 0,
+                "dir": "E",
+                "arrived": false,
+                "wait": 0
+              },
+              {
+                "id": "b",
+                "x": 1,
+                "y": 2,
+                "dir": "E",
+                "arrived": false,
+                "wait": 0
+              }
+            ],
+            "arrivals": []
+          },
+          {
+            "tick": 4,
+            "boats": [
+              {
+                "id": "a",
+                "x": 2,
+                "y": 1,
+                "dir": "S",
+                "arrived": false,
+                "wait": 0
+              },
+              {
+                "id": "b",
+                "x": 2,
+                "y": 2,
+                "dir": "E",
+                "arrived": false,
+                "wait": 0
+              }
+            ],
+            "arrivals": []
+          },
+          {
+            "tick": 5,
+            "boats": [
+              {
+                "id": "a",
+                "x": 2,
+                "y": 2,
+                "dir": "S",
+                "arrived": false,
+                "wait": 0
+              },
+              {
+                "id": "b",
+                "x": 3,
+                "y": 2,
+                "dir": "E",
+                "arrived": false,
+                "wait": 0
+              }
+            ],
+            "arrivals": []
+          },
+          {
+            "tick": 6,
+            "boats": [
+              {
+                "id": "a",
+                "x": 3,
+                "y": 2,
+                "dir": "E",
+                "arrived": false,
+                "wait": 0
+              },
+              {
+                "id": "b",
+                "x": 4,
+                "y": 2,
+                "dir": "E",
+                "arrived": false,
+                "wait": 0
+              }
+            ],
+            "arrivals": []
+          },
+          {
+            "tick": 7,
+            "boats": [
+              {
+                "id": "a",
+                "x": 4,
+                "y": 2,
+                "dir": "E",
+                "arrived": false,
+                "wait": 0
+              },
+              {
+                "id": "b",
+                "x": 4,
+                "y": 3,
+                "dir": "S",
+                "arrived": true,
+                "wait": 0
+              }
+            ],
+            "arrivals": [
+              "b"
+            ]
+          },
+          {
+            "tick": 8,
+            "boats": [
+              {
+                "id": "a",
+                "x": 4,
+                "y": 3,
+                "dir": "S",
+                "arrived": true,
+                "wait": 0
+              },
+              {
+                "id": "b",
+                "x": 4,
+                "y": 3,
+                "dir": "S",
+                "arrived": true,
+                "wait": 0
+              }
+            ],
+            "arrivals": [
+              "b",
+              "a"
+            ]
+          }
+        ]
+      },
+      "failures": [
+        {
+          "id": "s01-counter-1",
+          "name": "上岸直走",
+          "explanation": "①避开停靠台，②从下岸靠近；两车各走4格，于第4拍同时进入(2,2)汇口。两条反例都是同一等长冲突的空间变式，不宣称第二层顿悟。",
+          "recoveryExplanation": "撤销两笔，保留②的到达时点，让①经上沿停靠台多占一拍后接回北入口。",
+          "run": {
+            "status": "failure",
+            "cost": 11,
+            "error": {
+              "code": "collision",
+              "message": "小艇在同一时刻相遇",
+              "cells": [
+                [
+                  2,
+                  2
+                ]
+              ],
+              "tick": 4,
+              "attempts": [
+                {
+                  "id": "a",
+                  "from": [
+                    2,
+                    1
+                  ],
+                  "to": [
+                    2,
+                    2
+                  ],
+                  "dir": "S"
+                },
+                {
+                  "id": "b",
+                  "from": [
+                    1,
+                    2
+                  ],
+                  "to": [
+                    2,
+                    2
+                  ],
+                  "dir": "E"
+                }
+              ]
+            },
+            "arrivals": [],
+            "finalTick": 3,
+            "frames": [
+              {
+                "tick": 0,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 0,
+                    "y": 0,
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 0,
+                    "y": 4,
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 1,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 0,
+                    "y": 1,
+                    "dir": "S",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 0,
+                    "y": 3,
+                    "dir": "N",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 2,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 1,
+                    "y": 1,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 0,
+                    "y": 2,
+                    "dir": "N",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 3,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 2,
+                    "y": 1,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 1,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              }
+            ]
+          },
+          "recovery": {
+            "status": "success",
+            "cost": 10,
+            "error": null,
+            "arrivals": [
+              "b",
+              "a"
+            ],
+            "finalTick": 8,
+            "frames": [
+              {
+                "tick": 0,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 0,
+                    "y": 0,
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 0,
+                    "y": 4,
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 1,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 1,
+                    "y": 0,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 1
+                  },
+                  {
+                    "id": "b",
+                    "x": 0,
+                    "y": 3,
+                    "dir": "N",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 2,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 1,
+                    "y": 0,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 0,
+                    "y": 2,
+                    "dir": "N",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 3,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 2,
+                    "y": 0,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 1,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 4,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 2,
+                    "y": 1,
+                    "dir": "S",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 2,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 5,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 2,
+                    "y": 2,
+                    "dir": "S",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 3,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 6,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 3,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 4,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 7,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 4,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 4,
+                    "y": 3,
+                    "dir": "S",
+                    "arrived": true,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": [
+                  "b"
+                ]
+              },
+              {
+                "tick": 8,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 4,
+                    "y": 3,
+                    "dir": "S",
+                    "arrived": true,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 4,
+                    "y": 3,
+                    "dir": "S",
+                    "arrived": true,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": [
+                  "b",
+                  "a"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "s01-counter-2",
+          "name": "从内湾靠近",
+          "explanation": "①避开停靠台，②从下岸靠近；两车各走4格，于第4拍同时进入(2,2)汇口。两条反例都是同一等长冲突的空间变式，不宣称第二层顿悟。",
+          "recoveryExplanation": "撤销两笔，保留②的到达时点，让①经上沿停靠台多占一拍后接回北入口。",
+          "run": {
+            "status": "failure",
+            "cost": 11,
+            "error": {
+              "code": "collision",
+              "message": "小艇在同一时刻相遇",
+              "cells": [
+                [
+                  2,
+                  2
+                ]
+              ],
+              "tick": 4,
+              "attempts": [
+                {
+                  "id": "a",
+                  "from": [
+                    2,
+                    1
+                  ],
+                  "to": [
+                    2,
+                    2
+                  ],
+                  "dir": "S"
+                },
+                {
+                  "id": "b",
+                  "from": [
+                    1,
+                    2
+                  ],
+                  "to": [
+                    2,
+                    2
+                  ],
+                  "dir": "E"
+                }
+              ]
+            },
+            "arrivals": [],
+            "finalTick": 3,
+            "frames": [
+              {
+                "tick": 0,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 0,
+                    "y": 0,
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 0,
+                    "y": 4,
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 1,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 0,
+                    "y": 1,
+                    "dir": "S",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 1,
+                    "y": 4,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 2,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 1,
+                    "y": 1,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 1,
+                    "y": 3,
+                    "dir": "N",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 3,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 2,
+                    "y": 1,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 1,
+                    "y": 2,
+                    "dir": "N",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              }
+            ]
+          },
+          "recovery": {
+            "status": "success",
+            "cost": 10,
+            "error": null,
+            "arrivals": [
+              "b",
+              "a"
+            ],
+            "finalTick": 8,
+            "frames": [
+              {
+                "tick": 0,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 0,
+                    "y": 0,
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 0,
+                    "y": 4,
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 1,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 1,
+                    "y": 0,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 1
+                  },
+                  {
+                    "id": "b",
+                    "x": 0,
+                    "y": 3,
+                    "dir": "N",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 2,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 1,
+                    "y": 0,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 0,
+                    "y": 2,
+                    "dir": "N",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 3,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 2,
+                    "y": 0,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 1,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 4,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 2,
+                    "y": 1,
+                    "dir": "S",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 2,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 5,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 2,
+                    "y": 2,
+                    "dir": "S",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 3,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 6,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 3,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 4,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 7,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 4,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 4,
+                    "y": 3,
+                    "dir": "S",
+                    "arrived": true,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": [
+                  "b"
+                ]
+              },
+              {
+                "tick": 8,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 4,
+                    "y": 3,
+                    "dir": "S",
+                    "arrived": true,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 4,
+                    "y": 3,
+                    "dir": "S",
+                    "arrived": true,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": [
+                  "b",
+                  "a"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "controls": {
+        "ordinaryFullBudget": {
+          "nodes": 3465,
+          "layouts": 12,
+          "wins": 0,
+          "outcomes": {
+            "collision": 12
+          }
+        },
+        "stoppedSameVehicle": {
+          "status": "success",
+          "cost": 6,
+          "error": null,
+          "arrivals": [
+            "a"
+          ],
+          "finalTick": 8,
+          "frames": [
+            {
+              "tick": 0,
+              "boats": [
+                {
+                  "id": "a",
+                  "x": 0,
+                  "y": 0,
+                  "arrived": false,
+                  "wait": 0
+                }
+              ],
+              "arrivals": []
+            },
+            {
+              "tick": 1,
+              "boats": [
+                {
+                  "id": "a",
+                  "x": 1,
+                  "y": 0,
+                  "dir": "E",
+                  "arrived": false,
+                  "wait": 1
+                }
+              ],
+              "arrivals": []
+            },
+            {
+              "tick": 2,
+              "boats": [
+                {
+                  "id": "a",
+                  "x": 1,
+                  "y": 0,
+                  "dir": "E",
+                  "arrived": false,
+                  "wait": 0
+                }
+              ],
+              "arrivals": []
+            },
+            {
+              "tick": 3,
+              "boats": [
+                {
+                  "id": "a",
+                  "x": 2,
+                  "y": 0,
+                  "dir": "E",
+                  "arrived": false,
+                  "wait": 0
+                }
+              ],
+              "arrivals": []
+            },
+            {
+              "tick": 4,
+              "boats": [
+                {
+                  "id": "a",
+                  "x": 2,
+                  "y": 1,
+                  "dir": "S",
+                  "arrived": false,
+                  "wait": 0
+                }
+              ],
+              "arrivals": []
+            },
+            {
+              "tick": 5,
+              "boats": [
+                {
+                  "id": "a",
+                  "x": 2,
+                  "y": 2,
+                  "dir": "S",
+                  "arrived": false,
+                  "wait": 0
+                }
+              ],
+              "arrivals": []
+            },
+            {
+              "tick": 6,
+              "boats": [
+                {
+                  "id": "a",
+                  "x": 3,
+                  "y": 2,
+                  "dir": "E",
+                  "arrived": false,
+                  "wait": 0
+                }
+              ],
+              "arrivals": []
+            },
+            {
+              "tick": 7,
+              "boats": [
+                {
+                  "id": "a",
+                  "x": 4,
+                  "y": 2,
+                  "dir": "E",
+                  "arrived": false,
+                  "wait": 0
+                }
+              ],
+              "arrivals": []
+            },
+            {
+              "tick": 8,
+              "boats": [
+                {
+                  "id": "a",
+                  "x": 4,
+                  "y": 3,
+                  "dir": "S",
+                  "arrived": true,
+                  "wait": 0
+                }
+              ],
+              "arrivals": [
+                "a"
+              ]
+            }
+          ]
+        },
+        "ordinarySameVehicle": {
+          "status": "success",
+          "cost": 6,
+          "error": null,
+          "arrivals": [
+            "a"
+          ],
+          "finalTick": 7,
+          "frames": [
+            {
+              "tick": 0,
+              "boats": [
+                {
+                  "id": "a",
+                  "x": 0,
+                  "y": 0,
+                  "arrived": false
+                }
+              ],
+              "arrivals": []
+            },
+            {
+              "tick": 1,
+              "boats": [
+                {
+                  "id": "a",
+                  "x": 1,
+                  "y": 0,
+                  "dir": "E",
+                  "arrived": false
+                }
+              ],
+              "arrivals": []
+            },
+            {
+              "tick": 2,
+              "boats": [
+                {
+                  "id": "a",
+                  "x": 2,
+                  "y": 0,
+                  "dir": "E",
+                  "arrived": false
+                }
+              ],
+              "arrivals": []
+            },
+            {
+              "tick": 3,
+              "boats": [
+                {
+                  "id": "a",
+                  "x": 2,
+                  "y": 1,
+                  "dir": "S",
+                  "arrived": false
+                }
+              ],
+              "arrivals": []
+            },
+            {
+              "tick": 4,
+              "boats": [
+                {
+                  "id": "a",
+                  "x": 2,
+                  "y": 2,
+                  "dir": "S",
+                  "arrived": false
+                }
+              ],
+              "arrivals": []
+            },
+            {
+              "tick": 5,
+              "boats": [
+                {
+                  "id": "a",
+                  "x": 3,
+                  "y": 2,
+                  "dir": "E",
+                  "arrived": false
+                }
+              ],
+              "arrivals": []
+            },
+            {
+              "tick": 6,
+              "boats": [
+                {
+                  "id": "a",
+                  "x": 4,
+                  "y": 2,
+                  "dir": "E",
+                  "arrived": false
+                }
+              ],
+              "arrivals": []
+            },
+            {
+              "tick": 7,
+              "boats": [
+                {
+                  "id": "a",
+                  "x": 4,
+                  "y": 3,
+                  "dir": "S",
+                  "arrived": true
+                }
+              ],
+              "arrivals": [
+                "a"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "S02",
+      "health": {
+        "geometry": {
+          "width": 5,
+          "height": 5,
+          "area": 25,
+          "crates": 0,
+          "ordinaryFixed": 0,
+          "stops": 1,
+          "junctions": 1,
+          "editableCells": 23,
+          "R_open": 0.92
+        },
+        "cost": {
+          "knownBestEditableCells": 9,
+          "status": "minimum-paid-cells-in-complete-constructive-layouts",
+          "S_slack": 14,
+          "budget": 10,
+          "deltaB": 1,
+          "deltaL": 2
+        },
+        "fullBudget": {
+          "nodes": 1062,
+          "layouts": 5,
+          "scope": "all budget-admissible connected simple routes, no unused decorations",
+          "wins": 3,
+          "inWindowLayouts": 5,
+          "inWindowWins": 3,
+          "minimumPaid": 9,
+          "greedyEntries": "2,2<1,2|2,2<2,1",
+          "winsWithGreedyEntries": 3,
+          "winsWithOneLongerBranch": 3,
+          "greedyPair": null,
+          "winningPairs": {},
+          "longLast": {
+            "6": {
+              "layouts": 0,
+              "wins": 0
+            },
+            "8": {
+              "layouts": 0,
+              "wins": 0
+            }
+          }
+        },
+        "connected": {
+          "denominator": 5,
+          "success": 3,
+          "status": "exact-in-bounded-model"
+        },
+        "sharing": {
+          "unit": "cell visits including source and exit; fixed/junction cells included in total",
+          "totalCellVisits": 15,
+          "uniqueUsedCells": 11,
+          "U_share": 0.26666666666666666,
+          "sharedEditableCells": [
+            "4,2",
+            "4,3"
+          ],
+          "sharedEditableCellCount": 2,
+          "editableCellVisits": 11,
+          "editableReuseFraction": 0.18181818181818182
+        },
+        "timing": {
+          "lengthEdges": [
+            5,
+            8
+          ],
+          "elapsedTicks": [
+            6,
+            9
+          ],
+          "occupancy": [
+            {
+              "ship": "a",
+              "cell": "3,2",
+              "enteredTick": 3,
+              "heldTick": 4,
+              "departureTick": 5
+            },
+            {
+              "ship": "b",
+              "cell": "3,2",
+              "enteredTick": 6,
+              "heldTick": 7,
+              "departureTick": 8
+            }
+          ]
+        }
+      },
+      "witness": {
+        "status": "success",
+        "cost": 9,
+        "error": null,
+        "arrivals": [
+          "a",
+          "b"
+        ],
+        "finalTick": 9,
+        "frames": [
+          {
+            "tick": 0,
+            "boats": [
+              {
+                "id": "a",
+                "x": 0,
+                "y": 2,
+                "arrived": false,
+                "wait": 0
+              },
+              {
+                "id": "b",
+                "x": 0,
+                "y": 1,
+                "arrived": false,
+                "wait": 0
+              }
+            ],
+            "arrivals": []
+          },
+          {
+            "tick": 1,
+            "boats": [
+              {
+                "id": "a",
+                "x": 1,
+                "y": 2,
+                "dir": "E",
+                "arrived": false,
+                "wait": 0
+              },
+              {
+                "id": "b",
+                "x": 0,
+                "y": 0,
+                "dir": "N",
+                "arrived": false,
+                "wait": 0
+              }
+            ],
+            "arrivals": []
+          },
+          {
+            "tick": 2,
+            "boats": [
+              {
+                "id": "a",
+                "x": 2,
+                "y": 2,
+                "dir": "E",
+                "arrived": false,
+                "wait": 0
+              },
+              {
+                "id": "b",
+                "x": 1,
+                "y": 0,
+                "dir": "E",
+                "arrived": false,
+                "wait": 0
+              }
+            ],
+            "arrivals": []
+          },
+          {
+            "tick": 3,
+            "boats": [
+              {
+                "id": "a",
+                "x": 3,
+                "y": 2,
+                "dir": "E",
+                "arrived": false,
+                "wait": 1
+              },
+              {
+                "id": "b",
+                "x": 2,
+                "y": 0,
+                "dir": "E",
+                "arrived": false,
+                "wait": 0
+              }
+            ],
+            "arrivals": []
+          },
+          {
+            "tick": 4,
+            "boats": [
+              {
+                "id": "a",
+                "x": 3,
+                "y": 2,
+                "dir": "E",
+                "arrived": false,
+                "wait": 0
+              },
+              {
+                "id": "b",
+                "x": 2,
+                "y": 1,
+                "dir": "S",
+                "arrived": false,
+                "wait": 0
+              }
+            ],
+            "arrivals": []
+          },
+          {
+            "tick": 5,
+            "boats": [
+              {
+                "id": "a",
+                "x": 4,
+                "y": 2,
+                "dir": "E",
+                "arrived": false,
+                "wait": 0
+              },
+              {
+                "id": "b",
+                "x": 2,
+                "y": 2,
+                "dir": "S",
+                "arrived": false,
+                "wait": 0
+              }
+            ],
+            "arrivals": []
+          },
+          {
+            "tick": 6,
+            "boats": [
+              {
+                "id": "a",
+                "x": 4,
+                "y": 3,
+                "dir": "S",
+                "arrived": true,
+                "wait": 0
+              },
+              {
+                "id": "b",
+                "x": 3,
+                "y": 2,
+                "dir": "E",
+                "arrived": false,
+                "wait": 1
+              }
+            ],
+            "arrivals": [
+              "a"
+            ]
+          },
+          {
+            "tick": 7,
+            "boats": [
+              {
+                "id": "a",
+                "x": 4,
+                "y": 3,
+                "dir": "S",
+                "arrived": true,
+                "wait": 0
+              },
+              {
+                "id": "b",
+                "x": 3,
+                "y": 2,
+                "dir": "E",
+                "arrived": false,
+                "wait": 0
+              }
+            ],
+            "arrivals": [
+              "a"
+            ]
+          },
+          {
+            "tick": 8,
+            "boats": [
+              {
+                "id": "a",
+                "x": 4,
+                "y": 3,
+                "dir": "S",
+                "arrived": true,
+                "wait": 0
+              },
+              {
+                "id": "b",
+                "x": 4,
+                "y": 2,
+                "dir": "E",
+                "arrived": false,
+                "wait": 0
+              }
+            ],
+            "arrivals": [
+              "a"
+            ]
+          },
+          {
+            "tick": 9,
+            "boats": [
+              {
+                "id": "a",
+                "x": 4,
+                "y": 3,
+                "dir": "S",
+                "arrived": true,
+                "wait": 0
+              },
+              {
+                "id": "b",
+                "x": 4,
+                "y": 3,
+                "dir": "S",
+                "arrived": true,
+                "wait": 0
+              }
+            ],
+            "arrivals": [
+              "a",
+              "b"
+            ]
+          }
+        ]
+      },
+      "failures": [
+        {
+          "id": "s02-counter-1",
+          "name": "一拍紧跟",
+          "explanation": "①第3拍进入(3,2)，第4拍原地停靠；②原本落后1拍，第4拍也要进入(3,2)，同向追尾。普通直轨下①第4拍离开，跟车安全并按序完成。",
+          "recoveryExplanation": "撤销两笔，让①回到短路，把多出的两格放在②的上沿支路。",
+          "run": {
+            "status": "failure",
+            "cost": 7,
+            "error": {
+              "code": "collision",
+              "message": "前车停一拍，后车追上啦。",
+              "cells": [
+                [
+                  3,
+                  2
+                ]
+              ],
+              "tick": 4,
+              "attempts": [
+                {
+                  "id": "a",
+                  "from": [
+                    3,
+                    2
+                  ],
+                  "to": [
+                    3,
+                    2
+                  ],
+                  "dir": "E",
+                  "wait": true
+                },
+                {
+                  "id": "b",
+                  "from": [
+                    2,
+                    2
+                  ],
+                  "to": [
+                    3,
+                    2
+                  ],
+                  "dir": "E"
+                }
+              ]
+            },
+            "arrivals": [],
+            "finalTick": 3,
+            "frames": [
+              {
+                "tick": 0,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 0,
+                    "y": 2,
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 0,
+                    "y": 1,
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 1,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 1,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 1,
+                    "y": 1,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 2,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 2,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 2,
+                    "y": 1,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 3,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 3,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 1
+                  },
+                  {
+                    "id": "b",
+                    "x": 2,
+                    "y": 2,
+                    "dir": "S",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              }
+            ]
+          },
+          "recovery": {
+            "status": "success",
+            "cost": 9,
+            "error": null,
+            "arrivals": [
+              "a",
+              "b"
+            ],
+            "finalTick": 9,
+            "frames": [
+              {
+                "tick": 0,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 0,
+                    "y": 2,
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 0,
+                    "y": 1,
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 1,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 1,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 0,
+                    "y": 0,
+                    "dir": "N",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 2,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 2,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 1,
+                    "y": 0,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 3,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 3,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 1
+                  },
+                  {
+                    "id": "b",
+                    "x": 2,
+                    "y": 0,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 4,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 3,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 2,
+                    "y": 1,
+                    "dir": "S",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 5,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 4,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 2,
+                    "y": 2,
+                    "dir": "S",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 6,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 4,
+                    "y": 3,
+                    "dir": "S",
+                    "arrived": true,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 3,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 1
+                  }
+                ],
+                "arrivals": [
+                  "a"
+                ]
+              },
+              {
+                "tick": 7,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 4,
+                    "y": 3,
+                    "dir": "S",
+                    "arrived": true,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 3,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": [
+                  "a"
+                ]
+              },
+              {
+                "tick": 8,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 4,
+                    "y": 3,
+                    "dir": "S",
+                    "arrived": true,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 4,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": [
+                  "a"
+                ]
+              },
+              {
+                "tick": 9,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 4,
+                    "y": 3,
+                    "dir": "S",
+                    "arrived": true,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 4,
+                    "y": 3,
+                    "dir": "S",
+                    "arrived": true,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": [
+                  "a",
+                  "b"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "s02-counter-2",
+          "name": "只拉长前车",
+          "explanation": "只给①绕两格，把原来的前后关系颠倒：②第4拍进入站台，第5拍原地等待，①第5拍追入。多走两格不是任意给一辆车都有效。",
+          "recoveryExplanation": "撤销两笔，让①回到短路，把多出的两格放在②的上沿支路。",
+          "run": {
+            "status": "failure",
+            "cost": 9,
+            "error": {
+              "code": "collision",
+              "message": "前车停一拍，后车追上啦。",
+              "cells": [
+                [
+                  3,
+                  2
+                ]
+              ],
+              "tick": 5,
+              "attempts": [
+                {
+                  "id": "a",
+                  "from": [
+                    2,
+                    2
+                  ],
+                  "to": [
+                    3,
+                    2
+                  ],
+                  "dir": "E"
+                },
+                {
+                  "id": "b",
+                  "from": [
+                    3,
+                    2
+                  ],
+                  "to": [
+                    3,
+                    2
+                  ],
+                  "dir": "E",
+                  "wait": true
+                }
+              ]
+            },
+            "arrivals": [],
+            "finalTick": 4,
+            "frames": [
+              {
+                "tick": 0,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 0,
+                    "y": 2,
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 0,
+                    "y": 1,
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 1,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 0,
+                    "y": 3,
+                    "dir": "S",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 1,
+                    "y": 1,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 2,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 1,
+                    "y": 3,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 2,
+                    "y": 1,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 3,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 1,
+                    "y": 2,
+                    "dir": "N",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 2,
+                    "y": 2,
+                    "dir": "S",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 4,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 2,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 3,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 1
+                  }
+                ],
+                "arrivals": []
+              }
+            ]
+          },
+          "recovery": {
+            "status": "success",
+            "cost": 9,
+            "error": null,
+            "arrivals": [
+              "a",
+              "b"
+            ],
+            "finalTick": 9,
+            "frames": [
+              {
+                "tick": 0,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 0,
+                    "y": 2,
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 0,
+                    "y": 1,
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 1,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 1,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 0,
+                    "y": 0,
+                    "dir": "N",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 2,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 2,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 1,
+                    "y": 0,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 3,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 3,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 1
+                  },
+                  {
+                    "id": "b",
+                    "x": 2,
+                    "y": 0,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 4,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 3,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 2,
+                    "y": 1,
+                    "dir": "S",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 5,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 4,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 2,
+                    "y": 2,
+                    "dir": "S",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": []
+              },
+              {
+                "tick": 6,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 4,
+                    "y": 3,
+                    "dir": "S",
+                    "arrived": true,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 3,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 1
+                  }
+                ],
+                "arrivals": [
+                  "a"
+                ]
+              },
+              {
+                "tick": 7,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 4,
+                    "y": 3,
+                    "dir": "S",
+                    "arrived": true,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 3,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": [
+                  "a"
+                ]
+              },
+              {
+                "tick": 8,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 4,
+                    "y": 3,
+                    "dir": "S",
+                    "arrived": true,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 4,
+                    "y": 2,
+                    "dir": "E",
+                    "arrived": false,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": [
+                  "a"
+                ]
+              },
+              {
+                "tick": 9,
+                "boats": [
+                  {
+                    "id": "a",
+                    "x": 4,
+                    "y": 3,
+                    "dir": "S",
+                    "arrived": true,
+                    "wait": 0
+                  },
+                  {
+                    "id": "b",
+                    "x": 4,
+                    "y": 3,
+                    "dir": "S",
+                    "arrived": true,
+                    "wait": 0
+                  }
+                ],
+                "arrivals": [
+                  "a",
+                  "b"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "controls": {
+        "ordinaryFullBudget": {
+          "nodes": 1062,
+          "layouts": 5,
+          "wins": 4,
+          "outcomes": {
+            "success": 4,
+            "order": 1
+          }
+        },
+        "ordinaryFollowing": {
+          "status": "success",
+          "cost": 7,
+          "error": null,
+          "arrivals": [
+            "a",
+            "b"
+          ],
+          "finalTick": 6,
+          "frames": [
+            {
+              "tick": 0,
+              "boats": [
+                {
+                  "id": "a",
+                  "x": 0,
+                  "y": 2,
+                  "arrived": false
+                },
+                {
+                  "id": "b",
+                  "x": 0,
+                  "y": 1,
+                  "arrived": false
+                }
+              ],
+              "arrivals": []
+            },
+            {
+              "tick": 1,
+              "boats": [
+                {
+                  "id": "a",
+                  "x": 1,
+                  "y": 2,
+                  "dir": "E",
+                  "arrived": false
+                },
+                {
+                  "id": "b",
+                  "x": 1,
+                  "y": 1,
+                  "dir": "E",
+                  "arrived": false
+                }
+              ],
+              "arrivals": []
+            },
+            {
+              "tick": 2,
+              "boats": [
+                {
+                  "id": "a",
+                  "x": 2,
+                  "y": 2,
+                  "dir": "E",
+                  "arrived": false
+                },
+                {
+                  "id": "b",
+                  "x": 2,
+                  "y": 1,
+                  "dir": "E",
+                  "arrived": false
+                }
+              ],
+              "arrivals": []
+            },
+            {
+              "tick": 3,
+              "boats": [
+                {
+                  "id": "a",
+                  "x": 3,
+                  "y": 2,
+                  "dir": "E",
+                  "arrived": false
+                },
+                {
+                  "id": "b",
+                  "x": 2,
+                  "y": 2,
+                  "dir": "S",
+                  "arrived": false
+                }
+              ],
+              "arrivals": []
+            },
+            {
+              "tick": 4,
+              "boats": [
+                {
+                  "id": "a",
+                  "x": 4,
+                  "y": 2,
+                  "dir": "E",
+                  "arrived": false
+                },
+                {
+                  "id": "b",
+                  "x": 3,
+                  "y": 2,
+                  "dir": "E",
+                  "arrived": false
+                }
+              ],
+              "arrivals": []
+            },
+            {
+              "tick": 5,
+              "boats": [
+                {
+                  "id": "a",
+                  "x": 4,
+                  "y": 3,
+                  "dir": "S",
+                  "arrived": true
+                },
+                {
+                  "id": "b",
+                  "x": 4,
+                  "y": 2,
+                  "dir": "E",
+                  "arrived": false
+                }
+              ],
+              "arrivals": [
+                "a"
+              ]
+            },
+            {
+              "tick": 6,
+              "boats": [
+                {
+                  "id": "a",
+                  "x": 4,
+                  "y": 3,
+                  "dir": "S",
+                  "arrived": true
+                },
+                {
+                  "id": "b",
+                  "x": 4,
+                  "y": 3,
+                  "dir": "S",
+                  "arrived": true
+                }
+              ],
+              "arrivals": [
+                "a",
+                "b"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

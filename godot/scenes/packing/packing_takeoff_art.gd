@@ -1,11 +1,12 @@
 extends Control
 
-const SHELL := preload("res://assets/packing-play/hangar-hull.png")
-const STEAM := preload("res://assets/packing-play/steam_puff.png")
-const SKY := preload("res://assets/packing-play/sky_breakout.png")
-const SHIP_SINGLE := preload("res://assets/packing-play/ship_distant_single.png")
-const SHIP_WIDE := preload("res://assets/packing-play/ship_distant_wide.png")
-const DOOR_PLATE := Rect2(432, 189, 124, 51)
+const HULL_SOURCE := Vector2(1337.0, 1176.0)
+var SHELL := load("res://assets/packing-play/hangar-hull.png") as Texture2D
+var STEAM := load("res://assets/packing-play/steam_puff.png") as Texture2D
+var SKY: Texture2D
+var SHIP_SINGLE := load("res://assets/packing-play/ship_distant_single.png") as Texture2D
+var SHIP_WIDE := load("res://assets/packing-play/ship_distant_wide.png") as Texture2D
+const DOOR_PLATE := preload("res://scenes/packing/packing_board_art.gd").DOOR_PLATE
 const DOOR_PAINT := Rect2(558, 128, 82, 51)
 const INK := Color("#2d2621")
 const COPPER := Color("#b78956")
@@ -126,7 +127,13 @@ func paint_vapor(canvas: CanvasItem, pavement: Vector2, motor_center: Vector2, g
 				Color("#f5dbc1", alpha * 0.43))
 
 
+func prepare_grand() -> void:
+	if SKY == null:
+		SKY = load("res://assets/packing-play/sky_breakout.png") as Texture2D
+
+
 func paint_sky(canvas: CanvasItem, viewport: Vector2) -> void:
+	prepare_grand()
 	var scale_to_cover := maxf(viewport.x / SKY.get_width(), viewport.y / SKY.get_height())
 	var extent := SKY.get_size() * scale_to_cover
 	canvas.draw_texture_rect(SKY, Rect2((viewport - extent) * 0.5, extent), false)
@@ -164,6 +171,8 @@ static func _flight_point(viewport: Vector2, t: float) -> Vector2:
 
 
 static func _star(canvas: CanvasItem, at: Vector2, radius: float, tint: Color) -> void:
+	if radius < 0.1:
+		return
 	var points := PackedVector2Array()
 	for i in 8:
 		var reach := radius if i % 2 == 0 else radius * 0.24
@@ -239,12 +248,13 @@ func paint_doors(canvas: CanvasItem, aperture: Rect2, elapsed: float, unit: floa
 
 
 func _paint_leaf(canvas: CanvasItem, leaf: Rect2, left: bool, lamp: float, unit: float) -> void:
-	canvas.draw_texture_rect_region(SHELL, leaf, DOOR_PLATE, Color("#e4cda8"))
+	var texel_scale := SHELL.get_size() / HULL_SOURCE
+	canvas.draw_texture_rect_region(SHELL, leaf, Rect2(DOOR_PLATE.position * texel_scale, DOOR_PLATE.size * texel_scale), Color("#e4cda8"))
 	var frame := leaf.grow(-3.0 * unit)
 	_panel(canvas, frame, Color("#41605a"), COPPER, 6, unit)
 	var plate := frame.grow(-3.5 * unit)
 	canvas.draw_texture_rect(_enamel, plate, false)
-	canvas.draw_texture_rect_region(SHELL, plate, DOOR_PAINT, Color(0.87, 0.84, 0.72, 0.21))
+	canvas.draw_texture_rect_region(SHELL, plate, Rect2(DOOR_PAINT.position * texel_scale, DOOR_PAINT.size * texel_scale), Color(0.87, 0.84, 0.72, 0.21))
 	canvas.draw_line(frame.position + Vector2(5, 2) * unit,
 		Vector2(frame.end.x - 5 * unit, frame.position.y + 2 * unit), Color("#d5b58b"), unit, true)
 	var bevel := frame.grow(-6.0 * unit)

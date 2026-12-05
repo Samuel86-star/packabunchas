@@ -1,0 +1,2542 @@
+{
+  "levels": [
+    {
+      "id": 1,
+      "sourceSha256": "604a25ab67cba1d796e215469e97868510c6366db39b4dfef1faa69639090bc5",
+      "witness": [
+        {
+          "type": "place",
+          "id": "B",
+          "x": 2,
+          "y": 1,
+          "z": 0
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "actions": [
+          {
+            "type": "place",
+            "id": "B",
+            "x": 1,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "place",
+            "id": "B",
+            "x": 2,
+            "y": 1,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "sourceSha256": "ee6e55cd90e2284335587dfd0c4e6df1ba93a333715c41f581774b4d10c0a943",
+      "witness": [
+        {
+          "type": "rotate",
+          "id": "B",
+          "axis": "Z"
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "actions": [
+          {
+            "type": "place",
+            "id": "B",
+            "x": 2,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "return",
+            "id": "B"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "sourceSha256": "695c6377ab2980026514702b65b4582db62c441b087785f91b30ca9650afe489",
+      "witness": [
+        {
+          "type": "rotate",
+          "id": "A",
+          "axis": "Z"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 1,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "actions": [
+          {
+            "type": "place",
+            "id": "A",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 1,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "return",
+            "id": "A"
+          },
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "A",
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "sourceSha256": "86a7c8636b76f885aabb62f67e545c641ca7212f118469163388b5110c2867fd",
+      "witness": [
+        {
+          "type": "place",
+          "id": "A",
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "actions": [
+          {
+            "type": "place",
+            "id": "A",
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 1,
+            "y": 1,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "place",
+            "id": "B",
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          {
+            "type": "trial"
+          }
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "sourceSha256": "ead8699683970ad51cabced2873f229727a8a7406622201fbf8d7f431ae42299",
+      "witness": [
+        {
+          "type": "rotate",
+          "id": "B",
+          "axis": "Z"
+        },
+        {
+          "type": "rotate",
+          "id": "B",
+          "axis": "Z"
+        },
+        {
+          "type": "rotate",
+          "id": "A",
+          "axis": "Z"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 2,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "actions": [
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "A",
+            "x": 2,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "return",
+            "id": "B"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "sourceSha256": "9652c0f857d24188f9ddc9350fffb189db607cda05bb626806819e560e46bde6",
+      "witness": [
+        {
+          "type": "rotate",
+          "id": "B",
+          "axis": "Z"
+        },
+        {
+          "type": "rotate",
+          "id": "B",
+          "axis": "Z"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 1,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "actions": [
+          {
+            "type": "place",
+            "id": "A",
+            "x": 1,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "place",
+            "id": "B",
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "Z"
+          },
+          {
+            "type": "trial"
+          }
+        ]
+      }
+    },
+    {
+      "id": 7,
+      "sourceSha256": "d72ada912dea908a82e6b5d540ed1a6e6c6f51acff8b5a294fdb0469f320a3bf",
+      "witness": [
+        {
+          "type": "place",
+          "id": "C",
+          "x": 2,
+          "y": 2,
+          "z": 0
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "actions": [
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "place",
+            "id": "C",
+            "x": 2,
+            "y": 2,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "sourceSha256": "bcbab45b66036b5cdfa990ee32f90ebd1759058d58546ce29966aa4260f9ee8f",
+      "witness": [
+        {
+          "type": "rotate",
+          "id": "A",
+          "axis": "Z"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        {
+          "type": "rotate",
+          "id": "B",
+          "axis": "Z"
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 2,
+          "y": 1,
+          "z": 0
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "actions": [
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "A",
+            "x": 2,
+            "y": 1,
+            "z": 0
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 1,
+            "y": 0,
+            "z": 1
+          },
+          {
+            "type": "place",
+            "id": "C",
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "return",
+            "id": "A"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          {
+            "type": "place",
+            "id": "C",
+            "x": 2,
+            "y": 1,
+            "z": 0
+          },
+          {
+            "type": "place",
+            "id": "A",
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ]
+      }
+    },
+    {
+      "id": 9,
+      "sourceSha256": "57346f28abee2274eba969cf9edbaeee9154dc1d73959683e76e01cae5de14ff",
+      "witness": [
+        {
+          "type": "rotate",
+          "id": "B",
+          "axis": "Z"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 1,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 2,
+          "z": 0
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "actions": [
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "A",
+            "x": 1,
+            "y": 1,
+            "z": 0
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "return",
+            "id": "A"
+          },
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "A",
+            "x": 1,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "place",
+            "id": "C",
+            "x": 0,
+            "y": 2,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ]
+      }
+    },
+    {
+      "id": 10,
+      "sourceSha256": "1e3e9e00c3e37406e068ab2a248003a63fd986004cfe350ed2ec8c4ec7061976",
+      "witness": [
+        {
+          "type": "place",
+          "id": "C",
+          "x": 2,
+          "y": 1,
+          "z": 1
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "actions": [
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "place",
+            "id": "C",
+            "x": 2,
+            "y": 1,
+            "z": 1
+          },
+          {
+            "type": "trial"
+          }
+        ],
+        "rejectedAction": {
+          "type": "place",
+          "id": "C",
+          "x": 2,
+          "y": 1,
+          "z": 0
+        }
+      }
+    },
+    {
+      "id": 11,
+      "sourceSha256": "208c9ebd4a6ef2e66b6285a53c61b296c903f8cf19e9c7051eea738289efe9cc",
+      "witness": [
+        {
+          "type": "rotate",
+          "id": "A",
+          "axis": "Z"
+        },
+        {
+          "type": "rotate",
+          "id": "A",
+          "axis": "Z"
+        },
+        {
+          "type": "rotate",
+          "id": "A",
+          "axis": "Z"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 1,
+          "y": 1,
+          "z": 0
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 1,
+          "y": 0,
+          "z": 1
+        },
+        {
+          "type": "rotate",
+          "id": "C",
+          "axis": "Z"
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "actions": [
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "A",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 2,
+            "y": 1,
+            "z": 1
+          },
+          {
+            "type": "rotate",
+            "id": "C",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "C",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "C",
+            "x": 0,
+            "y": 2,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "return",
+            "id": "A"
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 1,
+            "y": 0,
+            "z": 1
+          },
+          {
+            "type": "return",
+            "id": "C"
+          },
+          {
+            "type": "place",
+            "id": "A",
+            "x": 1,
+            "y": 1,
+            "z": 0
+          },
+          {
+            "type": "rotate",
+            "id": "C",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "C",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "C",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "C",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ]
+      }
+    },
+    {
+      "id": 12,
+      "sourceSha256": "2453f5d6ae9808a7861df9c681176b657ac233ddb92eb1caf3aa42fd4c4e0db4",
+      "witness": [
+        {
+          "type": "rotate",
+          "id": "A",
+          "axis": "Z"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 2,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "rotate",
+          "id": "C",
+          "axis": "Z"
+        },
+        {
+          "type": "rotate",
+          "id": "C",
+          "axis": "Z"
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 1,
+          "y": 2,
+          "z": 0
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "actions": [
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "A",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          {
+            "type": "rotate",
+            "id": "C",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "C",
+            "x": 2,
+            "y": 1,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "return",
+            "id": "B"
+          },
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "Z"
+          },
+          {
+            "type": "return",
+            "id": "C"
+          },
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 2,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "rotate",
+            "id": "C",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "C",
+            "x": 1,
+            "y": 2,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ]
+      }
+    },
+    {
+      "id": 13,
+      "sourceSha256": "8cb6695b370f787c49787a136caa84b20ced026e9f423242f4beb44972237312",
+      "witness": [
+        {
+          "type": "rotate",
+          "id": "B",
+          "axis": "Z"
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "actions": [
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "A",
+            "x": 2,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "return",
+            "id": "A"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "A",
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          {
+            "type": "trial"
+          }
+        ]
+      }
+    },
+    {
+      "id": 14,
+      "sourceSha256": "958d72247956a3e0dd58ba09f53b8086f621d8177d10e7f173ca3f12e22a073e",
+      "witness": [
+        {
+          "type": "rotate",
+          "id": "B",
+          "axis": "Z"
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "actions": [
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "return",
+            "id": "B"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ]
+      }
+    },
+    {
+      "id": 15,
+      "sourceSha256": "3331b6a15255caab61e1f3f7dd7204211cbc6acd0fd76a45845bc063cfd4579f",
+      "witness": [
+        {
+          "type": "rotate",
+          "id": "B",
+          "axis": "Z"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 0,
+          "y": 2,
+          "z": 1
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "actions": [
+          {
+            "type": "place",
+            "id": "A",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 2,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "return",
+            "id": "B"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 0,
+            "y": 2,
+            "z": 1
+          },
+          {
+            "type": "trial"
+          }
+        ]
+      }
+    },
+    {
+      "id": 16,
+      "sourceSha256": "039939b5bec79a9c58cdf7b109e42e9a6e775f6631968b7d916e001a0378f701",
+      "witness": [
+        {
+          "type": "place",
+          "id": "B",
+          "x": 1,
+          "y": 0,
+          "z": 1
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "actions": [
+          {
+            "type": "place",
+            "id": "B",
+            "x": 1,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "place",
+            "id": "B",
+            "x": 1,
+            "y": 0,
+            "z": 1
+          },
+          {
+            "type": "trial"
+          }
+        ]
+      }
+    },
+    {
+      "id": 17,
+      "sourceSha256": "9c08f67de36796c91542a2eb57f17546e0bcaa3cf71b759b34f3d55e21c49c95",
+      "witness": [
+        {
+          "type": "place",
+          "id": "B",
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "rotate",
+          "id": "A",
+          "axis": "Z"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "actions": [
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "A",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "return",
+            "id": "B"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ]
+      }
+    },
+    {
+      "id": 18,
+      "sourceSha256": "08a604c88afe4652f904f3405ea16afa268684841227f9781ea0508a17ecc1d1",
+      "witness": [
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 0,
+          "y": 2,
+          "z": 0
+        },
+        {
+          "type": "rotate",
+          "id": "A",
+          "axis": "Z"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "actions": [
+          {
+            "type": "place",
+            "id": "C",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 2,
+            "y": 1,
+            "z": 0
+          },
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "A",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "place",
+            "id": "B",
+            "x": 0,
+            "y": 2,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ]
+      }
+    },
+    {
+      "id": 19,
+      "sourceSha256": "84d9857a6a02f1ca72e9c3b82003d6555a7982a995be9be40479b2c1ba95e454",
+      "witness": [
+        {
+          "type": "rotate",
+          "id": "B",
+          "axis": "Y"
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "actions": [
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Y"
+          },
+          {
+            "type": "trial"
+          }
+        ]
+      }
+    },
+    {
+      "id": 20,
+      "sourceSha256": "5be602a235dbb96ae4719233497810e82d280994d25bd0f3ffa98165b6078184",
+      "witness": [
+        {
+          "type": "rotate",
+          "id": "B",
+          "axis": "X"
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 1,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "actions": [
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Y"
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 1,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "return",
+            "id": "B"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "X"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 1,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ]
+      }
+    },
+    {
+      "id": 21,
+      "sourceSha256": "035650dde2e13ef3453576b74cdc820187d809658a6c25c2a80038d27f7f1aa6",
+      "witness": [
+        {
+          "type": "rotate",
+          "id": "A",
+          "axis": "X"
+        },
+        {
+          "type": "rotate",
+          "id": "A",
+          "axis": "X"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "rotate",
+          "id": "B",
+          "axis": "Y"
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "actions": [
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "X"
+          },
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "X"
+          },
+          {
+            "type": "place",
+            "id": "A",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 2,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "return",
+            "id": "B"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Y"
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          {
+            "type": "trial"
+          }
+        ]
+      }
+    },
+    {
+      "id": 22,
+      "sourceSha256": "224c45cfc5ba32a40afef7514ea5b7f4dc6e0f93e3085adba9e43ee275de16a7",
+      "witness": [
+        {
+          "type": "rotate",
+          "id": "B",
+          "axis": "Y"
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 0,
+          "y": 1,
+          "z": 1
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "actions": [
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Y"
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 0,
+            "y": 1,
+            "z": 1
+          },
+          {
+            "type": "trial"
+          }
+        ],
+        "rejectedAction": {
+          "type": "place",
+          "id": "B",
+          "x": 1,
+          "y": 1,
+          "z": 0
+        }
+      }
+    },
+    {
+      "id": 23,
+      "sourceSha256": "2ef67b453d34b4a71e3b856be4e205aaeabe75c97e3ded5869c6f7ea9d46671d",
+      "witness": [
+        {
+          "type": "rotate",
+          "id": "B",
+          "axis": "Y"
+        },
+        {
+          "type": "rotate",
+          "id": "B",
+          "axis": "Y"
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        {
+          "type": "rotate",
+          "id": "A",
+          "axis": "X"
+        },
+        {
+          "type": "rotate",
+          "id": "A",
+          "axis": "X"
+        },
+        {
+          "type": "rotate",
+          "id": "A",
+          "axis": "Y"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "actions": [
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "X"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 1,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "X"
+          },
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "X"
+          },
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "Y"
+          },
+          {
+            "type": "place",
+            "id": "A",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "return",
+            "id": "B"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "X"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "X"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "X"
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ]
+      }
+    },
+    {
+      "id": 24,
+      "sourceSha256": "618fa1c7c56959f0e5708e30014912812fd47aa053e9bc6f79f162e7cc69f2b8",
+      "witness": [
+        {
+          "type": "rotate",
+          "id": "A",
+          "axis": "X"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 2,
+          "y": 1,
+          "z": 1
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 0,
+          "y": 1,
+          "z": 1
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "actions": [
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "X"
+          },
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "A",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "place",
+            "id": "C",
+            "x": 2,
+            "y": 1,
+            "z": 1
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 2,
+            "y": 0,
+            "z": 1
+          },
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "return",
+            "id": "B"
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 0,
+            "y": 1,
+            "z": 1
+          },
+          {
+            "type": "trial"
+          }
+        ]
+      }
+    },
+    {
+      "id": 25,
+      "sourceSha256": "9c3062777d7078bd6cd109e60949582103850e1011ea5457c71f61671420d2ad",
+      "witness": [
+        {
+          "type": "rotate",
+          "id": "A",
+          "axis": "Y"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 0,
+          "y": 1,
+          "z": 1
+        },
+        {
+          "type": "rotate",
+          "id": "B",
+          "axis": "X"
+        },
+        {
+          "type": "rotate",
+          "id": "B",
+          "axis": "X"
+        },
+        {
+          "type": "rotate",
+          "id": "B",
+          "axis": "Z"
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 2,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "claim": "桥座留在初始位置，另一件合法安装，但双路未通。只允许桥座原锚点转向仍无完整解；移动桥座后恢复。",
+        "actions": [
+          {
+            "type": "place",
+            "id": "B",
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "Y"
+          },
+          {
+            "type": "return",
+            "id": "B"
+          },
+          {
+            "type": "place",
+            "id": "A",
+            "x": 0,
+            "y": 1,
+            "z": 1
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "X"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "X"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 2,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ]
+      }
+    },
+    {
+      "id": 26,
+      "sourceSha256": "17113cdbc2a623c46256955b3d4e15635f79677eb88560c10c1c5a44541a08b2",
+      "witness": [
+        {
+          "type": "rotate",
+          "id": "A",
+          "axis": "Z"
+        },
+        {
+          "type": "rotate",
+          "id": "A",
+          "axis": "Z"
+        },
+        {
+          "type": "rotate",
+          "id": "B",
+          "axis": "X"
+        },
+        {
+          "type": "rotate",
+          "id": "B",
+          "axis": "X"
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "claim": "两件全数安装且只有单向叠格，上桥仍有缺口。恢复形成两列上下归属相反的成功盘。",
+        "actions": [
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "X"
+          },
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "return",
+            "id": "B"
+          },
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "X"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "X"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "X"
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ]
+      }
+    },
+    {
+      "id": 27,
+      "sourceSha256": "1c08c26ba2a8302d2dfeae58b1e38df6e35770463a01e0ad026ce544181c1fed",
+      "witness": [
+        {
+          "type": "rotate",
+          "id": "B",
+          "axis": "Y"
+        },
+        {
+          "type": "return",
+          "id": "A"
+        },
+        {
+          "type": "rotate",
+          "id": "B",
+          "axis": "Y"
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 1,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "rotate",
+          "id": "A",
+          "axis": "Y"
+        },
+        {
+          "type": "rotate",
+          "id": "A",
+          "axis": "Z"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 0,
+          "y": 1,
+          "z": 1
+        },
+        {
+          "type": "rotate",
+          "id": "C",
+          "axis": "X"
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "claim": "两预置上帽左右镜像；补短扣后上桥接通，偏脚却截断下路。破除镜像后恢复。",
+        "actions": [
+          {
+            "type": "place",
+            "id": "C",
+            "x": 1,
+            "y": 0,
+            "z": 1
+          },
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "return",
+            "id": "A"
+          },
+          {
+            "type": "return",
+            "id": "C"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Y"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Y"
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 1,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "Y"
+          },
+          {
+            "type": "rotate",
+            "id": "A",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "A",
+            "x": 0,
+            "y": 1,
+            "z": 1
+          },
+          {
+            "type": "rotate",
+            "id": "C",
+            "axis": "X"
+          },
+          {
+            "type": "place",
+            "id": "C",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ]
+      }
+    },
+    {
+      "id": 28,
+      "sourceSha256": "ee5b2b71c91f053ef0e734ab0dbfaeea9dcd2275c4bb43ca8bc9a4f1efc05d41",
+      "witness": [
+        {
+          "type": "rotate",
+          "id": "B",
+          "axis": "Y"
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 2,
+          "y": 1,
+          "z": 0
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "claim": "两预置均保留原姿态，末件合法放下仍失败。保留中央桥钉，翻修五格桥件后恢复。",
+        "actions": [
+          {
+            "type": "place",
+            "id": "C",
+            "x": 1,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "place",
+            "id": "C",
+            "x": 2,
+            "y": 1,
+            "z": 0
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Y"
+          },
+          {
+            "type": "trial"
+          }
+        ]
+      }
+    },
+    {
+      "id": 29,
+      "sourceSha256": "069c4a21c100e0b20a441c2fb39502d325bed482a1c473fbb1043f118be77c25",
+      "witness": [
+        {
+          "type": "rotate",
+          "id": "B",
+          "axis": "X"
+        },
+        {
+          "type": "rotate",
+          "id": "B",
+          "axis": "Z"
+        },
+        {
+          "type": "rotate",
+          "id": "B",
+          "axis": "Z"
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 2,
+          "y": 1,
+          "z": 1
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "claim": "南北口均空，三件合法、上桥相通，A/B异主叠格且C同时接两檐，但B夹死东侧转弯口，西侧也被桥脚截断。固定A/B只改C无解；保留A/C只翻B并同锚点放回可恢复。",
+        "actions": [
+          {
+            "type": "place",
+            "id": "B",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "place",
+            "id": "A",
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          {
+            "type": "place",
+            "id": "C",
+            "x": 2,
+            "y": 1,
+            "z": 1
+          },
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "return",
+            "id": "B"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "X"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ]
+      }
+    },
+    {
+      "id": 30,
+      "sourceSha256": "2af6da734a3a07c7bc0b79a83be73210cf4f367618acb31e4c60c04116688176",
+      "witness": [
+        {
+          "type": "rotate",
+          "id": "B",
+          "axis": "X"
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "rotate",
+          "id": "C",
+          "axis": "X"
+        },
+        {
+          "type": "rotate",
+          "id": "C",
+          "axis": "Y"
+        },
+        {
+          "type": "rotate",
+          "id": "C",
+          "axis": "Y"
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 2,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "trial"
+        }
+      ],
+      "counterexample": {
+        "claim": "中心扣保持，两个短翼采用相同朝向平移摆放，两路未同时通过；恢复为半周相望的成功盘。",
+        "actions": [
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "X"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Y"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Y"
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 0,
+            "y": 2,
+            "z": 0
+          },
+          {
+            "type": "rotate",
+            "id": "C",
+            "axis": "X"
+          },
+          {
+            "type": "rotate",
+            "id": "C",
+            "axis": "Y"
+          },
+          {
+            "type": "rotate",
+            "id": "C",
+            "axis": "Y"
+          },
+          {
+            "type": "rotate",
+            "id": "C",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "C",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ],
+        "recovery": [
+          {
+            "type": "return",
+            "id": "B"
+          },
+          {
+            "type": "rotate",
+            "id": "C",
+            "axis": "X"
+          },
+          {
+            "type": "rotate",
+            "id": "C",
+            "axis": "X"
+          },
+          {
+            "type": "rotate",
+            "id": "C",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "C",
+            "x": 2,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "rotate",
+            "id": "B",
+            "axis": "Z"
+          },
+          {
+            "type": "place",
+            "id": "B",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "type": "trial"
+          }
+        ]
+      }
+    }
+  ],
+  "isolated": []
+}

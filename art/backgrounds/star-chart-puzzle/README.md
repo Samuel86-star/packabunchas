@@ -16,3 +16,7 @@
 320／390 两档原图的灯体视觉宽度为 69／92 逻辑 px。带微信原生胶囊的静态校验位置把灯体移到胶囊左方，留 7 px，胶囊区域的光罩与灯体合成影响为零。常规静态回拼采用锚定稿的右侧挂点。背景、灯与 UI 都是独立层，胶囊由宿主承载。
 
 [净底源](source/desk-ambient.png) · [黄铜灯体源](source/lamp-brass.png) · [生成提示](source/prompts.md) · [导出配方](source/build.py) · [双尺寸回拼及检验](../../concepts/star-chart-puzzle/board/README.md)
+
+## 视觉参考与实际生成输入
+
+[生成时视觉方向记录](source/visual-direction.json)保留原三张参考的路径、字节数、SHA-256及尺寸；这些图用于当时美术方向，不是离线背景构建器的像素输入。其路径上的后续版本不回写旧指纹，也不冒充本次生成输入。当前背景／灯体来自 `source/desk-ambient.png` 与 `source/lamp-brass.png`，构建器、源图、产物及视觉方向记录本身继续逐项强校验。清单中的 `sourceRecipe` 是产物生成时配方；旧配方由既有 `signed-sources.json` 映射到不可变文本记录。

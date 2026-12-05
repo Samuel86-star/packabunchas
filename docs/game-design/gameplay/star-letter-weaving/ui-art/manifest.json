@@ -27,18 +27,14 @@
           "sha256": "d3cc78f8dd53f2807b72f3ed347fdef35165bf579009e25d677d4acca14cb83d",
           "width": 853,
           "height": 1844
-        },
-        {
-          "file": "docs/game-design/shared/gameplay-ui-master/five-gameplay-sheet.png",
-          "bytes": 2358643,
-          "sha256": "7470077cad3f08d136f1f835a176d98c0f7061cd074409b198ccd7ae56d3a4cf",
-          "width": 1897,
-          "height": 829
         }
       ],
       "promptEntry": "weaving-board",
       "currentRefinement": "../../../../../assets/art/reference/gameplay-ui-master/concept-prompts.json",
-      "nativeViewportVerified": false
+      "nativeViewportVerified": false,
+      "retiredInputSha256": [
+        "7470077cad3f08d136f1f835a176d98c0f7061cd074409b198ccd7ae56d3a4cf"
+      ]
     },
     {
       "title": "星讯编织 · 九张开局收纳",

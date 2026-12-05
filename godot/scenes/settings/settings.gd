@@ -18,7 +18,7 @@ const ACTION_ART := {
 	&"restart": preload("res://assets/settings-restart.png"),
 	&"resume": preload("res://assets/settings-resume.png"),
 }
-enum Mode { BROWSE, NOTICE, PACKING, ROUTE, RESTART, CHART }
+enum Mode { BROWSE, NOTICE, ROUTE, RESTART, BOARD }
 
 @export var body_font: Font
 @export var title_font: Font
@@ -46,9 +46,12 @@ func _ready() -> void:
 	add_child(backdrop)
 	move_child(backdrop, _card.get_index())
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	backdrop.pressed.connect(func():
-		if _mode in [Mode.BROWSE, Mode.NOTICE]:
-			dismiss_requested.emit())
+	# The backdrop spans the whole viewport, even when a captured press ends on paper.
+	backdrop.gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseButton or event is InputEventScreenTouch:
+			if not event.pressed and _card.get_global_rect().has_point(backdrop.get_global_transform() * event.position):
+				event.canceled = true)
+	backdrop.pressed.connect(request_back)
 	_card.draw.connect(_paint_card)
 	for index in KEYS.size():
 		var row := _add_target(KEYS[index], LABELS[index], Rect2(15, 63 + 52 * index, 230, 44))
@@ -85,13 +88,10 @@ func _add_target(id: StringName, label: String, bounds: Rect2) -> Button:
 
 func fit(safe: Rect2, unit: float) -> void:
 	var width_limit := 420.0 * unit
-	if _mode in [Mode.BROWSE, Mode.ROUTE, Mode.CHART]:
-		# A large portrait preview can grow with the dock. Short, wide
-		# windows and phone-size views still use the original width limit.
+	if _mode != Mode.NOTICE:
+		# Menus and their confirmation cards share a width, including in tall previews.
 		var room := safe.size / (PHONE_REFERENCE * unit)
 		width_limit *= 1.0 + 0.28 * maxf(0.0, minf(room.x, room.y) - 1.0)
-	elif _mode in [Mode.PACKING, Mode.RESTART]:
-		width_limit = CARD_SIZE.x * unit
 	var factor := minf(minf(width_limit, safe.size.x - 32.0 * unit) / CARD_SIZE.x,
 		(safe.size.y - 16.0 * unit) / _card.size.y)
 	_card.scale = Vector2.ONE * maxf(0.01, factor)
@@ -105,6 +105,11 @@ func open_settings(values: Array[bool], forced_reduction: bool) -> void:
 	_open_preferences(Mode.BROWSE, values, forced_reduction)
 
 
+func action_available(id: StringName) -> bool:
+	var button: Button = _actions.get(id)
+	return button != null and button.is_visible_in_tree() and not button.disabled
+
+
 func return_game_width() -> float:
 	return _actions[&"resume"].get_global_rect().size.x
 
@@ -113,12 +118,8 @@ func open_route(values: Array[bool], forced_reduction: bool) -> void:
 	_open_preferences(Mode.ROUTE, values, forced_reduction)
 
 
-func open_packing(values: Array[bool], forced_reduction: bool) -> void:
-	_open_preferences(Mode.PACKING, values, forced_reduction)
-
-
-func open_chart(values: Array[bool], forced_reduction: bool) -> void:
-	_open_preferences(Mode.CHART, values, forced_reduction)
+func open_board(values: Array[bool], forced_reduction: bool) -> void:
+	_open_preferences(Mode.BOARD, values, forced_reduction)
 
 
 func _open_preferences(mode: Mode, values: Array[bool], forced_reduction: bool) -> void:
@@ -153,11 +154,13 @@ func open_chart_restart(level: String, placed: int, total: int) -> void:
 
 func _set_mode(mode: Mode) -> void:
 	_mode = mode
-	var play_menu := mode in [Mode.PACKING, Mode.CHART]
+	var play_menu := mode == Mode.BOARD
 	var game_menu := play_menu or mode == Mode.ROUTE
 	_card.size.y = 331.0 if game_menu else CARD_SIZE.y
 	if mode == Mode.BROWSE:
 		_card.size.y = 294.0
+	elif mode == Mode.RESTART:
+		_card.size.y = 225.0 # Leave 20 units of paper below the confirmation buttons.
 	for row in _rows:
 		row.visible = mode == Mode.BROWSE or game_menu
 	_close.visible = mode == Mode.NOTICE
@@ -203,7 +206,7 @@ func _paint_card() -> void:
 	PaperDialog.surface(_card, Rect2(Vector2.ZERO, _card.size))
 	var title := "设置"
 	match _mode:
-		Mode.PACKING, Mode.ROUTE, Mode.CHART: title = "菜单"
+		Mode.ROUTE, Mode.BOARD: title = "菜单"
 		Mode.RESTART: title = "重玩本关"
 		Mode.NOTICE: title = _notice_title
 	var title_center := Vector2(_card.size.x / 2.0, 29)

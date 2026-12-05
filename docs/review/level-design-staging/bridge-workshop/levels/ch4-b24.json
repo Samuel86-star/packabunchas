@@ -1,0 +1,215 @@
+{
+  "id": "bridge:24",
+  "rulesVersion": "bridge-voxel-1",
+  "revision": 1,
+  "bounds": [
+    3,
+    3,
+    2
+  ],
+  "routes": [
+    {
+      "key": "lower",
+      "z": 0,
+      "start": [
+        1,
+        0
+      ],
+      "end": [
+        1,
+        2
+      ],
+      "solid": false
+    },
+    {
+      "key": "upper",
+      "z": 1,
+      "start": [
+        0,
+        1
+      ],
+      "end": [
+        2,
+        1
+      ],
+      "solid": true
+    }
+  ],
+  "pieces": {
+    "A": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        1,
+        1,
+        2
+      ],
+      [
+        2,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        1
+      ],
+      [
+        2,
+        0,
+        2
+      ],
+      [
+        2,
+        1,
+        2
+      ]
+    ],
+    "B": [
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "C": [
+      [
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "initial": {
+    "poses": {},
+    "turns": {
+      "A": 0,
+      "B": 0,
+      "C": 0
+    }
+  },
+  "localId": "ch4-b24",
+  "title": "缺角朝天",
+  "difficulty": "D4",
+  "witness": [
+    {
+      "type": "rotate",
+      "id": "A",
+      "axis": "X"
+    },
+    {
+      "type": "place",
+      "id": "A",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "type": "place",
+      "id": "C",
+      "x": 2,
+      "y": 1,
+      "z": 1
+    },
+    {
+      "type": "place",
+      "id": "B",
+      "x": 0,
+      "y": 1,
+      "z": 1
+    },
+    {
+      "type": "trial"
+    }
+  ],
+  "counterexample": {
+    "actions": [
+      {
+        "type": "rotate",
+        "id": "A",
+        "axis": "X"
+      },
+      {
+        "type": "rotate",
+        "id": "A",
+        "axis": "Z"
+      },
+      {
+        "type": "rotate",
+        "id": "A",
+        "axis": "Z"
+      },
+      {
+        "type": "place",
+        "id": "A",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      {
+        "type": "place",
+        "id": "C",
+        "x": 2,
+        "y": 1,
+        "z": 1
+      },
+      {
+        "type": "place",
+        "id": "B",
+        "x": 2,
+        "y": 0,
+        "z": 1
+      },
+      {
+        "type": "trial"
+      }
+    ],
+    "recovery": [
+      {
+        "type": "return",
+        "id": "B"
+      },
+      {
+        "type": "place",
+        "id": "B",
+        "x": 0,
+        "y": 1,
+        "z": 1
+      },
+      {
+        "type": "trial"
+      }
+    ]
+  },
+  "hints": {
+    "observation": "看看托盘里的两枚短檐，哪段厚肩能把它们接到同一条绕路上？",
+    "relation": "中间留空也能过桥，厚肩要接住两截短檐共同朝向的外角。",
+    "stepText": "握住托盘里的厚肩，让原来朝南的一面翻到上面，把两枚短檐之间的外侧桥段展开。",
+    "action": {
+      "type": "rotate",
+      "id": "A",
+      "axis": "X"
+    }
+  },
+  "hintScope": "initial-state-only",
+  "optimal": "unproven",
+  "humanPlaytest": "not-run"
+}

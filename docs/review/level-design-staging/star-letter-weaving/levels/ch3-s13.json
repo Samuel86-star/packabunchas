@@ -1,0 +1,357 @@
+{
+  "id": "signal:13",
+  "localId": "S13",
+  "title": "三格全同也不合法",
+  "difficulty": "D1",
+  "rulesVersion": 1,
+  "levelVersion": 1,
+  "deck": {
+    "A": [
+      2,
+      3,
+      0,
+      4,
+      3,
+      2
+    ],
+    "B": [
+      3,
+      2,
+      0,
+      5,
+      1,
+      1
+    ],
+    "C": [
+      1,
+      1,
+      4,
+      0,
+      2,
+      0
+    ],
+    "D": [
+      0,
+      4,
+      4,
+      3,
+      0,
+      0
+    ],
+    "E": [
+      5,
+      3,
+      4,
+      2,
+      0,
+      4
+    ],
+    "F": [
+      1,
+      3,
+      0,
+      2,
+      0,
+      4
+    ],
+    "G": [
+      5,
+      2,
+      5,
+      1,
+      2,
+      1
+    ],
+    "H": [
+      2,
+      1,
+      3,
+      4,
+      2,
+      3
+    ],
+    "I": [
+      1,
+      2,
+      0,
+      3,
+      0,
+      0
+    ]
+  },
+  "initialPoses": {
+    "G": {
+      "x": 0,
+      "y": 0,
+      "r": 0
+    },
+    "H": {
+      "x": 0,
+      "y": 3,
+      "r": 0
+    },
+    "A": {
+      "x": 0,
+      "y": 6,
+      "r": 0
+    },
+    "B": {
+      "x": 0,
+      "y": 9,
+      "r": 0
+    },
+    "C": {
+      "x": 0,
+      "y": 12,
+      "r": 0
+    }
+  },
+  "expectedTopology": "chain",
+  "witness": [
+    {
+      "type": "rotate",
+      "id": "D"
+    },
+    {
+      "type": "place",
+      "id": "D",
+      "x": 2,
+      "y": 13
+    },
+    {
+      "type": "rotate",
+      "id": "F"
+    },
+    {
+      "type": "place",
+      "id": "F",
+      "x": 5,
+      "y": 13
+    },
+    {
+      "type": "read"
+    }
+  ],
+  "extraReplays": [],
+  "counterexamples": [
+    {
+      "id": "three-equal-contacts",
+      "actions": [
+        {
+          "type": "place",
+          "id": "D",
+          "x": 20,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "I",
+          "x": 2,
+          "y": 12
+        },
+        {
+          "type": "read"
+        }
+      ],
+      "expected": {
+        "layer": "length",
+        "count": 7,
+        "badSeams": 1,
+        "connected": false,
+        "pair": [
+          "C",
+          "I"
+        ],
+        "contacts": 3,
+        "matches": 3
+      },
+      "recovery": [
+        {
+          "type": "return",
+          "id": "D"
+        },
+        {
+          "type": "return",
+          "id": "I"
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 2,
+          "y": 13
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "x": 5,
+          "y": 13
+        },
+        {
+          "type": "read"
+        }
+      ]
+    },
+    {
+      "id": "learned-first-pair-decoy",
+      "actions": [
+        {
+          "type": "place",
+          "id": "F",
+          "x": 20,
+          "y": 0
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 2,
+          "y": 13
+        },
+        {
+          "type": "read"
+        }
+      ],
+      "expected": {
+        "layer": "symbol",
+        "count": 7,
+        "badSeams": 1,
+        "connected": false,
+        "pair": [
+          "C",
+          "E"
+        ],
+        "contacts": 2,
+        "matches": 1
+      },
+      "recovery": [
+        {
+          "type": "return",
+          "id": "F"
+        },
+        {
+          "type": "return",
+          "id": "E"
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 2,
+          "y": 13
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "x": 5,
+          "y": 13
+        },
+        {
+          "type": "read"
+        }
+      ]
+    }
+  ],
+  "discards": [
+    {
+      "id": "I",
+      "role": "three-cell",
+      "pair": [
+        "C",
+        "I"
+      ],
+      "actions": [
+        {
+          "type": "place",
+          "id": "D",
+          "x": 20,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "I",
+          "x": 2,
+          "y": 12
+        }
+      ],
+      "contacts": 3,
+      "matches": 3
+    },
+    {
+      "id": "E",
+      "role": "first-pair",
+      "pair": [
+        "C",
+        "E"
+      ],
+      "actions": [
+        {
+          "type": "place",
+          "id": "F",
+          "x": 20,
+          "y": 0
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 2,
+          "y": 13
+        }
+      ],
+      "contacts": 2,
+      "matches": 1
+    }
+  ],
+  "opening": {
+    "anchorIds": null,
+    "authorFirstId": "D"
+  },
+  "hints": {
+    "observe": "沿着贴住的边数一遍，两张纸卡实际碰到了几格？",
+    "relation": "接缝必须恰好两格；三格全同仍先报接触长度。",
+    "action": "收回 I，把 D 顺转后接在 C 右下，再接 F；见证不得留下三格缝。"
+  },
+  "evidence": {
+    "status": "candidate",
+    "solvability": "witness",
+    "necessity": "unproven",
+    "optimality": "unproven",
+    "humanPlaytest": "not-run"
+  },
+  "evidenceBoundary": "真实规则回放证明作者见证可解；弃牌死路只覆盖所记录的六张陷阱态及仅新增卡的扩展。未证明最短步数、唯一牌组、唯一拓扑或真人理解。空纸首对的完整枚举与设计锚点预算分别报告。",
+  "viewportCheck": {
+    "width": 320,
+    "height": 568,
+    "boardWidth": 280,
+    "boardHeight": 254,
+    "trayPageSize": 3,
+    "initialAnchorIds": [
+      "G",
+      "H",
+      "A",
+      "B",
+      "C"
+    ]
+  }
+}

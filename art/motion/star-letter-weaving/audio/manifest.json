@@ -4,27 +4,32 @@
   "assets": [
     {
       "file": "seam_chime.wav",
-      "durationSeconds": 0.51,
+      "durationSeconds": 0.58,
       "description": "五音递增铜片琴，短击与金属余韵",
-      "sha256": "059dc1d2335a8fbed938327ed0cde3f41e55f10cafca51ef7037e0e4a7a61e15"
+      "sha256": "7d713a7b451b4fcd93de162edd1974dc29dca6e106020db57132a7b9838cbdd3",
+      "bytes": 55724
     },
     {
       "file": "gather_breath.wav",
-      "durationSeconds": 0.099,
+      "durationSeconds": 0.14,
       "description": "星风吸气，末端留静默后再入铜钟",
-      "sha256": "679c7acee59ad2c36ba3d7c496b92e9a5b10911aded3d53d03db1e46f61be34e"
+      "sha256": "398bc1a64fa189a7bcff07a0d660981a55c67589d8034c0b4787449a9b5bd578",
+      "bytes": 13484
     },
     {
       "file": "seal_resonance.wav",
-      "durationSeconds": 0.73,
+      "durationSeconds": 0.88,
       "description": "低音铜钟三和弦与自然衰减",
-      "sha256": "43438a846b1d0594175ac742c8d776ca2cb72bd97e6f0b5d0fcb95d1f7f11999"
+      "sha256": "e6b0797571f8feead43418dccb107387b1ca7eab4fa3b970b7e3c313c101f336",
+      "bytes": 84524
     },
     {
       "file": "paper_foley.wav",
       "durationSeconds": 0.49,
       "description": "分段颗粒摩擦模拟纸纤维抽动",
-      "sha256": "89d43ee6c1667255ec1d2f033a9945442a930fb2ce7b260dd2b3c0baa7b8e0f7"
+      "sha256": "11c6cb94ac77cf5ea2bf417cb1056329774e908a3e1c34979a7e49bbfe1b996d",
+      "bytes": 47084
     }
-  ]
+  ],
+  "provenance": "art/audio/build_storybook_audio.py — MuseScore_General.sf3 (MIT) + Kenney Interface Sounds (CC0); see art/audio/LICENSES.md"
 }

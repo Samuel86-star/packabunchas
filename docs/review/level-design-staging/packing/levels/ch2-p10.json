@@ -1,0 +1,277 @@
+{
+  "id": 10,
+  "localId": "P10",
+  "version": 1,
+  "chapterId": 2,
+  "title": "这次不用转",
+  "difficulty": "D2",
+  "optimal": "unproven",
+  "instruction": "先读重型 H 的初始朝向。船舱右上方已经能接住它的长边和下方转角。",
+  "lesson": "先读重型 H 的初始朝向。船舱右上方已经能接住它的长边和下方转角。",
+  "width": 4,
+  "height": 3,
+  "board": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      2
+    ]
+  ],
+  "pieces": [
+    {
+      "id": "A",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ]
+    },
+    {
+      "id": "B",
+      "cells": [
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ]
+    },
+    {
+      "id": "H",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ],
+      "heavy": true
+    }
+  ],
+  "solution": {
+    "A": {
+      "x": 0,
+      "y": 0,
+      "r": 0
+    },
+    "B": {
+      "x": 0,
+      "y": 1,
+      "r": 0
+    },
+    "H": {
+      "x": 1,
+      "y": 0,
+      "r": 0
+    }
+  },
+  "witness": [
+    {
+      "type": "place",
+      "id": "H",
+      "x": 1,
+      "y": 0
+    },
+    {
+      "type": "place",
+      "id": "B",
+      "x": 0,
+      "y": 1
+    },
+    {
+      "type": "place",
+      "id": "A",
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "counterexamples": [
+    {
+      "id": "legal-heavy-one-cell-too-far-left",
+      "actions": [
+        {
+          "type": "place",
+          "id": "H",
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "expected": {
+        "category": "legal-misstep",
+        "setupLength": 0,
+        "effect": "static-continuation-unsat"
+      },
+      "recovery": [
+        {
+          "type": "place",
+          "id": "H",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "note": "H 左移一格能放下，余格无法用另两块填完"
+    },
+    {
+      "id": "geometry-heavy-overhangs-rim",
+      "actions": [
+        {
+          "type": "place",
+          "id": "H",
+          "x": 2,
+          "y": 0,
+          "accepted": false
+        }
+      ],
+      "expected": {
+        "category": "geometry-rejection",
+        "reason": "missing-board-cell",
+        "piece": "H",
+        "pureMissing": true
+      },
+      "recovery": [
+        {
+          "type": "place",
+          "id": "H",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "note": "H 右移一格有格子超出船舱边界"
+    }
+  ],
+  "hints": {
+    "L1": "把 H 的长边放到顶排，比较哪个朝向能留下底部连通空位。",
+    "L2": "保持 H 的朝向，放到 (1,0)。"
+  },
+  "evidence": {
+    "status": "candidate",
+    "solvability": "witness",
+    "necessity": "unproven",
+    "optimality": "unproven",
+    "humanPlaytest": "not-run",
+    "visual": "not-run"
+  },
+  "evidenceBoundary": "使用暂存区 Node 规则模型回放，合法满载即可完成。动作数为见证上界。真人、视觉和 Godot 原生未运行。",
+  "cabin": {
+    "x": 0,
+    "y": 0,
+    "size": 3
+  }
+}

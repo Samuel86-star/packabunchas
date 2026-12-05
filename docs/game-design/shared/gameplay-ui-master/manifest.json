@@ -1,60 +1,9 @@
 {
-  "kind": "imagegen-ui-comparison-proposal",
-  "visualMaster": {
-    "path": "assets/art/reference/gameplay-ui-master/references/weaving.png",
-    "bytes": 2333177,
-    "sha256": "d3cc78f8dd53f2807b72f3ed347fdef35165bf579009e25d677d4acca14cb83d",
-    "width": 853,
-    "height": 1844
-  },
-  "references": [
-    {
-      "path": "assets/art/reference/gameplay-ui-master/references/weaving.png",
-      "bytes": 2333177,
-      "sha256": "d3cc78f8dd53f2807b72f3ed347fdef35165bf579009e25d677d4acca14cb83d",
-      "width": 853,
-      "height": 1844
-    },
-    {
-      "path": "assets/art/journal-source/play/star-chart-puzzle/ui-reference.png",
-      "bytes": 2712646,
-      "sha256": "0c704275a8cba65fa40486c5275434a682829ba8e99b8eea3a0f749cb3a1a6f5",
-      "width": 852,
-      "height": 1846
-    },
-    {
-      "path": "assets/art/reference/gameplay-ui-master/references/packing.png",
-      "bytes": 2223923,
-      "sha256": "b0111ae00d6ee9db8e4c139ab71e660cdb14f6c5972aa7a26439091a2c6cccb1",
-      "width": 853,
-      "height": 1844
-    },
-    {
-      "path": "assets/art/reference/gameplay-ui-master/references/bridge.png",
-      "bytes": 2464184,
-      "sha256": "63d6aaa632264c2f82e27121d61d20cba75d631c3436301f2a13705c419f7796",
-      "width": 853,
-      "height": 1844
-    },
-    {
-      "path": "assets/art/reference/gameplay-ui-master/references/convoy.png",
-      "bytes": 2546471,
-      "sha256": "f0c0ade826b90239ca3f43cd2c035f4652e3b3a763465e6b65bb455cf97b4c34",
-      "width": 852,
-      "height": 1846
-    }
-  ],
+  "kind": "historical-jigsaw-image-provenance",
   "generator": "built-in image_gen.imagegen",
   "outputs": [
     {
-      "path": "docs/game-design/shared/gameplay-ui-master/five-gameplay-sheet.png",
-      "bytes": 2358643,
-      "sha256": "7470077cad3f08d136f1f835a176d98c0f7061cd074409b198ccd7ae56d3a4cf",
-      "width": 1897,
-      "height": 829
-    },
-    {
-      "path": "docs/game-design/shared/gameplay-ui-master/jigsaw-preview.png",
+      "path": "docs/game-design/gameplay/star-chart-puzzle/ui-art/traditional.png",
       "bytes": 2323606,
       "sha256": "46093df853440d9be4236324b411dcc6341c9991a3b7473a2d5531d00827bbee",
       "width": 853,
@@ -62,21 +11,6 @@
     }
   ],
   "prompts": [
-    {
-      "path": "assets/art/reference/gameplay-ui-master/family-geometry.prompt.txt",
-      "bytes": 1129,
-      "sha256": "3331074f916078ff61c0e8d7880e9f9f98e178d7db7b5b9330519b95a182f801"
-    },
-    {
-      "path": "assets/art/reference/gameplay-ui-master/family-initial.prompt.txt",
-      "bytes": 4639,
-      "sha256": "4afe3b3ed8e8bca9f7cb07115a2ce5c0c0abd571c4aa3133d0e250de81f4f312"
-    },
-    {
-      "path": "assets/art/reference/gameplay-ui-master/family-refine.prompt.txt",
-      "bytes": 1700,
-      "sha256": "84fb5ad7397ff3dc2ef2afb0329a5e3de854efea59f94604ae63484b03173ad9"
-    },
     {
       "path": "assets/art/reference/gameplay-ui-master/jigsaw-initial.prompt.txt",
       "bytes": 2855,
@@ -88,39 +22,6 @@
       "sha256": "094e40eab5fc839efba964658a3419307360cc824ae5990085400f34bd02a16a"
     }
   ],
-  "userApprovedDecisions": [
-    "packing-view-cabin-cta",
-    "jigsaw-view-reference-cta",
-    "preserve-auto-complete",
-    "return-to-route-after-completion"
-  ],
-  "userApprovedTheseImages": false,
-  "runtimeIntegrated": false,
-  "nativeSizeAdaptationVerified": false,
-  "review": {
-    "openedGeneratedImages": true,
-    "checked": [
-      "five distinct gameplay contents",
-      "navigation and footer visual alignment",
-      "three candidate jigsaw pieces and internal pagination",
-      "jigsaw 6 filled / 6 empty slots",
-      "packing 4x3 cabin grid",
-      "view CTAs and utility deduplication",
-      "matte parchment tray consistency"
-    ],
-    "limits": [
-      "Not pixel-exact alignment verification",
-      "Not deterministic piece-ID and cut-data proof",
-      "Not a 320x568/390x844/430x932 responsive atlas",
-      "Not real phone or user art approval"
-    ]
-  },
-  "generatedSources": {
-    "five-gameplay-sheet.png": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-95d024a2-038c-4971-90d6-b7cf63e66f5f.png",
-    "jigsaw-preview.png": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-1b4f4f40-9343-48a5-9e71-cf95c56ff15c.png"
-  },
-  "currentConceptDelivery": "../../../../assets/art/reference/gameplay-ui-master/concept-update-manifest.json",
-  "retiredAssetLocations": {
-    "docs/game-design/shared/gameplay-ui-master/jigsaw-preview.png": "docs/game-design/gameplay/star-chart-puzzle/ui-art/traditional.png"
-  }
+  "generatedSource": "/Users/maerun/.codex/generated_images/01a1a59e-0386-7010-aa50-5d35dc736bcd/exec-1b4f4f40-9343-48a5-9e71-cf95c56ff15c.png",
+  "currentReferenceIndex": "README.md"
 }

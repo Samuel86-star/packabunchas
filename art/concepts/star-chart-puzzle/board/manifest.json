@@ -1,16 +1,17 @@
 {
   "kind": "static-2x-art-recomposition",
+  "candidateTrayContract": "whole-paper silhouette centering; persistent hyphen action line; fixed centered above-piece rotation without leader; hide on lift",
   "density": 2,
   "host": "Pillow offline compositor",
   "source": {
     "file": "art/concepts/star-chart-puzzle/board/render.py",
-    "bytes": 32235,
-    "sha256": "a8782d58f25a07486cb01acda7491a46ea6796d64a5e883fb5c0e0674e2d21d5"
+    "bytes": 33864,
+    "sha256": "d8139f5bac84d2a1497d88982e321b8cec98a66edd6d1af348d4b5a18bee5d80"
   },
   "layoutSource": {
     "file": "godot/tools/star_chart_board_draft.py",
-    "bytes": 37150,
-    "sha256": "f2f6953ab0de7f52c3a220f751fe75616504ba42b425df5a1435753c3c0e562d"
+    "bytes": 45803,
+    "sha256": "6f1009fff4b04b5b2b5b19e896db975b53126ed6640b8d0a24232f7386200b24"
   },
   "styleAnchor": {
     "file": "art/concepts/star-chart-puzzle/board/style-anchor-concept.png",
@@ -19,8 +20,8 @@
   },
   "backgroundAssetManifest": {
     "file": "art/backgrounds/star-chart-puzzle/manifest.json",
-    "bytes": 4543,
-    "sha256": "57c27ab0cb5a508e6e44f7ae18cfe6cdcd43d2c8ff9a86b0622485e7a6b9416a"
+    "bytes": 4969,
+    "sha256": "ad460e9d75405b3f7d968241bf3b45abfa206e56e829405ce94eaee3c290f1a5"
   },
   "uiAssetManifest": {
     "file": "art/ui/star-chart-puzzle/manifest.json",
@@ -28,63 +29,274 @@
     "sha256": "6352176d4c7b09746e41fc4901788bf1da1d5c7094011f0a3461a1e2b5051450"
   },
   "cutSource": {
-    "file": "assets/art/journal-source/play/star-chart-puzzle/cut-config.json",
-    "bytes": 46906,
-    "sha256": "3ecd380545a93b2736045f886a0cb93d2dddf1cc0e937aa2306213df7e7b8d3e"
+    "file": "art/source/star-chart-puzzle/cut-config.json",
+    "bytes": 219427,
+    "sha256": "2a09182f0f266e94c6196f5da02992968d9b0cc788be0be2dac49eae45dc61bf"
   },
   "fixtureExporter": {
-    "file": "demo/tools/star-chart-puzzle-planning/export-data.mjs",
-    "bytes": 9387,
-    "sha256": "2f13b3bd02a2abc84f1ab77702eeb93f0c6de46834000643415640073aeeeebf"
+    "file": "godot/source/tools/star-chart-puzzle-planning/export-data.mjs",
+    "bytes": 9395,
+    "sha256": "81fc78daf409ae8f935c9c1bca2d95b071aa495166d30b235fae70b6765763ee"
   },
   "paintings": {
     "J01": {
-      "file": "assets/art/journal-source/play/star-chart-puzzle/j01.png",
-      "bytes": 2958131,
-      "sha256": "430c6da3e8c194c4d6116fcdc888e112318433ce817ad9c66ae61b4bd2130540",
+      "file": "art/source/star-chart-puzzle/j01.png",
+      "bytes": 2583812,
+      "sha256": "1d870ada318652c98f2faed9f288d1b1e26c9552f8de7ba43426b2dee41245a2",
       "width": 1024,
       "height": 1536,
-      "version": "star-chart-design-2026-11-07",
-      "cutConfigSha256": "3ecd380545a93b2736045f886a0cb93d2dddf1cc0e937aa2306213df7e7b8d3e"
+      "cutSha256": "f6929397e1faec7cb7f4d84563e4b3540e8ca242512e6777fa39b4e7ac3e31cf"
+    },
+    "J02": {
+      "file": "art/source/star-chart-puzzle/j02.png",
+      "bytes": 2539194,
+      "sha256": "bb3732b25101a4a91b5bbc467a77d7ce2438cfc67c376b5554ba56a634048ebb",
+      "width": 1024,
+      "height": 1536,
+      "cutSha256": "374cc17ae2d69e8277f37452b5fcc476977deb301c9666a76508eb045d211d30"
+    },
+    "J03": {
+      "file": "art/source/star-chart-puzzle/j03.png",
+      "bytes": 2511452,
+      "sha256": "be7568d249d048bb9a01e6df52fe0cb34398787296044e1ad3787d32672f8f89",
+      "width": 1200,
+      "height": 1200,
+      "cutSha256": "c53d5d725d71eb4a5f299cc941feba693637a7d03bbac1874d92e3b33bb1b3bb"
     },
     "J04": {
-      "file": "assets/art/journal-source/play/star-chart-puzzle/j04.png",
-      "bytes": 3062914,
-      "sha256": "a44f09c53ab32c24c185af1293581954a62a64e2ff7dc27efa75723c17ea9e62",
-      "width": 1086,
-      "height": 1448,
-      "version": "star-chart-design-2026-11-07",
-      "cutConfigSha256": "3ecd380545a93b2736045f886a0cb93d2dddf1cc0e937aa2306213df7e7b8d3e"
+      "file": "art/source/star-chart-puzzle/j04.png",
+      "bytes": 2528082,
+      "sha256": "e64e7fc640f43b8de450d276e15c7bce4c1750835ed6e95d1110dfc916e97347",
+      "width": 1024,
+      "height": 1536,
+      "cutSha256": "75249e01fbccc521286256cd664a7bb92d9258e119df2459f87c8e79171e243e"
+    },
+    "J05": {
+      "file": "art/source/star-chart-puzzle/j05.png",
+      "bytes": 2331947,
+      "sha256": "afe67e680aec4da9dc293493f179ac2aa1d43cdb06e5454d286035b0295ee144",
+      "width": 1200,
+      "height": 1200,
+      "cutSha256": "617e04cf9f42d9612417d4bd01b8eeefd2b172ada39d73849b83266b1a659adc"
+    },
+    "J06": {
+      "file": "art/source/star-chart-puzzle/j06.png",
+      "bytes": 2613405,
+      "sha256": "f4d6fe36f4a8ed30bc45cbd7fcb3e73b2d93ebfcb665ed88f29bfbd12f0b91d1",
+      "width": 1200,
+      "height": 1200,
+      "cutSha256": "ef7d4be9bd3d6c3fe7b8a18d49345bd8c4b4cb5709b99fe2b78138ba596d4f8c"
     },
     "J07": {
-      "file": "assets/art/journal-source/play/star-chart-puzzle/j07.png",
-      "bytes": 3058434,
-      "sha256": "09837a5488eb25f564c2d6a3aa5036624dc9e2432f332cc3bcf559a3605b141f",
-      "width": 1086,
-      "height": 1448,
-      "version": "star-chart-design-2026-11-07",
-      "cutConfigSha256": "3ecd380545a93b2736045f886a0cb93d2dddf1cc0e937aa2306213df7e7b8d3e"
+      "file": "art/source/star-chart-puzzle/j07.png",
+      "bytes": 2664793,
+      "sha256": "b634f02c01ff37792432b835b151c63eb157322912a7e5eec6ed5b344f9a1563",
+      "width": 1200,
+      "height": 1200,
+      "cutSha256": "2fbd13245c44df0f09f78b6c97a988c174fcf62e5a9b99f6c4c95989517c11fc"
+    },
+    "J08": {
+      "file": "art/source/star-chart-puzzle/j08.png",
+      "bytes": 2465160,
+      "sha256": "cdee4f4bccf405682cef0c5f13ca7e2d005544353c3ea10cbad7bbd85b4d7d8e",
+      "width": 1200,
+      "height": 1200,
+      "cutSha256": "45bed9fdc2fa2ff9ac5ec81491c2e4dbb3236bc28dcd0199a6a3ba35db03fbc0"
+    },
+    "J09": {
+      "file": "art/source/star-chart-puzzle/j09.png",
+      "bytes": 3141114,
+      "sha256": "5d84afc328e986f9f2224a5db69d96de15744a42ca79871a9d3c610d4900f215",
+      "width": 1200,
+      "height": 1600,
+      "cutSha256": "5c14a65d486f9239a0c599b9a02dd5016620f405826acef0330b2f07796d4743"
+    },
+    "J10": {
+      "file": "art/source/star-chart-puzzle/j10.png",
+      "bytes": 2467608,
+      "sha256": "fb4db6e5f835f9584e7701ccd3b5fa991f335ed9de6811b9340d022f55da3569",
+      "width": 1200,
+      "height": 1200,
+      "cutSha256": "723b4eaec0396487c7e34fc7e9d07719fad05b083d2466c8f58d53a2c03b14d8"
+    },
+    "J11": {
+      "file": "art/source/star-chart-puzzle/j11.png",
+      "bytes": 2791879,
+      "sha256": "22955d303f7ea8eedbbebbe03d502edcb44a8f9f10f615bc401cd784d9070a81",
+      "width": 1200,
+      "height": 1600,
+      "cutSha256": "f21e95f26a4189f385b8a216cac05407d517ef8303369dadb7e2141c41d47bc3"
+    },
+    "J12": {
+      "file": "art/source/star-chart-puzzle/j12.png",
+      "bytes": 3212185,
+      "sha256": "a21bcf96ca881332f7411a01dc324e0613b280d03a5bee963cf46055585b6417",
+      "width": 1200,
+      "height": 1600,
+      "cutSha256": "320ea6609d8c78af2081a5f734149d341750f209bce9b088f3e181b28763defe"
+    },
+    "J13": {
+      "file": "art/source/star-chart-puzzle/j13.png",
+      "bytes": 2874797,
+      "sha256": "537ff76d52ea8362e2c811e1c7f75182c976a343290673ea23e3b3ecaeff86ff",
+      "width": 1200,
+      "height": 1600,
+      "cutSha256": "d76b04ea05fb5e489cdf46d9a2d7b95a8b52a5878e94ccf9e44e2d0a3b3146d2"
+    },
+    "J14": {
+      "file": "art/source/star-chart-puzzle/j14.png",
+      "bytes": 3018916,
+      "sha256": "820c5be5650e2a75c3f44398182f5c31e4ca9c0baed745e00e64cb2abfa27869",
+      "width": 1200,
+      "height": 1600,
+      "cutSha256": "9113f8a1c3d890f9bbd4dc7eee3a7534a3de3ecfb52d161056c9e0c0d2343b4e"
+    },
+    "J15": {
+      "file": "art/source/star-chart-puzzle/j15.png",
+      "bytes": 3572200,
+      "sha256": "d977c7d0849364b3be51153bd084aa6302df539170c8b5b728a76031bda8a1b8",
+      "width": 1200,
+      "height": 1600,
+      "cutSha256": "714cd6d211c8ea06c44c3c960fb7199e8d3044fcd75626e85db826c37a996a34"
+    },
+    "J16": {
+      "file": "art/source/star-chart-puzzle/j16.png",
+      "bytes": 3133182,
+      "sha256": "6763be694b03e0fb3ae5f432f5291410de1df08ac0309b0189a125409632863c",
+      "width": 1200,
+      "height": 1600,
+      "cutSha256": "22c8372775bf55b8f3f5b8e85a95919362db4e0f1bdfac5edf2d73313d56895b"
+    },
+    "J17": {
+      "file": "art/source/star-chart-puzzle/j17.png",
+      "bytes": 3260832,
+      "sha256": "9b96c6a8b566f604286419f694d5f977535336bf37ed414585fe8f65c4ca04e7",
+      "width": 1200,
+      "height": 1600,
+      "cutSha256": "97ed6cfaaafb324aa71158b6ca4b4608bac66306424f42b58f394e1c15619250"
+    },
+    "J18": {
+      "file": "art/source/star-chart-puzzle/j18.png",
+      "bytes": 2944662,
+      "sha256": "617b5406b24ae37a13e43586b47dd28a6d2b142f7cd502557680d27cc1cc2eb5",
+      "width": 1200,
+      "height": 1600,
+      "cutSha256": "407586729b7cea7d4e5842590479fc2663e5dc65b38d8a67bf3863b079c209c7"
+    },
+    "J19": {
+      "file": "art/source/star-chart-puzzle/j19.png",
+      "bytes": 2348206,
+      "sha256": "a9493077ac3ee4fd4c0baaae93d4e335f40da1441db084a2e4f800bb90e82c24",
+      "width": 1200,
+      "height": 1200,
+      "cutSha256": "30e29e73ffc2c227e6846684692d1c122442196037e046960a60ee5d8aa56e89"
+    },
+    "J20": {
+      "file": "art/source/star-chart-puzzle/j20.png",
+      "bytes": 2720880,
+      "sha256": "30989c8a50e1d3fb8b44105f08c4d48f7aea0895f0891e0b5752d28a48f622da",
+      "width": 1200,
+      "height": 1200,
+      "cutSha256": "ad24120e3dcbd4988c3860c8764d01ae68beb9c95fde4a32641842b4e54b97e2"
     },
     "J21": {
-      "file": "assets/art/journal-source/play/star-chart-puzzle/j21.png",
-      "bytes": 3435952,
-      "sha256": "dedfd325d8053c8600de2550d365bbc84e1b1b9c6259eebb31176ec1887c5522",
-      "width": 1122,
-      "height": 1402,
-      "version": "star-chart-design-2026-11-07",
-      "cutConfigSha256": "3ecd380545a93b2736045f886a0cb93d2dddf1cc0e937aa2306213df7e7b8d3e"
+      "file": "art/source/star-chart-puzzle/j21.png",
+      "bytes": 3010520,
+      "sha256": "b716fca808144fa78fb2f0f0d43d3d19ebd88bf80f79e180073b2c04883a5596",
+      "width": 1200,
+      "height": 1500,
+      "cutSha256": "7e9591b1f72f86c90c3c104a17b130d4576ab5396bf979454e244bfe9de1b195"
+    },
+    "J22": {
+      "file": "art/source/star-chart-puzzle/j22.png",
+      "bytes": 2621729,
+      "sha256": "b6c7cdbf39740ef67ab2ad29e1be50498e5a0002d7e3ea364faf0354526bf3e3",
+      "width": 1200,
+      "height": 1600,
+      "cutSha256": "505bb930ddf21a017afc950d28cb571721658562a497bd68e986c7d09c776b8b"
+    },
+    "J23": {
+      "file": "art/source/star-chart-puzzle/j23.png",
+      "bytes": 2503519,
+      "sha256": "f8b7afb19211d8c4f785cc761e41a12cca99951733e6fce68ec32582a9301cdb",
+      "width": 1200,
+      "height": 1200,
+      "cutSha256": "1b3ef5251585a0276e0b0b898963cb78420582d543874a5a438d4c9040979ce7"
+    },
+    "J24": {
+      "file": "art/source/star-chart-puzzle/j24.png",
+      "bytes": 2376557,
+      "sha256": "7a143838901dcfc9dba3903d47511e734e666c3acb09d52f0f3d53d071353126",
+      "width": 1200,
+      "height": 1200,
+      "cutSha256": "ab7ffd1e5b7515e5c32a024c5d6477aced26638b16877737cc0022b5383b9c9e"
+    },
+    "J25": {
+      "file": "art/source/star-chart-puzzle/j25.png",
+      "bytes": 3048648,
+      "sha256": "68fc2d6ff9cc8002787d073ff4c005e4d5d04e7bf76d451c314570b1efd924e2",
+      "width": 1200,
+      "height": 1200,
+      "cutSha256": "6d5f4f675d192c0c182b5051fee6817733d1891a3e943ebda673329a0dfa12a8"
+    },
+    "J26": {
+      "file": "art/source/star-chart-puzzle/j26.png",
+      "bytes": 2725059,
+      "sha256": "bd2f426e81d8f199f0530bb10b006a72eb492fe78c535d8d7a026a85a6c7a50e",
+      "width": 1200,
+      "height": 1200,
+      "cutSha256": "1f9d5d363a5a9ee1bce94003bc42b91d99a8c09b1b1427f1c32520132cf99282"
+    },
+    "J27": {
+      "file": "art/source/star-chart-puzzle/j27.png",
+      "bytes": 2662698,
+      "sha256": "120ff7e7d2e5771a22e75e82eeee1b37960c007ae95932634e9ccb0c354b3c7f",
+      "width": 1200,
+      "height": 1200,
+      "cutSha256": "6380b12aa8fb3000fbea13659bb6111c1da41c89e83fad4a61d7f4570918fcdd"
+    },
+    "J28": {
+      "file": "art/source/star-chart-puzzle/j28.png",
+      "bytes": 3175256,
+      "sha256": "d1396e21f327768a6b78f72d024948ffe3168467c5f7f12d8516c01736fc1524",
+      "width": 1200,
+      "height": 1600,
+      "cutSha256": "268bdd9e2b20d98e753562c020aaa0e4d9390ca7bca86712ea5dbf1cc887e138"
+    },
+    "J29": {
+      "file": "art/source/star-chart-puzzle/j29.png",
+      "bytes": 3516019,
+      "sha256": "59df5c6ce28abf3b64df397df0ec41431834ed845d1f24c5f7332c0094464d4d",
+      "width": 1200,
+      "height": 1500,
+      "cutSha256": "a1fe2de65d3b47bf6a4e59f2c6fd7eed0e2c27b4703c7066b858873c2eb61651"
+    },
+    "J30": {
+      "file": "art/source/star-chart-puzzle/j30.png",
+      "bytes": 2916252,
+      "sha256": "641803b6b9bbb6260fa088c2a08baea943651e7d6a11ead82ef0a8661885efd6",
+      "width": 1200,
+      "height": 1600,
+      "cutSha256": "b0088fd5d5c20b32c614040bb35e45eb1342310d1df63be7c8b1af278306a2ad"
     }
   },
   "fonts": [
     {
-      "file": "assets/art/journal-source/play/star-chart-puzzle/ui/journal.ttf",
-      "bytes": 185824,
-      "sha256": "f05fefde2285af5be57c7d19929189cf4a3c8585a8614eba50a212f555d01e6b"
+      "file": "art/fonts/star-chart-puzzle/journal.ttf",
+      "bytes": 425060,
+      "sha256": "6d191913bf180b7681e0e71c1a3a7f68e2ddbfda66e0b815d3401389b3023fd0",
+      "beforeWP5BSha256": "f05fefde2285af5be57c7d19929189cf4a3c8585a8614eba50a212f555d01e6b",
+      "wp5bPreservedGlyphs": 492
     },
     {
-      "file": "assets/fonts/storybook-display.ttf",
-      "bytes": 72484,
-      "sha256": "fda003c2047fc1a6d9a5f8fc2a87211aad81df3ca1ba3909c85195e1c08d314d"
+      "file": "art/fonts/storybook-display.ttf",
+      "bytes": 473836,
+      "sha256": "76ab3b1887776166792a019c8aa5ebbeba4507b8a686d804b6780405389609d7",
+      "previousApprovedSha256": "fda003c2047fc1a6d9a5f8fc2a87211aad81df3ca1ba3909c85195e1c08d314d",
+      "glyphCoverageUpdate": "User-requested all-game runtime glyph expansion; same pinned Noto Serif SC, static wght=600; all 208 previously approved glyph outlines and horizontal metrics verified unchanged; new licensed rotation symbol provenance: art/fonts/runtime-symbols.json",
+      "beforeWP5BSha256": "ac9a478544a1a732cf12ebf8f31255e4a1627a77f1c27dea59eca11a59492cf3",
+      "wp5bPreservedGlyphs": 904,
+      "beforeAlbumGlyphCoverageSha256": "ad6cad52c152b6aa3d09ae5144afd5cb1b4fcc1a67a1d00f7be649fedab201a0"
     }
   ],
   "sharedArt": [
@@ -104,36 +316,31 @@
       "sha256": "8e503120d1c488d2b6ce6e6dd9f00388b9208132ae36df1aedc924b13370298c"
     },
     {
-      "file": "assets/art/journal-source/play/star-letter-weaving/finish-components/leather-tool-disabled.png",
+      "file": "art/source/star-letter-weaving/finish-components/leather-tool-disabled.png",
       "bytes": 3646,
       "sha256": "fcb0d7ec463b32586386f8b58ab4e03f5319dc63fa3818fecc2b7d4f25244c74"
     },
     {
-      "file": "assets/art/journal-source/play/star-letter-weaving/finish-components/leather-tool-pressed.png",
+      "file": "art/source/star-letter-weaving/finish-components/leather-tool-pressed.png",
       "bytes": 5019,
       "sha256": "a61569873d192b2f3b59fbea3931dda699e92c403f825f682505b8c79fe9a4a3"
     },
     {
-      "file": "assets/art/journal-source/play/star-letter-weaving/finish-components/leather-tool.png",
+      "file": "art/source/star-letter-weaving/finish-components/leather-tool.png",
       "bytes": 10067,
       "sha256": "d0b39b28d0d6792770412eb994e2def89f6f1ae7987a4cbbec74736e17db4c1e"
     },
     {
-      "file": "assets/art/journal-source/play/star-letter-weaving/finish-components/tool-hint.png",
+      "file": "art/source/star-letter-weaving/finish-components/tool-hint.png",
       "bytes": 2238,
       "sha256": "a7699fae7cbeadfa25225f2d9b32dff8d3058eca3a51898f85aa0bc03aa065b5"
-    },
-    {
-      "file": "assets/art/journal-source/play/star-letter-weaving/finish-components/tool-undo.png",
-      "bytes": 1029,
-      "sha256": "81c9f0056034645bc92e973fe2f58c14492dca18c1c5fd0e76ea5abeeb3167bc"
     }
   ],
   "screens": [
     {
       "file": "art/concepts/star-chart-puzzle/board/j01-first-teaching-320x568@2x.png",
-      "bytes": 985757,
-      "sha256": "52fe0528a2942f3bd63d4029595b12e8f063ad41e60153746ec2ccbb035e152a",
+      "bytes": 982991,
+      "sha256": "e7262cea4ec07f8afe7be2cfd593ca8a537bc24c0dab4270089e9cad6dd77c30",
       "pixelSize": [
         640,
         1136
@@ -170,71 +377,71 @@
         }
       ],
       "goal": [
-        12.0,
-        46.0,
-        296.0,
-        52.0
+        12,
+        44,
+        296,
+        44
       ],
       "board": [
-        84.0,
-        112.0,
-        152.0,
-        228.0
+        87,
+        99,
+        146,
+        219
       ],
       "boardOuter": [
-        80.0,
-        108.0,
-        160.0,
-        236.0
+        82,
+        94,
+        156,
+        229
       ],
       "boardVisualOuter": [
-        78.0,
-        106.0,
-        164.0,
-        240.0
+        82,
+        94,
+        156,
+        229
       ],
-      "cell": 76,
+      "cell": 73,
       "tray": [
-        12.0,
-        365.0,
-        296.0,
-        93.0
+        12,
+        344,
+        296,
+        142
       ],
       "plaque": [
-        108.0,
-        357.0,
-        104.0,
-        16.0
+        108,
+        328,
+        104,
+        14
       ],
       "pageBox": [
-        266.0,
-        369.0,
-        36.0,
-        13.0
+        248,
+        363,
+        45,
+        6
       ],
       "undoTouch": [
-        20.0,
-        484.0,
-        135.0,
-        44.0
+        20,
+        490,
+        135,
+        44
       ],
       "hintTouch": [
-        165.0,
-        484.0,
-        135.0,
-        44.0
+        165,
+        490,
+        135,
+        44
       ],
       "skipTouch": [
-        107.0,
-        416.0,
-        106.0,
-        44.0
+        107,
+        416,
+        106,
+        44
       ],
       "returnTouch": [
-        57.0,
-        468.0,
-        206.0,
-        46.0
+        57,
+        468,
+        206,
+        46
       ],
       "selection": {},
       "pagination": {
@@ -246,30 +453,30 @@
       "effects": {},
       "lamp": {
         "nominal": [
-          243.0,
-          1.0,
-          69.0,
+          243,
+          -1,
+          69,
           44.275
         ],
         "capsuleSafe": [
-          155.0,
-          1.0,
-          69.0,
+          155,
+          -1,
+          69,
           44.275
         ],
         "nativeCapsule": [
-          231.0,
-          9.0,
-          67.0,
-          26.0
+          231,
+          9,
+          67,
+          26
         ]
       },
       "revealedHint": null
     },
     {
       "file": "art/concepts/star-chart-puzzle/board/j01-hint-layer3-320x568@2x.png",
-      "bytes": 989701,
-      "sha256": "289d37eebc2d3499de1657ef1e1b051298a7ae33580b9b6ab39b75d35d8d884d",
+      "bytes": 989950,
+      "sha256": "c1a009ad27e5f912e8002cbc0ceb80d340b4a9a6faaead12c99ace8fd8ec51b2",
       "pixelSize": [
         640,
         1136
@@ -306,105 +513,111 @@
         }
       ],
       "goal": [
-        12.0,
-        46.0,
-        296.0,
-        52.0
+        12,
+        44,
+        296,
+        44
       ],
       "board": [
-        84.0,
-        112.0,
-        152.0,
-        228.0
+        87,
+        99,
+        146,
+        219
       ],
       "boardOuter": [
-        80.0,
-        108.0,
-        160.0,
-        236.0
+        82,
+        94,
+        156,
+        229
       ],
       "boardVisualOuter": [
-        78.0,
-        106.0,
-        164.0,
-        240.0
+        82,
+        94,
+        156,
+        229
       ],
-      "cell": 76,
+      "cell": 73,
       "tray": [
-        12.0,
-        365.0,
-        296.0,
-        93.0
+        12,
+        344,
+        296,
+        142
       ],
       "plaque": [
-        108.0,
-        357.0,
-        104.0,
-        16.0
+        108,
+        328,
+        104,
+        14
       ],
       "pageBox": [
-        266.0,
-        369.0,
-        36.0,
-        13.0
+        248,
+        363,
+        45,
+        6
       ],
       "undoTouch": [
-        20.0,
-        484.0,
-        135.0,
-        44.0
+        20,
+        490,
+        135,
+        44
       ],
       "hintTouch": [
-        165.0,
-        484.0,
-        135.0,
-        44.0
+        165,
+        490,
+        135,
+        44
       ],
       "skipTouch": [
-        107.0,
-        416.0,
-        106.0,
-        44.0
+        107,
+        416,
+        106,
+        44
       ],
       "returnTouch": [
-        57.0,
-        468.0,
-        206.0,
-        46.0
+        57,
+        468,
+        206,
+        46
       ],
       "selection": {
         "slot": 3,
         "pieceId": "J01-r0c1",
         "turnDegrees": 0,
+        "pieceCenter": [
+          228,
+          410.95125
+        ],
+        "paperCenterY": 415,
         "pieceContourTopBottom": [
-          386.0,
-          424.32
+          390.45125,
+          439.54875000000004
         ],
         "rotateCenter": [
-          236,
-          454
+          228,
+          371
         ],
         "rotateVisual": [
-          222.0,
-          440.0,
-          28.0,
-          28.0
+          214,
+          357,
+          28,
+          28
         ],
+        "leader": [],
         "rotateTouch": [
-          214.0,
-          432.0,
-          44.0,
-          44.0
+          206,
+          342,
+          44,
+          44
         ],
         "grabTouch": [
-          208.0,
-          380.0,
-          56.0,
-          44.0
+          200,
+          394,
+          56,
+          44
         ],
-        "grabToRotatePx": 8.0,
-        "rotateToToolsPx": 8.0,
-        "contourToRotatePx": 15.68
+        "grabToRotatePx": 8,
+        "rotateToToolsPx": 104,
+        "contourToRotatePx": 5.451
       },
       "pagination": {
         "dots": [],
@@ -415,22 +628,22 @@
       "effects": {},
       "lamp": {
         "nominal": [
-          243.0,
-          1.0,
-          69.0,
+          243,
+          -1,
+          69,
           44.275
         ],
         "capsuleSafe": [
-          155.0,
-          1.0,
-          69.0,
+          155,
+          -1,
+          69,
           44.275
         ],
         "nativeCapsule": [
-          231.0,
-          9.0,
-          67.0,
-          26.0
+          231,
+          9,
+          67,
+          26
         ]
       },
       "revealedHint": {
@@ -445,8 +658,8 @@
     },
     {
       "file": "art/concepts/star-chart-puzzle/board/j07-selected-270-320x568@2x.png",
-      "bytes": 981233,
-      "sha256": "ff1bc776e220c244092a995a45f435dd4db134b648e779074ec45423ca261fa4",
+      "bytes": 983320,
+      "sha256": "a1b19ede2892a42bbb8c4796b8f1fa76cfc6b54d9424fb445e7578601278f265",
       "pixelSize": [
         640,
         1136
@@ -483,139 +696,145 @@
         }
       ],
       "goal": [
-        12.0,
-        46.0,
-        296.0,
-        52.0
+        12,
+        44,
+        296,
+        44
       ],
       "board": [
-        74.5,
-        112.0,
-        171.0,
-        228.0
+        77.5,
+        99,
+        165,
+        220
       ],
       "boardOuter": [
-        70.5,
-        108.0,
-        179.0,
-        236.0
+        72.5,
+        94,
+        175,
+        230
       ],
       "boardVisualOuter": [
-        68.5,
-        106.0,
-        183.0,
-        240.0
+        72.5,
+        94,
+        175,
+        230
       ],
-      "cell": 57,
+      "cell": 55,
       "tray": [
-        12.0,
-        365.0,
-        296.0,
-        93.0
+        12,
+        344,
+        296,
+        142
       ],
       "plaque": [
-        108.0,
-        357.0,
-        104.0,
-        16.0
+        108,
+        328,
+        104,
+        14
       ],
       "pageBox": [
-        266.0,
-        369.0,
-        36.0,
-        13.0
+        248,
+        363,
+        45,
+        6
       ],
       "undoTouch": [
-        20.0,
-        484.0,
-        135.0,
-        44.0
+        20,
+        490,
+        135,
+        44
       ],
       "hintTouch": [
-        165.0,
-        484.0,
-        135.0,
-        44.0
+        165,
+        490,
+        135,
+        44
       ],
       "skipTouch": [
-        107.0,
-        416.0,
-        106.0,
-        44.0
+        107,
+        416,
+        106,
+        44
       ],
       "returnTouch": [
-        57.0,
-        468.0,
-        206.0,
-        46.0
+        57,
+        468,
+        206,
+        46
       ],
       "selection": {
         "slot": 1,
         "pieceId": "J07-r1c2",
         "turnDegrees": 270,
+        "pieceCenter": [
+          92,
+          415
+        ],
+        "paperCenterY": 415,
         "pieceContourTopBottom": [
-          386.0,
-          418.0
+          394.5,
+          435.5
         ],
         "rotateCenter": [
-          84,
-          454
+          92,
+          368.4025
         ],
         "rotateVisual": [
-          70.0,
-          440.0,
-          28.0,
-          28.0
+          78,
+          354.4025,
+          28,
+          28
         ],
+        "leader": [],
         "rotateTouch": [
-          62.0,
-          432.0,
-          44.0,
-          44.0
+          70,
+          342,
+          44,
+          44
         ],
         "grabTouch": [
-          56.0,
-          380.0,
-          56.0,
-          44.0
+          64,
+          394,
+          56,
+          44
         ],
-        "grabToRotatePx": 8.0,
-        "rotateToToolsPx": 8.0,
-        "contourToRotatePx": 22.0
+        "grabToRotatePx": 8,
+        "rotateToToolsPx": 104,
+        "contourToRotatePx": 12.098
       },
       "pagination": {
         "dots": [
           [
-            265.5,
-            377.5
+            272,
+            366
           ],
           [
-            274.0,
-            377.5
+            278,
+            366
           ],
           [
-            282.5,
-            377.5
+            284,
+            366
           ],
           [
-            291.0,
-            377.5
+            290,
+            366
           ]
         ],
-        "dotRadius": 2.35,
-        "plaqueClearancePx": 51.15,
+        "dotRadius": 2.25,
+        "plaqueClearancePx": 57.75,
         "peeks": [
           {
             "side": "right",
             "id": "J07-r0c2",
             "clockwiseDegrees": 0,
             "box": [
-              283.0,
-              384.5,
-              12.0,
-              35.0
+              283,
+              393,
+              12,
+              44
             ],
-            "grabZoneClearancePx": 19.0
+            "grabZoneClearancePx": 27
           }
         ],
         "activePage": 1,
@@ -625,30 +844,30 @@
       "effects": {},
       "lamp": {
         "nominal": [
-          243.0,
-          1.0,
-          69.0,
+          243,
+          -1,
+          69,
           44.275
         ],
         "capsuleSafe": [
-          155.0,
-          1.0,
-          69.0,
+          155,
+          -1,
+          69,
           44.275
         ],
         "nativeCapsule": [
-          231.0,
-          9.0,
-          67.0,
-          26.0
+          231,
+          9,
+          67,
+          26
         ]
       },
       "revealedHint": null
     },
     {
       "file": "art/concepts/star-chart-puzzle/board/j07-rotated-0-320x568@2x.png",
-      "bytes": 981281,
-      "sha256": "313cae40aff0d048b92ea59a167fa3de930262d569058ef936615976141b890b",
+      "bytes": 983829,
+      "sha256": "0c9218028755993e8d306a188eb740e911f7ef44eac6880f4907f4bcc6f7be8f",
       "pixelSize": [
         640,
         1136
@@ -685,139 +904,145 @@
         }
       ],
       "goal": [
-        12.0,
-        46.0,
-        296.0,
-        52.0
+        12,
+        44,
+        296,
+        44
       ],
       "board": [
-        74.5,
-        112.0,
-        171.0,
-        228.0
+        77.5,
+        99,
+        165,
+        220
       ],
       "boardOuter": [
-        70.5,
-        108.0,
-        179.0,
-        236.0
+        72.5,
+        94,
+        175,
+        230
       ],
       "boardVisualOuter": [
-        68.5,
-        106.0,
-        183.0,
-        240.0
+        72.5,
+        94,
+        175,
+        230
       ],
-      "cell": 57,
+      "cell": 55,
       "tray": [
-        12.0,
-        365.0,
-        296.0,
-        93.0
+        12,
+        344,
+        296,
+        142
       ],
       "plaque": [
-        108.0,
-        357.0,
-        104.0,
-        16.0
+        108,
+        328,
+        104,
+        14
       ],
       "pageBox": [
-        266.0,
-        369.0,
-        36.0,
-        13.0
+        248,
+        363,
+        45,
+        6
       ],
       "undoTouch": [
-        20.0,
-        484.0,
-        135.0,
-        44.0
+        20,
+        490,
+        135,
+        44
       ],
       "hintTouch": [
-        165.0,
-        484.0,
-        135.0,
-        44.0
+        165,
+        490,
+        135,
+        44
       ],
       "skipTouch": [
-        107.0,
-        416.0,
-        106.0,
-        44.0
+        107,
+        416,
+        106,
+        44
       ],
       "returnTouch": [
-        57.0,
-        468.0,
-        206.0,
-        46.0
+        57,
+        468,
+        206,
+        46
       ],
       "selection": {
         "slot": 1,
         "pieceId": "J07-r1c2",
         "turnDegrees": 0,
+        "pieceCenter": [
+          92,
+          415
+        ],
+        "paperCenterY": 415,
         "pieceContourTopBottom": [
-          379.68,
-          424.32
+          386.4025,
+          443.5975
         ],
         "rotateCenter": [
-          84,
-          454
+          92,
+          368.4025
         ],
         "rotateVisual": [
-          70.0,
-          440.0,
-          28.0,
-          28.0
+          78,
+          354.4025,
+          28,
+          28
         ],
+        "leader": [],
         "rotateTouch": [
-          62.0,
-          432.0,
-          44.0,
-          44.0
+          70,
+          342,
+          44,
+          44
         ],
         "grabTouch": [
-          56.0,
-          380.0,
-          56.0,
-          44.0
+          64,
+          394,
+          56,
+          44
         ],
-        "grabToRotatePx": 8.0,
-        "rotateToToolsPx": 8.0,
-        "contourToRotatePx": 15.68
+        "grabToRotatePx": 8,
+        "rotateToToolsPx": 104,
+        "contourToRotatePx": 4
       },
       "pagination": {
         "dots": [
           [
-            265.5,
-            377.5
+            272,
+            366
           ],
           [
-            274.0,
-            377.5
+            278,
+            366
           ],
           [
-            282.5,
-            377.5
+            284,
+            366
           ],
           [
-            291.0,
-            377.5
+            290,
+            366
           ]
         ],
-        "dotRadius": 2.35,
-        "plaqueClearancePx": 51.15,
+        "dotRadius": 2.25,
+        "plaqueClearancePx": 57.75,
         "peeks": [
           {
             "side": "right",
             "id": "J07-r0c2",
             "clockwiseDegrees": 0,
             "box": [
-              283.0,
-              384.5,
-              12.0,
-              35.0
+              283,
+              393,
+              12,
+              44
             ],
-            "grabZoneClearancePx": 19.0
+            "grabZoneClearancePx": 27
           }
         ],
         "activePage": 1,
@@ -827,30 +1052,30 @@
       "effects": {},
       "lamp": {
         "nominal": [
-          243.0,
-          1.0,
-          69.0,
+          243,
+          -1,
+          69,
           44.275
         ],
         "capsuleSafe": [
-          155.0,
-          1.0,
-          69.0,
+          155,
+          -1,
+          69,
           44.275
         ],
         "nativeCapsule": [
-          231.0,
-          9.0,
-          67.0,
-          26.0
+          231,
+          9,
+          67,
+          26
         ]
       },
       "revealedHint": null
     },
     {
       "file": "art/concepts/star-chart-puzzle/board/j21-last-page-320x568@2x.png",
-      "bytes": 977774,
-      "sha256": "7735a7d7739e3a4922577b0d4fd8c996c54c64228326214722633073c5c64ef8",
+      "bytes": 981448,
+      "sha256": "ae12f79aeb1c7f6b725735dcacc58cbf48537d9b68e4eeb6ace35fe5b4ec8d1a",
       "pixelSize": [
         640,
         1136
@@ -883,151 +1108,157 @@
         }
       ],
       "goal": [
-        12.0,
-        46.0,
-        296.0,
-        52.0
+        12,
+        44,
+        296,
+        44
       ],
       "board": [
-        68.0,
-        112.0,
-        184.0,
-        230.0
+        72,
+        99,
+        176,
+        220
       ],
       "boardOuter": [
-        64.0,
-        108.0,
-        192.0,
-        238.0
+        67,
+        94,
+        186,
+        230
       ],
       "boardVisualOuter": [
-        63.0,
-        107.0,
-        194.0,
-        240.0
+        67,
+        94,
+        186,
+        230
       ],
-      "cell": 46,
+      "cell": 44,
       "tray": [
-        12.0,
-        365.0,
-        296.0,
-        93.0
+        12,
+        344,
+        296,
+        142
       ],
       "plaque": [
-        108.0,
-        357.0,
-        104.0,
-        16.0
+        108,
+        328,
+        104,
+        14
       ],
       "pageBox": [
-        266.0,
-        369.0,
-        36.0,
-        13.0
+        248,
+        363,
+        45,
+        6
       ],
       "undoTouch": [
-        20.0,
-        484.0,
-        135.0,
-        44.0
+        20,
+        490,
+        135,
+        44
       ],
       "hintTouch": [
-        165.0,
-        484.0,
-        135.0,
-        44.0
+        165,
+        490,
+        135,
+        44
       ],
       "skipTouch": [
-        107.0,
-        416.0,
-        106.0,
-        44.0
+        107,
+        416,
+        106,
+        44
       ],
       "returnTouch": [
-        57.0,
-        468.0,
-        206.0,
-        46.0
+        57,
+        468,
+        206,
+        46
       ],
       "selection": {
         "slot": 2,
         "pieceId": "J21-r3c2",
         "turnDegrees": 0,
+        "pieceCenter": [
+          160,
+          415
+        ],
+        "paperCenterY": 415,
         "pieceContourTopBottom": [
-          379.68,
-          424.32
+          386.4025,
+          443.5975
         ],
         "rotateCenter": [
           160,
-          454
+          368.4025
         ],
         "rotateVisual": [
-          146.0,
-          440.0,
-          28.0,
-          28.0
+          146,
+          354.4025,
+          28,
+          28
         ],
+        "leader": [],
         "rotateTouch": [
-          138.0,
-          432.0,
-          44.0,
-          44.0
+          138,
+          342,
+          44,
+          44
         ],
         "grabTouch": [
-          132.0,
-          380.0,
-          56.0,
-          44.0
+          132,
+          394,
+          56,
+          44
         ],
-        "grabToRotatePx": 8.0,
-        "rotateToToolsPx": 8.0,
-        "contourToRotatePx": 15.68
+        "grabToRotatePx": 8,
+        "rotateToToolsPx": 104,
+        "contourToRotatePx": 4
       },
       "pagination": {
         "dots": [
           [
-            240.0,
-            377.5
+            254,
+            366
           ],
           [
-            248.5,
-            377.5
+            260,
+            366
           ],
           [
-            257.0,
-            377.5
+            266,
+            366
           ],
           [
-            265.5,
-            377.5
+            272,
+            366
           ],
           [
-            274.0,
-            377.5
+            278,
+            366
           ],
           [
-            282.5,
-            377.5
+            284,
+            366
           ],
           [
-            291.0,
-            377.5
+            290,
+            366
           ]
         ],
-        "dotRadius": 2.35,
-        "plaqueClearancePx": 25.65,
+        "dotRadius": 2.25,
+        "plaqueClearancePx": 39.75,
         "peeks": [
           {
             "side": "left",
             "id": "J21-r2c0",
             "clockwiseDegrees": 0,
             "box": [
-              25.0,
-              384.5,
-              12.0,
-              35.0
+              25,
+              393,
+              12,
+              44
             ],
-            "grabZoneClearancePx": 19.0
+            "grabZoneClearancePx": 27
           }
         ],
         "activePage": 7,
@@ -1037,30 +1268,30 @@
       "effects": {},
       "lamp": {
         "nominal": [
-          243.0,
-          1.0,
-          69.0,
+          243,
+          -1,
+          69,
           44.275
         ],
         "capsuleSafe": [
-          155.0,
-          1.0,
-          69.0,
+          155,
+          -1,
+          69,
           44.275
         ],
         "nativeCapsule": [
-          231.0,
-          9.0,
-          67.0,
-          26.0
+          231,
+          9,
+          67,
+          26
         ]
       },
       "revealedHint": null
     },
     {
       "file": "art/concepts/star-chart-puzzle/board/j04-view-full-320x568@2x.png",
-      "bytes": 1088481,
-      "sha256": "caf468f3b7e1fd1e41052a103876df9c2484cad5efcefdcc2d63449888c03fba",
+      "bytes": 1030559,
+      "sha256": "fb4f957322b623a3b09090bf51d1d666500f08f8eadd99e6edb4d39b7bf4cfa9",
       "pixelSize": [
         640,
         1136
@@ -1097,151 +1328,141 @@
         }
       ],
       "goal": [
-        12.0,
-        46.0,
-        296.0,
-        52.0
+        12,
+        44,
+        296,
+        44
       ],
       "board": [
-        74.5,
-        112.0,
-        171.0,
-        228.0
+        77.5,
+        99,
+        165,
+        220
       ],
       "boardOuter": [
-        70.5,
-        108.0,
-        179.0,
-        236.0
+        72.5,
+        94,
+        175,
+        230
       ],
       "boardVisualOuter": [
-        68.5,
-        106.0,
-        183.0,
-        240.0
+        72.5,
+        94,
+        175,
+        230
       ],
-      "cell": 57,
+      "cell": 55,
       "tray": [
-        12.0,
-        365.0,
-        296.0,
-        93.0
+        12,
+        344,
+        296,
+        142
       ],
       "plaque": [
-        108.0,
-        357.0,
-        104.0,
-        16.0
+        108,
+        328,
+        104,
+        14
       ],
       "pageBox": [
-        266.0,
-        369.0,
-        36.0,
-        13.0
+        248,
+        363,
+        45,
+        6
       ],
       "undoTouch": [
-        20.0,
-        484.0,
-        135.0,
-        44.0
+        20,
+        490,
+        135,
+        44
       ],
       "hintTouch": [
-        165.0,
-        484.0,
-        135.0,
-        44.0
+        165,
+        490,
+        135,
+        44
       ],
       "skipTouch": [
-        107.0,
-        416.0,
-        106.0,
-        44.0
+        107,
+        416,
+        106,
+        44
       ],
       "returnTouch": [
-        57.0,
-        468.0,
-        206.0,
-        46.0
+        57,
+        468,
+        206,
+        46
       ],
       "selection": {},
       "pagination": {
         "dots": [
           [
-            282.5,
-            377.5
+            284,
+            366
           ],
           [
-            291.0,
-            377.5
+            290,
+            366
           ]
         ],
-        "dotRadius": 2.35,
-        "plaqueClearancePx": 68.15,
+        "dotRadius": 2.25,
+        "plaqueClearancePx": 69.75,
         "peeks": [
           {
             "side": "right",
             "id": "J04-r3c2",
             "clockwiseDegrees": 0,
             "box": [
-              283.0,
-              381.5,
-              12.0,
-              41.0
+              283,
+              389.25,
+              12,
+              51.5
             ],
-            "grabZoneClearancePx": 19.0
+            "grabZoneClearancePx": 27
           }
         ],
         "activePage": 1,
         "isInteractive": false
       },
       "modal": {
-        "card": [
-          18.0,
-          54.0,
-          284.0,
-          462.0
-        ],
-        "closeTouch": [
-          250.0,
-          62.0,
-          44.0,
-          44.0
-        ],
+        "mode": "in-place",
         "fullImage": [
-          34.0,
-          123.0,
-          252.0,
-          336.0
+          77.5,
+          99,
+          165,
+          220
         ],
-        "veilOpacity": 0.62
+        "trayAndHintDim": 0.45,
+        "close": "picture, thumbnail, reference key or dimmed tray"
       },
       "effects": {},
       "lamp": {
         "nominal": [
-          243.0,
-          1.0,
-          69.0,
+          243,
+          -1,
+          69,
           44.275
         ],
         "capsuleSafe": [
-          155.0,
-          1.0,
-          69.0,
+          155,
+          -1,
+          69,
           44.275
         ],
         "nativeCapsule": [
-          231.0,
-          9.0,
-          67.0,
-          26.0
+          231,
+          9,
+          67,
+          26
         ]
       },
       "revealedHint": null
     },
     {
       "file": "art/concepts/star-chart-puzzle/board/j04-reveal-peak-320x568@2x.png",
-      "bytes": 992907,
-      "sha256": "5ed5a35b64da33d08d7e2a48c7abdbede1f5e96f3cfd2af55393e90070f6e6a7",
+      "bytes": 971293,
+      "sha256": "a15ea2be9be9d487da73da938303b87f8aec6083141d2baf68e84d48e97dfd5d",
       "pixelSize": [
         640,
         1136
@@ -1265,71 +1486,71 @@
       ],
       "pagePieces": [],
       "goal": [
-        12.0,
-        46.0,
-        296.0,
-        52.0
+        12,
+        44,
+        296,
+        44
       ],
       "board": [
-        74.5,
-        112.0,
-        171.0,
-        228.0
+        77.5,
+        99,
+        165,
+        220
       ],
       "boardOuter": [
-        70.5,
-        108.0,
-        179.0,
-        236.0
+        72.5,
+        94,
+        175,
+        230
       ],
       "boardVisualOuter": [
-        68.5,
-        106.0,
-        183.0,
-        240.0
+        72.5,
+        94,
+        175,
+        230
       ],
-      "cell": 57,
+      "cell": 55,
       "tray": [
-        12.0,
-        365.0,
-        296.0,
-        93.0
+        12,
+        344,
+        296,
+        142
       ],
       "plaque": [
-        108.0,
-        357.0,
-        104.0,
-        16.0
+        108,
+        328,
+        104,
+        14
       ],
       "pageBox": [
-        266.0,
-        369.0,
-        36.0,
-        13.0
+        248,
+        363,
+        45,
+        6
       ],
       "undoTouch": [
-        20.0,
-        484.0,
-        135.0,
-        44.0
+        20,
+        490,
+        135,
+        44
       ],
       "hintTouch": [
-        165.0,
-        484.0,
-        135.0,
-        44.0
+        165,
+        490,
+        135,
+        44
       ],
       "skipTouch": [
-        107.0,
-        416.0,
-        106.0,
-        44.0
+        107,
+        416,
+        106,
+        44
       ],
       "returnTouch": [
-        57.0,
-        468.0,
-        206.0,
-        46.0
+        57,
+        468,
+        206,
+        46
       ],
       "selection": {},
       "pagination": {},
@@ -1338,37 +1559,37 @@
         "alphaPeak": 0.66,
         "clip": "board-inner",
         "blend": "luma-protected-source-over",
-        "pixelsWithLumaLiftAtLeast8": 4007,
-        "windowPixelsWithLumaLiftAtLeast8": 916,
-        "maxLumaLift": 62.42,
+        "pixelsWithLumaLiftAtLeast8": 3816,
+        "windowPixelsWithLumaLiftAtLeast8": 853,
+        "maxLumaLift": 62.04,
         "newClippedWhitePixels": 0
       },
       "lamp": {
         "nominal": [
-          243.0,
-          1.0,
-          69.0,
+          243,
+          -1,
+          69,
           44.275
         ],
         "capsuleSafe": [
-          155.0,
-          1.0,
-          69.0,
+          155,
+          -1,
+          69,
           44.275
         ],
         "nativeCapsule": [
-          231.0,
-          9.0,
-          67.0,
-          26.0
+          231,
+          9,
+          67,
+          26
         ]
       },
       "revealedHint": null
     },
     {
       "file": "art/concepts/star-chart-puzzle/board/j04-complete-320x568@2x.png",
-      "bytes": 1046672,
-      "sha256": "44955bdb7dae6c6e9e0d788ef57bed9ff1eacda348d3ddae2050f648c5261084",
+      "bytes": 1024926,
+      "sha256": "7546249e883ccb7190d7344e1db5c102f384ab59338eaf1a481e99d4c1fdef75",
       "pixelSize": [
         640,
         1136
@@ -1392,71 +1613,71 @@
       ],
       "pagePieces": [],
       "goal": [
-        12.0,
-        46.0,
-        296.0,
-        52.0
+        12,
+        44,
+        296,
+        44
       ],
       "board": [
-        74.5,
-        112.0,
-        171.0,
-        228.0
+        77.5,
+        99,
+        165,
+        220
       ],
       "boardOuter": [
-        70.5,
-        108.0,
-        179.0,
-        236.0
+        72.5,
+        94,
+        175,
+        230
       ],
       "boardVisualOuter": [
-        68.5,
-        106.0,
-        183.0,
-        240.0
+        72.5,
+        94,
+        175,
+        230
       ],
-      "cell": 57,
+      "cell": 55,
       "tray": [
-        12.0,
-        365.0,
-        296.0,
-        93.0
+        12,
+        344,
+        296,
+        142
       ],
       "plaque": [
-        108.0,
-        357.0,
-        104.0,
-        16.0
+        108,
+        328,
+        104,
+        14
       ],
       "pageBox": [
-        266.0,
-        369.0,
-        36.0,
-        13.0
+        248,
+        363,
+        45,
+        6
       ],
       "undoTouch": [
-        20.0,
-        484.0,
-        135.0,
-        44.0
+        20,
+        490,
+        135,
+        44
       ],
       "hintTouch": [
-        165.0,
-        484.0,
-        135.0,
-        44.0
+        165,
+        490,
+        135,
+        44
       ],
       "skipTouch": [
-        107.0,
-        416.0,
-        106.0,
-        44.0
+        107,
+        416,
+        106,
+        44
       ],
       "returnTouch": [
-        57.0,
-        468.0,
-        206.0,
-        46.0
+        57,
+        468,
+        206,
+        46
       ],
       "selection": {},
       "pagination": {},
@@ -1464,30 +1685,30 @@
       "effects": {},
       "lamp": {
         "nominal": [
-          243.0,
-          1.0,
-          69.0,
+          243,
+          -1,
+          69,
           44.275
         ],
         "capsuleSafe": [
-          155.0,
-          1.0,
-          69.0,
+          155,
+          -1,
+          69,
           44.275
         ],
         "nativeCapsule": [
-          231.0,
-          9.0,
-          67.0,
-          26.0
+          231,
+          9,
+          67,
+          26
         ]
       },
       "revealedHint": null
     },
     {
       "file": "art/concepts/star-chart-puzzle/board/j01-first-teaching-390x844@2x.png",
-      "bytes": 1914896,
-      "sha256": "aca62c7208ecad496e00d4ccc6c9880ca46026bfe24eeca4c5902b8985283103",
+      "bytes": 1892425,
+      "sha256": "5c7eedae6a2e25fb73cfa5d074a5f3a697709efa7455f1f59bf7ca7e3b624fd1",
       "pixelSize": [
         780,
         1688
@@ -1524,71 +1745,71 @@
         }
       ],
       "goal": [
-        20.0,
-        70.0,
-        350.0,
-        60.0
+        20,
+        70,
+        350,
+        60
       ],
       "board": [
-        51.0,
-        148.0,
-        288.0,
-        432.0
+        61,
+        153,
+        268,
+        402
       ],
       "boardOuter": [
-        46.0,
-        143.0,
-        298.0,
-        442.0
+        48,
+        140,
+        294,
+        428
       ],
       "boardVisualOuter": [
-        44.0,
-        141.0,
-        302.0,
-        446.0
+        48,
+        140,
+        294,
+        428
       ],
-      "cell": 144,
+      "cell": 134,
       "tray": [
-        20.0,
-        612.0,
-        350.0,
-        118.0
+        20,
+        598,
+        350,
+        172
       ],
       "plaque": [
-        128.0,
-        602.0,
-        134.0,
-        20.0
+        128,
+        578,
+        134,
+        20
       ],
       "pageBox": [
-        316.0,
-        618.0,
-        44.0,
-        15.0
+        310,
+        617,
+        45,
+        6
       ],
       "undoTouch": [
-        30.0,
-        762.0,
-        159.0,
-        44.0
+        30,
+        782,
+        159,
+        44
       ],
       "hintTouch": [
-        201.0,
-        762.0,
-        159.0,
-        44.0
+        201,
+        782,
+        159,
+        44
       ],
       "skipTouch": [
-        135.0,
-        678.0,
-        120.0,
-        44.0
+        135,
+        678,
+        120,
+        44
       ],
       "returnTouch": [
-        75.0,
-        730.0,
-        240.0,
-        48.0
+        75,
+        730,
+        240,
+        48
       ],
       "selection": {},
       "pagination": {
@@ -1600,30 +1821,30 @@
       "effects": {},
       "lamp": {
         "nominal": [
-          289.0,
-          5.0,
-          92.0,
+          289,
+          5,
+          92,
           59.03333333333333
         ],
         "capsuleSafe": [
-          202.0,
-          5.0,
-          92.0,
+          202,
+          5,
+          92,
           59.03333333333333
         ],
         "nativeCapsule": [
-          301.0,
-          28.0,
-          67.0,
-          26.0
+          301,
+          28,
+          67,
+          26
         ]
       },
       "revealedHint": null
     },
     {
       "file": "art/concepts/star-chart-puzzle/board/j01-hint-layer3-390x844@2x.png",
-      "bytes": 1915184,
-      "sha256": "92c717961ec471dd602a7815773b764a6868c94b117a136c6853517a4a74c8d7",
+      "bytes": 1896941,
+      "sha256": "0191cbfd2434f185b0f68663a6461fa58cb8f77ef94726cb76f1e0afcd0ebc7a",
       "pixelSize": [
         780,
         1688
@@ -1660,105 +1881,111 @@
         }
       ],
       "goal": [
-        20.0,
-        70.0,
-        350.0,
-        60.0
+        20,
+        70,
+        350,
+        60
       ],
       "board": [
-        51.0,
-        148.0,
-        288.0,
-        432.0
+        61,
+        153,
+        268,
+        402
       ],
       "boardOuter": [
-        46.0,
-        143.0,
-        298.0,
-        442.0
+        48,
+        140,
+        294,
+        428
       ],
       "boardVisualOuter": [
-        44.0,
-        141.0,
-        302.0,
-        446.0
+        48,
+        140,
+        294,
+        428
       ],
-      "cell": 144,
+      "cell": 134,
       "tray": [
-        20.0,
-        612.0,
-        350.0,
-        118.0
+        20,
+        598,
+        350,
+        172
       ],
       "plaque": [
-        128.0,
-        602.0,
-        134.0,
-        20.0
+        128,
+        578,
+        134,
+        20
       ],
       "pageBox": [
-        316.0,
-        618.0,
-        44.0,
-        15.0
+        310,
+        617,
+        45,
+        6
       ],
       "undoTouch": [
-        30.0,
-        762.0,
-        159.0,
-        44.0
+        30,
+        782,
+        159,
+        44
       ],
       "hintTouch": [
-        201.0,
-        762.0,
-        159.0,
-        44.0
+        201,
+        782,
+        159,
+        44
       ],
       "skipTouch": [
-        135.0,
-        678.0,
-        120.0,
-        44.0
+        135,
+        678,
+        120,
+        44
       ],
       "returnTouch": [
-        75.0,
-        730.0,
-        240.0,
-        48.0
+        75,
+        730,
+        240,
+        48
       ],
       "selection": {
         "slot": 3,
         "pieceId": "J01-r0c1",
         "turnDegrees": 0,
+        "pieceCenter": [
+          286,
+          677.8775
+        ],
+        "paperCenterY": 684,
         "pieceContourTopBottom": [
-          642.0,
-          699.48
+          646.8775,
+          721.1225000000001
         ],
         "rotateCenter": [
-          287,
-          728
+          286,
+          625
         ],
         "rotateVisual": [
-          271.0,
-          712.0,
-          32.0,
-          32.0
+          270,
+          609,
+          32,
+          32
         ],
+        "leader": [],
         "rotateTouch": [
-          265.0,
-          706.0,
-          44.0,
-          44.0
+          264,
+          598,
+          44,
+          44
         ],
         "grabTouch": [
-          251.0,
-          634.0,
-          72.0,
-          64.0
+          247,
+          650,
+          78,
+          68
         ],
-        "grabToRotatePx": 8.0,
-        "rotateToToolsPx": 12.0,
-        "contourToRotatePx": 12.52
+        "grabToRotatePx": 8,
+        "rotateToToolsPx": 140,
+        "contourToRotatePx": 5.878
       },
       "pagination": {
         "dots": [],
@@ -1769,22 +1996,22 @@
       "effects": {},
       "lamp": {
         "nominal": [
-          289.0,
-          5.0,
-          92.0,
+          289,
+          5,
+          92,
           59.03333333333333
         ],
         "capsuleSafe": [
-          202.0,
-          5.0,
-          92.0,
+          202,
+          5,
+          92,
           59.03333333333333
         ],
         "nativeCapsule": [
-          301.0,
-          28.0,
-          67.0,
-          26.0
+          301,
+          28,
+          67,
+          26
         ]
       },
       "revealedHint": {
@@ -1799,8 +2026,8 @@
     },
     {
       "file": "art/concepts/star-chart-puzzle/board/j07-selected-270-390x844@2x.png",
-      "bytes": 1889771,
-      "sha256": "c4557415f584f9acaa4eb428a113c09c2baa5247f734491ca1c900b9dc2a6cdc",
+      "bytes": 1877287,
+      "sha256": "7f8bd9ca6c34998c7517b7468f67c422d62faae01bae9d6daa4d53ea08b2f772",
       "pixelSize": [
         780,
         1688
@@ -1837,139 +2064,145 @@
         }
       ],
       "goal": [
-        20.0,
-        70.0,
-        350.0,
-        60.0
+        20,
+        70,
+        350,
+        60
       ],
       "board": [
-        31.5,
-        148.0,
-        327.0,
-        436.0
+        45,
+        153,
+        300,
+        400
       ],
       "boardOuter": [
-        26.5,
-        143.0,
-        337.0,
-        446.0
+        32,
+        140,
+        326,
+        426
       ],
       "boardVisualOuter": [
-        24.5,
-        141.0,
-        341.0,
-        450.0
+        32,
+        140,
+        326,
+        426
       ],
-      "cell": 109,
+      "cell": 100,
       "tray": [
-        20.0,
-        612.0,
-        350.0,
-        118.0
+        20,
+        598,
+        350,
+        172
       ],
       "plaque": [
-        128.0,
-        602.0,
-        134.0,
-        20.0
+        128,
+        578,
+        134,
+        20
       ],
       "pageBox": [
-        316.0,
-        618.0,
-        44.0,
-        15.0
+        310,
+        617,
+        45,
+        6
       ],
       "undoTouch": [
-        30.0,
-        762.0,
-        159.0,
-        44.0
+        30,
+        782,
+        159,
+        44
       ],
       "hintTouch": [
-        201.0,
-        762.0,
-        159.0,
-        44.0
+        201,
+        782,
+        159,
+        44
       ],
       "skipTouch": [
-        135.0,
-        678.0,
-        120.0,
-        44.0
+        135,
+        678,
+        120,
+        44
       ],
       "returnTouch": [
-        75.0,
-        730.0,
-        240.0,
-        48.0
+        75,
+        730,
+        240,
+        48
       ],
       "selection": {
         "slot": 1,
         "pieceId": "J07-r1c2",
         "turnDegrees": 270,
+        "pieceCenter": [
+          104,
+          684
+        ],
+        "paperCenterY": 684,
         "pieceContourTopBottom": [
-          642.0,
-          690.0
+          653,
+          715
         ],
         "rotateCenter": [
-          103,
-          728
+          104,
+          620.755
         ],
         "rotateVisual": [
-          87.0,
-          712.0,
-          32.0,
-          32.0
+          88,
+          604.755,
+          32,
+          32
         ],
+        "leader": [],
         "rotateTouch": [
-          81.0,
-          706.0,
-          44.0,
-          44.0
+          82,
+          598,
+          44,
+          44
         ],
         "grabTouch": [
-          67.0,
-          634.0,
-          72.0,
-          64.0
+          65,
+          650,
+          78,
+          68
         ],
-        "grabToRotatePx": 8.0,
-        "rotateToToolsPx": 12.0,
-        "contourToRotatePx": 22.0
+        "grabToRotatePx": 8,
+        "rotateToToolsPx": 140,
+        "contourToRotatePx": 16.245
       },
       "pagination": {
         "dots": [
           [
-            324,
-            628
+            330,
+            620
           ],
           [
-            334,
-            628
+            336,
+            620
           ],
           [
-            344,
-            628
+            342,
+            620
           ],
           [
-            354,
-            628
+            348,
+            620
           ]
         ],
         "dotRadius": 2.65,
-        "plaqueClearancePx": 59.35,
+        "plaqueClearancePx": 65.35,
         "peeks": [
           {
             "side": "right",
             "id": "J07-r0c2",
             "clockwiseDegrees": 0,
             "box": [
-              345.0,
-              640.5,
-              12.0,
-              51.0
+              345,
+              651.5,
+              12,
+              65
             ],
-            "grabZoneClearancePx": 22.0
+            "grabZoneClearancePx": 20
           }
         ],
         "activePage": 1,
@@ -1979,30 +2212,30 @@
       "effects": {},
       "lamp": {
         "nominal": [
-          289.0,
-          5.0,
-          92.0,
+          289,
+          5,
+          92,
           59.03333333333333
         ],
         "capsuleSafe": [
-          202.0,
-          5.0,
-          92.0,
+          202,
+          5,
+          92,
           59.03333333333333
         ],
         "nativeCapsule": [
-          301.0,
-          28.0,
-          67.0,
-          26.0
+          301,
+          28,
+          67,
+          26
         ]
       },
       "revealedHint": null
     },
     {
       "file": "art/concepts/star-chart-puzzle/board/j07-rotated-0-390x844@2x.png",
-      "bytes": 1890038,
-      "sha256": "4b94a5f1e862f7fc3552bf1485013ff4c7dec733a51d4d7bf710ff4b72011f0c",
+      "bytes": 1878619,
+      "sha256": "6dc2672d671ccdf39f1aeb90976c64b0970280811b99099cb3f52fc7e3cc113e",
       "pixelSize": [
         780,
         1688
@@ -2039,139 +2272,145 @@
         }
       ],
       "goal": [
-        20.0,
-        70.0,
-        350.0,
-        60.0
+        20,
+        70,
+        350,
+        60
       ],
       "board": [
-        31.5,
-        148.0,
-        327.0,
-        436.0
+        45,
+        153,
+        300,
+        400
       ],
       "boardOuter": [
-        26.5,
-        143.0,
-        337.0,
-        446.0
+        32,
+        140,
+        326,
+        426
       ],
       "boardVisualOuter": [
-        24.5,
-        141.0,
-        341.0,
-        450.0
+        32,
+        140,
+        326,
+        426
       ],
-      "cell": 109,
+      "cell": 100,
       "tray": [
-        20.0,
-        612.0,
-        350.0,
-        118.0
+        20,
+        598,
+        350,
+        172
       ],
       "plaque": [
-        128.0,
-        602.0,
-        134.0,
-        20.0
+        128,
+        578,
+        134,
+        20
       ],
       "pageBox": [
-        316.0,
-        618.0,
-        44.0,
-        15.0
+        310,
+        617,
+        45,
+        6
       ],
       "undoTouch": [
-        30.0,
-        762.0,
-        159.0,
-        44.0
+        30,
+        782,
+        159,
+        44
       ],
       "hintTouch": [
-        201.0,
-        762.0,
-        159.0,
-        44.0
+        201,
+        782,
+        159,
+        44
       ],
       "skipTouch": [
-        135.0,
-        678.0,
-        120.0,
-        44.0
+        135,
+        678,
+        120,
+        44
       ],
       "returnTouch": [
-        75.0,
-        730.0,
-        240.0,
-        48.0
+        75,
+        730,
+        240,
+        48
       ],
       "selection": {
         "slot": 1,
         "pieceId": "J07-r1c2",
         "turnDegrees": 0,
+        "pieceCenter": [
+          104,
+          684
+        ],
+        "paperCenterY": 684,
         "pieceContourTopBottom": [
-          632.52,
-          699.48
+          640.755,
+          727.245
         ],
         "rotateCenter": [
-          103,
-          728
+          104,
+          620.755
         ],
         "rotateVisual": [
-          87.0,
-          712.0,
-          32.0,
-          32.0
+          88,
+          604.755,
+          32,
+          32
         ],
+        "leader": [],
         "rotateTouch": [
-          81.0,
-          706.0,
-          44.0,
-          44.0
+          82,
+          598,
+          44,
+          44
         ],
         "grabTouch": [
-          67.0,
-          634.0,
-          72.0,
-          64.0
+          65,
+          650,
+          78,
+          68
         ],
-        "grabToRotatePx": 8.0,
-        "rotateToToolsPx": 12.0,
-        "contourToRotatePx": 12.52
+        "grabToRotatePx": 8,
+        "rotateToToolsPx": 140,
+        "contourToRotatePx": 4
       },
       "pagination": {
         "dots": [
           [
-            324,
-            628
+            330,
+            620
           ],
           [
-            334,
-            628
+            336,
+            620
           ],
           [
-            344,
-            628
+            342,
+            620
           ],
           [
-            354,
-            628
+            348,
+            620
           ]
         ],
         "dotRadius": 2.65,
-        "plaqueClearancePx": 59.35,
+        "plaqueClearancePx": 65.35,
         "peeks": [
           {
             "side": "right",
             "id": "J07-r0c2",
             "clockwiseDegrees": 0,
             "box": [
-              345.0,
-              640.5,
-              12.0,
-              51.0
+              345,
+              651.5,
+              12,
+              65
             ],
-            "grabZoneClearancePx": 22.0
+            "grabZoneClearancePx": 20
           }
         ],
         "activePage": 1,
@@ -2181,30 +2420,30 @@
       "effects": {},
       "lamp": {
         "nominal": [
-          289.0,
-          5.0,
-          92.0,
+          289,
+          5,
+          92,
           59.03333333333333
         ],
         "capsuleSafe": [
-          202.0,
-          5.0,
-          92.0,
+          202,
+          5,
+          92,
           59.03333333333333
         ],
         "nativeCapsule": [
-          301.0,
-          28.0,
-          67.0,
-          26.0
+          301,
+          28,
+          67,
+          26
         ]
       },
       "revealedHint": null
     },
     {
       "file": "art/concepts/star-chart-puzzle/board/j21-last-page-390x844@2x.png",
-      "bytes": 1879052,
-      "sha256": "70e5e17c83130f4fd505fe02af7e6f72c1697a4530c8a15240b5e799dc319f09",
+      "bytes": 1870244,
+      "sha256": "bd7182c338c202f76e1ea53b2e3e3c87714b9a3daa3ea7e209919a41a9d0c064",
       "pixelSize": [
         780,
         1688
@@ -2237,151 +2476,157 @@
         }
       ],
       "goal": [
-        20.0,
-        70.0,
-        350.0,
-        60.0
+        20,
+        70,
+        350,
+        60
       ],
       "board": [
-        21.0,
-        148.0,
-        348.0,
-        435.0
+        35,
+        153,
+        320,
+        400
       ],
       "boardOuter": [
-        16.0,
-        143.0,
-        358.0,
-        445.0
+        22,
+        140,
+        346,
+        426
       ],
       "boardVisualOuter": [
-        14.0,
-        141.0,
-        362.0,
-        449.0
+        22,
+        140,
+        346,
+        426
       ],
-      "cell": 87,
+      "cell": 80,
       "tray": [
-        20.0,
-        612.0,
-        350.0,
-        118.0
+        20,
+        598,
+        350,
+        172
       ],
       "plaque": [
-        128.0,
-        602.0,
-        134.0,
-        20.0
+        128,
+        578,
+        134,
+        20
       ],
       "pageBox": [
-        316.0,
-        618.0,
-        44.0,
-        15.0
+        310,
+        617,
+        45,
+        6
       ],
       "undoTouch": [
-        30.0,
-        762.0,
-        159.0,
-        44.0
+        30,
+        782,
+        159,
+        44
       ],
       "hintTouch": [
-        201.0,
-        762.0,
-        159.0,
-        44.0
+        201,
+        782,
+        159,
+        44
       ],
       "skipTouch": [
-        135.0,
-        678.0,
-        120.0,
-        44.0
+        135,
+        678,
+        120,
+        44
       ],
       "returnTouch": [
-        75.0,
-        730.0,
-        240.0,
-        48.0
+        75,
+        730,
+        240,
+        48
       ],
       "selection": {
         "slot": 2,
         "pieceId": "J21-r3c2",
         "turnDegrees": 0,
+        "pieceCenter": [
+          195,
+          684
+        ],
+        "paperCenterY": 684,
         "pieceContourTopBottom": [
-          632.52,
-          699.48
+          640.755,
+          727.245
         ],
         "rotateCenter": [
           195,
-          728
+          620.755
         ],
         "rotateVisual": [
-          179.0,
-          712.0,
-          32.0,
-          32.0
+          179,
+          604.755,
+          32,
+          32
         ],
+        "leader": [],
         "rotateTouch": [
-          173.0,
-          706.0,
-          44.0,
-          44.0
+          173,
+          598,
+          44,
+          44
         ],
         "grabTouch": [
-          159.0,
-          634.0,
-          72.0,
-          64.0
+          156,
+          650,
+          78,
+          68
         ],
-        "grabToRotatePx": 8.0,
-        "rotateToToolsPx": 12.0,
-        "contourToRotatePx": 12.52
+        "grabToRotatePx": 8,
+        "rotateToToolsPx": 140,
+        "contourToRotatePx": 4
       },
       "pagination": {
         "dots": [
           [
-            294,
-            628
+            312,
+            620
           ],
           [
-            304,
-            628
-          ],
-          [
-            314,
-            628
+            318,
+            620
           ],
           [
             324,
-            628
+            620
           ],
           [
-            334,
-            628
+            330,
+            620
           ],
           [
-            344,
-            628
+            336,
+            620
           ],
           [
-            354,
-            628
+            342,
+            620
+          ],
+          [
+            348,
+            620
           ]
         ],
         "dotRadius": 2.65,
-        "plaqueClearancePx": 29.35,
+        "plaqueClearancePx": 47.35,
         "peeks": [
           {
             "side": "left",
             "id": "J21-r2c0",
             "clockwiseDegrees": 0,
             "box": [
-              33.0,
-              640.5,
-              12.0,
-              51.0
+              33,
+              651.5,
+              12,
+              65
             ],
-            "grabZoneClearancePx": 22.0
+            "grabZoneClearancePx": 20
           }
         ],
         "activePage": 7,
@@ -2391,30 +2636,30 @@
       "effects": {},
       "lamp": {
         "nominal": [
-          289.0,
-          5.0,
-          92.0,
+          289,
+          5,
+          92,
           59.03333333333333
         ],
         "capsuleSafe": [
-          202.0,
-          5.0,
-          92.0,
+          202,
+          5,
+          92,
           59.03333333333333
         ],
         "nativeCapsule": [
-          301.0,
-          28.0,
-          67.0,
-          26.0
+          301,
+          28,
+          67,
+          26
         ]
       },
       "revealedHint": null
     },
     {
       "file": "art/concepts/star-chart-puzzle/board/j04-view-full-390x844@2x.png",
-      "bytes": 1805175,
-      "sha256": "e29c4f8c2b8177504f44c4bcd9887c4333298f7af0ceb31de4b1318c553f2044",
+      "bytes": 2027573,
+      "sha256": "254550d867bcdcd1662511550fd9a580f99d0e93079b7fb3fc52642a913fe896",
       "pixelSize": [
         780,
         1688
@@ -2451,151 +2696,141 @@
         }
       ],
       "goal": [
-        20.0,
-        70.0,
-        350.0,
-        60.0
+        20,
+        70,
+        350,
+        60
       ],
       "board": [
-        31.5,
-        148.0,
-        327.0,
-        436.0
+        45,
+        153,
+        300,
+        400
       ],
       "boardOuter": [
-        26.5,
-        143.0,
-        337.0,
-        446.0
+        32,
+        140,
+        326,
+        426
       ],
       "boardVisualOuter": [
-        24.5,
-        141.0,
-        341.0,
-        450.0
+        32,
+        140,
+        326,
+        426
       ],
-      "cell": 109,
+      "cell": 100,
       "tray": [
-        20.0,
-        612.0,
-        350.0,
-        118.0
+        20,
+        598,
+        350,
+        172
       ],
       "plaque": [
-        128.0,
-        602.0,
-        134.0,
-        20.0
+        128,
+        578,
+        134,
+        20
       ],
       "pageBox": [
-        316.0,
-        618.0,
-        44.0,
-        15.0
+        310,
+        617,
+        45,
+        6
       ],
       "undoTouch": [
-        30.0,
-        762.0,
-        159.0,
-        44.0
+        30,
+        782,
+        159,
+        44
       ],
       "hintTouch": [
-        201.0,
-        762.0,
-        159.0,
-        44.0
+        201,
+        782,
+        159,
+        44
       ],
       "skipTouch": [
-        135.0,
-        678.0,
-        120.0,
-        44.0
+        135,
+        678,
+        120,
+        44
       ],
       "returnTouch": [
-        75.0,
-        730.0,
-        240.0,
-        48.0
+        75,
+        730,
+        240,
+        48
       ],
       "selection": {},
       "pagination": {
         "dots": [
           [
-            344,
-            628
+            342,
+            620
           ],
           [
-            354,
-            628
+            348,
+            620
           ]
         ],
         "dotRadius": 2.65,
-        "plaqueClearancePx": 79.35,
+        "plaqueClearancePx": 77.35,
         "peeks": [
           {
             "side": "right",
             "id": "J04-r3c2",
             "clockwiseDegrees": 0,
             "box": [
-              345.0,
-              636.0,
-              12.0,
-              60.0
+              345,
+              645.5,
+              12,
+              77
             ],
-            "grabZoneClearancePx": 22.0
+            "grabZoneClearancePx": 20
           }
         ],
         "activePage": 1,
         "isInteractive": false
       },
       "modal": {
-        "card": [
-          22.0,
-          92.0,
-          346.0,
-          656.0
-        ],
-        "closeTouch": [
-          316.0,
-          100.0,
-          44.0,
-          44.0
-        ],
+        "mode": "in-place",
         "fullImage": [
-          38.0,
-          217.0,
-          314.0,
-          418.0
+          45,
+          153,
+          300,
+          400
         ],
-        "veilOpacity": 0.62
+        "trayAndHintDim": 0.45,
+        "close": "picture, thumbnail, reference key or dimmed tray"
       },
       "effects": {},
       "lamp": {
         "nominal": [
-          289.0,
-          5.0,
-          92.0,
+          289,
+          5,
+          92,
           59.03333333333333
         ],
         "capsuleSafe": [
-          202.0,
-          5.0,
-          92.0,
+          202,
+          5,
+          92,
           59.03333333333333
         ],
         "nativeCapsule": [
-          301.0,
-          28.0,
-          67.0,
-          26.0
+          301,
+          28,
+          67,
+          26
         ]
       },
       "revealedHint": null
     },
     {
       "file": "art/concepts/star-chart-puzzle/board/j04-reveal-peak-390x844@2x.png",
-      "bytes": 2024915,
-      "sha256": "8e69e0ef8de082786e2402802bfd9f538713e5fd044833ef32dbe072c16c6efd",
+      "bytes": 1964951,
+      "sha256": "03f56d7d7647bb41289ff80c4c778c0e48b3e410a2cd9630c49b75818f09ce65",
       "pixelSize": [
         780,
         1688
@@ -2619,110 +2854,110 @@
       ],
       "pagePieces": [],
       "goal": [
-        20.0,
-        70.0,
-        350.0,
-        60.0
+        20,
+        70,
+        350,
+        60
       ],
       "board": [
-        31.5,
-        148.0,
-        327.0,
-        436.0
+        45,
+        153,
+        300,
+        400
       ],
       "boardOuter": [
-        26.5,
-        143.0,
-        337.0,
-        446.0
+        32,
+        140,
+        326,
+        426
       ],
       "boardVisualOuter": [
-        24.5,
-        141.0,
-        341.0,
-        450.0
+        32,
+        140,
+        326,
+        426
       ],
-      "cell": 109,
+      "cell": 100,
       "tray": [
-        20.0,
-        612.0,
-        350.0,
-        118.0
+        20,
+        598,
+        350,
+        172
       ],
       "plaque": [
-        128.0,
-        602.0,
-        134.0,
-        20.0
+        128,
+        578,
+        134,
+        20
       ],
       "pageBox": [
-        316.0,
-        618.0,
-        44.0,
-        15.0
+        310,
+        617,
+        45,
+        6
       ],
       "undoTouch": [
-        30.0,
-        762.0,
-        159.0,
-        44.0
+        30,
+        782,
+        159,
+        44
       ],
       "hintTouch": [
-        201.0,
-        762.0,
-        159.0,
-        44.0
+        201,
+        782,
+        159,
+        44
       ],
       "skipTouch": [
-        135.0,
-        678.0,
-        120.0,
-        44.0
+        135,
+        678,
+        120,
+        44
       ],
       "returnTouch": [
-        75.0,
-        730.0,
-        240.0,
-        48.0
+        75,
+        730,
+        240,
+        48
       ],
       "selection": {},
       "pagination": {},
       "modal": {},
       "effects": {
-        "alphaPeak": 0.635,
+        "alphaPeak": 0.639,
         "clip": "board-inner",
         "blend": "luma-protected-source-over",
-        "pixelsWithLumaLiftAtLeast8": 9297,
-        "windowPixelsWithLumaLiftAtLeast8": 3300,
-        "maxLumaLift": 72.95,
+        "pixelsWithLumaLiftAtLeast8": 8262,
+        "windowPixelsWithLumaLiftAtLeast8": 2843,
+        "maxLumaLift": 74.95,
         "newClippedWhitePixels": 0
       },
       "lamp": {
         "nominal": [
-          289.0,
-          5.0,
-          92.0,
+          289,
+          5,
+          92,
           59.03333333333333
         ],
         "capsuleSafe": [
-          202.0,
-          5.0,
-          92.0,
+          202,
+          5,
+          92,
           59.03333333333333
         ],
         "nativeCapsule": [
-          301.0,
-          28.0,
-          67.0,
-          26.0
+          301,
+          28,
+          67,
+          26
         ]
       },
       "revealedHint": null
     },
     {
       "file": "art/concepts/star-chart-puzzle/board/j04-complete-390x844@2x.png",
-      "bytes": 2073676,
-      "sha256": "ec9070af94e044f1c954c65efc1a3922c59d2b6ab22e3e0f47f8736a7181b472",
+      "bytes": 2014303,
+      "sha256": "fad05a20b9beef405648e3143acdb007461443ad471557c8c5b5361196ab8922",
       "pixelSize": [
         780,
         1688
@@ -2746,71 +2981,71 @@
       ],
       "pagePieces": [],
       "goal": [
-        20.0,
-        70.0,
-        350.0,
-        60.0
+        20,
+        70,
+        350,
+        60
       ],
       "board": [
-        31.5,
-        148.0,
-        327.0,
-        436.0
+        45,
+        153,
+        300,
+        400
       ],
       "boardOuter": [
-        26.5,
-        143.0,
-        337.0,
-        446.0
+        32,
+        140,
+        326,
+        426
       ],
       "boardVisualOuter": [
-        24.5,
-        141.0,
-        341.0,
-        450.0
+        32,
+        140,
+        326,
+        426
       ],
-      "cell": 109,
+      "cell": 100,
       "tray": [
-        20.0,
-        612.0,
-        350.0,
-        118.0
+        20,
+        598,
+        350,
+        172
       ],
       "plaque": [
-        128.0,
-        602.0,
-        134.0,
-        20.0
+        128,
+        578,
+        134,
+        20
       ],
       "pageBox": [
-        316.0,
-        618.0,
-        44.0,
-        15.0
+        310,
+        617,
+        45,
+        6
       ],
       "undoTouch": [
-        30.0,
-        762.0,
-        159.0,
-        44.0
+        30,
+        782,
+        159,
+        44
       ],
       "hintTouch": [
-        201.0,
-        762.0,
-        159.0,
-        44.0
+        201,
+        782,
+        159,
+        44
       ],
       "skipTouch": [
-        135.0,
-        678.0,
-        120.0,
-        44.0
+        135,
+        678,
+        120,
+        44
       ],
       "returnTouch": [
-        75.0,
-        730.0,
-        240.0,
-        48.0
+        75,
+        730,
+        240,
+        48
       ],
       "selection": {},
       "pagination": {},
@@ -2818,25 +3053,30 @@
       "effects": {},
       "lamp": {
         "nominal": [
-          289.0,
-          5.0,
-          92.0,
+          289,
+          5,
+          92,
           59.03333333333333
         ],
         "capsuleSafe": [
-          202.0,
-          5.0,
-          92.0,
+          202,
+          5,
+          92,
           59.03333333333333
         ],
         "nativeCapsule": [
-          301.0,
-          28.0,
-          67.0,
-          26.0
+          301,
+          28,
+          67,
+          26
         ]
       },
       "revealedHint": null
     }
-  ]
+  ],
+  "producerVisualReview": "passed",
+  "pixelReconstruction": "zero-error-30-of-30",
+  "suMeasured": "not-run",
+  "blindRecognition": "not-run",
+  "humanPlaytest": "not-run"
 }

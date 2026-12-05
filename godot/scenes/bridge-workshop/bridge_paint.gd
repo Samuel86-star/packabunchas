@@ -4,20 +4,21 @@ const BridgeProjection := preload("res://scenes/bridge-workshop/bridge_projectio
 const BridgeLayout := preload("res://scenes/bridge-workshop/bridge_layout.gd")
 const PaperDialog := preload("res://shared/paper_dialog.gd")
 const ChartArt := preload("res://scenes/star-chart-puzzle/chart_art.gd")
-const ChartLayout := preload("res://scenes/star-chart-puzzle/chart_layout.gd")
 const Text := preload("res://shared/canvas_text.gd")
 const Nav := preload("res://shared/route_nav_keys.gd")
+const Backdrop := preload("res://shared/workshop_backdrop.gd")
+const NinePatch := preload("res://shared/nine_patch.gd")
 const PLAY := "res://assets/bridge-play/"
 const CHART := "res://assets/chart-play/"
 const SIGNAL := "res://assets/signal-play/"
 const INK := Color("#39271b")
 const IVORY := Color("#f4e6cb")
-const TRAY_LETTER_GAP := 4.5
-const TRAY_KNOB_SHIFT_LARGE := 6.0
+const TRAY_LETTER_GAP := 3.0
 # Source pixels from the shipped cuts. The pin pairs use their inward-facing
 # edges rather than the PNG extent or the lamps' individual shadow pixels.
 const FEEDBACK_CUT := Rect2(20,0,558,120)
-const FEEDBACK_BETWEEN_PINS := Rect2(65,47,470,25)
+const FEEDBACK_CAP := 56.0
+const FEEDBACK_EDGE := 24.0
 const PLAQUE_CUT := Rect2(0,0,268,40)
 const PLAQUE_BETWEEN_PINS := Rect2(15,15,238,10)
 const ALIGN_CUTS := {
@@ -38,6 +39,7 @@ const SIGNAL_KEYS := ["leather-base", "leather-tool", "leather-tool-pressed", "l
 var _textures: Dictionary = {}
 var _text_bounds: Dictionary = {}
 var _icon_bounds: Dictionary = {}
+var _tray_pitches: Dictionary = {}
 var _orbit_badge_centers: Dictionary = {}
 var _orbit_badge_fades: Dictionary = {}
 var _shared_art := ChartArt.new()
@@ -70,7 +72,18 @@ func _image(c: CanvasItem, key: String, box: Rect2, alpha := 1.0, tint := Color.
 	var t := _tex(key)
 	if t != null and alpha > 0.0:
 		tint.a *= alpha
-		if ALIGN_CUTS.has(key):
+		if key in ["goal_paper_card", "return_teal_idle", "return_teal_pressed"]:
+			NinePatch.scaled(c, t, box, NinePatch.chart_margins(key), 0.5, tint, ALIGN_CUTS.get(key, Rect2()))
+		elif key == "feedback_paper":
+			var trim := t.get_size() - FEEDBACK_CUT.end
+			var margins := Vector4(FEEDBACK_CAP + FEEDBACK_CUT.position.x, FEEDBACK_EDGE,
+				FEEDBACK_CAP + trim.x, FEEDBACK_EDGE + trim.y)
+			NinePatch.scaled(c, t, box, margins, feedback_scale(box), tint, FEEDBACK_CUT)
+		elif key == "leather-base":
+			var region: Rect2 = ALIGN_CUTS[key]
+			var cap := minf(box.size.x / region.size.x, box.size.y / region.size.y)
+			NinePatch.scaled(c, t, box, Vector4.ONE * 28.0, cap, tint, region)
+		elif ALIGN_CUTS.has(key):
 			c.draw_texture_rect_region(t,box,ALIGN_CUTS[key],tint)
 		else:
 			c.draw_texture_rect(t,box,false,tint)
@@ -89,8 +102,15 @@ static func _source_into(box: Rect2, cut: Rect2, target: Rect2) -> Rect2:
 	return Rect2(box.position+(target.position-cut.position)*factor,target.size*factor)
 
 
+static func feedback_scale(box: Rect2) -> float:
+	return minf(box.size.y / FEEDBACK_CUT.size.y, 0.5)
+
+
 static func feedback_net(box: Rect2) -> Rect2:
-	return _source_into(box,FEEDBACK_CUT,FEEDBACK_BETWEEN_PINS)
+	var scale := feedback_scale(box)
+	var cap := FEEDBACK_CAP * scale + 6.0
+	var edge := 8.0 * scale + 3.0
+	return box.grow_individual(-cap, -edge, -cap, -edge)
 
 
 static func plaque_net(box: Rect2) -> Rect2:
@@ -100,7 +120,8 @@ static func plaque_net(box: Rect2) -> Rect2:
 func _text(c: CanvasItem, copy: String, center: Vector2, point_size: float, color: Color,
 		display := false, alignment := HORIZONTAL_ALIGNMENT_CENTER) -> void:
 	var font: Font = _display if display else _font
-	var density := Text.raster(c)
+	var physical := Text.physical_transform(c)
+	var density := maxf(physical.get_scale().x, physical.get_scale().y)
 	var px := roundi(point_size * density)
 	var ink := _ink_bounds(copy,point_size,density,display)
 	var origin := center - ink.get_center() / density
@@ -108,7 +129,7 @@ func _text(c: CanvasItem, copy: String, center: Vector2, point_size: float, colo
 		origin.x = center.x - ink.position.x / density
 	elif alignment == HORIZONTAL_ALIGNMENT_RIGHT:
 		origin.x = center.x - ink.end.x / density
-	Text.draw_pixel_aligned(c, font, copy, origin, px, color, Text.physical_transform(c))
+	Text.draw_pixel_aligned(c, font, copy, origin, px, color, physical)
 
 
 func background(c: CanvasItem, b: Control) -> void:
@@ -120,14 +141,14 @@ func background(c: CanvasItem, b: Control) -> void:
 	var screen := Rect2(Vector2.ZERO, view)
 	c.draw_rect(screen, Color("#152d2d"))
 	if tex != null:
-		c.draw_texture_rect_region(tex, screen, source)
+		c.draw_texture_rect_region(tex, screen, Backdrop.region(source, tex))
 	var energy: float = b.motion.lamp_energy
 	var pulse := 0.88 + 0.08 * sin(b.ambient * TAU / 6.4)
 	var drift := sin(b.ambient * TAU / 4.8) * 2.3
 	var water := _tex("canal_water_shimmer")
 	var lanterns := _tex("bridge_lantern_glow")
-	c.draw_texture_rect_region(water, Rect2(Vector2(drift, 0), view), source, Color(1,1,1,0.42+0.4*energy))
-	c.draw_texture_rect_region(lanterns, screen, source, Color(1,1,1,pulse*energy))
+	c.draw_texture_rect_region(water, Rect2(Vector2(drift, 0), view), Backdrop.region(source, water), Color(1,1,1,0.42+0.4*energy))
+	c.draw_texture_rect_region(lanterns, screen, Backdrop.region(source, lanterns), Color(1,1,1,pulse*energy))
 	if b.motion.tier == "B" and b.motion.playing and b.motion.time > 2.15 and b.motion.time < 2.9:
 		var strength := sin((b.motion.time - 2.15) / 0.75 * PI)
 		_image(c, "chart_star_glow", Rect2(view * Vector2(0.819, 0.225) - Vector2(25,25), Vector2(50,50)),
@@ -190,6 +211,8 @@ func board(c: CanvasItem, b: Control) -> void:
 	var upper := _layer_alpha(observer, 1)
 	var report: Dictionary = b.attempt.diagnose()
 	_routes(c, camera, b, report, lower, upper)
+	_entrance_routes(c, camera, b, report, lower, upper, false)
+	_entrance_routes(c, camera, b, report, lower, upper, true)
 	_route_endpoints(c,camera,b,lower,upper)
 	_board_contact(c,camera,b,lower)
 	if b.motion.lower_phase:
@@ -231,33 +254,18 @@ func board(c: CanvasItem, b: Control) -> void:
 			_border(c,tile,Color(0.97,0.78,0.47,warm*1.6*upper),0.9,false)
 		else:
 			_face(c, face, _palette(face.id), face.alpha)
+			if b.assembly_time >= 0.0 and face.side == 0:
+				# Follow the projected surface, including its settling offset.
+				var across: float = face.cell.x + 0.25 * face.cell.y
+				var head: float = lerpf(-0.7, 3.3, clampf(b.assembly_time / 0.39, 0.0, 1.0))
+				var glint := 0.19 if b.motion.reduced_motion else 0.54 * (1.0 - smoothstep(0.0, 1.1, absf(across - head)))
+				c.draw_colored_polygon(face.points, Color("#ffdc90", glint * face.alpha))
 			if face.has("guide_tile"):
+				if b.motion.entrance_upper > 0.0:
+					c.draw_colored_polygon(face.points,Color("#f5cd84",0.20*b.motion.entrance_upper*upper))
 				_top_arrow(c,camera,face.guide_tile,upper_path,marked,upper)
 	_paint_route_badges(c,badges,observer,badge_opacity,b)
-	if not b.held_id.is_empty():
-		var held: Array[Vector3i] = []
-		for cell: Vector3i in b.attempt.rotated_cells(b.held_id, b.held_turn):
-			held.append(cell + b.held_pose)
-		var local: Array[Vector3i] = b.attempt.rotated_cells(b.held_id,b.held_turn)
-		var twist := Basis(Vector3(b.held_axis),float(b.held_angle))
-		var ghost := camera.faces(local,b.held_id,0.62,Vector3(b.held_pose) + BridgeProjection.normalized_shift(local,twist),twist)
-		var drag: Vector2 = b.drag_offset(camera)
-		var center := camera.project(Vector3(b.held_pose)+Vector3.ONE*0.5) + drag
-		for face: Dictionary in ghost:
-			for i in face.points.size():
-				face.points[i] = center.lerp(face.points[i] + drag,b.lift_scale)
-		BridgeProjection.order(ghost)
-		for face: Dictionary in ghost:
-			_face(c, face, [Color("#f2dfb6"),Color("#c3c5ac"),Color("#abb6a3")], 0.62)
-		var tint := Color("#77c49b") if b.candidate.get("ok",false) else Color("#c24d3a")
-		var colored: Array = held if b.candidate.get("ok",false) else b.candidate.get("conflicts",[])
-		_mark(c, camera, b.layout.well, ghost, colored, tint, 1.0, b.candidate.get("ok",false))
-	elif b.reject_alpha > 0.0 and not b.reject.is_empty():
-		_rejection(c, camera, b)
-	if b.hint == 3:
-		var step: Dictionary = b.attempt.level.hints.action
-		if step.type == "place":
-			_border(c,_plane(camera,step.x,step.y,step.z + 0.018,0.10),Color("#f1c681"),1.7,true)
+	_hint_board(c, camera, b, report)
 	if b.motion.playing and b.motion.failed:
 		for cell: Vector3i in report.blocked:
 			var z := 2.012 if cell.z else 0.03
@@ -276,6 +284,48 @@ func board(c: CanvasItem, b: Control) -> void:
 	var stage := Rect2(Vector2.ZERO, b.layout.view)
 	stage.size.y -= b.layout.safe_bottom
 	b.motion.paint_particles(c, stage, center)
+
+
+func hint_ghost_faces(b: Control, camera: BridgeProjection) -> Array[Dictionary]:
+	if b.hint != 2 or b.hint_data.get("kind") != "place":
+		return []
+	var step: Dictionary = b.hint_data
+	var cells: Array[Vector3i] = b.attempt.rotated_cells(step.id,int(step.turn))
+	var faces := camera.faces(cells,step.id,0.42,Vector3(step.pose))
+	BridgeProjection.order(faces)
+	return faces
+
+
+func _hint_board(c: CanvasItem, camera: BridgeProjection, b: Control, report: Dictionary) -> void:
+	if b.hint == 0 or b.motion.playing:
+		return
+	var kind: String = b.hint_data.get("kind", "unknown")
+	var pulse: float = b.hint_focus_strength()
+	if kind == "place" and b.hint == 1:
+		# Show the unfinished relationship, without disclosing the destination cell.
+		for upper in [true,false]:
+			var route: Dictionary = report.upper if upper else report.lower
+			if route.ok:
+				continue
+			var path: Array = _upper_path(report) if upper else [Vector2i(1,0),Vector2i(1,1),Vector2i(1,2)]
+			_arrow(c,camera,path,2.025 if upper else 0.035,Color("#efc16d" if upper else "#9ed6c4",pulse*0.8),false)
+	elif kind == "place":
+		var contours: Array[PackedVector2Array] = []
+		for face: Dictionary in hint_ghost_faces(b,camera):
+			_face(c,face,[Color("#f8d58a"),Color("#d6a04c"),Color("#b77e34")],0.34+0.10*pulse)
+			_merge_shape(contours,face.points)
+		for contour in contours:
+			_border(c,contour,Color("#ffdc91",pulse),2.2,true)
+	elif kind == "adjust":
+		var id: String = b.hint_piece_id()
+		var contours: Array[PackedVector2Array] = []
+		for face: Dictionary in camera.faces(b.attempt.cells(id),id):
+			c.draw_colored_polygon(face.points,Color("#dda356",0.18*pulse))
+			_merge_shape(contours,face.points)
+		for contour in contours:
+			_border(c,contour,Color("#f4bc70",pulse),2.3,false)
+		for cell: Vector3i in b.hint_data.get("blocked_cells",[]):
+			_border(c,_plane(camera,cell.x,cell.y,float(cell.z)+0.025,0.06),Color("#d98059",pulse),2.0,true)
 
 
 static func _floor_cells() -> Array[Vector3i]:
@@ -299,7 +349,7 @@ func board_faces(b: Control, camera: BridgeProjection) -> Array[Dictionary]:
 			var shift := Vector3(b.attempt.poses[id]) + BridgeProjection.normalized_shift(local,twist)
 			part = camera.faces(local,id,1.0,shift,twist)
 		for face: Dictionary in part:
-			var lift: float = (b.settle_height if b.settle_id == id else 0.0)
+			var lift: float = (b.settle_height if b.settle_id == id else 0.0) + b.motion.entrance_preset_lift
 			lift += 3.0 * sin(PI*b.spin_t) if b.spin_id == id and b.spin_t < 1.0 else 0.0
 			for i in face.points.size():
 				face.points[i].y -= lift
@@ -441,6 +491,24 @@ func _routes(c: CanvasItem, camera: BridgeProjection, b: Control, report: Dictio
 		if b.motion.lower_phase and report.lower.ok:
 			_arrow(c, camera, lower_path, 0.03, Color("#8ecdb8"), false)
 
+
+func _entrance_routes(c: CanvasItem, camera: BridgeProjection, b: Control, report: Dictionary, lower: float, upper: float, is_upper: bool) -> void:
+	# Upper light rests on the bridge top; lower light stays behind solid pieces.
+	var glow: float = b.motion.entrance_upper if is_upper else b.motion.entrance_lower
+	if glow <= .001:
+		return
+	var path: Array = _upper_path(report) if is_upper else (report.lower.route if report.lower.ok else [Vector2i(1,0),Vector2i(1,1),Vector2i(1,2)])
+	var tint := Color("#f5cd84" if is_upper else "#86cfc6", glow * (upper if is_upper else lower))
+	var phase := clampf((b.motion.entrance_time - (0.10 if is_upper else 0.18)) / 0.20, 0, 1)
+	var head := lerpf(-0.5, path.size()-0.5, phase)
+	for i in path.size():
+		var tile: Vector2i = path[i]
+		var wave := 1.0 - smoothstep(0.0, 1.15, absf(i-head))
+		var edge := Color(tint, tint.a * (0.22 + 0.78 * wave))
+		var face := _plane(camera, tile.x, tile.y, 2.018 if is_upper else .024, .04)
+		_border(c, face, edge, 1.7, not is_upper)
+		c.draw_colored_polygon(face, Color(edge, edge.a * .18))
+	_arrow(c, camera, path, 2.03 if is_upper else .03, tint, is_upper)
 
 static func _upper_path(report: Dictionary) -> Array:
 	return report.upper.route if report.upper.ok else [Vector2i(0,1),Vector2i(1,1),Vector2i(2,1)]
@@ -652,7 +720,14 @@ func _mark(c: CanvasItem, camera: BridgeProjection, well: Rect2, ghost: Array, c
 		for pt: Vector2 in face.points:
 			bounds = bounds.expand(pt) if bounds.has_area() else Rect2(pt,Vector2.ONE)
 	for face: Dictionary in camera.faces(cells, ""):
-		_border(c, face.points, tint, 1.55, legal)
+		if legal:
+			_border(c,face.points,tint,1.55,true)
+		else:
+			# An out-of-bounds cell can project onto the tray even with the finger in the well.
+			var outline: PackedVector2Array = face.points.duplicate()
+			outline.append(outline[0])
+			for segment in Geometry2D.intersect_polyline_with_polygon(outline,_rect_points(well)):
+				c.draw_polyline(segment,tint,1.55,true)
 	if not bounds.has_area():
 		return
 	var center := Vector2(clampf(bounds.end.x + 12, well.position.x + 12, well.end.x - 13),
@@ -667,6 +742,31 @@ func _mark(c: CanvasItem, camera: BridgeProjection, well: Rect2, ghost: Array, c
 		c.draw_line(center-Vector2(-3.2,3.2),center+Vector2(-3.2,3.2),ink,1.3,true)
 
 
+func _held_piece(c: CanvasItem, b: Control) -> void:
+	var camera: BridgeProjection = b.camera()
+	var cells: Array[Vector3i] = b.attempt.rotated_cells(b.held_id,b.held_turn)
+	var twist := Basis(Vector3(b.held_axis),float(b.held_angle))
+	var shift := Vector3(b.held_pose)+BridgeProjection.normalized_shift(cells,twist)
+	var ghost := camera.faces(cells,b.held_id,0.62,shift,twist)
+	var drag: Vector2 = b.drag_offset(camera)
+	var center := camera.project(Vector3(b.held_pose)+Vector3.ONE*0.5)+drag
+	for face: Dictionary in ghost:
+		for i in face.points.size():
+			face.points[i] = center.lerp(face.points[i]+drag,b.lift_scale)
+	BridgeProjection.order(ghost)
+	for face: Dictionary in ghost:
+		_face(c,face,[Color("#f2dfb6"),Color("#c3c5ac"),Color("#abb6a3")],0.62)
+	if b.drag_over_workbench():
+		var legal: bool = b.candidate.get("ok",false)
+		var marked: Array = []
+		if legal:
+			for cell in cells:
+				marked.append(cell+b.held_pose)
+		else:
+			marked = b.candidate.get("conflicts",[])
+		_mark(c,camera,b.layout.well,ghost,marked,Color("#77c49b") if legal else Color("#c24d3a"),1.0,legal)
+
+
 func _rejection(c: CanvasItem, camera: BridgeProjection, b: Control) -> void:
 	var check: Dictionary = b.reject
 	var held: Array[Vector3i] = []
@@ -679,7 +779,8 @@ func _rejection(c: CanvasItem, camera: BridgeProjection, b: Control) -> void:
 	for face: Dictionary in ghost:
 		_face(c,face,_palette(check.id),0.50 * (1.0 - rebound))
 	c.draw_set_transform(Vector2.ZERO)
-	_mark(c,camera,b.layout.well,ghost,check.get("conflicts",[]),Color("#c24d3a"),b.reject_alpha,false)
+	if b.layout.well.has_point(check.from):
+		_mark(c,camera,b.layout.well,ghost,check.get("conflicts",[]),Color("#c24d3a"),b.reject_alpha,false)
 
 
 func _vehicle(c: CanvasItem, camera: BridgeProjection, vehicle: Dictionary, b: Control) -> void:
@@ -742,6 +843,8 @@ func _spatial_controls(c: CanvasItem, b: Control, observer: float) -> void:
 		c.draw_circle(Vector2(x,rail_y),2.7,Color("#d8b477",opacity),true,-1,true)
 		_text(c,["整体","上层","下层"][i],Vector2(x,label_y),10.5,
 			Color(Color("#f7e4bd") if absf(thumb-i)<0.5 else Color("#b7c4bc"),opacity))
+	if b.hint > 0 and b.hint_data.get("kind") == "adjust" and b.hint_target_layer() == 0:
+		_text(c,"下层",Vector2(track.end.x,label_y),10.5,Color("#f4c572",opacity*b.hint_focus_strength()))
 	var thumb_center := Vector2(track.position.x+track.size.x*thumb/2,rail_y)
 	_image(c,"observation_thumb",Rect2(thumb_center-Vector2.ONE*thumb_size/2,Vector2.ONE*thumb_size),opacity)
 	if b.attempt.completed:
@@ -753,6 +856,9 @@ func _spatial_controls(c: CanvasItem, b: Control, observer: float) -> void:
 		var hit: Rect2 = b.layout.down if i == 0 else b.layout.up
 		_landing_button(c,Rect2(hit.get_center()-tile/2,tile),"下" if i == 0 else "上",
 			b.drop_layer == i,opacity,14.0 if b.layout.compact else 16.0)
+		if b.hint == 2 and b.hint_data.get("kind") == "place" and b.hint_target_layer() == i and b.drop_layer != i:
+			PaperDialog.rounded(c,Rect2(hit.get_center()-tile/2,tile).grow(2),Color.TRANSPARENT,
+				Color("#f4c572",opacity*b.hint_focus_strength()),7,false)
 
 
 func _landing_button(c: CanvasItem, box: Rect2, copy: String, active: bool, opacity: float, size: float) -> void:
@@ -786,11 +892,17 @@ func tray_faces(b: Control, page: int) -> Array[Dictionary]:
 		var span := Vector3.ZERO
 		for cell in cells:
 			span = span.max(Vector3(cell) + Vector3.ONE)
-		var center := slot.get_center() + Vector2(0,12 if b.layout.compact else 4)
+		var center := slot.get_center()
+		var entrance: Dictionary = b.motion.entrance_tray(index)
 		var factor := minf(1.0, 3.6 / maxf(1.0, span.x+span.y+span.z))
-		var unit := (Vector2(29.0,21.0) if b.layout.compact else Vector2(36.0,29.0)) * factor
+		# Compact tray uses the approved 1 : .48 : 1 isometric view. Its
+		# narrower horizontal projection preserves room between neighbours.
+		var unit := (Vector2(16.5*sqrt(2.0),16.5*0.48*sqrt(2.0)/0.55) if b.layout.compact else Vector2(36.0,29.0)) * factor
 		var rise := (16.5 if b.layout.compact else 22.5) * factor
-		var camera := BridgeProjection.new(center,PI/4,0.55,unit,rise,span*0.5)
+		var elevation := _tray_pitch(cells,slot.size.x-4.0) if b.layout.compact else 0.55
+		if b.layout.compact and b.spin_id == id and b.spin_t < 1.0:
+			elevation = lerpf(_tray_pitch(b.spin_cells,slot.size.x-4.0),elevation,smoothstep(0,1,b.spin_t))
+		var camera := BridgeProjection.new(center,PI/4,elevation,unit,rise,span*0.5)
 		var body := camera.faces(cells,id)
 		if b.spin_id == id and b.spin_t < 1.0:
 			var twist: Basis = b.spin_rotation()
@@ -800,22 +912,53 @@ func tray_faces(b: Control, page: int) -> Array[Dictionary]:
 				for i in face.points.size():
 					face.points[i].y -= 3.0 * sin(PI * b.spin_t)
 		var footprint := _face_bounds(body)
-		var clip := tray_clip(b.layout)
-		var min_y := maxf(clip.position.y,b.layout.plaque.end.y+5.5)
-		var max_y := clip.end.y - (6.0 if b.layout.compact else 9.0)
-		var anchor := Vector2(footprint.get_center().x,(min_y+max_y)/2-3.5)
-		var half_height := minf((max_y-min_y)*0.5,anchor.y-clip.position.y-0.5)
-		if not b.layout.compact:
-			var letter_height := _ink_bounds(id,_tray_letter_size(b),2.0,true).size.y/2.0
-			var knob_top: float = b.layout.rotate_y+TRAY_KNOB_SHIFT_LARGE-b.layout.rotate_d/2.0-4.0
-			half_height = minf(half_height,knob_top-1.0-TRAY_LETTER_GAP-letter_height-anchor.y)
+		var paper := BridgeLayout.tray_paper(b.layout)
+		var anchor := Vector2(slot.get_center().x,b.layout.tray_body_y)
+		var letter_height := _ink_bounds(id,_tray_letter_size(b),2.0,true).size.y/2.0
+		var max_y := tray_caption_rect(b).position.y-2.5-letter_height-TRAY_LETTER_GAP
+		var half_height := minf(max_y-anchor.y,anchor.y-maxf(paper.position.y,b.layout.plaque.end.y)-4.0)
 		var fit := minf(1.0,2.0*half_height/maxf(1.0,footprint.size.y))
+		if b.layout.compact:
+			# Preserve each rigid body's proportions in the space above the
+			# control boundary. Selection never moves or rescales the piece.
+			fit = minf(35.0/maxf(1.0,footprint.size.y),(slot.size.x-4.0)/maxf(1.0,footprint.size.x))
 		for face: Dictionary in body:
 			for i in face.points.size():
-				face.points[i] = anchor+(face.points[i]-footprint.get_center())*fit
+				face.points[i] = anchor+(face.points[i]-footprint.get_center())*fit+Vector2(0,entrance.shift)
+			face.alpha = entrance.alpha
 		BridgeProjection.order(body)
 		faces.append_array(body)
 	return faces
+
+
+func _tray_pitch(cells: Array[Vector3i],width: float) -> float:
+	var key := var_to_str([cells,width])
+	if _tray_pitches.has(key):
+		return _tray_pitches[key]
+	# A shallow view can make a flat, broad piece too short when fitted to
+	# its slot. Raise the camera instead of squashing or shrinking the body.
+	# All four planar turns share one angle, so a Z turn retains its reference.
+	var camera := BridgeProjection.new(Vector2.ZERO,PI/4,0.55,
+		Vector2(sqrt(2.0),0.48*sqrt(2.0)/0.55),1.0)
+	var elevation := 0.55
+	for quarter in 4:
+		var twist := Basis(Vector3.BACK,quarter*PI/2)
+		camera.pitch = elevation
+		var body := _face_bounds(camera.faces(cells,"",1.0,Vector3.ZERO,twist))
+		if body.size.x*35.0 <= body.size.y*width:
+			continue
+		var low := elevation
+		var high := 1.0
+		for step in 16:
+			camera.pitch = (low+high)/2.0
+			body = _face_bounds(camera.faces(cells,"",1.0,Vector3.ZERO,twist))
+			if body.size.x*35.0 <= body.size.y*width:
+				high = camera.pitch
+			else:
+				low = camera.pitch
+		elevation = high
+	_tray_pitches[key] = elevation
+	return elevation
 
 
 static func _face_bounds(faces: Array[Dictionary]) -> Rect2:
@@ -839,45 +982,99 @@ func hud(c: CanvasItem, b: Control) -> void:
 	if motion.navigation_alpha > 0.05:
 		Nav.paint(c,b.target("Back"),b.target("Settings"),1.0,38.0)
 	var goal: Rect2 = b.layout.goal
-	goal.position.y += motion.goal_shift
+	goal.position.y += motion.goal_shift + motion.entrance_goal_shift
 	if motion.goal_alpha > 0.0:
-		_goal(c, b, goal, motion.goal_alpha)
+		_goal(c, b, goal, motion.goal_alpha * motion.entrance_alpha)
+		_entrance_goal_sweep(c, b, goal)
 	var show_editor: bool = not b.attempt.completed or motion.playing and motion.editor_alpha > 0.0
 	if show_editor:
 		var offset := Vector2(0,motion.editor_shift)
-		var opacity: float = motion.editor_alpha
+		var opacity: float = motion.editor_alpha * motion.entrance_alpha
 		_feedback(c, b, offset, opacity)
 		_tray(c, b, offset, opacity)
 		_tools(c, b, offset, opacity)
+		# Composite the in-hand piece over the editor chrome, under modal and result UI.
+		if not b.held_id.is_empty():
+			_held_piece(c,b)
+		elif b.reject_alpha > 0.0 and not b.reject.is_empty():
+			_rejection(c,b.camera(),b)
 	if motion.skip_visible:
 		var skip: Rect2 = b.layout.skip
 		_skip_button(c,skip,motion.skip_alpha,b.target("Skip").is_pressed())
 	if motion.receipt_visible:
 		_receipt(c,b)
+	elif b.completion_pending_save():
+		_pending_save(c,b)
+	if motion.entrance_receipt_alpha > 0.0 and not b.departing_receipt.is_empty():
+		_departing_receipt(c,b)
+
+
+func _entrance_goal_sweep(c: CanvasItem, b: Control, box: Rect2) -> void:
+	var progress: float = b.motion.entrance_sweep
+	if progress < 0.0:
+		return
+	# Constrain every strip to the paper interior; no glowing outer frame.
+	var net := box.grow_individual(-13, -7, -13, -7)
+	var head := lerpf(net.position.x - 18.0, net.end.x + 18.0, progress)
+	for index in 12:
+		var strip := Rect2(head - 18.0 + index * 3, net.position.y, 3, net.size.y).intersection(net)
+		if strip.has_area():
+			var light: float = sin(PI * (index + .5) / 12) * sin(PI * progress) * .24 * b.motion.entrance_alpha
+			c.draw_rect(strip, Color("#efbd6b", light))
+
+
+func _departing_receipt(c: CanvasItem, b: Control) -> void:
+	var alpha: float = b.motion.entrance_receipt_alpha
+	var card: Rect2 = b.layout.receipt
+	var shift := Vector2(0, b.motion.entrance_receipt_shift)
+	card.position += shift
+	PaperDialog.surface(c, card, alpha)
+	var center := card.get_center() + Vector2(-12 if b.layout.compact else -15, 0)
+	_text(c, "立交已通行", center - Vector2(0, 14 if b.layout.compact else 16), 22 if b.layout.compact else 27, Color(INK, alpha))
+	_text(c, "✓ 上层通 · ✓ 下层通 · ✓ 构件齐" if b.departing_receipt.save_ok else "保存未成功，请再点按钮重试", center + Vector2(0, 17 if b.layout.compact else 20), 11.6 if b.layout.compact else 13.5, Color("#365e4f", alpha))
+	var seal := card.position + Vector2(card.size.x - 39, 29 if b.layout.compact else 35)
+	var side := 46.0 if b.layout.compact else 56.0
+	c.draw_set_transform(seal, deg_to_rad(-6.0))
+	_image(c, "bridge_pass_seal", Rect2(-Vector2.ONE * side / 2, Vector2.ONE * side), alpha)
+	c.draw_set_transform(Vector2.ZERO)
+	var button: Rect2 = b.layout.return
+	button.position += shift
+	_image(c, "return_teal_idle", button, alpha)
+	_text(c, b.departing_receipt.label, button.get_center(), 16 if b.layout.compact else 19, Color(IVORY, alpha))
+
+
+func goal_layout(b: Control, box: Rect2) -> Dictionary:
+	var small: bool = b.layout.compact
+	var badge := 36.0 if small else 48.0
+	var separator := box.end.x - (74.0 if small else 88.0)
+	var left := box.position.x + 14.0 + badge
+	var copy := "第%d关 · %s" % [str(b.attempt.level.id).get_slice(":",1).to_int(),str(b.attempt.level.title)]
+	var heading_size := 15.0 if small else 17.0
+	var available := separator-left-8.0
+	while heading_size > 9.0 and Text.width(_font,copy,heading_size,2.0) > available:
+		heading_size -= 0.5
+	return {"copy":copy,"heading_size":heading_size,"left":left,"separator":separator,
+		"available":available,"badge":badge}
 
 
 func _goal(c: CanvasItem,b: Control,box: Rect2,alpha: float) -> void:
 	var small: bool = b.layout.compact
+	var goal := goal_layout(b,box)
 	_image(c,"goal_paper_card",box,alpha)
-	var badge := 36.0 if small else 48.0
 	var mid := box.get_center().y
-	_image(c,"bridge_emblem",Rect2(Vector2(box.position.x+9,mid-badge/2),Vector2.ONE*badge),alpha)
-	var separator := box.end.x - (74.0 if small else 88.0)
+	_image(c,"bridge_emblem",Rect2(Vector2(box.position.x+9,mid-goal.badge/2),Vector2.ONE*goal.badge),alpha)
 	var ink := INK * Color(1,1,1,alpha)
-	c.draw_line(Vector2(separator,box.position.y+8),Vector2(separator,box.end.y-8),Color("#936e3d")*Color(1,1,1,alpha*0.55),1,true)
-	var left := box.position.x + 14.0 + badge
-	var key: String = b.attempt.level.id
-	var copy := "第%d关 · %s" % [key.get_slice(":",1).to_int(),str(b.attempt.level.title)]
-	_goal_pair(c,copy,"上层铺桥 · 下层留空",Vector2(left,mid),Vector2(15,11.5) if small else Vector2(17,13),
+	c.draw_line(Vector2(goal.separator,box.position.y+8),Vector2(goal.separator,box.end.y-8),Color("#936e3d")*Color(1,1,1,alpha*0.55),1,true)
+	_goal_pair(c,goal.copy,"上层铺桥 · 下层留空",Vector2(goal.left,mid),Vector2(goal.heading_size,11.5 if small else 13.0),
 		ink,HORIZONTAL_ALIGNMENT_LEFT)
-	var right := (separator+box.end.x)/2
+	var right: float = (goal.separator+box.end.x)/2
 	_goal_pair(c,"已安装","%d/%d" % [b.attempt.poses.size(),b.attempt.level.pieces.size()],Vector2(right,mid),
 		Vector2(10.5,20) if small else Vector2(12,24),ink,HORIZONTAL_ALIGNMENT_CENTER,true)
 
 
 func _goal_pair(c: CanvasItem, first: String, last: String, center: Vector2, sizes: Vector2,
 		ink: Color, alignment: HorizontalAlignment, display_last := false) -> void:
-	var density := Text.raster(c)
+	var density := Text.physical_transform(c).get_scale().y
 	var top := Text.ink_bounds(_font,first,roundi(sizes.x*density)).size.y / density
 	var bottom := Text.ink_bounds(_display if display_last else _font,last,roundi(sizes.y*density)).size.y / density
 	var gap := 3.0
@@ -904,16 +1101,22 @@ func _paper_button(c: CanvasItem, box: Rect2, copy: String, pressed: bool, alpha
 
 
 func _hint_copy(b: Control) -> String:
-	var hints: Dictionary = b.attempt.level.hints
-	match b.hint:
-		1: return str(hints.observation)
-		2: return str(hints.relation)
-		3:
-			var step: Dictionary = hints.action
-			if step.type == "rotate":
-				return "顺转 %s，再观察上层" % step.id
-			return "把 %s 对准下层第 %d 列、第 %d 行" % [step.id,step.x+1,step.y+1]
-	return ""
+	var step: Dictionary = b.hint_data
+	var id: String = b.hint_piece_id()
+	var layer := "下" if b.hint_target_layer() == 0 else "上"
+	match str(step.get("kind", "unknown")):
+		"ready_trial": return "两路已通 · 点试跑即可过关"
+		"adjust":
+			if b.hint == 2:
+				return "先移开 %s，再看下一步" % id
+			return "%s 挡住空路 · 切下层查看" % id if step.get("reason") == "blocked_lower" else "%s 占了关键格 · 先挪开它" % id
+		"place":
+			if b.hint == 1:
+				return "先放 %s · 留意%s层空间" % [id,layer]
+			if int(b.attempt.turns.get(id,-1)) == int(step.turn):
+				return "把 %s 放到%s层金影处" % [id,layer]
+			return "把 %s 转成金影朝向，放到%s层" % [id,layer]
+	return "暂未找到下一步 · 可试跑查堵点"
 
 
 func _wrap_hint(copy: String, size: float, max_width: float) -> PackedStringArray:
@@ -939,21 +1142,23 @@ func _wrap_hint(copy: String, size: float, max_width: float) -> PackedStringArra
 
 func hint_layout(b: Control) -> Dictionary:
 	var box: Rect2 = b.layout.feedback
-	var net := feedback_net(box)
-	var width := 50.0 if b.layout.compact else 54.0
+	var max_height: float = b.layout.plaque.position.y - BridgeLayout.HINT_PLAQUE_GAP - box.position.y
+	var safe_box := Rect2(box.position, Vector2(box.size.x,max_height))
+	var net := feedback_net(safe_box)
+	var width := 60.0 if b.layout.compact else 66.0
 	var left := maxf(box.position.x+28.0,net.position.x+11.0)
 	var right := minf(box.end.x-28.0,net.end.x-11.0)-width
 	var usable := right-left-8.0
 	var point_size := 11.6 if b.layout.compact else 13.3
 	var copy := _hint_copy(b)
-	if not b.layout.compact and b.hint == 3 and Text.width(_font,copy,point_size,2.0) > usable:
+	if not b.layout.compact and b.hint == 2 and Text.width(_font,copy,point_size,2.0) > usable:
 		point_size -= 0.9
-	var max_height: float = b.layout.plaque.position.y - BridgeLayout.HINT_PLAQUE_GAP - box.position.y
 	var lines := _wrap_hint(copy,point_size,usable)
-	var row_gap := point_size + 3.6
+	var leading := 2.0 if b.layout.compact else 3.6
+	var row_gap := point_size + leading
 	while lines.size()*row_gap+12.0 > max_height and point_size > 9.5:
 		point_size -= 0.5
-		row_gap = point_size+3.6
+		row_gap = point_size+leading
 		lines = _wrap_hint(copy,point_size,usable)
 	box.size.y = minf(max_height,maxf(box.size.y,lines.size()*row_gap+12.0))
 	var center := Vector2(right+width/2,feedback_net(box).get_center().y)
@@ -978,20 +1183,22 @@ func _feedback(c: CanvasItem,b: Control,offset: Vector2,alpha: float) -> void:
 			_text(c,lines[row],point,adjusted.point_size,ink)
 		var action: Rect2 = adjusted.action_plate
 		action.position += offset
-		_paper_button(c,action,"收起" if b.hint == 3 else "下一层",b.target("HintMore").is_pressed(),alpha)
+		_paper_button(c,action,"收起" if b.hint == 2 else "看下一步",b.target("HintMore").is_pressed(),alpha)
 		return
 	box.position += offset
 	_image(c,"feedback_paper",box,alpha)
 	var center := feedback_net(box).get_center()
 	if not b.feedback.is_empty():
 		_text(c,b.feedback,center,12.0 if b.layout.compact else 14,ink)
+	elif b.trial_guided:
+		_text(c,"构件已齐 · 点试跑查看堵点",center,12.0 if b.layout.compact else 14,ink)
 	elif b.teaching:
-		_text(c,"先看两条路 · 拖入下方构件",center,12.0 if b.layout.compact else 14,ink)
+		_text(c,"点侧面或双指翻面 · 留意构件高度" if int(b.attempt.level.get("number", 1)) >= 19 else "先看两条路 · 拖入下方构件",center,12.0 if b.layout.compact else 14,ink)
 	elif b.layout.compact:
-		_text(c,"拖入构件 · 轻点转向",center,12,ink)
+		_text(c,"轻点构件表面转向",center,12,ink)
 	else:
-		_text(c,"拖入构件 · 轻点转向",center-Vector2(0,8),13,ink)
-		_text(c,"双指翻转 · 拖空白转视角",center+Vector2(0,8),11.5,ink)
+		_text(c,"轻点构件表面转向",center-Vector2(0,8),13,ink)
+		_text(c,"双指翻转 · 拖空白转视角" if int(b.attempt.level.get("number", 1)) >= 19 else "拖工作台空白处转动视角",center+Vector2(0,8),11.5,ink)
 
 
 func _tray(c: CanvasItem,b: Control,offset: Vector2,alpha: float) -> void:
@@ -1004,12 +1211,18 @@ func _tray(c: CanvasItem,b: Control,offset: Vector2,alpha: float) -> void:
 	_image(c,"tray_linen_inlay",tray,alpha)
 	_image(c,"tray_box_frame",tray,alpha)
 	_image(c,"tray_plaque_brass",plaque,alpha)
-	var copy := "待装构件 · %d件" % b.pending().size()
+	var copy := "待装构件 · %d 件" % b.pending().size()
 	var clear := plaque_net(plaque)
 	var size := 10.5 if b.layout.compact else 12.3
 	_text(c,copy,clear.get_center(),size,Color(INK,alpha))
 	if b.pending().is_empty():
-		_text(c,"构件已全部上台 · 可点击试跑",tray.get_center()+Vector2(0,4),13,Color(INK,alpha))
+		var empty_copy := "拖回台上构件可暂存此处" if b.trial_guided else "构件已全部上台 · 可点击试跑"
+		_text(c,empty_copy,tray.get_center()+Vector2(0,4),13,Color(INK,alpha))
+		if b.trial_guided and not b.motion.playing:
+			var center := Vector2(b.layout.tools[2].get_center().x + offset.x, tray.end.y - 16)
+			var pulse := 0.85 if b.motion.reduced_motion else 0.7 + 0.24 * sin(b.ambient * TAU / 1.8)
+			c.draw_colored_polygon(PackedVector2Array([center+Vector2(-4,-2),center+Vector2(4,-2),
+				center+Vector2(0,3)]), Color("#75512b", alpha * pulse))
 		return
 	var clip := tray_clip(b.layout)
 	clip.position += offset
@@ -1030,20 +1243,24 @@ func _tray(c: CanvasItem,b: Control,offset: Vector2,alpha: float) -> void:
 					edge = minf(edge,point.x) if next else maxf(edge,point.x)
 			shift += (clip.end.x-offset.x-12 if next else clip.position.x-offset.x+12)-edge
 		var selected_shape: Array[PackedVector2Array] = []
+		var hint_shape: Array[PackedVector2Array] = []
 		for face: Dictionary in sides:
 			var moved := PackedVector2Array()
 			for point: Vector2 in face.points:
 				moved.append(point+offset+Vector2(shift,0))
 			face.points = moved
+			if current and face.id == b.hint_piece_id():
+				_merge_shape(hint_shape,moved)
 			if current and face.id == b.selected:
 				_merge_shape(selected_shape,moved)
-		for edge in selected_shape:
-			_selected_rim(c,edge,clip_points,alpha,false)
+		if not b.layout.compact:
+			for edge in selected_shape:
+				_selected_rim(c,edge,clip_points,alpha,false)
 		for face: Dictionary in sides:
 			var inside := true
 			for point: Vector2 in face.points:
 				inside = inside and clip.has_point(point)
-			var shade := alpha * (1.0 if current else 0.51)
+			var shade: float = alpha * (1.0 if current else 0.51) * face.alpha
 			if inside:
 				_face(c,face,_palette(face.id),shade)
 				if current:
@@ -1055,7 +1272,10 @@ func _tray(c: CanvasItem,b: Control,offset: Vector2,alpha: float) -> void:
 						if current:
 							_expand_tray_bounds(silhouettes,face.id,piece)
 		for edge in selected_shape:
-			_selected_rim(c,edge,clip_points,alpha,true)
+			# On the 35 px compact silhouette a 1 px rim leaves 3 px to the touch band.
+			_selected_rim(c,edge,clip_points,alpha,true,1.0 if b.layout.compact else 2.0)
+		for edge in hint_shape:
+			_border(c,edge,Color("#f2c66f",alpha*b.hint_focus_strength()),2.2,false)
 	for index in ids.size():
 		var id: String = ids[index]
 		var slot: Rect2 = b.tray_slot(index, ids.size())
@@ -1067,8 +1287,7 @@ func _tray(c: CanvasItem,b: Control,offset: Vector2,alpha: float) -> void:
 			if empty.has_area():
 				_border(c,PackedVector2Array([empty.position,Vector2(empty.end.x,empty.position.y),empty.end,
 					Vector2(empty.position.x,empty.end.y)]),Color("#96724c",alpha),1,true)
-				bounds = empty
-		if bounds.has_area():
+		if bounds.has_area() and id != b.held_id:
 			var font_size := _tray_letter_size(b)
 			var density := Text.raster(c)
 			var ink := _ink_bounds(id,font_size,density,true).size/density
@@ -1076,7 +1295,8 @@ func _tray(c: CanvasItem,b: Control,offset: Vector2,alpha: float) -> void:
 			var label_box := Rect2(label_at-ink/2,ink)
 			var paper := clip.grow_individual(-1,0,-1,5 if b.layout.compact else 0)
 			if paper.encloses(label_box):
-				_text(c,id,label_at,font_size,Color(INK,alpha*b.tray_letter_alpha(id)),true)
+				_text(c,id,label_at,font_size,Color(INK,alpha*b.tray_letter_alpha(id)*b.motion.entrance_tray(index).alpha),true)
+	_text(c,tray_caption(b),tray_caption_rect(b).get_center()+offset,_caption_size(b),Color(Color("#664633"),alpha*b.tray_caption_alpha()))
 	_page_dots(c,b,offset,alpha)
 	_tray_rotation(c,b,offset,alpha)
 
@@ -1089,9 +1309,23 @@ static func _expand_tray_bounds(bounds: Dictionary,id: String,polygon: PackedVec
 
 
 static func tray_clip(layout: Dictionary) -> Rect2:
-	var tray: Rect2 = layout.tray
-	var top := tray.position.y + (11.0 if layout.compact else 14.0)
-	return Rect2(Vector2(tray.position.x+18,top),Vector2(tray.size.x-36,tray.end.y-9.0-top))
+	return BridgeLayout.tray_paper(layout).grow_individual(-5,0,-5,0)
+
+
+static func tray_caption(b: Control) -> String:
+	if b.pending().is_empty():
+		return ""
+	return "- 把构件拖到工作台上，横滑翻页 -" if b.page_count() > 1 else "- 把构件拖到工作台上 -"
+
+
+static func _caption_size(b: Control) -> float:
+	return 11.0 if b.layout.compact else 12.0
+
+
+func tray_caption_rect(b: Control) -> Rect2:
+	var paper := BridgeLayout.tray_paper(b.layout)
+	var size := _ink_bounds(tray_caption(b),_caption_size(b),2.0).size/2.0
+	return Rect2(Vector2(paper.get_center().x-size.x/2,paper.end.y-3.0-size.y),size)
 
 
 func _merge_shape(parts: Array[PackedVector2Array], polygon: PackedVector2Array) -> void:
@@ -1104,22 +1338,25 @@ func _merge_shape(parts: Array[PackedVector2Array], polygon: PackedVector2Array)
 	parts.append(shape)
 
 
-func _selected_rim(c: CanvasItem, shape: PackedVector2Array, clip: PackedVector2Array, alpha: float, copper: bool) -> void:
+func _selected_rim(c: CanvasItem, shape: PackedVector2Array, clip: PackedVector2Array, alpha: float, copper: bool, width := 2.0) -> void:
 	var edge := shape.duplicate()
 	edge.append(shape[0])
 	for segment in Geometry2D.intersect_polyline_with_polygon(edge,clip):
 		if copper:
-			c.draw_polyline(segment,Color("#df9f52",0.99*alpha),2.0,true)
+			c.draw_polyline(segment,Color("#df9f52",0.99*alpha),width,true)
 		else:
 			c.draw_polyline(segment,Color("#ebae61",0.12*alpha),6.0,true)
 			c.draw_polyline(segment,Color("#f1bf79",0.22*alpha),4.0,true)
 
 
 func _page_dots(c: CanvasItem,b: Control,offset: Vector2,alpha: float) -> void:
-	var dots := ChartLayout.dots(b.layout,b.page_count())
+	var count: int = b.page_count()
+	if count <= 1:
+		return
+	var paper := BridgeLayout.tray_paper(b.layout)
 	var radius := 2.9 if b.layout.compact else 3.15
-	for i in dots.size():
-		var at := dots[i]+offset+Vector2(-13,7)
+	for i in count:
+		var at := Vector2(paper.end.x-16-(count-1-i)*10,paper.position.y+9)+offset
 		var current: bool = i == b.page
 		c.draw_circle(at+Vector2(0,1),radius,Color("#583b25",0.42*alpha),true,-1,true)
 		c.draw_circle(at,radius,Color("#9c6637",alpha),true,-1,true)
@@ -1130,39 +1367,95 @@ func _page_dots(c: CanvasItem,b: Control,offset: Vector2,alpha: float) -> void:
 func _tray_rotation(c: CanvasItem,b: Control,offset: Vector2,alpha: float) -> void:
 	if b.selected.is_empty() or not b.rotate_rect().has_area() or b.rotate_alpha <= 0 or not b.held_id.is_empty():
 		return
-	var knob: Rect2 = b.rotate_rect()
 	var d: float = b.layout.rotate_d
-	var shift_y: float = -(1.0-b.rotate_alpha)*4.0
-	if not b.layout.compact:
-		shift_y += TRAY_KNOB_SHIFT_LARGE
-	var moved := offset+Vector2(0,shift_y)
-	var center := knob.get_center()+moved
+	var center := Vector2(b.rotate_rect().get_center().x,b.layout.rotate_y)+offset
 	var a: float = alpha*b.rotate_alpha
-	var pressed: bool = b.target("Rotate").is_pressed()
-	var press := 1.0 if pressed else 0.0
-	center.y += press
-	var box := Rect2(center-Vector2.ONE*d/2,Vector2.ONE*d)
-	_image(c,"observation_thumb",box,a,Color("#b7c7b8") if pressed else Color.WHITE)
-	var at := center-Vector2(0,3.0)
-	var radius := 5.5 if b.layout.compact else 6.1
-	var ink := Color("#fae1ad",a)
+	var split: float = clampf(b.split_alpha,0.0,1.0)
+	var main_width := lerpf(d,44.0,split)
+	var extra_width := (38.0 if b.layout.compact else 42.0)*split
+	var leftward: bool = center.x > b.layout.tray.get_center().x+offset.x
+	var box := Rect2(center-Vector2(main_width/2,d/2),Vector2(main_width+extra_width,d))
+	if leftward:
+		box.position.x -= extra_width
+	var shape := _rotation_shape(box,center.x)
+	var shadow := shape.duplicate()
+	for i in shadow.size():
+		shadow[i].y += 1.1
+	c.draw_colored_polygon(shadow,Color("#39271b",0.12*a))
+	c.draw_colored_polygon(shape,Color("#2e5954",a))
+	var divider := center.x+(-main_width/2 if leftward else main_width/2)
+	var secondary := Rect2(box.position,Vector2(extra_width,d)) if leftward else Rect2(Vector2(divider,box.position.y),Vector2(extra_width,d))
+	var main := Rect2(center-Vector2(main_width/2,d/2+3.0),Vector2(main_width,d+3.0))
+	if split > 0.0:
+		_rotation_fill(c,shape,secondary,Color("#244b47",a*split))
+	if b.target("Rotate").is_pressed():
+		_rotation_fill(c,shape,main,Color("#102f2d",0.40*a))
+	if b.target("Straighten").is_pressed():
+		_rotation_fill(c,shape,secondary,Color("#102f2d",0.40*a*split))
+	var edge := shape.duplicate()
+	edge.append(shape[0])
+	c.draw_polyline(edge,Color("#b39160",a),1.0,true)
+	if split > 0.0:
+		var seam := PackedVector2Array([Vector2(divider,box.position.y+3),Vector2(divider,box.end.y-3)])
+		for part in Geometry2D.intersect_polyline_with_polygon(seam,shape):
+			c.draw_polyline(part,Color("#b39160",0.65*a*split),0.8,true)
+	_rotation_mark(c,center+Vector2(0,1 if b.target("Rotate").is_pressed() else 0),b.layout.compact,a)
+	if split > 0.0:
+		var at := secondary.get_center()+Vector2(0,1 if b.target("Straighten").is_pressed() else 0)
+		# The label enters only once the growing secondary face can contain it.
+		_text(c,"转正",at,11.0 if b.layout.compact else 12.0,Color(IVORY,a*smoothstep(0.75,1.0,split)))
+
+
+static func _rotation_shape(box: Rect2,notch_x: float) -> PackedVector2Array:
+	var radius := box.size.y/2.0
+	var points := PackedVector2Array()
+	for side in 2:
+		var at := Vector2(box.end.x-radius if side == 0 else box.position.x+radius,box.get_center().y)
+		for step in 25:
+			var angle := -PI/2+PI*side+PI*step/24.0
+			points.append(at+Vector2.from_angle(angle)*radius)
+	var notch := PackedVector2Array([Vector2(notch_x-3,box.position.y+2),
+		Vector2(notch_x,box.position.y-3),Vector2(notch_x+3,box.position.y+2)])
+	return Geometry2D.merge_polygons(points,notch)[0]
+
+
+static func _rotation_fill(c: CanvasItem,shape: PackedVector2Array,box: Rect2,tint: Color) -> void:
+	for part in Geometry2D.intersect_polygons(shape,_rect_points(box)):
+		c.draw_colored_polygon(part,tint)
+
+
+func _rotation_mark(c: CanvasItem,center: Vector2,compact: bool,alpha: float) -> void:
+	var radius := 5.1 if compact else 5.8
 	var front := 0.23
-	c.draw_arc(at,radius,-PI*1.13,front,25,ink,1.45,true)
-	var tip := at+Vector2.from_angle(front)*radius
+	var tip := Vector2.from_angle(front)*radius
 	var tangent := Vector2.from_angle(front+PI/2)
 	var base := tip-tangent*3.4
-	c.draw_colored_polygon(PackedVector2Array([tip+tangent,base+tangent.orthogonal()*2.5,
-		base-tangent.orthogonal()*2.5]),ink)
-	_text(c,"90°",center+Vector2(0,6.6),7.7,ink)
-	if b.is_turned():
-		var straight: Rect2 = b.straighten_rect()
-		var pill_center := straight.get_center()+moved
-		var width := 38.0 if b.layout.compact else 48.0
-		# The compact pill fits before the following slot's centered letter.
-		pill_center.x = straight.position.x+moved.x+width/2
-		straight = Rect2(pill_center-Vector2(width/2,12),Vector2(width,24))
-		_image(c,"straighten_enamel_pressed" if b.target("Straighten").is_pressed() else "straighten_enamel_idle",straight,a)
-		_text(c,"转正",pill_center,11,Color(IVORY,a))
+	var arrow := PackedVector2Array([tip+tangent,base+tangent.orthogonal()*2.2,base-tangent.orthogonal()*2.2])
+	var arc := PackedVector2Array()
+	for step in 26:
+		arc.append(Vector2.from_angle(lerpf(-PI*1.13,front,step/25.0))*radius)
+	var bounds := Rect2(arc[0],Vector2.ZERO)
+	for point in arc:
+		bounds = bounds.expand(point)
+	for point in arrow:
+		bounds = bounds.expand(point)
+	var size := 7.7 if compact else 8.6
+	var density := Text.physical_transform(c).get_scale().y
+	var letter_height := _ink_bounds("90°",size,density).size.y/density
+	var gap := 1.8
+	var total := bounds.size.y+gap+letter_height
+	var icon_at := center-Vector2(bounds.get_center().x,total/2+bounds.position.y)
+	for i in arc.size():
+		arc[i] += icon_at
+	for i in arrow.size():
+		arrow[i] += icon_at
+	var ink := Color(IVORY,alpha)
+	c.draw_polyline(arc,ink,1.35,true)
+	c.draw_colored_polygon(arrow,ink)
+	var outline := arrow.duplicate()
+	outline.append(arrow[0])
+	c.draw_polyline(outline,ink,0.5,true)
+	_text(c,"90°",center+Vector2(0,(total-letter_height)/2),size,ink)
 
 
 func _tools(c: CanvasItem,b: Control,offset: Vector2,alpha: float) -> void:
@@ -1172,7 +1465,6 @@ func _tools(c: CanvasItem,b: Control,offset: Vector2,alpha: float) -> void:
 	var labels := ["撤销","提示","试跑"]
 	var keys := ["Undo","Hint","Trial"]
 	var icons := ["tool-undo","tool-hint","trial_triangle"]
-	var board_full: bool = b.pending().is_empty()
 	for i in 3:
 		var region: Rect2 = b.layout.tools[i]
 		region.position += offset
@@ -1182,23 +1474,31 @@ func _tools(c: CanvasItem,b: Control,offset: Vector2,alpha: float) -> void:
 		var face_size := Vector2(region.size.x,40.0)
 		var face := Rect2(center-face_size/2,face_size)
 		var key := "leather-tool"
-		if b.target(keys[i]).is_pressed():
+		var focus: bool = i == 2 and (b.trial_guided or b.trial_hint_focus()) and not b.motion.playing and not b.attempt.completed
+		if focus:
+			key = "return_teal_idle"
+			if b.assembly_time >= 0.0 and not b.motion.reduced_motion:
+				var scale := 1.0 + 0.07 * sin(PI * clampf(b.assembly_time / 0.36, 0.0, 1.0))
+				face = Rect2(center - face_size * scale / 2.0, face_size * scale)
+		if focus and b.target(keys[i]).is_pressed():
+			key = "return_teal_pressed"
+		elif b.target(keys[i]).is_pressed():
 			key += "-pressed"
 		elif i == 0 and b.attempt.history.is_empty():
 			key += "-disabled"
 		_image(c,key,face,alpha)
+		if focus:
+			var pulse := 0.74 if b.motion.reduced_motion else 0.63 + 0.28 * sin(b.ambient * TAU / 1.8)
+			var rim := StyleBoxFlat.new()
+			rim.draw_center = false
+			rim.border_color = Color("#ffc76d", pulse * alpha)
+			rim.set_corner_radius_all(roundi(face.size.y * 0.5))
+			rim.set_border_width_all(1)
+			rim.corner_detail = 12
+			c.draw_style_box(rim,face.grow(-1))
 		var disabled: bool = i == 0 and b.attempt.history.is_empty()
 		_tool_label(c,icons[i],labels[i],center,14.0 if b.layout.compact else 16.0,
 			[13.5,16.5,14.0][i]*(1.0 if b.layout.compact else 1.07),alpha,disabled)
-		if i == 2 and board_full:
-			var a: float = 0.50+0.19*sin(b.ambient*TAU/2.4)
-			_image(c,"chart_star_glow",Rect2(center-Vector2(43,15),Vector2(86,30)),a*alpha*0.28,Color("#e4ae5c"))
-			var style := StyleBoxFlat.new()
-			style.bg_color = Color.TRANSPARENT
-			style.border_color = Color("#efbc6c")*Color(1,1,1,a*alpha)
-			style.set_corner_radius_all(9)
-			style.set_border_width_all(1)
-			c.draw_style_box(style,face.grow(-3))
 
 
 func _tool_label(c: CanvasItem, icon: String, copy: String, center: Vector2, size: float,
@@ -1236,11 +1536,23 @@ func _receipt(c: CanvasItem,b: Control) -> void:
 		PaperDialog.surface(c,card,alpha)
 		var text_center := card.get_center()+Vector2(-12 if b.layout.compact else -15,0)
 		_text(c,"立交已通行",text_center-Vector2(0,14 if b.layout.compact else 16),22 if b.layout.compact else 27,Color(INK,alpha))
-		_text(c,"✓ 上层通 · ✓ 下层通 · ✓ 构件齐",text_center+Vector2(0,17 if b.layout.compact else 20),
+		_text(c,"保存未成功，请再点按钮重试" if not b.attempt.save_ok else "✓ 上层通 · ✓ 下层通 · ✓ 构件齐",text_center+Vector2(0,17 if b.layout.compact else 20),
 			11.6 if b.layout.compact else 13.5,Color("#365e4f",alpha))
 		motion.paint_seal(c,card.position+Vector2(card.size.x-39.0,29.0 if b.layout.compact else 35.0),
 			46.0 if b.layout.compact else 56.0)
 	var button: Rect2 = b.layout.return
 	var a: float = motion.return_alpha
 	_image(c,"return_teal_pressed" if b.target("Return").is_pressed() else "return_teal_idle",button,a)
-	_text(c,"返回航线",button.get_center(),16 if b.layout.compact else 19,IVORY*Color(1,1,1,a))
+	_text(c,b.return_label(),button.get_center(),16 if b.layout.compact else 19,IVORY*Color(1,1,1,a))
+
+
+func _pending_save(c: CanvasItem,b: Control) -> void:
+	var card: Rect2 = b.layout.receipt
+	PaperDialog.surface(c,card,1.0)
+	_text(c,"通关待保存",card.get_center()-Vector2(0,14 if b.layout.compact else 16),
+		22 if b.layout.compact else 27,INK)
+	_text(c,"保存未成功，请重试",card.get_center()+Vector2(0,17 if b.layout.compact else 20),
+		11.6 if b.layout.compact else 13.5,Color("#365e4f"))
+	var button: Rect2 = b.layout.return
+	_image(c,"return_teal_pressed" if b.target("RetrySave").is_pressed() else "return_teal_idle",button,1.0)
+	_text(c,"重试保存",button.get_center(),16 if b.layout.compact else 19,IVORY)

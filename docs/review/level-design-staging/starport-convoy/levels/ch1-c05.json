@@ -1,0 +1,57 @@
+{
+  "localId": "ch1-c05",
+  "title": "交换入口，重排先后",
+  "levelVersion": 1,
+  "rulesVersion": "godot/source/starport-convoy/model.js@d7a53219",
+  "evidenceBoundary": "Node真实模型功能证据；真人、视觉与Godot原生验收未运行。",
+  "optimality": "unproven",
+  "human": "not-run",
+  "w": 6,
+  "h": 5,
+  "ships": [{ "id": "a", "x": 2, "y": 1 }, { "id": "b", "x": 1, "y": 3 }],
+  "order": ["a","b"],
+  "exit": { "x": 5, "y": 4 },
+  "blocks": [[0,0],[4,0],[5,0],[0,1],[4,1],[5,1],[0,2],[4,2],[5,2],[0,3],[0,4],[1,4],[2,4],[3,4],[4,4]],
+  "fixed": { "1,0": 6, "1,1": 5, "1,2": 5, "2,2": 5, "3,0": 12, "3,2": 5, "4,3": 10, "5,3": 12, "5,4": 1 },
+  "junctions": { "3,3": { "inputs": ["W","N"], "output": "E" } },
+  "initial": {},
+  "budget": null,
+  "routes": [
+    { "id": "a-west-input", "cells": [[2,1],[2,2],[2,3],[3,3],[4,3],[5,3],[5,4]] },
+    { "id": "b-north-input", "cells": [[1,3],[1,2],[1,1],[1,0],[2,0],[3,0],[3,1],[3,2],[3,3],[4,3],[5,3],[5,4]] }
+  ],
+  "arrivalTicks": { "a": 6, "b": 11 },
+  "counterexamples": [
+    {
+      "id": "nearest-inputs-wrong-order",
+      "phase": "simulate",
+      "routes": [
+        { "id": "a-north-direct", "cells": [[2,1],[3,1],[3,2],[3,3],[4,3],[5,3],[5,4]] },
+        { "id": "b-west-direct", "cells": [[1,3],[2,3],[3,3],[4,3],[5,3],[5,4]] }
+      ],
+      "result": { "code": "order", "tick": 5, "cells": [[5,4]], "attempts": [{"id":"a","from":[4,3],"to":[5,3],"dir":"E"},{"id":"b","from":[5,3],"to":[5,4],"dir":"S"}], "frames": 5, "arrivals": [] },
+      "recovery": {
+        "operations": [
+          { "erase": true, "cells": [[3,1],[2,1]] },
+          { "erase": true, "cells": [[2,3],[1,3]] },
+          { "cells": [[2,1],[2,2],[2,3],[3,3],[4,3],[5,3],[5,4]] },
+          { "cells": [[1,3],[1,2],[1,1],[1,0],[2,0],[3,0],[3,1],[3,2],[3,3],[4,3],[5,3],[5,4]] }
+        ],
+        "arrivalTicks": { "a": 6, "b": 11 }
+      }
+    }
+  ],
+  "hints": [
+    "L1：比较两艇各自最近的汇口入口，不要只看谁离出口更近。",
+    "L2：近路分配会让下方小艇先归队；交换 W/N 入口后，上方小艇才能领先。",
+    "L3：上艇经左侧到西口；下艇沿左列向上、顶排向右，再折到北口。"
+  ],
+  "evidence": {
+    "solutionUsedCells": 5,
+    "minimum": "unproven",
+    "pathCounts": { "a": 3, "b": 2 },
+    "pathLengths": { "a": [6,8], "b": [5,11] },
+    "antiSkip": "入口交换后的两条支路逐格无交叉；路径枚举检查其它长度档，成功只由真实队列判定。",
+    "viewport": { "width": 320, "height": 568, "cell": 44, "boardWidth": 264, "boardHeight": 220, "scaling": "none", "panning": "none", "status": "self-check" }
+  }
+}

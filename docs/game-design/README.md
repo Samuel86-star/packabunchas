@@ -2,7 +2,7 @@
 
 [打开大厅与关卡地图总览](index.html)
 
-一期规划目录为 **五类玩法共 150 关**，不等于当前已接入内容。Godot 4.7.2 是唯一客户端：当前可证实的原生范围为船舱 P01–P60、陨石立交 B01–B04、星讯 S01、拼合星图 J01/J03/J04/J07/J21 和星港 C01–C24；阶段 1 迁移与真机验证仍待完成。题目分配、学习链及原交错编号见[一期150关总策划](gameplay/phase-one-150.md)、[逐关航线表](gameplay/phase-one-route.md)和[CSV制作表](gameplay/phase-one-route.csv)。
+Godot 4.7.2 原生客户端底层保留五份玩法与数据、共 180 关（编队 60 关，其余各 30 关）；本期大厅开放四个入口：船舱拼装、星讯编织、拼合星图、星港编队。陨石立交实现与存档兼容仍保留，但大厅入口暂时隐藏，后续按需恢复。拼合星图 J01–J30 均使用制作人本批放行的独立净图。此前的 150 关与 38 轨音频已进入全本地微信正式包，共 27,288,945 B。独立双人 S/U、逐片盲识、真人试玩与实体微信验证待完成。[全界面点击音效](../review/ui-click-audio.md) · [原生接入](../review/gameplay/star-chart-puzzle/wp-5b.md) · [微信音画与包体验收](../review/wechat-package-optimization.md)
 
 ## 加载页、大厅、关卡地图与设置
 
@@ -11,8 +11,8 @@
 | 界面 | 当前低保真与规则 | 已确认的 Godot 范围 |
 | --- | --- | --- |
 | [加载页](loading/README.md) | [加载、重试和抵港](loading/flow.md) | 暖光舷窗、桥灯对位和入港输入交接。 |
-| [大厅](home/README.md) | [五站入口和两档低保真](home/lobby-flow.md) | 暖光船坞、五站打开各自选关页、设置和首访推荐。 |
-| [关卡地图](route/README.md) | [五站连续地图及四态](route/map-layout.md) | 五站美术与选关实现，选关设置返回原地图，原生盘面到 P01。 |
+| [大厅](home/README.md) | [四个开放入口和两档低保真](home/lobby-flow.md) | 暖光船坞、本期四个入口打开各自选关页、设置和首访推荐；陨石立交入口暂隐藏。 |
+| [关卡地图](route/README.md) | [四个开放入口的连续地图及四态](route/map-layout.md) | 四个开放入口的美术与选关实现；底层五套路线数据仍保留，选关设置返回原地图。 |
 | [设置](settings/README.md) | [四种弹窗两档低保真](settings/flow.md) | 共用暖纸组件、三项偏好、说明和对应位置的返回。 |
 
 旧微信客户端的运行结果及发布证据保留在对应验收记录的[查阅归档](../maintenance/repo-cleanup-audit.md#查阅归档)；它们不代表当前原生客户端状态。
@@ -21,17 +21,19 @@
 
 ## 玩法
 
-[五玩法开发切片与当前验收](gameplay/development-slice.md)保留独立五站流程，并已增加[开场16关与专项练习](gameplay/opening-development.md)，共用五玩法规则说明与确认重开；研发截图按需输出临时目录，不维护整屏图册；[轻量验证记录与留存规则](shared/README.md#研发初期截图留存)与认可设计稿分开。当前 Godot 原生范围与测试命令以 [Godot 客户端说明](../../godot/README.md) 为准；切片与菜单接入均不代表150关已上线。
+[五玩法开发切片与当前验收](gameplay/development-slice.md)保留底层五套流程，并已增加[开场16关与专项练习](gameplay/opening-development.md)，共用五玩法规则说明与确认重开；本期大厅只开放四个入口，陨石立交暂隐藏但保留实现与存档兼容。研发截图按需输出临时目录，不维护整屏图册；[轻量验证记录与留存规则](shared/README.md#研发初期截图留存)与认可设计稿分开。当前 Godot 原生范围与测试命令以 [Godot 客户端说明](../../godot/README.md) 为准；切片与菜单接入均不代表150关已上线。
 
 | 分类目录 | 当前内容与状态 |
 | --- | --- |
-| [原有1–60关 · 船舱拼装](gameplay/packing/README.md) | 正式六章60关已接生产界面与慢想规则；[三尺寸运行图册](../review/gameplay/packing/runtime/index.html)、规则与关卡设计 |
-| [陨石立交](gameplay/bridge-workshop/README.md) | B01–B04 已在船坞构建接入，地图与局内使用共用设置；[认可美术与其他制作范围](gameplay/bridge-workshop/ui-art/README.md)分别记录 |
-| [星讯编织](gameplay/star-letter-weaving/README.md) | 九选七、双接点配对原型可玩；完整局内UI已确认，尚未接入正式主线 |
-| [拼合星图](gameplay/star-chart-puzzle/README.md) | J01 已接船坞，地图与局内使用共用设置；一期22题生产包仍待制作，合组稿保留为未采用对照 |
-| [星港编队](gameplay/starport-convoy/README.md) | 船坞已有 C01、C02 及共用设置；独立网页24关仍单独维护，逐拍运行与正式同步试跑分别记录 |
+| [船舱拼装](gameplay/packing/README.md) | P01–30，每六关使用章末起飞。 |
+| [陨石立交 · 底层保留、入口暂隐藏](gameplay/bridge-workshop/README.md) | B01–30，可试跑、撤销和从对应关卡恢复。 |
+| [星讯编织](gameplay/star-letter-weaving/README.md) | S01–30，各关独立存档、译读和返航。 |
+| [拼合星图](gameplay/star-chart-puzzle/README.md) | J01–30，30 张独立净图、368 片、990 条提示。 |
+| [星港编队](gameplay/starport-convoy/README.md) | C01–60，支持绘制、擦轨与逐拍试运行。 |
 
-各玩法的 `planning/` 存放产品 PRD、低保真设计稿、规则、学习链和逐关题卡。`ui-art/` 存放基于策划文件制作的界面美术图。五个核心玩法按用途归档。[玩法目录](gameplay/README.md)链接各玩法的产品设计、美术交付、研发接入和验收证据。文件名保持稳定，不新建日期版或 v1/v2 目录。原有来源证据与用户要求保留的对照稿明确标注用途。
+各玩法的 `planning/` 存放产品 PRD、低保真设计稿、规则、学习链和逐关题卡，`ui-art/` 存放基于策划文件制作的界面美术图；研发接入方案归 `docs/dev/gameplay/<玩法>/`，验收证据与运行图册归 `docs/review/gameplay/<玩法>/`，预览及导图模板归 `demo/tools/`。[玩法目录](gameplay/README.md)链接各玩法的产品设计、美术交付、研发接入和验收证据。
+
+**同步与归档约定：** 本目录只保留当前版本，不新建日期版、v1/v2 目录或变更日志（由 `godot/tools/check_contracts.py` 校验）。修改界面、玩法、系统规则或导航流程后同步更新对应说明，认可概念图与运行截图严格区分，交付时说明目录已同步或列出采集阻塞；五站与开场流程的截图留存执行[研发初期截图留存](shared/README.md#研发初期截图留存)。原有来源证据、生产源素材与有效测试夹具继续保留，游戏代码不依赖文档目录中的图片。
 
 ## 系统
 

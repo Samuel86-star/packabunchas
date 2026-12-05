@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Attempt := preload("res://scenes/packing/packing_attempt.gd")
+const Support := preload("res://tests/packing_test_support.gd")
 var failures: Array[String] = []
 var fixture := "/tmp/packing-attempt-%d.cfg" % OS.get_process_id()
 
@@ -15,177 +16,237 @@ func check(value: bool, message: String) -> void:
 
 
 func _run() -> void:
-	for id in range(1, 61):
-		var attempt := Attempt.new("", id)
-		check(int(attempt.level.id) == id and attempt._valid_state(attempt.poses, attempt._cabin_turns, attempt.held_cabin), "P%02d initial state" % id)
-		for cabin in attempt.cabins.size():
-			var status := attempt.cabin_turn_status(cabin)
-			if status.allowed:
-				var before := attempt.poses.duplicate()
-				check(attempt.turn_cabin(cabin) and attempt.poses == status.target, "P%02d cabin projection" % id)
-				check(attempt.undo() and attempt.poses == before, "P%02d cabin undo" % id)
-	_legacy_and_progress()
-	_witness()
-	_clutch()
+	var cases := Support.cases()
+	check(cases.size() == 30, "The catalog opens exactly thirty packing levels")
+	for record in cases:
+		var id := int(record.id)
+		var attempt := Attempt.new(fixture, id)
+		check(attempt._valid_state(attempt.poses, attempt._cabin_turns, attempt.held_cabin), "P%02d initial state" % id)
+		for step in record.witness:
+			check(Support.apply(attempt, step), "P%02d witness action %s" % [id, step])
+			var restored := Attempt.new(fixture, id)
+			check(restored.started and restored.poses == attempt.poses and restored._cabin_turns == attempt._cabin_turns, "Every committed action restores")
+		check(attempt.is_full() and attempt.cleared and attempt.persisted_clear, "P%02d witness durably clears" % id)
+		check(not attempt.undo(), "Solved board cannot edit")
+		var receipt := attempt.completion_id
+		check(attempt.retry_save() and receipt == attempt.completion_id, "Confirmed retry keeps one completion ID")
+		attempt.restart()
+		check(attempt.persisted_clear and attempt.cleared and not attempt.is_full() and attempt.completion_id == receipt, "Replay preserves first clear receipt")
+	check(Attempt.read_progress(fixture).cleared == PackedInt32Array(range(1, 31)), "All and only the open levels are confirmed")
+	_counterexamples(cases)
 	_damage()
-	_save_edges()
-	_differential()
+	_failed_first_clear(cases[0])
+	_stale_writer(cases[0])
+	_section_concurrency(cases)
+	_repeated_hint_ownership(cases)
+	_unknown_structure()
+	_clutch()
+	_chapter_mechanics()
 	DirAccess.remove_absolute(fixture)
 	for failure in failures:
 		print("FAIL: ", failure)
 	if failures.is_empty():
-		print("PASS: 60 native initial states, P04 placement, P39 witness, P51 clutch/undo, legacy/multi-level saves and corruption protection")
+		print("PASS: P01–P30 native witnesses, durable clear/retry/replay, content signature, corruption protection and isolated heavy/geared/clutch rules")
 	quit(0 if failures.is_empty() else 1)
-
-
-func _legacy_and_progress() -> void:
-	var legacy := ConfigFile.new()
-	legacy.set_value("p01", "version", 1)
-	legacy.set_value("p01", "poses", [Vector3i(0, 0, 0), Vector3i(-1, -1, 0)])
-	legacy.set_value("p01", "history", [[Vector3i(-1, -1, 0), Vector3i(-1, -1, 0)]])
-	legacy.set_value("p01", "cleared", false)
-	legacy.set_value("unrelated", "value", "preserved")
-	check(legacy.save(fixture) == OK, "Write isolated fixture")
-	var first := Attempt.new(fixture)
-	check(first.started and first.placed_count() == 1 and first.undo(), "Legacy P01 load/undo")
-	check(first.move(0, Vector3i.ZERO) and first.move(1, Vector3i(0, 1, 0)), "P01 finish")
-	check(first.is_full() and not first.undo() and not first.move(1, Vector3i(-1, -1, 0)), "Full layout locks editing")
-	first.restart()
-	check(first.cleared and first.placed_count() == 0, "Restart retains prior clear")
-	var four := Attempt.new(fixture, 4)
-	check(four.move(0, Vector3i.ZERO), "P04 actual board available")
-	var restored := Attempt.new(fixture, 4)
-	check(restored.started and restored.poses == four.poses and restored.undo(), "P04 independent save and undo")
-	check(Attempt.new(fixture, 1).cleared, "P04 save preserves P01 clear")
-	var progress := Attempt.read_progress(fixture)
-	check(progress.cleared == PackedInt32Array([1]) and progress.resume_id == 4, "Latest meaningful attempt and clear IDs")
-	Attempt.new(fixture, 2)
-	check(Attempt.read_progress(fixture).resume_id == 4, "Opening another level does not replace resume")
-	legacy.load(fixture)
-	check(legacy.get_value("unrelated", "value") == "preserved", "Unknown sections preserved")
-	var second := Attempt.new(fixture, 2)
-	var first_piece: Dictionary = second.level.pieces[0]
-	var pose: Dictionary = second.level.solution[first_piece.id]
-	check(second.move(0, Vector3i(pose.x, pose.y, pose.r)), "P02 mainline partial save")
-	check(legacy.load(fixture) == OK, "Read existing progress")
-	legacy.set_value("packing", "resume_id", 1)
-	check(legacy.save(fixture) == OK, "Simulate older save with a replay resume ID")
-	check(Attempt.read_progress(fixture).resume_id == 2, "Legacy replay pointer resolves to the current mainline attempt")
-
-
-func _witness() -> void:
-	var source := ProjectSettings.globalize_path("res://").path_join("source/tests/fixtures/levels-31-40.json")
-	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(source))
-	var attempt := Attempt.new(fixture, 39)
-	check(not attempt.can_move(0, Vector3i(-1, -1, 1)), "Locked partner cannot leave cabin")
-	check(not attempt.can_move(3, Vector3i(-1, -1, 0)), "Heavy partner cannot rotate independently")
-	for candidate in data.candidates:
-		if int(candidate.id) != 39:
-			continue
-		for step in candidate.referenceSteps:
-			var accepted := false
-			match step.type:
-				"hold": accepted = attempt.hold_cabin(int(step.index))
-				"turn": accepted = attempt.turn_cabin(int(step.index))
-				"place":
-					for i in attempt.level.pieces.size():
-						if attempt.level.pieces[i].id == step.id:
-							accepted = attempt.move(i, Vector3i(step.pose.x, step.pose.y, step.pose.r))
-			check(accepted, "P39 reference action " + str(step))
-			var loaded := Attempt.new(fixture, 39)
-			check(loaded.started and loaded.poses == attempt.poses and loaded.held_cabin == attempt.held_cabin, "P39 each witness state reloads")
-	check(attempt.is_full() and attempt.cleared, "P39 reference witness completes")
-
-
-func _clutch() -> void:
-	var attempt := Attempt.new(fixture, 51)
-	var before := attempt.poses.duplicate()
-	check(attempt.held_cabin == 0 and not attempt.cabin_turn_status(0).allowed, "P51 begins with left cabin held")
-	var status := attempt.cabin_turn_status(1)
-	check(status.allowed and status.groups.size() == 1 and status.groups[0].index == 1, "P51 held cabin excluded from gears")
-	check(attempt.turn_cabin(1) and attempt.poses[0] == before[0] and attempt.poses[3] != before[3], "P51 right turn carries heavy while left stays")
-	check(attempt.hold_cabin(1) and attempt.held_cabin == 1, "P51 swap hold in one action")
-	var restored := Attempt.new(fixture, 51)
-	check(restored.held_cabin == 1 and restored.undo() and restored.held_cabin == 0, "P51 restored undo reverses swap")
-	check(restored.undo() and restored.poses == before, "P51 undo restores carried heavy and cabin phases")
-	check(restored.hold_cabin(0) and restored.held_cabin == -1, "P51 hold toggle releases")
-	status = restored.cabin_turn_status(0)
-	check(status.allowed and status.groups.size() == 2 and status.groups[0].turns == 1 and status.groups[1].turns == 3, "Unheld gears counter-rotate")
-	# A real movable T crossing the cabin seam blocks the whole geared action.
-	check(restored.move(2, Vector3i(1, 1, 2)), "Create seam-crossing piece")
-	status = restored.cabin_turn_status(0)
-	check(not status.allowed and 2 in status.blocked and not restored.turn_cabin(0), "Seam crossing blocks turn with partner identity")
 
 
 func _damage() -> void:
 	var original := FileAccess.get_file_as_bytes(fixture)
-	for kind in ["overlap", "phase", "history", "full"]:
+	for kind in ["overlap", "phase", "history", "signature", "receipt"]:
 		var bad := ConfigFile.new()
 		bad.load(fixture)
-		var section := "p51"
-		if kind == "full":
-			section = "p39"
-			bad.set_value(section, "cleared", false)
-		elif kind == "history":
-			bad.set_value(section, "history_cabins", [])
-		else:
-			var saved: Array = bad.get_value(section, "poses")
-			saved[0] = saved[1] if kind == "overlap" else Vector3i(-1, -1, 0)
-			bad.set_value(section, "poses", saved)
+		match kind:
+			"overlap": bad.set_value("p01", "poses", [Vector3i.ZERO, Vector3i.ZERO, Vector3i.ZERO])
+			"phase": bad.set_value("p04", "cabin_turns", [3])
+			"history": bad.set_value("p04", "history_cabins", [{}])
+			"signature": bad.set_value("p01", "signature", "different puzzle")
+			"receipt": bad.set_value("p01", "completion_id", "")
 		bad.save(fixture)
 		var bytes := FileAccess.get_file_as_bytes(fixture)
-		var rejected := Attempt.new(fixture, int(section.substr(1)))
-		check(not rejected.started, "Reject invalid " + kind)
-		rejected.restart()
-		var neighbor := Attempt.new(fixture, 4)
+		var neighbor := Attempt.new(fixture, 2)
 		neighbor.restart()
-		check(FileAccess.get_file_as_bytes(fixture) == bytes, "Preserve damaged " + kind + " across neighboring writes")
+		check(not neighbor.save_ok and FileAccess.get_file_as_bytes(fixture) == bytes, "Preserve corrupted neighbor: " + kind)
 		var file := FileAccess.open(fixture, FileAccess.WRITE)
 		file.store_buffer(original)
 		file.close()
 
 
-func _save_edges() -> void:
-	var capped := Attempt.new("", 51)
-	for step in 105:
-		check(capped.hold_cabin(0), "Hold history action")
-	capped._path = fixture
-	capped._save()
-	var restored := Attempt.new(fixture, 51)
-	check(restored.started and restored.history.size() == 100, "Capped cabin history restores")
-	check(restored.undo() and Attempt.new(fixture, 51).history.size() == 99, "Undo after capped history restores")
-	var stale := Attempt.new(fixture, 4)
-	var winner := Attempt.new(fixture, 4)
-	winner.restart()
-	for i in winner.level.pieces.size():
-		var pose: Dictionary = winner.level.solution[winner.level.pieces[i].id]
-		check(winner.move(i, Vector3i(pose.x, pose.y, pose.r)), "P04 solution")
+func _failed_first_clear(record: Dictionary) -> void:
+	var path := fixture + "-failure"
+	var state := Attempt.new(path, 1)
+	for step in record.witness.slice(0, -1):
+		check(Support.apply(state, step), "Prepare failure board")
+	var before := FileAccess.get_file_as_bytes(path)
+	check(DirAccess.make_dir_absolute(path + ".tmp") == OK, "Block only isolated temp write")
+	check(Support.apply(state, record.witness[-1]), "Finish puzzle during write failure")
+	check(state.is_full() and state.cleared and not state.persisted_clear and not state.save_ok, "Solved is not persisted after failure")
+	check(Attempt.read_progress(path).cleared.is_empty() and FileAccess.get_file_as_bytes(path) == before, "Failed clear does not unlock or overwrite prior state")
+	var receipt := state.completion_id
+	check(not state.retry_save() and state.completion_id == receipt, "Failed retry keeps original completion ID")
+	DirAccess.remove_absolute(path + ".tmp")
+	check(state.retry_save() and state.persisted_clear and state.completion_id == receipt, "Recovery commits same completion ID")
+	var restored := Attempt.new(path, 1)
+	check(restored.persisted_clear and restored.completion_id == receipt, "Cold restart restores confirmed receipt")
+	var changed_copy := restored.level.duplicate(true)
+	changed_copy.hints = {"L1": "Different hint"}
+	changed_copy.pieces[0].color = ["#ffffff", "#000000"]
+	restored.level = changed_copy
+	check(restored._signature() == state._signature(), "Copy and pigments are outside save signature")
+	DirAccess.remove_absolute(path)
+
+
+func _stale_writer(record: Dictionary) -> void:
+	var path := fixture + "-stale"
+	var stale := Attempt.new(path, 1)
+	var winner := Attempt.new(path, 1)
+	for step in record.witness:
+		check(Support.apply(winner, step), "Winner completes before stale writer")
 	stale.restart()
-	check(stale.cleared and Attempt.new(fixture, 4).cleared, "Stale instance restart preserves newer clear")
-	var bytes := FileAccess.get_file_as_bytes(fixture)
-	check(DirAccess.make_dir_absolute(fixture + ".tmp") == OK, "Create isolated failed-write fixture")
-	check(stale.move(0, Vector3i.ZERO), "Failed save retains in-memory play")
-	check(FileAccess.get_file_as_bytes(fixture) == bytes, "Failed temp write preserves original save")
-	DirAccess.remove_absolute(fixture + ".tmp")
+	check(not stale.save_ok and stale.persisted_clear and stale.completion_id == winner.completion_id and Attempt.new(path).persisted_clear, "Stale replay cannot erase a newer confirmed clear")
+	DirAccess.remove_absolute(path)
 
 
-func _differential() -> void:
-	var args := OS.get_cmdline_user_args()
-	if args.is_empty():
-		return
-	var cases: Array = JSON.parse_string(FileAccess.get_file_as_string(args[0]))
-	for record in cases:
-		var attempt := Attempt.new("", int(record.id))
-		for step in record.steps:
-			var accepted := false
-			match step.action:
-				"turn": accepted = attempt.turn_cabin(int(step.index))
-				"hold": accepted = attempt.hold_cabin(int(step.index))
-				"move": accepted = attempt.move(int(step.index), Vector3i(step.pose[0], step.pose[1], step.pose[2]))
-				"undo": accepted = attempt.undo()
-			check(accepted == step.accepted, "JS action result P%02d" % record.id)
-			var expected: Array[Vector3i] = []
-			for raw in step.poses:
-				expected.append(Vector3i(raw[0], raw[1], raw[2]))
-			check(attempt.poses == expected and attempt.held_cabin == int(step.held), "JS state parity P%02d" % record.id)
-	print("Compared native actions against JS oracle for ", cases.size(), " levels")
+func _clutch() -> void:
+	var state := Support.legacy(51)
+	var before: Array = state.poses.duplicate()
+	check(state.held_cabin == 0 and not state.cabin_turn_status(0).allowed, "Isolated left cabin held")
+	var status: Dictionary = state.cabin_turn_status(1)
+	check(status.allowed and status.groups.size() == 1, "Held cabin excluded from gears")
+	check(state.turn_cabin(1) and state.poses[0] == before[0] and state.poses[3] != before[3], "Turn carries heavy only in active bay")
+	check(state.hold_cabin(1) and state.held_cabin == 1 and state.undo() and state.held_cabin == 0, "Undo restores held cabin")
+	check(state.undo() and state.poses == before, "Undo restores heavy pose and phases")
+	check(state.hold_cabin(0) and state.held_cabin == -1, "Toggle releases hold")
+	check(state.cabin_turn_status(0).groups.size() == 2, "Released gears counter-rotate")
+	check(state.move(2, Vector3i(1, 1, 2)) and not state.turn_cabin(0), "Crossing seam blocks geared motion")
+	for step in 105:
+		check(state.hold_cabin(0), "Capped history action")
+	check(state.history.size() == 100 and state._history_truncated, "History remains bounded")
+	var heavy := Support.legacy(39)
+	check(not heavy.can_move(0, Vector3i(-1, -1, 1)), "Fixed partner cannot leave cabin")
+	check(not heavy.can_move(3, Vector3i(-1, -1, 0)), "Heavy partner cannot turn independently")
+
+
+func _section_concurrency(cases: Array) -> void:
+	var path := fixture + "-concurrent"
+	var first := Attempt.new(path, 1)
+	var other := Attempt.new(path, 2)
+	check(Support.apply(first, cases[0].witness[0]) and first.save_ok, "First section writes")
+	check(Support.apply(other, cases[1].witness[0]) and other.save_ok, "Different section writes without whole-file conflict")
+	var stale := Attempt.new(path, 1)
+	check(Support.apply(first, cases[0].witness[1]) and first.save_ok, "Current writer advances same section")
+	var bytes := FileAccess.get_file_as_bytes(path)
+	stale.restart()
+	check(not stale.save_ok and FileAccess.get_file_as_bytes(path) == bytes, "Stale same-level restart cannot overwrite newer partial state")
+	check(Attempt.new(path, 1).placed_count() == 2 and Attempt.new(path, 2).poses == other.poses, "Both newer same-level state and neighbor survive")
+	# A neighbor becoming malformed after this instance loaded is also protected.
+	var delayed := Attempt.new(path, 1)
+	var damaged := ConfigFile.new()
+	damaged.load(path)
+	damaged.set_value("p02", "poses", [])
+	damaged.save(path)
+	bytes = FileAccess.get_file_as_bytes(path)
+	delayed.restart()
+	check(not delayed.save_ok and FileAccess.get_file_as_bytes(path) == bytes, "Late neighboring corruption is byte-preserved")
+	DirAccess.remove_absolute(path)
+
+
+func _unknown_structure() -> void:
+	var path := fixture + "-unrelated"
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string("[unrelated]\nvalue=\"keep raw bytes\"\n")
+	file.close()
+	var bytes := FileAccess.get_file_as_bytes(path)
+	var state := Attempt.new(path, 1)
+	check(not state.started, "Unrelated-only file is not a saved attempt")
+	check(state.move(0, Vector3i.ZERO), "Protected file still allows in-memory trial")
+	check(not state.save_ok and FileAccess.get_file_as_bytes(path) == bytes, "Unrelated-only structure cannot be overwritten")
+	DirAccess.remove_absolute(path)
+
+
+func _repeated_hint_ownership(cases: Array) -> void:
+	var path := fixture + "-hint-owner"
+	var neighbor := Attempt.new(path, 1)
+	check(Support.apply(neighbor, cases[0].witness[0]), "Seed neighboring history for hint ownership")
+	var state := Attempt.new(path, 9)
+	check(state._gesture_owner_ok() and state._gesture_owner_ok(), "Repeated hint checks accept unchanged disk state")
+	# Same size does not imply the same file. Cached parsing must compare the
+	# actual contents even if an external writer only changes one signature byte.
+	var original_text := FileAccess.get_file_as_string(path)
+	var signature := neighbor._signature()
+	var changed_signature := ("0" if signature[0] != "0" else "1") + signature.substr(1)
+	var changed_text := original_text.replace(signature, changed_signature)
+	check(changed_text.length() == original_text.length() and changed_text != original_text, "Prepare equal-length external change")
+	var writer := FileAccess.open(path, FileAccess.WRITE)
+	writer.store_string(changed_text)
+	writer.close()
+	check(not state._gesture_owner_ok(), "Equal-length changed bytes invalidate parsed save cache")
+	check(FileAccess.get_file_as_string(path) == changed_text, "Rejected cached ownership leaves external bytes untouched")
+	writer = FileAccess.open(path, FileAccess.WRITE)
+	writer.store_string(original_text)
+	writer.close()
+	check(state._gesture_owner_ok(), "Restoring original bytes permits the original owner")
+	# A valid neighboring edit must merge; it must not look like a stale owner.
+	check(Support.apply(neighbor, cases[0].witness[1]), "Neighbor advances after repeated hint checks")
+	var grant := state.request_gesture()
+	check(grant.get("state") == "authorized", "Hint accepts a newly valid neighboring record")
+	check(state._disk_file != null and state._validated_file == state._disk_file and state._validated_current != null,
+		"Successful readback restores the parsed and validated disk cache")
+	check(state._disk_bytes == FileAccess.get_file_as_bytes(path)
+		and state._validated_sections.get(Attempt._section(9), "") == state._snapshot(state._disk_file, Attempt._section(9)),
+		"Readback cache records the exact confirmed bytes and current section")
+	var cached_file := state._disk_file
+	check(state._gesture_owner_ok() and state._disk_file == cached_file,
+		"An unchanged file reuses the confirmed parse without weakening the byte check")
+	check(Attempt.new(path, 1).poses == neighbor.poses, "Hint checkpoint preserves new neighboring progress")
+	var original := FileAccess.get_file_as_bytes(path)
+	var damaged := ConfigFile.new()
+	damaged.load(path)
+	damaged.set_value(Attempt._section(1), "history", [[Vector3i(500, 500, 0)]])
+	damaged.save(path)
+	var bytes := FileAccess.get_file_as_bytes(path)
+	check(not state.gesture_mark_presented(grant.get("request_id", "")), "First-frame check rejects changed neighboring history after authorization")
+	check(not state.gesture.authorization.presented and FileAccess.get_file_as_bytes(path) == bytes, "Refused first-frame write preserves credit and damaged disk bytes")
+	var restored := FileAccess.open(path, FileAccess.WRITE)
+	restored.store_buffer(original)
+	restored.close()
+	check(state.gesture_mark_presented(grant.get("request_id", "")), "Restored original record permits the same grant without another charge")
+	check(state.gesture.total_used == 1 and Attempt.new(path, 9).gesture.authorization.presented, "Retry durably presents exactly one hint")
+	DirAccess.remove_absolute(path)
+
+
+func _counterexamples(cases: Array) -> void:
+	for record: Dictionary in cases:
+		for example: Dictionary in record.counterexamples:
+			var state := Attempt.new("", int(record.id))
+			for step: Dictionary in example.actions:
+				var before := [state.poses.duplicate(), state._cabin_turns.duplicate(), state.held_cabin, state.history.size()]
+				var accepted := Support.apply(state, step)
+				check(accepted == bool(step.get("accepted", true)), "P%02d counterexample %s action acceptance" % [int(record.id), example.id])
+				if not accepted:
+					check(before == [state.poses, state._cabin_turns, state.held_cabin, state.history.size()], "Rejected action preserves full state and history")
+			check(state.is_full() == bool(example.expected.get("complete", false)), "Counterexample does not accidentally complete")
+			if example.expected.get("effect") == "action-rejected":
+				check(not Support.apply(state, example.expected.affectedAction), "Greedy placement blocks its intended next action")
+			for step: Dictionary in example.recovery:
+				check(Support.apply(state, step), "Counterexample recovers using authored undo and witness")
+			check(state.is_full(), "Counterexample recovery completes")
+
+
+func _chapter_mechanics() -> void:
+	var turning := 0
+	for id in range(1, 31):
+		var state := Attempt.new("", id)
+		if Support.cases()[id - 1].witness.any(func(step): return step.type == "turnCabin"):
+			turning += 1
+		if id in [12, 30]:
+			check(state.level.board.size() == state.level.width * state.level.height, "Complete rectangular hull P%d" % id)
+		check(bool(state.level.get("clutch", false)) == (id >= 25), "Clutch teaching starts at P25")
+		if id >= 28:
+			check(state.held_cabin == [1, 0, -1][id - 28], "Preserve authored initial lock on P%d" % id)
+	check(turning == 27, "Exactly 27 witnesses use a cabin turn (P10 can be solved without turning)")
+	var final := Attempt.new("", 30)
+	var witness: Array = Support.cases()[29].witness
+	check(witness.size() == 5, "P30 has five authored actions")
+	for step in witness:
+		check(Support.apply(final, step), "P30 witness action")
+	check(final.is_full() and final.held_cabin == 1, "P30 finishes with right cabin locked")

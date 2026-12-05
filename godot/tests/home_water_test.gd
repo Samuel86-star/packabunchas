@@ -5,6 +5,10 @@ var failures := 0
 
 
 func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
 	# Arrival cue follows the 10.75-second mooring and finishes before carts go.
 	_expect(is_zero_approx(Water.sample_pose(10.75).station), "station stays at original brightness before arrival")
 	_expect(is_equal_approx(Water.sample_pose(11.45).station, 1.0), "station peaks at 11.45 seconds")
@@ -40,7 +44,30 @@ func _initialize() -> void:
 	var resting: PackedVector4Array = shader_material.get_shader_parameter("glow_rects")
 	water.seek(93.12, true)
 	_expect(resting == shader_material.get_shader_parameter("glow_rects"), "reduced water stays identical across elapsed time")
-	_expect(water.foreground_lamps.get_node("StationWarmthBackdrop") is BackBufferCopy, "station light captures actors before compositing")
+	for reduced in [false, true]:
+		for tick in range(193):
+			water.seek(tick * 0.25, reduced)
+			var rects: PackedVector4Array = shader_material.get_shader_parameter("glow_rects")
+			var rows: PackedVector2Array = shader_material.get_shader_parameter("glow_rows")
+			var count: int = shader_material.get_shader_parameter("glow_count")
+			for index in count:
+				var ellipse := rects[index]
+				# Compare every row against ellipse bounds, independently of the
+				# production index builder, including both sides of a row boundary.
+				for row in rows.size():
+					var low := row * 32.0
+					var high := low + 32.0
+					if ellipse.y + ellipse.w >= low and ellipse.y - ellipse.w < high:
+						_expect(rows[row].x <= index and rows[row].y > index,
+							"row candidates never omit an overlapping glow across the 48-second cycle")
+	_expect(water.get_node_or_null("WaterAndBridgeLampsBackdrop") == null
+		and water.get_node_or_null("BridgeBulbsBackdrop") == null,
+		"water samples the static dock directly and needs no BackBufferCopy")
+	_expect(water.foreground_lamps.get_node_or_null("StationWarmthBackdrop") == null,
+		"station light must not own an independent BackBufferCopy")
+	_expect(not (water.lamp_shader as Shader).code.contains("hint_screen_texture"),
+		"foreground station light composites without a screen read")
+	await preload("res://tests/home_mask_pixels.gd").check(self, "water", _expect)
 	if failures == 0:
 		print("PASS HOME water: arrival relay, shared phases, startup, seams, reduced motion, foreground composition")
 	quit(1 if failures else 0)

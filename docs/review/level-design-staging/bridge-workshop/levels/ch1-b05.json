@@ -1,0 +1,88 @@
+{
+  "localId": "ch1-b05",
+  "id": "bridge:05",
+  "rulesVersion": "bridge-voxel-1",
+  "revision": 2,
+  "bounds": [3, 3, 2],
+  "routes": [
+    {
+      "key": "lower",
+      "z": 0,
+      "start": [
+        1,
+        0
+      ],
+      "end": [
+        1,
+        2
+      ],
+      "solid": false
+    },
+    {
+      "key": "upper",
+      "z": 1,
+      "start": [
+        0,
+        1
+      ],
+      "end": [
+        2,
+        1
+      ],
+      "solid": true
+    }
+  ],
+  "pieces": {
+    "A": [
+      [0, 0, 0],
+      [0, 0, 1],
+      [0, 1, 0],
+      [0, 1, 1]
+    ],
+    "B": [
+      [0, 0, 1],
+      [0, 1, 0],
+      [0, 1, 1],
+      [1, 0, 1],
+      [1, 1, 1]
+    ]
+  },
+  "initial": {
+    "poses": {},
+    "turns": {"A": 2, "B": 10}
+  },
+  "title": "桥头的偏脚",
+  "difficulty": "D3",
+  "optimal": "unproven",
+  "humanPlaytest": "not-run",
+  "witness": [
+    {"type": "rotate", "id": "B", "axis": "Z"},
+    {"type": "rotate", "id": "B", "axis": "Z"},
+    {"type": "rotate", "id": "A", "axis": "Z"},
+    {"type": "place", "id": "A", "x": 2, "y": 0, "z": 0},
+    {"type": "place", "id": "B", "x": 0, "y": 0, "z": 0},
+    {"type": "trial"}
+  ],
+  "counterexample": {
+    "actions": [
+      {"type": "rotate", "id": "A", "axis": "Z"},
+      {"type": "place", "id": "A", "x": 2, "y": 0, "z": 0},
+      {"type": "place", "id": "B", "x": 0, "y": 0, "z": 0},
+      {"type": "trial"}
+    ],
+    "recovery": [
+      {"type": "return", "id": "B"},
+      {"type": "rotate", "id": "B", "axis": "Z"},
+      {"type": "rotate", "id": "B", "axis": "Z"},
+      {"type": "place", "id": "B", "x": 0, "y": 0, "z": 0},
+      {"type": "trial"}
+    ]
+  },
+  "hints": {
+    "observation": "看看方帽下面偏在哪一侧的脚。",
+    "relation": "帽沿接齐不代表入口空着，半周后桥脚会换到另一角。",
+    "stepText": "先把方帽偏脚件留在托盘，点一下顶面，让偏脚沿着帽沿换一个角。",
+    "action": {"type": "rotate", "id": "B", "axis": "Z"}
+  },
+  "hintScope": "initial-state-only"
+}

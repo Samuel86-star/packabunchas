@@ -24,6 +24,16 @@ func _until(condition: Callable, seconds: float = 4.0) -> bool:
 	return true
 
 
+func _isolate_saves(boot: Control, preferences: String) -> void:
+	boot.preferences_path = preferences
+	boot.journey_save_path = ""
+	boot.packing_save_path = ""
+	boot.signal_save_path = ""
+	boot.bridge_save_path = ""
+	boot.convoy_save_path = ""
+	boot.chart_save_dir = ""
+
+
 func _run() -> void:
 	if not ResourceLoader.exists(BOOT):
 		print("FAIL: the approved cold start has no runnable Godot scene")
@@ -37,10 +47,9 @@ func _run() -> void:
 		quit(1)
 		return
 	var scene := load(BOOT) as PackedScene
-	var preferences := "user://boot-test-%s.cfg" % OS.get_process_id()
+	var preferences := "/tmp/boot-test-%s.cfg" % OS.get_process_id()
 	var boot = scene.instantiate()
-	boot.journey_save_path = ""
-	boot.preferences_path = preferences
+	_isolate_saves(boot, preferences)
 	boot.resource_paths["home"] = "res://assets/retry.png"
 	root.add_child(boot)
 	_check(await _until(func(): return boot.phase_name() == "failed"), "missing Home must enable retry")
@@ -55,9 +64,13 @@ func _run() -> void:
 	boot.resource_requested.connect(func(key: String): requests.append(key))
 	boot.resource_paths["home"] = HOME
 	boot.set_process(false)
+	var cue: AudioStreamPlayer = boot.get_node("HomeClick")
 	retry.pressed.emit()
+	_check(cue.playing, "An enabled retry plays the shared click")
+	cue.stop()
 	_check(retry.disabled, "retry must disable its button synchronously")
 	retry.pressed.emit()
+	_check(not cue.playing, "A disabled duplicate retry stays silent")
 	_check(await _until(func(): return _requests_finished(boot)), "retry resources must finish")
 	boot._process(0.001)
 	_check(boot.phase_name() == "arriving", "retry must arrive on readiness without adding the 0.70s brand dwell")
@@ -80,8 +93,7 @@ func _run() -> void:
 	await process_frame
 
 	var normal = scene.instantiate()
-	normal.journey_save_path = ""
-	normal.preferences_path = preferences
+	_isolate_saves(normal, preferences)
 	root.add_child(normal)
 	await process_frame
 	normal.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
@@ -102,8 +114,7 @@ func _run() -> void:
 	await process_frame
 
 	var reduced = scene.instantiate()
-	reduced.journey_save_path = ""
-	reduced.preferences_path = preferences
+	_isolate_saves(reduced, preferences)
 	reduced.reduced_motion = true
 	var phases: Array[String] = []
 	reduced.phase_changed.connect(func(next: String): phases.append(next))
@@ -148,6 +159,8 @@ func _check_retry_press() -> void:
 		var pressed := retry.get_theme_stylebox("pressed") as StyleBoxTexture
 		_check(pressed != normal and pressed.texture == normal.texture, "retry needs an independent pressed style reusing its approved texture")
 		_check(pressed.modulate_color.is_equal_approx(Color("d9c5aa")), "retry pressed paper must visibly darken")
+		var disabled_face: TextureRect = retry.get_node("DisabledFace")
+		_check(disabled_face.texture == normal.texture and not disabled_face.visible, "disabled background reuses the approved texture and stays hidden during normal/pressed feedback")
 		var sink := (pressed.get_margin(SIDE_TOP) - pressed.get_margin(SIDE_BOTTOM)
 			- normal.get_margin(SIDE_TOP) + normal.get_margin(SIDE_BOTTOM)) / 2.0
 		_check(is_equal_approx(sink, 0.0 if reduced else 1.5), "retry content moves down 1.5 logical pixels, with color only under reduced motion")
@@ -168,8 +181,14 @@ func _check_retry_press() -> void:
 		await process_frame
 		_check(clicks.is_empty() and retry.get_draw_mode() != BaseButton.DRAW_PRESSED, "dragging outside must cancel retry and restore the normal feedback")
 		_retry_pointer(viewport, point, true)
+		_retry_pointer(viewport, outside, false)
+		_check(clicks.is_empty(), "A coalesced outside release cancels even without a motion event")
+		_retry_pointer(viewport, point, true)
 		_retry_pointer(viewport, point, false)
 		_check(clicks.size() == 1, "one accepted release must issue exactly one retry")
+		loading.begin_retry(reduced)
+		_check(retry.disabled and disabled_face.visible and disabled_face.mouse_filter == Control.MOUSE_FILTER_IGNORE, "retrying shows only the derived disabled face without intercepting input")
+		_check(disabled_face.get_rect() == Rect2(Vector2.ZERO, retry.size), "derived disabled face keeps the same button bounds")
 		viewport.queue_free()
 		await process_frame
 
@@ -254,3 +273,18 @@ func _check_loading_presentation() -> void:
 		_check(immediate.progress_complete(), "reduced motion and retry chains must not wait for progress smoothing")
 		immediate.queue_free()
 		await process_frame
+	var host_loading = scene.instantiate()
+	root.add_child(host_loading)
+	host_loading.begin_wait(false, true)
+	host_loading.set_progress(0.5)
+	_check(is_equal_approx(host_loading.displayed_progress(), 0.5) and not host_loading.progress_complete(),
+		"Host loading follows partial readiness without completing early")
+	_check(host_loading.get_node("Motion").is_playing(), "Following host readiness preserves the waiting animation")
+	host_loading.suspend(true)
+	host_loading.set_progress(1.0)
+	_check(not host_loading.progress_complete(), "Host readiness must not animate progress while suspended")
+	host_loading.suspend(false)
+	host_loading.set_progress(1.0)
+	_check(host_loading.progress_complete(), "The host reaches ready without a second progress-bar dwell")
+	host_loading.queue_free()
+	await process_frame

@@ -2,6 +2,7 @@ extends SceneTree
 
 const BOOT := preload("res://app/boot.tscn")
 const SignalAttempt := preload("res://scenes/star-letter-weaving/signal_attempt.gd")
+const JourneyTest := preload("res://tests/home_journey_test.gd")
 const STATIONS := [&"packing", &"chart", &"bridge", &"convoy", &"signal"]
 const BOARDS := {&"packing": "PackingBoard", &"chart": "ChartBoard", &"bridge": "BridgeBoard",
 	&"convoy": "ConvoyBoard", &"signal": "SignalBoard"}
@@ -12,11 +13,25 @@ static func use_fixture(boot: Control, folder: String) -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	boot.preferences_path = folder.path_join("prefs.cfg")
 	boot.journey_save_path = folder.path_join("home-journey.cfg")
-	boot.packing_save_path = folder.path_join("packing.cfg")
+	boot.packing_save_path = folder.path_join("packing-v2.cfg")
 	boot.chart_save_dir = folder.path_join("chart")
 	boot.bridge_save_path = folder.path_join("bridge")
 	boot.convoy_save_path = folder.path_join("convoy")
-	boot.signal_save_path = folder.path_join("signal.cfg")
+	boot.signal_save_path = folder.path_join("signal-weaving")
+
+
+# Hidden content remains covered through the existing internal route entry.
+# Public stations still exercise their actual Home pointer targets.
+static func enter_station_fixture(boot: Control, view: Viewport, station: StringName) -> void:
+	if station == &"bridge":
+		boot._enter_station(station)
+		return
+	var points := {&"packing": Vector2(245, 850), &"chart": Vector2(556, 345),
+		&"convoy": Vector2(606, 952), &"signal": Vector2(201, 348)}
+	var home: Control = boot.get_node("Stage/Home")
+	var at: Vector2 = home.get_global_transform() * points[station]
+	preload("res://tests/home_interaction_test.gd").mouse(view, at, true)
+	preload("res://tests/home_interaction_test.gd").mouse(view, at, false)
 
 
 static func make_valid_edit(boot: Control, station: StringName) -> bool:
@@ -29,7 +44,7 @@ static func make_valid_edit(boot: Control, station: StringName) -> bool:
 		&"bridge":
 			return a.return_piece("A")
 		&"convoy":
-			return a.apply_stroke(a.level.solution[0]).ok
+			return a.apply_stroke(preload("res://tests/ch1_fixtures.gd").audit("convoy", 1).routes[0].cells).ok
 		&"signal":
 			return a.act({"type": "place", "id": "E", "x": 20, "y": 20})
 	return false
@@ -71,50 +86,180 @@ func _run() -> void:
 	var boot := await _open(view, folder)
 	if boot != null:
 		await _verify_journey(view, boot, folder)
+	await _verify_legacy_bridge_index(view, folder.path_join("legacy-bridge-index"))
+	await _verify_retired_saves(view, folder.path_join("retired"))
 	await _verify_pending_signal(view, folder.path_join("pending"))
+	await _verify_packing_legacy(view, folder.path_join("legacy-packing"))
+	for dimensions in [Vector2i(320, 568), Vector2i(390, 844), Vector2i(660, 1428)]:
+		view.size = dimensions
+		await _verify_final_packing_return(view, folder.path_join("final-%d" % dimensions.x))
 	view.queue_free()
 	await process_frame
 	for failure in _failures:
 		print("FAIL: ", failure)
 	if _failures.is_empty():
-		print("PASS: five board saves, relaunch order, damaged recovery and pending first-clear continuation")
+		print("PASS: five board saves, independent relaunch, damaged recovery and pending first-clear continuation")
 	quit(0 if _failures.is_empty() else 1)
+
+
+func _verify_legacy_bridge_index(view: Viewport, folder: String) -> void:
+	for version in [1, 2]:
+		var path := folder.path_join(str(version))
+		DirAccess.make_dir_recursive_absolute(path)
+		var save := path.path_join("home-journey.cfg")
+		_check(JourneyTest.make_legacy_journey_save(save, version) == OK, "Seed legacy five-station Home index")
+		var index_bytes := FileAccess.get_file_as_bytes(save)
+		_check(JourneyTest.make_packing_save(path.path_join("packing-v2.cfg"), 1) == OK, "Seed a public station beside hidden legacy evidence")
+		var bridge = preload("res://scenes/bridge-workshop/bridge_attempt.gd").open(path.path_join("bridge"), 1)
+		_check(bridge.return_piece("A"), "Seed genuine bridge progress before hiding its entrance")
+		var bridge_bytes := FileAccess.get_file_as_bytes(bridge._path)
+		var boot := await _open(view, path)
+		if boot == null:
+			continue
+		var home: Control = boot.get_node("Stage/Home")
+		_check(not boot._journey.damaged and boot._journey.entries.size() == 5
+			and boot._journey.entries.bridge.level == 1, "Real Boot accepts legacy bridge entries in version %d" % version)
+		_check(not boot._journey_summaries.bridge.damaged and boot._journey_summaries.bridge.active == 1
+			and home.station_tag_text(&"bridge").is_empty() and home.station_tag_text(&"packing") == "续玩第 2 关",
+			"Hidden bridge save is valid and public continuation remains visible")
+		enter_station_fixture(boot, view, &"bridge")
+		_check(boot._station_route.level_count() == 30 and boot._station_route.level_state(1) == &"current",
+			"Internal fixture preserves all thirty bridge map nodes")
+		boot._show_station_level(1)
+		_check(boot.get_node("BridgeBoard").attempt.poses == bridge.poses,
+			"Internal entry restores the genuine legacy bridge board")
+		boot.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+		boot.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+		_check(home.is_visible_in_tree() and home.station_tag_text(&"bridge").is_empty()
+			and FileAccess.get_file_as_bytes(save) == index_bytes
+			and FileAccess.get_file_as_bytes(bridge._path) == bridge_bytes,
+			"Legacy read and return preserve index and bridge bytes without revealing a badge")
+		boot.queue_free()
+		await process_frame
+
+
+func _verify_retired_saves(view: Viewport, folder: String) -> void:
+	DirAccess.make_dir_recursive_absolute(folder)
+	var originals := {}
+	for name in ["packing-p01.cfg", "signal-s01.cfg"]:
+		var bytes := FileAccess.get_file_as_bytes("res://tests/fixtures/legacy/" + name)
+		originals[name] = bytes
+		var file := FileAccess.open(folder.path_join(name), FileAccess.WRITE)
+		file.store_buffer(bytes)
+		file.close()
+	var index := preload("res://app/home_journey.gd").new(folder.path_join("home-journey.cfg"))
+	_check(index.record_play(&"packing", 60), "Seed retired P60 journey index")
+	var boot := await _open(view, folder)
+	if boot == null:
+		return
+	var home: Control = boot.get_node("Stage/Home")
+	_check(home.packing_recommended and home.station_tag_text(&"packing").is_empty(), "Legacy-only Home recommends P01")
+	for station in [&"packing", &"signal"]:
+		enter_station_fixture(boot, view, station)
+		if station == &"packing":
+			boot._show_packing_level(1)
+		else:
+			boot._show_station_level(1)
+		var a = boot.get_node(BOARDS[station]).attempt
+		_check(not a.started and not a.persisted_clear if station == &"packing" else not a.persisted_clear,
+			"New first level starts fresh after a real legacy clear: " + str(station))
+		_check(make_valid_edit(boot, station), "New board accepts an edit alongside old save")
+		boot.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+		boot.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	for name: String in originals:
+		_check(FileAccess.get_file_as_bytes(folder.path_join(name)) == originals[name], "Original legacy bytes survive new writes: " + name)
+	boot.queue_free()
+	await process_frame
+
+
+func _verify_packing_legacy(view: Viewport, folder: String) -> void:
+	for count in [0, 1, 3, 6, 30]:
+		var path := folder.path_join(str(count))
+		DirAccess.make_dir_recursive_absolute(path)
+		var save := path.path_join("packing-v2.cfg")
+		_check(JourneyTest.make_packing_save(save, count) == OK, "Create boot legacy packing fixture")
+		var bytes := FileAccess.get_file_as_bytes(save) if count > 0 else PackedByteArray()
+		var boot := await _open(view, path)
+		if boot == null:
+			continue
+		var home := boot.get_node("Stage/Home") as Control
+		_check(boot.get("_journey_summaries").packing.cleared_count == count, "Boot scans all %d legacy packing records" % count)
+		_check(home.packing_recommended == (count < 30), "Legacy progress independently determines recommendation")
+		if count == 30:
+			_check(home.station_tag_text(&"packing") == "已通关" and not home.packing_recommended, "P01–P06 through P30 survive cold boot without inventing P31")
+			enter_station_fixture(boot, view, &"packing")
+			_check(boot.get_node("PackingRoute").visible, "Completed station still opens its replay map")
+			boot.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+			_check(home.station_tag_text(&"packing") == "已通关", "Returning from a completed map retains the badge")
+		if count > 0 and count < 30:
+			_check(home.station_tag_text(&"packing") == "续玩第 %d 关" % (count + 1), "Boot resumes the next authored packing level")
+		_check(FileAccess.get_file_as_bytes(save) == bytes if count > 0 else not FileAccess.file_exists(save), "Boot leaves legacy packing bytes untouched")
+		boot.queue_free()
+		await process_frame
+	for broken in [false, true]:
+		var path := folder.path_join("long-%s" % broken)
+		DirAccess.make_dir_recursive_absolute(path)
+		var save := path.path_join("packing-v2.cfg")
+		_check(JourneyTest.make_packing_save(save, 6, true, broken) == OK, "Create boot long-history packing fixture")
+		var bytes := FileAccess.get_file_as_bytes(save)
+		var boot := await _open(view, path)
+		if boot == null:
+			continue
+		var summary: Dictionary = boot.get("_journey_summaries").packing
+		var home := boot.get_node("Stage/Home") as Control
+		_check(summary.active == 1 and summary.damaged == broken and summary.cleared_count == (4 if broken else 5),
+			"Boot restores the long history and reports the damaged neighbour independently")
+		_check(home.station_tag_text(&"packing") == "续玩第 1 关" and FileAccess.get_file_as_bytes(save) == bytes,
+			"Boot offers the valid continuation without repairing or rewriting adjacent records")
+		boot.queue_free()
+		await process_frame
 
 
 func _verify_journey(view: Viewport, boot: Control, folder: String) -> void:
 	var home := boot.get_node("Stage/Home") as Control
 	var save: String = boot.journey_save_path
-	_check(home.focus_station == &"packing" and home.focus_tag_text() == "推荐", "A clean Home recommends Packing")
-	boot._open_station(&"signal")
+	_check(home.packing_recommended and home.station_tag_text(&"packing").is_empty(), "A clean Home recommends Packing")
+	enter_station_fixture(boot, view, &"signal")
 	boot._show_station_level(1)
 	boot.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	boot.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
-	_check(not FileAccess.file_exists(save) and home.focus_tag_text() == "推荐", "A board visit without a change never advances the journey")
+	_check(not FileAccess.file_exists(save) and home.packing_recommended, "A board visit without a change never advances the journey")
 	for i in STATIONS.size():
 		var station: StringName = STATIONS[i]
-		boot._open_station(station)
+		enter_station_fixture(boot, view, station)
 		if station == &"packing":
 			boot._show_packing_level(1)
 		else:
 			boot._show_station_level(1)
 		_check(make_valid_edit(boot, station), "The fixtures must perform genuine board edits for " + String(station))
+		_check(not boot._journey_dirty.has(station),
+			"A successful in-process save updates the existing summary without scheduling a full station rescan: " + String(station))
 		var file := ConfigFile.new()
 		var loaded := file.load(save) == OK
 		var record: Dictionary = file.get_value("journey", "record", {}) if loaded else {}
-		_check(loaded and record.get("sequence", 0) == i + 1, "Only the new verified board edit increments the monotonic order")
+		_check(loaded and record.get("version", 0) == 2 and record.get("entries", {}).size() == i + 1 and not record.has("sequence"), "Each verified station stores only its own continuation evidence")
 		boot.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 		boot.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
-		_check(home.focus_station == station and home.focus_tag_text() == "续玩第 1 关",
-			"Returning Home moves the only continuation to " + String(station))
+		_check(home.station_tag_text(station) == ("" if station == &"bridge" else "续玩第 1 关") and home.packing_recommended,
+			"Returning Home preserves each continuation: " + String(station))
 	var confirmed := FileAccess.get_file_as_bytes(save)
+	for station: StringName in STATIONS:
+		_check(home.station_tag_text(station) == ("" if station == &"bridge" else "续玩第 1 关"), "Four public continuation tags coexist while the hidden station retains its save")
+		enter_station_fixture(boot, view, station)
+		var route: Control = boot.get_node("PackingRoute") if station == &"packing" else boot.get("_station_route")
+		_check(route.is_visible_in_tree() and route.level_state(1) == &"current", "Each station opens its own playable target")
+		boot.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	_check(FileAccess.get_file_as_bytes(save) == confirmed, "Browsing maps never rewrites continuation evidence")
 	boot.queue_free()
 	await process_frame
 	boot = await _open(view, folder)
 	if boot == null:
 		return
 	home = boot.get_node("Stage/Home")
-	_check(home.focus_station == &"signal" and confirmed == FileAccess.get_file_as_bytes(save),
-		"Relaunch selects the latest station without rewriting order")
+	_check(confirmed == FileAccess.get_file_as_bytes(save),
+		"Relaunch preserves independent evidence without rewriting it")
+	for station: StringName in STATIONS:
+		_check(home.station_tag_text(station) == ("" if station == &"bridge" else "续玩第 1 关"), "Cold launch restores public continuations without exposing the hidden station")
 	boot.queue_free()
 	await process_frame
 
@@ -126,33 +271,81 @@ func _verify_journey(view: Viewport, boot: Control, folder: String) -> void:
 	if boot == null:
 		return
 	home = boot.get_node("Stage/Home")
-	_check(home.focus_station == &"packing" and home.focus_tag_text() == "续玩第 1 关",
-		"A broken index selects the verified legacy active board in the signed fallback order")
-	boot._open_station(&"packing")
+	_check(home.station_tag_text(&"packing") == "续玩第 1 关",
+		"A broken index preserves verified station progress")
+	enter_station_fixture(boot, view, &"packing")
 	boot._show_packing_level(1)
 	var packing = boot.get_node("PackingBoard").attempt
 	packing.move(0, Vector3i.DOWN)
-	_check(damage == FileAccess.get_file_as_bytes(save), "Editing after a damaged order leaves the original metadata intact")
+	_check(damage == FileAccess.get_file_as_bytes(save), "Editing after damaged metadata leaves the original metadata intact")
+	boot.queue_free()
+	await process_frame
 
 
 func _verify_pending_signal(view: Viewport, folder: String) -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
-	var catalog: Dictionary = load("res://assets/signal-play/s01.tres").data
-	var setup := SignalAttempt.new(folder.path_join("signal.cfg"), catalog)
-	for action: Dictionary in catalog.witness:
+	var setup := SignalAttempt.open(folder.path_join("signal-weaving"), 1) as SignalAttempt
+	for action: Dictionary in JourneyTest.signal_witness():
 		if action.type != "read":
 			_check(setup.act(action), "The pending fixture must use the official S01 witness")
 	_check(setup.read().firstClear and setup.close_letter().firstClear and not setup.receipt_consumed,
 		"Fixture is interrupted during first-clear return")
+	var saved_letter := FileAccess.get_file_as_bytes(setup._path)
 	var boot := await _open(view, folder)
 	if boot == null:
 		return
 	var home := boot.get_node("Stage/Home") as Control
-	_check(home.focus_station == &"signal" and home.focus_tag_text() == "续玩第 1 关",
-		"Home uses the reachable pending first-clear receipt")
-	boot._open_station(&"signal")
+	_check(home.station_tag_text(&"signal") == "续玩第 2 关",
+		"Home points to S02 while the S01 letter is unsigned")
+	enter_station_fixture(boot, view, &"signal")
+	var route: Control = boot.get("_station_route")
+	_check(route.level_state(1) == &"complete" and route.level_state(2) == &"current"
+		and is_equal_approx(route.get("_offset"), clampf(route._world_y(2) - route._focus_y(), route.get("_min_offset"), route.get("_max_offset"))),
+		"The signal map opens at S02 and keeps S01 marked complete")
 	boot._show_station_level(1)
-	var a = boot.get_node("SignalBoard").attempt
-	_check(a.letter_pending and a.completion_id == setup.completion_id,
-		"The first-clear letter reopens without restarting the solved board")
+	var board = boot.get_node("SignalBoard")
+	var a = board.attempt
+	_check(board._letter.is_visible_in_tree() and not a.letter_pending and a.return_receipt() == setup.return_receipt()
+		and FileAccess.get_file_as_bytes(a._path) == saved_letter,
+		"Cold resume presents the original unsigned letter without rewriting the closed result")
 	_check(not FileAccess.file_exists(boot.journey_save_path), "Presenting a pending result is not a newly confirmed clear")
+	boot.queue_free()
+	await process_frame
+
+
+func _verify_final_packing_return(view: SubViewport, folder: String) -> void:
+	DirAccess.make_dir_recursive_absolute(folder)
+	_check(JourneyTest.make_packing_save(folder.path_join("packing-v2.cfg"), 29) == OK, "Seed the first twenty-nine confirmed packing clears")
+	var boot := await _open(view, folder)
+	if boot == null:
+		return
+	var home := boot.get_node("Stage/Home") as Control
+	_check(home.station_tag_text(&"packing") == "续玩第 30 关", "Final authored level starts with a real continuation")
+	enter_station_fixture(boot, view, &"packing")
+	boot._show_packing_level(30)
+	var board := boot.get_node("PackingBoard") as Control
+	for step in preload("res://tests/ch1_fixtures.gd").audit("packing", 30).witness:
+		_check(preload("res://tests/packing_test_support.gd").apply(board.attempt, step, board), "Final packing witness accepted by the live controller")
+	_check(board.attempt.persisted_clear, "Final clear is durable before returning")
+	_check(board.visible and board._taking_off, "The final confirmed clear starts the takeoff")
+	board._takeoff_motion.advance(20.0)
+	var route = boot.get_node("PackingRoute")
+	_check(route.is_visible_in_tree() and not board.visible and route.level_state(30) == &"complete"
+		and route.level_state(31) == &"unavailable", "Final takeoff returns to the completed route automatically")
+	boot.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	_check(home.is_visible_in_tree() and not home.packing_recommended and home.station_tag_text(&"packing") == "已通关",
+		"Finishing the station and returning Home displays the all-clear badge")
+	var args := OS.get_cmdline_user_args()
+	if not args.is_empty():
+		DirAccess.make_dir_recursive_absolute(args[0])
+		view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		home.motion.seek(0.0)
+		await RenderingServer.frame_post_draw
+		var frame := view.get_texture().get_image()
+		_check(frame.save_png(args[0].path_join("home-complete-%dx%d.png" % [view.size.x, view.size.y])) == OK, "Capture the real completed Home")
+	var at: Vector2 = home.get_global_transform() * home.station_tag_bounds(&"packing").get_center()
+	preload("res://tests/home_interaction_test.gd").mouse(view, at, true)
+	preload("res://tests/home_interaction_test.gd").mouse(view, at, false)
+	_check(boot.get_node("PackingRoute").visible, "Clicking the actual completed badge opens the replay map")
+	boot.queue_free()
+	await process_frame

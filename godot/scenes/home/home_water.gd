@@ -3,6 +3,30 @@ extends Node2D
 ## All positions use the approved 942 × 1670 reference stage. No private clock.
 
 const STAGE := Vector2(942, 1670)
+# Water-mask starts at reference Y=770.4; include its bilinear fringe. The
+# only effects above this strip are the two small lamps. Keep the original
+# stage UVs while avoiding a full-screen fragment pass over the quiet sky.
+const WATER_REGIONS := [Rect2(0, 768, 942, 902), Rect2(241, 385, 58, 58), Rect2(670, 477, 42, 42)]
+const GLOW_ROW_HEIGHT := 32.0
+const GLOW_ROW_COUNT := 53
+
+class WaterSurface extends Node2D:
+	func _ready() -> void:
+		for bounds: Rect2 in WATER_REGIONS:
+			var clip := Control.new()
+			clip.position = bounds.position
+			clip.size = bounds.size
+			clip.clip_contents = true
+			clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			clip.use_parent_material = true
+			add_child(clip)
+			var surface := ColorRect.new()
+			surface.position = -bounds.position
+			surface.size = STAGE
+			surface.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			surface.use_parent_material = true
+			clip.add_child(surface)
+
 const RIPPLES := [
 	[325, 909, 23, 0.07, Color8(255, 207, 126), 0.78],
 	[588, 917, 26, 0.43, Color8(255, 194, 107), 0.74],
@@ -38,34 +62,34 @@ func configure(assets: Dictionary[String, Texture2D]) -> void:
 	if _water_material == null:
 		_water_material = ShaderMaterial.new()
 		_water_material.shader = water_shader
-		_add_screen_pass(self, "WaterAndBridgeLamps", Rect2(Vector2.ZERO, STAGE), _water_material)
+		_add_water_pass(self, "WaterAndBridgeLamps", _water_material)
 		foreground_lamps = Node2D.new()
 		foreground_lamps.name = "StationLamps"
 		add_child(foreground_lamps)
 		_lamp_material = ShaderMaterial.new()
 		_lamp_material.shader = lamp_shader
-		_add_screen_pass(foreground_lamps, "StationWarmth", Rect2(632, 1235, 76, 60), _lamp_material)
+		_add_foreground_light(foreground_lamps, "StationWarmth", Rect2(632, 1235, 76, 60), _lamp_material)
 	_water_material.set_shader_parameter("dock", assets["dock"])
 	_water_material.set_shader_parameter("water_mask", assets["water-mask"])
 	_water_material.set_shader_parameter("warm_mask", assets["warm-reflections"])
 	seek(0.0, false)
 
 
-func _add_screen_pass(parent: Node, title: String, bounds: Rect2, shader_material: ShaderMaterial) -> void:
-	# Explicit copies avoid Godot reusing a pre-actor screen snapshot for the
-	# foreground station light. The copies include the actual viewport transform.
-	var capture := BackBufferCopy.new()
-	capture.name = title + "Backdrop"
-	capture.copy_mode = BackBufferCopy.COPY_MODE_RECT
-	capture.rect = bounds
-	parent.add_child(capture)
-	var surface := ColorRect.new()
+func _add_water_pass(parent: Node, title: String, shader_material: ShaderMaterial) -> void:
+	var surface := WaterSurface.new()
 	surface.name = title
-	surface.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	surface.position = bounds.position
-	surface.size = bounds.size
 	surface.material = shader_material
 	parent.add_child(surface)
+
+
+func _add_foreground_light(parent: Node, title: String, bounds: Rect2, shader_material: ShaderMaterial) -> void:
+	var rectangle := ColorRect.new()
+	rectangle.name = title
+	rectangle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rectangle.position = bounds.position
+	rectangle.size = bounds.size
+	rectangle.material = shader_material
+	parent.add_child(rectangle)
 
 
 static func _ease(value: float) -> float:
@@ -129,6 +153,7 @@ func seek(seconds: float, reduced: bool) -> void:
 			if index == 2:
 				_append_glow(rects, colors, center + Vector2(2, 0), Vector2(streak.z * 0.66, streak.w * 1.25), Color8(255, 222, 153), 0.44 + 0.44 * response)
 	var count := rects.size()
+	_water_material.set_shader_parameter("glow_rows", _glow_rows(rects))
 	rects.resize(39)
 	colors.resize(39)
 	_water_material.set_shader_parameter("glow_count", count)
@@ -148,6 +173,22 @@ func seek(seconds: float, reduced: bool) -> void:
 		maxf(0.0, -sin(phase * 2.0)) * 0.13, maxf(0.0, -sin(phase)) * 0.13,
 	]))
 	_lamp_material.set_shader_parameter("strength", pose.station)
+	foreground_lamps.visible = float(pose.station) > 0.001
+
+
+static func _glow_rows(rects: PackedVector4Array) -> PackedVector2Array:
+	var rows := PackedVector2Array()
+	rows.resize(GLOW_ROW_COUNT)
+	for index in rects.size():
+		var ellipse := rects[index]
+		var first := clampi(floori((ellipse.y - ellipse.w) / GLOW_ROW_HEIGHT), 0, GLOW_ROW_COUNT - 1)
+		var last := clampi(floori((ellipse.y + ellipse.w) / GLOW_ROW_HEIGHT), 0, GLOW_ROW_COUNT - 1)
+		for row in range(first, last + 1):
+			# End is exclusive. Keep the original source-over ordering, including
+			# any gap between the first and last glow touching this row.
+			var span := rows[row]
+			rows[row] = Vector2(index if span.y == 0.0 else span.x, index + 1)
+	return rows
 
 
 func _append_glow(rects: PackedVector4Array, colors: PackedVector4Array, center: Vector2,

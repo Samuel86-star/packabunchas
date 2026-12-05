@@ -18,9 +18,13 @@ level = json.loads(subprocess.check_output(
 ))
 SHELL_BOX = (95, 10, 438, 386)
 POCKET_BOX = (80, 464, 468, 178)
-CELL = 94
-GRID = (220, 139)
-SLOTS = [(151, 538), (339, 538)]
+CELL = min(64, 270 // level["width"], 226 // level["height"])
+GRID = (314 - level["width"] * CELL // 2, 130)
+SLOT_CELL = min(40, 132 // max(max(c[0] for c in p["cells"]) + 1 for p in level["pieces"]))
+SLOTS = [(158 + index * 156 - (max(c[0] for c in piece["cells"]) + 1) * SLOT_CELL // 2,
+          553 - (max(c[1] for c in piece["cells"]) + 1) * SLOT_CELL // 2)
+         for index, piece in enumerate(level["pieces"])]
+solution = json.loads((ROOT / "godot/tests/fixtures/stage1-packing.json").read_text())["levels"][0]["solution"]
 shell = Image.open(ART / "cabin/single-shell.png").convert("RGBA")
 pocket = Image.open(ART / "ui/pocket-panel.png").convert("RGBA")
 cloth = Image.open(ART / "partners/cloth.png").convert("RGBA")
@@ -75,21 +79,24 @@ for step in (1, 2, 3):
         draw.rectangle((left, top, left + CELL, top + CELL), outline="#7f9e8c", width=2)
     for index, (sx, sy) in enumerate(SLOTS):
         if step == 3 or (step == 2 and index == 0):
-            dashed_box(draw, (sx, sy, 140, 70), "#a18258")
+            piece = level["pieces"][index]
+            dashed_box(draw, (sx, sy, (max(c[0] for c in piece["cells"]) + 1) * SLOT_CELL,
+                              (max(c[1] for c in piece["cells"]) + 1) * SLOT_CELL), "#a18258")
         else:
-            partner(image, index, sx, sy, 70)
+            partner(image, index, sx, sy, SLOT_CELL)
     if step == 1:
-        arrow = [(220, 529), (213, 500), (211, 465), (215, 427), (229, 390), (253, 351), (270, 329)]
-        head = [(248, 336), (270, 329), (269, 352)]
+        arrow = [(158, 526), (173, 489), (184, 440), (195, 385), (215, 326), (234, 275), (247, 241)]
+        head = [(229, 252), (247, 241), (249, 263)]
         for points in (arrow, head):
             draw.line(points, fill="#604b33", width=9, joint="curve")
             draw.line(points, fill="#f1ce8a", width=5, joint="curve")
     elif step == 2:
-        partner(image, 0, x + 5, y + 5, CELL - 5, preview=True)
-        dashed_box(draw, (x + 3, y + 3, CELL * 2 - 6, CELL - 6), "#ffe4a5")
+        partner(image, 0, x, y, CELL, preview=True)
+        dashed_box(draw, (x + 3, y + 3, CELL * 2 - 6, CELL * 2 - 6), "#ffe4a5")
     else:
-        partner(image, 0, x + 5, y + 3, CELL - 5)
-        partner(image, 1, x + 5, y + CELL + 3, CELL - 5)
+        for index, piece in enumerate(level["pieces"]):
+            pose = solution[piece["id"]]
+            partner(image, index, x + pose["x"] * CELL, y + pose["y"] * CELL, CELL)
         draw.ellipse((387, 300, 440, 353), fill="#345b48", outline="#e2bc77", width=4)
         draw.line([(401, 327), (411, 336), (428, 316)], fill="#fff0c7", width=5, joint="curve")
     image.save(HERE / f"step-{step}.png", optimize=True)

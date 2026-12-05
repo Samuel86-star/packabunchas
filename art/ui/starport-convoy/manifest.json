@@ -1,5 +1,5 @@
 {
-  "status": "待主美复核",
+  "status": "生产切件",
   "assets": [
     {
       "id": "convoy_cart_mint",
@@ -92,26 +92,6 @@
       "source": "art/ui/starport-convoy/sources/props.png"
     },
     {
-      "id": "tool_rail",
-      "file": "art/ui/starport-convoy/tool_rail@2x.png",
-      "dimensions": [
-        96,
-        96
-      ],
-      "sha256": "76d9697fd3c4a745b83def79dcd81e27fac81139afe8b4d6f0777fd8337c9c03",
-      "source": "art/ui/starport-convoy/sources/props.png"
-    },
-    {
-      "id": "tool_erase",
-      "file": "art/ui/starport-convoy/tool_erase@2x.png",
-      "dimensions": [
-        96,
-        96
-      ],
-      "sha256": "dfdc94e2788481b8a0cc741e4df243b9de0134bc8ba32011ee3feeef2416150c",
-      "source": "art/ui/starport-convoy/sources/props.png"
-    },
-    {
       "id": "convoy_dispatch_seal",
       "file": "art/ui/starport-convoy/convoy_dispatch_seal@2x.png",
       "dimensions": [
@@ -139,17 +119,37 @@
         704
       ],
       "sha256": "09bd09d5bb7355daf18f696d465602426970889a7db005d706202386ce273057",
-      "source": "docs/game-design/gameplay/starport-convoy/ui-art/board.png"
+      "source": "art/source/starport-convoy/approved-board.png"
     },
     {
-      "id": "convoy_receipt_paper",
-      "file": "art/ui/starport-convoy/convoy_receipt_paper@2x.png",
+      "id": "convoy_cart_mint_oops",
+      "file": "art/ui/starport-convoy/convoy_cart_mint_oops@2x.png",
       "dimensions": [
-        698,
-        120
+        160,
+        160
       ],
-      "sha256": "a2721cbc3ea75ae457a18bbade876c3cae6569af9e32cee573d8a7aa3c84afe3",
-      "source": "art/ui/star-chart-puzzle/goal_paper_card@2x.png"
+      "sha256": "d8da1b8c4f7729f583ff6572721da6cf23218fe7c784d51966ee4c69994dda3b",
+      "source": "art/ui/starport-convoy/sources/oops-faces.png"
+    },
+    {
+      "id": "convoy_cart_coral_oops",
+      "file": "art/ui/starport-convoy/convoy_cart_coral_oops@2x.png",
+      "dimensions": [
+        160,
+        160
+      ],
+      "sha256": "5c971059745289328047e6a96bf38f0dd9e6f1fc1d38b3f0abb45ab2b77e2c76",
+      "source": "art/ui/starport-convoy/sources/oops-faces.png"
+    },
+    {
+      "id": "convoy_cart_nebula_oops",
+      "file": "art/ui/starport-convoy/convoy_cart_nebula_oops@2x.png",
+      "dimensions": [
+        160,
+        160
+      ],
+      "sha256": "c6fd7925fe5cdc68d7d6c953ef75dfd0b800d07e1a52a27d6bcba09a3819c801",
+      "source": "art/ui/starport-convoy/sources/oops-faces.png"
     }
   ]
 }

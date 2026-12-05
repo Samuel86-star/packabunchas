@@ -1,8 +1,9 @@
 extends SceneTree
 
 const BOOT := preload("res://app/boot.tscn")
-const SIZES := [Vector2i(320, 568), Vector2i(390, 844)]
+const SIZES := [Vector2i(320, 568), Vector2i(390, 844), Vector2i(660, 1428)]
 const ROUTES := [&"signal", &"chart", &"bridge", &"packing", &"convoy"]
+const OPEN_SLOTS := [0, 1, 3, 4]
 const BUILDINGS := [Vector2(115, 410), Vector2(584, 410), Vector2(320, 634), Vector2(147, 1003), Vector2(589, 1098)]
 const PLAQUES := [Vector2(201, 348), Vector2(556, 345), Vector2(351, 570), Vector2(245, 850), Vector2(606, 952)]
 var failures: Array[String] = []
@@ -61,6 +62,14 @@ func _run() -> void:
 			view.queue_free()
 			continue
 		var home := boot.get_node("Stage/Home") as Control
+		var finished: Variant = home.get("finished_plates")
+		_expect(finished is Array and finished.size() == home.ROUTES.size(), "Home supplies five offline-finished plaque textures")
+		for index in [0, 1, 3, 4]:
+			var material := home._plaque_surfaces[index].material as ShaderMaterial
+			_expect(material != null and not material.shader.code.contains("EDGE_DIRECTIONS")
+				and not material.shader.code.contains("for (int i = 0; i < 4; i++)")
+				and material.get_shader_parameter(&"face_mask") != null,
+				"Runtime plaque finish uses a baked face and no 12-sample bevel loop")
 		if not home.has_signal("station_requested") or not home.has_signal("settings_requested"):
 			_expect(false, "Home must expose real station and settings inputs")
 			view.queue_free()
@@ -71,10 +80,30 @@ func _run() -> void:
 		home.connect("station_requested", func(route: StringName): routes.append(route))
 		var canvas := home.get_global_transform()
 		var panel := boot.get_node("SettingsPanel") as Control
-		for index in ROUTES.size():
-			for at in [BUILDINGS[index], PLAQUES[index]]:
+		var exposed: Array[StringName] = []
+		for index in home.ROUTES.size():
+			var target: Button = home._station_hits[index]
+			if target.is_visible_in_tree() and not target.disabled:
+				exposed.append(home.ROUTES[index])
+		_expect(exposed == [&"signal", &"chart", &"packing", &"convoy"], "Home exposes exactly the four open stations")
+		var bridge_slot: int = home.ROUTES.find(&"bridge")
+		for label in ["续玩第 7 关", "已通关"]:
+			home.set_journey({&"bridge": {"label": label}}, true)
+			_expect(home.station_tag_text(&"bridge").is_empty() and not home.station_tag_bounds(&"bridge").has_area(),
+				"Saved bridge progress has no visible or clickable tag")
+			_expect(not home._plaque_surfaces[bridge_slot].visible and not home._station_hits[bridge_slot].visible
+				and home._station_hits[bridge_slot].disabled, "The old plaque and its target stay hidden")
+			for at in [BUILDINGS[bridge_slot], PLAQUES[bridge_slot], Vector2(351,528)]:
 				mouse(view, canvas * at, true)
-				_expect(routes.size() == index * 2 + int(at == PLAQUES[index]), "Press should wait for release")
+				_expect(not home._held[bridge_slot] and home._press_amounts[bridge_slot] == 0.0,
+					"Pressing the stone bridge gives no plaque feedback")
+				mouse(view, canvas * at, false)
+				_expect(routes.is_empty() and home.is_visible_in_tree(), "The former bridge entrance is scenery")
+		for index in OPEN_SLOTS:
+			for at in [BUILDINGS[index], PLAQUES[index]]:
+				var count := routes.size()
+				mouse(view, canvas * at, true)
+				_expect(routes.size() == count, "Press should wait for release")
 				mouse(view, canvas * at, false)
 				if ROUTES[index] == &"packing":
 					var route_page := boot.get_node_or_null("PackingRoute") as Control
@@ -86,14 +115,14 @@ func _run() -> void:
 						"Each other station should open its own route")
 				back(view)
 		var expected: Array[StringName] = []
-		for route in ROUTES:
-			expected.append_array([route, route])
+		for index in OPEN_SLOTS:
+			expected.append_array([ROUTES[index], ROUTES[index]])
 		_expect(routes == expected, "%s each building and plaque must request its own route" % dimensions)
-		home.set_focus(&"packing", 0)
-		var tag_center: Vector2 = home.focus_tag_bounds().get_center()
+		home.set_journey({}, true)
+		var tag_center: Vector2 = home.RECOMMEND_BOUNDS.get_center()
 		mouse(view, canvas * tag_center, true)
 		mouse(view, canvas * tag_center, false)
-		_expect(routes.size() == 11 and routes.back() == &"packing", "Recommendation must use the packing entrance")
+		_expect(routes.size() == expected.size() + 1 and routes.back() == &"packing", "Recommendation must use the packing entrance")
 		back(view)
 		mouse(view, canvas * PLAQUES[3], true)
 		var drag := InputEventMouseMotion.new()
@@ -101,25 +130,44 @@ func _run() -> void:
 		drag.button_mask = MOUSE_BUTTON_MASK_LEFT
 		view.push_input(drag, true)
 		mouse(view, canvas * Vector2(370, 110), false)
-		_expect(routes.size() == 11, "Releasing outside must cancel the station press")
+		_expect(routes.size() == expected.size() + 1, "Releasing outside must cancel the station press")
+		var progress := {}
 		for index in ROUTES.size():
-			home.set_focus(ROUTES[index], 24)
-			var tag: Rect2 = home.focus_tag_bounds()
+			progress[ROUTES[index]] = {"label": "续玩第 %d 关" % (24 + index)}
+		for index in OPEN_SLOTS:
+			home.set_journey(progress, true)
+			var tag: Rect2 = home.station_tag_bounds(ROUTES[index])
+			if ROUTES[index] == &"packing":
+				_expect(home.PLOT_BOUNDS[index].encloses(home.RECOMMEND_BOUNDS) and not tag.intersects(home.RECOMMEND_BOUNDS),
+					"The recommendation and packing progress fit beside their shared entrance")
 			_expect(is_equal_approx(tag.size.y, 32.0) and absf(tag.get_center().x - home.PLAQUES[index][2].x) < 0.25,
 				"%s tag must be 32 logical pixels high and centered on its plaque" % ROUTES[index])
 			if ROUTES[index] in [&"chart", &"packing"]:
 				_expect(tag.get_center().y < home.PLAQUES[index][2].y, "%s tag mounts above the plaque" % ROUTES[index])
-			_expect(home.focus_tag_text() == "续玩第 24 关", "Resume copy must use native Chinese and the real level")
+			_expect(home.station_tag_text(ROUTES[index]) == progress[ROUTES[index]].label, "Resume copy must use native Chinese and the real level")
 			_expect(home.PLOT_BOUNDS[index].encloses(tag), "%s tag must stay inside its existing station target" % ROUTES[index])
 			for neighbor in ROUTES.size():
 				if neighbor != index:
 					_expect(not home.PLOT_BOUNDS[neighbor].intersects(tag), "Tag must not invade another entrance")
+			var previous_count := routes.size()
 			mouse(view, canvas * tag.get_center(), true)
 			mouse(view, canvas * tag.get_center(), false)
-			_expect(routes.size() == 12 + index and routes.back() == ROUTES[index], "Every visible tag must open its own existing station entrance")
+			_expect(routes.size() == previous_count + 1 and routes.back() == ROUTES[index], "Every visible tag must open its own existing station entrance")
 			back(view)
-		home.set_focus(&"", 0)
-		_expect(not home.focus_tag_bounds().has_area() and home.focus_tag_text().is_empty(), "No reachable continuation must allow a tag-free lobby")
+		for index in OPEN_SLOTS:
+			home.set_journey({ROUTES[index]: {"label": "已通关"}}, false)
+			var tag: Rect2 = home.station_tag_bounds(ROUTES[index])
+			_expect(home.station_tag_text(ROUTES[index]) == "已通关" and home.PLOT_BOUNDS[index].encloses(tag), "Completed badge remains on the existing plaque and hit area")
+			for character in "已通关推荐":
+				_expect(home.badge_lettering.has_char(character.unicode_at(0)), "Badge font contains " + character)
+			var previous_count := routes.size()
+			mouse(view, canvas * tag.get_center(), true)
+			mouse(view, canvas * tag.get_center(), false)
+			_expect(routes.size() == previous_count + 1 and routes.back() == ROUTES[index], "Completed badge opens its own station for replay")
+			back(view)
+		home.set_journey({}, false)
+		for station in ROUTES:
+			_expect(not home.station_tag_bounds(station).has_area() and home.station_tag_text(station).is_empty(), "Unverified station has no progress tag")
 		var hit := home.get_node("SettingsHit") as Control
 		var rect := hit.get_global_rect()
 		_expect(rect.size.x >= 43.99 and rect.size.y >= 43.99, "%s settings touch area must be at least 44 × 44" % dimensions)
@@ -130,13 +178,18 @@ func _run() -> void:
 		_expect(settings_hits.size() == 1, "Invisible padding should allow opening settings beside the artwork")
 		boot.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 		await _check_press(view, home)
+		_check_disabled_press(home)
+		home.motion.free()
+		home.motion = null
+		home.set_reduced_feedback(true)
+		_check_reduced_without_motion(home)
 		view.queue_free()
 		await create_timer(0.15).timeout
 
 	for failure in failures:
 		print("FAIL: ", failure)
 	if failures.is_empty():
-		print("PASS: both sizes, centered tags, 21px upper plaques, fixed-hit press/rebound, reduced feedback and settings")
+		print("PASS: three sizes, completion badges, centered tags, 21px upper plaques, fixed-hit press/rebound, reduced feedback and settings")
 	quit(0 if failures.is_empty() else 1)
 
 
@@ -144,8 +197,8 @@ func _run() -> void:
 func _check_press(view: Viewport, home: Control) -> void:
 	home.motion.set_reduced(false)
 	var canvas := home.get_global_transform()
-	for index in ROUTES.size():
-		home.set_focus(ROUTES[index], 21)
+	for index in OPEN_SLOTS:
+		home.set_journey({ROUTES[index]: {"label": "续玩第 21 关"}}, true)
 		var target: Button = home.get("_station_hits")[index]
 		var surface: TextureRect = home.get("_plaque_surfaces")[index]
 		var hit := target.get_global_rect()
@@ -175,3 +228,32 @@ func _check_press(view: Viewport, home: Control) -> void:
 	view.push_input(drag, true)
 	mouse(view, drag.position, false)
 	_expect(reduced_surface.scale.is_equal_approx(Vector2.ONE), "There is no reduced-motion rebound")
+
+
+func _check_disabled_press(home: Control) -> void:
+	home.set_reduced_feedback(false)
+	for index in OPEN_SLOTS:
+		for rebound in [false, true]:
+			home.set_interaction(true)
+			home._set_station_press(index, true)
+			if rebound:
+				home._set_station_press(index, false)
+				_expect(home._rebounds[index] != null, "Release starts the real rebound")
+			home.set_interaction(false)
+			_expect(home._plaque_surfaces[index].scale == Vector2.ONE and home._rebounds[index] == null
+				and not home._held[index] and home._press_amounts[index] == 0.0,
+				"Disabling a held or rebounding plaque resets immediately")
+	home.set_interaction(true)
+	_expect(home._station_hits[home.ROUTES.find(&"bridge")].disabled,
+		"Restoring interaction keeps the closed route disabled")
+
+
+func _check_reduced_without_motion(home: Control) -> void:
+	_expect(not is_instance_valid(home.motion), "Reduced-feedback fixture has no motion node")
+	for index in OPEN_SLOTS:
+		home._set_station_press(index, true)
+		_expect(home._plaque_surfaces[index].scale == Vector2.ONE and home._press_amounts[index] == 1.0,
+			"Without motion, reduced feedback changes color without scaling")
+		home._set_station_press(index, false)
+		_expect(home._plaque_surfaces[index].scale == Vector2.ONE and home._rebounds[index] == null
+			and home._press_amounts[index] == 0.0, "Without motion, reduced release creates no Tween")

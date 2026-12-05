@@ -240,3 +240,29 @@ test('invalid configurations fail before creating missing, duplicate, rotated-an
   ]) assert.throws(() => createPuzzle(bad));
   assert.deepEqual(createPuzzle(config), createPuzzle(config), 'geometry and initial state are deterministic');
 });
+
+test('authored cuts reach shared curves and save identity; incomplete or noncomplementary cuts fail closed', () => {
+  const config = {id: 'jigsaw:01', version: 2, rows: 2, cols: 2, pageSize: 3,
+    trayOrder: ['r0c1', 'r1c0', 'r0c0', 'r1c1']};
+  const legacy = createPuzzle(config);
+  const edges = Object.fromEntries(legacy.pieces.map(p => [p.id,
+    Object.fromEntries(Object.entries(p.edges).map(([side, edge]) => [side, edge.polarity]))]));
+  assert.deepEqual(createPuzzle({...config, edges}), legacy, 'explicit legacy cuts preserve identity');
+  edges.r0c0.right *= -1;
+  edges.r0c1.left *= -1;
+  edges.r0c0.bottom *= -1;
+  edges.r1c0.top *= -1;
+  const authored = createPuzzle({...config, edges});
+  for (const p of authored.pieces) assert.deepEqual(Object.fromEntries(Object.entries(p.edges).map(([s, e]) => [s, e.polarity])), edges[p.id]);
+  assert.notDeepEqual(piecePath(authored, 'r0c0'), piecePath(legacy, 'r0c0'));
+  assert.equal(restore(authored, serialize(legacy, create(legacy))).ok, false);
+  assert.equal(status(authored, solve(authored)).complete, true);
+  for (const mutate of [
+    e => { delete e.r0c0; }, e => { e.extra = e.r0c0; }, e => { delete e.r0c0.top; },
+    e => { e.r0c0.top = 1; }, e => { e.r0c0.right = 0; }, e => { e.r0c0.right = '1'; },
+    e => { e.r0c1.left *= -1; }, e => { e.r1c0.top *= -1; },
+  ]) {
+    const invalid = copy(edges); mutate(invalid);
+    assert.throws(() => createPuzzle({...config, edges: invalid}), /jigsaw cut/);
+  }
+});

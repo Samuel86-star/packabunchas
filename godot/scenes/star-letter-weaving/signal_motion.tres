@@ -3,7 +3,7 @@
 [sub_resource type="Animation" id="Lamp"]
 resource_name = "ambient_lamp"
 length = 7.0
-loop_mode = 1
+loop_mode = 0
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true

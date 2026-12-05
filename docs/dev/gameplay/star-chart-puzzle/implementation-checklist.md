@@ -9,8 +9,8 @@
 | 项目 | 当前 Phase A 专项练习 | 本次接入目标 |
 | --- | --- | --- |
 | J04 动态横签 | `jigsaw:04` 为 6/12、1/2，首三片是 `r3c1、r2c0、r3c2`。当前视图提供静态操作说明与参考图；拼图工具栏尚无三级提示入口。 | 使用同版代表题快照，首三片为 `r2c1、r3c1、r2c0`。390／430 从开局预留棋盘下横签，保留 99／111 px 格尺、三片候选和两行底栏。开合时只更新横签内容及对应提示状态。 [J04 横签关键帧](../../../game-design/gameplay/star-chart-puzzle/planning/board-states/board-states.md#j04-390430-提示展开关键帧) |
-| J21 三片分页 | `jigsaw:21` 配置每页 4 片，20 片开局为 5 页，片序及部分初向与设计快照不同。当前视图按当页片数重新居中。普通换页保留选择，旧规则夹具覆盖此行为。 | 三尺寸统一每页 3 片，开局 7 页。用固定乱序过滤已放片，合法落位后压紧，末页从左填充固定槽。普通离页清选择，所有片朝向保留；回页需重新选片才能旋转。 [分页契约](../../../game-design/gameplay/star-chart-puzzle/planning/interaction-contract.md#jg-07候选分页) |
-| J21 七页索引 | 练习工具栏提供前后翻页，独立索引与索引页卡尚待接入。 | 320 页数至少 5 页时显示独立「候选索引」，盘内页码只读。页卡与候选共用当下页序及实际朝向，整卡仅执行一次普通跳页。 [索引契约](../../../game-design/gameplay/star-chart-puzzle/planning/interaction-contract.md#七页检索与候选索引) · [页卡规格](../../../game-design/gameplay/star-chart-puzzle/planning/hint-drawer/hint-drawer.md#j21-索引页卡与缩略图) |
+| J21 三片分页 | `jigsaw:21` 配置每页 4 片，20 片开局为 5 页，片序及部分初向与设计快照不同。当前视图按当页片数重新居中。普通换页保留选择，旧规则夹具覆盖此行为。 | 三尺寸统一每页 3 片，开局 7 页。用固定乱序过滤已放片，合法落位后压紧，末页从左填充固定槽。普通离页清选择，所有片朝向保留；回页需重新选片才能旋转。 [分页契约](../../../game-design/gameplay/star-chart-puzzle/planning/interaction-contract.md#1-候选选择与旋转) |
+| J21 七页索引 | 练习工具栏提供前后翻页，独立索引与索引页卡尚待接入。 | 320 页数至少 5 页时显示独立「候选索引」，盘内页码只读。页卡与候选共用当下页序及实际朝向，整卡仅执行一次普通跳页。 [索引契约](../../../game-design/gameplay/star-chart-puzzle/planning/interaction-contract.md#2-横滑与查看全图) · [页卡规格](../../../game-design/gameplay/star-chart-puzzle/planning/hint-drawer/hint-drawer.md#j21-320-现行关键帧) |
 
 当前构建取证见[专项练习入口](../../../game-design/gameplay/opening-development.md#当前交付与试玩)、[题目配置](../../../../demo/phase-one/jigsaw-levels.js#L13)、[候选盘绘制](../../../../demo/phase-one/slice-view.js#L65)、[翻页动作](../../../../demo/phase-one/jigsaw.js#L145)和[拼图工具栏](../../../../demo/phase-one/slice.js#L142)。旧夹具通过仅用于确认对应旧规则。
 

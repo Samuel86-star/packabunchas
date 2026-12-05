@@ -7,7 +7,7 @@
 | `steam_puff.png` | 内置 imagegen，以 [共用水彩星空](../../handmade/watercolor-sky.png) 为笔触参考。按可见 Alpha 裁边，缩为 240×74，保留透明边距。运行时为八团蓄力蒸汽和两股尾烟共用一张切件。 |
 | `sky_breakout.png` | 内置 imagegen，以 [水彩星空](../../handmade/watercolor-sky.png) 和 [机库原画](../../../backgrounds/packing/hangar-master.png) 为色调参考。输出裁为 864×1536，只在破云镜头内铺设夜空。 |
 | `ship_distant_single.png`、`ship_distant_wide.png` | 使用 Godot `Art.draw_hull` 从 [单舱](../../../concepts/packing/p04-harbor-cabin.png) 和 [宽舱](../exports/cabin/wide-shell.png) 原始船壳渲染。透明 256×192 画布上绘制合门、暖窗及尾灯，按 Alpha 外接框裁切。 |
-| [`takeoff.wav`](../../../audio/packing/takeoff.wav) | [合成脚本](../../../audio/packing/compose_takeoff.py) 生成 2.75 秒单声道原声音轨。共用段有欢呼、落锁、预热和冲天，星芒钟声位于 2.50 秒。 |
+| [`takeoff.wav`](../../../audio/packing/takeoff.wav) | 当前由 [正式音频构建器](../../../audio/build_storybook_audio.py) 生成；参数、字节与哈希见 [来源清单](../../../audio/packing/sources.json)。旧合成配方已清理，重建以正式构建器为准。 |
 
 ## 蒸汽提示词
 

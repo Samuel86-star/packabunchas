@@ -1,0 +1,33 @@
+{
+  "kind": "historical-visual-direction",
+  "scope": "These fingerprints record the visual references used for the original desk/lamp art direction. The offline background builder reads desk-ambient.png and lamp-brass.png, not these reference images. Current files at the recorded paths may change independently.",
+  "references": [
+    {
+      "inputFileAtGeneration": "art/concepts/star-chart-puzzle/board/style-anchor-concept.png",
+      "inputBytesAtGeneration": 1471092,
+      "inputSha256AtGeneration": "dc28f3391707f818811a85c79e48cc59e612e0c5f206e0b9220d9b53be50a935",
+      "inputPixelSizeAtGeneration": [
+        768,
+        1376
+      ]
+    },
+    {
+      "inputFileAtGeneration": "art/concepts/star-letter-weaving/s01/s01-390x844@2x.png",
+      "inputBytesAtGeneration": 2277698,
+      "inputSha256AtGeneration": "f83a177d7cef403df496f8232b5b30573efe9e028e7234897dd9387b0979f976",
+      "inputPixelSizeAtGeneration": [
+        780,
+        1688
+      ]
+    },
+    {
+      "inputFileAtGeneration": "docs/game-design/gameplay/packing/ui-art/details/mobile-controls.png",
+      "inputBytesAtGeneration": 895584,
+      "inputSha256AtGeneration": "326c7509d8761dd518a42ad7018519b76716c4667481c9962382e9654a769c2d",
+      "inputPixelSizeAtGeneration": [
+        1242,
+        1590
+      ]
+    }
+  ]
+}

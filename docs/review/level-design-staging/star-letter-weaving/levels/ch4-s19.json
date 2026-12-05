@@ -1,0 +1,375 @@
+{
+  "id": "signal:19",
+  "localId": "S19",
+  "title": "两组之间找一座桥",
+  "difficulty": "D2",
+  "rulesVersion": 1,
+  "levelVersion": 1,
+  "deck": {
+    "A": [
+      1,
+      3,
+      3,
+      4,
+      3,
+      0
+    ],
+    "B": [
+      5,
+      1,
+      0,
+      1,
+      0,
+      1
+    ],
+    "C": [
+      1,
+      4,
+      3,
+      5,
+      0,
+      1
+    ],
+    "D": [
+      1,
+      3,
+      4,
+      4,
+      1,
+      5
+    ],
+    "E": [
+      2,
+      1,
+      0,
+      3,
+      2,
+      1
+    ],
+    "F": [
+      3,
+      0,
+      2,
+      0,
+      1,
+      3
+    ],
+    "G": [
+      2,
+      1,
+      3,
+      0,
+      3,
+      0
+    ],
+    "H": [
+      3,
+      0,
+      2,
+      0,
+      4,
+      3
+    ],
+    "I": [
+      3,
+      0,
+      2,
+      2,
+      1,
+      0
+    ]
+  },
+  "initialPoses": {
+    "E": {
+      "x": 0,
+      "y": 0,
+      "r": 0
+    },
+    "F": {
+      "x": 2,
+      "y": 0,
+      "r": 1
+    },
+    "H": {
+      "x": 6,
+      "y": -2,
+      "r": 3
+    },
+    "I": {
+      "x": 7,
+      "y": -5,
+      "r": 2
+    }
+  },
+  "expectedTopology": "bridge-chain",
+  "witness": [
+    {
+      "type": "rotate",
+      "id": "G"
+    },
+    {
+      "type": "place",
+      "id": "G",
+      "x": 5,
+      "y": 0
+    },
+    {
+      "type": "place",
+      "id": "C",
+      "x": 7,
+      "y": -8
+    },
+    {
+      "type": "rotate",
+      "id": "D"
+    },
+    {
+      "type": "place",
+      "id": "D",
+      "x": 4,
+      "y": -8
+    },
+    {
+      "type": "read"
+    }
+  ],
+  "extraReplays": [],
+  "counterexamples": [
+    {
+      "id": "bridge-decoy-matches-one-cell",
+      "actions": [
+        {
+          "type": "place",
+          "id": "C",
+          "x": 7,
+          "y": -8
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 4,
+          "y": -8
+        },
+        {
+          "type": "rotate",
+          "id": "A"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 5,
+          "y": 0
+        },
+        {
+          "type": "read"
+        }
+      ],
+      "expected": {
+        "layer": "symbol",
+        "count": 7,
+        "badSeams": 1,
+        "connected": false,
+        "pair": [
+          "H",
+          "A"
+        ],
+        "contacts": 2,
+        "matches": 1
+      },
+      "recovery": [
+        {
+          "type": "return",
+          "id": "A"
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": 5,
+          "y": 0
+        },
+        {
+          "type": "read"
+        }
+      ]
+    },
+    {
+      "id": "seven-are-still-separate",
+      "actions": [
+        {
+          "type": "place",
+          "id": "C",
+          "x": 7,
+          "y": -8
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 4,
+          "y": -8
+        },
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 3,
+          "y": 2
+        },
+        {
+          "type": "read"
+        }
+      ],
+      "expected": {
+        "layer": "groups",
+        "count": 7,
+        "badSeams": 0,
+        "connected": false,
+        "components": [
+          [
+            "C",
+            "D",
+            "H",
+            "I"
+          ],
+          [
+            "B",
+            "E",
+            "F"
+          ]
+        ]
+      },
+      "recovery": [
+        {
+          "type": "return",
+          "id": "B"
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": 5,
+          "y": 0
+        },
+        {
+          "type": "read"
+        }
+      ]
+    }
+  ],
+  "discards": [
+    {
+      "id": "B",
+      "role": "dead-end",
+      "pair": [
+        "I",
+        "B"
+      ],
+      "actions": [
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": 5,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 7,
+          "y": -8
+        }
+      ],
+      "contacts": 2,
+      "matches": 2
+    },
+    {
+      "id": "A",
+      "role": "first-pair",
+      "pair": [
+        "H",
+        "A"
+      ],
+      "actions": [
+        {
+          "type": "place",
+          "id": "C",
+          "x": 7,
+          "y": -8
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 4,
+          "y": -8
+        },
+        {
+          "type": "rotate",
+          "id": "A"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 5,
+          "y": 0
+        }
+      ],
+      "contacts": 2,
+      "matches": 1
+    }
+  ],
+  "opening": {
+    "anchorIds": null,
+    "authorFirstId": "G"
+  },
+  "hints": {
+    "observe": "先找两组各自朝向空隙的开口，看看两边的接缝各能对上几格。",
+    "relation": "把桥的近岸和远岸分开核对。远岸也要连续两格，图案的顺序要各自对上。",
+    "action": "把 G 顺转一次接在 F 右侧，同时让它贴住 H 的下边。接通后再从 I 向外补 C、D。"
+  },
+  "evidence": {
+    "status": "candidate",
+    "solvability": "witness",
+    "necessity": "unproven",
+    "optimality": "unproven",
+    "humanPlaytest": "not-run",
+    "visual": "not-run"
+  },
+  "evidenceBoundary": "真实 Node 规则回放。最优、真人、视觉与 Godot 原生未验。",
+  "viewportCheck": {
+    "width": 320,
+    "height": 568,
+    "boardWidth": 280,
+    "boardHeight": 254,
+    "trayPageSize": 3,
+    "initialAnchorIds": [
+      "E",
+      "F",
+      "H",
+      "I"
+    ]
+  }
+}

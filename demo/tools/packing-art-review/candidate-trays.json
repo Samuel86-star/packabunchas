@@ -1,0 +1,15 @@
+{
+  "kind": "independent-static-artboard",
+  "viewports": [[320,568],[390,844]],
+  "frameHeights": [184,190],
+  "silhouetteMaxEdges": [48,56],
+  "paperTopInArtboard": 16,
+  "states": [
+    {"key":"p09-first", "title":"正式 P09 · 多页首屏与重型", "level":9, "page":0, "waiting":["H","D","E","C"]},
+    {"key":"p09-selected", "title":"正式 P09 · 首屏选中与正上方居中旋钮", "level":9, "page":0, "waiting":["H","D","E","C"], "selected":"D"},
+    {"key":"p09-last", "title":"正式 P09 · 末页选中与真实前页露边", "level":9, "page":1, "waiting":["H","D","E","C"], "selected":"C"},
+    {"key":"p01-single", "title":"正式 P01 · 单件／纸面整组居中", "level":1, "page":0, "waiting":["B"]},
+    {"key":"p01-selected", "title":"正式 P01 · 单件选中／44触区与完整说明", "level":1, "page":0, "waiting":["B"], "selected":"B"},
+    {"key":"p01-empty", "title":"正式 P01 · 空袋／不画圆点和操作说明", "level":1, "page":0, "waiting":[]}
+  ]
+}

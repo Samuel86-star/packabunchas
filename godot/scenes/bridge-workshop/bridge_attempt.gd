@@ -1,7 +1,8 @@
 extends RefCounted
 
-# Emitted only for durable non-replay geometry edits or a first-clear receipt.
+# Emitted only for durable mainline geometry edits or a first-clear receipt.
 signal verified_play_saved
+
 ## bridge-voxel-1. Only committed rigid geometry belongs here; camera and
 ## gestures belong to the board. Saves are isolated per authored level.
 
@@ -15,6 +16,9 @@ var history: Array = []
 var report: Variant = null
 var completed := false
 var cleared := false
+var persisted_clear: bool:
+	get:
+		return confirmed.get("cleared", false)
 var started := false
 var first_clear := false
 var assisted := false
@@ -30,6 +34,9 @@ var _disk_bytes := PackedByteArray()
 var _revision := 0
 var _truncated := false
 var _victory: Dictionary = {}
+var _board_version := 0
+var _diagnose_version := -1
+var _diagnose_cache: Dictionary = {}
 
 
 static func levels() -> Array:
@@ -44,7 +51,7 @@ static func read_progress(base_path: String) -> Dictionary:
 	var result := {"cleared": PackedInt32Array(), "resume_id": 0, "available": PackedInt32Array([1])}
 	for number in range(1, levels().size() + 1):
 		var attempt = open(base_path, number)
-		if attempt.cleared:
+		if attempt.persisted_clear:
 			result.cleared.append(number)
 			if number < levels().size():
 				result.available.append(number + 1)
@@ -53,12 +60,16 @@ static func read_progress(base_path: String) -> Dictionary:
 	return result
 
 
-func _init(base_path: String = "", level_number: int = 1) -> void:
+static func open_fixture(definition: Dictionary, base_path: String = ""):
+	return load("res://scenes/bridge-workshop/bridge_attempt.gd").new(base_path, int(definition.get("number", definition.id if definition.id is int else str(definition.id).get_slice(":", 1).to_int())), definition)
+
+
+func _init(base_path: String = "", level_number: int = 1, definition: Dictionary = {}) -> void:
 	var catalog := levels()
-	assert(level_number >= 1 and level_number <= catalog.size(), "Unknown bridge level")
-	level = catalog[level_number - 1]
+	assert(not definition.is_empty() or (level_number >= 1 and level_number <= catalog.size()), "Unknown bridge level")
+	level = (catalog[level_number - 1] if definition.is_empty() else definition).duplicate(true)
 	assert(level.rulesVersion == "bridge-voxel-1" and level.bounds == [3, 3, 2])
-	_signature = var_to_str(level).sha256_text()
+	_signature = var_to_str([level.id, level.rulesVersion, level.revision, level.bounds, level.routes, level.pieces, level.initial]).sha256_text()
 	for id in level.pieces:
 		var base: Array[Vector3i] = []
 		for raw in level.pieces[id]:
@@ -232,6 +243,8 @@ func _route(used: Dictionary, definition: Dictionary) -> Dictionary:
 
 
 func diagnose(board: Dictionary = {}) -> Dictionary:
+	if board.is_empty() and _diagnose_version == _board_version:
+		return _diagnose_cache
 	var layout := _board() if board.is_empty() else board
 	var used := {}
 	var geometry := true
@@ -250,6 +263,9 @@ func diagnose(board: Dictionary = {}) -> Dictionary:
 						result.blocked.append(point)
 	result.ok = geometry and result.count == level.pieces.size() and result.upper.ok and result.lower.ok
 	result.complete = result.ok
+	if board.is_empty():
+		_diagnose_version = _board_version
+		_diagnose_cache = result
 	return result
 
 
@@ -258,6 +274,7 @@ func _board() -> Dictionary:
 
 
 func _apply_board(board: Dictionary) -> void:
+	_board_version += 1
 	poses = board.poses.duplicate()
 	turns = board.turns.duplicate()
 	report = board.report.duplicate(true) if board.report is Dictionary else null
@@ -295,7 +312,7 @@ func _reduced(board: Dictionary, action: Dictionary) -> Dictionary:
 				return {}
 			next.poses.erase(id)
 		"rotate", "straighten":
-			var rotation := 0
+			var rotation := int(level.initial.turns[id])
 			if kind == "rotate":
 				if action.get("axis") not in ["X", "Y", "Z"] or action.get("direction") not in [-1, 1]:
 					return {}
@@ -310,6 +327,9 @@ func _reduced(board: Dictionary, action: Dictionary) -> Dictionary:
 
 
 func _commit(action: Dictionary) -> bool:
+	if action.type == "restart" and not can_restart():
+		last_reason = "completion-pending"
+		return false
 	if completed and action.type != "restart":
 		return false
 	var before := _board()
@@ -355,6 +375,11 @@ func restart() -> bool:
 	return _commit({"type": "restart"})
 
 
+func can_restart() -> bool:
+	# Preserve the first completion until its route receipt is durably consumed.
+	return not completed or receipt_consumed
+
+
 func undo() -> bool:
 	if completed or history.is_empty():
 		return false
@@ -368,11 +393,177 @@ func undo() -> bool:
 
 
 func trial() -> Dictionary:
+	if completed and not save_ok:
+		save()
 	_commit({"type": "trial"})
-	var result := diagnose()
-	result.firstClear = first_clear and completed and not receipt_consumed
+	var result: Dictionary = diagnose().duplicate(true)
+	result.firstClear = not completion_receipt().is_empty() and first_clear and not receipt_consumed
 	result.completionId = completion_id
 	return result
+
+
+## Read-only search of this board. One shared budget covers completion and all
+## single-piece repair probes; exhaustion is uncertainty, never a deadlock proof.
+func live_hint(max_nodes: int = 2500) -> Dictionary:
+	var began := Time.get_ticks_usec()
+	var state := {"nodes": 0, "limit": clampi(max_nodes, 0, 2500), "exhausted": false}
+	var result := {"kind": "unknown"}
+	var diagnosis := diagnose()
+	if diagnosis.ok:
+		result.kind = "ready_trial"
+	elif state.limit == 0:
+		state.exhausted = true
+	elif diagnosis.geometry:
+		var choices := _hint_choices()
+		var fixed := {}
+		for id: String in poses:
+			fixed[id] = _hint_mask(cells(id))
+		var solution := _hint_complete(fixed, choices, state)
+		if not solution.is_empty():
+			for id: String in level.pieces:
+				if not poses.has(id):
+					result = solution[id].duplicate()
+					result.erase("mask")
+					result.kind = "place"
+					break
+		elif not state.exhausted:
+			# Prefer the owner of a diagnosed lower-route conflict, but prove
+			# that removing it restores a complete solution before naming it.
+			var suspects: Array[String] = []
+			for cell: Vector3i in diagnosis.blocked:
+				for id: String in poses:
+					if cell in cells(id) and id not in suspects:
+						suspects.append(id)
+			for id: String in poses:
+				if id not in suspects:
+					suspects.append(id)
+			for id: String in suspects:
+				var reduced := fixed.duplicate()
+				reduced.erase(id)
+				var repaired := _hint_complete(reduced, choices, state)
+				if not repaired.is_empty():
+					var blocked: Array[Vector3i] = []
+					for cell: Vector3i in cells(id):
+						if cell in diagnosis.blocked:
+							blocked.append(cell)
+					result = {"kind": "adjust", "id": id,
+						"reason": "blocked_lower" if not blocked.is_empty() else "no_completion",
+						"blocked_cells": blocked if not blocked.is_empty() else cells(id),
+						"layer": blocked[0].z if not blocked.is_empty() else poses[id].z}
+					break
+				if state.exhausted:
+					break
+	result.nodes = state.nodes
+	result.exhausted = state.exhausted
+	result.elapsed_usec = Time.get_ticks_usec() - began
+	return result
+
+
+func _hint_mask(body: Array) -> int:
+	var mask := 0
+	for cell: Vector3i in body:
+		mask |= 1 << (cell.x + 3 * cell.y + 9 * cell.z)
+	return mask
+
+
+func _hint_route(mask: int, definition: Dictionary) -> bool:
+	var passable := (mask >> (9 * int(definition.z))) & 511
+	if not definition.solid:
+		passable ^= 511
+	var seen := (1 << (int(definition.start[0]) + 3 * int(definition.start[1]))) & passable
+	var target := 1 << (int(definition.end[0]) + 3 * int(definition.end[1]))
+	while seen != 0:
+		if seen & target:
+			return true
+		# 219 excludes the right column; 438 excludes the left column.
+		var next := (seen | ((seen & 219) << 1) | ((seen & 438) >> 1) | (seen << 3) | (seen >> 3)) & passable
+		if next == seen:
+			break
+		seen = next
+	return false
+
+
+func _hint_choices() -> Dictionary:
+	var result := {}
+	for id: String in level.pieces:
+		var options: Array = []
+		for turn in orientations[id].size():
+			var body: Array = orientations[id][turn]
+			var extent := Vector3i.ZERO
+			for cell: Vector3i in body:
+				extent = extent.max(cell)
+			for z in range(2 - extent.z):
+				for y in range(3 - extent.y):
+					for x in range(3 - extent.x):
+						var pose := Vector3i(x, y, z)
+						var mask := 0
+						for cell: Vector3i in body:
+							mask |= 1 << (cell.x + x + 3 * (cell.y + y) + 9 * (cell.z + z))
+						var usable := true
+						for route: Dictionary in level.routes:
+							if not route.solid and not _hint_route(mask, route):
+								usable = false
+						if usable:
+							options.append({"id": id, "pose": pose, "turn": turn, "layer": z, "mask": mask})
+		result[id] = options
+	return result
+
+
+func _hint_complete(fixed: Dictionary, choices: Dictionary, state: Dictionary) -> Dictionary:
+	var occupied := 0
+	var remaining := {}
+	for id: String in level.pieces:
+		if fixed.has(id):
+			occupied |= int(fixed[id])
+		else:
+			remaining[id] = choices[id]
+	return _hint_search(occupied, remaining, state)
+
+
+func _hint_search(occupied: int, remaining: Dictionary, state: Dictionary) -> Dictionary:
+	if state.nodes >= state.limit:
+		state.exhausted = true
+		return {}
+	state.nodes += 1
+	for route: Dictionary in level.routes:
+		if not route.solid and not _hint_route(occupied, route):
+			return {}
+	if remaining.is_empty():
+		for route: Dictionary in level.routes:
+			if not _hint_route(occupied, route):
+				return {}
+		return {"solved": true}
+	var compatible := {}
+	var potential := occupied
+	var chosen := ""
+	var smallest := 10000
+	for id: String in remaining:
+		var options: Array = []
+		for option: Dictionary in remaining[id]:
+			if not (occupied & int(option.mask)):
+				options.append(option)
+				potential |= int(option.mask)
+		if options.is_empty():
+			return {}
+		compatible[id] = options
+		if options.size() < smallest:
+			chosen = id
+			smallest = options.size()
+	# Even the union of all remaining placements must be able to bridge the
+	# solid route. This only prunes impossible branches; it is not a witness.
+	for route: Dictionary in level.routes:
+		if route.solid and not _hint_route(potential, route):
+			return {}
+	var candidates: Array = compatible[chosen]
+	compatible.erase(chosen)
+	for option: Dictionary in candidates:
+		var solution := _hint_search(occupied | int(option.mask), compatible, state)
+		if not solution.is_empty():
+			solution[chosen] = option
+			return solution
+		if state.exhausted:
+			break
+	return {}
 
 
 func mark_assisted() -> bool:
@@ -385,7 +576,7 @@ func _completion() -> Dictionary:
 
 
 func completion_receipt() -> Dictionary:
-	if not completed or not cleared:
+	if not completed or not persisted_clear or confirmed.get("completion", {}).get("id", "") != completion_id:
 		return {}
 	return {"station": "bridge", "levelId": level.id, "firstClear": first_clear and not receipt_consumed, "completionId": completion_id}
 
@@ -476,6 +667,8 @@ func _load_path(path: String) -> bool:
 
 func save() -> bool:
 	if _path.is_empty():
+		if save_ok:
+			confirmed = _record()
 		return save_ok
 	var current := FileAccess.get_file_as_bytes(_path) if FileAccess.file_exists(_path) else PackedByteArray()
 	if current != _disk_bytes:
@@ -486,7 +679,7 @@ func save() -> bool:
 	var meaningful := _journey_change(record)
 	file.set_value(SECTION, "attempt", record)
 	var temporary := _path + ".tmp"
-	save_ok = file.save(temporary) == OK and DirAccess.rename_absolute(temporary, _path) == OK
+	save_ok = file.save(temporary) == OK and WechatPlatform.rename(temporary, _path, completed or receipt_consumed) == OK
 	if save_ok:
 		var readback := ConfigFile.new()
 		save_ok = readback.load(_path) == OK and readback.has_section_key(SECTION, "attempt") and readback.get_value(SECTION, "attempt") == record
@@ -495,8 +688,9 @@ func save() -> bool:
 		_disk_bytes = FileAccess.get_file_as_bytes(_path)
 		confirmed = record.duplicate(true)
 		var backup := _path + ".confirmed"
-		if file.save(backup + ".tmp") == OK:
-			DirAccess.rename_absolute(backup + ".tmp", backup)
+		if completed:
+			if file.save(backup + ".tmp") == OK:
+				WechatPlatform.rename(backup + ".tmp", backup, true)
 	elif FileAccess.file_exists(temporary):
 		DirAccess.remove_absolute(temporary)
 	if save_ok and meaningful:

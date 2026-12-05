@@ -1,7 +1,7 @@
 {
   "source": "build_chart_cues.py",
-  "sourceSha256": "905299794a87bcf1c8df413f2c31db770cfe72daf8b2d88aad7b07276f421785",
-  "provenance": "Original deterministic procedural synthesis; no samples, recordings, or external media.",
+  "sourceSha256": "2a0e76e6752969b985d228c1a1997e7f9439ee8a482ce24b38c5e70deb8244ad",
+  "provenance": "art/audio/build_storybook_audio.py — MuseScore_General.sf3 (MIT) + Kenney Interface Sounds (CC0); see art/audio/LICENSES.md",
   "specification": "../j04-motion.md#五声画同步与-sfx-清单",
   "format": "48 kHz mono PCM16",
   "sampleRate": 48000,
@@ -10,92 +10,95 @@
     {
       "file": "chart_select.wav",
       "description": "纸纤维轻触、极轻黄铜微扣",
-      "frames": 3600,
-      "durationSeconds": 0.075,
-      "peakDbFS": -12.4,
-      "rmsDbFS": -29.77,
-      "bytes": 7244,
-      "sha256": "698eadf2152ef68e47fce5ba67e0ec2371eee774ca919b12b4ec1c8a34e79816"
+      "frames": 5760,
+      "durationSeconds": 0.12,
+      "peakDbFS": -8.5,
+      "rmsDbFS": -26.64,
+      "bytes": 11564,
+      "sha256": "2b916fc0a36a7d48fed344e0bbf47e5a164e3cefd540b86bc73cca5cbaa2dc9b"
     },
     {
       "file": "chart_rotate.wav",
       "description": "短促双触点微型黄铜棘轮",
-      "frames": 5040,
-      "durationSeconds": 0.105,
-      "peakDbFS": -10.46,
-      "rmsDbFS": -26.45,
-      "bytes": 10124,
-      "sha256": "6673dc054f28a730b89a422b90bf0cf4ee6cbe7c64839f021b36aeb41f466b6a"
+      "frames": 8640,
+      "durationSeconds": 0.18,
+      "peakDbFS": -3.5,
+      "rmsDbFS": -21.09,
+      "bytes": 17324,
+      "sha256": "d2af4560aa797dd1c016b951bdb6ce1ffaf467db23e815d6c392a8097f54bde5"
     },
     {
       "file": "chart_lift.wav",
       "description": "厚纸离台的短摩擦气音",
-      "frames": 4080,
-      "durationSeconds": 0.085,
-      "peakDbFS": -13.15,
-      "rmsDbFS": -26.98,
-      "bytes": 8204,
-      "sha256": "3fd721292d43fb15b7f3939f21b187416aef45620ef8b705b416ffabf2efc48f"
+      "frames": 7200,
+      "durationSeconds": 0.15,
+      "peakDbFS": -4.5,
+      "rmsDbFS": -19.84,
+      "bytes": 14444,
+      "sha256": "f76ea6f58b731873242fde2ca32d64e3ebab959a8865f9c97749072928a39a92"
     },
     {
       "file": "chart_snap.wav",
       "description": "厚卡纸贴平、暖木短共鸣",
-      "frames": 6480,
-      "durationSeconds": 0.135,
-      "peakDbFS": -7.96,
-      "rmsDbFS": -20.4,
-      "bytes": 13004,
-      "sha256": "d94fde4c433ad97e88b9d6a126544a69eee22d478396c609717944d28b48e5ff"
+      "frames": 11040,
+      "durationSeconds": 0.23,
+      "peakDbFS": -2.5,
+      "rmsDbFS": -19.59,
+      "bytes": 22124,
+      "sha256": "c4b6bc3179b0e39552e6f8ed7e167ad1e0676b45b0ccbc0b43c9a771840f8e03"
     },
     {
       "file": "chart_reject.wav",
       "description": "低柔闷木轻叩",
-      "frames": 5520,
-      "durationSeconds": 0.115,
-      "peakDbFS": -11.37,
-      "rmsDbFS": -24.46,
-      "bytes": 11084,
-      "sha256": "7cfa7a0aa07cb69de5827a6873de026e0ad66e7018a9ae7cc528951d8ccd1b25"
+      "frames": 11040,
+      "durationSeconds": 0.23,
+      "peakDbFS": -4.0,
+      "rmsDbFS": -14.68,
+      "bytes": 22124,
+      "sha256": "382f74ea4f2389d8a161f5a1bf04528313b351ebbb604521c83de3f74a2bedc3"
     },
     {
       "file": "chart_page.wav",
-      "description": "厚纸翻页滑擦",
-      "frames": 6960,
-      "durationSeconds": 0.145,
-      "peakDbFS": -12.04,
-      "rmsDbFS": -25.23,
-      "bytes": 13964,
-      "sha256": "ed55083b7bd0fc50449ce7e063ca82d1e2e8c9e1e8bbb42fb1e53731d45e2b34"
+      "description": "单次厚纸翻页滑擦，30ms平滑起音、单拱形衰减与零尾",
+      "frames": 7680,
+      "durationSeconds": 0.16,
+      "peakDbFS": -9.8,
+      "rmsDbFS": -23.8,
+      "bytes": 15404,
+      "sha256": "08ddbcbd2ed1d193c58be2bc5554fe8f8f6d7145dc0899e1ecfdf7a8a4df8bdf",
+      "sourceSample": "sources/kenney-scratch_001.wav",
+      "sourceSampleSha256": "8db53f023af3410573861dc7b434a052965b6282573b999af17e31d23557d7d2",
+      "recipe": "build_chart_cues.py:render_chart_page"
     },
     {
       "file": "chart_astrolabe_spin.wav",
       "description": "渐密黄铜齿轮轻转、C大调上行竖琴蓄势",
       "frames": 31200,
       "durationSeconds": 0.65,
-      "peakDbFS": -9.9,
-      "rmsDbFS": -21.04,
+      "peakDbFS": -3.5,
+      "rmsDbFS": -19.29,
       "bytes": 62444,
-      "sha256": "c47f86fbba3349c02aa6a2e4ae0f0c26da36e2f79a7244e97ba7aa967b0eedbb"
+      "sha256": "e9848b1d8c6b626482cb7ca2f10f5025578d3d987dbc534370c36689260e46ad"
     },
     {
       "file": "chart_illuminate.wav",
       "description": "八度暖铜片琴C大三和弦、竖琴与轻风铃喜悦绽放",
-      "frames": 52800,
-      "durationSeconds": 1.1,
-      "peakDbFS": -6.38,
-      "rmsDbFS": -23.77,
-      "bytes": 105644,
-      "sha256": "6468867aa0d3f8e7dcd6222a696722b60813d3542205fd645a879c11870ab8f4"
+      "frames": 55200,
+      "durationSeconds": 1.15,
+      "peakDbFS": -2.2,
+      "rmsDbFS": -17.07,
+      "bytes": 110444,
+      "sha256": "047147e494fdef1f68c89d575e899750cea8e26f7061adb1c1421e8fa50483e6"
     },
     {
       "file": "chart_stamp_settle.wav",
       "description": "厚纸火漆干脆低沉落印、轻脆溅射金粉微响",
-      "frames": 12000,
-      "durationSeconds": 0.25,
-      "peakDbFS": -5.04,
-      "rmsDbFS": -20.99,
-      "bytes": 24044,
-      "sha256": "a98f27518ae7ad40afb39a5bcab46d4c1d267504d3b747b098757b861c4f841e"
+      "frames": 21600,
+      "durationSeconds": 0.45,
+      "peakDbFS": -2.0,
+      "rmsDbFS": -15.53,
+      "bytes": 43244,
+      "sha256": "7f818a32ed5b9b0c2c5127fae99a3f955bd5a0ce9415d9a26b7e690272a151be"
     }
   ]
 }

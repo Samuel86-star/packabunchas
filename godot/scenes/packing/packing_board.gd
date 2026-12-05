@@ -1,19 +1,26 @@
 extends Control
 
 signal back_requested
+signal continue_requested
 signal menu_requested
 signal progress_changed
+signal ui_click_requested
 
 const TouchTarget := preload("res://shared/touch_target.gd")
+const HintTarget := preload("res://scenes/packing/packing_hint_target.gd")
+const GesturePaint := preload("res://scenes/packing/packing_gesture_paint.gd")
+const DrawCache := preload("res://scenes/packing/packing_draw_cache.gd")
 const NavKeys := preload("res://shared/route_nav_keys.gd")
+const CanvasText := preload("res://shared/canvas_text.gd")
+const CompletionAction := preload("res://shared/completion_action.gd")
 const Attempt := preload("res://scenes/packing/packing_attempt.gd")
 const Art := preload("res://scenes/packing/packing_board_art.gd")
 const TakeoffArt := preload("res://scenes/packing/packing_takeoff_art.gd")
-const HANGAR := preload("res://assets/packing-play/hangar.png")
-const SHELL := preload("res://assets/packing-play/hangar-hull.png")
-const PAPER := preload("res://assets/packing-play/paper.png")
-const LEATHER := preload("res://assets/packing-play/leather.png")
-const FONT := preload("res://assets/packing-play/journal.ttf")
+var HANGAR := load("res://assets/packing-play/hangar.png") as Texture2D
+var SHELL := load("res://assets/packing-play/hangar-hull.png") as Texture2D
+var PAPER := load("res://assets/packing-play/paper.png") as Texture2D
+var LEATHER := load("res://assets/packing-play/leather.png") as Texture2D
+const FONT := preload("res://assets/star-journal.ttf")
 const DISPLAY := preload("res://assets/storybook-display.ttf")
 const SETTLE: AudioStream = preload("res://assets/packing-play/cloth.wav")
 const FULL: AudioStream = preload("res://assets/packing-play/level-complete.mp3")
@@ -28,6 +35,7 @@ const TOOL_KEYS := [&"Undo", &"Hint"]
 const TURN_KEYS := [&"TurnLeft", &"TurnRight"]
 const LOCK_KEYS := [&"LockLeft", &"LockRight"]
 const POCKET_PAGE_SIZE := 3
+const REPLAY_BREATH_MS := 6300
 const GRID_INK := Color("#d8e4cf7a")
 const PREVIEW_GRID_INK := Color("#d8e4cf20")
 const HULL_UPPER := 377.0 / 1176.0
@@ -39,7 +47,27 @@ var attempt: Attempt
 var selected := -1
 var showing_rules := false
 var _hint := false
+var _hint_level := 0
+var _hint_step: Dictionary = {}
+var _hint_layout_cache: Dictionary = {}
+var _hint_save_blocked := false
+var _gesture_paint := GesturePaint.new()
+var _grid_cache := DrawCache.new()
+var _turn_caches := [DrawCache.new(), DrawCache.new()]
+var _hint_channel = preload("res://scenes/packing/packing_hint_channel.gd").new()
+var _channel_poll := Timer.new()
+var _gesture_lamp := ""
+var _replay_breath_started := -1
+var _gesture_free := 0
+var _gesture_lamp_canvas := Node2D.new()
+var _gesture_copy := ""
+var _gesture_first_frame := ""
+var _gesture_page_pause := Timer.new()
+var _gesture_play_page := -1
+var _gesture_focused := true
+var _gesture_paused := false
 var _active := false
+var _sound_enabled := true
 var _targets: Dictionary[StringName, TouchTarget] = {}
 var _safe := Rect2()
 var _shell := Rect2()
@@ -47,14 +75,20 @@ var _opening := Rect2()
 var _goal := Rect2()
 var _replay_toast := Rect2()
 var _grid := Rect2()
+var _side_panels: Array[Dictionary] = []
 var _pocket := Rect2()
 var _note := Rect2()
 var _tools := Rect2()
 var _edit_tools := Rect2()
 var _rotate_anchor := Vector2.ZERO
+var _cabin_control_bounds: Dictionary = {}
+var _compact_cabin_controls := false
 var _unit := 1.0
+var _minimum_hit := Vector2(44, 44)
 var _drag := -1
 var _press := Vector2.ZERO
+var _press_selected := -1
+var _touch_drag := false
 var _cursor := Vector2.ZERO
 var _grip := Vector2.ZERO
 var _moving := false
@@ -63,6 +97,7 @@ var _takeoff_audio := AudioStreamPlayer.new()
 var _replay_notice := Timer.new()
 var _reduced := false
 var _taking_off := false
+var _completion_handoff := false
 var _grand_takeoff := false
 var _boarding_order: Array[int] = []
 var _feedback := Feedback.NONE
@@ -75,6 +110,9 @@ var _motion_groups: Array = []
 var _motion_before: Array[Vector3i] = []
 var _locked_side := -1
 var _drag_edges: Array[Vector4i] = []
+var _drag_preview_dirty := false
+var _drag_preview_rect := Rect2()
+var _drag_blocked: Array[Vector2i] = []
 var _notice_edges: Array[Vector4i] = []
 var _notice := ""
 var _notice_detail := ""
@@ -87,7 +125,8 @@ var _page_area := Rect2()
 var _slot_area := Rect2()
 var _page_shift := 0.0
 var _page_animation: Tween
-var _touch_paging := OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
+# Touch and mouse share dots, peeks, swipes and the compact partner scale.
+var _touch_paging := true
 var _pocket_clip := Control.new()
 var _pocket_canvas := Node2D.new()
 var _touches: Dictionary[int, bool] = {}
@@ -122,12 +161,14 @@ var feedback_progress := 1.0:
 
 
 func _ready() -> void:
+	if WechatPlatform.is_wechat():
+		Art.load_wechat_textures()
 	_feedback_motion.animation_finished.connect(func(_clip: StringName):
 		_clear_feedback()
 		_update_tools())
 	_takeoff_motion.animation_finished.connect(func(_clip: StringName):
 		if _taking_off:
-			back_requested.emit())
+			_finish_takeoff())
 	_takeoff_art.light = _warm_light
 	_sfx.name = "BoardSFX"
 	_sfx.bus = &"SFX"
@@ -142,14 +183,17 @@ func _ready() -> void:
 	_replay_notice.one_shot = true
 	_replay_notice.timeout.connect(queue_redraw)
 	add_child(_replay_notice)
-	_add_key(&"Back", "返回航线", func(): back_requested.emit())
+	_add_key(&"Back", "返回航线", request_back)
 	_add_key(&"Menu", "设置", func(): menu_requested.emit())
-	_add_key(&"Return", "返回航线", func(): back_requested.emit())
+	_add_key(&"Return", "返回航线", _completion_action)
+	_add_key(&"RetrySave", "重试保存", _retry_save)
 	_add_key(&"Undo", "撤销", _undo)
 	_add_key(&"Rotate", "旋转", _rotate)
 	_add_key(&"Hint", "提示", _show_hint)
 	_add_key(&"Collapse", "收起", func():
+		_stop_gesture()
 		_hint = false
+		_hint_level = 0
 		showing_rules = false
 		_update_tools())
 	for side in 2:
@@ -173,19 +217,115 @@ func _ready() -> void:
 	add_child(_pocket_clip)
 	_pocket_clip.add_child(_pocket_canvas)
 	_pocket_canvas.draw.connect(_paint_paged_partners)
+	add_child(_gesture_lamp_canvas)
+	_gesture_lamp_canvas.draw.connect(_draw_gesture_lamp)
+	_gesture_page_pause.one_shot = true
+	_gesture_page_pause.wait_time = 0.4
+	add_child(_gesture_page_pause)
+	_gesture_page_pause.timeout.connect(_start_gesture_paint)
+	add_child(_gesture_paint)
+	_gesture_paint.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_gesture_paint.draw.connect(_gesture_drawing)
+	_gesture_paint.visibility_changed.connect(_sync_gesture_playback)
+	_gesture_paint.finished.connect(_sync_ambient)
+	_channel_poll.one_shot = true
+	_channel_poll.wait_time = 0.5
+	_channel_poll.timeout.connect(_sync_hint_channel)
+	add_child(_channel_poll)
 	set_active(false)
 
 
 func _add_key(key: StringName, label: String, action: Callable) -> void:
-	var button := TouchTarget.new(label)
+	var button: TouchTarget = HintTarget.new(label) if key == &"Hint" else TouchTarget.new(label)
 	button.name = key
 	add_child(button)
-	button.pressed.connect(action)
+	button.pressed.connect(func():
+		if not _active or not button.is_visible_in_tree() or button.disabled:
+			return
+		if key in [&"Undo", &"Hint", &"Collapse"]:
+			_ui_click()
+		action.call())
 	button.draw.connect(queue_redraw)
 	_targets[key] = button
 
 
+func _ui_click() -> void:
+	if _active and _sound_enabled:
+		ui_click_requested.emit()
+
+
+func request_back() -> void:
+	if not _active or not is_visible_in_tree() or _completion_handoff:
+		return
+	_ui_click()
+	if _taking_off:
+		_hold_takeoff_for_handoff()
+	back_requested.emit()
+
+
+func next_level() -> int:
+	if attempt == null:
+		return 0
+	var catalog := load("res://assets/packing-route/catalog.tres") as JSON
+	return CompletionAction.next_level(int(attempt.level.id), catalog.data.boards.size())
+
+
+func _completion_action() -> void:
+	if not _active or not is_visible_in_tree() or attempt == null or not attempt.is_full() or _completion_handoff:
+		return
+	_ui_click()
+	if _taking_off:
+		_finish_takeoff()
+		return
+	if not attempt.persisted_clear:
+		back_requested.emit()
+		return
+	# A restored full board has no running takeoff; retain this explicit fallback.
+	_completion_handoff = true
+	if next_level() > 0:
+		continue_requested.emit()
+	else:
+		back_requested.emit()
+
+
+func _finish_takeoff() -> void:
+	if not _taking_off or _completion_handoff:
+		return
+	if attempt == null or not attempt.is_full() or not attempt.persisted_clear:
+		cancel_takeoff()
+		_update_tools()
+		return
+	_hold_takeoff_for_handoff()
+	if next_level() > 0:
+		continue_requested.emit()
+	else:
+		back_requested.emit()
+
+
+func _hold_takeoff_for_handoff() -> void:
+	if not _taking_off or _completion_handoff:
+		return
+	_completion_handoff = true
+	var terminal_time := _takeoff_motion.current_animation_length
+	_takeoff_motion.stop()
+	_takeoff_audio.stop()
+	# Keep the departed/faded terminal frame under asynchronous host transitions.
+	takeoff_time = terminal_time
+	_update_tools()
+
+
+func set_sound_enabled(value: bool) -> void:
+	_sound_enabled = value
+	if not value:
+		_sfx.stop()
+		_takeoff_audio.stop()
+
+
 func begin(state: Attempt) -> void:
+	_grid_cache.invalidate()
+	for cache in _turn_caches:
+		cache.invalidate()
+	_stop_gesture()
 	cancel_takeoff()
 	_replay_notice.stop()
 	_cancel_drag()
@@ -194,6 +334,8 @@ func begin(state: Attempt) -> void:
 	_clear_feedback()
 	_clear_notice()
 	attempt = state
+	attempt.share_hints_enabled = _hint_channel.configured("share")
+	attempt.video_hints_enabled = _hint_channel.configured("video")
 	_pocket_ids.clear()
 	for index in state.poses.size():
 		if not state.level.pieces[index].get("locked", false):
@@ -202,6 +344,9 @@ func begin(state: Attempt) -> void:
 	selected = -1
 	showing_rules = false
 	_hint = false
+	_hint_level = 0
+	_hint_layout_cache.clear()
+	_replay_breath_started = -1
 	_update_tools()
 
 
@@ -211,12 +356,14 @@ func show_replay_notice() -> void:
 
 
 func fit(safe: Rect2, unit: float) -> void:
+	_stop_gesture()
 	_cancel_drag()
 	_cancel_turn()
 	_cancel_page_motion()
 	_clear_feedback()
 	_safe = safe
 	_unit = unit
+	_hint_layout_cache.clear()
 	var panel_w := minf(safe.size.x - 28 * unit, 366 * unit)
 	var left := safe.get_center().x - panel_w / 2.0
 	var compact := size.y / maxf(size.x, 1.0) < 2.05 if _uses_cabin_layout() else safe.size.y < 700 * unit
@@ -234,10 +381,12 @@ func fit(safe: Rect2, unit: float) -> void:
 	_tools = Rect2(left, tools_y, panel_w, (52 if _uses_cabin_layout() and compact else 54) * unit)
 	var edit_width := minf(panel_w, (216.0 if compact else 224.0) * unit)
 	_edit_tools = Rect2(safe.get_center().x - edit_width * 0.5, tools_y, edit_width, _tools.size.y)
-	var key_width := (edit_width - 10.0 * unit) * 0.5
+	_minimum_hit = 44.0 * WechatPlatform.logical_scale(size)
+	var key_width := floorf((edit_width - 10.0 * unit) / TOOL_KEYS.size())
 	for i in TOOL_KEYS.size():
-		_targets[TOOL_KEYS[i]].place(Rect2(_edit_tools.position.x + 5.0 * unit + i * key_width,
-			tools_y, key_width, _edit_tools.size.y))
+		var key_left := _edit_tools.get_center().x + (i - TOOL_KEYS.size() * 0.5) * key_width
+		var key_right := key_left + key_width
+		_targets[TOOL_KEYS[i]].place(Rect2(key_left, tools_y, key_right - key_left, _edit_tools.size.y), _minimum_hit)
 	var pocket_height := (100 if compact else 172) * unit
 	_pocket = Rect2(left, tools_y - pocket_height - 11 * unit, panel_w, pocket_height)
 	var note_w := minf(safe.size.x - 24 * unit, 338 * unit)
@@ -262,6 +411,7 @@ func fit(safe: Rect2, unit: float) -> void:
 		_shell = bearings.shell
 		_opening = bearings.opening
 		_grid = bearings.grid
+		_side_panels = Art.side_panels(_shell, _opening, _grid, not attempt.cabins.is_empty())
 		_pocket = bearings.pocket
 		_note = bearings.note
 		_place_cabin_controls(float(bearings.controls_y))
@@ -273,53 +423,134 @@ func fit(safe: Rect2, unit: float) -> void:
 			var bay := attempt.cabins[side]
 			_bay_clips[side].position = _grid.position + Vector2(bay.position) * _cell()
 			_bay_clips[side].size = Vector2(bay.size) * _cell()
-	_targets[&"Collapse"].place(Rect2(_note.end.x - 58 * unit, _note.position.y + 6 * unit, 56 * unit, 44 * unit))
+	_targets[&"Collapse"].place(Rect2(_note.end.x - 58 * unit, _note.get_center().y - 22 * unit, 56 * unit, 44 * unit), _minimum_hit)
+	if WechatPlatform.is_wechat():
+		_wechat_resize_cell_stamp()
+		_grid_cache.release()
+		for cache in _turn_caches:
+			cache.release()
 	_sync_takeoff_doors()
 	_update_tools()
 	queue_redraw()
 
 
 func _uses_cabin_layout() -> bool:
-	return attempt != null and int(attempt.level.id) != 1
+	return attempt != null
 
 
 func _place_cabin_controls(top: float) -> void:
-	var y := top
-	var w := 44.0 * _unit
 	var lock_w := 60.0 * _unit
+	var gap := 8.0 * _unit
+	var w := minf(92.0 * _unit, (_goal.size.x - gap) * 0.5 - lock_w - gap)
+	if attempt.cabins.size() == 1:
+		w = 100.0 * _unit
+	var height := 34.0 * _unit
+	var y := top + (44.0 * _unit - height) * 0.5
 	for side in 2:
 		var edge := _goal.position.x if side == 0 else _goal.end.x
+		if attempt.cabins.size() == 1:
+			edge = clampf(_grid.position.x, _goal.position.x, _goal.get_center().x - w - 20.0 * _unit)
 		var turn_x := edge if side == 0 else edge - w
-		var lock_x := turn_x + w + 8.0 * _unit if side == 0 else turn_x - lock_w - 8.0 * _unit
-		_targets[TURN_KEYS[side]].place(Rect2(turn_x, y, w, w))
-		_targets[LOCK_KEYS[side]].place(Rect2(lock_x, y, lock_w, w))
+		var lock_x := turn_x + w + gap if side == 0 else turn_x - lock_w - gap
+		var turn := _targets[TURN_KEYS[side]]
+		turn.accessibility_name = "转船舱" if attempt.cabins.size() == 1 else ("转左舱" if side == 0 else "转右舱")
+		turn.place(Rect2(turn_x, y, w, height), _minimum_hit)
+		_targets[LOCK_KEYS[side]].place(Rect2(lock_x, top, lock_w, 44.0 * _unit), _minimum_hit)
+		_cabin_control_bounds[TURN_KEYS[side]] = turn.visual_bounds
+		_cabin_control_bounds[LOCK_KEYS[side]] = _targets[LOCK_KEYS[side]].visual_bounds
 
 
 func _place_pocket_controls() -> void:
 	var paged := _pocket_ids.size() > POCKET_PAGE_SIZE
 	var inset := (49.0 if paged else 14.0) * _unit
-	var top := _pocket.position.y + 25.0 * _unit
 	var footer := (43.0 if _pocket.size.y >= 160.0 * _unit else 35.0) if paged else 15.0
-	var floor_y := _pocket.end.y - footer * _unit
-	_slot_area = Rect2(_pocket.position.x + inset, top, _pocket.size.x - 2.0 * inset, floor_y - top)
+	var turn_reach := maxf(44.0 * _unit, _minimum_hit.y) + 4.0 * _unit
+	var tools_top := _targets[&"Undo"].get_rect().position.y
+	var clearance := tools_top - (_pocket.end.y - footer * _unit)
+	var lift := minf(maxf(0, turn_reach - clearance), maxf(0, _pocket.position.y - _note.position.y - 37 * _unit))
+	_pocket.position.y -= lift
+	_note.size.y = minf(_note.size.y, maxf(0, _pocket.position.y - _note.position.y - 5 * _unit))
+	var top := _pocket.position.y + 25.0 * _unit
+	var floor_y := minf(_pocket.end.y - footer * _unit, tools_top - turn_reach)
+	# The three columns span the whole light paper, so drops use that same width.
+	var paper := Art.pocket_paper_bounds(_pocket)
+	_slot_area = Rect2(paper.position.x, top, paper.size.x, floor_y - top)
 	_page_area = Rect2(_pocket.position.x + inset, floor_y + 2.0 * _unit,
 		_pocket.size.x - 2.0 * inset, 22.0 * _unit)
-	_pocket_clip.position = Vector2(_pocket.position.x + 10.0 * _unit, top - 2.0 * _unit)
-	_pocket_clip.size = Vector2(_pocket.size.x - 20.0 * _unit, _slot_area.size.y + 4.0 * _unit)
+	if _touch_paging:
+		# The approved phone row keeps its centre in the whole paper. Rotation
+		# sits above the selected body; the instruction keeps the lower band.
+		# Compact paper reserves the top-centred knob without moving its body off
+		# the paper midpoint or shrinking the partner/grid to avoid the plaque.
+		var height := (184.0 if size.y / size.x < 2.05 else 190.0) * _unit
+		height = minf(height, tools_top - 6 * _unit - _grid.end.y - 5 * _unit)
+		_pocket = Rect2(_pocket.position.x, tools_top - 6 * _unit - height, _pocket.size.x, height)
+		var paper_row := Art.pocket_paper_bounds(_pocket)
+		_slot_area = Rect2(paper_row.position, paper_row.size)
+		_page_area = Rect2(paper_row.position.x, paper_row.end.y - 30 * _unit, paper_row.size.x, 24 * _unit)
+		# Reclaim only the unplayable ramp. Never change the grid or its cells.
+		_shell.size.y = minf(_shell.size.y, _pocket.position.y - 5 * _unit - _shell.position.y)
+		var note_top := _shell.end.y + 5 * _unit
+		var room := _pocket.position.y - note_top - 5 * _unit
+		_note = Rect2(_note.position.x, note_top, _note.size.x, minf(44 * _unit, room))
+		if _note.size.y < 30 * _unit:
+			_note = _goal
+		paper = paper_row
+	_pocket_clip.position = paper.position + Vector2(2, 0) * _unit
+	_pocket_clip.size = paper.size - Vector2(4, 0) * _unit
 	var half := Vector2.ONE * 22.0 * _unit
-	_targets[&"PrevPage"].place(Rect2(Vector2(_pocket.position.x + 22.0 * _unit, _slot_area.get_center().y) - half, half * 2.0))
-	_targets[&"NextPage"].place(Rect2(Vector2(_pocket.end.x - 22.0 * _unit, _slot_area.get_center().y) - half, half * 2.0))
+	_targets[&"PrevPage"].place(Rect2(Vector2(_pocket.position.x + 22.0 * _unit, _slot_area.get_center().y) - half, half * 2.0), _minimum_hit)
+	_targets[&"NextPage"].place(Rect2(Vector2(_pocket.end.x - 22.0 * _unit, _slot_area.get_center().y) - half, half * 2.0), _minimum_hit)
+
+
+func _pocket_instruction() -> String:
+	if attempt == null or attempt.is_full():
+		return ""
+	return "- 拖伙伴登船，横滑翻页 -" if _touch_paging and _page_count() > 1 else "- 拖伙伴登船 -"
+
+
+func _pocket_footer() -> Rect2:
+	var paper := Art.pocket_paper_bounds(_pocket)
+	var copy := _pocket_instruction()
+	var pixels := maxi(24, roundi(12 * _unit * 2))
+	var ink := CanvasText.ink_bounds(FONT, copy, pixels)
+	var extent := ink.size / 2
+	return Rect2(Vector2(paper.get_center().x - extent.x * 0.5, paper.end.y - 8 * _unit - extent.y), extent)
+
+
+func _pocket_dots() -> Array[Vector2]:
+	var dots: Array[Vector2] = []
+	if not _touch_paging or _page_count() < 2 or attempt.is_full():
+		return dots
+	var paper := Art.pocket_paper_bounds(_pocket)
+	# The complete 7px outer circle clears the side rim, rivet and plaque.
+	for i in _page_count():
+		dots.append(Vector2(paper.end.x - (14 + (_page_count() - 1 - i) * 14) * _unit,
+			paper.position.y + 14 * _unit))
+	return dots
+
+
+func _pocket_text(copy: String, center: Vector2, font_size: float, color: Color) -> void:
+	var pixels := maxi(24, roundi(font_size * _unit * 2))
+	var ink := CanvasText.ink_bounds(FONT, copy, pixels)
+	draw_set_transform(center, 0, Vector2.ONE * 0.5)
+	draw_string(FONT, -ink.get_center(), copy, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, color)
+	draw_set_transform(Vector2.ZERO)
 
 
 func set_active(enabled: bool) -> void:
 	if _taking_off and _active != enabled:
 		_takeoff_audio.stream_paused = not enabled
-		if enabled:
+		if enabled and not _completion_handoff:
 			_takeoff_motion.play(_takeoff_motion.assigned_animation)
-		else:
+		elif not enabled:
 			_takeoff_motion.pause()
 	_active = enabled
 	if not enabled:
+		_grid_cache.release()
+		for cache in _turn_caches:
+			cache.release()
+		_stop_gesture()
 		_replay_notice.stop()
 		_cancel_drag()
 		_cancel_turn()
@@ -335,20 +566,27 @@ func set_active(enabled: bool) -> void:
 func set_reduced_motion(enabled: bool) -> void:
 	if _reduced != enabled:
 		_reduced = enabled
+		_stop_gesture()
 		_clear_feedback()
 		_cancel_page_motion()
-		if _taking_off:
+		if _taking_off and not _completion_handoff:
 			_play_takeoff()
 		_sync_ambient()
+		_update_tools()
 
 
 func show_rules() -> void:
+	_stop_gesture()
 	showing_rules = true
 	_hint = false
+	_hint_level = 0
+	_hint_layout_cache.clear()
+	_replay_breath_started = -1
 	_update_tools()
 
 
 func restart() -> void:
+	_stop_gesture()
 	cancel_takeoff()
 	_cancel_drag()
 	_clear_feedback()
@@ -360,15 +598,18 @@ func restart() -> void:
 	selected = -1
 	showing_rules = false
 	_hint = false
+	_hint_level = 0
 	progress_changed.emit()
 	_update_tools()
 
 
 func _start_takeoff(first_clear: bool) -> void:
-	if not _active or _taking_off or attempt == null or not attempt.is_full():
+	if not _active or _taking_off or attempt == null or not attempt.is_full() or not attempt.persisted_clear:
 		return
 	_taking_off = true
 	_grand_takeoff = first_clear and attempt.level.get("takeoff_tier", "standard") == "grand"
+	if _grand_takeoff:
+		_takeoff_art.prepare_grand()
 	_boarding_order.clear()
 	# Scan backward to use the most recent boarding when a partner went back to the pocket.
 	for step in range(attempt.history.size() - 1, -1, -1):
@@ -390,7 +631,7 @@ func _play_takeoff() -> void:
 	var clip := &"grand" if _grand_takeoff else &"takeoff"
 	if _reduced:
 		clip = &"reduced_grand" if _grand_takeoff else &"reduced"
-	else:
+	elif _sound_enabled:
 		_takeoff_audio.play()
 		_takeoff_audio.stream_paused = not _active
 	_takeoff_motion.play(clip)
@@ -400,6 +641,7 @@ func _play_takeoff() -> void:
 
 
 func cancel_takeoff() -> void:
+	_completion_handoff = false
 	if _taking_off:
 		_taking_off = false
 		_takeoff_motion.stop()
@@ -429,21 +671,8 @@ func piece_bounds(index: int) -> Rect2:
 		var slot := _pocket_slots.find(index)
 		if slot < 0:
 			return Rect2()
-		var first := slot - slot % POCKET_PAGE_SIZE
-		var count := mini(POCKET_PAGE_SIZE, _pocket_ids.size() - first)
-		var slot_width := _slot_area.size.x / float(count)
-		var largest := 1.0
-		for i in range(first, first + count):
-			var shape := _piece_extent_for(_pocket_ids[i], 0)
-			largest = maxf(largest, maxf(shape.x, shape.y))
-			if i < _pocket_slots.size() and _pocket_slots[i] >= 0 and _pocket_slots[i] != _pocket_ids[i]:
-				var refill := _piece_extent_for(_pocket_slots[i], 0)
-				largest = maxf(largest, maxf(refill.x, refill.y))
-		var floor_y := minf(_slot_area.end.y, _edit_tools.position.y - 46.0 * _unit)
-		var height := maxf(_unit, floor_y - _slot_area.position.y)
-		var pocket_cell := minf(36.0 * _unit, minf((slot_width - 8.0 * _unit) / largest, height / largest))
-		var center := Vector2(_slot_area.position.x + (slot - first + 0.5) * slot_width,
-			_slot_area.position.y + height * 0.5)
+		var pocket_cell := _pocket_cell(extent)
+		var center := Vector2(_pocket_slot_x(_pocket_slots, slot), _pocket_row_y())
 		return Rect2(center - extent * pocket_cell * 0.5, extent * pocket_cell)
 	var slot := _pocket.position + _pocket.size * Vector2(0.28 + index * 0.44, 0.56)
 	var slot_cell := minf(50 * _unit, (_pocket.size.y - 22 * _unit) * 0.5)
@@ -451,6 +680,42 @@ func piece_bounds(index: int) -> Rect2:
 	slot_cell = minf(slot_cell, maxf(_unit, floor_y - _pocket.position.y - 22 * _unit) * 0.5)
 	slot.y = minf(slot.y, floor_y - extent.y * slot_cell * 0.5)
 	return Rect2(slot - extent * slot_cell * 0.5, extent * slot_cell)
+
+
+func _pocket_slot_width() -> float:
+	return Art.pocket_paper_bounds(_pocket).size.x / float(POCKET_PAGE_SIZE)
+
+
+func _pocket_cell(extent: Vector2) -> float:
+	var height := maxf(_unit, _slot_area.end.y - _slot_area.position.y)
+	var pocket_cell := minf(36.0 * _unit, minf((_pocket_slot_width() - 8.0 * _unit) / extent.x, height / extent.y))
+	if _touch_paging:
+		var silhouette_height := (48.0 if size.y / size.x < 2.05 else 56.0) * _unit
+		pocket_cell = minf(pocket_cell, silhouette_height / maxf(extent.x, extent.y))
+	return pocket_cell
+
+
+func _pocket_row_y() -> float:
+	return Art.pocket_paper_bounds(_pocket).get_center().y if _touch_paging else _slot_area.get_center().y
+
+
+## Every page keeps three fixed columns on the light paper. A page with fewer
+## waiting partners centres that group; `slots` already holds the refilled order.
+func _pocket_slot_x(slots: Array[int], slot: int) -> float:
+	var paper := Art.pocket_paper_bounds(_pocket)
+	var width := _pocket_slot_width()
+	var first := slot - slot % POCKET_PAGE_SIZE
+	var occupied := 0
+	var position := -1
+	for candidate in range(first, mini(first + POCKET_PAGE_SIZE, slots.size())):
+		if slots[candidate] < 0:
+			continue
+		if candidate == slot:
+			position = occupied
+		occupied += 1
+	if position < 0:
+		return paper.get_center().x
+	return paper.position.x + (paper.size.x - width * occupied) * 0.5 + (position + 0.5) * width
 
 
 func _piece_extent(index: int) -> Vector2:
@@ -468,6 +733,10 @@ func _cell() -> float:
 	return _grid.size.x / float(attempt.level.width)
 
 
+func _hint_note_visible() -> bool:
+	return _hint and (_gesture_lamp.is_empty() or not _gesture_copy.is_empty())
+
+
 func _update_tools() -> void:
 	if _targets.is_empty():
 		return
@@ -481,10 +750,16 @@ func _update_tools() -> void:
 		_targets[&"Undo"].disabled = not _active or attempt.history.is_empty()
 		var exit := _targets[&"Return"]
 		var inset := maxf(0.0, (_tools.size.x - 156.0 * _unit) * 0.5) if _taking_off else 0.0
-		exit.place(_tools.grow_individual(-inset, 0, -inset, 0))
+		exit.place(_tools.grow_individual(-inset, 0, -inset, 0), _minimum_hit)
 		exit.visible = full
-		exit.accessibility_name = "跳过起飞" if _taking_off else "返回航线"
-	_targets[&"Collapse"].visible = (showing_rules or _hint) and not _uses_cabin_layout()
+		var retry := _targets[&"RetrySave"]
+		retry.visible = full and not attempt.persisted_clear
+		if retry.visible:
+			var half := (_tools.size.x - 8 * _unit) * 0.5
+			retry.place(Rect2(_tools.position, Vector2(half, _tools.size.y)), _minimum_hit)
+			exit.place(Rect2(_tools.position + Vector2(half + 8 * _unit, 0), Vector2(half, _tools.size.y)), _minimum_hit)
+		exit.accessibility_name = "跳过起飞" if _taking_off else CompletionAction.label(next_level() if attempt.persisted_clear else 0)
+	_targets[&"Collapse"].visible = (showing_rules or _hint_note_visible()) and attempt != null and not attempt.is_full()
 	for side in 2:
 		var available := attempt != null and side < attempt.cabins.size() and not attempt.is_full()
 		_targets[TURN_KEYS[side]].visible = available
@@ -494,6 +769,7 @@ func _update_tools() -> void:
 		_targets[key].visible = not _touch_paging and _uses_cabin_layout() and _page_count() > 1 and not attempt.is_full()
 	_targets[&"PrevPage"].disabled = not _active or _page == 0 or _drag >= 0
 	_targets[&"NextPage"].disabled = not _active or _page >= _page_count() - 1 or _drag >= 0
+	_update_lamp()
 	_place_rotate_control()
 	_pocket_canvas.queue_redraw()
 	_sync_ambient()
@@ -507,98 +783,109 @@ func _rotatable(index: int) -> bool:
 
 func _place_rotate_control() -> void:
 	var button := _targets[&"Rotate"]
-	button.hide()
-	button.disabled = true
-	if (attempt == null or not _active or attempt.is_full() or _drag >= 0 or _page_track
-			or _turn_press >= 0 or not is_zero_approx(_page_shift) or not _rotatable(selected)
-			or not _piece_visible(selected) or _feedback == Feedback.TURN):
-		return
-	var body := piece_bounds(selected)
-	var in_pocket := attempt.poses[selected].x < 0
-	var middle := body.get_center()
-	var extent := _piece_extent(selected)
-	var foot := 0.0
-	var feet := 0
-	for cell in attempt.shape(selected, attempt.poses[selected].z):
-		if cell.y == int(extent.y) - 1:
-			foot += cell.x + 0.5
-			feet += 1
-	middle.x = body.position.x + body.size.x * foot / (extent.x * feet)
-	var half := 22.0 * _unit
-	var reach := half + 2.0 * _unit
-	var safe := _safe.grow(-5.0 * _unit)
-	var title := Rect2(_pocket.get_center().x - 0.23 * _pocket.size.x, _pocket.position.y - 3 * _unit,
-		0.46 * _pocket.size.x, 27 * _unit)
-	var occupied: Array[Rect2] = [_grid.grow(2.0 * _unit), _goal]
-	var dot_width := (12.0 * (_page_count() - 1) + 8.0) * _unit
-	var dots := Rect2(_page_area.get_center() - Vector2(dot_width * 0.5, 4 * _unit),
-		Vector2(dot_width, 8 * _unit))
-	if showing_rules or _hint or not _notice.is_empty() or not _blocked_after_release.is_empty():
-		occupied.append(_note)
-	for key in _targets:
+	var layout := _rotate_layout(selected)
+	button.visible = not layout.is_empty()
+	button.disabled = layout.is_empty()
+	if button.visible:
+		_rotate_anchor = layout.anchor
+		button.place(layout.hit)
+		button.visual_bounds = layout.face
+	# Never move a control between its press and release, including cabin preview.
+	if _drag < 0 and _turn_press < 0:
+		_reserve_rotate_clearance(layout.get("hit", Rect2()))
+
+
+func _reserve_rotate_clearance(hit: Rect2) -> void:
+	_compact_cabin_controls = false
+	var keys: Array[StringName] = []
+	for key in [TURN_KEYS[0], LOCK_KEYS[0], LOCK_KEYS[1], TURN_KEYS[1]]:
+		if _cabin_control_bounds.has(key):
+			_targets[key].place(_cabin_control_bounds[key], _minimum_hit)
 		if _targets[key].visible:
-			var gap := 0.0 if key in TOOL_KEYS else 6.0 * _unit
-			occupied.append(_targets[key].get_rect().grow(gap))
-	var waiting_floor := body.end.y
-	for i in attempt.poses.size():
-		if attempt.poses[i].x < 0 and _piece_visible(i):
-			var waiting := piece_bounds(i)
-			occupied.append(waiting.grow(2.0 * _unit))
-			waiting_floor = maxf(waiting_floor, waiting.end.y)
-	var below := body.end.y + reach
-	var rows: Array[float] = [below]
-	if in_pocket and waiting_floor > body.end.y:
-		rows.append(waiting_floor + reach)
-	var candidates: Array[Vector2] = []
-	for y in rows:
-		for step in [0.0, -12.0, 12.0, -24.0, 24.0, -36.0, 36.0]:
-			candidates.append(Vector2(middle.x + step * _unit, y))
-	if not in_pocket:
-		var rail_y := _grid.end.y + half + 4.0 * _unit
-		for x in [middle.x, _grid.position.x + half, _grid.end.x - half]:
-			candidates.append(Vector2(x, rail_y))
-		candidates.append(Vector2(_grid.position.x - reach - 2 * _unit, below))
-		candidates.append(Vector2(_grid.end.x + reach + 2 * _unit, below))
-		var foot_edge := Vector2(middle.x, body.end.y)
-		candidates.sort_custom(func(a: Vector2, b: Vector2) -> bool:
-			return a.distance_squared_to(foot_edge) < b.distance_squared_to(foot_edge))
-	for center in candidates:
-		center.x = clampf(center.x, safe.position.x + half, safe.end.x - half)
-		var hit := Rect2(center - Vector2.ONE * half, Vector2.ONE * half * 2.0)
-		var face := Rect2(center - Vector2.ONE * 16.0 * _unit, Vector2.ONE * 32.0 * _unit)
-		if not safe.encloses(hit) or face.intersects(title) or (_page_count() > 1 and face.intersects(dots)):
-			continue
-		if occupied.any(func(box: Rect2) -> bool: return box.intersects(hit)):
-			continue
-		_rotate_anchor = Vector2(middle.x, body.end.y)
-		button.place(hit)
-		button.disabled = false
-		button.show()
+			keys.append(key)
+	if not hit.has_area() or not keys.any(func(key): return _targets[key].get_rect().intersects(hit)):
 		return
+	var gap := maxf(8.0 * _unit, 8.0)
+	# First move only a colliding key, retaining its full label and width.
+	var moved_all := true
+	for key in keys:
+		var control := _targets[key]
+		if not control.get_rect().intersects(hit):
+			continue
+		var original := control.visual_bounds
+		var placed := false
+		for x in [_safe.position.x, hit.end.x + gap, hit.position.x - gap - control.size.x, _safe.end.x - control.size.x]:
+			var candidate := Rect2(Vector2(x, control.position.y), control.size)
+			if not _safe.encloses(candidate) or candidate.intersects(hit.grow(gap)):
+				continue
+			if keys.any(func(other): return other != key and candidate.intersects(_targets[other].get_rect().grow(gap))):
+				continue
+			control.place(Rect2(candidate.get_center() - original.size * 0.5, original.size), _minimum_hit)
+			placed = true
+			break
+		if not placed:
+			moved_all = false
+			break
+	if moved_all:
+		return
+	# A four-key clutch row has no spare 44px slot. Keep its order and semantics,
+	# using compact labelled keys in the two free spans beside the partner knob.
+	_compact_cabin_controls = true
+	var side := maxf(44.0 * _unit, maxf(_minimum_hit.x, _minimum_hit.y))
+	var left_slots := maxi(0, floori((hit.position.x - gap - _safe.position.x + gap) / (side + gap)))
+	var right_slots := maxi(0, floori((_safe.end.x - hit.end.x - gap + gap) / (side + gap)))
+	var left_count := clampi(keys.size() / 2, maxi(0, keys.size() - right_slots), mini(keys.size(), left_slots))
+	for i in keys.size():
+		var x := _safe.position.x + i * (side + gap) if i < left_count else _safe.end.x - (keys.size() - i) * side - (keys.size() - i - 1) * gap
+		var original: Rect2 = _cabin_control_bounds[keys[i]]
+		_targets[keys[i]].place(Rect2(x, original.get_center().y - side * 0.5, side, side), _minimum_hit)
+
+
+func _rotate_layout(index: int, view_page := -1) -> Dictionary:
+	if (attempt == null or not _active or attempt.is_full() or _drag >= 0 or _page_track
+			or _turn_press >= 0 or not is_zero_approx(_page_shift) or not _rotatable(index)
+			or not _piece_visible(index, view_page) or _feedback == Feedback.TURN):
+		return {}
+	var body := piece_bounds(index)
+	# One anchor in both locations: the horizontal centre of the occupied bounds.
+	# The full hit area stays above the body; board cells may sit under this local
+	# control, but moving it onto a side rail breaks its ownership and reach.
+	var half := maxf(22.0 * _unit, maxf(_minimum_hit.x, _minimum_hit.y) * 0.5)
+	var anchor := Vector2(body.get_center().x, body.position.y)
+	var center := anchor - Vector2(0, half + 2.0 * _unit)
+	var hit := Rect2(center - Vector2.ONE * half, Vector2.ONE * half * 2.0)
+	# Keep the painted disk close to the body, inside the lower part of the
+	# larger touch target. Its centre is still an actual clickable point.
+	var face := Rect2(Vector2(anchor.x - 15.0 * _unit, hit.end.y - 30.0 * _unit), Vector2.ONE * 30.0 * _unit)
+	return {"hit": hit, "face": face, "anchor": anchor}
 
 
 func _page_count() -> int:
 	return maxi(1, ceili(float(_pocket_slots.size()) / POCKET_PAGE_SIZE))
 
 
-func _sync_pocket() -> void:
-	# Rebuild from the committed poses so undo and resume restore the same slots.
-	_pocket_slots.assign(_pocket_ids)
-	for slot in _pocket_slots.size():
-		if attempt.poses[_pocket_slots[slot]].x >= 0:
-			_pocket_slots[slot] = -1
+func _pocket_layout(returning := -1) -> Array[int]:
+	var slots := _pocket_ids.duplicate()
+	for slot in slots.size():
+		if slots[slot] != returning and attempt.poses[slots[slot]].x >= 0:
+			slots[slot] = -1
 	# Keep each waiting partner in place unless an earlier page has a vacancy.
-	for slot in _pocket_slots.size():
-		if _pocket_slots[slot] >= 0:
+	for slot in slots.size():
+		if slots[slot] >= 0:
 			continue
 		var next_page := slot - slot % POCKET_PAGE_SIZE + POCKET_PAGE_SIZE
-		for source in range(next_page, _pocket_slots.size()):
-			if _pocket_slots[source] >= 0:
-				_pocket_slots[slot] = _pocket_slots[source]
-				_pocket_slots[source] = -1
+		for source in range(next_page, slots.size()):
+			if slots[source] >= 0:
+				slots[slot] = slots[source]
+				slots[source] = -1
 				break
-	while not _pocket_slots.is_empty() and _pocket_slots.back() < 0:
-		_pocket_slots.pop_back()
+	while not slots.is_empty() and slots.back() < 0:
+		slots.pop_back()
+	return slots
+
+
+func _sync_pocket() -> void:
+	_pocket_slots = _pocket_layout()
 	if _page >= _page_count():
 		_page = _page_count() - 1
 		_cancel_page_motion()
@@ -606,11 +893,14 @@ func _sync_pocket() -> void:
 		selected = -1
 
 
-func _piece_visible(index: int) -> bool:
+func _piece_visible(index: int, view_page := -1) -> bool:
+	if index < 0 or index >= attempt.poses.size():
+		return false
 	if not _uses_cabin_layout() or attempt.poses[index].x >= 0:
 		return true
+	var page := _page if view_page < 0 else view_page
 	var slot := _pocket_slots.find(index)
-	return slot >= _page * POCKET_PAGE_SIZE and slot < (_page + 1) * POCKET_PAGE_SIZE
+	return slot >= page * POCKET_PAGE_SIZE and slot < (page + 1) * POCKET_PAGE_SIZE
 
 
 func _sync_ambient() -> void:
@@ -618,7 +908,9 @@ func _sync_ambient() -> void:
 		_ambient_motion.stop()
 		ambient_left = 0.0
 		ambient_right = 0.0
-	elif showing_rules or _hint or _drag >= 0 or _turn_press >= 0 or _page_track:
+	elif showing_rules or _hint_note_visible() or _gesture_paint.visible or not _gesture_page_pause.is_stopped() or _drag >= 0 or _turn_press >= 0 or _page_track:
+		_ambient_motion.pause()
+	elif WechatPlatform.is_wechat():
 		_ambient_motion.pause()
 	elif not _ambient_motion.is_playing():
 		_ambient_motion.play(&"ambient_idle")
@@ -628,7 +920,9 @@ func _undo() -> void:
 	var previous := attempt.poses.duplicate()
 	var held := attempt.held_cabin
 	if attempt.undo():
+		_stop_gesture()
 		_hint = false
+		_hint_level = 0
 		_clear_notice()
 		if held != attempt.held_cabin:
 			_begin_feedback(Feedback.LOCK, -1)
@@ -651,22 +945,452 @@ func _rotate() -> void:
 	var previous := attempt.poses.duplicate()
 	pose.z = (pose.z + 1) % 4
 	if pose.x >= 0 and not attempt.can_move(selected, pose):
+		_ui_click()
 		_reject(selected, piece_bounds(selected), attempt.blocked_cells(selected, pose))
 		_update_tools()
 	else:
 		_commit(selected, pose, previous if _uses_cabin_layout() else [])
 
 
-func _show_hint() -> void:
-	_hint = not _hint if _uses_cabin_layout() else true
+func _gesture_state() -> String:
+	return _gesture_lamp
+
+
+func _gesture_bubble_rect() -> Rect2:
+	var lamp := _targets[&"Hint"].visual_bounds.get_center() - Vector2(0, 9) * _unit
+	return GesturePaint.bubble_rect(_gesture_lamp, lamp, _unit, _safe.end.x - 5 * _unit)
+
+
+func _update_lamp() -> void:
+	var hint := _targets[&"Hint"] as HintTarget
+	var previous_lamp := _gesture_lamp
+	var state := attempt.gesture_status() if attempt != null and attempt.gesture_enabled() else {}
+	_gesture_lamp = str(state.get("state", ""))
+	_gesture_free = int(state.get("free_remaining", 0))
+	match _gesture_lamp:
+		"pending":
+			if state.phase == "earned":
+				_gesture_lamp = "claim"
+			elif _hint_channel.enabled():
+				_gesture_lamp = "waiting"
+			else:
+				# A waiting order is not an earned credit. Retain it for its host.
+				_gesture_lamp = "empty"
+		"exhausted": _gesture_lamp = "empty"
+		"share", "video":
+			if not _hint_channel.available(_gesture_lamp):
+				_gesture_lamp = "unavailable"
+	if _gesture_lamp == "replay" and (previous_lamp != "replay" or _replay_breath_started < 0):
+		_replay_breath_started = Time.get_ticks_msec()
+	if _gesture_lamp == "waiting" and _active and _gesture_focused and not _gesture_paused:
+		if _channel_poll.is_stopped():
+			_channel_poll.start()
+	else:
+		_channel_poll.stop()
+	var names := {"free": "还可免费查看一步", "replay": "免费再看一遍当前动作", "share": "可自愿分享解锁一步",
+		"video": "看完一段短片可得一次指引", "empty": "本关新指引已用完", "claim": "已有一次指引，点提示查看", "waiting": "正在等待返回",
+		"unavailable": "暂时无法查看新指引"}
+	hint.accessibility_name = "提示，" + str(names[_gesture_lamp]) if names.has(_gesture_lamp) else "提示"
+	hint.accessibility_description = _gesture_copy if _hint and not _gesture_lamp.is_empty() else ""
+	if _hint and not _gesture_lamp.is_empty():
+		match str(_hint_step.get("type", "")):
+			"rotate": hint.accessibility_description = "点描边伙伴正上方的转向钮"
+			"place":
+				hint.accessibility_description = "把伙伴 %s 放到船舱第 %d 行第 %d 格。" % [
+					_hint_step.id, int(_hint_step.y) + 1, int(_hint_step.x) + 1]
+			"return": hint.accessibility_description = "把伙伴 %s 拖回候船口袋。%s" % [_hint_step.id, _gesture_copy]
+			"holdCabin", "hold": hint.accessibility_description = _gesture_copy
+			"turnCabin", "turn": hint.accessibility_description = "点船舱边框上的「%s」。" % _targets[TURN_KEYS[int(_hint_step.index)]].accessibility_name
+	hint.set_paper(_gesture_bubble_rect())
+	_gesture_lamp_canvas.visible = hint.visible and not _gesture_lamp.is_empty()
+	_gesture_lamp_canvas.queue_redraw()
+	_sync_gesture_playback()
+
+
+func _replay_breathing() -> bool:
+	return (not _reduced and _gesture_lamp == "replay" and _gesture_lamp_canvas.visible
+		and Time.get_ticks_msec() - _replay_breath_started < REPLAY_BREATH_MS)
+
+
+func _sync_gesture_playback() -> void:
+	var watching := _gesture_paint.visible or not _gesture_page_pause.is_stopped()
+	set_process(_active and _gesture_focused and not _gesture_paused
+		and (watching or _replay_breathing()))
+
+
+func _lamp_tint() -> Color:
+	match _gesture_lamp:
+		"empty", "unavailable": return Color("#655d51")
+		"share", "video", "waiting": return Color("#cbb698")
+		"claim": return Color("#dbbd8e")
+		"replay":
+			if not _reduced:
+				var phase := minf(maxi(0, Time.get_ticks_msec() - _replay_breath_started) * 0.003, 6.0 * PI)
+				return Color.WHITE.lerp(Color("#e2c597"), 0.5 + 0.5 * sin(phase))
+	return Color.WHITE
+
+
+func _draw_gesture_lamp() -> void:
+	var hint := _targets[&"Hint"]
+	var lamp := hint.visual_bounds.get_center() - Vector2(0, 9) * _unit
+	if hint.is_pressed() and not hint.disabled:
+		lamp.y += 1.5 * _unit
+	_gesture_lamp_canvas.draw_texture_rect_region(LEATHER, Rect2(lamp - Vector2(7, 10) * _unit,
+		Vector2(14, 20) * _unit), LEATHER_LANTERN, _lamp_tint())
+	GesturePaint.draw_toolbar_mark(_gesture_lamp_canvas, _gesture_lamp, lamp, _gesture_bubble_rect(), _unit, _gesture_free)
+
+
+func _process(_delta: float) -> void:
+	if _gesture_paint.visible or not _gesture_page_pause.is_stopped():
+		var target := _hint_target()
+		if _gesture_play_page != _page or not is_zero_approx(_page_shift) or (target >= 0 and not _piece_visible(target)):
+			_stop_gesture()
+		elif not _gesture_page_pause.is_stopped() and not _reduced:
+			queue_redraw()
+	if not _reduced and _gesture_lamp == "replay":
+		_gesture_lamp_canvas.queue_redraw()
+		if not _replay_breathing():
+			_sync_gesture_playback()
+
+
+func _stop_gesture() -> void:
+	_gesture_first_frame = ""
+	_gesture_play_page = -1
+	if not _gesture_page_pause.is_stopped():
+		_gesture_page_pause.stop()
+		_sync_gesture_playback()
+		queue_redraw()
+	if _gesture_paint.visible:
+		_gesture_paint.stop()
+		_sync_ambient()
+
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_PAUSED: _gesture_paused = true
+		NOTIFICATION_APPLICATION_RESUMED: _gesture_paused = false
+		NOTIFICATION_APPLICATION_FOCUS_OUT: _gesture_focused = false
+		NOTIFICATION_APPLICATION_FOCUS_IN: _gesture_focused = true
+		_: return
+	if is_node_ready():
+		if _gesture_paused or not _gesture_focused:
+			_stop_gesture()
+		_update_tools()
+
+
+func _gesture_drawing() -> void:
+	if _gesture_first_frame.is_empty() or not _gesture_paint.is_visible_in_tree():
+		return
+	var id := _gesture_first_frame
+	_gesture_first_frame = ""
+	if not attempt.gesture_mark_presented(id):
+		_gesture_feedback("上次指引待领取")
+		selected = -1
+		_update_tools()
+
+
+func _gesture_can_present(action: Dictionary) -> bool:
+	if (not _active or not is_visible_in_tree() or not _gesture_focused or _gesture_paused
+			or _taking_off or _drag >= 0 or _page_track or not is_zero_approx(_page_shift)):
+		return false
+	return GesturePaint.can_present(_gesture_spec(action, _gesture_target_page(action)))
+
+
+func _gesture_target_page(action: Dictionary) -> int:
+	var index := _gesture_piece(action)
+	if index >= 0:
+		var slot := _pocket_slots.find(index)
+		if slot >= 0:
+			return floori(float(slot) / POCKET_PAGE_SIZE)
+	return _page
+
+
+func _gesture_cabin_spec(action: Dictionary) -> Dictionary:
+	var side := int(action.get("index", -1))
+	if side < 0 or side >= attempt.cabins.size():
+		return {}
+	var holding: bool = action.type in ["holdCabin", "hold"]
+	var control := _targets[LOCK_KEYS[side] if holding else TURN_KEYS[side]]
+	if not control.visible or not _safe.encloses(control.get_rect()):
+		return {}
+	if holding:
+		return {"kind": "holdCabin", "unit": _unit, "control_rect": control.visual_bounds}
+	var status := attempt.cabin_turn_status(side)
+	if not status.allowed:
+		return {}
+	var groups: Array[Dictionary] = []
+	for group: Dictionary in status.groups:
+		var bay := attempt.cabins[int(group.index)]
+		var cabin := Rect2(_grid.position + Vector2(bay.position) * _cell(), Vector2(bay.size) * _cell())
+		var parts: Array[Dictionary] = []
+		for i: int in group.carried:
+			parts.append({"rect": piece_bounds(i), "cells": attempt.shape(i, attempt.poses[i].z),
+				"pigment": Art._pigment(attempt.level.pieces[i], false)})
+		groups.append({"rect": cabin, "turns": 1 if group.turns == 1 else -1, "parts": parts})
+	return {"kind": "turnCabin", "unit": _unit, "control_rect": control.visual_bounds, "cabin_groups": groups}
+
+
+func _gesture_spec(action: Dictionary, view_page := -1) -> Dictionary:
+	var kind := str(action.get("type", ""))
+	if kind in ["turnCabin", "turn", "holdCabin", "hold"]:
+		return _gesture_cabin_spec(action)
+	var index := _gesture_piece(action)
+	if index < 0 or not _piece_visible(index, view_page):
+		return {}
+	var source := piece_bounds(index)
+	if not source.has_area() or not _safe.encloses(source):
+		return {}
+	var spec := {"unit": _unit, "source_rect": source, "cells": attempt.shape(index, attempt.poses[index].z),
+		"pigment": Art._pigment(attempt.level.pieces[index], int(attempt.level.id) == 1)}
+	match kind:
+		"place":
+			spec.kind = "placement"
+			spec.target_rect = Rect2(_grid.position + Vector2(action.x, action.y) * _cell(), _piece_extent(index) * _cell())
+		"return":
+			spec.kind = "remove"
+			spec.pocket_rect = _slot_area
+			spec.target_rect = _gesture_return_destination(index)
+		"rotate":
+			spec.kind = "rotate"
+			var layout := _rotate_layout(index, view_page)
+			if not layout.is_empty():
+				spec.control_rect = layout.face
+	return spec
+
+
+# Returning accepts the entire pocket, including the gaps between occupied slots.
+# A full visible page may gain a new page only after the player actually drops.
+# The paper shadow shows the slot the partner takes in the refilled, centred page.
+func _gesture_return_destination(index: int) -> Rect2:
+	var layout := _pocket_layout(index)
+	var page_first := _page * POCKET_PAGE_SIZE
+	var final_slot := clampi(layout.find(index), page_first, page_first + POCKET_PAGE_SIZE - 1)
+	var extent := _piece_extent(index)
+	var cell := _pocket_cell(extent)
+	var center := Vector2(_pocket_slot_x(layout, final_slot), _pocket_row_y())
+	return Rect2(center - extent * cell * 0.5, extent * cell)
+
+
+func _start_gesture_paint() -> void:
+	if _gesture_play_page == _page and _gesture_can_present(_hint_step):
+		if _gesture_paint.start(_gesture_spec(_hint_step), _reduced):
+			_sync_ambient()
+			queue_redraw()
+			return
+	_gesture_feedback("稍后再点「提示」看这步。")
+	_update_tools()
+
+
+func _gesture_cause(action: Dictionary) -> String:
+	match str(action.type):
+		"holdCabin", "hold":
+			var side := "左舱" if int(action.index) == 0 else "右舱"
+			return "松开%s，两舱就能一起转。" % side if attempt.held_cabin == int(action.index) else "锁住%s，另一舱可以单独转。" % side
+		"return":
+			var index := _gesture_piece(action)
+			for side in attempt.cabins.size():
+				if index in attempt.cabin_turn_status(side).blocked:
+					return "先回袋，给转舱让位"
+			return "先回袋，给伙伴腾出空位。"
+	return ""
+
+
+func _gesture_feedback(message: String) -> void:
+	_stop_gesture()
+	_hint = true
+	_hint_level = 0
+	_hint_step = {}
+	_gesture_copy = message
 	showing_rules = false
+
+
+func _handle_gesture(result: Dictionary) -> void:
+	match str(result.state):
+		"authorized", "replay":
+			_stop_gesture()
+			_hint_step = result.action
+			_hint = true
+			showing_rules = false
+			_hint_level = 3
+			var target_page := _gesture_target_page(_hint_step)
+			var changed_page := target_page != _page
+			_page = target_page
+			_gesture_play_page = target_page
+			selected = _gesture_piece(_hint_step) if _hint_step.type == "rotate" else -1
+			_gesture_copy = _gesture_cause(_hint_step)
+			# Recheck ownership on the first drawn frame, including after a page
+			# change. Presented grants only read their receipt on replay.
+			_gesture_first_frame = result.request_id
+			_clear_notice()
+			if changed_page:
+				_gesture_page_pause.start()
+			_update_tools()
+			if not changed_page:
+				_start_gesture_paint()
+			return
+		"confirm", "waiting", "pending":
+			_gesture_feedback("")
+			_hint = false
+			if result.has("reason"):
+				_gesture_feedback("上次指引待领取")
+			elif result.get("phase", "") == "earned":
+				_gesture_feedback("已得一次指引，点「提示」查看。")
+		"blocked":
+			match str(result.reason):
+				"off_route":
+					_gesture_feedback("可撤销回开局，再看具体一步。" if attempt.undo_reaches_opening()
+						else "撤销已不到开局。可到设置→重玩本关。")
+				"finish":
+					_gesture_feedback("只剩最后一步，自己放进去试试" if result.get("remaining", 0) == 1 else "最后几步，自己试试。")
+				"exhausted": _gesture_feedback("本关额度用完")
+				"ownership": _gesture_feedback("暂时无法保存指引。请稍后再试。")
+				"unavailable": _gesture_feedback("这次指引暂时无法领取。")
+				"layout": _gesture_feedback("稍后再点「提示」看这步。")
+				_: _gesture_feedback("暂未保存。稍后再点「提示」看一步。")
+	_update_tools()
+
+
+func _request_gesture_hint() -> void:
+	var pending: Dictionary = attempt.gesture.pending
+	if pending.get("phase") == "waiting":
+		if not _hint_channel.enabled():
+			_gesture_feedback("本关额度用完")
+			_update_tools()
+			return
+		_sync_hint_channel()
+		# This tap may claim a just-arrived receipt. It must never start the
+		# channel a second time, even if reconciliation has cleared the order.
+		if attempt.gesture.pending.get("phase") != "earned":
+			return
+	var status := attempt.gesture_status()
+	if status.state in ["share", "video"]:
+		var channel := str(status.state)
+		var order := attempt.confirm_gesture(channel, _gesture_can_present, _hint_channel.available(channel))
+		_handle_gesture(order)
+		if order.state != "waiting":
+			return
+		_apply_hint_receipt(channel, order.request_id, _hint_channel.start(channel, order.request_id))
+		return
+	var step := attempt.request_gesture(_gesture_can_present)
+	# Recover a missed acknowledgement after a cold start. Only an owning,
+	# durable claim may retire the leftover receipt.
+	if step.state == "authorized" and status.phase == "earned" and status.channel in ["share", "video"]:
+		if _hint_channel.result(status.channel, status.request_id) in ["share_return", "video_complete"]:
+			_hint_channel.ack(status.channel, status.request_id)
+	_handle_gesture(step)
+
+
+func _sync_hint_channel() -> void:
+	if attempt == null or not _active or not _gesture_focused or _gesture_paused or not _hint_channel.enabled():
+		return
+	var pending: Dictionary = attempt.gesture.pending
+	if pending.get("phase") != "waiting":
+		return
+	_apply_hint_receipt(pending.channel, pending.id, _hint_channel.result(pending.channel, pending.id))
+
+
+func _apply_hint_receipt(channel: String, id: String, outcome: String) -> void:
+	if outcome == "waiting":
+		if _channel_poll.is_stopped() and _active and _gesture_focused and not _gesture_paused:
+			_channel_poll.start()
+		return
+	var earned := (channel == "video" and outcome == "video_complete") or (channel == "share" and outcome == "share_return")
+	var receipt := attempt.resolve_gesture_request(id, outcome if earned else "failure", true)
+	if receipt.state == "blocked" or receipt.has("reason"):
+		_handle_gesture(receipt)
+		_channel_poll.stop() # Retry on a tap or resume if disk ownership or writing failed.
+		return
+	_hint_channel.ack(channel, id)
+	if earned:
+		_handle_gesture(receipt)
+	else:
+		_gesture_feedback("短片未看完。" if channel == "video" and outcome == "cancel" else "这次指引暂时无法领取。")
+		_update_tools()
+
+
+func _show_hint() -> void:
+	if attempt.gesture_enabled():
+		if _active and _gesture_focused and not _gesture_paused:
+			_request_gesture_hint()
+		return
+	if not (_hint_level == 3 and _hint_save_blocked):
+		_hint_level = (_hint_level + 1) % 4
+	_hint = _hint_level > 0
+	_hint_save_blocked = false
+	_hint_step = {}
+	showing_rules = false
+	if _hint_level == 3:
+		var candidate := attempt.verified_hint()
+		if not candidate.is_empty():
+			if attempt.record_hint(3):
+				_hint_step = candidate
+			else:
+				_hint_save_blocked = true
+		var index := _hint_target()
+		if index >= 0:
+			_sync_pocket()
+			var slot := _pocket_slots.find(index)
+			if slot >= 0:
+				_cancel_page_motion()
+				_page = slot / POCKET_PAGE_SIZE
+			selected = index
+	elif _hint:
+		attempt.record_hint(_hint_level)
+	_update_tools()
+
+
+func _hint_target() -> int:
+	return _gesture_piece(_hint_step)
+
+
+func _gesture_piece(action: Dictionary) -> int:
+	for i in attempt.level.pieces.size():
+		if attempt.level.pieces[i].id == action.get("id", ""):
+			return i
+	return -1
+
+
+func _hint_step_available() -> bool:
+	return not attempt.verified_hint().is_empty()
+
+
+func _hint_message() -> String:
+	if attempt.gesture_enabled():
+		return _gesture_copy
+	if _hint_level < 3:
+		return str(attempt.level.get("hints", {}).get("L%d" % _hint_level, "先观察空位与伙伴的形状。"))
+	if _hint_save_blocked:
+		return "暂未保存。稍后再点「提示」看一步。"
+	if _hint_step.is_empty():
+		return ("可撤销回开局，再看具体一步。" if attempt.undo_reaches_opening()
+			else "撤销已不到开局。可到设置→重玩本关。")
+	match str(_hint_step.get("type", "")):
+		"turnCabin", "turn":
+			return "点描边的转舱钮，让舱内伙伴一起转动。"
+		"holdCabin", "hold":
+			return "点描边的锁扣，解锁这侧船舱。" if attempt.held_cabin == int(_hint_step.index) else "点描边的锁扣，锁住这侧船舱。"
+		"return": return "将描边的伙伴拖回候船口袋。"
+		"rotate": return "选中描边的伙伴，点它正上方的转向钮。"
+		"place": return "将描边的伙伴放到船舱内的虚线位置。"
+	return "先观察空位与伙伴的形状。"
+
+
+func _retry_save() -> void:
+	var first_clear := not attempt.persisted_clear
+	if attempt.retry_save():
+		progress_changed.emit()
+		_start_takeoff(first_clear)
+	if not _takeoff_audio.playing:
+		_ui_click()
 	_update_tools()
 
 
 func _commit(index: int, pose: Vector3i, previous_rotation: Array[Vector3i] = []) -> bool:
-	var first_clear := not attempt.cleared
+	var first_clear := not attempt.persisted_clear
 	if attempt.move(index, pose):
+		_stop_gesture()
 		_hint = false
+		_hint_level = 0
 		var full := attempt.is_full()
 		if full:
 			showing_rules = false
@@ -674,22 +1398,28 @@ func _commit(index: int, pose: Vector3i, previous_rotation: Array[Vector3i] = []
 		_begin_feedback(feedback, index)
 		if feedback == Feedback.ROTATE and not _reduced:
 			_motion_before = previous_rotation
-		if (not full or _reduced) and not AudioServer.is_bus_mute(AudioServer.get_bus_index(&"SFX")):
+		if _sound_enabled and (not full or _reduced) and not AudioServer.is_bus_mute(AudioServer.get_bus_index(&"SFX")):
 			_sfx.stream = FULL if full else SETTLE
 			_sfx.play()
 		progress_changed.emit()
 		if full:
 			_start_takeoff(first_clear)
-		else:
-			_update_tools()
+		_update_tools()
 		return true
 	_update_tools()
 	return false
 
 
-func _cancel_drag() -> void:
+func _cancel_drag(restore_selection := true) -> void:
+	if _moving:
+		WechatPlatform.report("packing_interaction", {"phase": "end", "name": "drag"})
+	if restore_selection and _drag >= 0 and selected == _drag:
+		selected = _press_selected
 	_drag = -1
 	_moving = false
+	_drag_preview_dirty = false
+	_drag_preview_rect = Rect2()
+	_drag_blocked.clear()
 	_drag_edges.clear()
 	queue_redraw()
 
@@ -748,6 +1478,10 @@ func _lock_label() -> String:
 func _toggle_lock(side: int) -> void:
 	if not _active or _drag >= 0 or _turn_press >= 0 or not attempt.hold_cabin(side):
 		return
+	_ui_click()
+	_stop_gesture()
+	_hint = false
+	_hint_level = 0
 	_clear_notice()
 	_notice = _lock_label()
 	_notice_detail = "可动伙伴仍可进出" if attempt.held_cabin >= 0 else ""
@@ -758,12 +1492,16 @@ func _toggle_lock(side: int) -> void:
 
 
 func _turn(side: int) -> void:
-	if not _active or _drag >= 0:
+	if not _active or _drag >= 0 or attempt.is_full() or side == attempt.held_cabin:
 		return
+	_ui_click()
 	_clear_notice()
 	var status := attempt.cabin_turn_status(side)
 	var before := attempt.poses.duplicate()
 	if status.allowed and attempt.turn_cabin(side):
+		_stop_gesture()
+		_hint = false
+		_hint_level = 0
 		_begin_feedback(Feedback.TURN, -1)
 		if not _reduced:
 			_motion_groups = status.groups
@@ -775,7 +1513,8 @@ func _turn(side: int) -> void:
 
 
 func _set_turn_block(status: Dictionary, side: int) -> void:
-	_notice = ("左舱" if side == 0 else "右舱") + "暂时无法旋转"
+	var bay_name := "船舱" if attempt.cabins.size() == 1 else ("左舱" if side == 0 else "右舱")
+	_notice = bay_name + "暂时无法旋转"
 	var bays: Array[int] = []
 	for group in status.groups:
 		bays.append(int(group.index))
@@ -803,16 +1542,27 @@ func _crossing_edges(index: int, pose: Vector3i, bays: Array[int]) -> Array[Vect
 	return edges
 
 
-func _set_drag_edges() -> void:
+func _sync_drag_preview() -> void:
+	if not _drag_preview_dirty:
+		return
+	_drag_preview_dirty = false
+	_drag_preview_rect = Rect2()
+	_drag_blocked.clear()
 	_drag_edges.clear()
-	if (attempt.cabins.is_empty() or not _drop_preview().has_area()
+	if _drag < 0 or not _trying_board():
+		return
+	var pose := _board_candidate()
+	_drag_blocked = attempt.blocked_cells(_drag, pose)
+	if _drag_blocked.is_empty():
+		_drag_preview_rect = Rect2(_grid.position + Vector2(pose.x, pose.y) * _cell(), _piece_extent(_drag) * _cell())
+	if (attempt.cabins.is_empty() or not _drag_preview_rect.has_area()
 			or (attempt.placed_count() == attempt.poses.size() - 1 and attempt.poses[_drag].x < 0)):
 		return
 	var active_bays: Array[int] = []
 	for i in attempt.cabins.size():
 		if i != attempt.held_cabin:
 			active_bays.append(i)
-	_drag_edges = _crossing_edges(_drag, _board_candidate(), active_bays)
+	_drag_edges = _crossing_edges(_drag, pose, active_bays)
 
 
 func _cancel_page_motion() -> void:
@@ -828,6 +1578,8 @@ func _turn_page(direction: int) -> void:
 	var target := clampi(_page + direction, 0, _page_count() - 1)
 	if not _active or _drag >= 0 or _turn_press >= 0 or target == _page:
 		return
+	_stop_gesture()
+	_ui_click()
 	var offset := _page_shift
 	_cancel_page_motion()
 	_clear_notice()
@@ -849,13 +1601,11 @@ func _settle_page() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _active and (event is InputEventScreenTouch or event is InputEventMouseButton) and event.pressed:
+		_stop_gesture()
 	if not _active or not event is InputEventScreenTouch:
 		return
 	if event.pressed:
-		if not _touch_paging:
-			_touch_paging = true
-			_cancel_page_motion()
-			_update_tools()
 		_touches[event.index] = true
 		if _touches.size() > 1:
 			_cancel_drag()
@@ -869,15 +1619,17 @@ func _input(event: InputEvent) -> void:
 func _gui_input(event: InputEvent) -> void:
 	if not _active or attempt.is_full():
 		return
+	if (event is InputEventScreenTouch or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT)) and event.is_canceled():
+		_cancel_drag()
+		_cancel_turn()
+		_cancel_page_motion()
+		_update_tools()
+		accept_event()
+		return
 	if event is InputEventScreenTouch:
-		if event.canceled:
-			_cancel_drag()
-			_cancel_turn()
-			_cancel_page_motion()
-			_update_tools()
-		elif _touches.size() <= 1:
+		if _touches.size() <= 1:
 			if event.pressed:
-				_pointer_down(event.position)
+				_pointer_down(event.position, true)
 			else:
 				_pointer_up(event.position)
 		accept_event()
@@ -896,7 +1648,7 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 
 
-func _pointer_down(point: Vector2) -> void:
+func _pointer_down(point: Vector2, touch := false) -> void:
 	_clear_feedback()
 	_clear_notice()
 	_cancel_page_motion()
@@ -910,19 +1662,14 @@ func _pointer_down(point: Vector2) -> void:
 			_update_tools()
 			return
 	_press = point
-	for index in attempt.poses.size():
-		if not _piece_visible(index) or attempt.level.pieces[index].get("locked", false):
-			continue
+	var index := _pick_partner(point, touch)
+	if index >= 0:
 		var bounds := piece_bounds(index)
-		if not bounds.has_point(_press):
-			continue
-		var cell := bounds.size.x / _piece_extent(index).x
-		var hit := Vector2i(((_press - bounds.position) / cell).floor())
-		if hit not in attempt.shape(index, attempt.poses[index].z):
-			continue
+		_press_selected = selected
 		selected = index
 		_drag = index
-		_grip = (_press - bounds.position) / bounds.size
+		_touch_drag = touch
+		_grip = (point - bounds.position) / bounds.size
 		_update_tools()
 		return
 	var swipe_area := _pocket.grow_individual(-9 * _unit, -25 * _unit, -9 * _unit, -8 * _unit) \
@@ -933,6 +1680,44 @@ func _pointer_down(point: Vector2) -> void:
 	else:
 		selected = -1
 	_update_tools()
+
+
+func _pick_partner(point: Vector2, touch: bool) -> int:
+	var candidates: Array[Dictionary] = []
+	var pocket_press := _pocket.has_point(point)
+	for index in attempt.poses.size():
+		if not _piece_visible(index):
+			continue
+		var bounds := piece_bounds(index)
+		var cell := bounds.size.x / _piece_extent(index).x
+		if cell <= 0.0:
+			continue
+		var pose := attempt.poses[index]
+		var shape := attempt.shape(index, pose.z)
+		var movable: bool = not attempt.level.pieces[index].get("locked", false)
+		if bounds.has_point(point) and Vector2i(((point - bounds.position) / cell).floor()) in shape:
+			return index if movable else -1
+		if touch and movable and pocket_press == (pose.x < 0):
+			candidates.append({"index": index, "bounds": bounds, "cell": cell, "shape": shape})
+	if candidates.is_empty():
+		return -1
+	var nearby := -1
+	var distance := INF
+	var minimum := _minimum_hit.x
+	for candidate in candidates:
+		var cell: float = candidate.cell
+		var bounds: Rect2 = candidate.bounds
+		var reach := maxf(12.0 * _unit, (minimum - cell) * 0.5)
+		if not bounds.grow(reach).has_point(point):
+			continue
+		for square: Vector2i in candidate.shape:
+			var tile := Rect2(bounds.position + Vector2(square) * cell, Vector2.ONE * cell)
+			if tile.grow(reach).has_point(point):
+				var squared := tile.get_center().distance_squared_to(point)
+				if squared < distance:
+					nearby = candidate.index
+					distance = squared
+	return nearby
 
 
 func _pointer_move(point: Vector2) -> void:
@@ -956,8 +1741,10 @@ func _pointer_move(point: Vector2) -> void:
 	if _drag < 0:
 		return
 	_cursor = point
-	_moving = _moving or _cursor.distance_to(_press) > 5 * _unit
-	_set_drag_edges()
+	if not _moving and _cursor.distance_to(_press) > (3.0 if _touch_drag else 5.0) * _unit:
+		_moving = true
+		WechatPlatform.report("packing_interaction", {"phase": "start", "name": "drag", "level": int(attempt.level.id)})
+	_drag_preview_dirty = true
 	queue_redraw()
 
 
@@ -982,7 +1769,12 @@ func _pointer_up(point: Vector2) -> void:
 	elif _drag >= 0:
 		if _moving:
 			_release_drag()
-		_cancel_drag()
+		elif point.distance_to(_press) < 5.0 * _unit and _pick_partner(point, _touch_drag) == _drag:
+			if selected != _press_selected:
+				_ui_click()
+		else:
+			selected = _press_selected
+		_cancel_drag(false)
 	_update_tools()
 
 
@@ -1010,9 +1802,10 @@ func _drag_bounds() -> Rect2:
 
 
 func _release_drag() -> void:
+	_sync_drag_preview()
 	if _trying_board():
 		var pose := _board_candidate()
-		var blocked := attempt.blocked_cells(_drag, pose)
+		var blocked := _drag_blocked
 		if blocked.is_empty():
 			var crossings := _drag_edges.duplicate()
 			if _commit(_drag, pose) and not crossings.is_empty() and not attempt.is_full():
@@ -1030,17 +1823,14 @@ func _release_drag() -> void:
 
 
 func _drop_preview() -> Rect2:
-	if not _trying_board():
-		return Rect2()
-	var pose := _board_candidate()
-	if not attempt.blocked_cells(_drag, pose).is_empty():
-		return Rect2()
-	return Rect2(_grid.position + Vector2(pose.x, pose.y) * _cell(), _piece_extent(_drag) * _cell())
+	_sync_drag_preview()
+	return _drag_preview_rect
 
 
 func _draw() -> void:
 	if attempt == null or _grid.size.x <= 0.0:
 		return
+	_sync_drag_preview()
 	var scale_to_cover := maxf(size.x / HANGAR.get_width(), size.y / HANGAR.get_height())
 	var scene_size := HANGAR.get_size() * scale_to_cover
 	var background := Rect2((size - scene_size) / 2, scene_size)
@@ -1054,16 +1844,25 @@ func _draw() -> void:
 	_paint_cabin()
 	var preview := _drop_preview()
 	_paint_grid(preview.has_area())
+	if _gesture_lamp.is_empty() and _hint and _hint_level == 3 and not _hint_step.is_empty():
+		var target := _hint_target()
+		if _hint_step.get("type") == "place" and target >= 0:
+			_shape_outline(target, Vector3i(_hint_step.x, _hint_step.y, attempt.poses[target].z), Color("#ffe0a4"))
 	_paint_ambient()
 	_paint_cabin_controls()
 	var conflicts: Array[Vector2i] = _blocked_after_release
 	if _trying_board() and not preview.has_area():
-		conflicts = attempt.blocked_cells(_drag, _board_candidate())
+		conflicts = _drag_blocked
 	_paint_pocket()
 	for index in attempt.poses.size():
 		var page_is_sliding := _touch_paging and not is_zero_approx(_page_shift) and attempt.poses[index].x < 0
 		if not page_is_sliding and _piece_visible(index) and (index != _drag or not _moving):
 			_paint_live_partner(index)
+	if not _gesture_page_pause.is_stopped():
+		var target := _hint_target()
+		if target >= 0 and _piece_visible(target) and is_zero_approx(_page_shift):
+			var pulse := 0.7 if _reduced else sin(PI * _gesture_page_pause.time_left / _gesture_page_pause.wait_time)
+			GesturePaint.draw_source_pulse(self, piece_bounds(target), attempt.shape(target, attempt.poses[target].z), _unit, pulse)
 	if _moving:
 		if showing_rules and attempt.poses[_drag].x < 0:
 			_rule_outline(piece_bounds(_drag).grow(-2 * _unit), Color("#805a39ad"))
@@ -1084,6 +1883,7 @@ func _draw() -> void:
 	if not _taking_off:
 		_paint_tools()
 	_paint_rotate_control()
+	_paint_hint_focus()
 	if not _replay_notice.is_stopped() and not attempt.is_full() and _replay_toast.has_area():
 		_paint_capsule(_replay_toast, Color("#243b38df"), Color("#b99669ba"))
 		_text("已通关 · 重玩中", _replay_toast.get_center(), 13, CREAM)
@@ -1092,6 +1892,31 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), Color("#17262a", 0.73 * smoothstep(fade_from, fade_from + 0.2, takeoff_time)))
 		_paint_nav()
 		_paint_tools()
+
+
+func _hint_focus_bounds() -> Rect2:
+	if not _gesture_lamp.is_empty() or not _hint or _hint_level != 3 or _hint_step.is_empty():
+		return Rect2()
+	match str(_hint_step.get("type", "")):
+		"turnCabin", "turn": return _targets[TURN_KEYS[int(_hint_step.index)]].visual_bounds.grow(3 * _unit)
+		"holdCabin", "hold": return _targets[LOCK_KEYS[int(_hint_step.index)]].visual_bounds.grow(3 * _unit)
+	var index := _hint_target()
+	if index >= 0 and _piece_visible(index):
+		return piece_bounds(index).grow(3 * _unit)
+	return Rect2()
+
+
+func _paint_hint_focus() -> void:
+	var bounds := _hint_focus_bounds()
+	if not bounds.has_area():
+		return
+	var index := _hint_target()
+	if index < 0:
+		_rule_outline(bounds, Color("#ffe0a4"))
+	elif not (_moving and _drag == index):
+		var body := piece_bounds(index)
+		Art.draw_hint_contour(self, body.position, attempt.shape(index, attempt.poses[index].z),
+			body.size.x / _piece_extent(index).x, _unit)
 
 
 func _paint_takeoff(background: Rect2) -> void:
@@ -1152,7 +1977,7 @@ func _paint_departing_ship(background: Rect2) -> void:
 	var elapsed := takeoff_time
 	var lift := TakeoffArt.lift_distance(elapsed, _shell.end.y + 115.0 * _unit)
 	_paint_contact_shadow(1.0 - smoothstep(0.0, 180.0 * _unit, lift))
-	var lip := 19.0 * _unit if not attempt.cabins.is_empty() else 34.0 * _shell.size.x / SHELL.get_width()
+	var lip := 19.0 * _unit if not attempt.cabins.is_empty() else 34.0 * _shell.size.x / Art.HULL_SOURCE.x
 	var motor_center := Vector2(_shell.get_center().x, _opening.end.y + lip)
 	var motor_gap := 0.286 * _shell.size.x
 	var pavement := Vector2(motor_center.x, _shell.end.y + 14.0 * _unit)
@@ -1209,24 +2034,27 @@ func _paint_pocket(progress := 0.0) -> void:
 	var offset := Vector2(0, 20.0 * _unit * progress)
 	var box := Rect2(_pocket.position + offset, _pocket.size)
 	var alpha := 1.0 - progress
-	var title_y := Art.draw_pocket(self, box, Color(1, 1, 1, alpha))
-	_text("候船口袋 · %d 位" % (attempt.poses.size() - attempt.placed_count()),
-		Vector2(box.get_center().x, title_y), 14, Color(INK, alpha))
+	Art.draw_pocket(self, box, Color(1, 1, 1, alpha))
+	_pocket_text("候船口袋 · %d 位" % (attempt.poses.size() - attempt.placed_count()),
+		Art.pocket_plaque_bounds(box).get_center(), 14, Color(INK, alpha))
+	if not attempt.is_full() and _touch_paging:
+		_pocket_text(_pocket_instruction(), _pocket_footer().get_center() + offset, 12, Color("#79583f", alpha))
 	if _uses_cabin_layout() and attempt.is_full():
 		_text("全员就位", _slot_area.get_center() + offset, 21, Color(INK, alpha), DISPLAY)
 	elif _uses_cabin_layout() and _page_count() > 1:
 		if _touch_paging:
-			for i in _page_count():
-				var at := _page_area.get_center() + Vector2((i - (_page_count() - 1) * 0.5) * 12 * _unit, 0)
+			var dots := _pocket_dots()
+			for i in dots.size():
+				var at := dots[i] + offset
 				var current := i == _page
-				draw_circle(at, 3.0 * _unit, Color("#805832"), current, -1 if current else _unit, true)
+				_draw_disk(at, 3.0 * _unit, Color("#805832"), current, -1 if current else _unit, true)
 			return
 		_text("%d / %d" % [_page + 1, _page_count()], _page_area.get_center(), 12)
 		for direction in [-1, 1]:
 			var button := _targets[&"PrevPage" if direction < 0 else &"NextPage"]
 			var at := button.get_rect().get_center()
 			var color := Color("#94724e") if button.disabled else Color("#6a4329")
-			draw_circle(at, 11 * _unit, Color("#d2a677") if button.disabled else Color("#f1c991"),
+			_draw_disk(at, 11 * _unit, Color("#d2a677") if button.disabled else Color("#f1c991"),
 				true, -1.0, true)
 			draw_polyline(PackedVector2Array([at + Vector2(-direction * 2.5, -4) * _unit,
 				at + Vector2(direction * 2, 0) * _unit, at + Vector2(-direction * 2.5, 4) * _unit]),
@@ -1281,7 +2109,7 @@ func _paint_live_partner(index: int, placement := Transform2D.IDENTITY) -> void:
 		draw_set_transform_matrix(turn_space)
 		Art.draw_partner(self, -extent * 0.5, attempt.shape(index, prior.z),
 			extent.x / _piece_extent_for(index, prior.z).x, attempt.level.pieces[index], highlighted, 1.0,
-			not _uses_cabin_layout(), turn_space)
+			int(attempt.level.id) == 1, turn_space)
 		draw_set_transform_matrix(placement)
 		return
 	if _uses_cabin_layout() and attempt.poses[index].x < 0:
@@ -1352,6 +2180,8 @@ func _paint_cabin_controls() -> void:
 	for side in attempt.cabins.size():
 		var locked := attempt.held_cabin == side
 		var turn := _targets[TURN_KEYS[side]]
+		if not turn.visible:
+			continue
 		var direction := 1.0
 		var projected := false
 		if not _turn_preview.is_empty() and _turn_preview.allowed:
@@ -1360,12 +2190,18 @@ func _paint_cabin_controls() -> void:
 					direction = 1.0 if int(group.turns) == 1 else -1.0
 					projected = true
 					break
-		_paint_turn_dial(turn.get_rect().get_center(), locked, projected, direction, side == _turn_press)
+		var pressed := side == _turn_press
+		if WechatPlatform.is_wechat() and _active:
+			_turn_caches[side].draw_to(self, turn.visual_bounds.grow(9 * _unit),
+				[locked, projected, direction, pressed, _compact_cabin_controls, turn.accessibility_name],
+				_paint_turn_dial_to.bind(turn, locked, projected, direction, pressed))
+		else:
+			_paint_turn_dial_to(self, turn, locked, projected, direction, pressed)
 		if attempt.level.get("clutch", false):
-			_paint_lock_plate(_targets[LOCK_KEYS[side]].get_rect(), side, locked)
+			_paint_lock_plate(_targets[LOCK_KEYS[side]].visual_bounds, side, locked)
 
 
-func _paint_turn_dial(at: Vector2, locked: bool, projected: bool, direction: float, pressed: bool) -> void:
+func _paint_turn_dial_to(canvas: CanvasItem, button: TouchTarget, locked: bool, projected: bool, direction: float, pressed: bool) -> void:
 	var face := Color("#3a4e4b") if locked else Color("#274d4b")
 	var rim := Color("#a88c63") if locked else Color("#c99b60")
 	var glyph := Color("#b6a78c") if locked else Color("#f7dfac")
@@ -1374,14 +2210,30 @@ func _paint_turn_dial(at: Vector2, locked: bool, projected: bool, direction: flo
 	if projected:
 		glyph = Color("#ffe0a4") if pressed else Color("#c6e8df")
 		rim = glyph
-	draw_circle(at + Vector2(0, 2.1) * _unit, 18.2 * _unit, Color("#352719a8"), true, -1, true)
-	draw_circle(at, 17.5 * _unit, Color("#5d412d"), true, -1, true)
-	draw_circle(at, 16.6 * _unit, rim, true, -1, true)
-	draw_circle(at + Vector2(0, 0.8) * _unit, 14.3 * _unit, Color("#203937"), true, -1, true)
-	draw_circle(at, 13.0 * _unit, face, true, -1, true)
-	draw_arc(at, 15.7 * _unit, PI * 1.06, PI * 1.92, 20, rim.lightened(0.20), 1.15 * _unit, true)
-	draw_arc(at, 14.6 * _unit, 0.15, PI - 0.15, 20, Color("#322b227b"), 1.1 * _unit, true)
-	_paint_arrow(at + Vector2(0, 0.8) * _unit, 7.0 * _unit, direction, glyph)
+	var plate := button.visual_bounds
+	if pressed:
+		plate.position.y += 1.5 * _unit
+	_paint_capsule(Rect2(plate.position + Vector2.DOWN * 2.0 * _unit, plate.size), Color("#583b28"), rim.darkened(0.3), canvas)
+	_paint_capsule(plate, face, rim, canvas)
+	var at := Vector2(plate.position.x + 17.0 * _unit, plate.get_center().y)
+	var label_center := Vector2((at.x + 16.0 * _unit + plate.end.x) * 0.5 - 2.0 * _unit, at.y)
+	if _compact_cabin_controls:
+		at = plate.get_center() - Vector2(0, 6) * _unit
+		_draw_disk(at, 11 * _unit, rim, true, -1, true, canvas)
+		_draw_disk(at, 9.5 * _unit, face, true, -1, true, canvas)
+		_paint_arrow(at, 6 * _unit, direction, glyph, canvas)
+		var label := "转舱" if attempt.cabins.size() == 1 else ("左舱" if button == _targets[TURN_KEYS[0]] else "右舱")
+		_text(label, plate.get_center() + Vector2(0, 12) * _unit, 11, glyph, null, false, canvas)
+		return
+	_text(button.accessibility_name, label_center, 14, glyph, null, false, canvas)
+	_draw_disk(at + Vector2(0, 2.1) * _unit, 18.2 * _unit, Color("#352719a8"), true, -1, true, canvas)
+	_draw_disk(at, 17.5 * _unit, Color("#5d412d"), true, -1, true, canvas)
+	_draw_disk(at, 16.6 * _unit, rim, true, -1, true, canvas)
+	_draw_disk(at + Vector2(0, 0.8) * _unit, 14.3 * _unit, Color("#203937"), true, -1, true, canvas)
+	_draw_disk(at, 13.0 * _unit, face, true, -1, true, canvas)
+	canvas.draw_arc(at, 15.7 * _unit, PI * 1.06, PI * 1.92, 20, rim.lightened(0.20), 1.15 * _unit, true)
+	canvas.draw_arc(at, 14.6 * _unit, 0.15, PI - 0.15, 20, Color("#322b227b"), 1.1 * _unit, true)
+	_paint_arrow(at, 8.5 * _unit, direction, glyph, canvas)
 
 
 func _paint_lock_plate(box: Rect2, side: int, locked: bool) -> void:
@@ -1422,17 +2274,17 @@ func _paint_lock_plate(box: Rect2, side: int, locked: bool) -> void:
 		draw_line(hook, Vector2(hook.x, lock.y), brass, 1.6 * _unit, true)
 	var clasp := Rect2(lock - Vector2(5.3, 1.6) * _unit, Vector2(10.6, 8.4) * _unit)
 	_paint_note_inset(clasp, Color("#d9a66a") if locked else Color("#294745"), Color("#e6c28b"))
-	draw_circle(lock + Vector2(0, 2.1) * _unit, _unit, Color("#63442f") if locked else Color("#d5b787"), true, -1, true)
+	_draw_disk(lock + Vector2(0, 2.1) * _unit, _unit, Color("#63442f") if locked else Color("#d5b787"), true, -1, true)
 
 
-func _paint_arrow(at: Vector2, radius: float, direction: float, color: Color) -> void:
-	var start := -PI * 0.85 * direction
-	var end := PI * 0.30 * direction
-	draw_arc(at, radius, start, end, 24, color, 1.6 * _unit, true)
+func _paint_arrow(at: Vector2, radius: float, direction: float, color: Color, canvas: CanvasItem = self) -> void:
+	var start := -PI * 1.40 * direction
+	var end := PI * 0.24 * direction
+	canvas.draw_arc(at, radius, start, end, 32, color, 2.0 * _unit, true)
 	var tip := at + Vector2.from_angle(end) * radius
 	var tangent := Vector2.from_angle(end + PI * 0.5 * direction)
-	draw_polyline(PackedVector2Array([tip - tangent.rotated(0.6) * 5 * _unit, tip,
-		tip - tangent.rotated(-0.6) * 5 * _unit]), color, 1.6 * _unit, true)
+	canvas.draw_colored_polygon(PackedVector2Array([tip + tangent * 2.5 * _unit,
+		tip - tangent.rotated(0.60) * 5.5 * _unit, tip - tangent.rotated(-0.60) * 5.5 * _unit]), color)
 
 
 func _paint_turn_preview() -> void:
@@ -1469,6 +2321,8 @@ func _paint_edges(edges: Array[Vector4i]) -> void:
 
 
 func _paint_goal() -> void:
+	if _note == _goal and (showing_rules or _hint_note_visible() or not _notice.is_empty() or not _blocked_after_release.is_empty()):
+		return
 	draw_texture_rect(PAPER, _goal, false)
 	var top_line := _goal.get_center().y
 	var badge_size := minf(_goal.size.y - 13 * _unit, 38 * _unit)
@@ -1481,7 +2335,7 @@ func _paint_goal() -> void:
 	if _uses_cabin_layout() and _note.size.y < 23 * _unit:
 		if not _blocked_after_release.is_empty() or (_trying_board() and not _drop_preview().has_area()):
 			subtitle = "此处放不下"
-		elif _hint:
+		elif _hint_note_visible():
 			subtitle = "先观察空位的形状"
 	_text(subtitle, Vector2(title_x, top_line + 11.5 * _unit), 13, INK, FONT, true)
 	var divider_x := _goal.end.x - 74 * _unit
@@ -1514,6 +2368,8 @@ func _paint_contact_shadow(strength: float, extension: float = 0.0) -> void:
 func _paint_ship(shell: Rect2) -> void:
 	if _uses_cabin_layout():
 		Art.draw_hull(self, shell, _opening, not attempt.cabins.is_empty())
+		for panel in _side_panels:
+			draw_polygon(panel.points, panel.colors, panel.uv, Art.HULL)
 		return
 	var src_height := float(SHELL.get_height())
 	var src_width := float(SHELL.get_width())
@@ -1550,8 +2406,8 @@ func _paint_guide_plate(plate: Rect2) -> void:
 	if plate.size.x >= 10.0 * _unit:
 		for y in [plate.position.y + 8 * _unit, plate.end.y - 8 * _unit]:
 			var rivet := Vector2(center.x, y)
-			draw_circle(rivet + Vector2(0, 0.6) * _unit, 2.0 * _unit, Color("#122627"), true, -1, true)
-			draw_circle(rivet, 1.45 * _unit, Color("#aa9672"), true, -1, true)
+			_draw_disk(rivet + Vector2(0, 0.6) * _unit, 2.0 * _unit, Color("#122627"), true, -1, true)
+			_draw_disk(rivet, 1.45 * _unit, Color("#aa9672"), true, -1, true)
 
 
 func _make_warm_light() -> GradientTexture2D:
@@ -1582,8 +2438,17 @@ func _paint_nav() -> void:
 
 
 func _paint_grid(show_preview: bool = false) -> void:
-	draw_rect(_grid, Color("#234645"))
-	_paint_inner_shade(_grid, minf(12.0 * _unit, _cell() * 0.21), Color("#0f2424", 0.51))
+	if WechatPlatform.is_wechat() and _active:
+		var candidate := _board_candidate() if show_preview else Vector3i(-1, -1, -1)
+		_grid_cache.draw_to(self, _grid.grow(2 * _unit),
+			[_drag if show_preview else -1, candidate, attempt.held_cabin], _paint_grid_to.bind(show_preview))
+		return
+	_paint_grid_to(self, show_preview)
+
+
+func _paint_grid_to(canvas: CanvasItem, show_preview: bool) -> void:
+	canvas.draw_rect(_grid, Color("#234645"))
+	_paint_inner_shade(_grid, minf(12.0 * _unit, _cell() * 0.21), Color("#0f2424", 0.51), canvas)
 	var preview_cells: Dictionary[Vector2i, bool] = {}
 	# P01 and later cabins dim the same edges using the legal preview's occupied cells.
 	if show_preview:
@@ -1596,9 +2461,9 @@ func _paint_grid(show_preview: bool = false) -> void:
 		valid[point] = true
 		var box := Rect2(_grid.position + Vector2(point) * _cell(), Vector2.ONE * _cell())
 		if preview_cells.has(point):
-			_paint_preview_grid_cell(box, point, preview_cells)
+			_paint_preview_grid_cell(box, point, preview_cells, canvas)
 		else:
-			draw_rect(box, GRID_INK, false, _unit)
+			canvas.draw_rect(box, GRID_INK, false, _unit)
 	if not _uses_cabin_layout():
 		return
 	for y in int(attempt.level.height):
@@ -1606,17 +2471,21 @@ func _paint_grid(show_preview: bool = false) -> void:
 			if valid.has(Vector2i(x, y)):
 				continue
 			var box := Rect2(_grid.position + Vector2(x, y) * _cell(), Vector2.ONE * _cell()).grow(-1.8 * _unit)
-			_paint_fixed_cell(box)
+			_paint_fixed_cell(box, canvas)
+	_draw_bay_frames(canvas, _grid.position)
+
+
+func _draw_bay_frames(canvas: CanvasItem, origin: Vector2) -> void:
 	for side in attempt.cabins.size():
 		var bay := attempt.cabins[side]
-		var frame := Rect2(_grid.position + Vector2(bay.position) * _cell(),
+		var frame := Rect2(origin + Vector2(bay.position) * _cell(),
 			Vector2(bay.size) * _cell()).grow(-2.5 * _unit)
 		if side == attempt.held_cabin:
-			draw_rect(frame, Color("#b393533b"))
-		_rule_outline(frame, Color("#e4bd84") if side == attempt.held_cabin else Color("#b7cebd"))
+			canvas.draw_rect(frame, Color("#b393533b"))
+		_rule_outline(frame, Color("#e4bd84") if side == attempt.held_cabin else Color("#b7cebd"), canvas)
 
 
-func _paint_inner_shade(box: Rect2, depth: float, shade: Color) -> void:
+func _paint_inner_shade(box: Rect2, depth: float, shade: Color, canvas: CanvasItem = self) -> void:
 	var inner := box.grow(-depth)
 	var outer_points := [box.position, Vector2(box.end.x, box.position.y),
 		box.end, Vector2(box.position.x, box.end.y)]
@@ -1625,37 +2494,45 @@ func _paint_inner_shade(box: Rect2, depth: float, shade: Color) -> void:
 	var clear := Color(shade, 0.0)
 	for side in 4:
 		var next := (side + 1) % 4
-		draw_polygon(PackedVector2Array([outer_points[side], outer_points[next], inner_points[next], inner_points[side]]),
+		canvas.draw_polygon(PackedVector2Array([outer_points[side], outer_points[next], inner_points[next], inner_points[side]]),
 			PackedColorArray([shade, shade, clear, clear]))
 
 
-func _paint_preview_grid_cell(box: Rect2, point: Vector2i, preview_cells: Dictionary[Vector2i, bool]) -> void:
+func _paint_preview_grid_cell(box: Rect2, point: Vector2i, preview_cells: Dictionary[Vector2i, bool], canvas: CanvasItem = self) -> void:
 	var corners := [box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]
 	var neighbors := [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 	for side in 4:
 		var ink := PREVIEW_GRID_INK if preview_cells.has(point + neighbors[side]) else GRID_INK
-		draw_line(corners[side], corners[(side + 1) % 4], ink, _unit)
+		canvas.draw_line(corners[side], corners[(side + 1) % 4], ink, _unit)
 
 
-func _paint_fixed_cell(box: Rect2) -> void:
+func _paint_fixed_cell(box: Rect2, canvas: CanvasItem = self) -> void:
+	if _wechat_cell_stamp != null:
+		canvas.draw_texture_rect(_wechat_cell_stamp.get_texture(), Rect2(box.position - Vector2.ONE,
+			Vector2(_wechat_cell_stamp.size) / 2.0), false)
+		return
+	_draw_fixed_cell_to(canvas, box)
+
+
+func _draw_fixed_cell_to(canvas: CanvasItem, box: Rect2) -> void:
 	var plate := StyleBoxFlat.new()
 	plate.bg_color = Color("#946942")
 	plate.border_color = Color("#563d2c")
 	plate.set_border_width_all(maxi(1, roundi(2 * _unit)))
 	plate.set_corner_radius_all(maxi(2, roundi(minf(5.0 * _unit, box.size.x * 0.12))))
-	draw_style_box(plate, box)
+	canvas.draw_style_box(plate, box)
 	var lip := box.position + box.size * Vector2(0.17, 0.14)
-	draw_line(lip, Vector2(box.end.x - box.size.x * 0.17, lip.y), Color("#c99a66"), _unit, true)
+	canvas.draw_line(lip, Vector2(box.end.x - box.size.x * 0.17, lip.y), Color("#c99a66"), _unit, true)
 	for x in [0.22, 0.78]:
 		for y in [0.24, 0.76]:
 			var at := box.position + box.size * Vector2(x, y)
 			var radius := clampf(box.size.x * 0.056, 0.8 * _unit, 2.3 * _unit)
-			draw_circle(at + Vector2(0, 0.6) * _unit, radius, Color("#5f412d"), true, -1, true)
-			draw_circle(at, radius * 0.77, Color("#dcaf77"), true, -1, true)
+			canvas.draw_circle(at + Vector2(0, 0.6) * _unit, radius, Color("#5f412d"), true, -1, true)
+			canvas.draw_circle(at, radius * 0.77, Color("#dcaf77"), true, -1, true)
 	var groove := box.position + box.size * Vector2(0.26, 0.53)
 	var groove_end := Vector2(box.end.x - box.size.x * 0.26, groove.y)
-	draw_line(groove, groove_end, Color("#59402e"), 1.5 * _unit, true)
-	draw_line(groove + Vector2(0, 1.0) * _unit, groove_end + Vector2(0, 1.0) * _unit,
+	canvas.draw_line(groove, groove_end, Color("#59402e"), 1.5 * _unit, true)
+	canvas.draw_line(groove + Vector2(0, 1.0) * _unit, groove_end + Vector2(0, 1.0) * _unit,
 		Color("#d0a374"), 0.8 * _unit, true)
 
 
@@ -1699,10 +2576,10 @@ func _paint_feedback(conflicts: Array[Vector2i]) -> void:
 				Color("#ffdb8a", alpha * 0.82), 2.5 * _unit, true)
 
 
-func _rule_outline(box: Rect2, color: Color) -> void:
+func _rule_outline(box: Rect2, color: Color, canvas: CanvasItem = self) -> void:
 	var corners := [box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]
 	for i in corners.size():
-		draw_dashed_line(corners[i], corners[(i + 1) % corners.size()], color, 1.5 * _unit, 3.5 * _unit, false, true)
+		canvas.draw_dashed_line(corners[i], corners[(i + 1) % corners.size()], color, 1.5 * _unit, 3.5 * _unit, false, true)
 
 
 func _paint_partner(rect: Rect2, index: int, highlighted: bool, preview := false,
@@ -1710,7 +2587,7 @@ func _paint_partner(rect: Rect2, index: int, highlighted: bool, preview := false
 	var pose := attempt.poses[index]
 	var cell := rect.size.x / _piece_extent(index).x
 	Art.draw_partner(self, rect.position, attempt.shape(index, pose.z), cell, attempt.level.pieces[index],
-		highlighted, 0.53 if preview else 1.0, not _uses_cabin_layout(), placement, happy)
+		highlighted, 0.53 if preview else 1.0, int(attempt.level.id) == 1, placement, happy)
 
 
 func _paint_note(valid_placement: bool, blocked: bool) -> void:
@@ -1734,7 +2611,7 @@ func _paint_note(valid_placement: bool, blocked: bool) -> void:
 			_text(message.substr(split + 1), center + Vector2(0, 8) * _unit, 13)
 		else:
 			_text(message, center, 13)
-		_text("收起", _targets[&"Collapse"].get_rect().get_center(), 14)
+		_text("收起", _targets[&"Collapse"].visual_bounds.get_center(), 14)
 	elif attempt.is_full():
 		_text("全员就位", _note.get_center(), 18)
 	else:
@@ -1742,7 +2619,10 @@ func _paint_note(valid_placement: bool, blocked: bool) -> void:
 
 
 func _paint_cabin_note(valid_placement: bool, blocked: bool) -> void:
-	if attempt.is_full() or _note.size.y < 23 * _unit:
+	if attempt.is_full():
+		if not attempt.persisted_clear:
+			draw_texture_rect(PAPER, _note, false)
+			_text("全员就位 · 请重试保存", _note.get_center(), 13)
 		return
 	var title := _notice
 	var detail := _notice_detail
@@ -1761,8 +2641,18 @@ func _paint_cabin_note(valid_placement: bool, blocked: bool) -> void:
 		if _turn_preview.groups.size() > 1 and _turn_press == 1:
 			title = "左舱逆转 · 右舱顺转"
 	elif _hint:
-		title = "看看伙伴能否完整进入转区" if not attempt.cabins.is_empty() else "先观察空位的形状"
-		detail = ""
+		if _hint_note_visible():
+			_paint_hint_note()
+		return
+	elif showing_rules:
+		draw_texture_rect(PAPER, _note, false)
+		var center := _note.get_center() - Vector2(29 * _unit, 0)
+		_text("拖进空格，松手登船", center - Vector2(0, 7.5 * _unit), 13)
+		_text("点选伙伴，再点它正上方的转向钮", center + Vector2(0, 7.5 * _unit), 11)
+		_text("收起", _targets[&"Collapse"].visual_bounds.get_center(), 13)
+		return
+	elif title.is_empty() and _gesture_lamp == "claim":
+		title = "上次指引待领取"
 	elif title.is_empty() and attempt.level.get("clutch", false):
 		title = _lock_label()
 	if title.is_empty():
@@ -1777,6 +2667,87 @@ func _paint_cabin_note(valid_placement: bool, blocked: bool) -> void:
 	else:
 		_text(title, area.get_center() - Vector2(0, 7.5) * _unit, 13)
 		_text(detail, area.get_center() + Vector2(0, 7.5) * _unit, 11, Color("#76563d"))
+
+
+func _cache_hint_layout(key: Array, layout: Dictionary) -> Dictionary:
+	if _hint_layout_cache.size() >= 8:
+		_hint_layout_cache.erase(_hint_layout_cache.keys().front())
+	_hint_layout_cache[key] = layout
+	return layout
+
+
+func _hint_note_layout(message := "") -> Dictionary:
+	var content := _note.grow_individual(-11 * _unit, -3 * _unit, -64 * _unit, -3 * _unit)
+	if message.is_empty():
+		message = _hint_message()
+	# Match the actual 2x raster; 12px is preferred and 11px stays readable.
+	var smallest := maxi(1, roundi(11 * _unit * 2))
+	var preferred := maxi(smallest, roundi(12 * _unit * 2))
+	var key := [message, content, _unit, preferred]
+	if _hint_layout_cache.has(key):
+		return _hint_layout_cache[key]
+	var layout := {}
+	for pixels in range(preferred, smallest - 1, -1):
+		layout = _measure_hint_rows(message, pixels, content)
+		if layout.fits:
+			return _cache_hint_layout(key, layout)
+	# Unexpected copy must not escape the paper or shrink to unreadable type.
+	# The production catalog tests require complete text, so this is only a guard.
+	var shortened := ""
+	for line: Dictionary in layout.lines.slice(0, 2):
+		shortened += line.text
+	while not shortened.is_empty():
+		shortened = shortened.left(-1)
+		layout = _measure_hint_rows(shortened + "…", smallest, content)
+		if layout.fits:
+			return _cache_hint_layout(key, layout)
+	return _cache_hint_layout(key, {"pixels": smallest, "lines": [], "content": content, "fits": true})
+
+
+func _measure_hint_rows(message: String, pixels: int, content: Rect2) -> Dictionary:
+	var rows: Array[String] = [""]
+	for letter in message:
+		var next := rows[-1] + letter
+		if not rows[-1].is_empty() and FONT.get_string_size(next, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x / 2 > content.size.x:
+			rows.append("")
+		rows[-1] += letter
+	# Do not leave terminal punctuation alone on the second row.
+	if rows.size() == 2 and rows[-1] in ["。", "！", "？", "；"]:
+		rows[1] = rows[0].right(2) + rows[1]
+		rows[0] = rows[0].left(-2)
+	var inks: Array[Rect2] = []
+	var height := maxf(0, rows.size() - 1) * 2 * _unit
+	var widest := 0.0
+	for row in rows:
+		var ink := CanvasText.ink_bounds(FONT, row, pixels)
+		ink = Rect2(ink.position / 2, ink.size / 2)
+		inks.append(ink)
+		height += ink.size.y
+		widest = maxf(widest, ink.size.x)
+	var y := content.get_center().y - height / 2
+	var lines: Array[Dictionary] = []
+	for i in rows.size():
+		var ink := inks[i]
+		var baseline := Vector2(content.get_center().x - ink.get_center().x, y - ink.position.y)
+		lines.append({"text": rows[i], "baseline": baseline,
+			"bounds": Rect2(baseline + ink.position, ink.size)})
+		y += ink.size.y + 2 * _unit
+	return {"pixels": pixels, "lines": lines, "content": content,
+		"fits": rows.size() <= 2 and height <= content.size.y and widest <= content.size.x}
+
+
+func _paint_hint_note() -> void:
+	draw_texture_rect(PAPER, _note, false)
+	var close := _targets[&"Collapse"].visual_bounds
+	var face := Rect2(close.position.x + 4 * _unit, _note.position.y + 4 * _unit,
+		close.size.x - 9 * _unit, _note.size.y - 8 * _unit)
+	_paint_note_inset(face, Color("#eed4a8"), Color("#a7865b"))
+	_text("收起", face.get_center(), 12)
+	var layout := _hint_note_layout()
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(0.5, 0.5))
+	for line: Dictionary in layout.lines:
+		draw_string(FONT, line.baseline * 2, line.text, HORIZONTAL_ALIGNMENT_LEFT, -1, layout.pixels, INK)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _paint_rule_sheet(valid_placement: bool, blocked: bool) -> void:
@@ -1801,7 +2772,7 @@ func _paint_rule_sheet(valid_placement: bool, blocked: bool) -> void:
 	var explanation := "移到空格再松手" if blocked else ("放好后，登船人数增加" if valid_placement else "填满船舱即可出发")
 	_text(explanation,
 		Vector2(text_x, y + 16 * _unit), 11, Color("#76563d"), FONT, true)
-	var close := _targets[&"Collapse"].get_rect()
+	var close := _targets[&"Collapse"].visual_bounds
 	var pressed := _targets[&"Collapse"].is_pressed()
 	_paint_note_inset(close, Color("#dabb8d") if pressed else Color("#eed4a8"), Color("#a7865b"))
 	var center := close.get_center()
@@ -1819,23 +2790,29 @@ func _paint_note_inset(box: Rect2, fill: Color, edge: Color) -> void:
 	draw_style_box(style, box)
 
 
-func _paint_capsule(box: Rect2, fill: Color, edge: Color) -> void:
+func _paint_capsule(box: Rect2, fill: Color, edge: Color, canvas: CanvasItem = self) -> void:
 	var style := StyleBoxFlat.new()
 	style.bg_color = fill
 	style.border_color = edge
 	style.set_border_width_all(maxi(1, roundi(_unit)))
 	style.set_corner_radius_all(roundi(box.size.y * 0.5))
-	draw_style_box(style, box)
+	canvas.draw_style_box(style, box)
 
 
 func _paint_tools() -> void:
 	if attempt.is_full():
 		var exit := _targets[&"Return"]
 		if _taking_off:
-			var capsule := exit.get_rect().grow_individual(-7 * _unit, -9 * _unit, -7 * _unit, -9 * _unit)
+			var capsule := exit.visual_bounds.grow_individual(-7 * _unit, -9 * _unit, -7 * _unit, -9 * _unit)
 			var fill := Color("#192e2cd9") if exit.is_pressed() else Color("#233936bc")
 			_paint_capsule(capsule, fill, Color("#b89b737f"))
 			_text(exit.accessibility_name, capsule.get_center(), 14, CREAM)
+			return
+		if not attempt.persisted_clear:
+			for key in [&"RetrySave", &"Return"]:
+				var button := _targets[key]
+				draw_texture_rect_region(LEATHER, button.visual_bounds, LEATHER_PRIMARY)
+				_text(button.accessibility_name, button.visual_bounds.get_center(), 15, CREAM)
 			return
 		var tint := Color("#d5b99e") if exit.is_pressed() else Color.WHITE
 		draw_texture_rect_region(LEATHER, _tools, LEATHER_PRIMARY, tint)
@@ -1844,7 +2821,7 @@ func _paint_tools() -> void:
 	draw_texture_rect_region(LEATHER, _edit_tools, LEATHER_BASE, Color("#d2c9bd"))
 	for key in TOOL_KEYS:
 		var button := _targets[key]
-		var box := button.get_rect()
+		var box := button.visual_bounds
 		var pressed := button.is_pressed() and not button.disabled
 		var center := box.get_center() + Vector2(0, 1.5 * _unit if pressed else 0.0)
 		var icon := center - Vector2(0, 9) * _unit
@@ -1858,25 +2835,28 @@ func _paint_tools() -> void:
 				Vector2(box.position.x, box.end.y - 10 * _unit), Color("#dfb68d84"), _unit, true)
 		var ink := Color("#edcba7") if button.disabled else CREAM
 		if key == &"Hint":
-			draw_texture_rect_region(LEATHER, Rect2(icon - Vector2(7, 10) * _unit,
-				Vector2(14, 20) * _unit), LEATHER_LANTERN, Color("#bc9675a6") if button.disabled else Color.WHITE)
+			if _gesture_lamp.is_empty():
+				draw_texture_rect_region(LEATHER, Rect2(icon - Vector2(7, 10) * _unit,
+					Vector2(14, 20) * _unit), LEATHER_LANTERN, Color("#bc9675a6") if button.disabled else Color.WHITE)
+			elif pressed:
+				_gesture_lamp_canvas.queue_redraw()
 		else:
 			_paint_tool_icon(icon, false, button.disabled)
-		_text(button.accessibility_name, center + Vector2(0, 12) * _unit, 15, ink)
+		_text("提示" if key == &"Hint" else button.accessibility_name, center + Vector2(0, 12) * _unit, 15, ink)
 
 
 func _paint_rotate_control() -> void:
 	var button := _targets[&"Rotate"]
 	if not button.visible:
 		return
-	var at := button.get_rect().get_center()
+	var at := button.visual_bounds.get_center()
 	var link := _rotate_anchor - at
 	var radius := 15.0 * _unit
-	draw_line(at + link.normalized() * radius, at + link.limit_length(28.0 * _unit),
+	draw_line(at + link.normalized() * radius, _rotate_anchor,
 		Color("#d6ac75"), 1.5 * _unit, true)
-	draw_circle(at + Vector2(0, 2) * _unit, radius, Color("#512d1980"), true, -1, true)
-	draw_circle(at, radius, Color("#d2a36b") if button.is_pressed() else Color("#b58d59"), true, -1, true)
-	draw_circle(at, 13.5 * _unit, Color("#263d37") if button.is_pressed() else Color("#354d46"), true, -1, true)
+	_draw_disk(at + Vector2(0, 2) * _unit, radius, Color("#512d1980"), true, -1, true)
+	_draw_disk(at, radius, Color("#d2a36b") if button.is_pressed() else Color("#b58d59"), true, -1, true)
+	_draw_disk(at, 13.5 * _unit, Color("#263d37") if button.is_pressed() else Color("#354d46"), true, -1, true)
 	_paint_tool_icon(at, true, false)
 
 
@@ -1900,11 +2880,85 @@ func _paint_tool_icon(at: Vector2, rotate: bool, disabled: bool) -> void:
 		draw_polyline(points, copper, 1.8 * _unit, true)
 
 
-func _text(label: String, at: Vector2, font_size: int, color: Color = INK, font: Font = FONT,
-		align_left := false) -> void:
+func _text(label: String, at: Vector2, font_size: int, color: Color = INK, font: Font = null,
+		align_left := false, canvas: CanvasItem = self) -> void:
+	if font == null:
+		font = FONT
 	var pixels := maxi(2, roundi(font_size * _unit * 2))
 	var x := 0.0 if align_left else -font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x / 2.0
 	var baseline := (font.get_ascent(pixels) - font.get_descent(pixels)) / 2.0
-	draw_set_transform(at, 0.0, Vector2(0.5, 0.5))
-	draw_string(font, Vector2(x, baseline), label, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, color)
-	draw_set_transform(Vector2.ZERO)
+	canvas.draw_set_transform(at, 0.0, Vector2(0.5, 0.5))
+	canvas.draw_string(font, Vector2(x, baseline), label, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, color)
+	canvas.draw_set_transform(Vector2.ZERO)
+
+
+func _exit_tree() -> void:
+	if WechatPlatform.is_wechat():
+		Art.release_wechat_textures()
+
+
+func wechat_has_motion() -> bool:
+	return _taking_off or _drag >= 0 or _page_track or _turn_press >= 0 or _feedback_motion.is_playing() \
+		or (_page_animation != null and _page_animation.is_running()) or (_gesture_paint.visible and _gesture_paint.is_processing()) \
+		or (not _reduced and not _gesture_page_pause.is_stopped())
+
+
+func wechat_begin_fabric(value: RefCounted, keep_current := false) -> int:
+	return Art.begin_wechat_fabric_warm(value, keep_current)
+
+
+func wechat_step_fabric() -> bool:
+	return Art.step_wechat_fabric_warm()
+
+
+func wechat_park_fabric() -> int:
+	return Art.park_wechat_fabric()
+
+
+var _wechat_cell_stamp: SubViewport
+var _wechat_cell_canvas: Node2D
+var _wechat_cell_bounds := Vector2.ZERO
+var _wechat_cell_unit := 0.0
+var _wechat_disk: GradientTexture2D
+
+
+func _wechat_resize_cell_stamp() -> void:
+	if not _uses_cabin_layout() or attempt.level.board.size() == int(attempt.level.width) * int(attempt.level.height):
+		return
+	var extent := Vector2.ONE * (_cell() - 3.6 * _unit)
+	if extent == _wechat_cell_bounds and _unit == _wechat_cell_unit:
+		return
+	_wechat_cell_bounds = extent
+	_wechat_cell_unit = _unit
+	if _wechat_cell_stamp == null:
+		_wechat_cell_stamp = SubViewport.new()
+		_wechat_cell_stamp.disable_3d = true
+		_wechat_cell_stamp.transparent_bg = true
+		add_child(_wechat_cell_stamp)
+		_wechat_cell_canvas = Node2D.new()
+		_wechat_cell_canvas.scale = Vector2.ONE * 2.0
+		_wechat_cell_stamp.add_child(_wechat_cell_canvas)
+		_wechat_cell_canvas.draw.connect(func():
+			_draw_fixed_cell_to(_wechat_cell_canvas, Rect2(Vector2.ONE, _wechat_cell_bounds)))
+	_wechat_cell_stamp.size = Vector2i((extent * 2.0).ceil()) + Vector2i(4, 4)
+	_wechat_cell_canvas.queue_redraw()
+	_wechat_cell_stamp.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+func _draw_disk(at: Vector2, radius: float, ink: Color, filled := true, width := -1.0, antialiased := true, canvas: CanvasItem = self) -> void:
+	if not filled or not WechatPlatform.is_wechat():
+		canvas.draw_circle(at, radius, ink, filled, width, antialiased)
+		return
+	if _wechat_disk == null:
+		var edge := Gradient.new()
+		edge.offsets = PackedFloat32Array([0.0, 0.95, 1.0])
+		edge.colors = PackedColorArray([Color.WHITE, Color.WHITE, Color(1, 1, 1, 0)])
+		_wechat_disk = GradientTexture2D.new()
+		_wechat_disk.width = 128
+		_wechat_disk.height = 128
+		_wechat_disk.gradient = edge
+		_wechat_disk.fill = GradientTexture2D.FILL_RADIAL
+		_wechat_disk.fill_from = Vector2(0.5, 0.5)
+		_wechat_disk.fill_to = Vector2(1.0, 0.5)
+	var extent := Vector2.ONE * radius / 0.975
+	canvas.draw_texture_rect(_wechat_disk, Rect2(at - extent, extent * 2.0), false, ink)

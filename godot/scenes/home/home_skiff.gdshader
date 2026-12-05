@@ -94,10 +94,10 @@ void fragment() {
 		painted.rgb = mix(painted.rgb, vec3(24.0, 43.0, 69.0) / 255.0 * painted.a, shadow);
 		vec2 mask_uv = (stage_position / vec2(942.0 / 720.0, 1670.0 / 1280.0) - vec2(250.0, 545.0)) / vec2(430.0, 390.0);
 		if (all(greaterThanEqual(mask_uv, vec2(0.0))) && all(lessThanEqual(mask_uv, vec2(1.0)))) {
-			mask = texture(return_mask, mask_uv).a;
+			mask = texture(return_mask, mask_uv).r;
 		}
 	} else {
-		mask = texture(water_mask, stage_position / vec2(942.0, 1670.0)).a;
+		mask = texture(water_mask, stage_position / vec2(942.0, 1670.0)).r;
 	}
 	COLOR = vec4(painted.rgb / max(painted.a, 0.00001), painted.a * mask) * canvas_tint;
 }

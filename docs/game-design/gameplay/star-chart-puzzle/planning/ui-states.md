@@ -1,8 +1,20 @@
 # 拼合星图 · 界面与状态速查
 
+> **早期网页／独立试玩资料。** 本页保留旧 22 题、三级入口、弹窗及商业事务的设计与验证背景；当前原生客户端为 J01–J30，纯净原位覆图、纯视觉提示→主动显示一步及暂停商业阶梯以[现行玩法说明](../README.md)和[交互契约](interaction-contract.md)为准。本页旧图及浏览器结果不构成本轮 Godot 验收。
+
 [策划索引](README.md) · [产品 PRD](PRD.md) · [交互契约](interaction-contract.md) · [生成器](../../../../../demo/tools/star-chart-puzzle-planning/README.md) · [manifest](lowfi-manifest.json)
 
 本页把界面语义映射到专项文档、图稿和真实状态。`j04-*` 等 ID 来自 `design-data.mjs`；`commercial-*`、`completion-*` 和 `session-*` 来自 `design-transactions.mjs` 的事务场景。图稿是静态目标，不能据此宣称运行、宿主或真人验收。
+
+## 现行候选区状态（Godot 已接入）
+
+| 条件 | 纸面右上 | 候选下方浅纸常驻提示 |
+| --- | --- | --- |
+| 全部放得下 | 空白，无页点露边 | 剩余整组水平居中，每片实际上下外缘对齐整块纸面垂直中线、片尺不变；「- 拖拼片入图框 -」。 |
+| 多页首页／中页／末页 | 从首屏起始终显示只读圆点，当前页实心深色，其余点清晰；整颗避开框、铜边、铆钉、铭牌和拼片 | 「- 拖拼片入图框，横滑翻页 -」；首末端只露真实邻件。 |
+| 选中、旋转或短时纠错 | 页点保持原位 | 常驻操作提示不隐藏、不被覆盖；拼片实形中线保持在整块纸面的中线，随片旋钮在选中片正上方固定且不画引线，连续点击不跳位、拖起收起，纠错使用顶部目标签反馈行。 |
+
+[双尺寸专项图与证据边界](godot-board-draft/README.md) · [选片与上置旋钮](piece-controls/piece-controls.md#现行-godot-操作) · [四站共用规则](../../../shared/gameplay-ui-master/candidate-trays.md) · [原生候选区验收](../../../../review/gameplay/star-chart-puzzle/godot/candidate-tray.md)。实际输入已覆盖点旋钮／点已选片交替连转和拖起收钮；实体微信仍待验。下面状态 ID 与图稿属于早期网页设计，不能覆盖本节已采纳规则。
 
 ## 1. 主界面与输入
 

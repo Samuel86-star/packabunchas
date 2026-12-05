@@ -1,0 +1,456 @@
+{
+  "id": "signal:09",
+  "localId": "S09",
+  "title": "一张中枢，三条路",
+  "difficulty": "D3",
+  "rulesVersion": 1,
+  "levelVersion": 1,
+  "deck": {
+    "A": [
+      1,
+      5,
+      4,
+      1,
+      4,
+      1
+    ],
+    "B": [
+      0,
+      2,
+      2,
+      1,
+      1,
+      5
+    ],
+    "C": [
+      0,
+      2,
+      2,
+      3,
+      0,
+      2
+    ],
+    "D": [
+      4,
+      1,
+      5,
+      4,
+      2,
+      5
+    ],
+    "E": [
+      2,
+      5,
+      4,
+      2,
+      2,
+      2
+    ],
+    "F": [
+      3,
+      5,
+      0,
+      3,
+      5,
+      3
+    ],
+    "G": [
+      0,
+      1,
+      1,
+      0,
+      1,
+      1
+    ],
+    "H": [
+      1,
+      3,
+      3,
+      1,
+      1,
+      1
+    ],
+    "I": [
+      0,
+      4,
+      0,
+      0,
+      0,
+      1
+    ]
+  },
+  "initialPoses": {
+    "I": {
+      "x": 5,
+      "y": 1,
+      "r": 1
+    }
+  },
+  "expectedTopology": "balanced-three-branch-tree",
+  "witness": [
+    {
+      "type": "rotate",
+      "id": "G"
+    },
+    {
+      "type": "place",
+      "id": "G",
+      "x": 4,
+      "y": 3
+    },
+    {
+      "type": "place",
+      "id": "A",
+      "x": 2,
+      "y": 2
+    },
+    {
+      "type": "place",
+      "id": "B",
+      "x": 2,
+      "y": -1
+    },
+    {
+      "type": "place",
+      "id": "C",
+      "x": 2,
+      "y": -4
+    },
+    {
+      "type": "place",
+      "id": "D",
+      "x": 2,
+      "y": 5
+    },
+    {
+      "type": "place",
+      "id": "E",
+      "x": 2,
+      "y": 8
+    },
+    {
+      "type": "read"
+    }
+  ],
+  "extraReplays": [],
+  "counterexamples": [
+    {
+      "id": "six-card-third-branch-blocked",
+      "actions": [
+        {
+          "type": "return",
+          "id": "I"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 2,
+          "y": 2
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 2,
+          "y": -1
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 2,
+          "y": -4
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 2,
+          "y": 5
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 2,
+          "y": 8
+        },
+        {
+          "type": "rotate",
+          "id": "H"
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 4,
+          "y": 3
+        },
+        {
+          "type": "read"
+        }
+      ],
+      "expected": {
+        "layer": "quantity",
+        "count": 6,
+        "badSeams": 0,
+        "connected": true
+      },
+      "recovery": [
+        {
+          "type": "return",
+          "id": "H"
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": 4,
+          "y": 3
+        },
+        {
+          "type": "place",
+          "id": "I",
+          "x": 5,
+          "y": 1
+        },
+        {
+          "type": "read"
+        }
+      ]
+    },
+    {
+      "id": "false-hub-one-match",
+      "actions": [
+        {
+          "type": "place",
+          "id": "B",
+          "x": 2,
+          "y": -1
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 20,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 2,
+          "y": 5
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 2,
+          "y": 8
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": 4,
+          "y": 3
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "x": 0,
+          "y": -2
+        },
+        {
+          "type": "read"
+        }
+      ],
+      "expected": {
+        "layer": "symbol",
+        "count": 7,
+        "badSeams": 1,
+        "connected": false,
+        "pair": [
+          "B",
+          "F"
+        ],
+        "contacts": 2,
+        "matches": 1
+      },
+      "recovery": [
+        {
+          "type": "return",
+          "id": "F"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 2,
+          "y": 2
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 2,
+          "y": -4
+        },
+        {
+          "type": "read"
+        }
+      ]
+    }
+  ],
+  "discards": [
+    {
+      "id": "H",
+      "role": "dead-end",
+      "pair": [
+        "A",
+        "H"
+      ],
+      "actions": [
+        {
+          "type": "return",
+          "id": "I"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 2,
+          "y": 2
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 2,
+          "y": -1
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 2,
+          "y": -4
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 2,
+          "y": 5
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 2,
+          "y": 8
+        },
+        {
+          "type": "rotate",
+          "id": "H"
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 4,
+          "y": 3
+        }
+      ],
+      "contacts": 2,
+      "matches": 2
+    },
+    {
+      "id": "F",
+      "role": "first-pair",
+      "pair": [
+        "B",
+        "F"
+      ],
+      "actions": [
+        {
+          "type": "place",
+          "id": "B",
+          "x": 2,
+          "y": -1
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 20,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 2,
+          "y": 5
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 2,
+          "y": 8
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": 4,
+          "y": 3
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "x": 0,
+          "y": -2
+        }
+      ],
+      "contacts": 2,
+      "matches": 1
+    }
+  ],
+  "opening": {
+    "anchorIds": null,
+    "authorFirstId": "G"
+  },
+  "hints": {
+    "observe": "从已放好的纸卡沿接缝向内看，再数中间能伸出几条支路。",
+    "relation": "三条枝每条都要容纳两张卡；H 虽能贴住中枢，却让第三枝没有第七张。",
+    "action": "G 顺转放(4,3)，A 放(2,2)，补 B–C 与 D–E，保留 I 与 G 的双格接缝。"
+  },
+  "evidence": {
+    "status": "candidate",
+    "solvability": "witness",
+    "necessity": "balanced-three-branch-proven",
+    "optimality": "unproven",
+    "humanPlaytest": "not-run",
+    "visual": "not-run"
+  },
+  "evidenceBoundary": "原始 rules.extensions 从九卡任意单卡和四朝向出发，预置全部可拆，按平移归一化自然耗尽；所有七卡合法终局均排除最大度<3及中枢直接接一张短叶。F 的侧向假中枢反例 B–F 两格首格匹配、次格不同；C 移至独立位置以避免长度错误掩盖符号诊断。作者首步次步3，另两首步各4，严格逐首步2–3仍不满足。未证明唯一解、最优或真人理解。",
+  "viewportCheck": {
+    "width": 320,
+    "height": 568,
+    "boardWidth": 280,
+    "boardHeight": 254,
+    "trayPageSize": 3,
+    "initialAnchorIds": [
+      "I"
+    ]
+  }
+}

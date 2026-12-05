@@ -1,0 +1,499 @@
+{
+  "localId": "ch4-c22",
+  "title": "多一格，也买不到绕弯",
+  "levelVersion": 1,
+  "rulesVersion": "godot/source/starport-convoy/model.js@d7a53219",
+  "evidenceBoundary": "Node真实模型功能证据；真人、视觉与Godot原生验收未运行。",
+  "optimality": "unproven",
+  "human": "not-run",
+  "w": 5,
+  "h": 5,
+  "ships": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 2
+    },
+    {
+      "id": "b",
+      "x": 1,
+      "y": 0
+    }
+  ],
+  "order": [
+    "a",
+    "b"
+  ],
+  "exit": {
+    "x": 4,
+    "y": 2
+  },
+  "blocks": [
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      3
+    ],
+    [
+      4,
+      3
+    ],
+    [
+      0,
+      4
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      4
+    ]
+  ],
+  "fixed": {
+    "0,2": 2,
+    "1,2": 10,
+    "3,2": 10,
+    "4,2": 8
+  },
+  "junctions": {
+    "2,2": {
+      "inputs": [
+        "W",
+        "N"
+      ],
+      "output": "E"
+    }
+  },
+  "initial": {},
+  "budget": 4,
+  "routes": [
+    {
+      "id": "recover-a-fixed",
+      "cells": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "recover-b-direct-follow",
+      "cells": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ]
+      ]
+    }
+  ],
+  "arrivalTicks": {
+    "a": 4,
+    "b": 5
+  },
+  "counterexamples": [
+    {
+      "id": "one-extra-cell-broken",
+      "phase": "simulate",
+      "routes": [
+        {
+          "id": "recover-a-fixed",
+          "cells": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        },
+        {
+          "id": "recover-b-one-cell-stub",
+          "cells": [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ]
+        }
+      ],
+      "result": {
+        "code": "broken",
+        "tick": 4,
+        "cells": [
+          [
+            3,
+            1
+          ]
+        ],
+        "attempts": [
+          {
+            "id": "a",
+            "from": [
+              3,
+              2
+            ],
+            "to": [
+              4,
+              2
+            ],
+            "dir": "E"
+          }
+        ],
+        "frames": 4,
+        "arrivals": []
+      },
+      "recovery": {
+        "operations": [
+          {
+            "id": "remove-2,1",
+            "cells": [
+              [
+                2,
+                1
+              ]
+            ],
+            "erase": true
+          },
+          {
+            "id": "remove-3,1",
+            "cells": [
+              [
+                3,
+                1
+              ]
+            ],
+            "erase": true
+          },
+          {
+            "id": "recover-a-fixed",
+            "cells": [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                4,
+                2
+              ]
+            ]
+          },
+          {
+            "id": "recover-b-direct-follow",
+            "cells": [
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                4,
+                2
+              ]
+            ]
+          }
+        ],
+        "arrivalTicks": {
+          "a": 4,
+          "b": 5
+        }
+      }
+    },
+    {
+      "id": "greedy-independent-branch",
+      "phase": "budget",
+      "greedy": true,
+      "routes": [
+        {
+          "id": "recover-a-fixed",
+          "cells": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        },
+        {
+          "id": "recover-b-independent-plus2",
+          "cells": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        }
+      ],
+      "result": {
+        "code": "budget",
+        "tick": 0,
+        "cells": [],
+        "attempts": [],
+        "frames": 0,
+        "arrivals": []
+      },
+      "evidence": {
+        "greedyUsedCells": 5
+      },
+      "recovery": {
+        "operations": [
+          {
+            "id": "recover-a-fixed",
+            "cells": [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                4,
+                2
+              ]
+            ]
+          },
+          {
+            "id": "recover-b-direct-follow",
+            "cells": [
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                4,
+                2
+              ]
+            ]
+          }
+        ],
+        "arrivalTicks": {
+          "a": 4,
+          "b": 5
+        }
+      }
+    }
+  ],
+  "hints": [
+    "L1：先数正解实际占格，再注意预算只是上限。",
+    "L2：有效绕弯成对增加格数；单独一格侧巷不能改变奇偶，只会断路。",
+    "L3：B 向右再向下接北口，剩下的一格不用花。"
+  ],
+  "evidence": {
+    "solutionUsedCells": 3,
+    "minimum": "unproven",
+    "pathCounts": {
+      "a": 1,
+      "b": 3
+    },
+    "pathLengths": {
+      "a": [
+        4
+      ],
+      "b": [
+        5,
+        7
+      ]
+    },
+    "antiSkip": "verifier 断言成功成本严格等于 budget-1；一格侧巷在 4/4 内 broken，独立长路 5 格 budget 拒绝，三类结果不可互相替代。",
+    "viewport": {
+      "width": 320,
+      "height": 568,
+      "cell": 44,
+      "boardWidth": 220,
+      "boardHeight": 220,
+      "scaling": "none",
+      "panning": "none",
+      "status": "self-check"
+    }
+  }
+}

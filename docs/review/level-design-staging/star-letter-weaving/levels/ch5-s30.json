@@ -1,0 +1,654 @@
+{
+  "id": "signal:30",
+  "localId": "S30",
+  "title": "同一封讯，树与环都成立",
+  "difficulty": "D3",
+  "rulesVersion": 1,
+  "levelVersion": 1,
+  "deck": {
+    "A": [
+      2,
+      3,
+      1,
+      3,
+      3,
+      1
+    ],
+    "B": [
+      1,
+      2,
+      2,
+      4,
+      5,
+      4
+    ],
+    "C": [
+      4,
+      0,
+      2,
+      4,
+      4,
+      1
+    ],
+    "D": [
+      4,
+      3,
+      1,
+      1,
+      5,
+      2
+    ],
+    "E": [
+      4,
+      0,
+      2,
+      2,
+      4,
+      5
+    ],
+    "F": [
+      3,
+      5,
+      5,
+      1,
+      4,
+      0
+    ],
+    "G": [
+      0,
+      2,
+      5,
+      3,
+      3,
+      5
+    ],
+    "H": [
+      1,
+      2,
+      2,
+      1,
+      4,
+      4
+    ],
+    "I": [
+      5,
+      5,
+      5,
+      3,
+      1,
+      3
+    ]
+  },
+  "initialPoses": {
+    "A": {
+      "x": 4,
+      "y": 6,
+      "r": 1
+    },
+    "I": {
+      "x": 1,
+      "y": 6,
+      "r": 3
+    }
+  },
+  "expectedTopology": "tree-or-ring",
+  "witness": [
+    {
+      "type": "rotate",
+      "id": "G"
+    },
+    {
+      "type": "rotate",
+      "id": "G"
+    },
+    {
+      "type": "rotate",
+      "id": "G"
+    },
+    {
+      "type": "place",
+      "id": "G",
+      "x": 0,
+      "y": 4
+    },
+    {
+      "type": "rotate",
+      "id": "F"
+    },
+    {
+      "type": "rotate",
+      "id": "F"
+    },
+    {
+      "type": "rotate",
+      "id": "F"
+    },
+    {
+      "type": "place",
+      "id": "F",
+      "x": 1,
+      "y": 2
+    },
+    {
+      "type": "rotate",
+      "id": "C"
+    },
+    {
+      "type": "rotate",
+      "id": "C"
+    },
+    {
+      "type": "rotate",
+      "id": "C"
+    },
+    {
+      "type": "place",
+      "id": "C",
+      "x": 4,
+      "y": 2
+    },
+    {
+      "type": "rotate",
+      "id": "D"
+    },
+    {
+      "type": "rotate",
+      "id": "D"
+    },
+    {
+      "type": "rotate",
+      "id": "D"
+    },
+    {
+      "type": "place",
+      "id": "D",
+      "x": 5,
+      "y": 0
+    },
+    {
+      "type": "rotate",
+      "id": "B"
+    },
+    {
+      "type": "rotate",
+      "id": "B"
+    },
+    {
+      "type": "rotate",
+      "id": "B"
+    },
+    {
+      "type": "place",
+      "id": "B",
+      "x": 6,
+      "y": -2
+    },
+    {
+      "type": "read"
+    }
+  ],
+  "extraReplays": [
+    {
+      "id": "same-seven-ring",
+      "actions": [
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": 0,
+          "y": 4
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 4,
+          "y": 2
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 5,
+          "y": 0
+        },
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 5,
+          "y": 4
+        },
+        {
+          "type": "read"
+        }
+      ]
+    }
+  ],
+  "counterexamples": [
+    {
+      "id": "ring-closing-side-seam",
+      "actions": [
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": 0,
+          "y": 4
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 4,
+          "y": 2
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 5,
+          "y": 0
+        },
+        {
+          "type": "rotate",
+          "id": "H"
+        },
+        {
+          "type": "rotate",
+          "id": "H"
+        },
+        {
+          "type": "rotate",
+          "id": "H"
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 5,
+          "y": 4
+        },
+        {
+          "type": "read"
+        }
+      ],
+      "expected": {
+        "layer": "symbol",
+        "count": 7,
+        "badSeams": 1,
+        "connected": true,
+        "pair": [
+          "C",
+          "H"
+        ],
+        "contacts": 2,
+        "matches": 1
+      },
+      "recovery": [
+        {
+          "type": "return",
+          "id": "H"
+        },
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 6,
+          "y": -2
+        },
+        {
+          "type": "read"
+        }
+      ]
+    }
+  ],
+  "discards": [
+    {
+      "id": "E",
+      "role": "dead-end",
+      "pair": [
+        "F",
+        "E"
+      ],
+      "actions": [
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": 0,
+          "y": 4
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 5,
+          "y": 4
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 4,
+          "y": 2
+        }
+      ],
+      "contacts": 2,
+      "matches": 2
+    },
+    {
+      "id": "H",
+      "role": "side-seam",
+      "pair": [
+        "C",
+        "H"
+      ],
+      "mainPair": [
+        "A",
+        "H"
+      ],
+      "actions": [
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": 0,
+          "y": 4
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 4,
+          "y": 2
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 5,
+          "y": 0
+        },
+        {
+          "type": "rotate",
+          "id": "H"
+        },
+        {
+          "type": "rotate",
+          "id": "H"
+        },
+        {
+          "type": "rotate",
+          "id": "H"
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 5,
+          "y": 4
+        }
+      ],
+      "contacts": 2,
+      "matches": 1,
+      "mainContacts": 2,
+      "mainMatches": 2
+    }
+  ],
+  "opening": {
+    "anchorIds": [
+      "A",
+      "I"
+    ],
+    "authorFirstId": "G"
+  },
+  "hints": {
+    "observe": "比较同一组 A、B、C、D、F、G、I 在两种排布中的接缝数。",
+    "relation": "六缝树与七缝含环图都可译读；预期拓扑不是隐藏门槛。",
+    "action": "树把 B 放到 D 的上方；环把同一 B 移到 A 与 C 之间，两种都主动译读。"
+  },
+  "evidence": {
+    "status": "candidate",
+    "solvability": "witness",
+    "necessity": "unproven",
+    "optimality": "unproven",
+    "humanPlaytest": "not-run"
+  },
+  "evidenceBoundary": "真实规则回放证明作者见证可解；弃牌死路只覆盖所记录的六张陷阱态及仅新增卡的扩展。未证明最短步数、唯一牌组、唯一拓扑或真人理解。空纸首对的完整枚举与设计锚点预算分别报告。",
+  "viewportCheck": {
+    "width": 320,
+    "height": 568,
+    "boardWidth": 280,
+    "boardHeight": 254,
+    "trayPageSize": 3,
+    "initialAnchorIds": [
+      "A",
+      "I"
+    ]
+  }
+}

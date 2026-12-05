@@ -1,0 +1,38 @@
+{
+  "localId": "ch1-b02",
+  "id": "bridge:02",
+  "rulesVersion": "bridge-voxel-1",
+  "revision": 1,
+  "bounds": [3, 3, 2],
+  "routes": [
+    {"key": "lower", "z": 0, "start": [1, 0], "end": [1, 2], "solid": false},
+    {"key": "upper", "z": 1, "start": [0, 1], "end": [2, 1], "solid": true}
+  ],
+  "pieces": {"A": [[0, 0, 0], [0, 0, 1], [0, 1, 0], [0, 2, 0]], "B": [[0, 0, 0], [0, 0, 1], [0, 1, 1], [0, 2, 1]]},
+  "initial": {"poses": {"A": {"x": 0, "y": 0, "z": 0}}, "turns": {"A": 0, "B": 0}},
+  "title": "转过来的屋檐",
+  "difficulty": "D2",
+  "optimal": "unproven",
+  "humanPlaytest": "not-run",
+  "witness": [
+    {"type": "rotate", "id": "B", "axis": "Z"},
+    {"type": "place", "id": "B", "x": 0, "y": 1, "z": 0},
+    {"type": "trial"}
+  ],
+  "counterexample": {
+    "actions": [{"type": "place", "id": "B", "x": 2, "y": 0, "z": 0}, {"type": "trial"}],
+    "recovery": [
+      {"type": "return", "id": "B"},
+      {"type": "rotate", "id": "B", "axis": "Z"},
+      {"type": "place", "id": "B", "x": 0, "y": 1, "z": 0},
+      {"type": "trial"}
+    ]
+  },
+  "hints": {
+    "observation": "看看托盘里屋檐的长边。",
+    "relation": "屋檐横过来，连着的脚也会跟着换边。",
+    "stepText": "先轻点托盘里长屋檐的顶面，平转一次。",
+    "action": {"type": "rotate", "id": "B", "axis": "Z"}
+  },
+  "hintScope": "initial-state-only"
+}

@@ -36,6 +36,8 @@ static func _terminal(level: Dictionary, p: Vector2i) -> bool:
 
 
 static func _fixed_mask(level: Dictionary, key: String) -> int:
+	if level.get("stops", {}).has(key):
+		return level.stops[key]
 	if level.junctions.has(key):
 		var j: Dictionary = level.junctions[key]
 		return (1 << NAMES.find(j.inputs[0])) | (1 << NAMES.find(j.inputs[1])) | (1 << NAMES.find(j.output))
@@ -56,20 +58,32 @@ static func _reject(tracks: Dictionary, code: String, reason: String, cell: Arra
 
 
 static func validate_tracks(level: Dictionary, tracks: Dictionary) -> Dictionary:
-	for key in tracks:
+	var stops: Variant = level.get("stops", {})
+	if not stops is Dictionary:
+		return _reject(tracks, "invalid", "停靠台格式无效")
+	for key in stops:
 		if not key is String:
-			return _reject(tracks, "invalid", "轨道坐标无效")
+			return _reject(tracks, "invalid", "停靠台格式无效")
 		var parts: PackedStringArray = key.split(",")
 		if parts.size() != 2 or not parts[0].is_valid_int() or not parts[1].is_valid_int():
-			return _reject(tracks, "invalid", "轨道坐标无效")
+			return _reject(tracks, "invalid", "停靠台格式无效")
+		var p := Vector2i(int(parts[0]), int(parts[1]))
+		if _key(p) != key or not _inside(level, p) or _pair(p) in level.blocks or _terminal(level, p) or level.junctions.has(key) or not stops[key] is int or stops[key] not in [5, 10] or (level.fixed.has(key) and level.fixed[key] != stops[key]):
+			return _reject(tracks, "invalid", "停靠台格式无效")
+	for key in tracks:
+		if not key is String:
+			return _reject(tracks, "invalid", "这里不能铺轨。")
+		var parts: PackedStringArray = key.split(",")
+		if parts.size() != 2 or not parts[0].is_valid_int() or not parts[1].is_valid_int():
+			return _reject(tracks, "invalid", "这里不能铺轨。")
 		var p := Vector2i(int(parts[0]), int(parts[1]))
 		var mask: Variant = tracks[key]
 		if _key(p) != key or not _inside(level, p) or _pair(p) in level.blocks or _fixed_mask(level, key) != 0 or not mask is int or mask < 1 or mask > 15:
-			return _reject(tracks, "invalid", "轨道位置或端口无效", _pair(p))
+			return _reject(tracks, "invalid", "这里不能铺轨。", _pair(p))
 		if _degree(mask) > (1 if _terminal(level, p) else 2):
-			return _reject(tracks, "degree", "这个格子的接口已满", _pair(p))
+			return _reject(tracks, "degree", "这里接不下啦。", _pair(p))
 	if level.budget != null and tracks.size() > level.budget:
-		return _reject(tracks, "budget", "轨道格数超过预算")
+		return _reject(tracks, "budget", "轨道不够用啦。")
 	return {"ok": true}
 
 
@@ -78,7 +92,7 @@ static func apply_stroke(level: Dictionary, tracks: Dictionary, cells: Array, er
 	if not valid.ok:
 		return valid
 	if cells.is_empty():
-		return _reject(tracks, "stroke", "请划过相邻格")
+		return _reject(tracks, "stroke", "从这格划到旁边一格。")
 	var seen := {}
 	var next := tracks.duplicate()
 	var previous := Vector2i.ZERO
@@ -86,13 +100,13 @@ static func apply_stroke(level: Dictionary, tracks: Dictionary, cells: Array, er
 		var p := _point(cells[i])
 		var key := _key(p)
 		if not _inside(level, p) or _pair(p) in level.blocks:
-			return _reject(tracks, "blocked", "不能在此处改轨", _pair(p))
+			return _reject(tracks, "blocked", "这里不能铺轨。", _pair(p))
 		if seen.has(p) or (i > 0 and STEPS.find(p - previous) == -1):
-			return _reject(tracks, "stroke", "轨道须相邻且不能自交", _pair(p))
+			return _reject(tracks, "stroke", "这一笔已经划过这里啦。" if seen.has(p) else "要一格一格连着划。", _pair(p))
 		seen[p] = true
 		if erase:
-			if _fixed_mask(level, key) or _terminal(level, p):
-				return _reject(tracks, "fixed", "固定设施不可拆除", _pair(p))
+			if _fixed_mask(level, key):
+				return _reject(tracks, "fixed", "汇口拆不掉哦。" if level.junctions.has(key) else "停靠台拆不掉哦。" if level.get("stops", {}).has(key) else "旧轨拆不掉哦。", _pair(p))
 			next.erase(key)
 			for d in 4:
 				var neighbor := _key(p + STEPS[d])
@@ -108,11 +122,11 @@ static func apply_stroke(level: Dictionary, tracks: Dictionary, cells: Array, er
 				var fixed := _fixed_mask(level, ek)
 				if fixed:
 					if not (fixed & bit):
-						return _reject(tracks, "fixed", "固定轨道没有这个接口", _pair(endpoint))
+						return _reject(tracks, "fixed", "从另一边接过来试试。", _pair(endpoint))
 					continue
 				var mask := int(next.get(ek, 0)) | bit
 				if _degree(mask) > (1 if _terminal(level, endpoint) else 2):
-					return _reject(tracks, "degree", "这个格子的接口已满", _pair(endpoint))
+					return _reject(tracks, "degree", "这里接不下啦。", _pair(endpoint))
 				next[ek] = mask
 				if level.budget != null and next.size() > level.budget:
 					# The pointer may continue past the first over-budget cell.
@@ -123,7 +137,7 @@ static func apply_stroke(level: Dictionary, tracks: Dictionary, cells: Array, er
 						var qk := _key(q)
 						if _inside(level, q) and _pair(q) not in level.blocks and not _fixed_mask(level, qk):
 							projected[qk] = true
-					return _reject(tracks, "budget", "轨道格数超过预算", _pair(endpoint), projected.size())
+					return _reject(tracks, "budget", "轨道不够用啦。", _pair(endpoint), projected.size())
 		previous = p
 	return {"ok": true, "tracks": next, "changed": next != tracks, "cell": [], "projected": next.size(), "code": "", "reason": ""}
 
@@ -131,6 +145,8 @@ static func apply_stroke(level: Dictionary, tracks: Dictionary, cells: Array, er
 # Calculate one boat's intention against the common start-of-tick board.
 static func _move(level: Dictionary, tracks: Dictionary, b: Dictionary) -> Dictionary:
 	var p := Vector2i(b.x, b.y)
+	if b.get("wait", 0) > 0:
+		return {"kind": "", "cell": _pair(p), "step": {"id": b.id, "from": _pair(p), "to": _pair(p), "dir": b.dir, "wait": true}}
 	var mask := _mask(level, tracks, p)
 	var entered := -1
 	if b.has("dir"):
@@ -172,6 +188,8 @@ static func _individual_path(level: Dictionary, tracks: Dictionary, ship: Dictio
 			break
 		path.append(move.step.to)
 		b = {"id": ship.id, "x": move.step.to[0], "y": move.step.to[1], "dir": move.step.dir}
+		if not level.get("stops", {}).is_empty():
+			b.wait = 1 if not move.step.get("wait", false) and level.stops.has(_key(Vector2i(b.x, b.y))) else 0
 		if b.x == level.exit.x and b.y == level.exit.y:
 			break
 	return path
@@ -205,8 +223,11 @@ static func _approaches(level: Dictionary, tracks: Dictionary, ids: Array) -> Di
 
 static func _failure(frames: Array, kind: String, cells: Array, tick: int, attempts: Array, ids: Array, approaches: Dictionary = {}) -> Dictionary:
 	var code := "broken" if kind == "reverse" else "collision" if kind == "swap" else kind
-	var messages := {"broken": "轨道未接通", "reverse": "小艇从汇口的出口逆向驶入", "collision": "小艇同拍进了同一格", "swap": "小艇在同一条轨道上对向换位", "order": "归队顺序不对", "cycle": "当前路线会一直绕行"}
-	var error := {"code": code, "kind": kind, "message": messages[kind], "cells": cells, "tick": tick, "boats": ids, "approaches": approaches}
+	var messages := {"broken": "前面没路啦。", "reverse": "小车进错汇口啦。", "collision": "小车撞到一起啦！", "swap": "小车迎头撞上啦！", "order": "有伙伴抢先到站了。", "cycle": "小车在这儿兜起圈子啦。"}
+	var message: String = messages[kind]
+	if kind == "collision" and attempts.any(func(step): return step.get("wait", false) and step.to in cells):
+		message = "前车停一拍，后车追上啦。"
+	var error := {"code": code, "kind": kind, "message": message, "cells": cells, "tick": tick, "boats": ids, "approaches": approaches}
 	if kind != "cycle":
 		error.attempts = attempts
 	return {"status": "failure", "frames": frames, "error": error, "arrivals": frames.back().arrivals.duplicate(), "ticks": frames.size() - 1}
@@ -218,7 +239,10 @@ static func simulate(level: Dictionary, tracks: Dictionary) -> Dictionary:
 		return {"status": "failure", "frames": [], "error": {"code": valid.code, "kind": valid.code, "message": valid.reason, "cells": [], "tick": 0, "approaches": {}, "boats": []}, "arrivals": [], "ticks": 0}
 	var boats := []
 	for s in level.ships:
-		boats.append({"id": s.id, "x": s.x, "y": s.y, "arrived": false})
+		var boat := {"id": s.id, "x": s.x, "y": s.y, "arrived": false}
+		if not level.get("stops", {}).is_empty():
+			boat.wait = 0
+		boats.append(boat)
 	boats.sort_custom(func(a, b): return a.id < b.id)
 	var arrivals := []
 	var frames := [{"tick": 0, "boats": boats, "arrivals": arrivals}]
@@ -292,6 +316,8 @@ static func simulate(level: Dictionary, tracks: Dictionary) -> Dictionary:
 					b.y = step.to[1]
 					b.dir = step.dir
 					b.arrived = arrived
+					if not level.get("stops", {}).is_empty():
+						b.wait = 1 if not step.get("wait", false) and level.stops.has(_key(Vector2i(b.x, b.y))) else 0
 					break
 			if arrived:
 				next_arrivals.append(step.id)

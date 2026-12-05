@@ -2,6 +2,16 @@
 
 [玩法说明](../README.md) · [界面状态规格](../planning/ui-states.md) · [来源与哈希](manifest.json) · **[Godot 局内重构美术规格](godot-art-direction.md)** · **[Godot 交互与通关演出动效规格](../../../../../art/motion/bridge-workshop/b04-motion.md)**
 
+## 当前待装区美术稿
+
+两列分别为 320×568 和 390×844。B01 的单件、B03 的不同形构件、B01 选中与六件分页示例共用浅色内纸面的中线。数构件看顶部铭牌，认构件看下方字母。纸内右上仅在可以翻页时显示圆点，拖放短句常驻纸内底部。
+
+![陨石立交双尺寸待装区高保真稿](candidate-trays.png)
+
+该分层排版稿使用峡谷、缝线边框、纸衬、铭牌及珐琅旋钮的正式素材。生成器在独立画板上绘制四组状态。正式关卡均为单页，六件用于展示两页间的切换。[画板源稿](../../../../../art/concepts/bridge-workshop/board/render-tray.gd) · [Godot 实采与验证](../../../../review/gameplay/bridge-workshop/godot/README.md)
+
+## 整页风格与既有参考
+
 > **Godot 重构入口（2026-11-27 已定调批准，准入 2× 切件与 Godot 接入）：** 围绕 Loading、Home（3 号跨河石桥）与[立交选关视觉封板](../../../../../art/concepts/route/bridge/level-select-final.png)一致性的全新峡谷跨河工坊界面方案、[风格锚定概念图](../../../../../art/concepts/bridge-workshop/board/style-anchor-concept.png)及「双路合奏 · 峡谷启航」三档通关演出规格已归档至 [godot-art-direction.md](godot-art-direction.md) 与 [b04-motion.md](../../../../../art/motion/bridge-workshop/b04-motion.md)。以下保留旧网页与独立试玩阶段母版索引。
 
 [两档已认可整页稿](approved/README.md)覆盖 B04 开局、过程与试跑，B01 首教与提示，以及菜单、玩法说明和续局。研发接入见[两档美术交接](../../../../dev/gameplay/bridge-workshop/ui-handoff/README.md)。

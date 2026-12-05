@@ -1,0 +1,397 @@
+{
+  "id": 5,
+  "localId": "P05",
+  "version": 1,
+  "chapterId": 1,
+  "title": "大个子借船转身",
+  "difficulty": "D2",
+  "optimal": "unproven",
+  "instruction": "让所有伙伴登船。",
+  "lesson": "重型先完整入区，再借舱改变朝向。",
+  "width": 5,
+  "height": 3,
+  "board": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      4,
+      2
+    ]
+  ],
+  "pieces": [
+    {
+      "id": "A",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ],
+      "locked": true,
+      "cabinIndex": 0
+    },
+    {
+      "id": "H",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "initialRotation": 3,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ],
+      "heavy": true
+    },
+    {
+      "id": "C",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ]
+    },
+    {
+      "id": "D",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ]
+    }
+  ],
+  "solution": {
+    "A": {
+      "x": 2,
+      "y": 0,
+      "r": 1
+    },
+    "H": {
+      "x": 1,
+      "y": 0,
+      "r": 0
+    },
+    "C": {
+      "x": 0,
+      "y": 0,
+      "r": 1
+    },
+    "D": {
+      "x": 3,
+      "y": 0,
+      "r": 2
+    }
+  },
+  "witness": [
+    {
+      "type": "place",
+      "id": "H",
+      "x": 1,
+      "y": 1
+    },
+    {
+      "type": "turnCabin",
+      "index": 0,
+      "accepted": true
+    },
+    {
+      "type": "rotate",
+      "id": "C"
+    },
+    {
+      "type": "place",
+      "id": "C",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "type": "rotate",
+      "id": "D"
+    },
+    {
+      "type": "rotate",
+      "id": "D"
+    },
+    {
+      "type": "place",
+      "id": "D",
+      "x": 3,
+      "y": 0
+    }
+  ],
+  "counterexamples": [
+    {
+      "id": "legal-greedy-blocks-cabin-turn",
+      "actions": [
+        {
+          "type": "place",
+          "id": "C",
+          "x": 2,
+          "y": 0
+        }
+      ],
+      "expected": {
+        "category": "legal-misstep",
+        "complete": false,
+        "effect": "action-rejected",
+        "setupLength": 0,
+        "affectedAction": {
+          "type": "turnCabin",
+          "index": 0,
+          "accepted": true
+        },
+        "reason": "cross-seam-blocker",
+        "blockingPiece": "C",
+        "blocked": [
+          "C"
+        ]
+      },
+      "recovery": [
+        {
+          "type": "undo"
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 1,
+          "y": 1
+        },
+        {
+          "type": "turnCabin",
+          "index": 0,
+          "accepted": true
+        },
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 3,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "geometry-greedy-blocks-cabin-turn",
+      "actions": [
+        {
+          "type": "place",
+          "id": "C",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "type": "turnCabin",
+          "index": 0,
+          "accepted": false
+        }
+      ],
+      "expected": {
+        "category": "geometry-rejection",
+        "complete": false,
+        "reason": "cross-seam-blocker",
+        "blockingPiece": "C",
+        "blocked": [
+          "C"
+        ]
+      },
+      "recovery": [
+        {
+          "type": "undo"
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 1,
+          "y": 1
+        },
+        {
+          "type": "turnCabin",
+          "index": 0,
+          "accepted": true
+        },
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 3,
+          "y": 0
+        }
+      ]
+    }
+  ],
+  "hints": {
+    "L1": "先别填重型将要使用的三格以上装载口。",
+    "L2": "先将 H 以 r3 放到 (1,1)，再执行 turnCabin(0)。"
+  },
+  "evidence": {
+    "status": "candidate",
+    "solvability": "witness",
+    "necessity": "cabin-free-unsat-proven",
+    "optimality": "unproven",
+    "humanPlaytest": "not-run"
+  },
+  "evidenceBoundary": "见证由真实动作回放；接受全部合法满载。未证明最少动作。具体必要性仅覆盖 verification-report 中列出的关闭机制对照。",
+  "cabin": {
+    "x": 1,
+    "y": 0,
+    "size": 3
+  },
+  "initialPlacements": {
+    "A": {
+      "x": 1,
+      "y": 0,
+      "r": 0
+    }
+  }
+}

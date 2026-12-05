@@ -34,23 +34,19 @@
           "sha256": "d3cc78f8dd53f2807b72f3ed347fdef35165bf579009e25d677d4acca14cb83d",
           "width": 853,
           "height": 1844
-        },
-        {
-          "file": "docs/game-design/shared/gameplay-ui-master/five-gameplay-sheet.png",
-          "bytes": 2358643,
-          "sha256": "7470077cad3f08d136f1f835a176d98c0f7061cd074409b198ccd7ae56d3a4cf",
-          "width": 1897,
-          "height": 829
         }
       ],
       "promptEntry": "bridge-board",
       "currentRefinement": "../../../../../assets/art/reference/gameplay-ui-master/concept-prompts.json",
-      "nativeViewportVerified": false
+      "nativeViewportVerified": false,
+      "retiredInputSha256": [
+        "7470077cad3f08d136f1f835a176d98c0f7061cd074409b198ccd7ae56d3a4cf"
+      ]
     }
   ],
   "promptSummary": "保留0/3开局、3件构件容量、观察与落层分离；缩减边框，统一哑光皮革与目标区。",
   "limits": [
-    "未修改游戏代码、真实运行截图、规则或关卡编排。",
+    "initial.png 记录早期整页概念。当前待装区使用 candidate-trays.png，客户端实采独立归档。",
     "生成稿的精确坐标、触区、字形和题面几何须在分层制作与实装时校验。",
     "纸卡与拼图的320小屏图为容量方案；不是已通过的触控适配。"
   ],
@@ -63,5 +59,28 @@
   "approval": "共用组件方案与查看型主动作已明确；用户授权更新文件，不等于本批图片逐张最终美术认可",
   "currentMasterSystem": "../../../shared/gameplay-ui-master/README.md",
   "currentDelivery": "../../../../../assets/art/reference/gameplay-ui-master/concept-update-manifest.json",
-  "atlasMigrationStatus": "cover-synchronized; existing-state-and-size-sheets-not-reexported"
+  "atlasMigrationStatus": "cover-synchronized; existing-state-and-size-sheets-not-reexported",
+  "candidateTray": {
+    "file": "candidate-trays.png",
+    "kind": "layered-component-artboard",
+    "generator": "art/concepts/bridge-workshop/board/render-tray.gd",
+    "sha256": "ed2ebdad5178167ae04f802ab8954ed9bee920139cc964333517b7904cc52e6e",
+    "viewports": [
+      [
+        320,
+        568
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "states": [
+      "B01 单件",
+      "B03 双件",
+      "B01 选中",
+      "六件容量样本第二页"
+    ],
+    "userArtApproval": false
+  }
 }

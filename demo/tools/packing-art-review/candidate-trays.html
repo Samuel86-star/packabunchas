@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>船舱候船口袋 · 当前静态美术画板</title>
+<style>body{margin:32px;background:#f4eee3;color:#493721;font:17px/1.65 serif;max-width:1000px}img{width:100%;height:auto}pre{white-space:pre-wrap}a{color:#79583f}</style>
+<h1>船舱候船口袋 · 当前静态美术画板</h1>
+<p>独立画板直接绘制皮框、纸衬、布偶、字形与旋钮；没有实例化游戏场景，也不输入运行截图。左列320×568、右列390×844的局部2×美术。</p>
+<p><a href="candidate-trays.json">编辑状态、视窗与尺寸</a> · <a href="candidate-trays.gd">素材绘制与几何</a> · <a href="candidate-trays.py">排版导出</a> · <a href="component-states.html">旧固定区域素材参考</a> · <a href="../../../docs/game-design/gameplay/packing/ui-art/README.md">本站美术入口</a></p>
+<img src="../../../docs/game-design/gameplay/packing/ui-art/details/mobile-controls.png" alt="正式P09首末页、P01单件选中及空袋静态美术稿">
+<p>旧网页参考仍使用原800／806像素固定区域，保留用于旧素材核对；本画板独立导出当前手机方案，互不覆盖。</p>
+<pre>/Applications/Godot.app/Contents/MacOS/Godot --path godot --script ../demo/tools/packing-art-review/candidate-trays.gd -- "$PWD/demo/tools/packing-art-review/candidate-trays.json" /tmp/packing-static-artboards
+python3 demo/tools/packing-art-review/candidate-trays.py --artboards /tmp/packing-static-artboards --output docs/game-design/gameplay/packing/ui-art/details/mobile-controls.png</pre>
+</html>

@@ -1,0 +1,25 @@
+{
+  "generator": "godot/scenes/home/bake_home.py",
+  "images": {
+    "bridge-face.png": "e59a385e2211595c0a2fa287bf01b7bc130c847345beb0f0480a011cf9c18891",
+    "bridge.png": "df4f3b40cb7af17494e61c582ca1bdcd4897a5a56aac4d0f406ad3f0a4da59c4",
+    "chart-face.png": "6d94b2dfb35bdd9ad3bcbbb5aad8555e0bdd99f7e8039fcfc09a1452704fe95e",
+    "chart.png": "ee1e2ab38b499eb42d8515b1e792f7a19c21ed04dd587d770f3a7fd4c3bdd080",
+    "convoy-face.png": "8010cb83318b8ca223586266cf5d331f94a378af5993038a8ba98f8b45b2fb76",
+    "convoy.png": "00c8a16b00b51da7ff258508ee98bfd068f600c1d838f6f5484742998165fef9",
+    "lobby-grade-premult.png": "5478c9ac7392b77d467813dc8eb62df0bb9c152672aa151c35ec9138f54eb3ee",
+    "packing-amber.png": "c0913ceb6734e84fd94f5b6b73f43b8151fa2d8583a6f99f48a5833e05a80012",
+    "packing-face.png": "ba9bfe1d6577f8dd37cdb031cca7fee42f4319e359aadabe079a558c034310bb",
+    "packing.png": "768e02b8400102f8cb631a0580e1ac30204aa7ebf1979809cccca0a9433531d7",
+    "signal-face.png": "44b272847910d4d3de0484b13d4a15adccbcb9d369444d11083de3fcd547ae42",
+    "signal.png": "f8754e50cb78d81bcc44bcd4d8131f389df5ec5fb6df24431856b2cfe93d7e34"
+  },
+  "sources": {
+    "assets/cabin-packing.png": "5000ff69c138b34a741fb4f123b9a64c251783f19e7398a3ec06df3d49ccb82f",
+    "assets/dock.png": "a471ff6085651bbd40d9ca9062a128a16dc7fcab56ce3bb8d98142c76233bf77",
+    "assets/meteor-bridge.png": "28f39bdbc3d0f7477e8218632f2441211a21a4c026515a4e6c866a47c2c50511",
+    "assets/star-chart.png": "53fa4a6596ed7d6bab2335cd8cb5ef8915cbdbb012744429cfbc96046c729244",
+    "assets/star-letter.png": "2cc9b32180bd9d8ef24d7dc7c536ed034b331a60086704092da2e68ff19bd226",
+    "assets/starport-convoy.png": "93e7b790d5ed694f42017efc49aee479f68ac58461ac2c07391d437fa5c7b73f"
+  }
+}

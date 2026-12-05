@@ -1,0 +1,320 @@
+{
+  "id": "signal:01",
+  "localId": "S01",
+  "title": "两对图案，一道缝",
+  "difficulty": "D1",
+  "rulesVersion": 1,
+  "levelVersion": 1,
+  "deck": {
+    "A": [
+      4,
+      4,
+      5,
+      0,
+      5,
+      3
+    ],
+    "B": [
+      5,
+      3,
+      2,
+      1,
+      4,
+      3
+    ],
+    "C": [
+      4,
+      3,
+      1,
+      2,
+      1,
+      2
+    ],
+    "D": [
+      1,
+      5,
+      4,
+      0,
+      5,
+      3
+    ],
+    "E": [
+      1,
+      2,
+      4,
+      0,
+      0,
+      4
+    ],
+    "F": [
+      0,
+      4,
+      1,
+      3,
+      0,
+      3
+    ],
+    "G": [
+      0,
+      3,
+      1,
+      4,
+      4,
+      3
+    ],
+    "H": [
+      5,
+      3,
+      3,
+      1,
+      2,
+      1
+    ],
+    "I": [
+      2,
+      1,
+      4,
+      1,
+      5,
+      3
+    ]
+  },
+  "initialPoses": {
+    "H": {
+      "x": 0,
+      "y": 0,
+      "r": 0
+    },
+    "I": {
+      "x": 0,
+      "y": 3,
+      "r": 0
+    },
+    "B": {
+      "x": 0,
+      "y": 6,
+      "r": 0
+    },
+    "C": {
+      "x": 0,
+      "y": 9,
+      "r": 0
+    }
+  },
+  "expectedTopology": "chain",
+  "witness": [
+    {
+      "type": "place",
+      "id": "E",
+      "x": 0,
+      "y": 12
+    },
+    {
+      "type": "place",
+      "id": "F",
+      "x": 0,
+      "y": 15
+    },
+    {
+      "type": "place",
+      "id": "G",
+      "x": 0,
+      "y": 18
+    },
+    {
+      "type": "read"
+    }
+  ],
+  "extraReplays": [],
+  "counterexamples": [
+    {
+      "id": "one-pair-is-not-a-seam",
+      "actions": [
+        {
+          "type": "place",
+          "id": "E",
+          "x": 0,
+          "y": 12
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "x": 0,
+          "y": 15
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": 0,
+          "y": 18
+        },
+        {
+          "type": "read"
+        }
+      ],
+      "expected": {
+        "layer": "symbol",
+        "count": 7,
+        "badSeams": 1,
+        "connected": false,
+        "pair": [
+          "E",
+          "F"
+        ],
+        "contacts": 2,
+        "matches": 1
+      },
+      "recovery": [
+        {
+          "type": "return",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "x": 0,
+          "y": 15
+        },
+        {
+          "type": "read"
+        }
+      ]
+    }
+  ],
+  "discards": [
+    {
+      "id": "D",
+      "role": "dead-end",
+      "pair": [
+        "B",
+        "D"
+      ],
+      "actions": [
+        {
+          "type": "return",
+          "id": "H"
+        },
+        {
+          "type": "return",
+          "id": "I"
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 0,
+          "y": 12
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "x": 0,
+          "y": 15
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": 0,
+          "y": 18
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 0,
+          "y": 3
+        }
+      ],
+      "contacts": 2,
+      "matches": 2
+    },
+    {
+      "id": "A",
+      "role": "dead-end",
+      "pair": [
+        "B",
+        "A"
+      ],
+      "actions": [
+        {
+          "type": "return",
+          "id": "H"
+        },
+        {
+          "type": "return",
+          "id": "I"
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 0,
+          "y": 12
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "x": 0,
+          "y": 15
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": 0,
+          "y": 18
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 0,
+          "y": 3
+        }
+      ],
+      "contacts": 2,
+      "matches": 2
+    }
+  ],
+  "opening": {
+    "anchorIds": null,
+    "authorFirstId": "E"
+  },
+  "hints": {
+    "observe": "看接缝上的两对图案，不只看第一对。",
+    "relation": "两对必须按原顺序分别相同；局部相似的卡可留下另一张作比较。",
+    "action": "保留 H、I、B、C，把 E 接到下方，再比较 F 与两张替身。"
+  },
+  "evidence": {
+    "status": "candidate",
+    "solvability": "witness",
+    "necessity": "unproven",
+    "optimality": "unproven",
+    "humanPlaytest": "not-run"
+  },
+  "evidenceBoundary": "真实规则回放证明作者见证可解；弃牌死路只覆盖所记录的六张陷阱态及仅新增卡的扩展。未证明最短步数、唯一牌组、唯一拓扑或真人理解。空纸首对的完整枚举与设计锚点预算分别报告。",
+  "viewportCheck": {
+    "width": 320,
+    "height": 568,
+    "boardWidth": 280,
+    "boardHeight": 254,
+    "trayPageSize": 3,
+    "initialAnchorIds": [
+      "H",
+      "I",
+      "B",
+      "C"
+    ]
+  }
+}

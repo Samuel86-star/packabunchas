@@ -34,7 +34,7 @@
 ### PK-ART-02 · 异形棋盘不可用格
 
 - **定性**：`确认待修`
-- **核对说明**：P13 两档均看到四块棕底叉号。棋盘 5×3，缺格为零基坐标 `(4,0)`、`(0,2)`、`(1,2)`、`(4,2)`。绘制遍历真实棋盘掩码以外的格子，再叠两条对角线。局内美术约定用固定设施表达不可用格，合法空格统一用深青舱底。复用现成的铜棕封板、浅压边及铆钉画法可取得明度区分，最终反差需在两档实图中对照。 [Godot 缺格绘制](../../../../godot/scenes/packing/packing_board.gd#L1219) · [固定设施规范](../../../game-design/gameplay/packing/ui-art/README.md#组件交付) · [工作流程第 33 行](../../../art-direction/ui-art-workflow.md#L33)
+- **核对说明**：P13 两档均看到四块棕底叉号。棋盘 5×3，缺格为零基坐标 `(4,0)`、`(0,2)`、`(1,2)`、`(4,2)`。绘制遍历真实棋盘掩码以外的格子，再叠两条对角线。局内美术约定用固定设施表达不可用格，合法空格统一用深青舱底。复用现成的铜棕封板、浅压边及铆钉画法可取得明度区分，最终反差需在两档实图中对照。 [Godot 缺格绘制](../../../../godot/scenes/packing/packing_board.gd#L1219) · [固定设施规范](../../../game-design/gameplay/packing/ui-art/README.md#组件交付) · [工作流程第 33 行（审查时 L33）](../../../art-direction/ui-art-workflow.md)
 - **仓库素材盘点**：`docs/game-design/gameplay/packing/ui-art/details/cabin-sizes.png` 是带整艘船及格线的合成参考。`demo/assets/packing/manifest.json` 的 `pk-fixture` 为代码，`path: null`。`demo/packing-draw.js:134` 已有圆角铜棕封板、四角铆钉和横槽的实现，可移植画法。未找到可直接同步的格内透明盲板或仪表箱。若采用既有程序封板，切图需求可省。 [舱型参考](../../../game-design/gameplay/packing/ui-art/details/cabin-sizes.png) · [部件清单](../../../../demo/assets/packing/manifest.json#L2179) · [Canvas 封板](../../../../demo/packing-draw.js#L134)
 - **影响范围**：`packing_board.gd` 的 `_paint_grid()`，落点继续使用 `packing_attempt.gd:240–252` 的掩码与占用判定。`packing_attempt_test.gd:17–26` 覆盖 60 关初态，`packing_motion_test.gd` 覆盖重叠试放与合法落点，现有断言无 P13 叉号或像素依赖。双尺寸须复看起手盘面及真实非法试放，以免固定设施与临时冲突反馈混淆。 [规则](../../../../godot/scenes/packing/packing_attempt.gd#L240) · [初态断言](../../../../godot/tests/packing_attempt_test.gd#L17) · [落点断言](../../../../godot/tests/packing_motion_test.gd#L88)
 - **需用户/主美拍板项**：按既有铆钉封板处理时无。若希望用仪表箱或通风栅表达不同船内设施，再定是否新增第二款及摆放规则。
@@ -50,15 +50,15 @@
 ### PK-ART-04 · 双舱旋转与锁扣
 
 - **定性**：`需新增美术切图（标缺口）`
-- **核对说明**：P39／P51 两档可见程序圆钮、圆角铭牌和 10 px 动词。P51 换锁时 `draw_rect(sign_box.grow(...))` 叠出直角框。P39 合法转舱预览在伙伴绘制之后，把弧箭画在舱中心，截图可见压到表情和身份标附近。圆角贴边反馈与将箭头移至舱角或框边可独立调整。现行策划明确舱牌显示「锁定／解锁」动作，纸签另讲当前锁侧及可动伙伴仍可进出，另一侧已锁时应明确新锁哪一舱。现有 Godot 测试断言换锁语义和结果，无文字逐字断言。 [控件绘制](../../../../godot/scenes/packing/packing_board.gd#L1050) · [预览层](../../../../godot/scenes/packing/packing_board.gd#L1092) · [锁与文案规格](../../../game-design/gameplay/packing/planning/cabin-controls/cabin-controls.md#L33)
+- **核对说明**：P39／P51 两档可见程序圆钮、圆角铭牌和 10 px 动词。P51 换锁时 `draw_rect(sign_box.grow(...))` 叠出直角框。P39 合法转舱预览在伙伴绘制之后，把弧箭画在舱中心，截图可见压到表情和身份标附近。圆角贴边反馈与将箭头移至舱角或框边可独立调整。现行策划明确舱牌显示「锁定／解锁」动作，纸签另讲当前锁侧及可动伙伴仍可进出，另一侧已锁时应明确新锁哪一舱。现有 Godot 测试断言换锁语义和结果，无文字逐字断言。 [控件绘制](../../../../godot/scenes/packing/packing_board.gd#L1050) · [预览层](../../../../godot/scenes/packing/packing_board.gd#L1092) · [锁与文案规格（审查时 L33）](../../../game-design/gameplay/packing/planning/cabin-controls/cabin-controls.md)
 - **仓库素材盘点**：`demo/assets/packing/cabin/wide-shell.png` 已同步至 `godot/assets/packing-play/wide-shell.png`。`demo/assets/packing/manifest.json` 的 `pk-icon-cabin-turn`、`pk-icon-lock-open`、`pk-icon-lock-closed` 是代码图标。`art/motion/route/shared/images/lockBody.png`、`lockShackle.png` 是地图关牌挂锁零件。`docs/game-design/gameplay/packing/ui-art/details/cabin-controls.png` 是整套控件参照图。缺与宽船壳相接的独立透明圆钮底座和锁扣铭牌底座及状态切件，现有图标和原材质可做生产输入。 [Canvas 图标契约](../../../../demo/assets/packing/manifest.json#L1637) · [控件参考](../../../game-design/gameplay/packing/ui-art/details/cabin-controls.png)
-- **影响范围**：`packing_board.gd` 的 `_place_cabin_controls()`、`_paint_cabin_controls()`、`_paint_turn_preview()`、`_lock_label()`。新增位图会涉及 `godot/tools/sync_assets.mjs` 及生成清单。保留独立的至少 44×44 px 触区、8 px 间隔、原侧按住预览、同键提交和中断取消。P39 回归覆盖按压、取消、提交、跨线阻转和减动效。P51 覆盖换锁保留姿态与撤销。 [触区规格](../../../game-design/gameplay/packing/planning/PRD.md#L58) · [转舱／换锁断言](../../../../godot/tests/packing_motion_test.gd#L133) · [规则断言](../../../../godot/tests/packing_attempt_test.gd#L100)
+- **影响范围**：`packing_board.gd` 的 `_place_cabin_controls()`、`_paint_cabin_controls()`、`_paint_turn_preview()`、`_lock_label()`。新增位图会涉及 `godot/tools/sync_assets.mjs` 及生成清单。保留独立的至少 44×44 px 触区、8 px 间隔、原侧按住预览、同键提交和中断取消。P39 回归覆盖按压、取消、提交、跨线阻转和减动效。P51 覆盖换锁保留姿态与撤销。 [触区规格（审查时 L58）](../../../game-design/gameplay/packing/planning/PRD.md) · [转舱／换锁断言](../../../../godot/tests/packing_motion_test.gd#L133) · [规则断言](../../../../godot/tests/packing_attempt_test.gd#L100)
 - **需用户/主美拍板项**：两种美术深度可选，程序暖铜压边加现有图标完成控件，或补一套贴合船壳的暖铜／旧漆面切件。若想把按钮改为纯状态文案「已锁定／未锁定」，需明确怎么让同侧解锁、点另一侧换锁仍易读，并同步策划口径。
 
 ### PK-ART-05 · 底栏图标与禁用态
 
 - **定性**：`确认待修`
-- **核对说明**：P01 与 P04 开局两档均见提灯贴图和两枚同弧线箭头。撤销和旋转共用一段弧线，仅箭头端改变，少了认可稿的方块参照。按下和禁用还共用 `#dfb68d`，可用是 `#fff0d0`。320 截图在撤销标签旁取皮面样本 `#7f3916`，用代码前景色估算，可用约 7.45:1，禁用约 4.49:1。把禁用字整体降到 40%–45% 后约 1.92–2.07:1。该抽样只说明暗化对小字可读性的影响。可以减弱图标或改变禁用槽的皮面，字保留足够反差。 [现行底栏](../../../../godot/scenes/packing/packing_board.gd#L1439) · [三键语义与可读性](../../../game-design/gameplay/packing/planning/board-states/board-states.md#L15)
+- **核对说明**：P01 与 P04 开局两档均见提灯贴图和两枚同弧线箭头。撤销和旋转共用一段弧线，仅箭头端改变，少了认可稿的方块参照。按下和禁用还共用 `#dfb68d`，可用是 `#fff0d0`。320 截图在撤销标签旁取皮面样本 `#7f3916`，用代码前景色估算，可用约 7.45:1，禁用约 4.49:1。把禁用字整体降到 40%–45% 后约 1.92–2.07:1。该抽样只说明暗化对小字可读性的影响。可以减弱图标或改变禁用槽的皮面，字保留足够反差。 [现行底栏](../../../../godot/scenes/packing/packing_board.gd#L1439) · [三键语义与可读性（审查时 L15）](../../../game-design/gameplay/packing/planning/board-states/board-states.md)
 - **仓库素材盘点**：提灯在 `demo/assets/packing/ui/leather-button.png` 的 `(224,240,64,91)`，已同步。`assets/art/journal-source/play/star-letter-weaving/finish-components/tool-undo.png`、`tool-rotate.png`、`leather-tool-disabled.png` 都是独立切件。星讯撤销可作为同皮面候选，其旋转是两段环形箭头。拼装需要的方块+转向已有 `demo/packing-draw.js:49` 程序形状。未见同时满足提灯风格和方块语义的拼装专用旋转 PNG。 [提灯裁区](../../../../demo/assets/packing/manifest.json#L434) · [星讯切件说明](../../../../assets/art/journal-source/play/star-letter-weaving/finish-components/README.md#素材复用) · [拼装箭头](../../../../demo/packing-draw.js#L43)
 - **影响范围**：`packing_board.gd` 的 `_paint_tools()`。禁用仍由 `_update_tools()` 判定。`packing_menu_test.gd`、`packing_motion_test.gd` 用按钮走撤销及盘面流程，未见颜色、透明度或像素断言。若采用跨玩法成品，涉及同步映射与生成清单。复验应同时对照启用、按下和禁用，覆盖无历史、未选中及固定／重型伙伴。 [启用判定](../../../../godot/scenes/packing/packing_board.gd#L414) · [撤销回归](../../../../godot/tests/packing_motion_test.gd#L161)
 - **需用户/主美拍板项**：可沿用现有铜色撤销切件、保留提灯并补方块转向图标。也可按同一笔触补绘两枚拼装图标。正文与图标分开降权即可先保持标签可读。
@@ -66,7 +66,7 @@
 ### PK-ART-06 · 顶部共用导航与菜单语义
 
 - **定性**：`已有明确设计或用户定案（附文档/提交依据）`
-- **核对说明**：五站选关美术及 Godot 实现已确认，地图按「返回大厅、设置」排列。Godot P01 交接明确复用选关的返回与设置，共用 `RouteNavKeys`。两档实图可见冷灰圆角方钮，认可的局内规则稿画的是深青圆钮与三横菜单。现行局内第二键无障碍名为「设置」，打开标题「菜单」，里面确实包含偏好、玩法说明和重玩。共用行为和地图定稿有明确依据，未查到单独签批“局内方形齿轮及其颜色永久锁定”的记录。 [选关定稿](../../../game-design/route/map-layout.md#布局与操作) · [P01 交接第 40 行](development-handoff.md#L40) · [局内菜单规格](../../../game-design/gameplay/packing/planning/session-menu/session-menu.md#局内设置) · [认可规则纸签](../../../../art/concepts/packing/rules/README.md)
+- **核对说明**：五站选关美术及 Godot 实现已确认，地图按「返回大厅、设置」排列。Godot P01 交接明确复用选关的返回与设置，共用 `RouteNavKeys`。两档实图可见冷灰圆角方钮，认可的局内规则稿画的是深青圆钮与三横菜单。现行局内第二键无障碍名为「设置」，打开标题「菜单」，里面确实包含偏好、玩法说明和重玩。共用行为和地图定稿有明确依据，未查到单独签批“局内方形齿轮及其颜色永久锁定”的记录。 [选关定稿](../../../game-design/route/map-layout.md#布局与操作) · [P01 交接第 40 行（审查时 L40）](development-handoff.md) · [局内菜单规格](../../../game-design/gameplay/packing/planning/session-menu/session-menu.md#局内设置) · [认可规则纸签](../../../../art/concepts/packing/rules/README.md)
 - **仓库素材盘点**：`art/ui/route/starport/back.png`、`art/ui/home/lobby-plaques/settings.png` 已分别同步至 `godot/assets/packing-route/back.png`、`godot/assets/settings.png`。深青圆钮见两张规则纸签整屏稿。三横菜单可复用 `demo/packing-draw.js` 的画法，未找到同款完整分离的圆形返回／菜单切件。 [共用贴图消费](../../../../godot/shared/route_nav_keys.gd#L3) · [同步来源](../../../../godot/assets/manifest.json#L76) · [Canvas 画法](../../../../demo/packing-draw.js#L43)
 - **影响范围**：`godot/shared/route_nav_keys.gd` 同时被 `godot/scenes/route/route_map.gd` 和 `packing_board.gd` 调用。直接改共用皮肤会影响五站选关。`packing_menu_test.gd:121–128` 要求同尺寸横向中心、相同触区且至少 44 px、棋盘导航在目标签上方。`packing_route_test.gd:163–174` 检查模拟顶端安全区与地图返回去向。都未锁定圆／方或齿轮／三横的像素。 [局内断言](../../../../godot/tests/packing_menu_test.gd#L121) · [选关断言](../../../../godot/tests/packing_route_test.gd#L163)
 - **需用户/主美拍板项**：可沿用已验共用方钮与齿轮，或确认仅局内做暖深青饰面并将图标和无障碍名统一为「菜单」。若希望五站一起改外观，需明确选关定稿的替换范围。
@@ -74,7 +74,7 @@
 ### PK-ART-07 · 重玩状态提示
 
 - **定性**：`确认待修`
-- **核对说明**：两档开局均看到 176×36 px 的主按钮皮面和 17 px 字。它由 `_draw()` 绘制，持续 2.5 秒，可同时拖放。交接及会话规格记录了导航右侧独立皮革提示。当前布局只取 `safe.end.x` 并减 16 px，未计算胶囊矩形。桌面测试和截图确认提示在「设置」右边、任务条上方，无从证明会与微信胶囊重叠或避开。约 12–13 px 的轻量样式可以复用现有几何和计时，先满足真实背景上清楚可读。 [计算位置](../../../../godot/scenes/packing/packing_board.gd#L204) · [绘制](../../../../godot/scenes/packing/packing_board.gd#L907) · [会话规格第 27 行](../../../game-design/gameplay/packing/planning/session-menu/session-menu.md#L27)
+- **核对说明**：两档开局均看到 176×36 px 的主按钮皮面和 17 px 字。它由 `_draw()` 绘制，持续 2.5 秒，可同时拖放。交接及会话规格记录了导航右侧独立皮革提示。当前布局只取 `safe.end.x` 并减 16 px，未计算胶囊矩形。桌面测试和截图确认提示在「设置」右边、任务条上方，无从证明会与微信胶囊重叠或避开。约 12–13 px 的轻量样式可以复用现有几何和计时，先满足真实背景上清楚可读。 [计算位置](../../../../godot/scenes/packing/packing_board.gd#L204) · [绘制](../../../../godot/scenes/packing/packing_board.gd#L907) · [会话规格第 27 行（审查时 L27）](../../../game-design/gameplay/packing/planning/session-menu/session-menu.md)
 - **仓库素材盘点**：现用 `demo/assets/packing/ui/leather-button.png` 主按钮裁区。轻量纸签可复用 `demo/assets/packing/ui/paper-panel.png`，已同步为 `godot/assets/packing-play/paper.png`。深青细边可以沿现有圆角绘制，未见专用重玩状态胶囊切件。 [同步来源](../../../../godot/tools/sync_assets.mjs#L59)
 - **影响范围**：`packing_board.gd` 的布局、提示绘制与计时。`packing_menu_test.gd:311–322` 要求宽度至少 160 px、在设置右边并与其有间隔、下缘严格高于目标签且完全在视口内，显示时仍可拖放，离开立即消失。第 343–349 行检查续玩再显示和到期消失。无固定高度、字体、材料或胶囊断言。若更窄，须以文本可读、实际避让及双尺寸结果更新宽度断言。 [几何／输入断言](../../../../godot/tests/packing_menu_test.gd#L311) · [计时断言](../../../../godot/tests/packing_menu_test.gd#L343)
 - **需用户/主美拍板项**：保留右侧独立提示，选薄皮革或按现有规格改暖纸／暗青状态签。若宿主横向预留不足，再定是否移到目标签相邻空间。移动到其他行会影响现有位置断言。
@@ -106,7 +106,7 @@
 ### PK-ART-11 · P01 舱口导槽
 
 - **定性**：`确认待修`
-- **核对说明**：两档均可见左右窄暗槽。认可机库母版已明确 P01 保留两侧固定暗槽以容纳原位 2×2 棋盘。当前两块由棋盘与开口间的剩余宽度产生，绘深青底、细描边和居中细竖线。可按实际可见宽度叠薄内阴影或压边，空间允许时加少量铆钉。 [P01 母版第 28 行](../../../../art/backgrounds/packing/hangar-master.md#L28) · [补板绘制](../../../../godot/scenes/packing/packing_board.gd#L1177)
+- **核对说明**：两档均可见左右窄暗槽。认可机库母版已明确 P01 保留两侧固定暗槽以容纳原位 2×2 棋盘。当前两块由棋盘与开口间的剩余宽度产生，绘深青底、细描边和居中细竖线。可按实际可见宽度叠薄内阴影或压边，空间允许时加少量铆钉。 [P01 母版第 28 行（审查时 L28）](../../../../art/backgrounds/packing/hangar-master.md) · [补板绘制](../../../../godot/scenes/packing/packing_board.gd#L1177)
 - **仓库素材盘点**：`art/concepts/packing/p04-harbor-cabin.png` 已同步，可取现有漆面、舱边和五金色作参照。`art/ui/route/packing/badge_trim_rivet.png` 是选关铆钉小切件，可参考小尺度高光。P01 专用伸缩暗导槽无成品。当前形状可直接增强绘制。 [船壳](../../../../art/concepts/packing/p04-harbor-cabin.png) · [铆钉参考](../../../../art/ui/route/packing/badge_trim_rivet.png)
 - **影响范围**：`packing_board.gd` 的 `_paint_ship()`，正常局面与起飞均调用。`packing_menu_test.gd` 检查 P01 说明、合法落位、越界与受阻。断言未涉及导槽材质。复看导槽始终读作固定设备，触控和 2×2 实际开口依照原题面。 [P01 断言](../../../../godot/tests/packing_menu_test.gd#L129)
 - **需用户/主美拍板项**：无。
@@ -114,7 +114,7 @@
 ### PK-ART-12 · 390 常态中段留白
 
 - **定性**：`确认待修`
-- **核对说明**：390 实图在坡道与口袋之间有较长地面。P04 当次量得船壳底 y=482、口袋顶 y=565，相隔 83 px，纸签为 y=489、高 27 px。320 为 16 px 间隔，现有纸签容器仅高 4 px，紧凑态提示文字可回到目标签。P01 自己用 56 px 纸签，并由既有测试留出至少 13 px 到口袋。母版列出的 P04 两档 56 px 纸签是认可构图，现行 Godot P04 的 `Art.layout` 并未提供同等纸签几何。可先在 390 的实际坡脚延伸接触影或局部反光 8–12 px。如果移动整艘船，须把开口、棋盘、触区、纸签和起飞锚点共同移动或复核。 [机库挂点与纸签](../../../../art/backgrounds/packing/hangar-master.md#L15) · [P01 布局](../../../../godot/scenes/packing/packing_board.gd#L214) · [P04 布局](../../../../godot/scenes/packing/packing_board_art.gd#L56) · [紧凑态文案](../../../../godot/scenes/packing/packing_board.gd#L1136)
+- **核对说明**：390 实图在坡道与口袋之间有较长地面。P04 当次量得船壳底 y=482、口袋顶 y=565，相隔 83 px，纸签为 y=489、高 27 px。320 为 16 px 间隔，现有纸签容器仅高 4 px，紧凑态提示文字可回到目标签。P01 自己用 56 px 纸签，并由既有测试留出至少 13 px 到口袋。母版列出的 P04 两档 56 px 纸签是认可构图，现行 Godot P04 的 `Art.layout` 并未提供同等纸签几何。可先在 390 的实际坡脚延伸接触影或局部反光 8–12 px。如果移动整艘船，须把开口、棋盘、触区、纸签和起飞锚点共同移动或复核。 [机库挂点与纸签（审查时 L15）](../../../../art/backgrounds/packing/hangar-master.md) · [P01 布局](../../../../godot/scenes/packing/packing_board.gd#L214) · [P04 布局](../../../../godot/scenes/packing/packing_board_art.gd#L56) · [紧凑态文案](../../../../godot/scenes/packing/packing_board.gd#L1136)
 - **仓库素材盘点**：`art/backgrounds/packing/hangar-master.png`、`art/concepts/packing/p04-harbor-cabin.png` 已同步。`art/concepts/packing/p04-hints-320.png` 和 `art/concepts/packing/rules/390x844@2x.png` 是状态对照。运行坡脚接触影为 `packing_board.gd:1157–1160,1203–1212` 的径向渐变，当前调整可沿用。 [提示参考](../../../../art/concepts/packing/p04-hints-320.png) · [接触影](../../../../godot/scenes/packing/packing_board.gd#L1157)
 - **影响范围**：只修接地光影可限定到 `packing_board.gd`。重排涉及 `packing_board_art.gd`、`packing_board.gd` 的布局、试放、舱转和起飞挂点。`packing_menu_test.gd:135–145` 锁定 P01 纸签下缘、坡道间距和收起触区，`packing_motion_test.gd:139–142,212–235` 锁定舱角与棋盘互斥及 P12 分页独立槽位。需要复看 390 常态、提示、规则展开及 320 对照。 [纸签断言](../../../../godot/tests/packing_menu_test.gd#L135) · [分页断言](../../../../godot/tests/packing_motion_test.gd#L212)
 - **需用户/主美拍板项**：只加强 390 坡脚接地时无。若要移动船体或按母版重做 P04 的两档 56 px 纸签，应先确定构图和纵向预算。
@@ -228,7 +228,7 @@ P01 的柔软布面和连续表情对应产品宪章的首局感官亲近。P13 
 
 ## Godot 候船口袋补位 · 验证补记
 
-Godot 候船口袋每页最多三位。有效登船或回袋提交后，后页待命伙伴按题面顺序补入前页空槽，原槽就在前页的待命伙伴留在原位。尾部空页移除，只剩一页时收起箭头和页码。试放、拖动、取消及非法落点期间保持槽位。撤销、重玩和续局按当前盘面重新计算候船位置，补位本身不计入操作历史。P05 第一位伙伴登船后，第四位就会补入前页，之后可直接拖入船舱。评审维持关单。 [当前玩法说明](../../../game-design/gameplay/packing/README.md#候船口袋与分页)
+Godot 候船口袋每页最多三位。有效登船或回袋提交后，后页待命伙伴按题面顺序补入前页空槽，原槽就在前页的待命伙伴留在原位。尾部空页移除，只剩一页时收起箭头和页码。试放、拖动、取消及非法落点期间保持槽位。撤销、重玩和续局按当前盘面重新计算候船位置，补位本身不计入操作历史。P05 第一位伙伴登船后，第四位就会补入前页，之后可直接拖入船舱。评审维持关单。 [当前玩法说明](../../../game-design/gameplay/packing/README.md)
 
 ### P05 双尺寸实跑截图
 

@@ -38,8 +38,8 @@ func _check_upper_lights(boot: Control, motion: Node2D) -> void:
 		return
 	var amber: ShaderMaterial = windows.get_node("SignalWindow").material
 	var stars: ShaderMaterial = windows.get_node("ChartWindow").material
-	_check(motion.get_index() < boot.get_node("Stage/SceneCopy").get_index(),
-		"The upper light passes must be included before SceneCopy and dusk lighting")
+	_check(motion.get_index() < boot.get_node("Stage/Home").get_index(),
+		"The upper light passes remain below Home plaques and navigation")
 	for seconds in [0.0, 48.0]:
 		motion.seek(seconds)
 		_check(amber.get_shader_parameter("strength") == 0.0 and stars.get_shader_parameter("strength") == 0.0,
@@ -107,7 +107,9 @@ func _check_upper_lights(boot: Control, motion: Node2D) -> void:
 
 func _run() -> void:
 	var scene := load(BOOT) as PackedScene
-	var preferences := "user://home-motion-test-%s.cfg" % OS.get_process_id()
+	var fixture := "/tmp/home-motion-test-%s" % OS.get_process_id()
+	DirAccess.make_dir_recursive_absolute(fixture)
+	var preferences := fixture.path_join("preferences.cfg")
 	var boot = scene.instantiate()
 	_isolate(boot)
 	boot.preferences_path = preferences
@@ -118,6 +120,12 @@ func _run() -> void:
 		quit(1)
 		return
 	var motion = boot.get_node("Stage/HomeMotion")
+	_check(boot.get_node_or_null("Stage/SceneCopy") == null and boot.get_node_or_null("Stage/LobbyLighting") == null,
+		"Home must not run a full-viewport SceneCopy and LobbyLighting pass")
+	var grade := boot.get_node_or_null("Stage/LobbyGrade") as TextureRect
+	_check(grade != null and grade.material is CanvasItemMaterial
+		and (grade.material as CanvasItemMaterial).blend_mode == CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA,
+		"A baked factor/add overlay replaces color classification without a screen texture")
 	var loading := boot.get_node("Stage/Loading")
 	_check(motion.is_visible_in_tree() and motion.get_index() < loading.get_index() and motion.elapsed == 0.0,
 		"The actors must already be drawn at F0 below the dissolving window")
@@ -135,7 +143,7 @@ func _run() -> void:
 	motion.suspend(true)
 	await _check_upper_lights(boot, motion)
 	var home = boot.get_node("Stage/Home")
-	home.set_focus(&"packing", 0)
+	home.set_journey({}, true)
 	var plaque := boot.get_node_or_null("Stage/Home/PackingPlaque") as TextureRect
 	_check(plaque != null, "Packing must expose its own masked sweep surface")
 	if plaque != null:
@@ -155,22 +163,25 @@ func _run() -> void:
 		_check(is_equal_approx(material.get_shader_parameter(&"sweep"), active), "Restoring motion should sample the same clock without creating a second timer")
 
 	for route in home.ROUTES:
-		home.set_focus(route, 24)
+		home.set_journey({route: {"label": "续玩第 24 关"}}, true)
 		for index in home.ROUTES.size():
 			var finish: ShaderMaterial = home._plaque_surfaces[index].material
-			var selected: bool = route == home.ROUTES[index]
-			_check(is_equal_approx(finish.get_shader_parameter(&"amber"), 1.0 if selected else 0.0), "Exactly the current station owns amber")
-			_check(is_equal_approx(finish.get_shader_parameter(&"sweep"), 0.5 if selected else -1.0), "Moving focus transfers the same live clock phase and clears the old sweep")
+			var selected: bool = home.ROUTES[index] == &"packing"
+			_check(home._plaque_surfaces[index].texture == (home.packing_amber if selected else home.finished_plates[index]),
+				"Only the recommended packing station uses the baked amber face")
+			_check(is_equal_approx(finish.get_shader_parameter(&"sweep"), 0.5 if selected else -1.0), "Updating progress at any station preserves the packing sweep")
 	motion.seek(0.0)
 	_check(home._plaque_surfaces[4].material.get_shader_parameter(&"sweep") < 0.0, "Every station respects the frozen F0 handoff")
 	motion.seek(2.55)
 	motion.set_reduced(true)
 	for surface in home._plaque_surfaces:
 		_check(surface.material.get_shader_parameter(&"sweep") < 0.0, "Reduced motion clears all station sweeps")
-	home.set_focus(&"", 0)
+	home.set_journey({&"packing": {"label": "已通关"}}, false)
 	motion.set_reduced(false)
-	for surface in home._plaque_surfaces:
-		_check(surface.material.get_shader_parameter(&"amber") == 0.0 and surface.material.get_shader_parameter(&"sweep") < 0.0, "Empty focus clears amber and sweep on every plate")
+	for index in home.ROUTES.size():
+		var surface = home._plaque_surfaces[index]
+		_check(surface.texture == home.finished_plates[index] and surface.material.get_shader_parameter(&"sweep") < 0.0,
+			"Empty focus restores every normal baked face and clears its sweep")
 
 	var ramp: Node2D = motion.get_node("Actors/Berth/Ramp")
 	var red: Node2D = motion.get_node("Actors/Freight/cart-red")
@@ -194,6 +205,14 @@ func _run() -> void:
 	_check(red.position.is_zero_approx() and gold.position.is_zero_approx(), "The return-only segment must keep both cars parked")
 	motion.seek(61.705)
 	_check(red.position.distance_to(Vector2(159.0, 20.988)) < 0.05, "Freight phases must repeat after 48 seconds")
+	var actors = motion.get_node("Actors")
+	motion.seek(4.0)
+	var berth_sample: Variant = actors.get("_last_berth_sample")
+	_check(berth_sample is float and is_equal_approx(berth_sample, 3.68), "Berth records its terminal sample")
+	motion.seek(5.0)
+	_check(actors.get("_last_berth_sample") == berth_sample, "Berth stays on its terminal sample without seeking again")
+	_check(actors._ramp_lights[0].material is CanvasItemMaterial and actors._ramp_shadow.material is CanvasItemMaterial,
+		"Actor glow and contact shadows use CanvasItemMaterial instead of custom shader programs")
 	boot.queue_free()
 	await process_frame
 
@@ -205,11 +224,42 @@ func _run() -> void:
 	if await _until(func(): return reduced.phase_name() == "home"):
 		var rest = reduced.get_node("Stage/HomeMotion")
 		rest.seek(14.0)
+		_check(rest.get_node_or_null("Sky") == null and rest.get_node_or_null("Skiff") == null
+			and rest.get_node_or_null("UpperWindows") == null,
+			"Cold reduced motion instantiates only the visible water and actor still layers")
 		_check(not rest.is_processing() and rest.get_node("Actors/Freight/cart-red").position.is_zero_approx(),
 			"Reduced motion must keep the recomposed still pose")
 	else:
 		_check(false, "Reduced motion must still reach Home")
+	var reduced_home: Control = reduced.get_node("Stage/Home")
+	reduced_home.motion.free()
+	reduced_home.motion = null
+	reduced_home.set_reduced_feedback(false)
+	reduced._apply_preferences()
+	_check(reduced_home._reduced_feedback, "Preferences reach Home without a motion node")
+	reduced_home._set_station_press(0, true)
+	_check(reduced_home._plaque_surfaces[0].scale == Vector2.ONE, "Saved reduced preference disables plaque scale without motion")
+	reduced_home._set_station_press(0, false)
+	_check(reduced_home._rebounds[0] == null, "Saved reduced preference disables rebound without motion")
 	reduced.queue_free()
+	await process_frame
+	var upgrade_preferences := fixture.path_join("upgrade-preferences.cfg")
+	var preference_file := ConfigFile.new()
+	preference_file.set_value("preferences", "reduced_motion", true)
+	_check(preference_file.save(upgrade_preferences) == OK, "Seed a real reduced-motion preference")
+	var upgraded = scene.instantiate()
+	_isolate(upgraded)
+	upgraded.preferences_path = upgrade_preferences
+	root.add_child(upgraded)
+	if await _until(func(): return upgraded.phase_name() == "home"):
+		var compact = upgraded.get_node("Stage/HomeMotion")
+		_check(compact.get_node_or_null("Sky") == null, "Preference-driven cold reduced start uses the compact scene")
+		upgraded._toggle_preference(&"reduced_motion")
+		_check(await _until(func(): return is_instance_valid(upgraded._home.motion) and upgraded._home.motion.get_node_or_null("Sky") != null),
+			"Turning reduced motion off replaces the compact scene with the complete motion scene")
+	else:
+		_check(false, "Preference-driven reduced Home must load")
+	upgraded.queue_free()
 	await process_frame
 	for message in failures:
 		print("FAIL: ", message)

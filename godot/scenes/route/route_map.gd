@@ -1,6 +1,7 @@
 extends Control
 
 signal back_requested
+signal level_activated(id: int)
 signal level_requested(id: int)
 signal menu_requested
 
@@ -29,6 +30,7 @@ var _max_offset := 0.0
 var _offset := 0.0
 var _nav_y := 49.0
 var _nav_bottom := 112.0
+var _capsule_present := false
 var _header: GradientTexture2D
 var _back: TouchTarget
 var _menu: TouchTarget
@@ -76,6 +78,11 @@ var _coast: Tween
 
 
 func _ready() -> void:
+	if WechatPlatform.is_wechat():
+		if title_font != null:
+			title_font = title_font.duplicate() as Font
+		if body_font != null:
+			body_font = body_font.duplicate() as Font
 	for index in range(48):
 		_badge_face.append(Vector2.from_angle(TAU * index / 48.0) * 28.1)
 	var beam := Gradient.new()
@@ -142,8 +149,10 @@ func fit(safe: Rect2, unit: float) -> void:
 	_safe = safe
 	_unit = unit
 	_prepare_layout()
-	_nav_y = safe.position.y + 49.0 * unit
-	_nav_bottom = _nav_y + 63.0 * unit
+	var capsule := WechatPlatform.capsule(size)
+	_capsule_present = capsule.has_area()
+	_nav_y = capsule.get_center().y if _capsule_present else safe.position.y + 49.0 * unit
+	_nav_bottom = maxf(safe.position.y + 38.0 * unit, _nav_y + 63.0 * unit)
 	_min_offset = _world_y(_levels.size()) - (_nav_bottom + 36.0 * unit)
 	# The lowest badge's action tag extends 50 units below its center.
 	_max_offset = maxf(_min_offset, _world_y(1) - (safe.end.y - 64.0 * unit))
@@ -167,6 +176,14 @@ func open(reduced: bool) -> void:
 
 func focus_current() -> void:
 	var id := _current if _current > 0 else int(_levels.back().id)
+	_scroll_to(_world_y(id) - _focus_y())
+	_rearm_focus()
+
+
+## Scroll to an accessible node without changing route progression.
+func focus_level(id: int) -> void:
+	if id < 1 or id > _levels.size() or level_state(id) not in [&"current", &"complete"]:
+		return
 	_scroll_to(_world_y(id) - _focus_y())
 	_rearm_focus()
 
@@ -218,6 +235,8 @@ func _rearm_focus() -> void:
 
 
 func level_state(id: int) -> StringName:
+	if id < 1 or id > _levels.size():
+		return &"unavailable"
 	if id in _cleared:
 		return &"complete"
 	if id == _current:
@@ -269,6 +288,11 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _handle_press(event: InputEventMouseButton) -> void:
+	if event.is_canceled():
+		_cancel_gesture()
+		_rearm_focus()
+		accept_event()
+		return
 	if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and event.pressed:
 		_cancel_gesture()
 		_stop_focus()
@@ -303,6 +327,8 @@ func _handle_press(event: InputEventMouseButton) -> void:
 						_coast = null
 						_rearm_focus())
 			if activate:
+				if level_state(target) in [&"current", &"complete"]:
+					level_activated.emit(target)
 				_request_level(target)
 			_rearm_focus()
 		accept_event()
@@ -474,7 +500,7 @@ func _draw_header() -> void:
 	draw_texture_rect(_header, Rect2(0, 0, size.x, _nav_bottom), false)
 	NavKeys.paint(self, _back, _menu, _unit)
 	# Keep the approved optical center. Native Godot has no WeChat capsule.
-	var title_at := Vector2(_safe.get_center().x + 4.0 * _unit, _nav_y)
+	var title_at := Vector2(_safe.get_center().x if _capsule_present else _safe.get_center().x + 4.0 * _unit, _nav_y)
 	_text_center(title_font, station_title, title_at, Vector2(0, 1), 17, Color("#162223"))
 	_text_center(title_font, station_title, title_at, Vector2.ZERO, 17, Color("#f2e7cc"))
 	draw_set_transform(Vector2.ZERO)

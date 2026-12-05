@@ -1,5 +1,10 @@
 # 拼合星图 · Godot 实跑验收
 
+现行候选区的逐片实形居中、常驻动作行、拼片正上方的旋转钮、纸面页点及双尺寸实采见[候选区验收](candidate-tray.md)。
+
+本页为原五关画作及旧 J04 专属演出实录。当前 30 张净图、三尺寸运行范围与包体见 [WP-5B](../wp-5b.md)。
+
+
 **「星盘启封 · 穹顶升辉」v2 已获主美终审全量签收通过（2026-11-27）。** 使用 macOS Godot 4.7.2 Compatibility，隔离存档从大厅经选关进局。320×568 逻辑屏保留 34 px 底部安全区，原生帧缓冲为 640×1136。390×844 逻辑屏输出 780×1688。既有编辑态图册仍作为签收基准（实体微信真机屏幕、触控与扬声器混音留待真机联调复验）。
 
 [动画定案与硬门禁](../../../../../art/motion/star-chart-puzzle/j04-motion.md) · [风格锚定稿](../../../../../art/concepts/star-chart-puzzle/board/style-anchor-concept.png) · [锚定稿与 J04 编辑态对照](details/anchor-parallel.jpg) · [SHA-256](SHA256SUMS)

@@ -1,0 +1,80 @@
+{
+  "host": "Godot 4.7.2 native OpenGL Compatibility / Apple M5",
+  "date": "2026-12-05",
+  "gitBase": "d7a53219cc880cba3ce3c6daba33bedd40d48233",
+  "worktreeDirty": true,
+  "viewports": [
+    [
+      320,
+      568
+    ],
+    [
+      390,
+      844
+    ]
+  ],
+  "renderScale": 1,
+  "safeBottom": 34,
+  "rotationLayoutCases": 1872,
+  "rotationFailures": 0,
+  "nativeCandidateStates": 1460,
+  "candidateFailures": 0,
+  "deviceRun": false,
+  "userArtApproval": false,
+  "sources": {
+    "godot/scenes/packing/packing_board.gd": "e21727a4309e2c6a3a74bd378095b24ec34e81d5064b6574c895924d8096283d",
+    "godot/scenes/packing/packing_board_art.gd": "4e0ef91650e4aeec1b765d043f6970aef0a331130a63745aba7b63af7f7de95b",
+    "godot/tests/packing_rotation_layout_test.gd": "bbb3e962cce1e090a91b57b03581038957cdc64be10b8b4cc5a38e5eab4e4950",
+    "godot/tests/packing_candidate_tray_test.gd": "c8079389662442b3f3c3a513cd0e7da0abf9ceb6ad2d408c9d45ef9ddc8a87ae",
+    "godot/tests/packing_motion_test.gd": "d30fff04b9a970952fc32506f5437da82f5c521d7ca7b1a694220dabd8e6c11c",
+    "godot/tests/packing_gesture_board_test.gd": "c73da6222e544550a5f11937d25c0e0655669fb65d58631e15be95a08c49ab87",
+    "demo/tools/packing-planning/render.py": "68134cb7454e093f833f5bfb0073e7ffa5055985f509cef3f5fea1afe9d7c326",
+    "demo/tools/packing-art-review/candidate-trays.gd": "b2108f31acd5fd04b56fbab32732a6d4b05f26311d41483210dcff6a8a2e3592",
+    "demo/tools/packing-art-review/candidate-trays.json": "5cee06fb2f191498acad17f131a08ec9a1f03b52abc82d4981e26bba02ebb43f",
+    "docs/game-design/gameplay/packing/planning/board-states/mobile-controls-lowfi.png": "97140946d017f877624ff85b0d8952a670aaf40e29e315718d2f89bd73a72e7e",
+    "docs/game-design/gameplay/packing/ui-art/details/mobile-controls.png": "a8fb32ee2a60cfaeee2a33ca04e84a7aeccdcd5f0890c5a6ff9f2eb00dad24e2"
+  },
+  "passTests": [
+    "packing_rotation_layout_test.gd",
+    "packing_candidate_tray_test.gd",
+    "packing_motion_test.gd",
+    "packing_gesture_board_test.gd"
+  ],
+  "temporaryEvidence": "/tmp/packing-rotation-runtime",
+  "screenshots": {
+    "p01-board-middle-320.png": "2ab50c830f16946c1f15ef822ee2aec9cb48c28b6cca11da27ef415c2c2964ce",
+    "p01-board-middle-390.png": "6f88e3d40c7b0696bf769f82a108911934835f716284656739d0ea41008c582b",
+    "p01-board-top-320.png": "c61d0966c94c1085d0250ef8970741f57f5a3dca7e80b50cc0c9678cf174324b",
+    "p01-board-top-390.png": "5bfea89de202088341c8a46566b2ebef6b2bb220dbaf78ea33252ed224c52223",
+    "p01-pocket-middle-320.png": "1c3d9fc7a81d0c86619d1277bececac61e23d27b54cade5a77d377969e99bfbf",
+    "p01-pocket-middle-390.png": "ad7dd5d1216ec2b92a3e3ce0b4b5550931fdbfbad3491a7b979bb968f9b5b72a",
+    "p05-single-purple-320.png": "b8521d35dd1f07fca60039a54330938a1ff10ee4d2e778bc84407a0ca8e2c5e4",
+    "p05-single-purple-390.png": "a8cc1a473a1df9299d7e00d2b50cbc755c81ec7f619ca84810b8d69a7b24283b",
+    "p05-top-controls-320.png": "dd602d16320c92d0d9138fad37ffc4eaf4db1c555685e3d0861fbaccade58afb",
+    "p05-top-controls-390.png": "d300946e92df6f68502a584d8194276870fc1466f527a64bf68dafdcdc01ca2c",
+    "p09-pocket-middle-320.png": "21b5e170fa821d5cf06a60b77536a9c48683806fc515846fe8ef93dba44b60f9",
+    "p09-pocket-middle-390.png": "5944ba0bc337e458d5330f961e956b1eac357b6b0d96f977a07833171864e892",
+    "p30-top-controls-320.png": "7757654ebf168ba2daf667b358145190aa4c3221732c3032212037db42fe6bbb",
+    "p30-top-controls-390.png": "229d3931e1e33fb38a4dcea0df710c18707cbb5b02ceefaadbe66f8f131eb014",
+    "single-tall-pocket-320.png": "4af276c5d0ad89bb51efed0f86a82fe7439ecbb817955424494654d5cc7549d1",
+    "single-tall-pocket-390.png": "103bacf250812a2c9da44e7a68c0f0fb331c50f4baf511524aa03ca429678d2c"
+  },
+  "runtimeAssets": "No added or replaced runtime textures; static design images overwritten from their original generators.",
+  "staticDesign": {
+    "frames": 12,
+    "failures": 0,
+    "source": "demo/tools/packing-art-review/candidate-trays.gd",
+    "temporaryEvidence": "/tmp/packing-rotation-static"
+  },
+  "lowFi": {
+    "phoneFrames": 171,
+    "activeRectangles": 1156,
+    "source": "demo/tools/packing-planning/render.py"
+  },
+  "testLogs": {
+    "/tmp/packing-rotation-runtime.log": "a83ea6d154fc1e91682e4998bf687eb67fa59375629fe23473f2bd6bdf92d7f8",
+    "/tmp/packing_motion_test-rotation-final.log": "f876d795e3440354b1082cd62a7d9a779b2e8a9f6303f8721cddab08d9d905e5",
+    "/tmp/packing_candidate_tray_test-rotation-final.log": "c5494a377c3cbcf1e75a5782bb13f09b3bab909699c4f2aaffe6f94b6d65b7eb",
+    "/tmp/packing-gesture-rotation-final.log": "d38266eec881788946f53f2a1b1ec6f1c89b73e1492a84add135a88df3b6fc7e"
+  }
+}

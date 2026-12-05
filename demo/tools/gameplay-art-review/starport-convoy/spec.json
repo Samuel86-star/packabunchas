@@ -1,7 +1,7 @@
 {
   "kind": "regional-design-specification",
   "title": "星港编队",
-  "master": "docs/game-design/gameplay/starport-convoy/ui-art/board.png",
+  "master": "art/source/starport-convoy/approved-board.png",
   "state": "目标2→3→1，已归队0/3，非法铺轨预览",
   "regions": [
     {

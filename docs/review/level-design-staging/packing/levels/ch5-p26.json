@@ -1,0 +1,432 @@
+{
+  "id": 26,
+  "localId": "P26",
+  "version": 1,
+  "chapterId": 5,
+  "title": "锁舱不锁门",
+  "difficulty": "D2",
+  "optimal": "unproven",
+  "instruction": "右舱锁住后仍可暂存 H。把它从右边移到左边借转，再送回受保护的右舱终位。",
+  "lesson": "右舱锁住后仍可暂存 H。把它从右边移到左边借转，再送回受保护的右舱终位。",
+  "width": 6,
+  "height": 3,
+  "board": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      5,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      4,
+      2
+    ],
+    [
+      5,
+      2
+    ]
+  ],
+  "pieces": [
+    {
+      "id": "A",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "initialRotation": 3,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ],
+      "locked": true,
+      "cabinIndex": 0
+    },
+    {
+      "id": "B",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ],
+      "locked": true,
+      "cabinIndex": 1
+    },
+    {
+      "id": "C",
+      "cells": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ]
+    },
+    {
+      "id": "D",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ]
+    },
+    {
+      "id": "H",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "initialRotation": 3,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ],
+      "heavy": true
+    }
+  ],
+  "solution": {
+    "A": {
+      "x": 0,
+      "y": 0,
+      "r": 0
+    },
+    "B": {
+      "x": 4,
+      "y": 0,
+      "r": 0
+    },
+    "C": {
+      "x": 0,
+      "y": 1,
+      "r": 0
+    },
+    "D": {
+      "x": 3,
+      "y": 2,
+      "r": 0
+    },
+    "H": {
+      "x": 3,
+      "y": 1,
+      "r": 0
+    }
+  },
+  "witness": [
+    {
+      "type": "holdCabin",
+      "index": 1
+    },
+    {
+      "type": "place",
+      "id": "H",
+      "x": 4,
+      "y": 1
+    },
+    {
+      "type": "place",
+      "id": "H",
+      "x": 1,
+      "y": 0
+    },
+    {
+      "type": "turnCabin",
+      "index": 0
+    },
+    {
+      "type": "place",
+      "id": "H",
+      "x": 3,
+      "y": 1
+    },
+    {
+      "type": "place",
+      "id": "C",
+      "x": 0,
+      "y": 1
+    },
+    {
+      "type": "place",
+      "id": "D",
+      "x": 3,
+      "y": 2
+    }
+  ],
+  "counterexamples": [
+    {
+      "id": "legal-post-transfer-storage-blocks-filler",
+      "actions": [
+        {
+          "type": "holdCabin",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 4,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 3,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 3,
+          "y": 2
+        }
+      ],
+      "expected": {
+        "category": "legal-misstep",
+        "setupLength": 5,
+        "effect": "static-continuation-unsat"
+      },
+      "recovery": [
+        {
+          "type": "undo"
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 3,
+          "y": 2
+        }
+      ],
+      "note": "完成借转后，把 H 暂放在右舱底排仍合法，但会占去 D 的接收空间。撤销这次暂放，再补 C、D"
+    },
+    {
+      "id": "geometry-heavy-overlaps-fixed-left",
+      "actions": [
+        {
+          "type": "holdCabin",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 4,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 0,
+          "y": 0,
+          "accepted": false
+        }
+      ],
+      "expected": {
+        "category": "geometry-rejection",
+        "reason": "overlap",
+        "blockingPiece": "A"
+      },
+      "recovery": [
+        {
+          "type": "place",
+          "id": "H",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 3,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 3,
+          "y": 2
+        }
+      ],
+      "note": "从锁侧移出 H 本身合法，左舱贴边位置与 A 重叠，改向右移一格即可进入"
+    }
+  ],
+  "hints": {
+    "L1": "锁住的右舱仍能拖入、拖出普通或重型伙伴。",
+    "L2": "右舱锁住后先把 H 放在 (4,1)，再移至左舱 (1,0) 借转，横向送回 (3,1)。"
+  },
+  "evidence": {
+    "status": "candidate",
+    "solvability": "witness",
+    "necessity": "clutch-required-by-phase-invariant-and-relaxed-exact-cover",
+    "optimality": "unproven",
+    "humanPlaytest": "not-run",
+    "visual": "not-run",
+    "cabinDisabled": "exact-cover-exhausted-zero"
+  },
+  "evidenceBoundary": "使用暂存区 Node 规则模型回放，合法满载即可完成。动作数为见证上界。真人、视觉和 Godot 原生未运行。",
+  "cabin": {
+    "x": 0,
+    "y": 0,
+    "size": 3
+  },
+  "cabins": [
+    {
+      "x": 0,
+      "y": 0,
+      "size": 3
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "size": 3
+    }
+  ],
+  "gears": true,
+  "clutch": true,
+  "initialPlacements": {
+    "A": {
+      "x": 0,
+      "y": 0,
+      "r": 3
+    },
+    "B": {
+      "x": 4,
+      "y": 0,
+      "r": 0
+    }
+  }
+}

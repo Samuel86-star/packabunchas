@@ -1,13 +1,22 @@
 extends SceneTree
 
 const Boot := preload("res://app/boot.tscn")
+const SignalAttempt := preload("res://scenes/star-letter-weaving/signal_attempt.gd")
+const SignalBoard := preload("res://scenes/star-letter-weaving/signal_board.tscn")
 const HomeInput := preload("res://tests/home_interaction_test.gd")
-const SIZES := [Vector2i(320, 568), Vector2i(390, 844)]
+const SIZES := [Vector2i(320, 568), Vector2i(390, 844), Vector2i(430, 932)]
 var failures: Array[String] = []
 var destination := ""
 var dimensions := Vector2i()
 var _test_boot: Control
 const LobbyTest := preload("res://tests/lobby_navigation_test.gd")
+
+class CountAttempt extends "res://scenes/star-letter-weaving/signal_attempt.gd":
+	var fits_calls := 0
+
+	func fits(id: String, pose: Dictionary, layout: Dictionary = state) -> bool:
+		fits_calls += 1
+		return super.fits(id, pose, layout)
 
 
 func _initialize() -> void:
@@ -21,6 +30,10 @@ func check(condition: bool, description: String) -> void:
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
+	await _verify_coalesced_drag()
+	if "--coalesce-only" in args:
+		quit(int(not failures.is_empty()))
+		return
 	if not args.is_empty():
 		destination = args[0]
 		DirAccess.make_dir_recursive_absolute(destination)
@@ -30,8 +43,38 @@ func _run() -> void:
 	for failure in failures:
 		print("FAIL: ", failure)
 	if failures.is_empty():
-		print("PASS: S01 touch routing, two layouts, auto-read/diagnostics, letter timeline, replay, return and reduced motion")
+		print("PASS: S01 touch routing, three layouts, auto-read/diagnostics, letter timeline, replay, return and reduced motion")
 	quit(int(not failures.is_empty()))
+
+
+func _verify_coalesced_drag() -> void:
+	dimensions = Vector2i(390, 844)
+	var view := SubViewport.new()
+	view.size = dimensions
+	root.add_child(view)
+	var board := SignalBoard.instantiate() as Control
+	view.add_child(board)
+	board.size = view.size
+	var state := CountAttempt.new("", SignalAttempt.levels()[0])
+	board.begin(state)
+	board.fit(Rect2(Vector2.ZERO, view.size))
+	board.set_active(true)
+	board.set_reduced_motion(true)
+	state.fits_calls = 0
+	var action: Dictionary = state.level.hintActions[0]
+	var id: String = action.id
+	var from: Vector2 = board.tray_slots[id].get_center()
+	var target: Vector2 = (Vector2(action.x, action.y) + Vector2(2, 3) * 0.5) * board._cell() + board._origin()
+	board._press_pointer(from, 0)
+	for point in [from - Vector2(0, 15), target - Vector2(8, 0), target]:
+		board._move_pointer(point)
+	board._flush_refresh()
+	check(state.fits_calls == 1, "Several queued drag points share one preview fits call; got %d" % state.fits_calls)
+	board._release_pointer(target)
+	check(state.state.poses.has(id), "The coalesced preview releases through the same commit path")
+	check(not board.is_processing(), "A static reduced-motion Signal board disables its process")
+	view.queue_free()
+	await process_frame
 
 
 func _verify() -> void:
@@ -40,14 +83,27 @@ func _verify() -> void:
 	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	root.add_child(view)
 	var boot := Boot.instantiate()
+	if not boot.has_method("phase_name"):
+		check(false, "Boot script loads")
+		boot.free()
+		view.queue_free()
+		await process_frame
+		return
 	_test_boot = boot
-	var save := "/tmp/signal-board-%d-%d.cfg" % [OS.get_process_id(), dimensions.x]
+	var fixture := "/tmp/signal-board-%d-%d" % [OS.get_process_id(), dimensions.x]
+	DirAccess.make_dir_recursive_absolute(fixture)
+	var save := fixture.path_join("signal.cfg")
 	boot.journey_save_path = ""
+	boot.packing_save_path = ""
+	boot.chart_save_dir = ""
+	boot.bridge_save_path = ""
+	boot.convoy_save_path = ""
 	boot.signal_save_path = save
 	boot.preferences_path = save + ".preferences"
 	view.add_child(boot)
 	var deadline := Time.get_ticks_msec() + 12000
 	while boot.phase_name() != "home" and Time.get_ticks_msec() < deadline:
+		_focus_synthetic_input()
 		await process_frame
 	check(boot.phase_name() == "home", "Cold boot reaches Home")
 	boot.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
@@ -62,17 +118,267 @@ func _verify() -> void:
 		var board := boot.get_node_or_null("SignalBoard") as Control
 		check(board != null and board.visible, "S01 route opens an actual board")
 		if board != null:
-			await _verify_board(view, boot, route, board, save)
+			await _verify_tray_paging(view, board)
+			await _verify_board(view, boot, route, board, save + ".s01.cfg")
 	_test_boot = null
+	boot.free()
+	await _verify_sound(view)
+	await _verify_s06_auto_read(view)
 	view.queue_free()
 	await create_timer(0.15).timeout
 	DirAccess.remove_absolute(save)
 	DirAccess.remove_absolute(save + ".preferences")
 
 
+func _verify_sound(view: SubViewport) -> void:
+	var board := SignalBoard.instantiate() as Control
+	view.add_child(board)
+	board.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	board.size = view.size
+	var clicks: Array[bool] = []
+	var cues: Array[StringName] = []
+	board.ui_click_requested.connect(func(): clicks.append(true))
+	board.read_audio_cue.connect(func(cue: StringName): cues.append(cue))
+	board.begin(SignalAttempt.open("", 1))
+	board.fit(Rect2(Vector2.ZERO, view.size))
+	board.set_active(true)
+	board.set_reduced_motion(true)
+	check(clicks.is_empty(), "Signal initialization and restored tutorial are silent")
+	_button(view, board, "Undo")
+	check(clicks.is_empty(), "Disabled empty undo is silent")
+	_button(view, board, "CloseHint")
+	check(clicks.size() == 1, "Tutorial dismiss clicks once")
+	clicks.clear()
+	var hint: Button = board._targets.Hint
+	HomeInput.mouse(view, hint.get_global_rect().get_center(), true)
+	var away := InputEventMouseMotion.new()
+	away.position = Vector2(1, 1)
+	away.button_mask = MOUSE_BUTTON_MASK_LEFT
+	view.push_input(away, true)
+	HomeInput.mouse(view, Vector2(1, 1), false)
+	check(clicks.is_empty() and board._hint_level == 0, "Canceled button release is silent")
+	_button(view, board, "Hint")
+	_button(view, board, "Hint")
+	check(clicks.size() == 1, "Opening a hint clicks once; repeated no-op does not")
+	_button(view, board, "NextHint")
+	_button(view, board, "NextHint")
+	_button(view, board, "CloseHint")
+	check(clicks.size() == 4, "Both hint advances and closing click once each")
+	clicks.clear()
+	var selected_before: String = board.selected
+	var slot: Rect2 = board.tray_slots.A
+	var edge := Vector2(slot.end.x, slot.get_center().y)
+	_touch_event(view, _screen(board, edge - Vector2(1, 0)), true)
+	_touch_event(view, _screen(board, edge + Vector2(1, 0)), false)
+	check(clicks.is_empty() and board.selected == selected_before,
+		"Releasing just outside the pressed card edge neither selects nor clicks")
+	var card := _screen(board, board.tray_slots.A.get_center())
+	_touch(view, card)
+	_touch(view, card)
+	check(clicks.size() == 1, "Selecting a new paper card clicks; repeating the selection is silent")
+	clicks.clear()
+	var turn_edge := Vector2(board.turn_hit.end.x, board.turn_hit.get_center().y)
+	_touch_event(view, _screen(board, turn_edge - Vector2(1, 0)), true)
+	_touch_event(view, _screen(board, turn_edge + Vector2(1, 0)), false)
+	check(clicks.is_empty() and board.attempt.state.turns.A == 0,
+		"Releasing just outside the turn target neither rotates nor clicks")
+	var turn := _screen(board, board.turn_tab.get_center())
+	_touch_event(view, turn, true)
+	var canceled := InputEventScreenTouch.new()
+	canceled.position = turn
+	canceled.canceled = true
+	view.push_input(canceled, true)
+	check(clicks.is_empty() and board.attempt.state.turns.A == 0, "Canceled turn is silent and does not rotate")
+	_touch(view, turn)
+	_button(view, board, "Undo")
+	check(clicks.size() == 2, "Successful turn and undo each click once")
+	clicks.clear()
+	_button(view, board, "Read")
+	check(clicks.size() == 1 and cues.is_empty(), "Failed manual reading uses one generic click")
+	board.set_sound_enabled(false)
+	clicks.clear()
+	_button(view, board, "Hint")
+	_button(view, board, "CloseHint")
+	check(clicks.is_empty() and board._hint_level == 0, "Muted controls remain functional and silent")
+	board.set_sound_enabled(true)
+	board.set_active(false)
+	_button(view, board, "Hint")
+	check(clicks.is_empty(), "Inactive board controls stay silent")
+	board.set_active(true)
+	var solved = SignalAttempt.open("", 1)
+	for action in solved.level.hintActions:
+		check(solved.act(solved._native_action(action)), "Sound fixture follows the authored solution")
+	board.begin(solved)
+	board.set_reduced_motion(false)
+	_button(view, board, "Read")
+	check(clicks.is_empty() and board._reading == &"success", "Successful manual reading keeps its dedicated ceremony without generic overlap")
+	board._cue_read(&"seam_chime")
+	check(cues.size() == 1 and board._read_players[&"seam_chime"].playing, "Dedicated reading cue plays on activation")
+	board.set_sound_enabled(false)
+	board._cue_read(&"paper_foley")
+	check(cues.size() == 1 and not board._read_players.values().any(func(player: AudioStreamPlayer): return player.playing),
+		"Muting stops dedicated tails and suppresses later cues")
+	board.set_sound_enabled(true)
+	_button(view, board, "SkipRead")
+	check(clicks.size() == 1 and board._reading == &"letter", "Skip uses one click and retains the letter")
+	_button(view, board, "Back")
+	check(clicks.size() == 2, "Letter return clicks once")
+	clicks.clear()
+	board.begin(SignalAttempt.open("", 1))
+	board.request_back()
+	check(clicks.size() == 1, "User system return clicks once")
+	board.free()
+	await process_frame
+
+
+func _verify_s06_auto_read(view: SubViewport) -> void:
+	var board := SignalBoard.instantiate() as Control
+	view.add_child(board)
+	board.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	board.size = view.size
+	var clicks: Array[bool] = []
+	board.ui_click_requested.connect(func(): clicks.append(true))
+	for finish_by_turning in [false, true]:
+		var a = SignalAttempt.open("", 6)
+		var actions: Array = a.level.hintActions
+		# The last two authored actions turn G and place it against F.
+		for step in actions.slice(0, actions.size() - 2):
+			check(a.act(a._native_action(step)), "S06 opening follows the verified solution")
+		var turn: Dictionary = a._native_action(actions[-2])
+		var landing: Dictionary = a._native_action(actions[-1])
+		check(a.act(landing if finish_by_turning else turn), "S06 last card starts one action from success")
+		a.act({"type": "pan", "dx": landing.x, "dy": 0})
+		board.set_reduced_motion(finish_by_turning)
+		board.begin(a)
+		board.fit(Rect2(Vector2.ZERO, view.size))
+		board.set_active(true)
+		await process_frame
+		if finish_by_turning:
+			check(not a.inspect().ok, "Seven with mismatched G cannot read automatically")
+			_touch(view, _screen(board, board.paper_rect("G").get_center()))
+			_touch(view, _screen(board, board.turn_tab.get_center()))
+		else:
+			var start := _screen(board, board.tray_slots.G.get_center())
+			var target: Vector2 = board._origin() + (Vector2(landing.x, landing.y) + Vector2(1.5, 1)) * board._cell()
+			_gesture(view, start, _screen(board, target), true)
+		check(a.inspect().ok and not a.letter_pending, "S06 final touch makes the pictured seven-card solution")
+		var clicks_after_edit := clicks.size()
+		var blank := _screen(board, board.paper.end - Vector2(18, 36))
+		_touch_event(view, blank, true)
+		await create_timer(0.6).timeout
+		check(not a.letter_pending, "The letter waits while a finger is on the sheet")
+		_touch_event(view, blank, false)
+		check(board.wechat_has_motion(), "The WeChat frame gate stays awake for the read countdown")
+		await _await_letter_commit(board)
+		check(a.letter_pending and a.cleared and not a.completion_id.is_empty(),
+			"S06 auto-reads after a harmless tap, without pressing Read")
+		check(clicks.size() == clicks_after_edit, "Automatic reading and harmless blank taps do not add generic clicks")
+		if a.letter_pending:
+			if board._reading == &"success":
+				await board.get_node("FeedbackMotion").animation_finished
+			check(board._reading == &"letter", "S06 opens the letter without pressing Read or Skip")
+			if not finish_by_turning:
+				await _shot(view, "s06-auto-letter")
+	board.free()
+
+
+func _tray_span(board: Control) -> Rect2:
+	var span := Rect2()
+	for box: Rect2 in board.tray_slots.values():
+		span = span.merge(box) if span.has_area() else box
+	for peek in board.tray_peeks.values():
+		span = span.merge(peek.clip)
+	return span
+
+
+func _verify_tray_paging(view: SubViewport, board: Control) -> void:
+	var original = board.attempt
+	var reduced: bool = board._reduced
+	for number in [2, 6]:
+		board.begin(SignalAttempt.open("", number))
+		board.set_reduced_motion(true)
+		_button(view, board, "Hint")
+		var ids: Array = board._ordered_candidates()
+		var first := _tray_span(board)
+		var start := _screen(board, board.tray.get_center())
+		var end := start - Vector2(75, 0)
+		if number == 2:
+			await _shot(view, "s02-tray-first")
+		var reachable := {}
+		check(board.page_count > 1, "Overflowing candidates can be paged")
+		for index in board.page_count:
+			check(board.page == index, "One swipe advances one stop")
+			_check_tray_caption(board)
+			var span := _tray_span(board)
+			check(is_equal_approx(first.position.x, span.position.x) and is_equal_approx(first.end.x, span.end.x),
+				"Paging keeps both visible edges at their opening positions")
+			for id in board.tray_slots:
+				reachable[id] = true
+			if index + 1 < board.page_count:
+				_gesture(view, start, end)
+		check(reachable.size() == ids.size(), "Every candidate can be reached as a complete card")
+		var last: Rect2 = board.tray_slots[ids.back()]
+		check(is_equal_approx(last.end.x, first.end.x), "The last card aligns with the opening right margin")
+		if number == 2:
+			await _shot(view, "s02-tray-last")
+		_touch(view, _screen(board, last.get_center()))
+		check(board.selected == ids.back(), "The last full card remains selectable")
+		board.set_reduced_motion(false)
+		_touch_event(view, start, true)
+		var swipe := InputEventScreenDrag.new()
+		swipe.position = end
+		swipe.relative = end - start
+		view.push_input(swipe, true)
+		check(board.tray_slots[ids.back()] == last, "Holding a swipe past the end cannot expose blank paper")
+		_touch_event(view, end, false)
+		for back in range(1, board.page_count):
+			_gesture(view, end, start)
+			var snap: Tween = board._page_tween
+			var deadline := Time.get_ticks_msec() + 1500
+			while snap != null and snap.is_running() and Time.get_ticks_msec() < deadline:
+				_focus_synthetic_input()
+				await process_frame
+		check(board.page == 0 and board.tray_slots.has(ids.front()), "Swiping back restores the first full card")
+	board.begin(original)
+	board.set_reduced_motion(reduced)
+
+
+func _check_tray_caption(board: Control) -> void:
+	var caption: String = board._tray_caption()
+	check(caption == ("- 向上拖卡，横滑翻页 -" if board.page_count > 1 else "- 向上拖卡 -"),
+		"Available candidates always retain the exact single/multiple-page caption")
+	var font: Font = board._art.FONT
+	var pixels := 24
+	var ink: Rect2 = board._art.CanvasText.ink_bounds(font, caption, pixels)
+	var advance: float = font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x
+	ink.position += Vector2(-advance * 0.5, (font.get_ascent(pixels) - font.get_descent(pixels)) * 0.5)
+	ink = Rect2(ink.position / 2.0, ink.size / 2.0)
+	ink.position += Vector2(board.tray.get_center().x, board.tray.position.y + (96 if board._compact else 126))
+	var content_paper: Rect2 = board.tray.grow(-3.9)
+	check(content_paper.encloses(ink), "Caption ink and both short hyphens remain on the light paper")
+	for slot: Rect2 in board.tray_slots.values():
+		check(slot.end.y + 4 <= ink.position.y, "Caption clears the complete card and upright letter")
+	if board.page_count == 1:
+		check(board._page_dots == Rect2() and board.tray_peeks.is_empty(), "One visible group has no page dots or peeking cards")
+		check(is_equal_approx(_tray_span(board).get_center().x, board.tray.get_center().x), "Single-page group is centered")
+	else:
+		var dots: Rect2 = board._page_dots
+		check(content_paper.encloses(dots.grow(3)), "Every page dot has paper clearance on every side")
+		check(not dots.grow(3).intersects(board._tray_label), "Page dots clear the centered plaque")
+		for slot: Rect2 in board.tray_slots.values():
+			check(not dots.grow(4).intersects(slot), "Page dots clear visible cards")
+		for x in [board.tray.position.x + 9, board.tray.end.x - 9]:
+			for y in [board.tray.position.y + 9, board.tray.end.y - 9]:
+				check(not dots.grow(4).intersects(Rect2(x - 1.65, y - 1.65, 3.3, 3.3)), "Page dots clear decorative rivets")
+
+
 func _verify_board(view: SubViewport, boot: Control, route: Control, board: Control, save: String) -> void:
+	if board._tutorial_target():
+		var step: Dictionary = board._tutorial_action()
+		var target := Rect2(board._origin() + board._pose_point(step) * board._cell(), Vector2(2, 3) * board._cell())
+		check(board._paper_window.get_rect().grow(-5).encloses(target), "First teaching reveals the complete E destination without shrinking the grid")
 	await _shot(view, "entry")
-	check(board.tray_slots.keys() == (["E", "F", "G", "H"] if dimensions.x == 320 else ["E", "F", "G", "H", "I"]),
+	check(board.tray_slots.keys() == (["A", "D", "E", "F"] if dimensions.x == 320 else ["A", "D", "E", "F", "G"]),
 		"First page shows the authored tray capacity")
 	check(board.attempt.state.poses.size() == 4, "Four starter cards")
 	var small := dimensions.x == 320
@@ -85,20 +391,21 @@ func _verify_board(view: SubViewport, boot: Control, route: Control, board: Cont
 	var title_bounds: Rect2 = board.get("_title")
 	check(letter_bounds.position.y >= title_bounds.end.y + 4,
 		"The entire letter clears the 7/7 task banner")
-	check(board.paper == (Rect2(20, 99, 280, 272) if small else Rect2(12, 141, 366, 441))
-		and board.tray == (Rect2(20, 377, 280, 95) if small else Rect2(12, 588, 366, 143))
-		and board.footer == (Rect2(20, 478, 280, 54) if small else Rect2(12, 739, 366, 64)),
-		"The approved finish retains the current paper, tray and tool positions")
+	check(dimensions.x == 430 or (board.paper == (Rect2(20, 99, 280, 252) if small else Rect2(12, 141, 366, 441))
+		and board.tray == (Rect2(20, 357, 280, 115) if small else Rect2(12, 588, 366, 143))
+		and board.footer == (Rect2(20, 478, 280, 54) if small else Rect2(12, 739, 366, 64))),
+		"The approved tray caption has its own paper space without reducing the card or tool sizes")
 	var close_button: Button = board.get("_targets").CloseHint
 	_focus_synthetic_input()
-	check(board._tutorial_target() and close_button.visible and close_button.size == Vector2(44, 44),
+	check(board._tutorial_target() and close_button.visible and close_button.size == Vector2(52, 52),
 		"First-time guidance uses the existing dismiss target")
 	_button(view, board, "CloseHint")
 	check(not board._tutorial_target() and not close_button.visible and board.attempt.state.poses.size() == 4,
 		"Dismissing guidance changes only the help state")
+	_check_tray_caption(board)
 	await _shot(view, "normal")
 	await _check_ambient(view, board)
-	for id in ["F", "G", "H"]:
+	for id in ["A", "D", "E"]:
 		if not board.tray_slots.has(id):
 			check(false, "Missing tray slot " + id)
 			continue
@@ -109,6 +416,7 @@ func _verify_board(view: SubViewport, boot: Control, route: Control, board: Cont
 			and not board.turn_hit.intersects(board.get("_tray_label"))
 			and (board.page_count == 1 or not board.turn_hit.intersects(board.get("_page_dots"))),
 			"%s turn target stays within its own column and clears the tray header" % id)
+		_check_tray_caption(board)
 		await _shot(view, "selected-" + id)
 		_touch(view, _screen(board, board.turn_tab.get_center()))
 		check(board.attempt.state.turns[id] == 1, "Touch rotates %s exactly once" % id)
@@ -122,7 +430,7 @@ func _verify_board(view: SubViewport, boot: Control, route: Control, board: Cont
 		"4/7 translate remains actionable")
 	await create_timer(0.21).timeout
 	await _shot(view, "translate-fail")
-	var witness: Array = board.attempt.level.witness
+	var witness: Array = board.attempt.level.hintActions
 	_place(view, board, witness[0], true)
 	check(board.get("_reading") == &"" and board.attempt.state.poses.has("E")
 		and board.attempt.state.turns.E == 0, "High drag supersedes the turn tap and interrupts a flip")
@@ -140,7 +448,7 @@ func _verify_board(view: SubViewport, boot: Control, route: Control, board: Cont
 	check(disk.state.poses == board.attempt.state.poses, "Committed poses survive restart")
 	_place(view, board, witness[1], false)
 	for step in range(1, 4):
-		_button(view, board, "Hint")
+		_button(view, board, "Hint" if step == 1 else "NextHint")
 		check(board.get("_hint_level") == step, "Verified hint progression reaches step %d" % step)
 		if step == 2 and not destination.is_empty():
 			await create_timer(0.18).timeout
@@ -221,7 +529,7 @@ func _verify_board(view: SubViewport, boot: Control, route: Control, board: Cont
 		check(cues == [&"seam_chime", &"gather_breath", &"seal_resonance", &"paper_foley"],
 			"The first-clear timeline plays the four audio cues in order")
 	await _shot(view, "read-f78")
-	_button(view, board, "Collect")
+	await _retry_failed_return(view, boot, route, board, save)
 	check(not board.visible and route.visible and route.level_state(1) == &"complete"
 		and route.level_state(2) == &"current", "First return unlocks S02 and shows the same map")
 	var track := route.get_node("SignalReturnMotion") as AnimationPlayer
@@ -249,7 +557,7 @@ func _verify_board(view: SubViewport, boot: Control, route: Control, board: Cont
 	check(board.get("_reading") == &"letter", "Skipping leaves the same letter available")
 	check(read_sfx != null and not read_sfx.get_children().any(func(player: AudioStreamPlayer): return player.playing),
 		"Skipping also stops all sound tails")
-	_button(view, board, "Collect")
+	_button(view, board, "Back")
 	_click(view, route.level_center(1))
 	board.set_reduced_motion(true)
 	for action in witness:
@@ -259,7 +567,7 @@ func _verify_board(view: SubViewport, boot: Control, route: Control, board: Cont
 	check(board.get("_reading") == &"letter" and not board.get_node("FeedbackMotion").is_playing()
 		and not board.get_node("AmbientMotion").is_playing(), "Reduced motion keeps the board playable and shows the letter directly")
 	await _shot(view, "read-reduced")
-	_button(view, board, "Collect")
+	_button(view, board, "Back")
 	check(route.level_state(2) == &"current" and board.attempt.completion_id == receipt.completionId and not track.is_playing(),
 		"Replay does not change the first-clear receipt")
 
@@ -306,7 +614,7 @@ func _check_high_drag(view: Viewport, board: Control, id: String) -> void:
 
 
 func _check_tray_turns(view: Viewport, board: Control) -> void:
-	for id in ["E", "F", "G"]:
+	for id in ["A", "D", "E"]:
 		if not board.tray_slots.has(id):
 			check(false, "Multiple horizontal cards keep %s reachable" % id)
 			return
@@ -340,7 +648,8 @@ func _place(view: Viewport, board: Control, action: Dictionary, high: bool) -> v
 	var center := card.position + ratio * card.size
 	var point := Vector2(action.x, action.y)
 	var target: Vector2 = (point + Vector2(2, 3) * ratio) * board._cell() + board._origin()
-	if not board.paper.grow(-board._cell() * 1.5 - 5).has_point(target):
+	var landing := Rect2(point * board._cell() + board._origin(), Vector2(2, 3) * board._cell())
+	if not board._paper_window.get_rect().grow(-5).encloses(landing):
 		var from: Vector2 = board.paper.position + Vector2(22, 155)
 		var shift: float = board.paper.get_center().y - target.y
 		_gesture(view, _screen(board, from), _screen(board, from + Vector2(0, shift)))
@@ -406,3 +715,59 @@ func _shot(view: SubViewport, state: String) -> void:
 	RenderingServer.force_draw(false)
 	var image := view.get_texture().get_image()
 	check(image != null and image.save_png("%s/%d-%s.png" % [destination, dimensions.x, state]) == OK, state + " screenshot")
+
+
+func _retry_failed_return(view: SubViewport, boot: Control, route: Control, board: Control, save: String) -> void:
+	var track := route.get_node("SignalReturnMotion") as AnimationPlayer
+	var starts: Array[StringName] = []
+	track.animation_started.connect(func(animation: StringName): starts.append(animation))
+	for receipt in [{}, {"firstClear": true, "completionId": "wrong-id"}]:
+		route._scroll_to(route._offset + 24.0)
+		var offset: float = route._offset
+		boot._return_to_signal_route(receipt)
+		check(board.visible and not route.visible and starts.is_empty() and not board.attempt.receipt_consumed
+			and is_equal_approx(route._offset, offset), "Empty/wrong signal return cannot bypass unsigned letter")
+	var identity: String = board.attempt.completion_id
+	route._scroll_to(route._offset + 24.0)
+	var offset: float = route._offset
+	var original := FileAccess.get_file_as_bytes(save)
+	check(DirAccess.make_dir_absolute(save + ".tmp") == OK, "Inject signal letter-close write failure")
+	_button(view, board, "Back")
+	check(board.visible and board.attempt.letter_pending and not board.attempt.receipt_consumed and starts.is_empty(),
+		"Failed signal return retains letter and retry without focus or celebration")
+	check(FileAccess.get_file_as_bytes(save) == original, "Failed signal return preserves original bytes")
+	await _shot(view, "close-save-failed")
+	DirAccess.remove_absolute(save + ".tmp")
+	check(board.attempt.completion_id == identity and board.attempt.letter_pending,
+		"Failed close keeps the same pending letter in place")
+	# Inject only after close_letter has succeeded: this is the second write,
+	# not another failure of closing the letter itself.
+	board.back_requested.disconnect(boot._return_to_signal_route)
+	var closed_bytes: Array[PackedByteArray] = []
+	board.back_requested.connect(func(receipt: Dictionary):
+		closed_bytes.append(FileAccess.get_file_as_bytes(save))
+		check(not board.attempt.letter_pending and board.attempt.return_receipt() == receipt,
+			"Receipt submission follows a durable letter close")
+		check(DirAccess.make_dir_absolute(save + ".tmp") == OK, "Inject receipt-consumption write failure")
+		boot._return_to_signal_route(receipt), CONNECT_ONE_SHOT)
+	_button(view, board, "Back")
+	board.back_requested.connect(boot._return_to_signal_route)
+	check(board.visible and not route.visible and board.get("_reading") == &"letter"
+		and board.get("_letter").visible and not board.attempt.letter_pending
+		and not board.attempt.save_ok and not board.attempt.receipt_consumed and starts.is_empty()
+		and board.attempt.completion_id == identity and is_equal_approx(route._offset, offset),
+		"Rejected receipt stays on the result with visible retry, original ID and unchanged route focus")
+	check(closed_bytes.size() == 1 and FileAccess.get_file_as_bytes(save) == closed_bytes[0],
+		"Rejected receipt preserves the successful close bytes")
+	check(board._imprint_frame(board._letter_rect()).end.y <= board.get("_letter").position.y - 24,
+		"The visible save-failure message clears the result imprint and retry button")
+	await _shot(view, "receipt-save-failed")
+	DirAccess.remove_absolute(save + ".tmp")
+	var retry_revision: int = board.attempt._revision
+	_button(view, board, "Back")
+	check(board.attempt.receipt_consumed and board.attempt._revision == retry_revision + 1
+		and starts.size() == 1 and is_equal_approx(route._offset, clampf(route._world_y(2) - route._focus_y(), route._min_offset, route._max_offset)),
+		"Recovered signal return consumes once, focuses next level and celebrates once")
+	var offset_after: float = route._offset
+	boot._return_to_signal_route({"firstClear": true, "completionId": identity})
+	check(starts.size() == 1 and is_equal_approx(route._offset, offset_after), "Duplicate signal return has no second focus or celebration")

@@ -154,34 +154,41 @@
   "fonts": [
     {
       "file": "star-journal.ttf",
-      "bytes": 294960,
-      "sha256": "17051bb313227dd1308a093f3d1bdafdf8aa66f01a182070dc7c74e95c56ebcd",
+      "bytes": 541576,
+      "sha256": "ed1022292628915ca3cb23626187b6774ff14a7694f93c05e4883b886929dcc7",
       "path": "art/fonts/star-journal.ttf",
       "family": "Star Journal",
-      "codepoints": 760,
+      "codepoints": 1303,
       "starLetterCodepoints": 466,
       "source": "https://raw.githubusercontent.com/lxgw/LxgwWenKai/main/fonts/TTF/LXGWWenKai-Regular.ttf",
       "sourceSha256": "2d73eea94ad808999d90c0000c239a84a33b09d4bc6ab6c5b8bbf1eda8a7fc8b",
-      "licenseFile": "art/fonts/OFL.txt"
+      "licenseFile": "art/fonts/OFL.txt",
+      "previousSourceSha256": "17051bb313227dd1308a093f3d1bdafdf8aa66f01a182070dc7c74e95c56ebcd",
+      "glyphCoverageSource": "art/fonts/manifest.json",
+      "beforeAlbumGlyphCoverageSha256": "8dc58e3a5014a0b1eefbb711d68e193f652020534270d3f60e1fd57dff235384"
     },
     {
       "file": "storybook-display.ttf",
-      "bytes": 72484,
-      "sha256": "fda003c2047fc1a6d9a5f8fc2a87211aad81df3ca1ba3909c85195e1c08d314d",
-      "path": "art/fonts/storybook-display.ttf",
+      "bytes": 473836,
+      "sha256": "76ab3b1887776166792a019c8aa5ebbeba4507b8a686d804b6780405389609d7",
+      "path": "art/fonts/storybook-display-runtime.ttf",
       "family": "Storybook Display",
-      "codepoints": 208,
+      "codepoints": 1303,
       "starLetterCodepoints": 143,
       "source": "https://raw.githubusercontent.com/google/fonts/86aced91de05cd4f96a06838124cca45be337b2b/ofl/notoserifsc/NotoSerifSC%5Bwght%5D.ttf",
       "sourceSha256": "050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9",
-      "licenseFile": "art/fonts/storybook-OFL.txt"
+      "licenseFile": "art/fonts/storybook-OFL.txt",
+      "previousSourceSha256": "fda003c2047fc1a6d9a5f8fc2a87211aad81df3ca1ba3909c85195e1c08d314d",
+      "glyphCoverageSource": "art/fonts/manifest.json",
+      "beforeAlbumGlyphCoverageSha256": "ad6cad52c152b6aa3d09ae5144afd5cb1b4fcc1a67a1d00f7be649fedab201a0"
     }
   ],
   "totals": {
     "imageBytes": 537468,
     "decodedRGBABytes": 6051600,
-    "fontBytes": 367444,
-    "addedBundledFontBytes": 87792
+    "fontBytes": 1009392,
+    "addedBundledFontBytesBeforeRuntimeExpansion": 87792,
+    "runtimeFontExpansionBytes": 641948
   },
   "budgetProjection": {
     "assumption": "existing assets plus four new images in journey-assets; no build mapping changed",

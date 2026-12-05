@@ -2,6 +2,12 @@
 
 用 Pillow 绘制策划线框，局内母版、过程状态、试跑、回执，以及既有菜单、说明、首教和提示低保真均由本脚本生成。脚本的输出目录显式指定，生成时不会改写游戏、存档或运行图册。
 
+已签收的[待装区旋转低保真](../../../docs/game-design/gameplay/bridge-workshop/planning/board-states/candidate-rotation-lowfi.png)用 `python3 -B demo/tools/bridge-workshop-planning/rotation_study.py` 单独生成；可加 `--output /tmp/bridge-rotation.png`。图稿读取 B02、B29 的实际体素和初态，核对体素投影、两格触区与底栏净空。[对应原生实采](../../../docs/review/gameplay/bridge-workshop/godot/tray-rotation.png)
+
+旧概念工具 `art/concepts/bridge-workshop/board/render-rotation-study.gd` 依赖原研究时的绘制接口。当前 Godot 采图入口为 `godot/tests/capture_bridge.gd` 的 `trays` 模式。
+
+重绘早期待装区局部稿可用 `python3 -B demo/tools/bridge-workshop-planning/render.py --candidate-trays`。它绘制当前 Godot 题面 B01／B03 的[双尺寸待装区](../../../docs/game-design/gameplay/bridge-workshop/planning/board-states/candidate-tray-states.png)，覆盖单件、两件、选中和空态。逐件核对投影轮廓中心与整块可见纸面的高度中心，字母单独定位，带短横的操作行和选中旋钮各自留位；也将单排布局与常驻操作说明应用到独立试玩 B04 的整页低保真。
+
 ```sh
 python3 -B demo/tools/bridge-workshop-planning/render.py --current-only --output /tmp/bw-lofi-review
 ```

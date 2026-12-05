@@ -1,5 +1,7 @@
 # 拼合星图 · 界面研发交接
 
+> **早期网页交接包。** 本页认可与验收范围属于当时的独立试玩；当前 Godot 的随片旋转、双键底栏、原位覆图及关系线索→主动显示一步以[研发入口](../README.md)为准。旧三级提示与商业阶梯不作为本轮接入要求。
+
 [认可稿与原尺寸单帧](../../../../game-design/gameplay/star-chart-puzzle/ui-art/approved/README.md) · [布局和触区](layout.md) · [素材拆分与复用](assets.md) · [状态和验收](acceptance.md) · [产品 PRD](../../../../game-design/gameplay/star-chart-puzzle/planning/PRD.md)
 
 交接稿已认可，生产素材送审。两档美术是视觉基准，规划图用于核对产品规则与历史场景，旧 Phase A 只用于规则对照。已补素材和静态验收见[生产送审](production-review.md)。接入宿主、构建和运行验收待后续研发阶段填写。

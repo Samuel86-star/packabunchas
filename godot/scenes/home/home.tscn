@@ -2,14 +2,21 @@
 
 [ext_resource type="Script" path="res://scenes/home/home.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/settings.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/star-letter.png" id="4"]
-[ext_resource type="Texture2D" path="res://assets/star-chart.png" id="5"]
-[ext_resource type="Texture2D" path="res://assets/meteor-bridge.png" id="6"]
-[ext_resource type="Texture2D" path="res://assets/cabin-packing.png" id="7"]
-[ext_resource type="Texture2D" path="res://assets/starport-convoy.png" id="8"]
+[ext_resource type="Texture2D" path="res://scenes/home/baked/signal.png" id="4"]
+[ext_resource type="Texture2D" path="res://scenes/home/baked/chart.png" id="5"]
+[ext_resource type="Texture2D" path="res://scenes/home/baked/bridge.png" id="6"]
+[ext_resource type="Texture2D" path="res://scenes/home/baked/packing.png" id="7"]
+[ext_resource type="Texture2D" path="res://scenes/home/baked/convoy.png" id="8"]
+[ext_resource type="Texture2D" path="res://scenes/home/baked/packing-amber.png" id="14"]
+[ext_resource type="Texture2D" path="res://scenes/home/baked/signal-face.png" id="15"]
+[ext_resource type="Texture2D" path="res://scenes/home/baked/chart-face.png" id="16"]
+[ext_resource type="Texture2D" path="res://scenes/home/baked/bridge-face.png" id="17"]
+[ext_resource type="Texture2D" path="res://scenes/home/baked/packing-face.png" id="18"]
+[ext_resource type="Texture2D" path="res://scenes/home/baked/convoy-face.png" id="19"]
 [ext_resource type="PackedScene" path="res://scenes/home/home_motion.tscn" id="10"]
 [ext_resource type="FontFile" path="res://assets/dock-display.ttf" id="11"]
-[ext_resource type="Shader" path="res://assets/plaque-finish.gdshader" id="12"]
+[ext_resource type="FontFile" path="res://assets/storybook-display.ttf" id="13"]
+[ext_resource type="Shader" path="res://scenes/home/home_plaque_finish.gdshader" id="12"]
 
 [sub_resource type="FontVariation" id="FontVariation_lettering"]
 base_font = ExtResource("11")
@@ -20,7 +27,6 @@ spacing_glyph = 1
 resource_local_to_scene = true
 shader = ExtResource("12")
 shader_parameter/sweep = -1.0
-shader_parameter/amber = 1.0
 
 [node name="Home" type="Control"]
 layout_mode = 0
@@ -29,8 +35,10 @@ offset_bottom = 1280.0
 mouse_filter = 2
 script = ExtResource("1")
 lettering = SubResource("FontVariation_lettering")
-badge_lettering = ExtResource("11")
-plates = Array[Texture2D]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8")])
+badge_lettering = ExtResource("13")
+finished_plates = Array[Texture2D]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8")])
+face_masks = Array[Texture2D]([ExtResource("15"), ExtResource("16"), ExtResource("17"), ExtResource("18"), ExtResource("19")])
+packing_amber = ExtResource("14")
 motion_scene = ExtResource("10")
 
 [node name="PackingPlaque" type="TextureRect" parent="."]

@@ -1,0 +1,230 @@
+{
+  "id": "signal:04",
+  "localId": "S04",
+  "title": "顺着亮缝接到底",
+  "difficulty": "D1",
+  "rulesVersion": 1,
+  "levelVersion": 1,
+  "deck": {
+    "A": [
+      1,
+      0,
+      0,
+      2,
+      2,
+      1
+    ],
+    "B": [
+      2,
+      1,
+      4,
+      4,
+      4,
+      5
+    ],
+    "C": [
+      4,
+      5,
+      1,
+      3,
+      0,
+      5
+    ],
+    "D": [
+      5,
+      0,
+      3,
+      2,
+      4,
+      3
+    ],
+    "E": [
+      0,
+      5,
+      3,
+      4,
+      5,
+      0
+    ],
+    "F": [
+      5,
+      0,
+      3,
+      1,
+      5,
+      0
+    ],
+    "G": [
+      5,
+      0,
+      5,
+      4,
+      2,
+      5
+    ],
+    "H": [
+      2,
+      4,
+      1,
+      4,
+      1,
+      0
+    ],
+    "I": [
+      5,
+      0,
+      3,
+      1,
+      0,
+      3
+    ]
+  },
+  "initialPoses": {
+    "H": {
+      "x": 6,
+      "y": 3,
+      "r": 0
+    },
+    "A": {
+      "x": 6,
+      "y": 6,
+      "r": 0
+    },
+    "B": {
+      "x": 6,
+      "y": 9,
+      "r": 0
+    },
+    "C": {
+      "x": 6,
+      "y": 12,
+      "r": 0
+    },
+    "E": {
+      "x": 6,
+      "y": 15,
+      "r": 0
+    }
+  },
+  "expectedTopology": "chain",
+  "witness": [
+    {
+      "type": "place",
+      "id": "F",
+      "x": 6,
+      "y": 18
+    },
+    {
+      "type": "place",
+      "id": "G",
+      "x": 6,
+      "y": 21
+    },
+    {
+      "type": "read"
+    }
+  ],
+  "extraReplays": [],
+  "counterexamples": [
+    {
+      "id": "six-lawful-cards",
+      "actions": [
+        {
+          "type": "place",
+          "id": "F",
+          "x": 6,
+          "y": 18
+        },
+        {
+          "type": "read"
+        }
+      ],
+      "expected": {
+        "layer": "quantity",
+        "count": 6,
+        "badSeams": 0,
+        "connected": true
+      },
+      "recovery": [
+        {
+          "type": "place",
+          "id": "G",
+          "x": 6,
+          "y": 21
+        },
+        {
+          "type": "read"
+        }
+      ]
+    }
+  ],
+  "discards": [
+    {
+      "id": "D",
+      "role": "dead-end",
+      "pair": [
+        "E",
+        "D"
+      ],
+      "actions": [
+        {
+          "type": "place",
+          "id": "D",
+          "x": 6,
+          "y": 18
+        }
+      ],
+      "contacts": 2,
+      "matches": 2
+    },
+    {
+      "id": "I",
+      "role": "dead-end",
+      "pair": [
+        "E",
+        "I"
+      ],
+      "actions": [
+        {
+          "type": "place",
+          "id": "I",
+          "x": 6,
+          "y": 18
+        }
+      ],
+      "contacts": 2,
+      "matches": 2
+    }
+  ],
+  "opening": {
+    "anchorIds": null,
+    "authorFirstId": "F"
+  },
+  "hints": {
+    "observe": "从五张预置链的开放末端看两对符号。",
+    "relation": "先保留能继续延伸的 F，再比较末端三张候选。",
+    "action": "把 F 接到 E 下方，再把 G 接到 F 下方。"
+  },
+  "evidence": {
+    "status": "candidate",
+    "solvability": "witness",
+    "necessity": "unproven",
+    "optimality": "unproven",
+    "humanPlaytest": "not-run"
+  },
+  "evidenceBoundary": "真实规则回放证明作者见证可解；弃牌死路只覆盖所记录的六张陷阱态及仅新增卡的扩展。未证明最短步数、唯一牌组、唯一拓扑或真人理解。空纸首对的完整枚举与设计锚点预算分别报告。",
+  "viewportCheck": {
+    "width": 320,
+    "height": 568,
+    "boardWidth": 280,
+    "boardHeight": 254,
+    "trayPageSize": 3,
+    "initialAnchorIds": [
+      "H",
+      "A",
+      "B",
+      "C",
+      "E"
+    ]
+  }
+}

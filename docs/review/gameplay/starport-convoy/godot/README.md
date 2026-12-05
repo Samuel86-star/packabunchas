@@ -1,5 +1,7 @@
 # 星港编队 · Godot 复核证据
 
+以下是 11 月 27 日构建的历史实采。当前单行底栏、免模式铺拆与正式 30 关的原生验收请查阅[重构实采记录](native-redesign.md)。
+
 **状态 · 主美终审签收通过（2026-11-27，macOS Godot 4.7.2 双屏 2× 原像素与 A/B/C 10 fps 连续接触表复核通过；移动真机触控、安全区与扬声器实测待后续真机阶段复验）**
 
 2026-11-27 · Godot 4.7.2 · macOS Compatibility / Apple M5。截图为实际 Godot 视口，320 档为 640×1136 原生像素并模拟底部 34 逻辑 px 安全区，390 档为 780×1688 原生像素。复核从隔离大厅、航线进入 C01，其他题卡及时间轴用相同局内场景和独立会话采集。
@@ -11,8 +13,8 @@
 | 必保部件 | 依据 | Godot 实帧 |
 | --- | --- | --- |
 | 暮紫石坪、青蓝水岸、木箱推车、暖窗站棚与信号灯塔 | [星港站台](../../../../../art/concepts/starport-convoy/board/style-anchor-concept.png) · [星港选关](../../../../../art/concepts/route/starport-level-select-final.png) | [390 选关](../../../../maintenance/repo-cleanup-audit.md#archive-0705) · [390 进局](screenshots/390-c24-opening.png) |
-| 深青缝线导航、暖纸目标与说明、暖棕双行操作台 | [陨石立交](../../../../../art/concepts/bridge-workshop/board/style-anchor-concept.png) · [星港局内母版](../../../../game-design/gameplay/starport-convoy/ui-art/board.png) | [320 全屏](screenshots/320-c24-opening.png) · [390 全屏](screenshots/390-c24-opening.png) |
-| 奶油漆×黄铜敞篷车、短绒伙伴、动态编号、闭合磨砂铜框 | [星港局内母版](../../../../game-design/gameplay/starport-convoy/ui-art/board.png) | [320 原像素](screenshots/320-pixel-review.png) · [390 原像素](screenshots/390-pixel-review.png) |
+| 深青缝线导航、暖纸目标与说明、暖棕双行操作台 | [陨石立交](../../../../../art/concepts/bridge-workshop/board/style-anchor-concept.png) · [星港局内母版](../../../../../art/source/starport-convoy/approved-board.png) | [320 全屏](screenshots/320-c24-opening.png) · [390 全屏](screenshots/390-c24-opening.png) |
+| 奶油漆×黄铜敞篷车、短绒伙伴、动态编号、闭合磨砂铜框 | [星港局内母版](../../../../../art/source/starport-convoy/approved-board.png) | [320 原像素](screenshots/320-pixel-review.png) · [390 原像素](screenshots/390-pixel-review.png) |
 | 银蓝新轨、古铜旧轨、二进一出、木箱、暖灯出口与绿灯放行 | [规格第三节](../../../../game-design/gameplay/starport-convoy/ui-art/godot-art-direction.md#三棋盘核心元素与操作语义规范) | [320 完整轨路](../../../../maintenance/repo-cleanup-audit.md#archive-0646) · [390 完整轨路](../../../../maintenance/repo-cleanup-audit.md#archive-0715) |
 
 背景、货箱、伙伴、出口和铜章采用独立切件，网格、轨道、箭头与文案由题面驱动。场景由四段原生 1536×1024 的 ImageGen 绘画按原像素裁接成 1440×3116，水岸与轨道接缝对齐，局部轨条仅缩窄。左岸运河用低亮度青蓝波光，木箱、系缆桩与站棚仍是独立可读的场景部件。 [1440×3116 原画](../../../../../art/backgrounds/starport-convoy/convoy_yard_workshop@2x.png) · [底稿、提示词与切件来源](../../../../../art/ui/starport-convoy/README.md)
@@ -135,7 +137,7 @@ python3 -B godot/tools/package_convoy_capture.py /tmp/convoy-r2-320 /tmp/convoy-
 4. **幕一「绿灯放行 · 全轨通电」不可见（违反硬闸门 1）。** 两档 0.2–0.8 s 接触表与 B 档关键帧 1 只有静止棋盘和「跳过」：看不到沿玩家轨道流动的暖金通电波纹，暮幕未合拢，出口绿灯只是一个像素点。须让通电波纹在 10 fps 接触表上逐帧可辨（沿行车方向推进的高亮段 + 轨面暖光），暮幕边缘达到 0.78，出口信号灯翻绿时有可读的灯晕。A 2.1–2.5 s 发车轨退场后的空白也要用星尘余韵与棋盘回位衔接，不出现静止帧。
 
 ### P1
-5. **银蓝新轨枕木像拉链齿。** 枕木间距不均、弯道处散乱重叠并大幅伸出轨外，格界处钢轨有接缝凹口。枕木按弧长等距（约每 1/4 格一根），沿法向排列，长度不超过轨距 1.3 倍，钢轨跨格连续无缝；以 [board.png](../../../../game-design/gameplay/starport-convoy/ui-art/board.png) 的梯式枕木为准。
+5. **银蓝新轨枕木像拉链齿。** 枕木间距不均、弯道处散乱重叠并大幅伸出轨外，格界处钢轨有接缝凹口。枕木按弧长等距（约每 1/4 格一根），沿法向排列，长度不超过轨距 1.3 倍，钢轨跨格连续无缝；以 [board.png](../../../../../art/source/starport-convoy/approved-board.png) 的梯式枕木为准。
 6. **大爆点密度和尾迹不达标。** 实帧粒子远少于 48 粒；尾迹是一条细而硬的亮线，不是弧形渐尖星尘；没有烟囱轻烟；B 档「星桥远航」小列车直接跑在石板地面上方，画面里没有夜空层。补足粒子与金箔，尾迹改为渐细带粒子的星尘带；B 档顶部须先由暮幕压出可信的夜空区，再让星桥灯链与列车出现。
 7. **「返回航线」扫光像一道白色斜划线**（A 2.7–2.8 s、C 1.4 s、A 关键帧 6），读成删除线。改为裁切在按钮内的宽幅暖金柔光带，峰值不透明度 ≤0.35。
 8. **底栏状态空洞与重复。** 390 失败态四工具行整行空白，只剩一块皮面；第三层提示态卡内与底栏主键同时出现两枚「收起提示」。各状态的底栏须有对应控件或统一收起该行，不留空板、不重复动作。

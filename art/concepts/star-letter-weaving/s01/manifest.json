@@ -10,8 +10,8 @@
         640,
         1136
       ],
-      "sha256": "84459f0c00bc823d454a0f4104daa682706f15a4177343003c1fae54933f5bdb",
-      "source": "确认的小屏设计回拼"
+      "sha256": "0e7c4cdac8880e014578108cbc8c222629a0fe1c4db76ed20c1f38891d44dad3",
+      "source": "独立静态 Godot Canvas 设计合成；认可布局与当前真实 S01 题面；不是运行截图"
     },
     {
       "file": "s01-390x844@2x.png",
@@ -20,28 +20,28 @@
         780,
         1688
       ],
-      "sha256": "f83a177d7cef403df496f8232b5b30573efe9e028e7234897dd9387b0979f976",
-      "source": "确认的长屏设计回拼"
+      "sha256": "c52f97391752c96ea129e2202c291f45eb2b40eb05dfbb1f340d86e965138350",
+      "source": "独立静态 Godot Canvas 设计合成；认可布局与当前真实 S01 题面；不是运行截图"
     },
     {
       "file": "s01-selection-states@2x.png",
       "role": "selection_review",
       "size_px": [
-        2080,
-        1240
+        1920,
+        1136
       ],
-      "sha256": "94c7b5baf1cab6e607f201189d6d01a3ca1f7f00d5c4b715328e5d19d5017851",
-      "source": "确认的同一小屏盘面三态"
+      "sha256": "be50e2222a98461c5c3a76364c150be9a8e953bf5f52316cd98a9e7586f8ca73",
+      "source": "独立静态 Godot Canvas 设计合成；认可布局与当前真实 S01 题面；不是运行截图"
     },
     {
       "file": "s01-tray-turn-anchors@2x.png",
       "role": "turn_anchor_spec",
       "size_px": [
-        1368,
-        648
+        2240,
+        264
       ],
-      "sha256": "86949aede981b1ac4ca8b8762e49713998449614925f66ddb80c32d8ed377be2",
-      "source": "P0 四列避让与触区示意"
+      "sha256": "a776e7eb70ded42e190fc3687be5d504792dd3ad66b32bbe58b7a70f55e5452d",
+      "source": "独立静态 Godot Canvas 设计合成；认可布局与当前真实 S01 题面；不是运行截图"
     },
     {
       "file": "../../../backgrounds/star-letter-weaving/s01-workbench-concept.png",
@@ -65,23 +65,31 @@
     },
     {
       "file": "s01-first-teaching-320x568@2x.png",
-      "role": "approved_godot_first_teaching_polish",
+      "role": "godot_first_teaching_design",
       "size_px": [
         640,
         1136
       ],
-      "sha256": "15f3d6904750761519f17dd32d6f8910dcd4b2f4df52cfd808594c5c46965d4c",
-      "source": "用户认可的首教精修回拼。工作台沿用原生木板，局部暖光参考 ImageGen 木材受光小样，盘面按 S01 真实布局排版。"
+      "sha256": "8b0006c2b39433596552c611a0f0b0c0581416ac850f153f81e53485009284f6",
+      "source": "独立静态 Godot Canvas 设计合成；认可布局与当前真实 S01 题面；不是运行截图"
     },
     {
       "file": "s01-first-teaching-390x844@2x.png",
-      "role": "approved_godot_first_teaching_polish",
+      "role": "godot_first_teaching_design",
       "size_px": [
         780,
         1688
       ],
-      "sha256": "8caa4846eac5409500c0077534dd6347867e3e565075e334bb60f9852c7df0f5",
-      "source": "用户认可的首教精修回拼。工作台沿用原生木板，局部暖光参考 ImageGen 木材受光小样，盘面按 S01 真实布局排版。"
+      "sha256": "d668d36bebd51d5172d73be3012398b9ba029cbe14c25bd87e4c4a9c64236ca6",
+      "source": "独立静态 Godot Canvas 设计合成；认可布局与当前真实 S01 题面；不是运行截图"
     }
+  ],
+  "generator": "../../../../demo/tools/star-letter-weaving-art/render.gd",
+  "inputs": [
+    "../../../../godot/assets/signal-play/levels.tres",
+    "../../../../godot/scenes/star-letter-weaving/signal_board_art.gd",
+    "../../../../godot/assets/signal-play/",
+    "../../../../godot/assets/star-journal.ttf",
+    "../../../../godot/assets/storybook-display.ttf"
   ]
 }

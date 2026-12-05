@@ -1,0 +1,492 @@
+{
+  "id": "signal:25",
+  "localId": "S25",
+  "title": "中枢也能拆",
+  "difficulty": "D1",
+  "rulesVersion": 1,
+  "levelVersion": 1,
+  "deck": {
+    "A": [
+      5,
+      3,
+      1,
+      2,
+      3,
+      0
+    ],
+    "B": [
+      3,
+      2,
+      5,
+      3,
+      2,
+      0
+    ],
+    "C": [
+      4,
+      5,
+      0,
+      2,
+      2,
+      3
+    ],
+    "D": [
+      2,
+      4,
+      1,
+      4,
+      1,
+      4
+    ],
+    "E": [
+      2,
+      0,
+      0,
+      2,
+      2,
+      1
+    ],
+    "F": [
+      2,
+      2,
+      3,
+      4,
+      5,
+      0
+    ],
+    "G": [
+      5,
+      2,
+      4,
+      4,
+      2,
+      2
+    ],
+    "H": [
+      1,
+      5,
+      4,
+      4,
+      2,
+      2
+    ],
+    "I": [
+      0,
+      0,
+      4,
+      1,
+      1,
+      5
+    ]
+  },
+  "initialPoses": {
+    "I": {
+      "x": 0,
+      "y": 0,
+      "r": 0
+    },
+    "A": {
+      "x": -1,
+      "y": 3,
+      "r": 1
+    },
+    "B": {
+      "x": -3,
+      "y": 2,
+      "r": 0
+    },
+    "C": {
+      "x": -5,
+      "y": 3,
+      "r": 0
+    }
+  },
+  "initialTurns": {
+    "F": 0,
+    "G": 0,
+    "H": 2
+  },
+  "expectedTopology": "Y-tree",
+  "witness": [
+    {
+      "type": "place",
+      "id": "F",
+      "x": -7,
+      "y": 2
+    },
+    {
+      "type": "return",
+      "id": "B"
+    },
+    {
+      "type": "place",
+      "id": "C",
+      "x": 3,
+      "y": 4
+    },
+    {
+      "type": "place",
+      "id": "F",
+      "x": 5,
+      "y": 5
+    },
+    {
+      "type": "rotate",
+      "id": "B"
+    },
+    {
+      "type": "rotate",
+      "id": "B"
+    },
+    {
+      "type": "rotate",
+      "id": "B"
+    },
+    {
+      "type": "place",
+      "id": "B",
+      "x": 0,
+      "y": 5
+    },
+    {
+      "type": "place",
+      "id": "G",
+      "x": 1,
+      "y": 7
+    },
+    {
+      "type": "place",
+      "id": "H",
+      "x": 1,
+      "y": 10
+    },
+    {
+      "type": "read"
+    }
+  ],
+  "extraReplays": [],
+  "counterexamples": [
+    {
+      "id": "leaving-hub-in-place-cannot-finish",
+      "actions": [
+        {
+          "type": "place",
+          "id": "F",
+          "x": -7,
+          "y": 2
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": -7,
+          "y": -1
+        },
+        {
+          "type": "read"
+        }
+      ],
+      "expected": {
+        "layer": "quantity",
+        "count": 6,
+        "badSeams": 0,
+        "connected": true
+      },
+      "recovery": [
+        {
+          "type": "return",
+          "id": "B"
+        },
+        {
+          "type": "return",
+          "id": "C"
+        },
+        {
+          "type": "return",
+          "id": "F"
+        },
+        {
+          "type": "return",
+          "id": "G"
+        },
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 0,
+          "y": 5
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 3,
+          "y": 4
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "x": 5,
+          "y": 5
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": 1,
+          "y": 7
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 1,
+          "y": 10
+        },
+        {
+          "type": "read"
+        }
+      ]
+    },
+    {
+      "id": "wrong-outer-angle-makes-side-seam",
+      "actions": [
+        {
+          "type": "return",
+          "id": "B"
+        },
+        {
+          "type": "return",
+          "id": "C"
+        },
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 0,
+          "y": 5
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 3,
+          "y": 4
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "x": 5,
+          "y": 5
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": 1,
+          "y": 7
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 3,
+          "y": 8
+        },
+        {
+          "type": "read"
+        }
+      ],
+      "expected": {
+        "layer": "length",
+        "count": 7,
+        "badSeams": 1,
+        "connected": true,
+        "pair": [
+          "F",
+          "D"
+        ],
+        "contacts": 1,
+        "matches": 0
+      },
+      "recovery": [
+        {
+          "type": "return",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 1,
+          "y": 10
+        },
+        {
+          "type": "read"
+        }
+      ]
+    }
+  ],
+  "discards": [
+    {
+      "id": "E",
+      "role": "dead-end",
+      "pair": [
+        "C",
+        "E"
+      ],
+      "actions": [
+        {
+          "type": "place",
+          "id": "E",
+          "x": -7,
+          "y": 4
+        }
+      ],
+      "contacts": 2,
+      "matches": 2
+    },
+    {
+      "id": "D",
+      "role": "side-seam",
+      "pair": [
+        "F",
+        "D"
+      ],
+      "actions": [
+        {
+          "type": "return",
+          "id": "B"
+        },
+        {
+          "type": "return",
+          "id": "C"
+        },
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 0,
+          "y": 5
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 3,
+          "y": 4
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "x": 5,
+          "y": 5
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": 1,
+          "y": 7
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 3,
+          "y": 8
+        }
+      ],
+      "contacts": 1,
+      "matches": 0,
+      "mainPair": [
+        "G",
+        "D"
+      ],
+      "mainContacts": 2,
+      "mainMatches": 2
+    }
+  ],
+  "opening": {
+    "anchorIds": null,
+    "authorFirstId": "F",
+    "authorFirstPose": {
+      "x": -7,
+      "y": 2,
+      "r": 0
+    }
+  },
+  "hints": {
+    "observe": "原中枢旁边还有几条能继续接的边？",
+    "relation": "预置也可以移走。保留同一张卡，换个位置读它的边。",
+    "action": "收回 B 与旁边 C，在新的开阔方向接回 B，再把两枝分开。"
+  },
+  "evidence": {
+    "status": "candidate",
+    "solvability": "witness",
+    "necessity": "unproven",
+    "optimality": "unproven",
+    "humanPlaytest": "not-run",
+    "visual": "not-run"
+  },
+  "evidenceBoundary": "真实 Node 规则回放。最优、真人、视觉与 Godot 原生未验。",
+  "viewportCheck": {
+    "width": 320,
+    "height": 568,
+    "boardWidth": 280,
+    "boardHeight": 254,
+    "trayPageSize": 3,
+    "initialAnchorIds": [
+      "I",
+      "A",
+      "B",
+      "C"
+    ]
+  }
+}

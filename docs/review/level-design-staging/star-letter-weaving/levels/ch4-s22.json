@@ -1,0 +1,439 @@
+{
+  "id": "signal:22",
+  "localId": "S22",
+  "title": "一桥接通两岸",
+  "difficulty": "D1",
+  "rulesVersion": 1,
+  "levelVersion": 1,
+  "deck": {
+    "A": [
+      2,
+      3,
+      2,
+      0,
+      1,
+      1
+    ],
+    "B": [
+      4,
+      4,
+      3,
+      5,
+      1,
+      2
+    ],
+    "C": [
+      0,
+      0,
+      1,
+      0,
+      4,
+      5
+    ],
+    "D": [
+      2,
+      3,
+      5,
+      0,
+      5,
+      0
+    ],
+    "E": [
+      1,
+      2,
+      4,
+      5,
+      3,
+      3
+    ],
+    "F": [
+      3,
+      3,
+      3,
+      1,
+      4,
+      5
+    ],
+    "G": [
+      2,
+      3,
+      3,
+      0,
+      3,
+      1
+    ],
+    "H": [
+      2,
+      0,
+      3,
+      5,
+      0,
+      1
+    ],
+    "I": [
+      2,
+      0,
+      2,
+      1,
+      0,
+      1
+    ]
+  },
+  "initialPoses": {
+    "E": {
+      "x": 0,
+      "y": 0,
+      "r": 0
+    },
+    "G": {
+      "x": 0,
+      "y": 3,
+      "r": 1
+    },
+    "A": {
+      "x": 2,
+      "y": 6,
+      "r": 3
+    },
+    "B": {
+      "x": 3,
+      "y": 8,
+      "r": 2
+    }
+  },
+  "expectedTopology": "bridge-chain",
+  "witness": [
+    {
+      "type": "rotate",
+      "id": "H"
+    },
+    {
+      "type": "rotate",
+      "id": "H"
+    },
+    {
+      "type": "place",
+      "id": "H",
+      "x": 0,
+      "y": 5
+    },
+    {
+      "type": "rotate",
+      "id": "C"
+    },
+    {
+      "type": "rotate",
+      "id": "C"
+    },
+    {
+      "type": "rotate",
+      "id": "C"
+    },
+    {
+      "type": "place",
+      "id": "C",
+      "x": 0,
+      "y": 9
+    },
+    {
+      "type": "place",
+      "id": "D",
+      "x": -2,
+      "y": 8
+    },
+    {
+      "type": "read"
+    }
+  ],
+  "extraReplays": [],
+  "counterexamples": [
+    {
+      "id": "bridge-decoy-matches-one-cell",
+      "actions": [
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 9
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": -2,
+          "y": 8
+        },
+        {
+          "type": "rotate",
+          "id": "I"
+        },
+        {
+          "type": "rotate",
+          "id": "I"
+        },
+        {
+          "type": "place",
+          "id": "I",
+          "x": 0,
+          "y": 5
+        },
+        {
+          "type": "read"
+        }
+      ],
+      "expected": {
+        "layer": "symbol",
+        "count": 7,
+        "badSeams": 1,
+        "connected": false,
+        "pair": [
+          "A",
+          "I"
+        ],
+        "contacts": 2,
+        "matches": 1
+      },
+      "recovery": [
+        {
+          "type": "return",
+          "id": "I"
+        },
+        {
+          "type": "rotate",
+          "id": "H"
+        },
+        {
+          "type": "rotate",
+          "id": "H"
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 0,
+          "y": 5
+        },
+        {
+          "type": "read"
+        }
+      ]
+    },
+    {
+      "id": "seven-are-still-separate",
+      "actions": [
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 9
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": -2,
+          "y": 8
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "x": -2,
+          "y": 3
+        },
+        {
+          "type": "read"
+        }
+      ],
+      "expected": {
+        "layer": "groups",
+        "count": 7,
+        "badSeams": 0,
+        "connected": false,
+        "components": [
+          [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          [
+            "E",
+            "F",
+            "G"
+          ]
+        ]
+      },
+      "recovery": [
+        {
+          "type": "return",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "H"
+        },
+        {
+          "type": "rotate",
+          "id": "H"
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 0,
+          "y": 5
+        },
+        {
+          "type": "read"
+        }
+      ]
+    }
+  ],
+  "discards": [
+    {
+      "id": "F",
+      "role": "dead-end",
+      "pair": [
+        "B",
+        "F"
+      ],
+      "actions": [
+        {
+          "type": "rotate",
+          "id": "H"
+        },
+        {
+          "type": "rotate",
+          "id": "H"
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 0,
+          "y": 5
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "x": 0,
+          "y": 9
+        }
+      ],
+      "contacts": 2,
+      "matches": 2
+    },
+    {
+      "id": "I",
+      "role": "first-pair",
+      "pair": [
+        "A",
+        "I"
+      ],
+      "actions": [
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 9
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": -2,
+          "y": 8
+        },
+        {
+          "type": "rotate",
+          "id": "I"
+        },
+        {
+          "type": "rotate",
+          "id": "I"
+        },
+        {
+          "type": "place",
+          "id": "I",
+          "x": 0,
+          "y": 5
+        }
+      ],
+      "contacts": 2,
+      "matches": 1
+    }
+  ],
+  "opening": {
+    "anchorIds": null,
+    "authorFirstId": "H"
+  },
+  "hints": {
+    "observe": "找上边那组的底边和下边那组的左边，中间哪块空位能同时碰到它们？",
+    "relation": "桥接好就沿下边那组的外端继续。先补贴着外端的一张，再从它的空边接最后一张。",
+    "action": "把 H 转半圈，放到 G 正下方并接住 A 的左侧。随后从 B 往左接 C，再从 C 往左接 D。"
+  },
+  "evidence": {
+    "status": "candidate",
+    "solvability": "witness",
+    "necessity": "unproven",
+    "optimality": "unproven",
+    "humanPlaytest": "not-run",
+    "visual": "not-run"
+  },
+  "evidenceBoundary": "真实 Node 规则回放。最优、真人、视觉与 Godot 原生未验。",
+  "viewportCheck": {
+    "width": 320,
+    "height": 568,
+    "boardWidth": 280,
+    "boardHeight": 254,
+    "trayPageSize": 3,
+    "initialAnchorIds": [
+      "E",
+      "G",
+      "A",
+      "B"
+    ]
+  }
+}

@@ -17,6 +17,8 @@ static func fit(view: Vector2, safe: Rect2) -> Transform2D:
 
 
 static func safe_area(view: Vector2) -> Rect2:
+	if WechatPlatform.host() != null:
+		return WechatPlatform.safe_area(view)
 	if OS.get_name() == "Android" or OS.get_name() == "iOS":
 		var pixels := DisplayServer.window_get_size()
 		var usable := DisplayServer.get_display_safe_area()

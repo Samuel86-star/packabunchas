@@ -1,6 +1,7 @@
 extends RefCounted
 ## Paint helpers shared by the live board, tray and overlays.
 
+const NinePatch := preload("res://shared/nine_patch.gd")
 const CanvasText := preload("res://shared/canvas_text.gd")
 const PLAY := "res://assets/chart-play/"
 const SIGNAL := "res://assets/signal-play/"
@@ -17,6 +18,8 @@ var picture: Texture2D
 var _regions: Dictionary = {}
 var _textures: Dictionary = {}
 var _outlines: Dictionary = {}
+var _trace_cache: Dictionary = {}
+var turn_span: Dictionary[String, float] = {}
 var _edge_offsets: Dictionary = {}
 var _uv: Dictionary = {}
 var _ink_bounds: Dictionary = {}
@@ -37,11 +40,7 @@ func _init() -> void:
 			_regions[asset.id] = asset.get("sliceLTRB", [])
 			if asset.id == "chart_brass_frame":
 				_frame_inset = float(asset.apertureInsetsLTRB[0])
-	var journal := load(PLAY + "journal.ttf") as FontFile
-	var fallback := _pixel_font(preload("res://assets/star-journal.ttf"))
-	_body_font = fallback if journal == null else _pixel_font(journal)
-	if _body_font != fallback:
-		_body_font.fallbacks = [fallback]
+	_body_font = _pixel_font(preload("res://assets/star-journal.ttf"))
 	_width_font = _pixel_font(preload("res://assets/storybook-display.ttf"))
 	_strong_font = FontVariation.new()
 	_strong_font.base_font = _body_font
@@ -60,9 +59,12 @@ static func _pixel_font(source: FontFile) -> FontFile:
 
 
 func configure(puzzle: Dictionary) -> void:
-	picture = texture(str(puzzle.image).get_basename())
+	# Keep only the current painting. The skin cache lives across replays and level changes.
+	picture = load(PLAY + str(puzzle.image)) as Texture2D
 	_step = Vector2(1.0 / float(puzzle.cols), 1.0 / float(puzzle.rows))
 	_outlines.clear()
+	_trace_cache.clear()
+	turn_span.clear()
 	_edge_offsets.clear()
 	_uv.clear()
 	for piece in puzzle.pieces:
@@ -72,9 +74,12 @@ func configure(puzzle: Dictionary) -> void:
 		_outlines[id] = outline
 		_edge_offsets[id] = offsets
 		var coords := PackedVector2Array()
+		var bounds := Rect2(outline[0], Vector2.ZERO)
 		for t in outline:
+			bounds = bounds.expand(t)
 			coords.append((t + Vector2(0.5 + float(piece.col), 0.5 + float(piece.row))) / Vector2(puzzle.cols, puzzle.rows))
 		_uv[id] = coords
+		turn_span[id] = maxf(bounds.size.x, bounds.size.y)
 
 
 func texture(name: String, prefix := PLAY) -> Texture2D:
@@ -91,22 +96,7 @@ func plate(canvas: CanvasItem, key: String, box: Rect2, cap := 1.0, tint := Colo
 	if cuts.is_empty():
 		canvas.draw_texture_rect(img, box, false, tint)
 		return
-	var w := float(img.get_width())
-	var h := float(img.get_height())
-	var first := Vector2(cuts[0], cuts[1])
-	var last := Vector2(cuts[2], cuts[3])
-	var fit := cap * minf(1.0, minf(box.size.x / maxf(1.0, cap * (first.x + last.x) + 1),
-		box.size.y / maxf(1.0, cap * (first.y + last.y) + 1)))
-	var x := [0.0, first.x, w - last.x, w]
-	var y := [0.0, first.y, h - last.y, h]
-	var dx := [0.0, first.x * fit, box.size.x - last.x * fit, box.size.x]
-	var dy := [0.0, first.y * fit, box.size.y - last.y * fit, box.size.y]
-	for row in 3:
-		for col in 3:
-			var from := Rect2(x[col], y[row], x[col + 1] - x[col], y[row + 1] - y[row])
-			var to := Rect2(box.position + Vector2(dx[col], dy[row]),
-				Vector2(dx[col + 1] - dx[col], dy[row + 1] - dy[row]))
-			canvas.draw_texture_rect_region(img, to, from, tint, false, true)
+	NinePatch.scaled(canvas, img, box, Vector4(cuts[0], cuts[1], cuts[2], cuts[3]), cap, tint)
 
 
 func shadow(canvas: CanvasItem, box: Rect2, radius: int, opacity: float, down := 2) -> void:
@@ -186,8 +176,12 @@ func _bounds(font: Font, copy: String, pixels: int) -> Rect2:
 
 
 func ink_width(canvas: CanvasItem, copy: String, size: float) -> float:
+	return ink_extent(canvas, copy, size).x
+
+
+func ink_extent(canvas: CanvasItem, copy: String, size: float) -> Vector2:
 	var raster := CanvasText.physical_transform(canvas).get_scale().abs().x
-	return _bounds(_body_font, copy, maxi(1, roundi(size * raster))).size.x / raster
+	return _bounds(_body_font, copy, maxi(1, roundi(size * raster))).size / raster
 
 
 func group(canvas: CanvasItem, copy: String, box: Rect2, size: float, color: Color, icon: String, tint: Color) -> void:
@@ -200,9 +194,15 @@ func group(canvas: CanvasItem, copy: String, box: Rect2, size: float, color: Col
 
 
 func trace(id: String, at: Vector2, unit: float, angle := 0.0) -> PackedVector2Array:
+	var key := [id, at, unit, angle]
+	if _trace_cache.has(key):
+		return _trace_cache[key]
 	var points := PackedVector2Array()
 	for point in _outlines[id]:
 		points.append(at + (point * unit).rotated(angle))
+	if _trace_cache.size() >= 64:
+		_trace_cache.erase(_trace_cache.keys().front())
+	_trace_cache[key] = points
 	return points
 
 

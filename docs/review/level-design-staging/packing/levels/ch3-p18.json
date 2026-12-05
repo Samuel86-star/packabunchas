@@ -1,0 +1,589 @@
+{
+  "version": 1,
+  "chapterId": 3,
+  "optimal": "unproven",
+  "instruction": "让所有伙伴登船。",
+  "width": 6,
+  "height": 4,
+  "cabin": {
+    "x": 0,
+    "y": 0,
+    "size": 3
+  },
+  "cabins": [
+    {
+      "x": 0,
+      "y": 0,
+      "size": 3
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "size": 3
+    }
+  ],
+  "id": 18,
+  "localId": "P18",
+  "title": "两侧转身，一线封口",
+  "difficulty": "D3",
+  "board": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      5,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      4,
+      2
+    ],
+    [
+      5,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      3
+    ]
+  ],
+  "pieces": [
+    {
+      "id": "A",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ],
+      "locked": true,
+      "cabinIndex": 0
+    },
+    {
+      "id": "B",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "initialRotation": 3,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ],
+      "locked": true,
+      "cabinIndex": 1
+    },
+    {
+      "id": "H",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "initialRotation": 3,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ],
+      "heavy": true
+    },
+    {
+      "id": "E",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ]
+    },
+    {
+      "id": "C",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ]
+    }
+  ],
+  "initialPlacements": {
+    "A": {
+      "x": 0,
+      "y": 0,
+      "r": 0
+    },
+    "B": {
+      "x": 3,
+      "y": 1,
+      "r": 3
+    }
+  },
+  "solution": {
+    "A": {
+      "x": 1,
+      "y": 0,
+      "r": 1
+    },
+    "B": {
+      "x": 3,
+      "y": 0,
+      "r": 0
+    },
+    "H": {
+      "x": 0,
+      "y": 0,
+      "r": 0
+    },
+    "E": {
+      "x": 4,
+      "y": 0,
+      "r": 0
+    },
+    "C": {
+      "x": 2,
+      "y": 1,
+      "r": 0
+    }
+  },
+  "witness": [
+    {
+      "type": "place",
+      "id": "H",
+      "x": 0,
+      "y": 1
+    },
+    {
+      "type": "turnCabin",
+      "index": 0
+    },
+    {
+      "type": "turnCabin",
+      "index": 1
+    },
+    {
+      "type": "place",
+      "id": "E",
+      "x": 4,
+      "y": 0
+    },
+    {
+      "type": "place",
+      "id": "C",
+      "x": 2,
+      "y": 1
+    }
+  ],
+  "lesson": "左舱为重型调向，右舱整理固定空腔；两侧都准备好后，最后落下跨缝终件。",
+  "counterexamples": [
+    {
+      "id": "geometry-seal-before-right-cavity-ready",
+      "actions": [
+        {
+          "type": "place",
+          "id": "H",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 2,
+          "y": 1,
+          "accepted": false
+        }
+      ],
+      "expected": {
+        "category": "geometry-rejection",
+        "complete": false,
+        "reason": "overlap",
+        "blockingPiece": "B"
+      },
+      "recovery": [
+        {
+          "type": "turnCabin",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 2,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "id": "legal-receiver-bridges-before-right-turn",
+      "actions": [
+        {
+          "type": "place",
+          "id": "H",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 2,
+          "y": 1
+        }
+      ],
+      "expected": {
+        "category": "legal-misstep",
+        "complete": false,
+        "effect": "action-rejected",
+        "setupLength": 4,
+        "affectedAction": {
+          "type": "turnCabin",
+          "index": 1
+        },
+        "reason": "cross-seam-blocker",
+        "blockingPiece": "E",
+        "blocked": [
+          "E"
+        ]
+      },
+      "recovery": [
+        {
+          "type": "undo"
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "turnCabin",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 2,
+          "y": 1
+        }
+      ]
+    }
+  ],
+  "hints": {
+    "L1": "左边要帮重型转身，右边要腾出封口的位置。先分别准备，再用跨缝件收尾。",
+    "L2": "把 H 以 r3 放到左舱 (0,1)，先转左舱、再转右舱；E 放 (4,0)，最后 C 放 (2,1)。"
+  },
+  "mechanismEvidence": {
+    "kind": "independent-preparations-then-cross-seam-seal",
+    "heavyId": "H",
+    "fixedIds": [
+      "A",
+      "B"
+    ],
+    "heavyLoadingWitnessIndex": 0,
+    "leftTurnWitnessIndex": 1,
+    "rightTurnWitnessIndex": 2,
+    "sealPieceId": "C",
+    "sealWitnessIndex": 4,
+    "terminalPhases": [
+      1,
+      1
+    ],
+    "crossSeamBoundaryX": 3,
+    "disabledLeftControl": {
+      "kind": "relaxed-heavy-phase-exact-cover",
+      "phases": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "heavyRotations": "all",
+      "solutions": 0,
+      "exhausted": true
+    },
+    "disabledRightControl": {
+      "kind": "relaxed-heavy-phase-exact-cover",
+      "phases": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "heavyRotations": "all",
+      "solutions": 0,
+      "exhausted": true
+    },
+    "heavyBorrowControl": {
+      "kind": "unchanged-heavy-orientation-at-all-locked-phases",
+      "heavyRotation": 3,
+      "phases": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "solutions": 0,
+      "exhausted": true
+    },
+    "scope": "禁左或禁右时，另一侧任意转动的全部固定占格相位均无完整铺满；重型朝向已完全放宽。重型保持初始朝向时，双侧全部16相位也无解。证明两侧都要动、重型要借转；不限制具体顺序或其他合法满载。"
+  },
+  "evidence": {
+    "status": "candidate",
+    "solvability": "witness",
+    "necessity": "cabin-free-unsat-proven",
+    "optimality": "unproven",
+    "humanPlaytest": "not-run",
+    "visual": "not-run"
+  },
+  "evidenceBoundary": "真实导入 demo/core.js 回放见证、几何拒绝、合法误入及恢复；静态完备对照仅证明所列能力或朝向必要性。最少总动作未证明；真人、Godot 运行、美术与实体微信未验；所有合法满载均接受。"
+}

@@ -3,8 +3,10 @@
 # 题面与构件取自 demo/phase-one/bridge-levels.js 的 B01/B04 rev.1 候选数据。
 """用法: python3 -B demo/tools/bridge-workshop-planning/render.py [--output DIR]"""
 import argparse
+import json
 import os
 from functools import lru_cache
+from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 S = 2  # 渲染倍率：布局按 320×568 逻辑像素，图上 ×2
@@ -868,7 +870,7 @@ def current_board(draw, iso, pieces, cut, conflict):
         text(draw,(cx,cy),'×',14,PAPER,anchor='mm')
 
 
-def current_frame(draw,ox,oy,*,mode='opening'):
+def current_frame(draw,ox,oy,*,mode='opening',candidate_layout=False):
     layout = CURRENT_LAYOUT[PW]
     complete = mode == 'receipt'
     running = mode in ('upper-run','lower-run')
@@ -946,13 +948,24 @@ def current_frame(draw,ox,oy,*,mode='opening'):
                   'drop-up':'双指翻转 · 拖空白转视角'}.get(mode)
         if second:
             rows.append(second)
+    if candidate_layout:
+        rows = ['轻点构件表面转向']
+        if PW == 390:
+            rows.append('拖工作台空白处转动视角')
     note_y,note_h = layout['note']
     tray_y,tray_h = layout['tray']
+    if candidate_layout:
+        # The opening sheet gives the captions room without changing the workbench or bottom buttons.
+        note_y, note_h, tray_y, tray_h = (361, 18, 391, 88) if PW == 320 else (566, 35, 619, 130)
     if not complete:
         tag(draw,ox,oy+note_y,rows,w=bw,h=note_h,tone='alert' if conflict else 'normal')
         slots = SLOTS0 if count==3 else SLOTS_B if count==2 and not conflict else SLOTS0 if conflict else SLOTS3
-        tray(draw,ox,oy+tray_y,slots,label=f'待装构件 · {3-count}件',h=tray_h,
-             empty_note='构件已全部上台' if count==3 else None,fitted=True)
+        if candidate_layout:
+            candidate_tray(draw, ox, oy+tray_y, PW, [(name,cells) for name,cells,_ in slots if cells],
+                           height=tray_h, margin=bx)
+        else:
+            tray(draw,ox,oy+tray_y,slots,label=f'待装构件 · {3-count}件',h=tray_h,
+                 empty_note='构件已全部上台' if count==3 else None,fitted=True)
         if conflict:
             a,b = ox+PW/2-24,oy+tray_y+17
             dash_poly(draw,[(a,b),(a+48,b),(a+48,b+tray_h-29),(a,b+tray_h-29)],TRAY_EDGE,1,3,2)
@@ -984,6 +997,111 @@ def current_frame(draw,ox,oy,*,mode='opening'):
         text(draw,(ox+PW/2,y+16),'底部安全区 34 px',9,MUTED,anchor='mm')
 
 
+def candidate_tray(draw, ox, y, view_width, parts, height=None, margin=None, selected=None):
+    """Draw the proposed tray at phone size. The component ID follows its silhouette."""
+    small = view_width == 320
+    if margin is None:
+        margin = 12 if small else 20
+    h = height or (108 if small else 144)
+    cx = ox + view_width / 2
+    rr(draw, (ox+margin, y, ox+view_width-margin, y+h), 8, PAPER, TRAY_EDGE)
+    plaque_w, plaque_h = (112, 16) if small else (138, 20)
+    rr(draw, (cx-plaque_w/2, y-plaque_h/2, cx+plaque_w/2, y+plaque_h/2),
+       5, SCREEN, TRAY_EDGE)
+    text(draw, (cx, y), f'待装构件 · {len(parts)} 件', 11 if small else 13,
+         anchor='mm')
+    if not parts:
+        text(draw, (cx, y+h*.57), '构件已全部上台 · 可点击试跑',
+             12 if small else 14, MUTED, anchor='mm')
+        return
+    caption = '- 把构件拖到工作台上 -'
+    caption_size = 11 if small else 12
+    caption_bottom = y+h-5
+    ink = draw.textbbox((0, 0), caption, font=font(caption_size), anchor='mm')
+    caption_y = caption_bottom - ink[3]/S
+    caption_top = caption_y + ink[1]/S
+    assert cx+ink[0]/S >= ox+margin+5 and cx+ink[2]/S <= ox+view_width-margin-5
+    text(draw, (cx, caption_y), caption, caption_size, (102, 76, 56), anchor='mm')
+    paper_mid_y = y + h / 2
+    label_h = 11 if small else 13
+    for i, (name, cells) in enumerate(parts):
+        points = [(x+dx-y0-dy, (x+dx+y0+dy)*.48-z-dz)
+                  for x,y0,z in cells for dx in (0,1) for dy in (0,1) for dz in (0,1)]
+        xs, ys = zip(*points)
+        show_letter = not (selected == name and small)
+        # Reserve the same letter height in both states. Selection cannot change the silhouette.
+        letter_box = draw.textbbox((0, 0), name, font=font(label_h), anchor='mt')
+        label_space = 3 + (letter_box[3]-letter_box[1])/S
+        body_budget = 2 * min(paper_mid_y-(y+plaque_h/2+4),
+                              caption_top-3-label_space-paper_mid_y)
+        unit = min(11 if small else 20, body_budget/(max(ys)-min(ys)))
+        body_h = unit*(max(ys)-min(ys))
+        top = paper_mid_y - body_h/2
+        item_x = cx + (i-(len(parts)-1)/2)*(76 if small else 96)
+        iso = Iso(item_x-(min(xs)+max(xs))*unit/2, top-min(ys)*unit,
+                  cw=2*unit, ch=.96*unit, height=unit)
+        piece(draw, iso, name, (0,0,0), voxels=cells)
+        vertices = [iso.p(x+dx, cell_y+dy, z+dz)[1] for x,cell_y,z in cells
+                    for dx in (0,1) for dy in (0,1) for dz in (0,1)]
+        assert abs((min(vertices)+max(vertices))/2 - paper_mid_y) < .01
+        assert unit > 0 and top+body_h+label_space <= caption_top-2.99
+        if show_letter:
+            text(draw, (item_x, top+body_h+3), name, label_h, anchor='mt')
+        if selected == name:
+            # Follow the selected piece along the rim, leaving the fixed central caption clear.
+            side = -1 if item_x < cx else 1
+            caption_side = cx + (ink[0] if side < 0 else ink[2])/S
+            knob_x = cx + side * max(abs(item_x-cx), abs(caption_side-cx)+26)
+            knob_y = y+h-(5 if small else 4)
+            radius = 14 if small else 16
+            assert ox+margin+2 <= knob_x-22 and knob_x+22 <= ox+view_width-margin-2
+            assert knob_y-22 >= top+body_h+3 and abs(knob_x-caption_side) >= 26
+            if abs(knob_x-item_x) > 1:
+                start_x = item_x+side*(max(xs)-min(xs))*unit/2
+                bend_y = caption_top-2
+                line(draw, (start_x, paper_mid_y+body_h/4), (start_x, bend_y), TRAY_EDGE)
+                line(draw, (start_x, bend_y), (knob_x, bend_y), TRAY_EDGE)
+                line(draw, (knob_x, bend_y), (knob_x, knob_y), TRAY_EDGE)
+            circ(draw, knob_x, knob_y, radius, GREEN_DEEP)
+            arrow_r = radius/2
+            draw.arc(((knob_x-arrow_r)*S, (knob_y-arrow_r)*S,
+                      (knob_x+arrow_r)*S, (knob_y+arrow_r)*S),
+                     start=80, end=350, fill=PAPER, width=2*S)
+            tip = (knob_x+arrow_r, knob_y-1)
+            line(draw, (tip[0]-4,tip[1]-2), tip, PAPER, 2)
+            line(draw, tip, (tip[0]+2,tip[1]-4), PAPER, 2)
+
+
+def build_candidate_states(out):
+    source = Path(__file__).resolve().parents[3] / 'godot/source/phase-one/bridge-levels.js'
+    raw = source.read_text(encoding='utf-8').split('export const BRIDGE_LEVELS =', 1)[1]
+    levels = {level['localId']: level for level in json.loads(raw.strip().removesuffix(';'))}
+    rows = [('B01 开局', 'B 的体素轮廓对齐整块纸面的水平中线。', 'B01', None),
+            ('B03 开局', '两件可选，共用正下方的一行操作提示。', 'B03', None),
+            ('B01 选中 B', 'B 原位选中，旋钮沿下缘避开常驻文字。', 'B01', 'B'),
+            ('B01 全部上台', '原位显示空态，玩家仍可主动试跑。', None, None)]
+    row_height = 212
+    image = Image.new('RGB', (792*S, (102+len(rows)*row_height)*S), PAGE)
+    d = ImageDraw.Draw(image)
+    text(d, (26, 16), '陨石立交  /  待装构件', 20, bold=True)
+    text(d, (26, 48), '当前题库均为单页。多页时的常驻提示为「- 把构件拖到工作台上，横滑翻页 -」。', 12, MUTED)
+    for x, w, name in [(23, 320, '320 × 568'), (375, 390, '390 × 844')]:
+        text(d, (x+w/2, 84), name, 13, GREEN_DEEP, bold=True, anchor='mm')
+    for index, (title, caption, key, selected) in enumerate(rows):
+        y = 102+index*row_height
+        line(d, (26,y), (766,y), PAPER_EDGE)
+        text(d, (26, y+9), title, 13, bold=True)
+        text(d, (146, y+10), caption, 12, MUTED)
+        level = levels[key] if key else None
+        parts = [(name, cells) for name,cells in level['pieces'].items()
+                 if name not in level['initial']['poses']] if level else []
+        if level and any(level['initial']['turns'][name] for name,_ in parts):
+            raise ValueError(f'{key} has a rotated initial piece; redraw its initial orientation')
+        candidate_tray(d, 23, y+51, 320, parts, selected=selected)
+        candidate_tray(d, 375, y+42, 390, parts, selected=selected)
+    image.save(output_path(out, 'board-states', 'candidate-tray-states.png'))
+
+
 def current_panel(mode):
     def draw_panel(draw,img,ox,oy):
         current_frame(draw,ox,oy,mode=mode)
@@ -996,13 +1114,22 @@ def output_path(out, *parts):
     return path
 
 
+def build_board_master(out):
+    small, large = (320,568), (390,844)
+    def master(draw, img, ox, oy):
+        current_frame(draw, ox, oy, mode='opening', candidate_layout=True)
+    sheet(output_path(out, 'board-states','board-master-lowfi.png'),'01','局内母版 · 两档开局',
+          'B04 独立试玩原题面 / 已安装 0/3 · 待装区采用四站共用布局',
+          [('320×568 · 安全区 34 px',master,['三件完整显示，右上留白。'],small),
+           ('390×844 · 安全区 0 px',master,['三件各自对齐纸面的高度中点。'],large)],
+          '产品设计示意 · 题面与全页沿用独立试玩 rev.1；现行 B01 / B03 见待装区专项分镜。')
+
+
 def build_current(out):
     small, large = (320,568), (390,844)
     title = '按当前独立试玩绘制 · B04 rev.1 · 微信真机待验'
-    sheet(output_path(out, 'board-states','board-master-lowfi.png'),'01','局内母版 · 两档开局',
-          'B04 三件初会 / 整体观察 · 落层「下」 · 已安装 0/3',
-          [('320×568 · 安全区 34 px',current_panel('opening'),['底板与触区均在 y=534 安全线以上。'],small),
-           ('390×844 · 安全区 0 px',current_panel('opening'),['同层级构图，反馈纸签支持两行。'],large)],title)
+    build_board_master(out)
+    build_candidate_states(out)
     for size in (small,large):
         label = f'{size[0]}×{size[1]}'
         suffix = '' if size == small else '-390x844'
@@ -1052,7 +1179,7 @@ def build_all(out):
            ('拖入与转向', f_onb_place,
             ['拖动幽影不计入已安装。', '合法落点才提交。'], (320, 568)),
            ('转向与转正', f_onb_straighten,
-            ['托盘内点选构件出现「转正」。', '一步回到初始朝向。'], (320, 568)),
+            ['选中已转向的构件才显示「转正」。', '一步回到本关的初始朝向。'], (320, 568)),
            ('堵住下层', f_onb_block,
             ['反例：B 占下层入口。', '引导切层，再移回或撤销。'], (320, 568))],
           '静态目标稿 · 教学为可收起说明 · 题面取自 B01 rev.1')
@@ -1090,8 +1217,13 @@ def main():
                     help='输出根目录（默认写入策划目录，需先核对）')
     ap.add_argument('--current-only', action='store_true',
                     help='只更新本次同步的局内、过程、试跑与回执低保真')
+    ap.add_argument('--candidate-trays', action='store_true',
+                    help='只更新待装区专项分镜和局内母版')
     args = ap.parse_args()
-    if args.current_only:
+    if args.candidate_trays:
+        build_board_master(args.output)
+        build_candidate_states(args.output)
+    elif args.current_only:
         build_current(args.output)
     else:
         build_all(args.output)

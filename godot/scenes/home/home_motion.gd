@@ -4,20 +4,26 @@ signal sampled(seconds: float, reduced: bool)
 
 @export var motion_art: Dictionary[String, Texture2D]
 
-@onready var _sky = $Sky
-@onready var _water = $Water
-@onready var _skiff = $Skiff
-@onready var _actors = $Actors
-@onready var _signal_window: ShaderMaterial = $UpperWindows/SignalWindow.material
-@onready var _chart_window: ShaderMaterial = $UpperWindows/ChartWindow.material
+const WECHAT_STEP_SECONDS := 1.0 / 15.0
 
+@onready var _sky = get_node_or_null("Sky")
+@onready var _water = get_node_or_null("Water")
+@onready var _skiff = get_node_or_null("Skiff")
+@onready var _actors = get_node_or_null("Actors")
+
+var _signal_window: ShaderMaterial
+var _chart_window: ShaderMaterial
 var elapsed := 0.0
 var _reduced := false
 var _started := false
 var _suspended := false
+var _clock_remainder := 0.0
 
 
 func _ready() -> void:
+	if has_node("UpperWindows/SignalWindow"):
+		_signal_window = $UpperWindows/SignalWindow.material
+		_chart_window = $UpperWindows/ChartWindow.material
 	set_process(false)
 
 
@@ -25,9 +31,11 @@ func configure(dock: Texture2D, reduced: bool, seed_override: int = 0) -> void:
 	_reduced = reduced
 	var textures := motion_art.duplicate()
 	textures["dock"] = dock
-	_sky.configure(textures, randi() if seed_override == 0 else seed_override)
+	if _sky != null:
+		_sky.configure(textures, randi() if seed_override == 0 else seed_override)
 	_water.configure(textures)
-	_skiff.configure(textures)
+	if _skiff != null:
+		_skiff.configure(textures)
 	# The station's halo overlays the cars, while its reflections are on water.
 	_water.foreground_lamps.reparent(self, false)
 	seek(0.0)
@@ -35,6 +43,7 @@ func configure(dock: Texture2D, reduced: bool, seed_override: int = 0) -> void:
 
 func start() -> void:
 	_started = true
+	_clock_remainder = 0.0
 	set_process(not _reduced and not _suspended)
 
 
@@ -52,15 +61,31 @@ func set_reduced(value: bool) -> void:
 
 func seek(seconds: float) -> void:
 	elapsed = maxf(0.0, seconds)
-	_sky.seek(elapsed, _reduced)
+	if _sky != null:
+		_sky.seek(elapsed, _reduced)
 	_water.seek(elapsed, _reduced)
-	_skiff.seek(elapsed, _reduced)
+	if _skiff != null:
+		_skiff.seek(elapsed, _reduced)
 	_actors.seek(elapsed, _reduced)
 	# Closed pulses share the lobby clock. Both periods divide 48, with quiet
 	# seams at F0; the offset peaks avoid a synchronized upper-station flash.
-	_signal_window.set_shader_parameter("strength", _window_breath(elapsed, 12.0, 1.0, 4.0, 8.0))
-	_chart_window.set_shader_parameter("strength", _window_breath(elapsed, 8.0, 3.0, 5.5, 7.0))
+	if _signal_window != null:
+		var signal_glow := _window_breath(elapsed, 12.0, 1.0, 4.0, 8.0)
+		var chart_glow := _window_breath(elapsed, 8.0, 3.0, 5.5, 7.0)
+		# Zero-strength windows stay hidden without redundant uniform writes.
+		_set_window_strength(_signal_window, $UpperWindows/SignalWindow, signal_glow)
+		_set_window_strength(_chart_window, $UpperWindows/ChartWindow, chart_glow)
 	sampled.emit(elapsed, _reduced)
+
+
+func _set_window_strength(material: ShaderMaterial, pane: ColorRect, strength: float) -> void:
+	var visible_now := strength > 0.001
+	if pane.visible != visible_now:
+		pane.visible = visible_now
+	if visible_now and not is_equal_approx(float(material.get_shader_parameter("strength")), strength):
+		material.set_shader_parameter("strength", strength)
+	elif not visible_now and material.get_shader_parameter("strength") != 0.0:
+		material.set_shader_parameter("strength", 0.0)
 
 
 func _window_breath(seconds: float, period: float, start_at: float, peak: float, end_at: float) -> float:
@@ -71,4 +96,12 @@ func _window_breath(seconds: float, period: float, start_at: float, peak: float,
 
 
 func _process(delta: float) -> void:
-	seek(elapsed + delta)
+	if not WechatPlatform.is_wechat():
+		seek(elapsed + delta)
+		return
+	_clock_remainder += delta
+	if _clock_remainder + 0.000001 < WECHAT_STEP_SECONDS:
+		return
+	var advance := _clock_remainder
+	_clock_remainder = 0.0
+	seek(elapsed + advance)

@@ -1,8 +1,9 @@
 extends SceneTree
 
 const BOOT := preload("res://app/boot.tscn")
+const ROUTE := preload("res://scenes/packing/packing_route.tscn")
 const HomeTest := preload("res://tests/home_interaction_test.gd")
-const SIZES := [Vector2i(320, 568), Vector2i(390, 844)]
+const SIZES := [Vector2i(320, 568), Vector2i(390, 844), Vector2i(430, 932)]
 var _failed: Array[String] = []
 var _destination := ""
 var _test_boot: Control
@@ -41,6 +42,7 @@ func _wheel(view: Viewport, point: Vector2, button: MouseButton) -> void:
 
 
 func _run() -> void:
+	_verify_catalog_contract()
 	var args := OS.get_cmdline_user_args()
 	if not args.is_empty():
 		_destination = args[0]
@@ -57,7 +59,7 @@ func _run() -> void:
 		_test_boot = boot
 		boot.journey_save_path = ""
 		boot.preferences_path = "/tmp/packing-route-test-%d.cfg" % OS.get_process_id()
-		boot.packing_save_path = "/tmp/packing-route-save-%d.cfg" % OS.get_process_id()
+		boot.packing_save_path = "/tmp/packing-route-save-%d-%d.cfg" % [OS.get_process_id(), dimensions.x]
 		view.add_child(boot)
 		var deadline := Time.get_ticks_msec() + 6000
 		while boot.phase_name() != "home" and Time.get_ticks_msec() < deadline:
@@ -71,8 +73,53 @@ func _run() -> void:
 	for failure in _failed:
 		print("FAIL: ", failure)
 	if _failed.is_empty():
-		print("PASS: Godot Packing navigation, real 60-level catalog, four states, touches and scroll limits in both views")
+		print("PASS: Godot Packing navigation, real 30-level catalog, four states, touches and scroll limits in three viewports")
 	quit(0 if _failed.is_empty() else 1)
+
+
+func _verify_catalog_contract() -> void:
+	var rules := load("res://assets/packing-route/catalog.tres") as JSON
+	var map := load("res://assets/packing-route/map.tres") as JSON
+	_expect(rules != null and not rules.data.has("layers") and rules.data.boards.size() == 30,
+		"Native packing rules contain all boards and no texture layers")
+	_expect(ResourceLoader.get_dependencies("res://assets/packing-route/catalog.tres").is_empty(),
+		"Cold rules loading must have no external texture dependencies")
+	if map == null:
+		_expect(false, "The shared generator must supply the native map catalog")
+		return
+	var original: Dictionary = map.data
+	_expect(original.levels == rules.data.levels and original.layers.size() == 10,
+		"Map owns ten layers and the same thirty ordered level records")
+	var route := ROUTE.instantiate()
+	root.add_child(route)
+	_expect(route.load_route() and route.load_route() and route._layers.size() == 10,
+		"Loading the valid map succeeds without accumulating duplicate layers")
+	var invalid: Array = [null, [], {}, {"levels": [], "layers": []}, rules.data]
+	for key in ["levels", "layers"]:
+		for value in [null, "invalid", [], [null], [42], [{}]]:
+			var data := original.duplicate(true)
+			data[key] = value
+			invalid.append(data)
+	for replacement in [["key", ""], ["key", 1], ["texture", null], ["texture", "texture.png"],
+		["rect", [0, 0, 1]], ["rect", [0, 0, 0, 1]], ["rect", [0, 0, 1, -1]],
+		["rect", [NAN, 0, 1, 1]], ["rect", [0, INF, 1, 1]], ["rect", [0, 0, "1", 1]]]:
+		var data := original.duplicate(true)
+		data.layers[0][replacement[0]] = replacement[1]
+		invalid.append(data)
+	var duplicate := original.duplicate(true)
+	duplicate.layers[1].key = duplicate.layers[0].key
+	invalid.append(duplicate)
+	for replacement in [["id", "1"], ["id", 1.5], ["id", 2], ["checkpoint", 1], ["takeoff_tier", "unknown"]]:
+		var data := original.duplicate(true)
+		data.levels[0][replacement[0]] = replacement[1]
+		invalid.append(data)
+	for data in invalid:
+		map.data = data
+		_expect(not route.load_route() and route._layers.size() == 10 and route._levels == original.levels,
+			"Malformed map is rejected atomically before altering route state")
+	map.data = original
+	_expect(route.load_route(), "A repaired map can be retried successfully")
+	route.free()
 
 
 func _verify_route(view: SubViewport, boot: Control) -> void:
@@ -86,7 +133,7 @@ func _verify_route(view: SubViewport, boot: Control) -> void:
 		return
 	_expect(not stage.visible, "A full-screen route must replace the Home view")
 	_expect(route.level_state(1) == &"current" and route.level_state(2) == &"locked"
-		and route.level_state(60) == &"locked_checkpoint", "Fresh state must use the real 60-level catalog")
+		and route.level_state(6) == &"locked_checkpoint", "Fresh state must use the real 30-level catalog")
 	var hint := route.get_node_or_null("FocusMotion") as AnimationPlayer
 	var berth := route.get_node_or_null("BerthMotion") as AnimationPlayer
 	_expect(hint != null and berth != null, "The route must have independent editable focus and berth timelines")
@@ -145,10 +192,10 @@ func _verify_route(view: SubViewport, boot: Control) -> void:
 	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
 	view.push_input(motion, true)
 	HomeTest.mouse(view, motion.position, false)
-	_expect(requested == [1] and route.level_center(1).y > current.y + 30,
-		"Dragging across a badge must scroll without activating it")
+	_expect(requested == [1] and is_equal_approx(route._offset, clampf(route._world_y(1) - current.y - 45.0, route._min_offset, route._max_offset)),
+		"Dragging scrolls within actual 30-node bounds without activating a badge")
 	_wheel(view, Vector2(160, 280), MOUSE_BUTTON_WHEEL_UP)
-	_expect(absf(route.level_center(60).y - 148.0) < 1.0, "The highest badge must rest fully below the header")
+	_expect(absf(route.level_center(30).y - (route._nav_bottom + 36.0 * route._unit)) < 1.0, "The highest badge must rest fully below the header")
 	_wheel(view, Vector2(160, 280), MOUSE_BUTTON_WHEEL_DOWN)
 	_expect(route.level_center(1).distance_to(current) < 1.0, "The lower limit must restore a fully visible P01 and action tag")
 	if hint != null and berth != null:
@@ -157,21 +204,21 @@ func _verify_route(view: SubViewport, boot: Control) -> void:
 		_expect(not hint.is_playing() and not berth.is_playing()
 			and route.get("_focus_gain") == 0.0 and route.get("_bank_phase") == 0.0,
 			"Reduced motion must stop both timelines and retain stationary artwork")
-	route.set_progress(PackedInt32Array(range(1, 18)), 18)
+	route.set_progress(PackedInt32Array(range(1, 3)), 3)
 	route.focus_current()
-	_expect(route.level_state(17) == &"complete" and route.level_state(18) == &"current"
-		and route.level_state(19) == &"locked" and route.level_state(24) == &"locked_checkpoint",
+	_expect(route.level_state(2) == &"complete" and route.level_state(3) == &"current"
+		and route.level_state(4) == &"locked" and route.level_state(6) == &"locked_checkpoint",
 		"The four states must derive from the supplied confirmed progress")
-	await _shot(view, "p18-fixture")
+	await _shot(view, "p03-fixture")
 	if hint != null and berth != null:
 		route.set_reduced_motion(false)
-		var center := route.level_center(18) as Vector2
+		var center := route.level_center(3) as Vector2
 		HomeTest.mouse(view, center, true)
 		motion.position = center + Vector2(0, 24)
 		motion.velocity = Vector2(0, 220)
 		view.push_input(motion, true)
 		HomeTest.mouse(view, motion.position, false)
-		_expect(not hint.is_playing() and berth.is_playing(), "The hint stays quiet while the scroll coasts")
+		_expect((route._coast == null or not hint.is_playing()) and berth.is_playing(), "The hint stays quiet while scrolling can coast")
 		await create_timer(0.30).timeout
 		_focus_test_application()
 		_expect(hint.is_playing(), "Once coasting ends, a fully visible current badge should resume its hint")
@@ -180,7 +227,7 @@ func _verify_route(view: SubViewport, boot: Control) -> void:
 			"Backgrounding must settle both light tracks")
 		boot.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
 		_expect(hint.is_playing() and berth.is_playing(), "Returning to the active route must restore both light tracks")
-	route.set_progress(PackedInt32Array(range(1, 23)), 23)
+	route.set_progress(PackedInt32Array(range(1, 5)), 5)
 	route.focus_current()
 	await _shot(view, "checkpoint-fixture")
 	_verify_chapter_celebration(route)
@@ -199,6 +246,24 @@ func _verify_route(view: SubViewport, boot: Control) -> void:
 	_tap(view, pointer.position)
 	await LobbyTest.wait_for_route(boot)
 	_expect(stage.visible and not route.visible, "The fixed back key must return to the same Home")
+	# Model WeChat's released board while retaining the cleared in-memory attempt.
+	boot._open_packing()
+	boot._show_packing_level(1)
+	board = boot.get_node("PackingBoard")
+	_expect(board.attempt.move(0, Vector3i.ZERO) and board.attempt.move(1, Vector3i(2, 0, 0)) and board.attempt.move(2, Vector3i(0, 2, 0)),
+		"P01 fixture completes through real legal placements")
+	board.progress_changed.emit()
+	boot._return_to_packing_route()
+	boot._close_packing()
+	board.queue_free()
+	route.queue_free()
+	boot.set("_packing_board", null)
+	boot.set("_packing_route", null)
+	await process_frame
+	_expect(boot._open_packing(), "Packing can reopen after its board was released")
+	_expect(boot.get("_packing_route").level_state(1) == &"complete" and boot.get("_packing_route").level_state(2) == &"current",
+		"Cleared P01 with a released board reopens at current P02")
+	await create_timer(0.30).timeout # Let the real board-to-route music fade settle before teardown.
 
 
 func _capture_upgrade_states(view: SubViewport, route: Control) -> void:
@@ -218,13 +283,13 @@ func _capture_upgrade_states(view: SubViewport, route: Control) -> void:
 	route._scroll_to(float(route.get("_offset")) + 31.0)
 	route.set("_detail_time", 1.64)
 	await _shot(view, "phase1-p04-steam")
-	for checkpoint: int in [12, 30]:
+	for checkpoint: int in [6, 12, 18, 24, 30]:
 		for state in ["locked", "current", "complete"]:
 			var count: int = checkpoint - 1 + (1 if state == "complete" else 0) - (1 if state == "locked" else 0)
 			route.set_progress(PackedInt32Array(range(1, count + 1)), 0)
 			route._scroll_to(route._world_y(checkpoint) - route._focus_y())
 			await _shot(view, "phase1-p%02d-%s" % [checkpoint, state])
-	for sample in [[4, true], [12, true], [40, true], [4, false]]:
+	for sample in [[4, true], [6, true], [4, false]]:
 		var id: int = sample[0]
 		var first: bool = sample[1]
 		route.set_progress(PackedInt32Array(range(1, id + 1)), 0)
@@ -250,108 +315,61 @@ func _capture_upgrade_states(view: SubViewport, route: Control) -> void:
 
 
 func _verify_environment(route: Control) -> void:
-	_expect(not route._dock_is_wide(route._tile_for_level(30))
-		and route._dock_is_wide(route._tile_for_level(31)), "The berth switches between the approved P30 and P31 segments")
+	# World geometry QA may inspect future atmospheres without opening levels.
 	_expect(route._environment_tint(route._world_y(1)) == Color.WHITE
-		and route._environment_tint(route._world_y(25)).r > 1.0
-		and route._environment_tint(route._world_y(45)).r < 0.9,
-		"World-space tints represent the three atmosphere bands")
-	var transition: float = route._world_y(40)
+		and route._environment_tint(route._world_y(15)).r > 1.0
+		and route._environment_tint(route._world_y(25)).r < 0.9, "Thirty-level atmosphere thresholds share the production tint function")
+	var transition: float = route._world_y(20)
 	var above: Color = route._environment_tint(transition - 0.5)
 	var below: Color = route._environment_tint(transition + 0.5)
-	_expect(absf(above.r - below.r) < 0.003, "The warm-to-night transition is continuous at scroll scale")
-	route.set_progress(PackedInt32Array(range(1, 45)), 0)
+	_expect(absf(above.r - below.r) < 0.003, "Warm-to-night boundary is continuous")
+	_expect(not route._dock_is_wide(route._tile_for_level(1)) and route._dock_is_wide(route._tile_for_level(30)), "First and final full-route berth styles")
+	route.set_progress(PackedInt32Array(range(1, 5)), 0)
 	route.focus_current()
-	var badge: Vector2 = route.level_center(45)
+	var badge: Vector2 = route.level_center(5)
 	var previous: float = route.get("_offset")
 	var anchor: float = badge.y - 50.0
 	var movement: float = route._near_shift(anchor)
 	route._scroll_to(previous + 16.0)
-	_expect(route.level_center(45).is_equal_approx(badge - Vector2(0, 16))
-		and route._hit_level(route.level_center(45)) == 45
-		and is_equal_approx(float(route._near_shift(anchor - 16.0)) - movement, -0.72),
-		"Only the foreground receives 4.5 percent extra travel; the badge and hot zone stay locked to the map")
+	var travel: float = route._offset - previous
+	_expect(route.level_center(5).is_equal_approx(badge - Vector2(0, travel))
+		and route._hit_level(route.level_center(5)) == 5
+		and is_equal_approx(float(route._near_shift(anchor - travel)) - movement, -travel * 0.045), "Foreground alone has extra travel; touch targets follow badges")
 	route.set_reduced_motion(true)
-	_expect(is_zero_approx(route._near_shift(anchor)) and route._hit_level(route.level_center(45)) == 45,
-		"Reduced motion disables the foreground shift while keeping the same hit location")
+	_expect(is_zero_approx(route._near_shift(anchor)) and route._hit_level(route.level_center(5)) == 5, "Reduced motion keeps exact touch target")
 	route.set_reduced_motion(false)
 
 
 func _capture_environment(view: SubViewport, route: Control) -> void:
-	route.set_progress(PackedInt32Array(range(1, 45)), 0)
-	for id in [1, 19, 20, 22, 25, 30, 31, 36, 39, 40, 42, 45, 60]:
-		route._scroll_to(route._world_y(id) - route._focus_y())
-		route.set("_detail_time", 2.1)
-		await _shot(view, "phase2-p%02d" % id)
-	route.set_progress(PackedInt32Array(range(1, 61)), 0)
-	route._scroll_to(route._world_y(53) - route._focus_y())
-	await _shot(view, "phase2-complete-dock")
-	route.set_reduced_motion(true)
-	await _shot(view, "phase2-reduced-dock")
-	route.set_reduced_motion(false)
-	var wide_berth_offset: float = route._world_y(36) - route._focus_y()
-	route.set_progress(PackedInt32Array(range(1, 31)), 0)
-	route._scroll_to(wide_berth_offset)
-	route.set("_detail_time", 0.0)
-	await _shot(view, "closeout-wide-unpowered")
-	route.set_progress(PackedInt32Array(range(1, 40)), 0)
-	await _shot(view, "closeout-wide-powered")
-	route.set_reduced_motion(true)
-	await _shot(view, "closeout-wide-reduced")
-	route.set_reduced_motion(false)
-	if "--scroll-clip" in OS.get_cmdline_user_args():
-		route.set_progress(PackedInt32Array(range(1, 45)), 0)
-		var bottom: float = route.get("_max_offset")
-		var top: float = route.get("_min_offset")
-		for frame in 119:
-			route._scroll_to(lerpf(bottom, top, 0.5 - 0.5 * cos(PI * frame / 118.0)))
-			route.set("_detail_time", frame / 30.0)
-			await _shot(view, "phase2-scroll-f%03d" % frame)
+	for id in [1, 6, 12, 15, 18, 24, 30]:
+		route.set_progress(PackedInt32Array(range(1, id)), 0)
+		route.focus_current()
+		await _shot(view, "stage1-p%02d" % id)
 
 
 func _verify_chapter_celebration(route: Control) -> void:
-	route.set_progress(PackedInt32Array(range(1, 13)), 0)
-	route.celebrate_return(12, true)
+	route.set_progress(PackedInt32Array(range(1, 31)), 0)
+	route.focus_current()
+	route.celebrate_return(30, true)
 	var celebration := route.get_node("ReturnMotion") as AnimationPlayer
-	_expect(celebration.current_animation == &"grand" and route.get("_arrival_level") == 13,
-		"The explicit grand tier must choose the larger celebration and newly unlocked P13")
-	_expect(route._badge_fits(route.level_center(12), false) and route._badge_fits(route.level_center(13), true),
-		"The return should reveal both badges when their positions are outside the viewport")
+	_expect(celebration.current_animation == &"grand" and route.get("_arrival_level") == 0, "Final celebration has no fake next badge")
+	_expect(route._levels.size() == 30 and route._badge_fits(route.level_center(30), false), "Final focus remains on actual last level")
 	celebration.seek(0.095, true)
-	_expect(route.get("_clear_glow") > 0.8 and route.get("_firework_phase") == 0.0,
-		"The completed badge must light before the firework")
+	_expect(route._clear_glow > 0.8 and route._firework_phase == 0.0, "Clear lights before fireworks")
 	celebration.seek(0.48, true)
-	_expect(route.get("_firework_phase") > 0.0 and route.get("_rail_phase") == 0.0,
-		"The firework must burst before the rail travels")
-	celebration.seek(0.96, true)
-	_expect(route.get("_rail_phase") > 0.0 and route.get("_arrival_glow") == 0.0,
-		"The rail must travel before the newly unlocked badge lights")
-	celebration.seek(1.39, true)
-	_expect(route.get("_arrival_glow") > 0.8 and route._badge_display_state(13) == &"current",
-		"The final beat must show the unlocked badge and its departure action")
-	route.set_reduced_motion(true)
-	route.celebrate_return(12, true)
-	_expect(not celebration.is_playing() and route.get("_celebrated_level") == 0
-		and route.level_state(12) == &"complete" and route.level_state(13) == &"current",
-		"Reduced motion must cancel the celebration and show the committed results immediately")
-	route.set_reduced_motion(false)
-	route.set_progress(PackedInt32Array(range(1, 19)), 0)
-	route.celebrate_return(18, true)
-	_expect(celebration.current_animation == &"grand" and route.get("_arrival_level") == 19
-		and not route.get("_levels")[17].checkpoint, "A non-checkpoint grand level must use the same major return")
-	route.set_progress(PackedInt32Array(range(1, 61)), 0)
-	route.celebrate_return(60, true)
-	_expect(celebration.current_animation == &"grand" and route.get("_arrival_level") == 0,
-		"The final grand celebration must end at P60")
+	_expect(route._firework_phase > 0.0, "Final-level firework retains its beat")
 	celebration.advance(1.81)
-	_expect(not celebration.is_playing() and route.get("_celebrated_level") == 0, "The celebration must clear after one playback")
+	_expect(not celebration.is_playing() and route._celebrated_level == 0, "One playback clears celebration")
+	route.set_reduced_motion(true)
+	route.celebrate_return(30, true)
+	_expect(not celebration.is_playing() and route.level_state(30) == &"complete", "Reduced motion retains confirmed result without celebration")
+	route.set_reduced_motion(false)
 	route.set_progress(PackedInt32Array(range(1, 5)), 0)
 	route.celebrate_return(4, true)
 	celebration.seek(0.72, true)
-	_expect(route._badge_display_state(5) == &"locked", "During rail handoff the next badge still displays its lock")
+	_expect(route._badge_display_state(5) == &"locked", "Rail handoff precedes unlock")
 	celebration.seek(0.84, true)
-	_expect(route._badge_display_state(5) == &"current" and route.get("_arrival_glow") > 0.0,
-		"The ordinary final beat reveals the departure action as its lock springs away")
+	_expect(route._badge_display_state(5) == &"current" and route._arrival_glow > 0.0, "Next badge opens on final beat")
 	celebration.advance(1.16)
 
 

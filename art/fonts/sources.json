@@ -40,21 +40,23 @@
     },
     {
       "file": "art/fonts/star-chart-puzzle/journal.ttf",
-      "sha256": "f05fefde2285af5be57c7d19929189cf4a3c8585a8614eba50a212f555d01e6b",
+      "sha256": "6d191913bf180b7681e0e71c1a3a7f68e2ddbfda66e0b815d3401389b3023fd0",
       "originalPaths": [
         "assets/art/journal-source/play/star-chart-puzzle/ui/journal.ttf"
       ],
       "license": "OFL-1.1",
-      "licenseFile": "art/fonts/OFL.txt"
+      "licenseFile": "art/fonts/OFL.txt",
+      "recipe": "build-subset.py --chart: approved chart glyphs, all production titles and clues"
     },
     {
       "file": "art/fonts/star-journal.ttf",
-      "sha256": "2035499508a8730214262be105885e5dc70018b1293a4c3db793e90cdc641925",
+      "sha256": "ed1022292628915ca3cb23626187b6774ff14a7694f93c05e4883b886929dcc7",
       "originalPaths": [
         "assets/fonts/star-journal.ttf"
       ],
       "license": "OFL-1.1",
-      "licenseFile": "art/fonts/OFL.txt"
+      "licenseFile": "art/fonts/OFL.txt",
+      "recipe": "build-subset.py: full pinned WenKai source; journal-glyphs.txt includes all native and WeChat runtime strings"
     },
     {
       "file": "art/fonts/starport-convoy/starport-journal.ttf",
@@ -67,13 +69,21 @@
     },
     {
       "file": "art/fonts/storybook-display.ttf",
-      "sha256": "fda003c2047fc1a6d9a5f8fc2a87211aad81df3ca1ba3909c85195e1c08d314d",
+      "sha256": "76ab3b1887776166792a019c8aa5ebbeba4507b8a686d804b6780405389609d7",
       "originalPaths": [
         "assets/fonts/storybook-display.ttf"
       ],
       "license": "OFL-1.1",
-      "licenseFile": "art/fonts/storybook-OFL.txt"
+      "licenseFile": "art/fonts/storybook-OFL.txt",
+      "recipe": "build-storybook-subset.py: pinned Noto Serif SC static wght=600; all runtime glyphs plus licensed rotation symbol"
+    },
+    {
+      "file": "art/fonts/storybook-display-runtime.ttf",
+      "sha256": "76ab3b1887776166792a019c8aa5ebbeba4507b8a686d804b6780405389609d7",
+      "license": "OFL-1.1",
+      "licenseFile": "art/fonts/storybook-OFL.txt",
+      "recipe": "build-storybook-subset.py: pinned Noto Serif SC wght=600; current player-facing text"
     }
   ],
-  "note": "Binary copies retain original SHA; source URLs and generation records remain in the per-family manifests. The shared subset builder no longer invokes the retired Web packing builder. The convoy recipe uses its pinned manifest codepoints."
+  "note": "Primary families retain their original pinned upstream source and weight. Runtime subsets include all current native and WeChat UI strings. Shared and title fonts include the licensed rotation glyph described by runtime-symbols.json; originalPaths identify migration provenance, not current binary identity."
 }

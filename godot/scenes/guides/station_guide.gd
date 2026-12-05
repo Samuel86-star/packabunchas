@@ -3,6 +3,7 @@ extends Control
 const CanvasText := preload("res://shared/canvas_text.gd")
 
 signal dismiss_requested
+signal page_turned
 
 const TouchTarget := preload("res://shared/touch_target.gd")
 const PaperDialog := preload("res://shared/paper_dialog.gd")
@@ -11,6 +12,7 @@ const DISPLAY := preload("res://assets/storybook-display.ttf")
 const TEAL := Color("#315d52")
 const MUTED := Color("#76563d")
 const NO_POINTER := -2
+const BACKDROP_TAP_SLOP := 8.0
 const PAGES := {
 	&"packing": [["拖伙伴进舱", "按住候船伙伴，拖进船舱。"], ["对齐再松手", "对齐空格，看到虚线后松手。"],
 		["装满船舱", "所有伙伴登船，船舱装满即完成。"]],
@@ -18,11 +20,11 @@ const PAGES := {
 		["全部就位后试跑", "构件齐全后点试跑"]],
 	&"signal": [["选卡与摆放", "九张选七张，拖入后可转向"], ["对齐接缝", "接缝贴两格，两对图案相同"],
 		["连通后译读", "七张连成一组，再点译读星讯"]],
-	&"chart": [["看全图", "轻点顶部缩略图，免费查看整张航图。"], ["选片与翻页", "点选拼片，横滑找片，朝向会保留。"],
+	&"chart": [["查看原图", "点缩略图对照原画，再点棋盘回到拼图。"], ["选片与翻页", "点选拼片，横滑找片，朝向会保留。"],
 		["选中后旋转", "选中待拼片，再点「旋转」。"], ["拖放与撤销", "拖到图框对应位置，放错会回原位。"],
-		["按需使用提示", "先看观察与关系，再按需查看具体一步。"]],
-	&"convoy": [["铺轨", "沿格子划一笔，接通轨道"], ["同步出发", "两艇同时走，每拍一格"],
-		["按序归队", "全员按序到达才算完成"]],
+		["按需使用提示", "提示帮你比较眼前的拼片，需要时点「显示一步」。"]],
+	&"convoy": [["铺路和改路", "点轨道，再点拆一格，沿路划着拆。"], ["同步出发", "暂停后，点「下一拍」看小车走一格。"],
+		["按序归队", "照着上面的顺序进站，伙伴就到齐啦。"]],
 }
 
 var station_key: StringName
@@ -129,10 +131,14 @@ func _gui_input(event: InputEvent) -> void:
 			if _pointer == event.index:
 				_pointer = NO_POINTER
 			return
-		_swipe(event.index, event.pressed, event.position)
+		_handle_pointer(event.index, event.pressed, event.position)
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		accept_event()
-		_swipe(-1, event.pressed, event.position)
+		if event.canceled:
+			if _pointer == -1:
+				_pointer = NO_POINTER
+			return
+		_handle_pointer(-1, event.pressed, event.position)
 
 
 func _notification(what: int) -> void:
@@ -140,9 +146,9 @@ func _notification(what: int) -> void:
 		_pointer = NO_POINTER
 
 
-func _swipe(pointer: int, pressed: bool, point: Vector2) -> void:
+func _handle_pointer(pointer: int, pressed: bool, point: Vector2) -> void:
 	if pressed:
-		if _pointer == NO_POINTER and Rect2(_card.position, _card.size * _card.scale).has_point(point):
+		if _pointer == NO_POINTER:
 			_pointer = pointer
 			_press = point
 		return
@@ -150,9 +156,17 @@ func _swipe(pointer: int, pressed: bool, point: Vector2) -> void:
 		return
 	_pointer = NO_POINTER
 	var delta := (point - _press) / _card.scale.x
+	var paper := Rect2(_card.position, _card.size * _card.scale)
+	if not paper.has_point(_press):
+		if not paper.has_point(point) and Rect2(Vector2.ZERO, size).has_point(point) and delta.length() <= BACKDROP_TAP_SLOP:
+			dismiss_requested.emit()
+		return
 	if absf(delta.x) >= 28 and absf(delta.x) > absf(delta.y) * 1.2:
-		current_page = clampi(current_page + (1 if delta.x < 0.0 else -1), 0, page_count() - 1)
-		_card.queue_redraw()
+		var destination := clampi(current_page + (1 if delta.x < 0.0 else -1), 0, page_count() - 1)
+		if destination != current_page:
+			current_page = destination
+			page_turned.emit()
+			_card.queue_redraw()
 
 
 func _draw() -> void:

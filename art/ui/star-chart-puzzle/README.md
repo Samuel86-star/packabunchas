@@ -10,7 +10,7 @@
 | `chart_empty_well` | 焦糖旧羊皮纸与淡压印星盘环。凹槽阴影与深褐压线使用真实切分轮廓，在铺入时独立叠加。 |
 | `tray_box_frame`、`tray_linen_inlay` | 同一栗棕马鞍皮托盘拆出的卷边、缝线、四角铜铆钉及暖纸衬。两层同矩形、同九宫格、同定位。纸衬在下，真实邻片露边裁在内侧，皮框在上。 |
 | `tray_plaque_brass` | 铜铆暖纸铭牌。两端固定铆钉，中心文字由待拼数驱动。 |
-| `goal_paper_card`、`paper_small_button`、`reference_frame`、`complete_card` | 奶油焦糖羊皮纸、烧色边、真实纤维。查看全图复用同材质的纵向纸面与内侧木铜画框。完成卡两侧星盘徽记来自星讯，静态内容写在独立层。 |
+| `goal_paper_card`、`paper_small_button`、`reference_frame`、`complete_card` | 奶油焦糖羊皮纸、烧色边、真实纤维。原生原图参照直接复用棋盘。纵向纸面 reference_frame 仅保留签收母版与历史稿复现用途。完成卡两侧星盘徽记来自星讯，静态内容写在独立层。 |
 | `rotate_enamel_idle`／`pressed`、`return_teal_idle`／`pressed` | 同一源珐琅与老铜倒角。旋钮按下态箭头下沉 1 px、面层压暗 10%；底座始终骑托盘下沿，320／390 直径 28／32 px，触区 44×44。返航按下态为独立压暗面并附位移参数。 |
 | `chart_star_glow`、`chart_route_ribbon`、`chart_sparkle` | 星路柔带、窗灯径向光核、四角星屑。回拼沿真实挂点合成，限制到棋盘内框。 |
 | `astrolabe_outer_ring` | 512×512，中心锚点。旧铜细边、96 分位中的 84 条刻度、四向四角星标；原珐琅源图的铜环材质采样到精确几何，置于画框后顺转。 |

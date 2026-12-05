@@ -12,6 +12,7 @@ const PROGRESS_SPEED := 1.0 / 0.70
 @onready var _state: Label = $Overlay/Status
 @onready var _track: ColorRect = $Overlay/ProgressTrack
 @onready var _retry: Button = $Overlay/Retry
+@onready var _disabled_face: TextureRect = $Overlay/Retry/DisabledFace
 @onready var _note: Label = $Overlay/Note
 
 var _paused_animation := ""
@@ -22,6 +23,7 @@ var _displayed_progress := 0.0
 
 
 func _ready() -> void:
+	_retry.gui_input.connect(preload("res://shared/touch_target.gd").disarm_cancelled_release.bind(_retry))
 	_retry.pressed.connect(func(): retry_requested.emit())
 	_motion.animation_finished.connect(func(animation_name: StringName):
 		if animation_name == &"arrive":
@@ -29,8 +31,8 @@ func _ready() -> void:
 	_show_state("loading")
 
 
-func begin_wait(reduced: bool) -> void:
-	_immediate_progress = reduced
+func begin_wait(reduced: bool, follow_readiness := false) -> void:
+	_immediate_progress = reduced or follow_readiness
 	# Unequal content margins lower the centered text by half their difference;
 	# the texture and the button's input rectangle stay exactly in place.
 	var pressed := _retry.get_theme_stylebox("pressed") as StyleBoxTexture
@@ -59,6 +61,7 @@ func begin_retry(reduced: bool) -> void:
 
 func finish_arrival() -> void:
 	_retry.disabled = true
+	_disabled_face.visible = true
 	_motion.play(&"arrive")
 	_motion.seek(0.0, true)
 
@@ -108,4 +111,5 @@ func _show_state(phase: String) -> void:
 	_track.visible = waiting
 	_retry.visible = not waiting
 	_retry.disabled = phase != "failed"
+	_disabled_face.visible = _retry.disabled
 	_note.visible = not waiting

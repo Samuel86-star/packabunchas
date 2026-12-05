@@ -21,3 +21,8 @@ __pycache__/
 
 /spikes/working-dock-static/preview/
 /spikes/working-dock-static/preview.building-*/
+
+# Google Drive sync temporary staging and local Playwright MCP logs.
+/.tmp.driveupload/
+/.tmp.drivedownload/
+/.playwright-mcp/

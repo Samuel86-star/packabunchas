@@ -16,7 +16,7 @@ func draw_page(c: CanvasItem, box: Rect2, page: int) -> void:
 	var extent := Vector2(5, 2) * cell
 	var wide := box.size.x > 280
 	var titles: Array = [
-		["按住预览", "松手落轨"], ["同时出发 · 第0拍", "各走一格 · 第1拍"],
+		["沿格子横竖划，松手就铺好", "点一下轨道，再沿路划着拆"], ["同时出发 · 第0拍", "各走一格 · 第1拍"],
 		["②先归队 · 第3拍", "①随后到站 · 第4拍"],
 	][page]
 	if _frames.is_empty():
@@ -41,7 +41,15 @@ func _laying(c: CanvasItem, top: Vector2, cell: float, preview: bool) -> void:
 	var tiles := [[0,1,2], [1,1,9], [1,0,6], [2,0,10], [3,0,10], [4,0,8]]
 	for tile in tiles:
 		var at := top + (Vector2(tile[0],tile[1]) + Vector2.ONE * .5) * cell
-		_rails(c, at, _sides(tile[2]), cell, false, preview, 0)
+		var targeted: bool = tile[1] == 0 and tile[0] in [2,3]
+		if not preview and targeted:
+			_pill(c, _box(at, cell-3, cell-3), Color("#c7874944"), CREAM, 3, 1)
+		_rails(c, at, _sides(tile[2]), cell, false, preview and targeted, 0)
+		if not preview and targeted:
+			c.draw_line(at-Vector2(-.23,.23)*cell,at+Vector2(-.23,.23)*cell,CREAM,2,true)
+			for side in [-1,1]:
+				var cut := at+Vector2(side*.38,0)*cell
+				c.draw_line(cut-Vector2(0,.14)*cell,cut+Vector2(0,.14)*cell,Color("#e9bd8c"),2.5,true)
 	image(c, "convoy_crate", _box(top + Vector2(2.5,1.5)*cell, cell*.85,cell*.85))
 	_cart(c, "a", top + Vector2(.5,1.5)*cell, cell*.9)
 	_gate(c, top + Vector2(4.5,.5)*cell, cell)

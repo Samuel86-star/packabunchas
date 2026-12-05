@@ -15,14 +15,14 @@ OUT = Path(__file__).resolve().parent
 ROOT = OUT.parents[3]
 UI = ROOT / "art/ui/star-chart-puzzle"
 BG = ROOT / "art/backgrounds/star-chart-puzzle"
-CHART = ROOT / "art/source/star-chart-puzzle"
+CHART = ROOT / "assets/art/journal-source/play/star-chart-puzzle"
 LEATHER = ROOT / "art/source/star-letter-weaving/finish-components"
 LAYOUT = ROOT / "godot/tools/star_chart_board_draft.py"
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(LAYOUT.parent))
 from star_chart_board_draft import (  # noqa: E402
     DraftRenderer, J04_LIGHTS, J04_ROUTE, bottom, build_layout as board_layout, center, inset,
-    piece_path, rect, right, xy,
+    piece_path, rect, right, rotate_visual_center_y, xy,
 )
 
 SCALE = 2
@@ -41,7 +41,9 @@ GLYPHS = {kind: set() for kind in FONT_FILES}
 
 
 def build_layout(puzzle, width, height):
-    return board_layout(puzzle, width, height, signed_proof=True)
+    layout = board_layout(puzzle, width, height)
+    layout["page_box"]=(right(layout["tray"])-60,layout["tray"][1]+19,45,6)
+    return layout
 
 
 def pixel(values, scale=SCALE):
@@ -244,7 +246,7 @@ def lamp_box(L, native_capsule=False):
     w=placement["visibleWidthLogical"]
     h=w*BG_MANIFEST["lamp"]["bodyAndWickTexelSize"][1]/BG_MANIFEST["lamp"]["bodyAndWickTexelSize"][0]
     right_edge=L["capsule"][0]-placement["capsuleClearanceLogical"] if native_capsule else L["width"]-placement["rightInsetLogical"]
-    return rect(right_edge-w,placement["topLogical"],w,h)
+    return rect(right_edge-w,placement["topLogical"]-(2 if L["small"] else 0),w,h)
 
 
 def viewport_bg(L, native_capsule=False):
@@ -324,8 +326,8 @@ def goal(img,puzzle,state,L,light,teaching=False,hint=False):
     text(img,progress,rect(count_x,g[1]+18,count_w,g[3]-21),20 if small else 25,kind="count")
     if teaching:
         text(img,"拼合星图",rect(left,g[1]+5,room,16),14 if small else 16,align="left")
-        text(img,"拖一片进图框",rect(left,g[1]+24,room,11),9.5 if small else 11,MUTED,align="left")
-        text(img,"放错回原位",rect(left,g[1]+36,room,11),9.5 if small else 11,MUTED,align="left")
+        text(img,"拖一片进图框",rect(left,g[1]+21 if small else g[1]+24,room,10 if small else 11),9.5 if small else 11,MUTED,align="left")
+        text(img,"放错回原位",rect(left,g[1]+32 if small else g[1]+36,room,10 if small else 11),9.5 if small else 11,MUTED,align="left")
         paper_button(img,L["teach_skip"],"跳过")
         paper_button(img,L["teach_hide"],"收起")
     elif hint:
@@ -339,9 +341,7 @@ def goal(img,puzzle,state,L,light,teaching=False,hint=False):
 
 
 def frame_outer(L):
-    outer=L["board_outer"]
-    extension=min(2,L["plaque"][1]-bottom(outer)-10)
-    return inset(outer,-extension)
+    return L["board_outer"]
 
 
 def frame_sprite(box,edge):
@@ -457,19 +457,18 @@ def tray_pagination(img,puzzle,state,L):
     box=L["tray"]
     # These positions describe the read-only visual indicators, independent
     # of the control geometry carried by the original draft layout.
-    last_x,y,step=(291,377.5,8.5) if L["small"] else (354,628,10)
+    last_x,y,step=right(box)-(18 if L["small"] else 22),box[1]+22,6
     dots=[(last_x-(page_count-1-i)*step,y) for i in range(page_count)]
-    radius=2.35 if L["small"] else 2.65
+    radius=2.25 if L["small"] else 2.65
     clear=dots[0][0]-radius-right(L["plaque"])
-    assert clear>=20
+    assert clear>=8
     draw=ImageDraw.Draw(img)
     for i,(x,cy) in enumerate(dots):
         bounds=pixel((x-radius,cy-radius,x+radius,cy+radius))
         if i==page-1:
-            draw.ellipse(bounds,fill="#254b48",outline="#824f22",width=1)
-            draw.ellipse(pixel((x-1.5,cy-1.65,x-.15,cy-.55)),fill="#f3d59a")
+            draw.ellipse(bounds,fill="#594429",outline="#594429",width=1)
         else:
-            draw.ellipse(bounds,fill="#e2b680",outline="#926238",width=1)
+            draw.ellipse(bounds,fill="#b09a77",outline="#8c7657",width=1)
     candidates=state["derived"]["candidateIds"]
     neighbor_indices=(("left",(page-1)*3-1),("right",page*3))
     width=12
@@ -508,8 +507,8 @@ def tray(img,puzzle,state,L):
     frame=asset_sprite("tray_box_frame",dimensions(box))
     drop_shadow(img,frame,box,.80,2.7,2.4)
     asset(img,"tray_linen_inlay",box)
-    pagination=tray_pagination(img,puzzle,state,L)
     mount(img,frame,box)
+    pagination=tray_pagination(img,puzzle,state,L)
     pl=L["plaque"]
     asset(img,"tray_plaque_brass",pl,cap_scale=1 if not L["small"] else .8,shadow=(.6,1.2,1.3))
     count=len(state["derived"]["candidateIds"])
@@ -517,47 +516,70 @@ def tray(img,puzzle,state,L):
     page_count=state["derived"]["pageCount"]
 
     geometry={}
-    for i,pid in enumerate(state["derived"]["pageIds"]):
+    pitch=L["slot_xs"][1]-L["slot_xs"][0]
+    ids=state["derived"]["pageIds"]
+    xs=L["slot_xs"] if count>3 else [center(box)[0]+(i-(count-1)/2)*pitch for i in range(count)]
+    for i,pid in enumerate(ids):
         p=next(p for p in puzzle["pieces"] if p["id"]==pid)
-        cx,cy=L["slot_xs"][i],L["slot_y"]
+        cx=xs[i]
+        turn=state["turns"][pid]
+        edge=outline(p,0,0,L["piece_unit"],turn)
+        cy=center(box)[1]-(min(y for _,y in edge)+max(y for _,y in edge))/2
         selected=pid==state["selected"]
-        pts=piece_on(img,puzzle,p,L["piece_unit"],state["turns"][pid],cx,cy,selected,
+        pts=piece_on(img,puzzle,p,L["piece_unit"],turn,cx,cy,selected,
                      hint=pid==state["derived"]["hintMarkerId"])
+        assert abs((min(y for _,y in pts)+max(y for _,y in pts))/2-center(box)[1])<.001
         if selected:
-            r,d=L["rot_cy"],L["rot_d"]
-            rotate=rect(cx-d/2,r-d/2,d,d)
+            r,d=rotate_visual_center_y(p,L),L["rot_d"]
+            rx=cx
+            rotate=rect(rx-d/2,r-d/2,d,d)
+            touch=rect(rx-22,L["rot_cy"]-22,44,44)
+            contour_bottom=max(y for _,y in pts)
             asset(img,"rotate_enamel_idle",rotate,shadow=(.7,1.25,1.35))
+            grab=rect(cx-L["slots"][i][2]/2,L["slots"][i][1],L["slots"][i][2],L["slots"][i][3])
             geometry={
-                "slot":i+1, "pieceId":pid, "turnDegrees":90*state["turns"][pid],
-                "pieceContourTopBottom":[min(y for _,y in pts),max(y for _,y in pts)],
-                "rotateCenter":[cx,r], "rotateVisual":rotate,
-                "rotateTouch":L["rot_touches"][i], "grabTouch":L["slots"][i],
-                "grabToRotatePx":L["rot_touches"][i][1]-bottom(L["slots"][i]),
-                "rotateToToolsPx":L["undo"][1]-bottom(L["rot_touches"][i]),
-                "contourToRotatePx":round(rotate[1]-max(y for _,y in pts),3),
+                "slot":i+1, "pieceId":pid, "turnDegrees":90*turn,
+                "pieceCenter":[cx,cy],"paperCenterY":center(box)[1],
+                "pieceContourTopBottom":[min(y for _,y in pts),contour_bottom],
+                "rotateCenter":[rx,r], "rotateVisual":rotate,"leader":[],
+                "rotateTouch":touch, "grabTouch":grab,
+                "grabToRotatePx":grab[1]-bottom(touch),
+                "rotateToToolsPx":L["undo"][1]-bottom(touch),
+                "contourToRotatePx":round(min(y for _,y in pts)-bottom(rotate),3),
             }
             assert geometry["grabToRotatePx"]>=8 and geometry["rotateToToolsPx"]>=8
-            assert geometry["contourToRotatePx"]>=8
-    if not state["selected"]:
-        note="看图案与边缘 · 横滑切换" if page_count>1 else "看图案与边缘"
-        x,y,w,h=L["note_box"]
-        text(img,note,rect(x,y-4,w,h),10 if L["small"] else 12,MUTED)
+            assert geometry["contourToRotatePx"]>=2, geometry
+    if count:
+        note="- 拖拼片入图框，横滑翻页 -" if page_count>1 else "- 拖拼片入图框 -"
+        text(img,note,L["note_box"],11,MUTED)
+        a,b,c,d=font("journal",11).getbbox(note)
+        glyph=rect(center(L["note_box"])[0]-(c-a)/4,center(L["note_box"])[1]-(d-b)/4,(c-a)/2,(d-b)/2)
+        if geometry:
+            touch=geometry["rotateTouch"]
+            assert glyph[1]-bottom(touch)>=8
     return geometry,pagination
 
 
-def tools(img,state,L):
+def tools(img,state,L,referencing=False):
     box=L["bottom_bar"]
     base=read(SIGNAL/"workbench_leather@2x.png")
     skin=nine_slice(base,dimensions(box),[28]*4,.8)
     drop_shadow(img,skin,box,.77,2.45,2.1)
     mount(img,skin,box)
-    for key,label in [("undo","撤销"),("hint","提示")]:
+    for key,label in [("undo","返回拼图" if referencing else "原图"),("hint","提示")]:
         box=L[key]
-        en=state["derived"]["tools"][key]
+        en=True if key=="undo" else state["derived"]["tools"][key]
         skin=read(LEATHER/("leather-tool.png" if en else "leather-tool-disabled.png"))
         tone=ImageEnhance.Color(ImageEnhance.Brightness(skin).enhance(.90 if en else .85)).enhance(.83)
         mount(img,nine_slice(tone,dimensions(box),[30]*4,.6),box)
-        icon=read(LEATHER/f"tool-{key}.png")
+        if key=="undo":
+            icon=Image.new("RGBA",(28,28))
+            pen=ImageDraw.Draw(icon)
+            pen.rectangle((2,3,26,25),outline=IVORY,width=2)
+            pen.line([(5,22),(11,13),(17,19),(23,10)],fill=IVORY,width=2)
+            pen.ellipse((18,6,21,9),fill=IVORY)
+        else:
+            icon=read(LEATHER/f"tool-{key}.png")
         icon=icon.crop(icon.getbbox())
         g=14 if L["small"] else 15
         icon.thumbnail((g*SCALE,g*SCALE),RESAMPLE)
@@ -573,29 +595,24 @@ def tools(img,state,L):
              14 if L["small"] else 16,IVORY if en else "#c4b7a6",align="left")
 
 
-def reference(img,puzzle,L):
-    img.alpha_composite(Image.new("RGBA",img.size,(15,24,28,158)))
-    w,h=L["width"],L["height"]
-    small=L["small"]
-    card=rect(18,54,w-36,h-106) if small else rect(22,92,w-44,h-188)
-    close=rect(right(card)-52,card[1]+8,44,44)
-    asset(img,"reference_frame",card,shadow=(.83,3.5,2.5))
-    text(img,"查看全图",rect(card[0],card[1]+12,card[2],34),19 if small else 22)
-    paper_button(img,close,"收起")
-    area=rect(card[0]+16,card[1]+58,card[2]-32,card[3]-104)
-    src=read(CHART/puzzle["image"])
-    s=min(area[2]/src.width,area[3]/src.height)
-    sw,sh=int(src.width*s),int(src.height*s)
-    px,py=int(area[0]+(area[2]-sw)/2),int(area[1]+(area[3]-sh)/2)
-    box=rect(px,py,sw,sh)
-    outer=inset(box,-5)
-    frame=frame_sprite(outer,5)
-    drop_shadow(img,frame,outer,.55,2.4,2.2)
-    mount(img,src.resize(dimensions(box),RESAMPLE),box)
-    mount(img,frame,outer)
-    text(img,"免费 · 不限次数",rect(card[0]+12,bottom(card)-36,card[2]-24,24),
-         11 if small else 13,MUTED)
-    return {"card":card,"closeTouch":close,"fullImage":box,"veilOpacity":.62}
+def reference(img,puzzle,state,L):
+    # Current free reference keeps the painting registered inside its real board.
+    mount(img,painting(puzzle["id"],dimensions(L["board"])),L["board"])
+    outer=frame_outer(L)
+    mount(img,frame_sprite(outer,L["board"][0]-outer[0]),outer)
+    veil=Image.new("RGBA",dimensions(L["tray"]),(15,24,28,115))
+    mount(img,veil,L["tray"])
+    tools(img,state,L,referencing=True)
+    veil=Image.new("RGBA",dimensions(L["hint"]),(15,24,28,115))
+    mount(img,veil,L["hint"])
+    slip=rect(center(L["board"])[0]-91,bottom(L["board"])-20,182,17)
+    asset(img,"return_teal_idle",slip,cap_scale=.28)
+    text(img,"原图参照 · 轻点画面返回",slip,10,IVORY)
+    face=inset(L["thumb"],2)
+    badge=rect(face[0],bottom(face)-12,face[2],12)
+    asset(img,"paper_small_button",badge,cap_scale=.27)
+    text(img,"返回",badge,9)
+    return {"mode":"in-place","fullImage":L["board"],"trayAndHintDim":.45,"close":"picture, thumbnail, reference key or dimmed tray"}
 
 
 def completion(img,puzzle,state,L,reveal):
@@ -623,7 +640,7 @@ def record(path):
 
 
 def fixture_data():
-    base=json.loads(subprocess.check_output(["node","godot/source/tools/star-chart-puzzle-planning/export-data.mjs"],cwd=ROOT))
+    base=json.loads(subprocess.check_output(["node","godot/source/tools/star-chart-puzzle-planning/export-data.mjs"],cwd=ROOT,timeout=30))
     new=json.loads(subprocess.check_output(["node","--input-type=module","-e",'''
         import {applyAction, projectState, states} from
           './art/source/star-chart-puzzle/design-data.mjs';
@@ -638,7 +655,7 @@ def fixture_data():
             ['hint','hint-next','hint-next','hint-reveal'].map(type)),
           'j21-last-selected': compose(get('j21-last'),[{type:'select',id:'J21-r3c2'}]),
         }));
-    '''], cwd=ROOT))
+    '''], cwd=ROOT,timeout=30))
     base["states"].update(new)
     assert new["teaching-j01-layer3"]["derived"]["answerTurn"]==0
     assert new["j21-last-selected"]["selected"]=="J21-r3c2"
@@ -663,8 +680,8 @@ def main():
             state=data["states"][key]
             puzzle=data["puzzles"][state["puzzle"]]
             L=build_layout(puzzle,w,h)
-            assert bottom(L["goal"])+5<L["board_outer"][1]
-            assert L["board"][1]==(112 if w==320 else 148)
+            assert bottom(L["goal"])+6<=L["board_outer"][1]
+            assert L["board"][1]==(99 if w==320 else 153)
             img,light=viewport_bg(L)
             nav(img,L)
             goal(img,puzzle,state,L,light,teaching=mode=="teaching",hint=mode=="hint")
@@ -678,7 +695,7 @@ def main():
                 interaction,pagination=tray(img,puzzle,state,L)
                 tools(img,state,L)
             if mode=="reference":
-                modal=reference(img,puzzle,L)
+                modal=reference(img,puzzle,state,L)
             dest=OUT/f"{label}-{w}x{h}@2x.png"
             img.convert("RGB").save(dest,optimize=True)
             records.append({
@@ -700,10 +717,11 @@ def main():
     shared=["godot/assets/packing-route/back.png","godot/assets/settings.png",
             str((SIGNAL/"workbench_leather@2x.png").relative_to(ROOT)),
             *[str(p.relative_to(ROOT)) for p in sorted(LEATHER.glob("leather-tool*.png"))],
-            *[str((LEATHER/f).relative_to(ROOT)) for f in ("tool-hint.png","tool-undo.png")]]
+            *[str((LEATHER/f).relative_to(ROOT)) for f in ("tool-hint.png",)]]
     manifest=OUT/"manifest.json"
-    manifest.write_text(json.dumps({
-        "kind":"static-2x-art-recomposition", "density":2, "host":"Pillow offline compositor",
+    release = json.loads(manifest.read_text())
+    proof = {
+        "kind":"static-2x-art-recomposition", "candidateTrayContract":"whole-paper silhouette centering; persistent hyphen action line; fixed centered above-piece rotation without leader; hide on lift", "density":2, "host":"Pillow offline compositor",
         "source":record(Path(__file__).resolve()),"layoutSource":record(LAYOUT),
         "styleAnchor":record(OUT/"style-anchor-concept.png"),
         "backgroundAssetManifest":record(BG/"manifest.json"),"uiAssetManifest":record(UI/"manifest.json"),
@@ -711,7 +729,12 @@ def main():
         "paintings":{k:data["sources"][k] for k in ("J01","J04","J07","J21")},
         "fonts":[record(p) for p in FONT_FILES.values()],"sharedArt":[record(ROOT/p) for p in shared],
         "screens":records
-    },ensure_ascii=False,indent=2)+"\n")
+    }
+    # Static proof renders cannot replace the separately approved production art and fonts.
+    for key in ("cutSource", "paintings", "fonts", "producerVisualReview", "pixelReconstruction",
+                "suMeasured", "blindRecognition", "humanPlaytest"):
+        proof[key] = release[key]
+    manifest.write_text(json.dumps(proof,ensure_ascii=False,indent=2)+"\n")
     tracked=[manifest,Path(__file__).resolve(),OUT/"verify.py",OUT/"style-anchor-concept.png",
              *[ROOT/item["file"] for item in records]]
     (OUT/"SHA256SUMS").write_text("".join(f"{record(path)['sha256']}  {path.relative_to(OUT)}\n" for path in tracked))

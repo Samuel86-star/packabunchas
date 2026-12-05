@@ -35,7 +35,7 @@ func toggle(key: StringName) -> bool:
 		_file.set_value(SECTION, preference, _values[preference])
 	# Leave the prior preferences intact if writing or replacing the file fails.
 	var temp := _path + ".tmp"
-	if _file.save(temp) == OK and DirAccess.rename_absolute(temp, _path) == OK:
+	if _file.save(temp) == OK and WechatPlatform.rename(temp, _path) == OK:
 		return true
 	if FileAccess.file_exists(temp):
 		DirAccess.remove_absolute(temp)

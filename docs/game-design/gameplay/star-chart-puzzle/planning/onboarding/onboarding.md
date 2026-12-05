@@ -1,5 +1,7 @@
 # 拼合星图 · 首次引导与回看
 
+> 下方 PNG 与状态表为早期网页设计背景。现行候选区以[交互契约](../interaction-contract.md)和[Godot 双尺寸专项图](../godot-board-draft/README.md)为准：上沿真实剩余数、多页首屏起常显只读页点、全放得下整组水平居中，每片凹凸实形的上下外缘中点始终对齐整张纸面中线；候选下方浅纸居中常驻操作提示，选中旋钮位于该片正上方、无引线，点旋钮或再点已选片均顺转，拖起／翻页时收起；旋钮及纠错均须避让常驻行。单页「- 拖拼片入图框 -」，多页「- 拖拼片入图框，横滑翻页 -」。当前 Godot 已接入，两档实采见[候选区验收](../../../../../review/gameplay/star-chart-puzzle/godot/candidate-tray.md)。
+
 [策划索引](../README.md) · [产品 PRD](../PRD.md) · [五步说明](../session-menu/session-menu.md) · [界面速查](../ui-states.md)
 
 ![J01、J03、J07 首教与回看](onboarding-lowfi.png)

@@ -2,22 +2,154 @@ extends RefCounted
 ## Stateless drawing of the production pieces. All positions remain in the
 ## caller's local canvas so a cabin can rotate the complete fabric and face.
 
-const HULL := preload("res://assets/packing-play/hangar-hull.png")
-const WIDE := preload("res://assets/packing-play/wide-shell.png")
-const POCKET := preload("res://assets/packing-play/pocket.png")
-const CLOTH := preload("res://assets/packing-play/cloth.png")
-const FONT := preload("res://assets/packing-play/journal.ttf")
+static var HULL: Texture2D
+static var WIDE: Texture2D
+static var POCKET: Texture2D
+static var CLOTH: Texture2D
+const FONT := preload("res://assets/star-journal.ttf")
 const CanvasText := preload("res://shared/canvas_text.gd")
 const PIGMENTS := {"A": "#a1d28d", "B": "#f4cc66", "C": "#c8a2d7", "D": "#ed9984",
 	"E": "#92bbdf", "F": "#d99bbb", "G": "#a4be78"}
 const STITCH_INSET := 0.087
-# [grid top, cell size, hull width, upper cap, lower cap], in reference pixels.
-const COMPACT := {4: [184, 48, 308, 80, 34], 12: [176, 43, 286, 73, 23],
-	51: [166, 40, 308, 37, 38], 39: [166, 34, 308, 37, 37]}
-const TALL := {4: [246, 60, 382, 110, 56], 12: [239, 53, 348, 100, 53],
-	51: [224, 49, 376, 55, 55], 39: [224, 41, 376, 55, 53]}
+const HULL_SOURCE := Vector2(1337.0, 1176.0)
+const DOOR_PLATE := Rect2(432, 189, 124, 51)
+const PARTNER_DENSITY := 80.0
+const PARTNER_PAD := 13.0
+const RETURN_CACHE_BYTES := 4 * 1024 * 1024
 static var _geometry: Dictionary = {}
 static var _cloth_image: Image
+static var _fabrics: Dictionary[String, Array] = {}
+static var _partner_manifest: Dictionary = {}
+static var _partner_queue: Array[String] = []
+static var _partner_faces: Array[Texture2D] = []
+static var _partner_cursor := 0
+
+
+static func load_wechat_textures() -> void:
+	if HULL == null:
+		HULL = load("res://assets/packing-play/hangar-hull.png") as Texture2D
+	if WIDE == null:
+		WIDE = load("res://assets/packing-play/wide-shell.png") as Texture2D
+	if POCKET == null:
+		POCKET = load("res://assets/packing-play/pocket.png") as Texture2D
+	if CLOTH == null and not WechatPlatform.is_wechat():
+		CLOTH = load("res://assets/packing-play/cloth.png") as Texture2D
+
+
+static func release_wechat_textures() -> void:
+	HULL = null
+	WIDE = null
+	POCKET = null
+	CLOTH = null
+	_geometry.clear()
+	_cloth_image = null
+
+
+static func _fabric_path(cells: Array[Vector2i], pigment: Color) -> String:
+	var ordered := cells.duplicate()
+	ordered.sort()
+	var parts := PackedStringArray()
+	for point in ordered:
+		parts.append("%d-%d" % [point.x, point.y])
+	return "_".join(parts) + "_" + pigment.to_html(false) + ".png"
+
+
+static func _pigment(piece: Dictionary, first_level: bool) -> Color:
+	var pigments: Array = piece.get("color", ["#a1d28d"])
+	if first_level:
+		return Color(pigments[0]).lerp(Color("#cabba0"), 0.12)
+	return Color(PIGMENTS.get(str(piece.get("id", "")), pigments[0]))
+
+
+static func begin_wechat_fabric_warm(attempt: RefCounted, keep_current := false, extra_byte_limit := -1) -> int:
+	_partner_queue.clear()
+	_partner_cursor = 0
+	if not ResourceLoader.exists("res://assets/packing-play/partners/manifest.tres"):
+		return 0
+	if _partner_manifest.is_empty():
+		_partner_manifest = (load("res://assets/packing-play/partners/manifest.tres") as JSON).data
+	var required := {}
+	for index in attempt.level.pieces.size():
+		var pigment := _pigment(attempt.level.pieces[index], int(attempt.level.id) == 1)
+		for turn in 4:
+			var name := _fabric_path(attempt.shape(index, turn), pigment)
+			assert(_partner_manifest.has(name), "Packing pose missing from export atlas: " + name)
+			required[name] = true
+	for name: String in _fabrics.keys():
+		if not keep_current and not required.has(name):
+			_fabrics.erase(name)
+	var reused := 0
+	var queued_bytes := 0
+	for name: String in required:
+		if _fabrics.has(name):
+			reused += 1
+		else:
+			var tile: Array = _partner_manifest[name].tile
+			var bytes := int(tile[0]) * int(tile[1]) * 16
+			if extra_byte_limit >= 0 and queued_bytes + bytes > extra_byte_limit:
+				continue
+			_partner_queue.append(name)
+			queued_bytes += bytes
+	if _partner_faces.is_empty():
+		_partner_queue.append("face-0.png")
+		_partner_queue.append("face-1.png")
+	return reused + _partner_faces.size()
+
+
+static func step_wechat_fabric_warm(max_textures: int = 1) -> bool:
+	for unused in maxi(1, max_textures):
+		if _partner_cursor >= _partner_queue.size():
+			return true
+		var name := _partner_queue[_partner_cursor]
+		var texture := load("res://assets/packing-play/partners/" + name) as Texture2D
+		assert(texture != null, "Packing partner texture failed to load: " + name)
+		if name.begins_with("face-"):
+			_partner_faces.append(texture)
+		else:
+			var entry: Dictionary = _partner_manifest[name]
+			var tile := Vector2(entry.tile[0], entry.tile[1])
+			var states: Array = []
+			for state in 4:
+				var frame := AtlasTexture.new()
+				frame.atlas = texture
+				frame.region = Rect2(Vector2(state % 2, state / 2) * tile, tile)
+				frame.filter_clip = true
+				states.append(frame)
+			_fabrics[name] = states
+		_partner_cursor += 1
+	return _partner_cursor >= _partner_queue.size()
+
+
+static func warm_wechat_fabric(attempt: RefCounted) -> void:
+	begin_wechat_fabric_warm(attempt)
+	while not step_wechat_fabric_warm(1):
+		pass
+
+
+static func park_wechat_fabric() -> int:
+	var used := 0
+	for face in _partner_faces:
+		used += face.get_width() * face.get_height() * 4
+	var entries: Array[Dictionary] = []
+	for name: String in _fabrics:
+		var atlas: Texture2D = _fabrics[name][0].atlas
+		entries.append({"name": name, "bytes": atlas.get_width() * atlas.get_height() * 4})
+	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return a.name < b.name if a.bytes == b.bytes else a.bytes < b.bytes)
+	for entry in entries:
+		if used + entry.bytes <= RETURN_CACHE_BYTES:
+			used += entry.bytes
+		else:
+			_fabrics.erase(entry.name)
+	return used
+
+
+static func release_wechat_fabric_cache() -> void:
+	_fabrics.clear()
+	_partner_manifest = {}
+	_partner_queue.clear()
+	_partner_faces.clear()
+	_partner_cursor = 0
 
 
 static func layout(safe: Rect2, unit: float, level: Dictionary, goal: Rect2, tools: Rect2,
@@ -30,7 +162,7 @@ static func layout(safe: Rect2, unit: float, level: Dictionary, goal: Rect2, too
 	var widths := float(level.width)
 	var heights := float(level.height)
 	var dual: bool = level.has("cabin") or not level.get("cabins", []).is_empty()
-	var settings: Array = (COMPACT if compact else TALL).get(int(level.id), [])
+	var settings: Array = []
 	var grid_y: float
 	var cell: float
 	var hull_w: float
@@ -44,17 +176,18 @@ static func layout(safe: Rect2, unit: float, level: Dictionary, goal: Rect2, too
 		lower = float(settings[4]) * scale
 	else:
 		hull_w = (308.0 if compact else 376.0) * scale
-		upper = (37.0 if compact else 55.0) * scale if dual else (80.0 if compact else 110.0) * scale
-		lower = (38.0 if compact else 55.0) * scale
+		upper = (37.0 if compact else 55.0) * scale if dual else (68.0 if compact else 110.0) * scale
+		lower = (20.0 if compact else 45.0) * scale
 		grid_y = top + (166.0 if compact else 224.0) * scale if dual else goal.end.y + upper + 6 * scale
 		cell = minf((hull_w * (0.82 if dual else 0.636) - 4 * scale) / widths,
 			(60.0 if not compact else 48.0) * scale)
-	var pocket_h := (112.0 if compact else 196.0) * scale
+	var movable: int = level.pieces.filter(func(piece): return not piece.get("locked", false)).size()
+	var pocket_h := ((112.0 if movable > 3 else 100.0) if compact else 172.0) * scale
 	var pocket := Rect2(goal.position.x, tools.position.y - pocket_h - (8.0 if compact else 13.0) * scale,
 		goal.size.x, pocket_h)
 	var controls_y := top + (119.0 if compact else 169.0) * scale
 	if settings.is_empty():
-		var note_room := (38.0 if dual else 8.0) * scale
+		var note_room := 55.0 * scale
 		cell = minf(cell, maxf(scale, (pocket.position.y - note_room - lower - grid_y) / heights))
 	# Safe-area insets can remove part of the free floor or ramp approach
 	# without changing which of the two approved compositions is active.
@@ -73,15 +206,56 @@ static func layout(safe: Rect2, unit: float, level: Dictionary, goal: Rect2, too
 	var shell := Rect2(safe.get_center().x - hull_w / 2, grid_y - upper,
 		hull_w, upper + grid.size.y + lower)
 	var opening := Rect2(grid.position - Vector2(0, 2 * scale), grid.size + Vector2(0, 4 * scale))
-	var note_width := (204.0 if compact else 230.0) * scale
+	var note_width := minf(goal.size.x, 338.0 * unit)
 	var note_y := shell.end.y + 7 * scale
-	var note_height := minf(27 * scale, maxf(0, pocket.position.y - note_y - 5 * scale))
+	var note_height := minf(44 * scale, maxf(0, pocket.position.y - note_y - 5 * scale))
 	return {"shell": shell, "opening": opening, "grid": grid, "pocket": pocket,
 		"note": Rect2(safe.get_center().x - note_width / 2, note_y, note_width, note_height),
 		"controls_y": controls_y}
 
 
+# The shell art contains a dark well wider than some boards. Fit stowed door leaves
+# inside its rounded brass rim, cropping each leaf at the actual grid on resize.
+static func side_panels(shell: Rect2, opening: Rect2, grid: Rect2, wide: bool) -> Array[Dictionary]:
+	var panels: Array[Dictionary] = []
+	var source_width := 896.0 if wide else HULL_SOURCE.x
+	var scale := shell.size.x / source_width
+	var left := shell.position.x + (101.0 if wide else 244.0) * scale
+	var right := shell.position.x + (792.0 if wide else 1088.0) * scale
+	var top := opening.position.y + (opening.size.y * 0.009 if wide else 8.0 * scale)
+	var bottom := opening.end.y - (opening.size.y * 0.009 if wide else 8.0 * scale)
+	if bottom <= top or (grid.position.x <= left and grid.end.x >= right):
+		return panels
+	var radius := Vector2((22.0 if wide else 28.0) * scale,
+		minf((bottom - top) * 0.5, opening.size.y * 0.085 if wide else 28.0 * scale))
+	var rim := PackedVector2Array()
+	var centers := [Vector2(left, top) + radius, Vector2(right - radius.x, top + radius.y),
+		Vector2(right, bottom) - radius, Vector2(left + radius.x, bottom - radius.y)]
+	for corner in 4:
+		for part in 5:
+			rim.append(centers[corner] + Vector2.from_angle(PI + (corner + part / 4.0) * PI * 0.5) * radius)
+	for side in 2:
+		var outer := left if side == 0 else right
+		var edge := clampf(grid.position.x if side == 0 else grid.end.x, left, right)
+		if absf(edge - outer) <= scale:
+			continue
+		var strip := PackedVector2Array([Vector2(outer, top), Vector2(edge, top), Vector2(edge, bottom), Vector2(outer, bottom)])
+		var clipped := Geometry2D.intersect_polygons(rim, strip)
+		if clipped.is_empty():
+			continue
+		var uv := PackedVector2Array()
+		var colors := PackedColorArray()
+		for p: Vector2 in clipped[0]:
+			var across := inverse_lerp(outer, edge, p.x)
+			var down := inverse_lerp(top, bottom, p.y)
+			uv.append((DOOR_PLATE.position + Vector2(down, across) * DOOR_PLATE.size) / HULL_SOURCE)
+			colors.append(Color("#947253").lerp(Color("#c6a481"), across))
+		panels.append({"points": clipped[0], "colors": colors, "uv": uv})
+	return panels
+
+
 static func draw_hull(canvas: CanvasItem, shell: Rect2, opening: Rect2, dual: bool) -> void:
+	load_wechat_textures()
 	var texture: Texture2D = WIDE if dual else HULL
 	if dual:
 		# The wide source has one continuous opening; no fixed middle wall.
@@ -90,7 +264,8 @@ static func draw_hull(canvas: CanvasItem, shell: Rect2, opening: Rect2, dual: bo
 		for i in 3:
 			_band(canvas, texture, shell, cuts[i], cuts[i + 1], targets[i], targets[i + 1] - targets[i])
 		return
-	var scale := shell.size.x / float(texture.get_width())
+	var scale := shell.size.x / HULL_SOURCE.x
+	var tex_y := float(texture.get_height()) / HULL_SOURCE.y
 	# Only blank metal extends. Finial, round star, windows, lamps and latches
 	# retain the source aspect ratio, including the short P04/P12 bodies.
 	var bands := [[0.0, 112.0, 112 * scale],
@@ -106,14 +281,14 @@ static func draw_hull(canvas: CanvasItem, shell: Rect2, opening: Rect2, dual: bo
 			var next: float = plain[i + 1][0]
 			bands.append([b, next, (next - b) * scale])
 	bands.append([974.0, 1008.0, 34 * scale])
-	bands.append([1008.0, float(texture.get_height()), shell.end.y - opening.end.y - 34 * scale])
+	bands.append([1008.0, HULL_SOURCE.y, shell.end.y - opening.end.y - 34 * scale])
 	var y := shell.position.y
 	for band in bands:
 		var height: float = band[2]
 		# Layout reserves the original decoration height before allocating cells.
 		if height <= 0:
 			continue
-		_band(canvas, texture, shell, band[0], band[1], y, height)
+		_band(canvas, texture, shell, band[0] * tex_y, band[1] * tex_y, y, height)
 		y += height
 
 
@@ -123,7 +298,21 @@ static func _band(canvas: CanvasItem, texture: Texture2D, shell: Rect2,
 		Rect2(0, from, texture.get_width(), to - from))
 
 
+# The straight paper edges in pocket-panel.png are x=21..619, y=36..279.
+# The centre band stretches; the two rim bands retain the source proportions.
+static func pocket_paper_bounds(box: Rect2) -> Rect2:
+	var scale := box.size.x / 640.0
+	return Rect2(box.position + Vector2(21, 36) * scale,
+		box.size - Vector2(42, 68) * scale)
+
+
+static func pocket_plaque_bounds(box: Rect2) -> Rect2:
+	var scale := box.size.x / 640.0
+	return Rect2(box.position + Vector2(179, 7) * scale, Vector2(282, 49) * scale)
+
+
 static func draw_pocket(canvas: CanvasItem, box: Rect2, tint := Color.WHITE) -> float:
+	load_wechat_textures()
 	var scale := box.size.x / float(POCKET.get_width())
 	var cuts := [0.0, 58.0, float(POCKET.get_height()) - 30.0, float(POCKET.get_height())]
 	var targets := [box.position.y, box.position.y + 58 * scale, box.end.y - 30 * scale, box.end.y]
@@ -138,6 +327,21 @@ static func draw_partner(canvas: CanvasItem, origin: Vector2, cells: Array[Vecto
 		placement := Transform2D.IDENTITY, happy := false) -> void:
 	if cells.is_empty() or cell <= 0:
 		return
+	if not _fabrics.is_empty():
+		var name := _fabric_path(cells, _pigment(piece, first_level))
+		assert(_fabrics.has(name) and _partner_faces.size() == 2, "Packing partner was not prewarmed")
+		var metadata: Dictionary = _partner_manifest[name]
+		var tile := Vector2(metadata.tile[0], metadata.tile[1]) / PARTNER_DENSITY * cell
+		var state := int(selected) + (2 if alpha < 0.99 else 0)
+		canvas.draw_texture_rect(_fabrics[name][state], Rect2(origin - Vector2.ONE * PARTNER_PAD / PARTNER_DENSITY * cell, tile),
+			false, Color(1, 1, 1, alpha))
+		var face := Vector2(metadata.face[0], metadata.face[1])
+		var face_size := minf(minf(cell, 43.0), float(metadata.face_width) * cell)
+		canvas.draw_texture_rect(_partner_faces[int(happy)], Rect2(origin + face * cell - Vector2.ONE * face_size * 0.5,
+			Vector2.ONE * face_size), false, Color(1, 1, 1, alpha))
+		_draw_marker(canvas, origin, cells, cell, face, piece, alpha, placement)
+		return
+	load_wechat_textures()
 	var id := str(piece.get("id", ""))
 	var geometry := _shape_geometry(cells)
 	var pigments: Array = piece.get("color", ["#a1d28d"])
@@ -158,6 +362,17 @@ static func draw_partner(canvas: CanvasItem, origin: Vector2, cells: Array[Vecto
 			gap = minf(gap, 3.25)
 		for outline in geometry.outlines:
 			_dashes(canvas, _positioned(outline, origin, cell), Color("#ffe1a0", alpha), width, dash, gap)
+
+
+static func draw_hint_contour(canvas: CanvasItem, origin: Vector2, cells: Array[Vector2i], cell: float, unit: float) -> void:
+	# Offset the sewn edge normally at each corner so adjacent pieces stay distinct.
+	var inset := -1.25 * unit / cell
+	for corners: PackedVector2Array in _shape_geometry(cells).corners:
+		var path := _positioned(_rounded(corners, inset), origin, cell)
+		path.append(path[0])
+		canvas.draw_polyline(path, Color("#275e58"), 4.2 * unit, true)
+		_dashes(canvas, path, Color("#ffedb3"), 1.8 * unit, 4.8 * unit, 3.0 * unit)
+
 
 
 static func _draw_fabric(canvas: CanvasItem, origin: Vector2, cell: float, geometry: Dictionary,

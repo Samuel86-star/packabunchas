@@ -1,6 +1,6 @@
 # 拼合星图 · 一期关卡设计总览
 
-[返回策划索引](../README.md) · [分页与提示交互契约](../interaction-contract.md) · [22关逐题设计](levels.md) · [22关原画与切片生产Prompt](../../../../../../assets/art/journal-source/play/star-chart-puzzle/art-production-prompt.md) · [150关总纲](../../../phase-one-150.md) · [全航线](../../../phase-one-route.csv) · [视觉稿与来源](../../ui-art/README.md)
+[返回策划索引](../README.md) · [分页与提示交互契约](../interaction-contract.md) · [22关逐题设计](levels.md) · [关卡设计思路与量化标准](difficulty-metrics.md) · [22关原画与切片生产Prompt](../../../../../../assets/art/journal-source/play/star-chart-puzzle/art-production-prompt.md) · [150关总纲](../../../phase-one-150.md) · [全航线](../../../phase-one-route.csv) · [视觉稿与来源](../../ui-art/README.md)
 
 **用户已选择传统凹凸散片拼图作为一期机制。** 合组拖动未采用，不再作为本轮关卡设计的并行方案。本目录是待制作的策划，不是22张已经完成切图、运行或试玩的题面。
 

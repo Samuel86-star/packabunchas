@@ -1,5 +1,7 @@
 # 星讯编织 · Godot 局内动效方案
 
+**当前托盘修订：** 下述历史审批中的 E/F/G/H 与 y=387–450 定量来自旧题面和旧槽位。当前 S01 预置 H/I/B/C，候选 A/D/E/F/G；[现行两尺寸稿](../../concepts/star-letter-weaving/s01/README.md)及[Godot 验收](../../../docs/review/gameplay/star-letter-weaving/candidate-tray.md)覆盖其位置。320 槽位 y=376–435，390 为 y=614–701；转动符号面按投影高度限制在槽内并预留 12/16 px 直立牌号带，卡下常驻说明不随选中、转向或横滑消失。旧审批结论保留来源，不据此沿用旧坐标。
+
 **状态为已批准（主美二审通过，准入正式拆件与 Godot 接入，2026-11-26）。** 本方案适用于 S01 首个 Godot 局内版本。正式生产源、分层切件和游戏内证据按下文交付。文末保留主美初审与二审复核记录。
 
 [青木工作台与单行底栏定稿](../../concepts/star-letter-weaving/s01/README.md) · [无字青木底图取景](../../backgrounds/star-letter-weaving/README.md) · [320 托盘 E／F／G／H 选态定位](../../concepts/star-letter-weaving/s01/s01-tray-turn-anchors@2x.png) · [选关返航动效交接](../route/signal/README.md)

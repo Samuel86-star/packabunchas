@@ -1,5 +1,7 @@
 # 陨石立交 · 布局与触区
 
+以下坐标属于独立试玩整页交接。Godot 当前待装区和相邻区域的布局见[现行美术规格](../../../../game-design/gameplay/bridge-workshop/ui-art/godot-art-direction.md)与[Godot 双屏实采与现行触区](../../../../review/gameplay/bridge-workshop/godot/README.md#当前待装区)。
+
 坐标为逻辑 px，矩形记作 `(x,y,w,h)`，原点在可用视口左上。认可单帧为 2×。320×568 安全区从 y=534 开始，390×844 参考帧底部安全区为 0 px。宿主胶囊为占位，实际读取原生位置与安全区。优先压缩装饰和区段留白，棋盘用同一比例缩放，控件保持触区。
 
 | 区域 | 320×568／34 px | 390×844／0 px |

@@ -178,7 +178,9 @@ func _settle(natural: bool) -> void:
 	skip_enabled = false
 	return_enabled = not _suspended
 	result_visible = true
-	set_process(natural and not _sample_mode)
+	# The completed receipt stays painted. Only desktop keeps its decorative
+	# afterglow moving; WeChat must not redraw the entire board indefinitely.
+	set_process(natural and not _sample_mode and not WechatPlatform.is_wechat())
 
 func skip() -> void:
 	if not skip_enabled:

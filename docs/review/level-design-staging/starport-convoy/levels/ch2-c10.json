@@ -1,0 +1,349 @@
+{
+  "localId": "ch2-c10",
+  "title": "跟着前艇走",
+  "levelVersion": 1,
+  "rulesVersion": "godot/source/starport-convoy/model.js@d7a53219",
+  "evidenceBoundary": "Node真实模型功能证据；真人、视觉与Godot原生验收未运行。",
+  "optimality": "unproven",
+  "human": "not-run",
+  "w": 5,
+  "h": 5,
+  "ships": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 2
+    },
+    {
+      "id": "b",
+      "x": 1,
+      "y": 0
+    }
+  ],
+  "order": [
+    "a",
+    "b"
+  ],
+  "exit": {
+    "x": 4,
+    "y": 2
+  },
+  "blocks": [
+    [
+      0,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      3
+    ],
+    [
+      4,
+      3
+    ],
+    [
+      0,
+      4
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      4
+    ]
+  ],
+  "fixed": {
+    "1,2": 10,
+    "3,2": 10,
+    "4,2": 8,
+    "0,1": 6,
+    "1,1": 9
+  },
+  "junctions": {
+    "2,2": {
+      "inputs": [
+        "W",
+        "N"
+      ],
+      "output": "E"
+    }
+  },
+  "initial": {},
+  "budget": null,
+  "routes": [
+    {
+      "id": "recover-a-short",
+      "cells": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "recover-b-follow",
+      "cells": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ]
+      ]
+    }
+  ],
+  "arrivalTicks": {
+    "a": 4,
+    "b": 5
+  },
+  "counterexamples": [
+    {
+      "id": "same-tick-swap-control",
+      "phase": "simulate",
+      "routes": [
+        {
+          "id": "recover-head-on-control",
+          "cells": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        }
+      ],
+      "result": {
+        "code": "collision",
+        "tick": 2,
+        "cells": [
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "attempts": [
+          {
+            "id": "a",
+            "from": [
+              0,
+              1
+            ],
+            "to": [
+              1,
+              1
+            ],
+            "dir": "E"
+          },
+          {
+            "id": "b",
+            "from": [
+              1,
+              1
+            ],
+            "to": [
+              0,
+              1
+            ],
+            "dir": "W"
+          }
+        ],
+        "frames": 2,
+        "arrivals": []
+      },
+      "recovery": {
+        "operations": [
+          {
+            "id": "remove-0,2",
+            "cells": [
+              [
+                0,
+                2
+              ]
+            ],
+            "erase": true
+          },
+          {
+            "id": "remove-1,0",
+            "cells": [
+              [
+                1,
+                0
+              ]
+            ],
+            "erase": true
+          },
+          {
+            "id": "recover-a-short",
+            "cells": [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                4,
+                2
+              ]
+            ]
+          },
+          {
+            "id": "recover-b-follow",
+            "cells": [
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                4,
+                2
+              ]
+            ]
+          }
+        ],
+        "arrivalTicks": {
+          "a": 4,
+          "b": 5
+        }
+      }
+    }
+  ],
+  "hints": [
+    "L1：看前艇离开共享格的同一拍，后艇是否已经能进入该格。",
+    "L2：一拍差足够同向跟车；对向进入同一条边仍不行。",
+    "L3：上艇向右再向下接北口，不再加弯。"
+  ],
+  "evidence": {
+    "solutionUsedCells": 4,
+    "minimum": "unproven",
+    "pathCounts": {
+      "a": 1,
+      "b": 2
+    },
+    "pathLengths": {
+      "a": [
+        4
+      ],
+      "b": [
+        5,
+        7
+      ]
+    },
+    "antiSkip": "verifier 枚举 B 的 5/7 两档并验证均有合法成功配置；检查作者短路成功帧确有同向一拍跟车，反例 attempts 确有对向交换；没有伪造同格奇偶。",
+    "viewport": {
+      "width": 320,
+      "height": 568,
+      "cell": 44,
+      "boardWidth": 220,
+      "boardHeight": 220,
+      "scaling": "none",
+      "panning": "none",
+      "status": "self-check"
+    }
+  }
+}

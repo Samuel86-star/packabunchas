@@ -1,0 +1,205 @@
+{
+  "id": "bridge:17",
+  "localId": "ch3-b17",
+  "title": "半条左路，半条右路",
+  "difficulty": "D4",
+  "rulesVersion": "bridge-voxel-1",
+  "revision": 2,
+  "bounds": [
+    3,
+    3,
+    2
+  ],
+  "routes": [
+    {
+      "key": "lower",
+      "z": 0,
+      "start": [
+        1,
+        0
+      ],
+      "end": [
+        1,
+        2
+      ],
+      "solid": false
+    },
+    {
+      "key": "upper",
+      "z": 1,
+      "start": [
+        0,
+        1
+      ],
+      "end": [
+        2,
+        1
+      ],
+      "solid": true
+    }
+  ],
+  "pieces": {
+    "A": [
+      [
+        0,
+        2,
+        0
+      ],
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        2,
+        0
+      ]
+    ],
+    "B": [
+      [
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        1,
+        0,
+        1
+      ]
+    ]
+  },
+  "initial": {
+    "poses": {},
+    "turns": {
+      "A": 0,
+      "B": 0
+    }
+  },
+  "witness": [
+    {
+      "type": "place",
+      "id": "B",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "type": "rotate",
+      "id": "A",
+      "axis": "Z"
+    },
+    {
+      "type": "place",
+      "id": "A",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "type": "trial"
+    }
+  ],
+  "counterexample": {
+    "actions": [
+      {
+        "type": "rotate",
+        "id": "B",
+        "axis": "Z"
+      },
+      {
+        "type": "rotate",
+        "id": "B",
+        "axis": "Z"
+      },
+      {
+        "type": "rotate",
+        "id": "B",
+        "axis": "Z"
+      },
+      {
+        "type": "place",
+        "id": "B",
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      {
+        "type": "rotate",
+        "id": "A",
+        "axis": "Z"
+      },
+      {
+        "type": "place",
+        "id": "A",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      {
+        "type": "trial"
+      }
+    ],
+    "recovery": [
+      {
+        "type": "return",
+        "id": "B"
+      },
+      {
+        "type": "rotate",
+        "id": "B",
+        "axis": "Z"
+      },
+      {
+        "type": "place",
+        "id": "B",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      {
+        "type": "trial"
+      }
+    ]
+  },
+  "hints": {
+    "observation": "分别从北口和南口出发，看看两段空路能否在同一侧碰面。",
+    "relation": "两个入口各自能拐弯还不够；一侧被挡住一头，走到中途仍然无法会合。",
+    "stepText": "先把偏脚檐放在西边，让单脚靠着西南角。",
+    "action": {
+      "type": "place",
+      "id": "B",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    }
+  },
+  "hintScope": "initial-state-only",
+  "optimal": "unproven",
+  "humanPlaytest": "not-run"
+}

@@ -6,12 +6,12 @@
   "frames": [
     {
       "file": "details/mobile-controls.png",
-      "width": 1242,
-      "height": 1590,
-      "bytes": 895584,
-      "sha256": "326c7509d8761dd518a42ad7018519b76716c4667481c9962382e9654a769c2d",
+      "width": 1492,
+      "height": 3284,
+      "bytes": 3400783,
+      "sha256": "a8fb32ee2a60cfaeee2a33ca04e84a7aeccdcd5f0890c5a6ff9f2eb00dad24e2",
       "deviceRun": false,
-      "kind": "production-art-design-composite",
+      "kind": "independent-static-artboard",
       "targetViewports": [
         [
           320,
@@ -23,8 +23,23 @@
         ]
       ],
       "userArtApproval": false,
-      "sourceFile": "godot/scenes/packing/packing_board.gd",
-      "reviewScope": "P08 点选与横滑、P05 补位。复用 Godot 机库、船壳、皮革、字体与布偶绘制，控件以隔离模型排版"
+      "sourceFile": "demo/tools/packing-art-review/candidate-trays.gd",
+      "reviewScope": "正式P09首屏/选中/末页；P01单件/选中/空袋；两档12张独立静态局部美术稿。直接绘制现有生产素材，无游戏场景、无运行截图输入。原生运行证据单独归档。",
+      "nativeViewportVerified": false,
+      "compositionFile": "demo/tools/packing-art-review/candidate-trays.py",
+      "generator": "Godot material artboard + deterministic document composition; no runtime screenshots",
+      "designViewportVerified": true,
+      "sourceSpec": "demo/tools/packing-art-review/candidate-trays.json",
+      "entryPage": "demo/tools/packing-art-review/candidate-trays.html",
+      "inputs": [
+        "godot/assets/packing-route/catalog.tres",
+        "godot/scenes/packing/packing_board_art.gd",
+        "godot/assets/packing-play/pocket.png",
+        "godot/assets/packing-play/cloth.png",
+        "godot/assets/star-journal.ttf",
+        "godot/assets/storybook-display.ttf"
+      ],
+      "runtimeEvidence": "docs/review/gameplay/packing/candidate-trays.md"
     },
     {
       "file": "board.png",
@@ -57,18 +72,14 @@
           "sha256": "d3cc78f8dd53f2807b72f3ed347fdef35165bf579009e25d677d4acca14cb83d",
           "width": 853,
           "height": 1844
-        },
-        {
-          "file": "docs/game-design/shared/gameplay-ui-master/five-gameplay-sheet.png",
-          "bytes": 2358643,
-          "sha256": "7470077cad3f08d136f1f835a176d98c0f7061cd074409b198ccd7ae56d3a4cf",
-          "width": 1897,
-          "height": 829
         }
       ],
       "promptEntry": "packing-board",
       "currentRefinement": "../../../../../assets/art/reference/gameplay-ui-master/concept-prompts.json",
-      "nativeViewportVerified": false
+      "nativeViewportVerified": false,
+      "retiredInputSha256": [
+        "7470077cad3f08d136f1f835a176d98c0f7061cd074409b198ccd7ae56d3a4cf"
+      ]
     },
     {
       "file": "initial-small.png",

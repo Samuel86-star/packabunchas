@@ -1,0 +1,378 @@
+{
+  "id": 20,
+  "localId": "P20",
+  "version": 1,
+  "chapterId": 4,
+  "title": "一转双得",
+  "difficulty": "D2",
+  "optimal": "unproven",
+  "instruction": "先把 H 放进左舱。一次左舱主动转让 H 转成横向，同时右侧 B 让出方块的位置。",
+  "lesson": "先把 H 放进左舱。一次左舱主动转让 H 转成横向，同时右侧 B 让出方块的位置。",
+  "width": 6,
+  "height": 3,
+  "board": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      5,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      4,
+      2
+    ],
+    [
+      5,
+      2
+    ]
+  ],
+  "pieces": [
+    {
+      "id": "B",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "initialRotation": 1,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ],
+      "locked": true,
+      "cabinIndex": 1
+    },
+    {
+      "id": "C",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ]
+    },
+    {
+      "id": "D",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ]
+    },
+    {
+      "id": "H",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "initialRotation": 3,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ],
+      "heavy": true
+    }
+  ],
+  "solution": {
+    "B": {
+      "x": 3,
+      "y": 0,
+      "r": 0
+    },
+    "C": {
+      "x": 0,
+      "y": 1,
+      "r": 0
+    },
+    "D": {
+      "x": 4,
+      "y": 1,
+      "r": 0
+    },
+    "H": {
+      "x": 0,
+      "y": 0,
+      "r": 0
+    }
+  },
+  "witness": [
+    {
+      "type": "place",
+      "id": "H",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "type": "turnCabin",
+      "index": 0
+    },
+    {
+      "type": "place",
+      "id": "C",
+      "x": 0,
+      "y": 1
+    },
+    {
+      "type": "place",
+      "id": "D",
+      "x": 4,
+      "y": 1
+    }
+  ],
+  "counterexamples": [
+    {
+      "id": "legal-wrong-active-side",
+      "actions": [
+        {
+          "type": "place",
+          "id": "H",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "turnCabin",
+          "index": 1
+        }
+      ],
+      "expected": {
+        "category": "legal-misstep",
+        "setupLength": 1,
+        "effect": "wrong-cabin-turn",
+        "affectedAction": {
+          "type": "turnCabin",
+          "index": 0
+        }
+      },
+      "recovery": [
+        {
+          "type": "undo"
+        },
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 4,
+          "y": 1
+        }
+      ],
+      "note": "从同一装载盘改点右舱，H 和 B 都到另一个方向，余格无法在该盘上静态铺满"
+    },
+    {
+      "id": "geometry-square-before-tail-clears",
+      "actions": [
+        {
+          "type": "place",
+          "id": "H",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 4,
+          "y": 1,
+          "accepted": false
+        }
+      ],
+      "expected": {
+        "category": "geometry-rejection",
+        "reason": "overlap",
+        "blockingPiece": "B"
+      },
+      "recovery": [
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 4,
+          "y": 1
+        }
+      ],
+      "note": "B 还没有逆转时会挡住右侧方块。联动后再放"
+    }
+  ],
+  "hints": {
+    "L1": "左舱看 H 的朝向，右舱看方块缺了哪一格。",
+    "L2": "把 H 放 (0,0) 再点左舱，右边会同时让位。"
+  },
+  "evidence": {
+    "status": "candidate",
+    "solvability": "witness",
+    "necessity": "unproven",
+    "optimality": "unproven",
+    "humanPlaytest": "not-run",
+    "visual": "not-run"
+  },
+  "evidenceBoundary": "使用暂存区 Node 规则模型回放，合法满载即可完成。动作数为见证上界。真人、视觉和 Godot 原生未运行。",
+  "cabin": {
+    "x": 0,
+    "y": 0,
+    "size": 3
+  },
+  "cabins": [
+    {
+      "x": 0,
+      "y": 0,
+      "size": 3
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "size": 3
+    }
+  ],
+  "gears": true,
+  "initialPlacements": {
+    "B": {
+      "x": 4,
+      "y": 0,
+      "r": 1
+    }
+  }
+}

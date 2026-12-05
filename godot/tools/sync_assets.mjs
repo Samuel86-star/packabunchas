@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import {mkdir,readFile,rm,writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import path from 'node:path';
@@ -7,7 +7,7 @@ import {PACKING_CAMPAIGN} from '../source/packing-campaign.js';
 import {PHASE_ONE_ROUTE} from '../source/phase-one/route-data.js';
 import {exportConvoyCatalog} from './export_convoy_catalog.mjs';
 import {BRIDGE_LEVELS} from '../source/phase-one/bridge-levels.js';
-import {getSignalLevel} from '../source/phase-one/signal-levels.js';
+import {SIGNAL_LEVELS} from '../source/phase-one/signal-levels.js';
 import {STAR_CHART_FINISH_MARKS} from '../source/star-chart-puzzle/art.js';
 
 const project = fileURLToPath(new URL('../', import.meta.url));
@@ -17,10 +17,12 @@ const motionSource = 'art/motion/home/';
 const takeoffSource = 'art/source/packing/takeoff/';
 const takeoffTiersSource = 'godot/tools/packing_takeoff_tiers.json';
 const takeoffTiers = JSON.parse(await readFile(path.join(repository, takeoffTiersSource), 'utf8'));
-const packingCheckpoints = new Set([12, 24, 30, 40, 50, 60]);
+const packingCheckpoints = new Set(PACKING_CAMPAIGN.levels.filter((level, i, all) => level.chapterId !== all[i + 1]?.chapterId).map(level => level.id));
 const hd = ['sky-opening', 'cloud-opening', 'cloud-1', 'cloud-2', 'cloud-3', 'cloud-4',
   'water-mask', 'warm-reflections', 'skiff-return-water', 'cargo-skiff', 'skiff-empty',
   'platform-clean', 'cart-red', 'cart-gold'];
+const alphaMasks = new Set(['sky-opening.png', 'cloud-opening.png', 'water-mask.png',
+  'warm-reflections.png', 'skiff-return-water.png']);
 const berth = ['packing', 'packing-actor-backfill', 'packing-doorframe-occlusion', 'packing-ramp', 'packing-ramp-backfill'];
 const settings = ['saddle-track', 'green-track', 'compass-thumb', 'rules', 'restart', 'resume'];
 const packingLayersSource = 'art/backgrounds/route/packing/recompose-layers.json';
@@ -74,17 +76,22 @@ async function verifyChartInputs(value) {
 }
 await verifyChartInputs([
   chartApproval.backgroundAssetManifest, chartApproval.uiAssetManifest, chartApproval.cutSource,
-  chartApproval.fonts, chartApproval.sharedArt, chartBackground, chartUI, chartCuts.sourcePaintings,
+  chartApproval.paintings, chartApproval.fonts, chartApproval.sharedArt, chartBackground, chartUI, chartCuts.sourcePaintings,
   {file: chartAudioSource + chartAudio.source, sha256: chartAudio.sourceSha256},
   chartAudio.assets.map(asset => ({...asset, file: chartAudioSource + asset.file})),
 ]);
+// Keep the signed master for design reproductions; the in-board reference uses the live board frame.
+const chartRuntimeUI = {...chartUI, assets: chartUI.assets.filter(asset => asset.id !== 'reference_frame')};
 const chartBackgroundFiles = [chartBackground.master, chartBackground.lamp.body,
   chartBackground.lamp.wick, chartBackground.lamp.woodLight];
 const bridgeArtSources = ['art/backgrounds/bridge-workshop/manifest.json', 'art/ui/bridge-workshop/manifest.json'];
 const bridgeAudioSource = 'art/motion/bridge-workshop/audio/';
 const bridgeAudio = JSON.parse(await readFile(path.join(repository, bridgeAudioSource + 'manifest.json'), 'utf8'));
+// Keep the two earlier button faces in the art archive. The live tray draws its pill.
+const retiredBridgeFaces = ['straighten_enamel_idle', 'straighten_enamel_pressed'];
 const bridgeArt = (await Promise.all(bridgeArtSources.map(async file =>
-  JSON.parse(await readFile(path.join(repository, file), 'utf8'))))).flatMap(manifest => manifest.assets);
+  JSON.parse(await readFile(path.join(repository, file), 'utf8'))))).flatMap(manifest => manifest.assets)
+  .filter(asset => !retiredBridgeFaces.includes(asset.id));
 const bridgeInputs = [
   ...bridgeArt,
   {file: bridgeAudioSource + bridgeAudio.source, sha256: bridgeAudio.sourceSha256},
@@ -107,6 +114,7 @@ const convoyAudio = JSON.parse(await readFile(path.join(repository, convoyAudioS
 await verifyChartInputs([
   convoyArtManifests,
   {file: convoyAudioSource + convoyAudio.source, sha256: convoyAudio.sourceSha256},
+  convoyAudio.buildSources,
   convoyAudio.assets.map(asset => ({...asset, file: convoyAudioSource + asset.file})),
 ]);
 const signalFinish = 'art/source/star-letter-weaving/finish-components/';
@@ -133,11 +141,11 @@ const resources = {
   'plaque-finish.gdshader': 'art/ui/home/lobby-plaques/plaque-finish.gdshader',
   'surround.png': 'art/backgrounds/loading/arrival-surround.png',
   'retry.png': 'art/ui/loading/retry.png',
-  'retry-disabled.png': 'art/ui/loading/retry-disabled.png',
   'arrival.ttf': 'art/fonts/arrival.ttf',
   'star-journal.ttf': 'art/fonts/star-journal.ttf',
-  'storybook-display.ttf': 'art/fonts/storybook-display.ttf',
+  'storybook-display.ttf': 'art/fonts/storybook-display-runtime.ttf',
   'storybook-OFL.txt': 'art/fonts/storybook-OFL.txt',
+  'runtime-symbols-OFL.txt': 'art/fonts/runtime-symbols-OFL.txt',
   'dock-display.ttf': 'art/fonts/dock-display.ttf',
   'OFL.txt': 'art/fonts/OFL.txt',
   ...Object.fromEntries(plates.map(id => [id + '.png', 'art/ui/home/lobby-plaques/' + id + '.png'])),
@@ -151,7 +159,6 @@ const resources = {
   'packing-play/pocket.png': 'art/source/packing/exports/ui/pocket-panel.png',
   'packing-play/leather.png': 'art/source/packing/exports/ui/leather-button.png',
   'packing-play/cloth.png': 'art/source/packing/exports/partners/cloth.png',
-  'packing-play/journal.ttf': 'art/fonts/packing/packing-journal.ttf',
   'packing-play/star-voyage.mp3': 'art/audio/star-voyage.mp3',
   'packing-play/quiet-orbit.mp3': 'art/audio/quiet-orbit.mp3',
   'packing-play/level-complete.mp3': 'art/audio/level-complete.mp3',
@@ -180,18 +187,15 @@ const resources = {
     `art/backgrounds/star-letter-weaving/${name}@2x.png`])),
   ...Object.fromEntries(signalUI.map(name => [`signal-play/${name}.png`,
     `art/ui/star-letter-weaving/${name}@2x.png`])),
-  ...Object.fromEntries([...chartBackgroundFiles, ...chartUI.assets].map(asset =>
+  ...Object.fromEntries([...chartBackgroundFiles, ...chartRuntimeUI.assets].map(asset =>
     [`chart-play/${path.basename(asset.file).replace('@2x', '')}`, artSource(asset.file)])),
   ...Object.fromEntries(chartCuts.sourcePaintings.map(asset =>
     [`chart-play/${path.basename(asset.file)}`, artSource(asset.file)])),
-  'chart-play/journal.ttf': 'art/fonts/star-chart-puzzle/journal.ttf',
-  'chart-play/cut-config.json': chartSource + 'cut-config.json',
   ...Object.fromEntries(chartAudio.assets.map(asset => [`chart-play/${asset.file}`, chartAudioSource + asset.file])),
   ...Object.fromEntries(bridgeArt.map(asset => [`bridge-play/${asset.id}.png`, asset.file])),
   ...Object.fromEntries(bridgeAudio.assets.map(asset => [`bridge-play/${asset.file}`, bridgeAudioSource + asset.file])),
   ...Object.fromEntries(convoyArt.map(asset => [`convoy-play/${path.basename(asset.file)}`, asset.file])),
   ...Object.fromEntries(convoyAudio.assets.map(asset => [`convoy-play/${asset.file}`, convoyAudioSource + asset.file])),
-  'convoy-play/starport-journal.ttf': 'art/fonts/starport-convoy/starport-journal.ttf',
   'bridge-play/bridge_steam_puff.png': takeoffSource + 'steam_puff.png',
   ...Object.fromEntries(Object.entries(guideSteps).flatMap(([station, pages]) =>
     pages.map((source, index) => [guideTexture(station, index), source]))),
@@ -208,7 +212,11 @@ for (const [name, source] of Object.entries(resources)) {
   const bytes = name === 'surround.png'
     ? execFileSync('python3', ['-B', path.join(project, 'tools/export_loading_lining.py'), '--compose'],
       {maxBuffer: 16 * 1024 * 1024})
-    : await readFile(path.join(repository, source));
+    : alphaMasks.has(name)
+      ? execFileSync('python3', ['-B', '-c',
+        "from PIL import Image; import sys; Image.open(sys.argv[1]).getchannel('A').save(sys.stdout.buffer, format='PNG', optimize=True)",
+        path.join(repository, source)], {maxBuffer: 16 * 1024 * 1024})
+      : await readFile(path.join(repository, source));
   const target = path.join(output, name);
   const expectedHash = verifiedChartHashes.get(source) ?? verifiedBridgeHashes.get(source);
   if (expectedHash && createHash('sha256').update(bytes).digest('hex') !== expectedHash) {
@@ -223,7 +231,8 @@ for (const [name, source] of Object.entries(resources)) {
   if ((/^(chart|bridge|convoy)-play\//.test(name)) && !(await readFile(target)).equals(bytes)) {
     throw new Error(`Output differs from source: ${name}`);
   }
-  manifest[name] = {source, sha256: createHash('sha256').update(bytes).digest('hex')};
+  manifest[name] = {source, ...(alphaMasks.has(name) ? {derived: 'Lossless L8 from source alpha'} : {}),
+    sha256: createHash('sha256').update(bytes).digest('hex')};
 }
 manifest['surround.png'].liningSource = liningSource;
 manifest['surround.png'].liningSha256 = createHash('sha256')
@@ -257,31 +266,42 @@ for (const [id, tier] of Object.entries(takeoffTiers)) {
     throw new Error(`Invalid packing takeoff tier for level ${id}: ${tier}`);
   }
 }
-// A Godot resource keeps both the catalog and its texture dependencies exportable.
+// Rules stay texture-free for Home scans; only the map owns route artwork.
 const packRefs = packingLayers.map((layer, i) =>
   `[ext_resource type="Texture2D" path="res://assets/packing-route/${path.basename(layer.export_file)}" id="${i + 1}"]`);
 const packData = packingLayers.map((layer, i) =>
   `{"key":${JSON.stringify(layer.key)},"rect":[${layer.recompose_rect_px.join(',')}],"texture":ExtResource("${i + 1}")}`);
 const packingResource = [
-  '[gd_resource type="JSON" format=3]', '', ...packRefs, '', '[resource]',
-  `data = {"levels":${JSON.stringify(packingLevels)},"layers":[${packData.join(',')}],"p01":${JSON.stringify(packingBoards[0])},"boards":${JSON.stringify(packingBoards)}}`, '',
+  '[gd_resource type="JSON" format=3]', '', '[resource]',
+  `data = ${JSON.stringify({levels: packingLevels, p01: packingBoards[0], boards: packingBoards})}`, '',
 ].join('\n');
 await writeFile(path.join(output, 'packing-route/catalog.tres'), packingResource);
 manifest['packing-route/catalog.tres'] = {
-  source: 'godot/source/packing-campaign.js', geometry: packingLayersSource, takeoffTiers: takeoffTiersSource,
+  source: 'godot/source/packing-campaign.js', takeoffTiers: takeoffTiersSource,
   sha256: createHash('sha256').update(packingResource).digest('hex'),
 };
-const signalLevel = getSignalLevel('signal:01');
+const packingMap = [
+  '[gd_resource type="JSON" format=3]', '', ...packRefs, '', '[resource]',
+  `data = {"levels":${JSON.stringify(packingLevels)},"layers":[${packData.join(',')}]}`, '',
+].join('\n');
+await writeFile(path.join(output, 'packing-route/map.tres'), packingMap);
+manifest['packing-route/map.tres'] = {
+  source: 'godot/source/packing-campaign.js', geometry: packingLayersSource, takeoffTiers: takeoffTiersSource,
+  sha256: createHash('sha256').update(packingMap).digest('hex'),
+};
+// These two native attempt types persist the station key in their receipt and signature.
+const nativeKeyedLevels = levels => levels.map(level => ({...level, id: level.key}));
+const signalLevel = {levels: nativeKeyedLevels(SIGNAL_LEVELS)};
 const signalCatalog = ['[gd_resource type="JSON" format=3]', '', '[resource]',
   `data = ${JSON.stringify(signalLevel)}`, ''].join('\n');
-await writeFile(path.join(output, 'signal-play/s01.tres'), signalCatalog);
-manifest['signal-play/s01.tres'] = {
+await writeFile(path.join(output, 'signal-play/levels.tres'), signalCatalog);
+manifest['signal-play/levels.tres'] = {
   source: 'godot/source/phase-one/signal-levels.js',
   sha256: createHash('sha256').update(signalCatalog).digest('hex'),
 };
 const bridgeSource = 'godot/source/phase-one/bridge-levels.js';
 const bridgeCatalog = ['[gd_resource type="JSON" format=3]', '', '[resource]',
-  `data = ${JSON.stringify({levels: BRIDGE_LEVELS})}`, ''].join('\n');
+  `data = ${JSON.stringify({levels: nativeKeyedLevels(BRIDGE_LEVELS)})}`, ''].join('\n');
 const bridgeCatalogPath = path.join(output, 'bridge-play/levels.tres');
 await writeFile(bridgeCatalogPath, bridgeCatalog);
 if (await readFile(bridgeCatalogPath, 'utf8') !== bridgeCatalog) throw new Error('Bridge rules catalog differs');
@@ -308,12 +328,16 @@ manifest['convoy-play/levels.tres'] = {
 for (const [name, data, sources] of [
   ['catalog', {...chartCuts, finishMarks: STAR_CHART_FINISH_MARKS},
     [chartSource + 'cut-config.json', 'godot/source/star-chart-puzzle/art.js']],
-  ['art', {background: chartBackground, ui: chartUI}, [chartBackgroundSource, chartUISource]],
+  ['art', {background: chartBackground, ui: chartRuntimeUI}, [chartBackgroundSource, chartUISource]],
 ]) {
   const resource = ['[gd_resource type="JSON" format=3]', '', '[resource]',
     `data = ${JSON.stringify(data)}`, ''].join('\n');
   const target = path.join(output, `chart-play/${name}.tres`);
-  await writeFile(target, resource);
+  const existing = await readFile(target, 'utf8').catch(error => {
+    if (error.code !== 'ENOENT') throw error;
+    return null;
+  });
+  if (existing !== resource) await writeFile(target, resource);
   if (await readFile(target, 'utf8') !== resource) throw new Error(`Chart ${name} resource differs`);
   manifest[`chart-play/${name}.tres`] = {source: 'godot/tools/sync_assets.mjs', sources,
     sourceHashes: Object.fromEntries(await Promise.all(sources.map(async source => [source,
@@ -337,7 +361,7 @@ for (const [key, [tile, title]] of Object.entries(stationArt)) {
   const kind = key === 'chart' ? 'jigsaw' : key;
   const entries = PHASE_ONE_ROUTE.filter(level => level.kind === kind).sort((a, b) => a.id.localeCompare(b.id));
   const levels = entries.map((level, index) => {
-    const id = Number(level.localId.slice(1));
+    const id = level.number ?? Number(level.localId.slice(1));
     if (id !== index + 1) throw new Error(`Invalid local numbering for ${key}: ${level.localId}`);
     return {id, chapter: level.chapterId, title: level.title, key: level.id,
       checkpoint: level.chapterId !== entries[index + 1]?.chapterId};
@@ -372,8 +396,7 @@ def clamp(value):
 rgb=image.crop((0,0,width,rows)).tobytes()
 alpha=bytes(round(255*min(clamp((82-r)/35),clamp((b-g-44)/22),clamp((b-r-90)/45)))
             for r,g,b in zip(rgb[0::3],rgb[1::3],rgb[2::3]))
-mask=Image.new('RGBA',(width,rows),'white')
-mask.putalpha(Image.frombytes('L',(width,rows),alpha))
+mask=Image.frombytes('L',(width,rows),alpha)
 mask.save(sys.stdout.buffer,format='PNG',optimize=True)
 `,path.join(repository, upperSource), ...[layout.canvas.width, layout.canvas.height, layout.core.y].map(String)]);
 const upperTarget = path.join(output, 'sky-extension-opening.png');
@@ -384,7 +407,51 @@ const previousMask = await readFile(upperTarget).catch(error => {
 if (!previousMask?.equals(upperMask)) await writeFile(upperTarget, upperMask);
 manifest['sky-extension-opening.png'] = {
   source: upperSource, sourceSha256: manifest['dock.png'].sha256,
-  derived: 'Upper sky alpha cut from the current master', sha256: createHash('sha256').update(upperMask).digest('hex'),
+  derived: 'Lossless L8 upper sky mask cut from the current master', sha256: createHash('sha256').update(upperMask).digest('hex'),
 };
+// Import sidecars are ignored by Git. Seed these data-texture settings before
+// the first editor import; otherwise project defaults would generate mipmaps.
+for (const name of [...alphaMasks, 'sky-extension-opening.png']) {
+  const target = path.join(output, name + '.import');
+  const existing = await readFile(target, 'utf8').catch(error => {
+    if (error.code !== 'ENOENT') throw error;
+    return null;
+  });
+  // Godot fills UID, imported-cache paths and remaining defaults on first import.
+  let options = existing ?? '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]\n';
+  if (!/^\[params\]$/m.test(options)) options += '\n[params]\n';
+  for (const [key, value] of [['compress/mode', '0'], ['mipmaps/generate', 'false']]) {
+    const setting = new RegExp('^' + key + '=.*$', 'm');
+    options = setting.test(options) ? options.replace(setting, key + '=' + value)
+      : options.replace('[params]', '[params]\n' + key + '=' + value);
+  }
+  // Preserve existing UID, import path and every unrelated importer setting.
+  if (options !== existing) await writeFile(target, options);
+}
+// The chart catalog.tres contains the full cut config used by the engine.
+for (const file of ['signal-play/s01.tres', 'signal-play/s01.tres.import', 'chart-play/cut-config.json']) {
+  await rm(path.join(output, file), {force: true});
+}
+// Retire generated subsets and skins now served by shared runtime resources.
+for (const file of [
+  ...retiredBridgeFaces.map(id => `bridge-play/${id}.png`),
+  'packing-play/journal.ttf', 'chart-play/journal.ttf', 'convoy-play/starport-journal.ttf',
+  'chart-play/reference_frame.png', 'retry-disabled.png', 'convoy-play/convoy_receipt_paper@2x.png',
+  'convoy-play/tool_rail@2x.png', 'convoy-play/tool_erase@2x.png',
+]) {
+  const target = path.join(output, file);
+  const sidecar = await readFile(target + '.import', 'utf8').catch(error => {
+    if (error.code !== 'ENOENT') throw error;
+    return '';
+  });
+  const caches = new Set([...sidecar.matchAll(/res:\/\/(\.godot\/imported\/[^"/\n]+\.(?:fontdata|ctex))/g)].map(match => match[1]));
+  for (const cache of caches) {
+    if (!path.basename(cache).startsWith(path.basename(file) + '-')) continue;
+    await rm(path.join(project, cache), {force: true});
+    await rm(path.join(project, cache.replace(/\.(?:fontdata|ctex)$/, '.md5')), {force: true});
+  }
+  await rm(target + '.import', {force: true});
+  await rm(target, {force: true});
+}
 await writeFile(path.join(output, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
 console.log(`Godot runtime assets ready (${Object.keys(manifest).length} files)`);

@@ -4,7 +4,9 @@
 
 ## 当前版本
 
-当前原生客户端使用 Godot 4.7.2。阶段 1 的存档迁移和移动设备真机验证仍待完成。旧微信发布证据见[版本验收](docs/review/release-readiness.md)与[保护标签归档](docs/maintenance/repo-cleanup-audit.md#查阅归档)。
+Godot 4.7.2 大厅本期开放船舱拼装、星讯编织、拼合星图和星港编队，其中星港编队 60 关，其余各 30 关。陨石立交本期暂不开放，大厅石桥仅作风景；玩法实现、分包与既有存档兼容保留，后续可按需恢复。[大厅双屏实采](docs/review/home/godot/README.md)
+
+星图 30 张净图已接入。旧档隔离、微信宿主回归和包体数据见此前验收，实体微信待验。[星图导出与验收](docs/review/gameplay/star-chart-puzzle/wp-5b.md) · [阶段二验收](docs/review/godot-four-routes-stage2-acceptance.md) · [历史发布证据](docs/review/release-readiness.md) · [保护标签归档](docs/maintenance/repo-cleanup-audit.md#查阅归档)
 
 ## 项目入口
 
@@ -20,13 +22,14 @@
 
 ```sh
 node godot/tools/sync_assets.mjs
+python3 godot/tools/check_contracts.py --assets
 GODOT_BIN=/Applications/Godot.app/Contents/MacOS/Godot
 "$GODOT_BIN" --headless --path godot --import
 "$GODOT_BIN" --headless --path godot --script res://tests/boot_test.gd
 # 其余原生回归与采图命令见 godot/README.md
 ```
 
-陨石立交、星讯、拼合星图和星港的当前验证均从 Godot 原生测试入口执行；阶段 1 迁移和移动设备真机验证仍待完成。历史试玩入口与发布构建只作为归档查阅。
+大厅交互回归检查四个开放入口及原石桥区域。存档和玩法回归仍覆盖含立交记录的旧档、立交地图和独立盘面。移动设备真机验证待完成。
 
 原生客户端修改入口为 `godot/`；`demo/`、`spikes/` 及其 `dist/`／预览产物不再进入当前发布链路。素材源图、提示词、授权和构建清单保留以支持维护。测试临时输出不提交。设计图、运行图册和阶段性截图按[图册说明](docs/game-design/shared/README.md#当前目录与刷新方式)维护。
 

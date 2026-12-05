@@ -1,0 +1,373 @@
+{
+  "id": 6,
+  "localId": "P06",
+  "version": 1,
+  "chapterId": 1,
+  "title": "转身之后不住这里",
+  "difficulty": "D3",
+  "optimal": "unproven",
+  "instruction": "让所有伙伴登船。",
+  "lesson": "重型借转后还要出区，转区不是终位。",
+  "width": 6,
+  "height": 4,
+  "board": [
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      3
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      2
+    ]
+  ],
+  "pieces": [
+    {
+      "id": "A",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "initialRotation": 3,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ],
+      "locked": true,
+      "cabinIndex": 0
+    },
+    {
+      "id": "H",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ],
+      "heavy": true
+    },
+    {
+      "id": "C",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ]
+    },
+    {
+      "id": "D",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ]
+    }
+  ],
+  "solution": {
+    "A": {
+      "x": 2,
+      "y": 1,
+      "r": 0
+    },
+    "H": {
+      "x": 4,
+      "y": 0,
+      "r": 1
+    },
+    "C": {
+      "x": 1,
+      "y": 3,
+      "r": 0
+    },
+    "D": {
+      "x": 1,
+      "y": 0,
+      "r": 1
+    }
+  },
+  "witness": [
+    {
+      "type": "place",
+      "id": "H",
+      "x": 1,
+      "y": 1
+    },
+    {
+      "type": "turnCabin",
+      "index": 0,
+      "accepted": true
+    },
+    {
+      "type": "place",
+      "id": "H",
+      "x": 4,
+      "y": 0
+    },
+    {
+      "type": "rotate",
+      "id": "D"
+    },
+    {
+      "type": "place",
+      "id": "D",
+      "x": 1,
+      "y": 0
+    },
+    {
+      "type": "place",
+      "id": "C",
+      "x": 1,
+      "y": 3
+    }
+  ],
+  "counterexamples": [
+    {
+      "id": "legal-heavy-stays-in-cabin",
+      "actions": [
+        {
+          "type": "place",
+          "id": "H",
+          "x": 1,
+          "y": 1
+        },
+        {
+          "type": "turnCabin",
+          "index": 0,
+          "accepted": true
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 1,
+          "y": 0
+        }
+      ],
+      "expected": {
+        "category": "legal-misstep",
+        "complete": false,
+        "effect": "static-continuation-unsat",
+        "setupLength": 3,
+        "staticWithoutCabinContinuation": 0
+      },
+      "recovery": [
+        {
+          "type": "undo"
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 1,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "id": "geometry-outside-board",
+      "actions": [
+        {
+          "type": "place",
+          "id": "C",
+          "x": 7,
+          "y": 5,
+          "accepted": false
+        }
+      ],
+      "expected": {
+        "category": "geometry-rejection",
+        "complete": false,
+        "reason": "missing-board-cell",
+        "piece": "C",
+        "pureMissing": true
+      },
+      "recovery": [
+        {
+          "type": "place",
+          "id": "H",
+          "x": 1,
+          "y": 1
+        },
+        {
+          "type": "turnCabin",
+          "index": 0,
+          "accepted": true
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 1,
+          "y": 3
+        }
+      ]
+    }
+  ],
+  "hints": {
+    "L1": "重型最终要去转区右侧的两列区外空间。",
+    "L2": "先将 H 以 r0 放到 (1,1)，转舱后保持 r1 移到 (4,0)。"
+  },
+  "evidence": {
+    "status": "candidate",
+    "solvability": "witness",
+    "necessity": "cabin-free-unsat-proven",
+    "optimality": "unproven",
+    "humanPlaytest": "not-run"
+  },
+  "evidenceBoundary": "见证由真实动作回放；接受全部合法满载。未证明最少动作。具体必要性仅覆盖 verification-report 中列出的关闭机制对照。",
+  "cabin": {
+    "x": 1,
+    "y": 0,
+    "size": 3
+  },
+  "initialPlacements": {
+    "A": {
+      "x": 2,
+      "y": 0,
+      "r": 3
+    }
+  }
+}

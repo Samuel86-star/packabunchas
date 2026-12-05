@@ -1,0 +1,4958 @@
+{
+  "levels": [
+    {
+      "id": 1,
+      "sourceSha256": "c99458748a1036e9f89a4d8fa8d4bddab5a00a7b885c7a5de97b95f766621e85",
+      "solution": {
+        "A": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        },
+        "B": {
+          "x": 2,
+          "y": 0,
+          "r": 0
+        },
+        "C": {
+          "x": 0,
+          "y": 2,
+          "r": 0
+        }
+      },
+      "witness": [
+        {
+          "type": "place",
+          "id": "A",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 2
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "legal-off-witness-placement",
+          "actions": [
+            {
+              "type": "place",
+              "id": "A",
+              "x": 1,
+              "y": 0
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "complete": false,
+            "effect": "static-continuation-unsat",
+            "setupLength": 0,
+            "staticWithoutCabinContinuation": 0
+          },
+          "recovery": [
+            {
+              "type": "undo"
+            },
+            {
+              "type": "place",
+              "id": "A",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "B",
+              "x": 2,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 2
+            }
+          ]
+        },
+        {
+          "id": "geometry-outside-board",
+          "actions": [
+            {
+              "type": "place",
+              "id": "C",
+              "x": 5,
+              "y": 4,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "complete": false,
+            "reason": "missing-board-cell",
+            "piece": "C",
+            "pureMissing": true
+          },
+          "recovery": [
+            {
+              "type": "place",
+              "id": "A",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "B",
+              "x": 2,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 2
+            }
+          ]
+        }
+      ],
+      "saveId": 1
+    },
+    {
+      "id": 2,
+      "sourceSha256": "1bcd5acfa37a5e21d205232a5b9daa4270f9b7eb08a9bd26e032b06f2b8cb727",
+      "solution": {
+        "A": {
+          "x": 0,
+          "y": 1,
+          "r": 0
+        },
+        "B": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        },
+        "C": {
+          "x": 2,
+          "y": 0,
+          "r": 2
+        }
+      },
+      "witness": [
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 2,
+          "y": 0
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "legal-unrotated-five-cell-piece",
+          "actions": [
+            {
+              "type": "place",
+              "id": "C",
+              "x": 1,
+              "y": 0
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "complete": false,
+            "effect": "static-continuation-unsat",
+            "setupLength": 0,
+            "staticWithoutCabinContinuation": 0
+          },
+          "recovery": [
+            {
+              "type": "undo"
+            },
+            {
+              "type": "rotate",
+              "id": "C"
+            },
+            {
+              "type": "place",
+              "id": "B",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "A",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 2,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "id": "geometry-outside-board",
+          "actions": [
+            {
+              "type": "place",
+              "id": "C",
+              "x": 5,
+              "y": 4,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "complete": false,
+            "reason": "missing-board-cell",
+            "piece": "C",
+            "pureMissing": true
+          },
+          "recovery": [
+            {
+              "type": "rotate",
+              "id": "C"
+            },
+            {
+              "type": "place",
+              "id": "B",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "A",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 2,
+              "y": 0
+            }
+          ]
+        }
+      ],
+      "saveId": 2
+    },
+    {
+      "id": 3,
+      "sourceSha256": "cbbb0102b0cbde2d2bd9d07c42e6a7144b1361abdb327813097ba53eaa311ca6",
+      "solution": {
+        "A": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        },
+        "B": {
+          "x": 1,
+          "y": 0,
+          "r": 2
+        },
+        "C": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        }
+      },
+      "witness": [
+        {
+          "type": "turnCabin",
+          "index": 0,
+          "accepted": true
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "legal-extra-turn-changes-fixed-pair",
+          "actions": [
+            {
+              "type": "turnCabin",
+              "index": 0,
+              "accepted": true
+            },
+            {
+              "type": "turnCabin",
+              "index": 0,
+              "accepted": true
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "complete": false,
+            "effect": "static-continuation-unsat",
+            "setupLength": 1,
+            "staticWithoutCabinContinuation": 0
+          },
+          "recovery": [
+            {
+              "type": "undo"
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "id": "geometry-fixed-pair-overlap",
+          "actions": [
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 0,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "complete": false,
+            "reason": "overlap",
+            "blockingPiece": "A",
+            "pureMissing": false
+          },
+          "recovery": [
+            {
+              "type": "turnCabin",
+              "index": 0,
+              "accepted": true
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 0
+            }
+          ]
+        }
+      ],
+      "saveId": 4
+    },
+    {
+      "id": 4,
+      "sourceSha256": "40276ce61b9a41ecfe48bb25ca2dfffbcbf5262f6ed7f8b76a6e3a800365d7d1",
+      "solution": {
+        "A": {
+          "x": 1,
+          "y": 0,
+          "r": 0
+        },
+        "B": {
+          "x": 2,
+          "y": 0,
+          "r": 0
+        },
+        "C": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        },
+        "D": {
+          "x": 3,
+          "y": 0,
+          "r": 2
+        }
+      },
+      "witness": [
+        {
+          "type": "turnCabin",
+          "index": 0,
+          "accepted": true
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 3,
+          "y": 0
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "legal-extra-turn-changes-fixed-pair",
+          "actions": [
+            {
+              "type": "turnCabin",
+              "index": 0,
+              "accepted": true
+            },
+            {
+              "type": "turnCabin",
+              "index": 0,
+              "accepted": true
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "complete": false,
+            "effect": "static-continuation-unsat",
+            "setupLength": 1,
+            "staticWithoutCabinContinuation": 0
+          },
+          "recovery": [
+            {
+              "type": "undo"
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "rotate",
+              "id": "D"
+            },
+            {
+              "type": "rotate",
+              "id": "D"
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 3,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "id": "geometry-outside-board",
+          "actions": [
+            {
+              "type": "place",
+              "id": "D",
+              "x": 6,
+              "y": 4,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "complete": false,
+            "reason": "missing-board-cell",
+            "piece": "D",
+            "pureMissing": true
+          },
+          "recovery": [
+            {
+              "type": "turnCabin",
+              "index": 0,
+              "accepted": true
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "rotate",
+              "id": "D"
+            },
+            {
+              "type": "rotate",
+              "id": "D"
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 3,
+              "y": 0
+            }
+          ]
+        }
+      ],
+      "saveId": 3
+    },
+    {
+      "id": 5,
+      "sourceSha256": "ed2826609926a719ad4005d3f550535b7912191610bddc065822cf94da262e8b",
+      "solution": {
+        "A": {
+          "x": 2,
+          "y": 0,
+          "r": 1
+        },
+        "H": {
+          "x": 1,
+          "y": 0,
+          "r": 0
+        },
+        "C": {
+          "x": 0,
+          "y": 0,
+          "r": 1
+        },
+        "D": {
+          "x": 3,
+          "y": 0,
+          "r": 2
+        }
+      },
+      "witness": [
+        {
+          "type": "place",
+          "id": "H",
+          "x": 1,
+          "y": 1
+        },
+        {
+          "type": "turnCabin",
+          "index": 0,
+          "accepted": true
+        },
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 3,
+          "y": 0
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "legal-greedy-blocks-cabin-turn",
+          "actions": [
+            {
+              "type": "place",
+              "id": "C",
+              "x": 2,
+              "y": 0
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "complete": false,
+            "effect": "action-rejected",
+            "setupLength": 0,
+            "affectedAction": {
+              "type": "turnCabin",
+              "index": 0,
+              "accepted": true
+            },
+            "reason": "cross-seam-blocker",
+            "blockingPiece": "C",
+            "blocked": [
+              "C"
+            ]
+          },
+          "recovery": [
+            {
+              "type": "undo"
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 1,
+              "y": 1
+            },
+            {
+              "type": "turnCabin",
+              "index": 0,
+              "accepted": true
+            },
+            {
+              "type": "rotate",
+              "id": "C"
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "rotate",
+              "id": "D"
+            },
+            {
+              "type": "rotate",
+              "id": "D"
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 3,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "id": "geometry-greedy-blocks-cabin-turn",
+          "actions": [
+            {
+              "type": "place",
+              "id": "C",
+              "x": 2,
+              "y": 0
+            },
+            {
+              "type": "turnCabin",
+              "index": 0,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "complete": false,
+            "reason": "cross-seam-blocker",
+            "blockingPiece": "C",
+            "blocked": [
+              "C"
+            ]
+          },
+          "recovery": [
+            {
+              "type": "undo"
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 1,
+              "y": 1
+            },
+            {
+              "type": "turnCabin",
+              "index": 0,
+              "accepted": true
+            },
+            {
+              "type": "rotate",
+              "id": "C"
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "rotate",
+              "id": "D"
+            },
+            {
+              "type": "rotate",
+              "id": "D"
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 3,
+              "y": 0
+            }
+          ]
+        }
+      ],
+      "saveId": 5
+    },
+    {
+      "id": 6,
+      "sourceSha256": "3e4ea289d3681fb3ce56df06abe3be0929209aac71a3aff6f51dd71aa14821f7",
+      "solution": {
+        "A": {
+          "x": 2,
+          "y": 1,
+          "r": 0
+        },
+        "H": {
+          "x": 4,
+          "y": 0,
+          "r": 1
+        },
+        "C": {
+          "x": 1,
+          "y": 3,
+          "r": 0
+        },
+        "D": {
+          "x": 1,
+          "y": 0,
+          "r": 1
+        }
+      },
+      "witness": [
+        {
+          "type": "place",
+          "id": "H",
+          "x": 1,
+          "y": 1
+        },
+        {
+          "type": "turnCabin",
+          "index": 0,
+          "accepted": true
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 1,
+          "y": 3
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "legal-heavy-stays-in-cabin",
+          "actions": [
+            {
+              "type": "place",
+              "id": "H",
+              "x": 1,
+              "y": 1
+            },
+            {
+              "type": "turnCabin",
+              "index": 0,
+              "accepted": true
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 4,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 1,
+              "y": 0
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "complete": false,
+            "effect": "static-continuation-unsat",
+            "setupLength": 3,
+            "staticWithoutCabinContinuation": 0
+          },
+          "recovery": [
+            {
+              "type": "undo"
+            },
+            {
+              "type": "rotate",
+              "id": "D"
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 1,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 1,
+              "y": 3
+            }
+          ]
+        },
+        {
+          "id": "geometry-outside-board",
+          "actions": [
+            {
+              "type": "place",
+              "id": "C",
+              "x": 7,
+              "y": 5,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "complete": false,
+            "reason": "missing-board-cell",
+            "piece": "C",
+            "pureMissing": true
+          },
+          "recovery": [
+            {
+              "type": "place",
+              "id": "H",
+              "x": 1,
+              "y": 1
+            },
+            {
+              "type": "turnCabin",
+              "index": 0,
+              "accepted": true
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 4,
+              "y": 0
+            },
+            {
+              "type": "rotate",
+              "id": "D"
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 1,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 1,
+              "y": 3
+            }
+          ]
+        }
+      ],
+      "saveId": 6
+    },
+    {
+      "id": 7,
+      "sourceSha256": "17b00808669c21409e5be98c0c90c8e97cedc35cd772ab6c6edf42ec454da6cf",
+      "solution": {
+        "A": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        },
+        "B": {
+          "x": 1,
+          "y": 0,
+          "r": 0
+        },
+        "C": {
+          "x": 0,
+          "y": 2,
+          "r": 0
+        },
+        "D": {
+          "x": 3,
+          "y": 0,
+          "r": 0
+        }
+      },
+      "witness": [
+        {
+          "type": "place",
+          "id": "B",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 2
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "legal-reposition-after-carry",
+          "actions": [
+            {
+              "type": "place",
+              "id": "B",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "B",
+              "x": 1,
+              "y": 1
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "setupLength": 2,
+            "effect": "static-continuation-unsat"
+          },
+          "recovery": [
+            {
+              "type": "undo"
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 3,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 2
+            }
+          ],
+          "note": "转后把 B 再往下移一格仍能放，但固定当前落位后已无法补齐剩余两块"
+        },
+        {
+          "id": "geometry-straddling-passenger",
+          "actions": [
+            {
+              "type": "place",
+              "id": "B",
+              "x": 1,
+              "y": 0
+            },
+            {
+              "type": "turnCabin",
+              "index": 0,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "reason": "cross-seam-blocker",
+            "blockingPiece": "B"
+          },
+          "recovery": [
+            {
+              "type": "place",
+              "id": "B",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 3,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 2
+            }
+          ],
+          "note": "B 跨出转区右边界，转舱被原子拒绝。将 B 左移一格后可同转"
+        }
+      ],
+      "saveId": 7
+    },
+    {
+      "id": 8,
+      "sourceSha256": "5fd765d59a37d644996c913bee129b7c858f6396fc034800781004fd3a077548",
+      "solution": {
+        "A": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        },
+        "B": {
+          "x": 1,
+          "y": 0,
+          "r": 0
+        },
+        "C": {
+          "x": 0,
+          "y": 2,
+          "r": 0
+        },
+        "D": {
+          "x": 2,
+          "y": 1,
+          "r": 0
+        }
+      },
+      "witness": [
+        {
+          "type": "return",
+          "id": "B"
+        },
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 2
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 2,
+          "y": 1
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "legal-early-return-to-board",
+          "actions": [
+            {
+              "type": "return",
+              "id": "B"
+            },
+            {
+              "type": "place",
+              "id": "B",
+              "x": 1,
+              "y": 0
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "setupLength": 1,
+            "effect": "action-rejected",
+            "affectedAction": {
+              "type": "turnCabin",
+              "index": 0
+            },
+            "reason": "cross-seam-blocker"
+          },
+          "recovery": [
+            {
+              "type": "return",
+              "id": "B"
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "B",
+              "x": 1,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 2
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 2,
+              "y": 1
+            }
+          ],
+          "note": "上方位置能放 B，但在 A 转舱之前登船仍会挡住转动"
+        },
+        {
+          "id": "geometry-initial-passenger-blocks",
+          "actions": [
+            {
+              "type": "turnCabin",
+              "index": 0,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "reason": "cross-seam-blocker",
+            "blockingPiece": "B"
+          },
+          "recovery": [
+            {
+              "type": "return",
+              "id": "B"
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "B",
+              "x": 1,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 2
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 2,
+              "y": 1
+            }
+          ],
+          "note": "初始 B 横跨边线，直接转舱被原子拒绝"
+        }
+      ],
+      "saveId": 8
+    },
+    {
+      "id": 9,
+      "sourceSha256": "a648098b03066d17358252519c12bf76f7fdb2b9ca5d244da8cc19f1ce0924ca",
+      "solution": {
+        "A": {
+          "x": 1,
+          "y": 0,
+          "r": 2
+        },
+        "H": {
+          "x": 1,
+          "y": 1,
+          "r": 3
+        },
+        "D": {
+          "x": 0,
+          "y": 0,
+          "r": 3
+        },
+        "E": {
+          "x": 2,
+          "y": 1,
+          "r": 3
+        },
+        "C": {
+          "x": 3,
+          "y": 0,
+          "r": 0
+        }
+      },
+      "witness": [
+        {
+          "type": "place",
+          "id": "H",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "type": "turnCabin",
+          "index": 0,
+          "accepted": true
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 3,
+          "y": 0
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "legal-greedy-occupies-loading-port",
+          "actions": [
+            {
+              "type": "place",
+              "id": "D",
+              "x": 2,
+              "y": 0
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "complete": false,
+            "effect": "action-rejected",
+            "setupLength": 0,
+            "affectedAction": {
+              "type": "place",
+              "id": "H",
+              "x": 2,
+              "y": 0
+            },
+            "reason": "overlap",
+            "blockingPiece": "D"
+          },
+          "recovery": [
+            {
+              "type": "undo"
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 2,
+              "y": 0
+            },
+            {
+              "type": "turnCabin",
+              "index": 0,
+              "accepted": true
+            },
+            {
+              "type": "rotate",
+              "id": "D"
+            },
+            {
+              "type": "rotate",
+              "id": "D"
+            },
+            {
+              "type": "rotate",
+              "id": "D"
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "rotate",
+              "id": "E"
+            },
+            {
+              "type": "rotate",
+              "id": "E"
+            },
+            {
+              "type": "rotate",
+              "id": "E"
+            },
+            {
+              "type": "place",
+              "id": "E",
+              "x": 2,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 3,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "id": "geometry-greedy-occupies-loading-port",
+          "actions": [
+            {
+              "type": "place",
+              "id": "D",
+              "x": 2,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 2,
+              "y": 0,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "complete": false,
+            "reason": "overlap",
+            "blockingPiece": "D"
+          },
+          "recovery": [
+            {
+              "type": "undo"
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 2,
+              "y": 0
+            },
+            {
+              "type": "turnCabin",
+              "index": 0,
+              "accepted": true
+            },
+            {
+              "type": "rotate",
+              "id": "D"
+            },
+            {
+              "type": "rotate",
+              "id": "D"
+            },
+            {
+              "type": "rotate",
+              "id": "D"
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "rotate",
+              "id": "E"
+            },
+            {
+              "type": "rotate",
+              "id": "E"
+            },
+            {
+              "type": "rotate",
+              "id": "E"
+            },
+            {
+              "type": "place",
+              "id": "E",
+              "x": 2,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 3,
+              "y": 0
+            }
+          ]
+        }
+      ],
+      "saveId": 9
+    },
+    {
+      "id": 10,
+      "sourceSha256": "20e0648e4d88f5d0167b93ac570a5c4868e41af6fda25414abd4814cc0762526",
+      "solution": {
+        "A": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        },
+        "B": {
+          "x": 0,
+          "y": 1,
+          "r": 0
+        },
+        "H": {
+          "x": 1,
+          "y": 0,
+          "r": 0
+        }
+      },
+      "witness": [
+        {
+          "type": "place",
+          "id": "H",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "legal-heavy-one-cell-too-far-left",
+          "actions": [
+            {
+              "type": "place",
+              "id": "H",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "setupLength": 0,
+            "effect": "static-continuation-unsat"
+          },
+          "recovery": [
+            {
+              "type": "place",
+              "id": "H",
+              "x": 1,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "B",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "A",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "note": "H 左移一格能放下，余格无法用另两块填完"
+        },
+        {
+          "id": "geometry-heavy-overhangs-rim",
+          "actions": [
+            {
+              "type": "place",
+              "id": "H",
+              "x": 2,
+              "y": 0,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "reason": "missing-board-cell",
+            "piece": "H",
+            "pureMissing": true
+          },
+          "recovery": [
+            {
+              "type": "place",
+              "id": "H",
+              "x": 1,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "B",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "A",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "note": "H 右移一格有格子超出船舱边界"
+        }
+      ],
+      "saveId": 10
+    },
+    {
+      "id": 11,
+      "sourceSha256": "f0bc25ffbfec5263f847feadd56f09edce3f6e982c8eb63601bb2fb316dff28a",
+      "solution": {
+        "A": {
+          "x": 1,
+          "y": 0,
+          "r": 2
+        },
+        "C": {
+          "x": 0,
+          "y": 3,
+          "r": 0
+        },
+        "H": {
+          "x": 1,
+          "y": 1,
+          "r": 3
+        },
+        "D": {
+          "x": 0,
+          "y": 0,
+          "r": 3
+        },
+        "E": {
+          "x": 3,
+          "y": 0,
+          "r": 0
+        }
+      },
+      "witness": [
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 3
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 3,
+          "y": 0
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "geometry-initial-loading-port-occupied",
+          "actions": [
+            {
+              "type": "place",
+              "id": "H",
+              "x": 2,
+              "y": 0,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "complete": false,
+            "reason": "overlap",
+            "blockingPiece": "C"
+          },
+          "recovery": [
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 3
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 2,
+              "y": 0
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "E",
+              "x": 3,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "id": "legal-return-to-cleared-worktable",
+          "actions": [
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 3
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 2,
+              "y": 0
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "complete": false,
+            "effect": "action-rejected",
+            "setupLength": 1,
+            "affectedAction": {
+              "type": "place",
+              "id": "H",
+              "x": 2,
+              "y": 0
+            },
+            "reason": "overlap",
+            "blockingPiece": "C"
+          },
+          "recovery": [
+            {
+              "type": "undo"
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 2,
+              "y": 0
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "E",
+              "x": 3,
+              "y": 0
+            }
+          ]
+        }
+      ],
+      "saveId": 11
+    },
+    {
+      "id": 12,
+      "sourceSha256": "35f8c0080e54c676bf9a5993a291fd886a5370630927e07c30a3a0abf6af8923",
+      "solution": {
+        "A": {
+          "x": 1,
+          "y": 2,
+          "r": 2
+        },
+        "H": {
+          "x": 2,
+          "y": 0,
+          "r": 2
+        },
+        "D": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        },
+        "E": {
+          "x": 0,
+          "y": 1,
+          "r": 0
+        },
+        "C": {
+          "x": 3,
+          "y": 0,
+          "r": 0
+        }
+      },
+      "witness": [
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 3,
+          "y": 0
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "geometry-stale-loading-port-after-first-turn",
+          "actions": [
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 1,
+              "y": 1,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "complete": false,
+            "reason": "overlap",
+            "blockingPiece": "A"
+          },
+          "recovery": [
+            {
+              "type": "place",
+              "id": "H",
+              "x": 1,
+              "y": 0
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "E",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 3,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "id": "legal-filling-the-new-worktable",
+          "actions": [
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "complete": false,
+            "effect": "action-rejected",
+            "setupLength": 1,
+            "affectedAction": {
+              "type": "place",
+              "id": "H",
+              "x": 1,
+              "y": 0
+            },
+            "reason": "overlap",
+            "blockingPiece": "C"
+          },
+          "recovery": [
+            {
+              "type": "undo"
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 1,
+              "y": 0
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "E",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 3,
+              "y": 0
+            }
+          ]
+        }
+      ],
+      "saveId": 12
+    },
+    {
+      "id": 13,
+      "sourceSha256": "38bbd0693121f55de8ba055add1e75196bda9027e9a1d158ab9dd0c21fcfa3e4",
+      "solution": {
+        "A": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        },
+        "B": {
+          "x": 3,
+          "y": 0,
+          "r": 0
+        },
+        "C": {
+          "x": 0,
+          "y": 1,
+          "r": 0
+        },
+        "D": {
+          "x": 4,
+          "y": 1,
+          "r": 0
+        }
+      },
+      "witness": [
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 4,
+          "y": 1
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "legal-square-blocks-left-turn",
+          "actions": [
+            {
+              "type": "place",
+              "id": "D",
+              "x": 1,
+              "y": 0
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "setupLength": 0,
+            "effect": "action-rejected",
+            "affectedAction": {
+              "type": "turnCabin",
+              "index": 0
+            },
+            "reason": "missing-board-cell"
+          },
+          "recovery": [
+            {
+              "type": "return",
+              "id": "D"
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 4,
+              "y": 1
+            }
+          ],
+          "note": "D 提前放入左舱上侧合法，但跟转后会进入左舱右下缺格。先退回 D，再转左舱，右舱 B 保持原样"
+        },
+        {
+          "id": "geometry-left-pocket-before-turn",
+          "actions": [
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 1,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "reason": "overlap",
+            "blockingPiece": "A"
+          },
+          "recovery": [
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 4,
+              "y": 1
+            }
+          ],
+          "note": "左舱还没转时，C 的底部与固定 A 重叠"
+        }
+      ],
+      "saveId": 13
+    },
+    {
+      "id": 14,
+      "sourceSha256": "2bb99ae4aab12e602b11db08105d6879ab352e1de301684b583f793aa95501b4",
+      "solution": {
+        "A": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        },
+        "C": {
+          "x": 0,
+          "y": 1,
+          "r": 0
+        },
+        "D": {
+          "x": 3,
+          "y": 1,
+          "r": 0
+        },
+        "H": {
+          "x": 3,
+          "y": 0,
+          "r": 0
+        }
+      },
+      "witness": [
+        {
+          "type": "place",
+          "id": "H",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 3,
+          "y": 1
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "legal-filler-uses-both-cabins",
+          "actions": [
+            {
+              "type": "place",
+              "id": "H",
+              "x": 1,
+              "y": 0
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 3,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 1,
+              "y": 1
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "setupLength": 3,
+            "effect": "static-continuation-unsat"
+          },
+          "recovery": [
+            {
+              "type": "undo"
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 3,
+              "y": 1
+            }
+          ],
+          "note": "C 晚一步横跨接缝仍合法，但留给 D 的空缺无法覆盖"
+        },
+        {
+          "id": "geometry-heavy-overlaps-fixed-left-rail",
+          "actions": [
+            {
+              "type": "place",
+              "id": "H",
+              "x": 0,
+              "y": 0,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "reason": "overlap",
+            "blockingPiece": "A"
+          },
+          "recovery": [
+            {
+              "type": "place",
+              "id": "H",
+              "x": 1,
+              "y": 0
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 3,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 3,
+              "y": 1
+            }
+          ],
+          "note": "H 纵向装载时贴左边会与 A 重叠，右移一格可入舱"
+        }
+      ],
+      "saveId": 14
+    },
+    {
+      "id": 15,
+      "sourceSha256": "093fec7e789c20435dff9a2fb24e398efce55c6a4edc346cd1ec08b2bb058b90",
+      "solution": {
+        "A": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        },
+        "B": {
+          "x": 4,
+          "y": 1,
+          "r": 0
+        },
+        "C": {
+          "x": 1,
+          "y": 0,
+          "r": 0
+        },
+        "D": {
+          "x": 0,
+          "y": 1,
+          "r": 0
+        }
+      },
+      "witness": [
+        {
+          "type": "turnCabin",
+          "index": 0,
+          "accepted": true
+        },
+        {
+          "type": "turnCabin",
+          "index": 1,
+          "accepted": true
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 1,
+          "y": 0
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "legal-early-cross-seam-blocks-right",
+          "actions": [
+            {
+              "type": "turnCabin",
+              "index": 0,
+              "accepted": true
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "complete": false,
+            "effect": "action-rejected",
+            "setupLength": 1,
+            "affectedAction": {
+              "type": "turnCabin",
+              "index": 1,
+              "accepted": true
+            },
+            "reason": "cross-seam-blocker",
+            "blockingPiece": "D",
+            "blocked": [
+              "D"
+            ]
+          },
+          "recovery": [
+            {
+              "type": "undo"
+            },
+            {
+              "type": "turnCabin",
+              "index": 1,
+              "accepted": true
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 1,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "id": "geometry-early-cross-seam-blocks-right",
+          "actions": [
+            {
+              "type": "turnCabin",
+              "index": 0,
+              "accepted": true
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "type": "turnCabin",
+              "index": 1,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "complete": false,
+            "reason": "cross-seam-blocker",
+            "blockingPiece": "D",
+            "blocked": [
+              "D"
+            ]
+          },
+          "recovery": [
+            {
+              "type": "undo"
+            },
+            {
+              "type": "turnCabin",
+              "index": 1,
+              "accepted": true
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 1,
+              "y": 0
+            }
+          ]
+        }
+      ],
+      "saveId": 15
+    },
+    {
+      "id": 16,
+      "sourceSha256": "d6799a2b91f675b0dccda698f7e65344323a1617e8710a004c3e74f17723bfd1",
+      "solution": {
+        "A": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        },
+        "B": {
+          "x": 3,
+          "y": 0,
+          "r": 0
+        },
+        "C": {
+          "x": 0,
+          "y": 1,
+          "r": 0
+        }
+      },
+      "witness": [
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 1
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "legal-rotate-the-waiting-piece",
+          "actions": [
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "rotate",
+              "id": "C"
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "setupLength": 1,
+            "effect": "action-rejected",
+            "affectedAction": {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 1
+            },
+            "reason": "missing-board-cell"
+          },
+          "recovery": [
+            {
+              "type": "undo"
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "note": "转好左舱后又把候船 C 转成竖长方向，原本合法的终位超出有效棋盘"
+        },
+        {
+          "id": "geometry-right-side-has-no-turning-clearance",
+          "actions": [
+            {
+              "type": "turnCabin",
+              "index": 1,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "reason": "missing-board-cell",
+            "piece": "B",
+            "pureMissing": true
+          },
+          "recovery": [
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "note": "右转会使已经到位的 B 越出右侧有效格。转左舱时 B 保持原样"
+        }
+      ],
+      "saveId": 16
+    },
+    {
+      "id": 17,
+      "sourceSha256": "c8ee037360eccd2888ab45215f5464618577e5a11d9f4c98c84ecc9035a79be4",
+      "solution": {
+        "A": {
+          "x": 1,
+          "y": 1,
+          "r": 3
+        },
+        "H": {
+          "x": 1,
+          "y": 0,
+          "r": 1
+        },
+        "D": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        },
+        "E": {
+          "x": 3,
+          "y": 0,
+          "r": 0
+        },
+        "C": {
+          "x": 2,
+          "y": 2,
+          "r": 0
+        }
+      },
+      "witness": [
+        {
+          "type": "place",
+          "id": "H",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "geometry-heavy-terminal-anchor-before-borrow",
+          "actions": [
+            {
+              "type": "place",
+              "id": "H",
+              "x": 1,
+              "y": 0,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "complete": false,
+            "reason": "overlap",
+            "blockingPiece": "A"
+          },
+          "recovery": [
+            {
+              "type": "place",
+              "id": "H",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 1,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "E",
+              "x": 3,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 2,
+              "y": 2
+            }
+          ]
+        },
+        {
+          "id": "legal-cross-seam-passenger-blocks-borrow",
+          "actions": [
+            {
+              "type": "place",
+              "id": "H",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 2,
+              "y": 1
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "complete": false,
+            "effect": "action-rejected",
+            "setupLength": 1,
+            "affectedAction": {
+              "type": "turnCabin",
+              "index": 0
+            },
+            "reason": "cross-seam-blocker",
+            "blockingPiece": "C",
+            "blocked": [
+              "C"
+            ]
+          },
+          "recovery": [
+            {
+              "type": "return",
+              "id": "C"
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 1,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "E",
+              "x": 3,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 2,
+              "y": 2
+            }
+          ]
+        }
+      ],
+      "saveId": 17
+    },
+    {
+      "id": 18,
+      "sourceSha256": "8dbc631c999899f915fc113b112dda6538e75c0f43033f0af66062ebc23ed625",
+      "solution": {
+        "A": {
+          "x": 1,
+          "y": 0,
+          "r": 1
+        },
+        "B": {
+          "x": 3,
+          "y": 0,
+          "r": 0
+        },
+        "H": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        },
+        "E": {
+          "x": 4,
+          "y": 0,
+          "r": 0
+        },
+        "C": {
+          "x": 2,
+          "y": 1,
+          "r": 0
+        }
+      },
+      "witness": [
+        {
+          "type": "place",
+          "id": "H",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "turnCabin",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 2,
+          "y": 1
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "geometry-seal-before-right-cavity-ready",
+          "actions": [
+            {
+              "type": "place",
+              "id": "H",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 2,
+              "y": 1,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "complete": false,
+            "reason": "overlap",
+            "blockingPiece": "B"
+          },
+          "recovery": [
+            {
+              "type": "turnCabin",
+              "index": 1
+            },
+            {
+              "type": "place",
+              "id": "E",
+              "x": 4,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 2,
+              "y": 1
+            }
+          ]
+        },
+        {
+          "id": "legal-receiver-bridges-before-right-turn",
+          "actions": [
+            {
+              "type": "place",
+              "id": "H",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "rotate",
+              "id": "E"
+            },
+            {
+              "type": "rotate",
+              "id": "E"
+            },
+            {
+              "type": "place",
+              "id": "E",
+              "x": 2,
+              "y": 1
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "complete": false,
+            "effect": "action-rejected",
+            "setupLength": 4,
+            "affectedAction": {
+              "type": "turnCabin",
+              "index": 1
+            },
+            "reason": "cross-seam-blocker",
+            "blockingPiece": "E",
+            "blocked": [
+              "E"
+            ]
+          },
+          "recovery": [
+            {
+              "type": "undo"
+            },
+            {
+              "type": "rotate",
+              "id": "E"
+            },
+            {
+              "type": "rotate",
+              "id": "E"
+            },
+            {
+              "type": "turnCabin",
+              "index": 1
+            },
+            {
+              "type": "place",
+              "id": "E",
+              "x": 4,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 2,
+              "y": 1
+            }
+          ]
+        }
+      ],
+      "saveId": 18
+    },
+    {
+      "id": 19,
+      "sourceSha256": "264beb63cbcc952cb2dd3706cad549181d73d3476f602bec73346851889519d6",
+      "solution": {
+        "A": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        },
+        "B": {
+          "x": 3,
+          "y": 0,
+          "r": 0
+        },
+        "C": {
+          "x": 0,
+          "y": 1,
+          "r": 0
+        },
+        "D": {
+          "x": 4,
+          "y": 1,
+          "r": 0
+        }
+      },
+      "witness": [
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 4,
+          "y": 1
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "legal-wrong-active-side",
+          "actions": [
+            {
+              "type": "turnCabin",
+              "index": 1
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "setupLength": 0,
+            "effect": "wrong-cabin-turn",
+            "affectedAction": {
+              "type": "turnCabin",
+              "index": 0
+            }
+          },
+          "recovery": [
+            {
+              "type": "undo"
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 4,
+              "y": 1
+            }
+          ],
+          "note": "主动点右舱会变成左逆右顺。此时余格无静态满载解，撤销后改点左边"
+        },
+        {
+          "id": "geometry-fill-before-linkage",
+          "actions": [
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 1,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "reason": "overlap",
+            "blockingPiece": "A"
+          },
+          "recovery": [
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 4,
+              "y": 1
+            }
+          ],
+          "note": "当前左舱 A 仍占着 C 的空位，联动完成后这里才可落位"
+        }
+      ],
+      "saveId": 19
+    },
+    {
+      "id": 20,
+      "sourceSha256": "323cef2b35232ab061f24ad80b13e71fce9799e48c3c75cca0f664afa846d9b7",
+      "solution": {
+        "B": {
+          "x": 3,
+          "y": 0,
+          "r": 0
+        },
+        "C": {
+          "x": 0,
+          "y": 1,
+          "r": 0
+        },
+        "D": {
+          "x": 4,
+          "y": 1,
+          "r": 0
+        },
+        "H": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        }
+      },
+      "witness": [
+        {
+          "type": "place",
+          "id": "H",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 4,
+          "y": 1
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "legal-wrong-active-side",
+          "actions": [
+            {
+              "type": "place",
+              "id": "H",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "turnCabin",
+              "index": 1
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "setupLength": 1,
+            "effect": "wrong-cabin-turn",
+            "affectedAction": {
+              "type": "turnCabin",
+              "index": 0
+            }
+          },
+          "recovery": [
+            {
+              "type": "undo"
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 4,
+              "y": 1
+            }
+          ],
+          "note": "从同一装载盘改点右舱，H 和 B 都到另一个方向，余格无法在该盘上静态铺满"
+        },
+        {
+          "id": "geometry-square-before-tail-clears",
+          "actions": [
+            {
+              "type": "place",
+              "id": "H",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 4,
+              "y": 1,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "reason": "overlap",
+            "blockingPiece": "B"
+          },
+          "recovery": [
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 4,
+              "y": 1
+            }
+          ],
+          "note": "B 还没有逆转时会挡住右侧方块。联动后再放"
+        }
+      ],
+      "saveId": 20
+    },
+    {
+      "id": 21,
+      "sourceSha256": "43b8d072889831e35a76d134d2a516aff5119865319f559770d4f8b03208d7f4",
+      "solution": {
+        "A": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        },
+        "C": {
+          "x": 0,
+          "y": 1,
+          "r": 0
+        },
+        "D": {
+          "x": 4,
+          "y": 1,
+          "r": 0
+        },
+        "H": {
+          "x": 3,
+          "y": 0,
+          "r": 0
+        }
+      },
+      "witness": [
+        {
+          "type": "place",
+          "id": "H",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 4,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 1
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "legal-wrong-active-side",
+          "actions": [
+            {
+              "type": "place",
+              "id": "H",
+              "x": 4,
+              "y": 0
+            },
+            {
+              "type": "turnCabin",
+              "index": 1
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "setupLength": 1,
+            "effect": "wrong-cabin-turn",
+            "affectedAction": {
+              "type": "turnCabin",
+              "index": 0
+            }
+          },
+          "recovery": [
+            {
+              "type": "undo"
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 4,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "note": "H 已装在右舱。点右舱使 H 顺转成 r2，当前盘静态无解；撤销改点左舱，让右舱逆转"
+        },
+        {
+          "id": "geometry-right-dock-still-occupied",
+          "actions": [
+            {
+              "type": "place",
+              "id": "H",
+              "x": 4,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 4,
+              "y": 1,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "reason": "overlap",
+            "blockingPiece": "H"
+          },
+          "recovery": [
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 4,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "note": "H 还竖着时占用方块的位置，借从动侧逆转后才腾出空缺"
+        }
+      ],
+      "saveId": 21
+    },
+    {
+      "id": 22,
+      "sourceSha256": "f54d294998671211364adaf2459252cd4d87e611329fc64efffe2023d5c306d7",
+      "solution": {
+        "A": {
+          "x": 1,
+          "y": 1,
+          "r": 0
+        },
+        "B": {
+          "x": 3,
+          "y": 1,
+          "r": 0
+        },
+        "C": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        },
+        "E": {
+          "x": 1,
+          "y": 3,
+          "r": 0
+        }
+      },
+      "witness": [
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "legal-unneeded-turn-of-finishing-bar",
+          "actions": [
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "rotate",
+              "id": "C"
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "setupLength": 1,
+            "effect": "action-rejected",
+            "affectedAction": {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 0
+            },
+            "reason": "missing-board-cell"
+          },
+          "recovery": [
+            {
+              "type": "undo"
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "note": "上面已经形成横向空缺。候船 C 多转一次仍是合法准备动作，竖着却无法补进这一排"
+        },
+        {
+          "id": "geometry-before-linked-clearance",
+          "actions": [
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 0,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "reason": "overlap",
+            "blockingPiece": "A"
+          },
+          "recovery": [
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "note": "开局平放 C 会碰 A、B。转好两个方框，底部的 E 姿态始终原样"
+        }
+      ],
+      "saveId": 22
+    },
+    {
+      "id": 23,
+      "sourceSha256": "7d64c0276e707cc5e0ce193aabd771c5ea2f014729162a339b73525666ba669e",
+      "solution": {
+        "C": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        },
+        "D": {
+          "x": 3,
+          "y": 0,
+          "r": 0
+        },
+        "A": {
+          "x": 2,
+          "y": 1,
+          "r": 2
+        },
+        "B": {
+          "x": 1,
+          "y": 2,
+          "r": 2
+        },
+        "E": {
+          "x": 3,
+          "y": 1,
+          "r": 3
+        }
+      },
+      "witness": [
+        {
+          "type": "return",
+          "id": "A"
+        },
+        {
+          "type": "turnCabin",
+          "index": 0,
+          "accepted": true
+        },
+        {
+          "type": "rotate",
+          "id": "A"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 3,
+          "y": 1
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "legal-wrong-passenger-orientation",
+          "actions": [
+            {
+              "type": "return",
+              "id": "A"
+            },
+            {
+              "type": "turnCabin",
+              "index": 0,
+              "accepted": true
+            },
+            {
+              "type": "place",
+              "id": "A",
+              "x": 2,
+              "y": 1
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "complete": false,
+            "effect": "static-continuation-unsat",
+            "setupLength": 2,
+            "staticWithoutCabinContinuation": 0
+          },
+          "recovery": [
+            {
+              "type": "undo"
+            },
+            {
+              "type": "rotate",
+              "id": "A"
+            },
+            {
+              "type": "place",
+              "id": "A",
+              "x": 2,
+              "y": 1
+            },
+            {
+              "type": "rotate",
+              "id": "B"
+            },
+            {
+              "type": "rotate",
+              "id": "B"
+            },
+            {
+              "type": "place",
+              "id": "B",
+              "x": 1,
+              "y": 2
+            },
+            {
+              "type": "rotate",
+              "id": "E"
+            },
+            {
+              "type": "rotate",
+              "id": "E"
+            },
+            {
+              "type": "rotate",
+              "id": "E"
+            },
+            {
+              "type": "place",
+              "id": "E",
+              "x": 3,
+              "y": 1
+            }
+          ]
+        },
+        {
+          "id": "geometry-driven-passenger-missing-cell",
+          "actions": [
+            {
+              "type": "turnCabin",
+              "index": 0,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "complete": false,
+            "reason": "missing-board-cell",
+            "piece": "A"
+          },
+          "recovery": [
+            {
+              "type": "return",
+              "id": "A"
+            },
+            {
+              "type": "turnCabin",
+              "index": 0,
+              "accepted": true
+            },
+            {
+              "type": "rotate",
+              "id": "A"
+            },
+            {
+              "type": "place",
+              "id": "A",
+              "x": 2,
+              "y": 1
+            },
+            {
+              "type": "rotate",
+              "id": "B"
+            },
+            {
+              "type": "rotate",
+              "id": "B"
+            },
+            {
+              "type": "place",
+              "id": "B",
+              "x": 1,
+              "y": 2
+            },
+            {
+              "type": "rotate",
+              "id": "E"
+            },
+            {
+              "type": "rotate",
+              "id": "E"
+            },
+            {
+              "type": "rotate",
+              "id": "E"
+            },
+            {
+              "type": "place",
+              "id": "E",
+              "x": 3,
+              "y": 1
+            }
+          ]
+        }
+      ],
+      "saveId": 23
+    },
+    {
+      "id": 24,
+      "sourceSha256": "46a79b60ab66f3153ce46882d82d987e4bc4fc1fb16d680b088686dd160d40f9",
+      "solution": {
+        "A": {
+          "x": 0,
+          "y": 0,
+          "r": 3
+        },
+        "H": {
+          "x": 4,
+          "y": 0,
+          "r": 2
+        },
+        "D": {
+          "x": 2,
+          "y": 3,
+          "r": 0
+        },
+        "E": {
+          "x": 1,
+          "y": 0,
+          "r": 0
+        },
+        "C": {
+          "x": 1,
+          "y": 1,
+          "r": 0
+        }
+      },
+      "witness": [
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 2,
+          "y": 3
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 1,
+          "y": 1
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "geometry-receiver-not-cleared-after-second-link",
+          "actions": [
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 4,
+              "y": 0,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "complete": false,
+            "reason": "overlap",
+            "blockingPiece": "D"
+          },
+          "recovery": [
+            {
+              "type": "place",
+              "id": "D",
+              "x": 2,
+              "y": 3
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 4,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "E",
+              "x": 1,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 1,
+              "y": 1
+            }
+          ]
+        },
+        {
+          "id": "legal-early-filler-blocks-second-link",
+          "actions": [
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "E",
+              "x": 1,
+              "y": 0
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "complete": false,
+            "effect": "action-rejected",
+            "setupLength": 1,
+            "affectedAction": {
+              "type": "turnCabin",
+              "index": 0
+            },
+            "reason": "cross-seam-blocker",
+            "blockingPiece": "E",
+            "blocked": [
+              "E"
+            ]
+          },
+          "recovery": [
+            {
+              "type": "undo"
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 2,
+              "y": 3
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 4,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "E",
+              "x": 1,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 1,
+              "y": 1
+            }
+          ]
+        }
+      ],
+      "saveId": 24
+    },
+    {
+      "id": 25,
+      "sourceSha256": "53ae811649d7aff6a3cc6971167796479266f1ffa731237b2f0b43ee27ebb2a7",
+      "solution": {
+        "A": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        },
+        "B": {
+          "x": 3,
+          "y": 0,
+          "r": 0
+        },
+        "C": {
+          "x": 0,
+          "y": 1,
+          "r": 0
+        },
+        "D": {
+          "x": 3,
+          "y": 1,
+          "r": 0
+        }
+      },
+      "witness": [
+        {
+          "type": "holdCabin",
+          "index": 1
+        },
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 3,
+          "y": 1
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "legal-release-the-protection",
+          "actions": [
+            {
+              "type": "holdCabin",
+              "index": 1
+            },
+            {
+              "type": "holdCabin",
+              "index": 1
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "setupLength": 1,
+            "effect": "action-rejected",
+            "affectedAction": {
+              "type": "turnCabin",
+              "index": 0
+            },
+            "reason": "missing-board-cell"
+          },
+          "recovery": [
+            {
+              "type": "holdCabin",
+              "index": 1
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 3,
+              "y": 1
+            }
+          ],
+          "note": "再点已锁侧会解锁并恢复联动。原可执行的左转会把 B 带到缺格"
+        },
+        {
+          "id": "geometry-turn-without-holding",
+          "actions": [
+            {
+              "type": "turnCabin",
+              "index": 0,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "reason": "missing-board-cell",
+            "piece": "B",
+            "pureMissing": true
+          },
+          "recovery": [
+            {
+              "type": "holdCabin",
+              "index": 1
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 3,
+              "y": 1
+            }
+          ],
+          "note": "未锁时右侧也转，B 超出有效棋盘。锁住右侧后再转"
+        }
+      ],
+      "saveId": 25
+    },
+    {
+      "id": 26,
+      "sourceSha256": "497c5f2528a85ebe1a37b8ca06800bb1a6da9f7bc0f1cf7798812f01b84f8886",
+      "solution": {
+        "A": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        },
+        "B": {
+          "x": 4,
+          "y": 0,
+          "r": 0
+        },
+        "C": {
+          "x": 0,
+          "y": 1,
+          "r": 0
+        },
+        "D": {
+          "x": 3,
+          "y": 2,
+          "r": 0
+        },
+        "H": {
+          "x": 3,
+          "y": 1,
+          "r": 0
+        }
+      },
+      "witness": [
+        {
+          "type": "holdCabin",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 4,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 3,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 3,
+          "y": 2
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "legal-post-transfer-storage-blocks-filler",
+          "actions": [
+            {
+              "type": "holdCabin",
+              "index": 1
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 4,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 1,
+              "y": 0
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 3,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 3,
+              "y": 2
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "setupLength": 5,
+            "effect": "static-continuation-unsat"
+          },
+          "recovery": [
+            {
+              "type": "undo"
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 3,
+              "y": 2
+            }
+          ],
+          "note": "完成借转后，把 H 暂放在右舱底排仍合法，但会占去 D 的接收空间。撤销这次暂放，再补 C、D"
+        },
+        {
+          "id": "geometry-heavy-overlaps-fixed-left",
+          "actions": [
+            {
+              "type": "holdCabin",
+              "index": 1
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 4,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 0,
+              "y": 0,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "reason": "overlap",
+            "blockingPiece": "A"
+          },
+          "recovery": [
+            {
+              "type": "place",
+              "id": "H",
+              "x": 1,
+              "y": 0
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 3,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 3,
+              "y": 2
+            }
+          ],
+          "note": "从锁侧移出 H 本身合法，左舱贴边位置与 A 重叠，改向右移一格即可进入"
+        }
+      ],
+      "saveId": 26
+    },
+    {
+      "id": 27,
+      "sourceSha256": "f53862a592ae26473c014acbf7dbac829f38b4be9056ebb340429632c1338b1e",
+      "solution": {
+        "A": {
+          "x": 1,
+          "y": 0,
+          "r": 0
+        },
+        "B": {
+          "x": 4,
+          "y": 0,
+          "r": 0
+        },
+        "H": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        },
+        "E": {
+          "x": 2,
+          "y": 0,
+          "r": 0
+        },
+        "C": {
+          "x": 2,
+          "y": 2,
+          "r": 0
+        }
+      },
+      "witness": [
+        {
+          "type": "holdCabin",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "holdCabin",
+          "index": 0
+        },
+        {
+          "type": "turnCabin",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "geometry-heavy-straddles-small-workstation",
+          "actions": [
+            {
+              "type": "place",
+              "id": "H",
+              "x": 3,
+              "y": 1
+            },
+            {
+              "type": "turnCabin",
+              "index": 1,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "complete": false,
+            "reason": "cross-seam-blocker",
+            "blockingPiece": "H",
+            "blocked": [
+              "H"
+            ]
+          },
+          "recovery": [
+            {
+              "type": "return",
+              "id": "H"
+            },
+            {
+              "type": "holdCabin",
+              "index": 1
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "holdCabin",
+              "index": 0
+            },
+            {
+              "type": "turnCabin",
+              "index": 1
+            },
+            {
+              "type": "place",
+              "id": "E",
+              "x": 2,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 2,
+              "y": 2
+            }
+          ]
+        },
+        {
+          "id": "legal-unlocking-large-side-reintroduces-cross-seam-blocker",
+          "actions": [
+            {
+              "type": "holdCabin",
+              "index": 1
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "holdCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 2,
+              "y": 2
+            },
+            {
+              "type": "holdCabin",
+              "index": 0
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "complete": false,
+            "effect": "action-rejected",
+            "setupLength": 5,
+            "affectedAction": {
+              "type": "turnCabin",
+              "index": 1
+            },
+            "reason": "cross-seam-blocker",
+            "blockingPiece": "C",
+            "blocked": [
+              "C"
+            ]
+          },
+          "recovery": [
+            {
+              "type": "undo"
+            },
+            {
+              "type": "turnCabin",
+              "index": 1
+            },
+            {
+              "type": "place",
+              "id": "E",
+              "x": 2,
+              "y": 0
+            }
+          ]
+        }
+      ],
+      "saveId": 27
+    },
+    {
+      "id": 28,
+      "sourceSha256": "f925159977fefdec7cef8e9b463f8b7193f7d09b23d4d4303da6404aa012ddb1",
+      "solution": {
+        "A": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        },
+        "B": {
+          "x": 3,
+          "y": 0,
+          "r": 0
+        },
+        "C": {
+          "x": 0,
+          "y": 1,
+          "r": 0
+        },
+        "D": {
+          "x": 3,
+          "y": 1,
+          "r": 0
+        }
+      },
+      "witness": [
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 3,
+          "y": 1
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "legal-unlock-then-turn-as-if-protected",
+          "actions": [
+            {
+              "type": "holdCabin",
+              "index": 1
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "setupLength": 0,
+            "effect": "wrong-cabin-turn",
+            "affectedAction": {
+              "type": "turnCabin",
+              "index": 0
+            }
+          },
+          "recovery": [
+            {
+              "type": "undo"
+            },
+            {
+              "type": "undo"
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 3,
+              "y": 1
+            }
+          ],
+          "note": "再次点击右锁会解锁，随后联动合法但右侧已失去可铺满的局部空位。撤销两步恢复开局预设"
+        },
+        {
+          "id": "geometry-try-loading-left-pocket-early",
+          "actions": [
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 1,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "reason": "overlap",
+            "blockingPiece": "A"
+          },
+          "recovery": [
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 3,
+              "y": 1
+            }
+          ],
+          "note": "左侧 A 仍占用落点。右锁已设好，下一步可以直接转左舱"
+        }
+      ],
+      "saveId": 28
+    },
+    {
+      "id": 29,
+      "sourceSha256": "ad0619ff1d1fd7df3721762cd2363cfcb9e941a2c4ef76aaccaded447042d749",
+      "solution": {
+        "A": {
+          "x": 0,
+          "y": 1,
+          "r": 3
+        },
+        "B": {
+          "x": 4,
+          "y": 1,
+          "r": 0
+        },
+        "C": {
+          "x": 2,
+          "y": 1,
+          "r": 0
+        },
+        "D": {
+          "x": 3,
+          "y": 0,
+          "r": 1
+        },
+        "H": {
+          "x": 5,
+          "y": 1,
+          "r": 2
+        },
+        "J": {
+          "x": 0,
+          "y": 0,
+          "r": 1
+        }
+      },
+      "witness": [
+        {
+          "type": "place",
+          "id": "J",
+          "x": 3,
+          "y": 1
+        },
+        {
+          "type": "turnCabin",
+          "index": 1,
+          "accepted": true
+        },
+        {
+          "type": "turnCabin",
+          "index": 1,
+          "accepted": true
+        },
+        {
+          "type": "holdCabin",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "turnCabin",
+          "index": 0,
+          "accepted": true
+        },
+        {
+          "type": "return",
+          "id": "H"
+        },
+        {
+          "type": "return",
+          "id": "J"
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 5,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "J",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 3,
+          "y": 0
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "legal-heavy-misses-terminal",
+          "actions": [
+            {
+              "type": "place",
+              "id": "J",
+              "x": 3,
+              "y": 1
+            },
+            {
+              "type": "turnCabin",
+              "index": 1,
+              "accepted": true
+            },
+            {
+              "type": "turnCabin",
+              "index": 1,
+              "accepted": true
+            },
+            {
+              "type": "holdCabin",
+              "index": 1
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "turnCabin",
+              "index": 0,
+              "accepted": true
+            },
+            {
+              "type": "return",
+              "id": "H"
+            },
+            {
+              "type": "return",
+              "id": "J"
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 1,
+              "y": 0
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "complete": false,
+            "effect": "static-continuation-unsat",
+            "setupLength": 8,
+            "staticWithoutCabinContinuation": 0
+          },
+          "recovery": [
+            {
+              "type": "undo"
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 5,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "J",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 2,
+              "y": 1
+            },
+            {
+              "type": "rotate",
+              "id": "D"
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 3,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "id": "geometry-outside-board",
+          "actions": [
+            {
+              "type": "place",
+              "id": "H",
+              "x": 8,
+              "y": 5,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "complete": false,
+            "reason": "missing-board-cell",
+            "piece": "H",
+            "pureMissing": true
+          },
+          "recovery": [
+            {
+              "type": "place",
+              "id": "J",
+              "x": 3,
+              "y": 1
+            },
+            {
+              "type": "turnCabin",
+              "index": 1,
+              "accepted": true
+            },
+            {
+              "type": "turnCabin",
+              "index": 1,
+              "accepted": true
+            },
+            {
+              "type": "holdCabin",
+              "index": 1
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "turnCabin",
+              "index": 0,
+              "accepted": true
+            },
+            {
+              "type": "return",
+              "id": "H"
+            },
+            {
+              "type": "return",
+              "id": "J"
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 5,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "J",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 2,
+              "y": 1
+            },
+            {
+              "type": "rotate",
+              "id": "D"
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 3,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "id": "rule-turn-locked-left-too-early",
+          "actions": [
+            {
+              "type": "turnCabin",
+              "index": 0,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "rule-rejection",
+            "complete": false,
+            "reason": "held-cabin"
+          },
+          "recovery": [
+            {
+              "type": "place",
+              "id": "J",
+              "x": 3,
+              "y": 1
+            },
+            {
+              "type": "turnCabin",
+              "index": 1,
+              "accepted": true
+            },
+            {
+              "type": "turnCabin",
+              "index": 1,
+              "accepted": true
+            },
+            {
+              "type": "holdCabin",
+              "index": 1
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "turnCabin",
+              "index": 0,
+              "accepted": true
+            },
+            {
+              "type": "return",
+              "id": "H"
+            },
+            {
+              "type": "return",
+              "id": "J"
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 5,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "J",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 2,
+              "y": 1
+            },
+            {
+              "type": "rotate",
+              "id": "D"
+            },
+            {
+              "type": "place",
+              "id": "D",
+              "x": 3,
+              "y": 0
+            }
+          ]
+        }
+      ],
+      "saveId": 29
+    },
+    {
+      "id": 30,
+      "sourceSha256": "1e3ba8ef7b80412aa3ee5b02b7e38fce901a640b3454e4c6efa5b5377462202c",
+      "solution": {
+        "A": {
+          "x": 3,
+          "y": 0,
+          "r": 0
+        },
+        "B": {
+          "x": 4,
+          "y": 0,
+          "r": 0
+        },
+        "C": {
+          "x": 0,
+          "y": 1,
+          "r": 0
+        },
+        "H": {
+          "x": 0,
+          "y": 0,
+          "r": 0
+        }
+      },
+      "witness": [
+        {
+          "type": "holdCabin",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 4,
+          "y": 0
+        }
+      ],
+      "counterexamples": [
+        {
+          "id": "legal-unlock-before-turn",
+          "actions": [
+            {
+              "type": "holdCabin",
+              "index": 1
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "holdCabin",
+              "index": 1
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            }
+          ],
+          "expected": {
+            "category": "legal-misstep",
+            "setupLength": 2,
+            "effect": "wrong-cabin-turn",
+            "affectedAction": {
+              "type": "turnCabin",
+              "index": 0
+            }
+          },
+          "recovery": [
+            {
+              "type": "undo"
+            },
+            {
+              "type": "undo"
+            },
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "B",
+              "x": 4,
+              "y": 0
+            }
+          ],
+          "note": "解除右锁后主动转左，右侧 A 也移位，当前空腔不能静态铺满。恢复锁态后进行合法装载即可"
+        },
+        {
+          "id": "geometry-filler-before-heavy-turn",
+          "actions": [
+            {
+              "type": "holdCabin",
+              "index": 1
+            },
+            {
+              "type": "place",
+              "id": "H",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 1,
+              "accepted": false
+            }
+          ],
+          "expected": {
+            "category": "geometry-rejection",
+            "reason": "overlap",
+            "blockingPiece": "H"
+          },
+          "recovery": [
+            {
+              "type": "turnCabin",
+              "index": 0
+            },
+            {
+              "type": "place",
+              "id": "C",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "type": "place",
+              "id": "B",
+              "x": 4,
+              "y": 0
+            }
+          ],
+          "note": "重型 H 竖着会占 C 的位置。转一次后再填入空腔，这时锁侧仍保留"
+        }
+      ],
+      "saveId": 30
+    }
+  ],
+  "isolated": []
+}

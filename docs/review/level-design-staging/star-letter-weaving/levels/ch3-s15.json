@@ -1,0 +1,428 @@
+{
+  "id": "signal:15",
+  "localId": "S15",
+  "title": "折弯之后，躲开内角",
+  "difficulty": "D3",
+  "rulesVersion": 1,
+  "levelVersion": 1,
+  "deck": {
+    "A": [
+      0,
+      1,
+      2,
+      0,
+      3,
+      2
+    ],
+    "B": [
+      1,
+      3,
+      0,
+      1,
+      3,
+      2
+    ],
+    "C": [
+      1,
+      5,
+      0,
+      1,
+      0,
+      1
+    ],
+    "D": [
+      1,
+      2,
+      1,
+      5,
+      3,
+      1
+    ],
+    "E": [
+      5,
+      3,
+      0,
+      1,
+      2,
+      1
+    ],
+    "F": [
+      3,
+      0,
+      1,
+      2,
+      1,
+      2
+    ],
+    "G": [
+      0,
+      2,
+      1,
+      2,
+      1,
+      4
+    ],
+    "H": [
+      0,
+      1,
+      3,
+      0,
+      0,
+      5
+    ],
+    "I": [
+      3,
+      0,
+      3,
+      4,
+      0,
+      2
+    ]
+  },
+  "initialPoses": {
+    "G": {
+      "x": 0,
+      "y": 0,
+      "r": 0
+    },
+    "H": {
+      "x": -3,
+      "y": 0,
+      "r": 1
+    },
+    "I": {
+      "x": -3,
+      "y": -3,
+      "r": 2
+    },
+    "A": {
+      "x": -3,
+      "y": -5,
+      "r": 1
+    }
+  },
+  "expectedTopology": "bent-chain",
+  "witness": [
+    {
+      "type": "rotate",
+      "id": "C"
+    },
+    {
+      "type": "place",
+      "id": "C",
+      "x": 0,
+      "y": -5
+    },
+    {
+      "type": "rotate",
+      "id": "D"
+    },
+    {
+      "type": "rotate",
+      "id": "D"
+    },
+    {
+      "type": "place",
+      "id": "D",
+      "x": 3,
+      "y": -5
+    },
+    {
+      "type": "rotate",
+      "id": "E"
+    },
+    {
+      "type": "rotate",
+      "id": "E"
+    },
+    {
+      "type": "place",
+      "id": "E",
+      "x": 5,
+      "y": -4
+    },
+    {
+      "type": "read"
+    }
+  ],
+  "extraReplays": [],
+  "counterexamples": [
+    {
+      "id": "main-seam-matches-but-extra-side-touches",
+      "actions": [
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": -5
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 3,
+          "y": -5
+        },
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 2,
+          "y": -7
+        },
+        {
+          "type": "read"
+        }
+      ],
+      "expected": {
+        "layer": "length",
+        "count": 7,
+        "badSeams": 1,
+        "connected": true,
+        "pair": [
+          "C",
+          "B"
+        ],
+        "contacts": 1,
+        "matches": 0
+      },
+      "recovery": [
+        {
+          "type": "return",
+          "id": "B"
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 5,
+          "y": -4
+        },
+        {
+          "type": "read"
+        }
+      ]
+    },
+    {
+      "id": "three-match-alignment-still-wrong",
+      "actions": [
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": -5
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 3,
+          "y": -5
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "x": 5,
+          "y": -5
+        },
+        {
+          "type": "read"
+        }
+      ],
+      "expected": {
+        "layer": "length",
+        "count": 7,
+        "badSeams": 1,
+        "connected": false,
+        "pair": [
+          "D",
+          "F"
+        ],
+        "contacts": 3,
+        "matches": 3
+      },
+      "recovery": [
+        {
+          "type": "return",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "rotate",
+          "id": "E"
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 5,
+          "y": -4
+        },
+        {
+          "type": "read"
+        }
+      ]
+    }
+  ],
+  "discards": [
+    {
+      "id": "F",
+      "role": "three-cell",
+      "pair": [
+        "D",
+        "F"
+      ],
+      "actions": [
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": -5
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 3,
+          "y": -5
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "x": 5,
+          "y": -5
+        }
+      ],
+      "contacts": 3,
+      "matches": 3
+    },
+    {
+      "id": "B",
+      "role": "side-seam",
+      "pair": [
+        "C",
+        "B"
+      ],
+      "actions": [
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": -5
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 3,
+          "y": -5
+        },
+        {
+          "type": "rotate",
+          "id": "B"
+        },
+        {
+          "type": "place",
+          "id": "B",
+          "x": 2,
+          "y": -7
+        }
+      ],
+      "contacts": 1,
+      "matches": 0,
+      "mainPair": [
+        "D",
+        "B"
+      ],
+      "mainContacts": 2,
+      "mainMatches": 2
+    }
+  ],
+  "opening": {
+    "anchorIds": null,
+    "authorFirstId": "C"
+  },
+  "hints": {
+    "observe": "沿新卡外轮廓检查它向里的一角。",
+    "relation": "错开一格可以保住目标两格，并留出邻卡净空。",
+    "action": "沿 D 的外侧接 E，避免折回中间的凹口。"
+  },
+  "evidence": {
+    "status": "candidate",
+    "solvability": "witness",
+    "necessity": "unproven",
+    "optimality": "unproven",
+    "humanPlaytest": "not-run",
+    "visual": "not-run"
+  },
+  "evidenceBoundary": "真实 Node 规则回放。最优、真人、视觉与 Godot 原生未验。",
+  "viewportCheck": {
+    "width": 320,
+    "height": 568,
+    "boardWidth": 280,
+    "boardHeight": 254,
+    "trayPageSize": 3,
+    "initialAnchorIds": [
+      "G",
+      "H",
+      "I",
+      "A"
+    ]
+  }
+}

@@ -57,7 +57,7 @@ LEATHER_EDGE = "#8e6a49"
 LEATHER_TEXT = "#f5ecd9"
 LEATHER_TEXT_DIS = "#9a8f82"
 
-ENAMEL_TEAL = "#1e4b4f"        # Riding-bottom-rim rotate button (matches packing enamel language)
+ENAMEL_TEAL = "#1e4b4f"        # Rotate button (matches packing enamel language)
 ENAMEL_BRASS = "#d2ad6d"
 ENAMEL_ICON = "#faf4e6"
 
@@ -198,29 +198,30 @@ def build_layout(puzzle, width, height, *, safe_bottom=34, signed_proof=False):
         back_touch = rect(4, nav_y, 44, 44)
         menu_touch = rect(56, nav_y, 44, 44)
         capsule = rect(231, 9, 67, 26)
-        goal = rect(12, 46, 296, 52)
-        thumb = rect(20, 50, 44, 44)
-        teach_skip = rect(208, 50, 44, 44)
-        teach_hide = rect(260, 50, 44, 44)
+        goal = rect(12, 44, 296, 44)
+        thumb = rect(20, 44, 44, 44)
+        teach_skip = rect(208, 44, 44, 44)
+        teach_hide = rect(260, 44, 44, 44)
 
-        board_y = 112
-        rim_pad = 8
+        board_y = 99
+        rim_pad = 5
         cells = {}
 
-        tray = rect(12, 361 + released, 296, 102)
-        plaque = rect(108, 352 + released, 104, 16)
-        page_box = rect(233, 366 + released, 61, 6)
-        slot_xs = (80, 160, 240)
-        slot_y = 403 + released
+        tray = rect(12, 344 + released, 296, 142)
+        plaque = rect(108, 328 + released, 104, 14)
+        page_box = rect(248, 363 + released, 45, 6)
+        slot_xs = (92, 160, 228)
+        slot_y = center(tray)[1]
         piece_unit = 41
-        grab_w, grab_h = 64, 46
-        rot_cy = 456 + released
+        grab_w, grab_h = 56, 44
+        rot_cy = 458 + released
+        rot_visual_cy = rot_cy
         rot_d = 28
-        note_box = rect(24, 437 + released, 272, 15)
+        note_box = rect(24, 424 + released, 272, 10)
 
-        bottom_bar = rect(12, 482 + released, 296, 52)
-        undo_btn = rect(20, 486 + released, 135, 44)
-        hint_btn = rect(165, 486 + released, 135, 44)
+        bottom_bar = rect(12, 489 + released, 296, 45)
+        undo_btn = rect(20, 490 + released, 135, 44)
+        hint_btn = rect(165, 490 + released, 135, 44)
 
         reveal_title = rect(22, 368 + released, 276, 30)
         skip_btn = rect(107, 416 + released, 106, 44)
@@ -241,20 +242,21 @@ def build_layout(puzzle, width, height, *, safe_bottom=34, signed_proof=False):
         rim_pad = 13
         cells = {2: 139, 3: 104, 4: 82}
 
-        tray = rect(20, 603, 350, 128)
-        plaque = rect(128, 593, 134, 20)
-        page_box = rect(291, 609, 66, 6)
-        slot_xs = (98, 195, 292)
-        slot_y = 664
+        tray = rect(20, 598, 350, 172)
+        plaque = rect(128, 578, 134, 20)
+        page_box = rect(310, 617, 45, 6)
+        slot_xs = (104, 195, 286)
+        slot_y = center(tray)[1]
         piece_unit = 62
         grab_w, grab_h = 78, 68
-        rot_cy = 728
+        rot_cy = 750
+        rot_visual_cy = rot_cy
         rot_d = 32
-        note_box = rect(36, 708, 318, 16)
+        note_box = rect(36, 711, 318, 12)
 
-        bottom_bar = rect(20, 756, 350, 56)
-        undo_btn = rect(30, 762, 159, 44)
-        hint_btn = rect(201, 762, 159, 44)
+        bottom_bar = rect(20, 776, 350, 56)
+        undo_btn = rect(30, 782, 159, 44)
+        hint_btn = rect(201, 782, 159, 44)
 
         reveal_title = rect(34, 624, 322, 34)
         skip_btn = rect(135, 678, 120, 44)
@@ -264,6 +266,8 @@ def build_layout(puzzle, width, height, *, safe_bottom=34, signed_proof=False):
     if signed_proof:
         # Keep the signed static plates reproducible after runtime geometry revisions.
         if small:
+            goal, thumb = rect(12, 46, 296, 52), rect(20, 50, 44, 44)
+            teach_skip, teach_hide = rect(208, 50, 44, 44), rect(260, 50, 44, 44)
             board_y, rim_pad, cells = 112, 4, {2: 76, 3: 57, 4: 46}
             tray, plaque, page_box = rect(12, 365, 296, 93), rect(108, 357, 104, 16), rect(266, 369, 36, 13)
             slot_xs, slot_y, piece_unit, grab_w, grab_h = (84, 160, 236), 402, 32, 56, 44
@@ -276,10 +280,15 @@ def build_layout(puzzle, width, height, *, safe_bottom=34, signed_proof=False):
             tray, plaque, page_box = rect(20, 612, 350, 118), rect(128, 602, 134, 20), rect(316, 618, 44, 15)
             slot_xs, slot_y, piece_unit, grab_w, grab_h = (103, 195, 287), 666, 48, 72, 64
             note_box = rect(36, 708, 318, 16)
+            rot_cy = 728
+            bottom_bar = rect(20, 756, 350, 56)
+            undo_btn, hint_btn = rect(30, 762, 159, 44), rect(201, 762, 159, 44)
+        rot_visual_cy = rot_cy
         cell = cells[puzzle["cols"]]
         plaque_gap = 10
     else:
-        plaque_gap = 7 if small else 10
+        note_box = rect(tray[0] + 12, bottom(tray) - (29 if small else 30), tray[2] - 24, 14)
+        plaque_gap = 4 if small else 10
         cell = min(cells.get(puzzle["cols"], (width - 42) // puzzle["cols"]),
                    (plaque[1] - plaque_gap - rim_pad - board_y) // puzzle["rows"])
     board_w = puzzle["cols"] * cell
@@ -289,8 +298,12 @@ def build_layout(puzzle, width, height, *, safe_bottom=34, signed_proof=False):
 
     slots = []
     rot_touches = []
+    grab_y = slot_y + (1 if small and not signed_proof else 0)
+    if not signed_proof:
+        rot_cy = grab_y - grab_h / 2 - 8 - 22
+        rot_visual_cy = rot_cy + (6 if small else 1.5)
     for sx in slot_xs:
-        slots.append(rect(sx - grab_w / 2.0, slot_y - grab_h / 2.0, grab_w, grab_h))
+        slots.append(rect(sx - grab_w / 2.0, grab_y - grab_h / 2.0, grab_w, grab_h))
         rot_touches.append(rect(sx - 22.0, rot_cy - 22.0, 44.0, 44.0))
 
     # Hard layout assertions (guarantee zero overlap and spec compliance)
@@ -305,16 +318,20 @@ def build_layout(puzzle, width, height, *, safe_bottom=34, signed_proof=False):
     # actual authored outlines through the EaseInOutCubic spin at 0.88 scale.
     max_tab_half = 0.70 * piece_unit
     assert (slot_y - max_tab_half) - bottom(plaque) >= 2.5, f"{width}: top tab too close to plaque"
-    assert (rot_cy - rot_d / 2.0) - (slot_y + max_tab_half) >= 4.5, f"{width}: bottom tab too close to rotate visual"
+    if signed_proof:
+        assert (rot_visual_cy - rot_d / 2.0) - (slot_y + max_tab_half) >= 4.5, f"{width}: bottom tab too close to rotate visual"
     for i in range(3):
         assert slots[i][2] >= 44 and slots[i][3] >= 44
         assert rot_touches[i][2] == 44 and rot_touches[i][3] == 44
-        assert rects_gap_y(slots[i], rot_touches[i]) >= 8.0, f"{width}: slot {i} touch collides with rotate touch"
+        assert rot_visual_cy - rot_d / 2 >= rot_touches[i][1]
+        assert rot_visual_cy + rot_d / 2 <= bottom(rot_touches[i])
+        assert max(rects_gap_y(slots[i], rot_touches[i]), rects_gap_y(rot_touches[i], slots[i]), rects_gap_x(rot_touches[i], slots[i]), rects_gap_x(slots[i], rot_touches[i])) >= 8.0, f"{width}: slot {i} touch collides with rotate touch"
         assert rects_gap_y(rot_touches[i], undo_btn) >= 8.0, f"{width}: rotate touch collides with bottom buttons"
         if i < 2:
             assert rects_gap_x(slots[i], slots[i + 1]) >= 8.0
-            assert rects_gap_x(rot_touches[i], slots[i + 1]) >= 8.0
-            assert rects_gap_x(slots[i], rot_touches[i + 1]) >= 8.0
+            if signed_proof:
+                assert rects_gap_x(rot_touches[i], slots[i + 1]) >= 8.0
+                assert rects_gap_x(slots[i], rot_touches[i + 1]) >= 8.0
     # Skip vs exit vertical separation (no same-spot misclick, >=8px gap!)
     assert rects_gap_y(skip_btn, exit_btn) >= 8.0, f"{width}: skip too close to exit button"
 
@@ -341,6 +358,7 @@ def build_layout(puzzle, width, height, *, safe_bottom=34, signed_proof=False):
         "piece_unit": piece_unit,
         "slots": slots,
         "rot_cy": rot_cy,
+        "rot_visual_cy": rot_visual_cy,
         "rot_d": rot_d,
         "rot_touches": rot_touches,
         "note_box": note_box,
@@ -352,6 +370,15 @@ def build_layout(puzzle, width, height, *, safe_bottom=34, signed_proof=False):
         "receipt": receipt,
         "exit_btn": exit_btn,
     }
+
+
+def rotate_visual_center_y(piece, layout):
+    """Keep a piece-bound face close to the largest of its four resting outlines."""
+    points = piece_path(piece)
+    span = max(max(p[axis] for p in points) - min(p[axis] for p in points) for axis in (0, 1))
+    upper_tip = center(layout["tray"])[1] - span * layout["piece_unit"] / 2
+    lower_edge = min(upper_tip - 4, layout["rot_cy"] + 22 - 1)
+    return lower_edge - layout["rot_d"] / 2
 
 
 class DraftRenderer:
@@ -382,6 +409,15 @@ class DraftRenderer:
                 dx, dy = -dy, dx
             out.append((cx + dx, cy + dy))
         return out
+
+    def paper_center_y(self, piece, unit, turn, tray):
+        """Centre the real rotated silhouette, including tabs, in the whole paper."""
+        outline = self.transform_outline(piece_path(piece), 0, 0, unit, turn)
+        top = min(y for _, y in outline)
+        bottom_edge = max(y for _, y in outline)
+        cy = center(tray)[1] - (top + bottom_edge) / 2
+        assert abs((top + cy + bottom_edge + cy) / 2 - center(tray)[1]) < .001
+        return cy
 
     def draw_piece(self, image, puzzle, piece, cx, cy, unit, turn=0, fill=None, outline="#8d7654", width=1, shadow=False):
         unit = int(round(unit))
@@ -454,7 +490,7 @@ class DraftRenderer:
         draw.rounded_rectangle(xy(L["capsule"]), radius=13, fill=CAPSULE_FILL, outline=CAPSULE_EDGE, width=1)
         draw_text(draw, "•••  ○", L["capsule"], 11, fill="#c9d6d8")
 
-    def draw_goal(self, image, state, puzzle, L, teaching=False):
+    def draw_goal(self, image, state, puzzle, L, teaching=False, feedback=None):
         draw = image.draw
         g = L["goal"]
         small = L["small"]
@@ -496,7 +532,7 @@ class DraftRenderer:
             text_w = prog_x - left_x - 6
             title = f"{puzzle['id']} · {puzzle['title']}"
             draw_text(draw, title, rect(left_x, g[1] + 6, text_w, 20), 13 if small else 16, fill=PAPER_INK, bold=True, align="left")
-            draw_text(draw, "拼合星图", rect(left_x, g[1] + 28, text_w, 18), 10 if small else 12, fill=PAPER_MUTED, align="left")
+            draw_text(draw, feedback or "拼合星图", rect(left_x, g[1] + 28, text_w, 18), 10 if small else 12, fill=PAPER_MUTED, align="left")
             draw.line((prog_x - 3, g[1] + 8, prog_x - 3, bottom(g) - 8), fill="#d4c6ae", width=1)
             draw_text(draw, "已拼合", rect(prog_x, g[1] + 6, prog_w, 13), 9 if small else 10, fill=PAPER_MUTED, kind="count")
             draw_text(draw, progress, rect(prog_x, g[1] + 20, prog_w, 28), 18 if small else 22, fill=PAPER_INK, kind="count")
@@ -575,25 +611,88 @@ class DraftRenderer:
             ry = pl[1] + pl[3] / 2.0
             draw.ellipse((rx - 1.8, ry - 1.8, rx + 1.8, ry + 1.8), fill=BRASS_MID)
 
-        # Page indicator (only when >1 page)
+        candidates = state["derived"]["candidateIds"]
+        page_ids = state["derived"]["pageIds"]
         page_count = state["derived"]["pageCount"]
-        if page_count > 1:
-            x, step, radius = (291, 8.5, 2.35) if small else (354, 10, 2.65)
-            y = tray[1] + (7.5 if small else 8.5)
-            if small and page_count == 7:
-                x -= 5
+        overflow = page_count > 1
+        dots = []
+        # All dots, including their full radius, sit on the light paper inset.
+        # Multi-page trays show these from entry; there is no learned state.
+        if overflow:
+            header = L["page_box"]
+            step, radius = 6, 2.25 if small else 2.65
+            dots_w = (page_count - 1) * step + radius * 2
+            assert dots_w <= header[2], "Maximum page count overflows the paper dot area"
             for idx in range(page_count):
-                cx = x - (page_count - idx - 1) * step
-                tint = ENAMEL_TEAL if idx + 1 == state["page"] else "#e2b680"
-                draw.ellipse((cx-radius, y-radius, cx+radius, y+radius), fill=tint, outline=BRASS_MID)
+                cx = right(tray) - (18 if small else 22) - (page_count - idx - 1) * step
+                cy = center(header)[1]
+                dot = rect(cx - radius, cy - radius, radius * 2, radius * 2)
+                paper = inset(tray, 5)
+                assert dot[0] >= paper[0] and dot[1] >= paper[1]
+                assert right(dot) <= right(paper) and bottom(dot) <= bottom(paper)
+                assert dot[0] - right(pl) >= 8, "Dot touches the title or its rivets"
+                assert L["slot_y"] - .70 * L["piece_unit"] - bottom(dot) >= 2, "Dot touches a protruding piece tab"
+                dots.append((cx, cy, radius))
+                active = idx + 1 == state["page"]
+                draw.ellipse(xy(dot), fill="#594429" if active else "#b09a77", outline="#594429" if active else "#8c7657", width=1)
+
+        # A single fitting group is centred; overflowing pages keep stable slots.
+        step = L["slot_xs"][1] - L["slot_xs"][0]
+        slot_xs = L["slot_xs"] if overflow else tuple(
+            center(tray)[0] + (idx - (len(page_ids) - 1) / 2) * step
+            for idx in range(len(page_ids))
+        )
+        if not overflow and page_ids:
+            assert abs((slot_xs[0] + slot_xs[-1]) / 2 - center(tray)[0]) < .01
+
+        # Reveal only genuine adjacent candidates, clipped inside the tray rim.
+        if overflow:
+            first = candidates.index(page_ids[0])
+            last = candidates.index(page_ids[-1])
+            neighbours = []
+            if first > 0:
+                neighbours.append((candidates[first - 1], tray[0] - 4))
+            if last + 1 < len(candidates):
+                neighbours.append((candidates[last + 1], right(tray) + 4))
+            layer = image.copy()
+            layer.draw = ImageDraw.Draw(layer)
+            visible_edges = []
+            for idx, pid in enumerate(page_ids):
+                piece = next(p for p in puzzle["pieces"] if p["id"] == pid)
+                points = self.transform_outline(piece_path(piece), slot_xs[idx], L["slot_y"], L["piece_unit"], state["turns"][pid])
+                visible_edges.extend(x for x, _ in points)
+            for pid, cx in neighbours:
+                piece = next(p for p in puzzle["pieces"] if p["id"] == pid)
+                points = self.transform_outline(piece_path(piece), cx, L["slot_y"], L["piece_unit"], state["turns"][pid])
+                left, right_edge = min(x for x, _ in points), max(x for x, _ in points)
+                if cx < center(tray)[0]:
+                    cx -= max(0, right_edge - (min(visible_edges) - 8))
+                else:
+                    cx += max(0, max(visible_edges) + 8 - left)
+                points = self.transform_outline(piece_path(piece), cx, L["slot_y"], L["piece_unit"], state["turns"][pid])
+                left, right_edge = min(x for x, _ in points), max(x for x, _ in points)
+                assert min(right(tray) - 5, right_edge) - max(tray[0] + 5, left) >= 3, "Neighbour must visibly peek inside the rim"
+                self.draw_piece(layer, puzzle, piece, cx, self.paper_center_y(piece, L["piece_unit"], state["turns"][pid], tray), L["piece_unit"], state["turns"][pid])
+            clip = (int(tray[0] + 5), int(tray[1] + 20), int(right(tray) - 5), int(bottom(tray) - 20))
+            image.paste(layer.crop(clip), clip[:2])
 
         selected_id = selected_override if selected_override is not None else state.get("selected")
         selected_idx = None
         for idx, pid in enumerate(state["derived"]["pageIds"]):
             piece = next(p for p in puzzle["pieces"] if p["id"] == pid)
-            cx, cy = L["slot_xs"][idx], L["slot_y"]
             turn = state["turns"][pid]
+            cx = slot_xs[idx]
+            cy = self.paper_center_y(piece, L["piece_unit"], turn, tray)
             is_sel = pid == selected_id
+            outline = self.transform_outline(piece_path(piece), cx, cy, L["piece_unit"], turn)
+            for dot_x, dot_y, radius in dots:
+                clearance = float("inf")
+                for (ax, ay), (bx, by) in zip(outline, outline[1:] + outline[:1]):
+                    dx, dy = bx - ax, by - ay
+                    length_sq = dx * dx + dy * dy
+                    t = max(0, min(1, ((dot_x - ax) * dx + (dot_y - ay) * dy) / length_sq)) if length_sq else 0
+                    clearance = min(clearance, math.hypot(dot_x - ax - t * dx, dot_y - ay - t * dy))
+                assert clearance - radius - (2.5 if is_sel else .5) >= 2, "Dot overlaps a piece outline or selection halo"
             if is_sel:
                 selected_idx = idx
                 # Contour-following warm copper halo (no tight rectangle clipping across tabs)
@@ -613,15 +712,34 @@ class DraftRenderer:
             )
 
         if selected_idx is not None:
-            # Riding-bottom-rim rotate button centered on selected slot
-            sx = L["slot_xs"][selected_idx]
-            self.draw_rotate_button(draw, sx, L["rot_cy"], L["rot_d"])
+            # Fixed slot anchor keeps all four orientations and repeated taps steady.
+            rotate_x = slot_xs[selected_idx]
+            rotate = rect(rotate_x - 22, L["rot_cy"] - 22, 44, 44)
+            piece = next(p for p in puzzle["pieces"] if p["id"] == selected_id)
+            self.draw_rotate_button(draw, rotate_x, rotate_visual_center_y(piece, L), L["rot_d"])
+            for idx, sx in enumerate(slot_xs):
+                slot = L["slots"][idx]
+                touch = rect(sx - slot[2] / 2, slot[1], slot[2], slot[3])
+                assert rects_gap_y(rotate, touch) >= 8
+                if show_touch_guides and idx == selected_idx:
+                    draw_dashed_rect(draw, touch, TOUCH_GUIDE, width=1)
+            assert rotate[1] >= bottom(L["plaque"])
             if show_touch_guides:
-                draw_dashed_rect(draw, L["slots"][selected_idx], TOUCH_GUIDE, width=1)
-                draw_dashed_rect(draw, L["rot_touches"][selected_idx], TOUCH_GUIDE, width=1)
-        else:
-            note = "看图案与边缘 · 横滑切换" if page_count > 1 else "看图案与边缘"
-            draw_text(draw, note, L["note_box"], 9 if small else 11, fill=PAPER_MUTED)
+                draw_dashed_rect(draw, rotate, TOUCH_GUIDE, width=1)
+        if not candidates:
+            return
+        note = "- 拖拼片入图框，横滑翻页 -" if overflow else "- 拖拼片入图框 -"
+        note_box = L["note_box"]
+        note_size = 11
+        text_left, text_top, text_right, text_bottom = get_font(note_size).getbbox(note)
+        glyph = rect(center(note_box)[0] - (text_right - text_left) / 2,
+                     center(note_box)[1] - (text_bottom - text_top) / 2,
+                     text_right - text_left, text_bottom - text_top)
+        assert 13 <= bottom(tray) - bottom(glyph) <= 18
+        assert glyph[1] - (center(tray)[1] + .70 * L["piece_unit"] + 2.5) >= 2
+        if selected_idx is not None:
+            assert rects_gap_y(rotate, glyph) >= 8, "Footer copy overlaps the top rotate hit target"
+        draw_text(draw, note, note_box, note_size, fill="#705238")
 
     def draw_bottom_bar(self, draw, L, undo_enabled=False, hint_enabled=True, show_touch_guides=False):
         small = L["small"]
@@ -686,13 +804,13 @@ class DraftRenderer:
         draw.rounded_rectangle(xy(ex), radius=9, fill=ENAMEL_TEAL, outline=ENAMEL_BRASS, width=2)
         draw_text(draw, btn_label, ex, 13 if small else 15, fill=ENAMEL_ICON, kind="journal")
 
-    def render_screen(self, state_id, size, *, teaching=False, selected_override=None, show_touch_guides=False, reference_modal=False, completion_mode=None):
+    def render_screen(self, state_id, size, *, teaching=False, selected_override=None, show_touch_guides=False, reference_modal=False, completion_mode=None, feedback=None):
         state = self.data["states"][state_id]
         puzzle = self.data["puzzles"][state["puzzle"]]
         L = build_layout(puzzle, size[0], size[1])
         img = self.make_desk_bg(size[0], size[1], L["safe_bottom"])
         self.draw_nav(img.draw, L)
-        self.draw_goal(img, state, puzzle, L, teaching=teaching)
+        self.draw_goal(img, state, puzzle, L, teaching=teaching, feedback=feedback)
         self.draw_board(img, state, puzzle, L, complete_glow=(completion_mode == "reveal"))
         if completion_mode is None:
             self.draw_tray(img, state, puzzle, L, selected_override=selected_override, show_touch_guides=show_touch_guides)
@@ -737,30 +855,45 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, help="Output directory for generated draft sheets")
     output = parser.parse_args().output or Path(tempfile.mkdtemp(prefix="star-chart-board-draft-"))
-    raw = subprocess.check_output(["node", str(EXPORTER)], cwd=str(ROOT))
+    raw = subprocess.check_output(["node", str(EXPORTER)], cwd=str(ROOT), timeout=30)
     data = json.loads(raw)
     r = DraftRenderer(data)
 
     interaction_rows = [
         (
-            "J01 · 首教、全屏制图台与顶部全图入口（3/6）",
+            "J01 · 三片全放得下：整组居中、右上无点；纸面常驻「- 拖拼片入图框 -」（3/6）",
             r.render_screen("teaching-j01", (320, 568), teaching=True),
             r.render_screen("teaching-j01", (390, 844), teaching=True),
         ),
         (
-            "J07 · 点中错向拼片，旋转钮骑托盘下沿固定锚定（青虚线为 44×44 触区，间距 ≥8px）",
+            "J04 · 多页首屏即有只读页点、真实邻片露头，下方操作提示常驻",
+            r.render_screen("j04-initial", (320, 568)),
+            r.render_screen("j04-initial", (390, 844)),
+        ),
+        (
+            "J21 · 最大七页：纸面右上圆点完整避边，第 2 点激活；双侧真实邻片露头",
+            r.render_screen("j21-swipe-two", (320, 568)),
+            r.render_screen("j21-swipe-two", (390, 844)),
+        ),
+        (
+            "J07 · 选中不移位：每片外轮廓对齐整张纸面中线，随片旋钮正上方固定（触区 ≥44px）",
             r.render_screen("j07-selected", (320, 568), show_touch_guides=True),
             r.render_screen("j07-selected", (390, 844), show_touch_guides=True),
         ),
         (
-            "J07 · 顺转归正（上下双凸榫极限态，旋转中 0.88× 微缩防扫框，钮位固定不跳）",
+            "J07 · 顺转归正：按新朝向实测凸耳上下外缘，仍对齐纸面中线，随片旋钮保持绑定",
             r.render_screen("j07-rotated", (320, 568), show_touch_guides=True),
             r.render_screen("j07-rotated", (390, 844), show_touch_guides=True),
         ),
         (
-            "J21 · 高容量末页第七点，两片从左填充，点第二片时旋钮与页点零冲突",
-            r.render_screen("j21-last", (320, 568), selected_override="J21-r3c2", show_touch_guides=True),
-            r.render_screen("j21-last", (390, 844), selected_override="J21-r3c2", show_touch_guides=True),
+            "J21 · 末页高凸边选中＋顶部纠错：拼片居中不动，旋钮正上方固定且无引线",
+            r.render_screen("j21-last", (320, 568), selected_override="J21-r3c2", show_touch_guides=True, feedback="方向不合"),
+            r.render_screen("j21-last", (390, 844), selected_override="J21-r3c2", show_touch_guides=True, feedback="方向不合"),
+        ),
+        (
+            "J07 · 右槽拼片选中：实形仍在纸面中线，旋钮正上方居中，说明与邻片不动",
+            r.render_screen("j07-selected", (320, 568), selected_override=data["states"]["j07-selected"]["derived"]["pageIds"][-1], show_touch_guides=True),
+            r.render_screen("j07-selected", (390, 844), selected_override=data["states"]["j07-selected"]["derived"]["pageIds"][-1], show_touch_guides=True),
         ),
         (
             "J04 · 查看全图弹窗（顶部缩略图触发，暗青压幕 + 黄铜画框 + 右上 44×44 收起）",
@@ -770,16 +903,16 @@ def main():
     ]
     compose_sheet(
         "拼合星图 · Godot 局内触区与布局",
-        "深青观星台制图台 · 木铜框 9/13 px · 大拼片 41/62 px · 旋转钮固定骑托盘底沿 · 触区 ≥44×44 且净距 ≥8 px",
+        "深青观星台制图台 · 木铜框 5/13 px · 大拼片 41/62 px · 拼片实形垂直居中 · 随片旋钮上置无引线 · 触区 ≥44×44 且净距 ≥8 px",
         interaction_rows,
         output / "interaction-lowfi.png",
     )
 
     completion_rows = [
         (
-            "J04 · 最后一片合法落位前（11/12，编辑态棋盘锚点锁定）",
-            r.render_screen("complete-before", (320, 568)),
-            r.render_screen("complete-before", (390, 844)),
+            "J04 · 最后一片选中不移位：实形居中、右上无点露边，随片旋钮避开说明（11/12）",
+            r.render_screen("complete-before", (320, 568), selected_override="J04-r3c0", show_touch_guides=True),
+            r.render_screen("complete-before", (390, 844), selected_override="J04-r3c0", show_touch_guides=True),
         ),
         (
             "J04 · 航图点亮演出中（12/12，完整画原位不动，「跳过」与返航按钮上下错位）",

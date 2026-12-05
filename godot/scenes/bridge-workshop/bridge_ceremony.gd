@@ -1,6 +1,6 @@
 extends Node
 ## BW-M-04: presentation only. The caller owns rules, persistence and routing.
-## All production time is advanced by the authored AnimationPlayer library.
+## Completion time uses the authored AnimationPlayer; entrance uses a short UI clock.
 ## View offsets are radians (angle), normalized tilt and a multiplicative zoom.
 signal changed
 signal finished
@@ -12,6 +12,22 @@ const CARD := {"A": 2.85, "B": 3.30, "C": 1.25}
 const CARD_SETTLE := .11
 const SEAL_FALL := .08
 const AUDIO_IDS := ["bridge_pickup", "bridge_rotate", "bridge_place", "bridge_reject", "bridge_layer", "bridge_truck_go", "bridge_skiff_go", "bridge_trial_fail", "bridge_cross_climax", "bridge_seal_stamp"]
+# Entrance never owns trial controls or mutates the attempt.
+var entrance_playing := false
+var entrance_time := 0.55
+var entrance_duration := 0.55
+var entrance_goal_shift := 0.0
+var entrance_alpha := 1.0
+var entrance_sweep := -1.0
+var entrance_upper := 0.0
+var entrance_lower := 0.0
+var entrance_preset_lift := 0.0
+var entrance_receipt_alpha := 0.0
+var entrance_receipt_shift := 0.0
+var _entrance_old_receipt := false
+var _entrance_slots := 0
+var _entrance_sampling := false
+var _entrance_cued := false
 var time := 0.0
 var tier := "A"
 var duration := 3.15
@@ -126,7 +142,23 @@ func start(kind: String, diagnosis: Dictionary, prior_view: float) -> void:
 		_refresh()
 	changed.emit()
 
+func restore_result(prior_view: float) -> void:
+	stop()
+	tier = "C"
+	duration = LENGTHS.C
+	_prior_view = prior_view
+	# No animation or cues are started when reopening a durable result.
+	time = duration
+	settled = true
+	_refresh()
+	changed.emit()
+
 func _process(delta: float) -> void:
+	if not _suspended and entrance_playing and not _entrance_sampling:
+		var before := entrance_time
+		entrance_time = minf(entrance_duration, entrance_time + delta)
+		_fire_entrance_cues(before, entrance_time)
+		_refresh_entrance()
 	if _suspended or _sampling:
 		return
 	if not reduced_motion and not _ambient_blocked:
@@ -221,6 +253,73 @@ func _refresh() -> void:
 			lower_progress = vehicle.progress
 	_update_fx()
 
+func start_entrance(slots: int, old_receipt := false) -> void:
+	stop()
+	entrance_time = 0.0
+	entrance_duration = .15 if reduced_motion else .55
+	entrance_playing = true
+	_entrance_slots = mini(slots, 3)
+	_entrance_old_receipt = old_receipt
+	_entrance_cued = false
+	_refresh_entrance()
+	if not _suspended:
+		_fire_entrance_cues(-.01, 0.0)
+	changed.emit()
+
+func finish_entrance() -> void:
+	entrance_time = entrance_duration
+	entrance_playing = false
+	_entrance_sampling = false
+	_refresh_entrance()
+
+func sample_entrance(seconds: float) -> void:
+	# Deterministic native capture/test clock; never emits sound.
+	_entrance_sampling = true
+	stop_audio()
+	entrance_time = clampf(seconds, 0.0, entrance_duration)
+	entrance_playing = entrance_time < entrance_duration
+	_refresh_entrance()
+	changed.emit()
+
+func _refresh_entrance() -> void:
+	entrance_playing = entrance_playing and entrance_time < entrance_duration
+	var receipt_end := (.06 if reduced_motion else .12) if _entrance_old_receipt else 0.0
+	var fade_end := .15 if reduced_motion else receipt_end + .08
+	entrance_alpha = smoothstep(receipt_end, fade_end, entrance_time) if entrance_playing else 1.0
+	entrance_goal_shift = -6.0 * pow(1.0 - clampf(entrance_time / .24, 0, 1), 3.0)
+	entrance_sweep = clampf(entrance_time / .24, 0, 1) if entrance_playing and not reduced_motion and entrance_time < .24 else -1.0
+	entrance_upper = sin(PI * clampf((entrance_time - .10) / .20, 0, 1)) if entrance_playing and not reduced_motion else 0.0
+	entrance_lower = sin(PI * clampf((entrance_time - .18) / .20, 0, 1)) if entrance_playing and not reduced_motion else 0.0
+	entrance_preset_lift = 8.0 * (1.0 - smoothstep(.10, .30, entrance_time)) if entrance_playing and not reduced_motion else 0.0
+	entrance_receipt_alpha = 1.0 - smoothstep(0, receipt_end, entrance_time) if entrance_playing and _entrance_old_receipt else 0.0
+	entrance_receipt_shift = 0.0 if reduced_motion else -5.0 * smoothstep(0, .12, entrance_time)
+	if reduced_motion or not entrance_playing:
+		entrance_goal_shift = 0.0
+
+func entrance_tray(index: int) -> Dictionary:
+	if not entrance_playing:
+		return {"alpha":1.0, "shift":0.0}
+	if reduced_motion:
+		return {"alpha":entrance_alpha, "shift":0.0}
+	var phase := clampf((entrance_time - .20 - index * .07) / .18, 0, 1)
+	var shift := 10.0 * pow(1.0 - phase, 3) - 1.0 * sin(PI * phase)
+	return {"alpha":smoothstep(0, .65, phase), "shift":shift}
+
+func _fire_entrance_cues(before: float, after: float) -> void:
+	if _entrance_sampling or _suspended:
+		return
+	if not _entrance_cued:
+		_entrance_cued = true
+		sfx("bridge_layer", -8.0)
+	if reduced_motion:
+		return
+	# One quiet slot tick per visible piece; a late frame coalesces the ticks.
+	for index in range(_entrance_slots - 1, -1, -1):
+		var at := .20 + index * .07
+		if at > before and at <= after:
+			sfx("bridge_place", -18.0)
+			break
+
 func climax_time() -> float:
 	return .62 if tier == "C" else 2.05
 
@@ -300,17 +399,20 @@ func _fire_cues(before: float, after: float) -> void:
 		if float(cue.time) > before and float(cue.time) <= after + .000001:
 			sfx(cue.id)
 
-func sfx(id: String) -> void:
-	if not sound_enabled or reduced_motion or _suspended or _sampling:
+func sfx(id: String, volume_db := 0.0) -> void:
+	if not sound_enabled or _suspended or _sampling:
 		return
 	if not id.begins_with("bridge_"):
 		id = "bridge_" + id
+	if reduced_motion and id not in ["bridge_pickup", "bridge_rotate", "bridge_place", "bridge_reject", "bridge_layer"]:
+		return
 	if not _streams.has(id) or _voices.is_empty():
 		return
 	var voice := _voices[_voice_index % _voices.size()]
 	_voice_index += 1
 	voice.stop()
 	voice.stream = _streams[id]
+	voice.volume_db = volume_db
 	voice.play()
 	cue_played.emit(id)
 
@@ -347,6 +449,7 @@ func _settle(natural: bool) -> void:
 		finished.emit()
 
 func stop() -> void:
+	finish_entrance()
 	if player != null:
 		player.stop()
 	stop_audio()
@@ -362,7 +465,11 @@ func stop() -> void:
 	_refresh()
 
 func set_reduced_motion(value: bool) -> void:
+	if value and not reduced_motion and entrance_playing:
+		entrance_duration = .15
+		entrance_time = minf(entrance_time, entrance_duration)
 	reduced_motion = value
+	_refresh_entrance()
 	if value:
 		stop_audio()
 		if playing or skipped:
@@ -377,6 +484,13 @@ func set_suspended(value: bool) -> void:
 		stop_audio()
 	elif playing or skipped:
 		_settle(false)
+	# Boot prepares begin() while the old board is hidden/suspended. Preserve a
+	# not-yet-started entrance; returning from background settles a started one.
+	elif entrance_playing:
+		if entrance_time > 0.0:
+			finish_entrance()
+		elif not _entrance_sampling:
+			_fire_entrance_cues(-.01, 0.0)
 	_refresh()
 
 func set_sound_enabled(value: bool) -> void:
@@ -450,7 +564,7 @@ func _update_fx() -> void:
 		layer.material.set_shader_parameter("clock", time if _sampling or playing else ambient_time)
 	_theatre.visible = dusk > .001 and not _suspended
 	_theatre.material.set_shader_parameter("strength", dusk)
-	_burst.visible = playing and not failed and not reduced_motion and not _suspended
+	_burst.visible = playing and not failed and not reduced_motion and not _suspended and (_ring > 0.001 or _rays > 0.001)
 	_burst.material.set_shader_parameter("safe_bottom", _stage_safe_bottom)
 	_burst.material.set_shader_parameter("age", time - climax_time())
 	_burst.material.set_shader_parameter("ring_alpha", _ring)
@@ -528,8 +642,13 @@ func paint_vehicle_trail(canvas: CanvasItem, head: Vector2, heading: Vector2, ki
 	arrays[Mesh.ARRAY_COLOR] = colors
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh: ArrayMesh = _trail_meshes[kind]
-	mesh.clear_surfaces()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, Mesh.ARRAY_FLAG_USE_2D_VERTICES)
+	if mesh.get_surface_count() == 0:
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, Mesh.ARRAY_FLAG_USE_2D_VERTICES)
+	else:
+		# Topology and index count are fixed. Update only the existing vertex/color
+		# buffers instead of clearing and relinking the same surface every frame.
+		mesh.surface_update_vertex_region(0, 0, vertices.to_byte_array())
+		mesh.surface_update_attribute_region(0, 0, colors.to_byte_array())
 	canvas.draw_mesh(mesh, null)
 	for i in 4:
 		var at := head - tangent * (7 + i * 6) + normal * sin(time * 9 + i) * (2 + i)

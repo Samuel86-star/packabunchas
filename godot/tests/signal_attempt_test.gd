@@ -2,8 +2,8 @@ extends SceneTree
 
 const Attempt := preload("res://scenes/star-letter-weaving/signal_attempt.gd")
 var failures: Array[String] = []
-var fixture := "/tmp/signal-attempt-%d.cfg" % OS.get_process_id()
-var catalog: Dictionary
+var fixture_dir := "/tmp/signal-attempt-%d" % OS.get_process_id()
+var catalog: Array = []
 
 
 func _initialize() -> void:
@@ -15,127 +15,252 @@ func check(value: bool, message: String) -> void:
 		failures.append(message)
 
 
-func place(attempt, id: String, x: int, y: int) -> bool:
-	return attempt.act({"type": "place", "id": id, "x": x, "y": y})
+func _actions(a, actions: Array) -> void:
+	for action in actions:
+		if action.type == "read":
+			a.read()
+		else:
+			check(a.act(a._native_action(action)), "%s accepts %s" % [a.level.localId, str(action)])
 
 
 func _run() -> void:
-	var args := OS.get_cmdline_user_args()
-	if args.is_empty():
-		catalog = (load("res://assets/signal-play/s01.tres") as JSON).data
-	else:
-		catalog = JSON.parse_string(FileAccess.get_file_as_string(args[0]))
+	DirAccess.make_dir_recursive_absolute(fixture_dir)
+	catalog = Attempt.levels()
+	check(catalog.size() == 30, "S01–S30 are public")
+	var fixtures: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/stage1-signal.json"))
+	for level in catalog:
+		var matches: Array = fixtures.levels.filter(func(f): return int(f.id) == int(level.number))
+		check(matches.size() == 1, "One audit fixture per public level")
+		if not matches.is_empty():
+			_replay(level, matches[0])
+	for isolated in fixtures.get("isolated", []):
+		_replay(isolated.level, isolated.fixture)
 	_geometry()
-	_diagnostics()
 	_progress()
+	_legacy_unsigned_restart()
 	_corruption()
-	DirAccess.remove_absolute(fixture)
+	_hint_continuations()
 	for failure in failures:
 		print("FAIL: ", failure)
 	if failures.is_empty():
-		print("PASS: S01 geometry, mixed diagnostics, witness, undo/resume, first-clear receipts, save corruption/failure/stale protection")
-	quit(0 if failures.is_empty() else 1)
+		print("PASS: S01–30 witnesses/counterexamples/recovery, topology alternatives, initial turns/signatures, persisted clears, receipt retry, undo/resume and stale/corrupt protection")
+	quit(int(not failures.is_empty()))
+
+
+func _replay(level: Dictionary, audit: Dictionary) -> void:
+	var path := fixture_dir.path_join("level-%s.cfg" % level.localId)
+	var a := Attempt.new(path, level)
+	if level.localId == "S20":
+		check(a.state.camera.y == -5, "S20 initial framing includes negative-y cards")
+	for id in level.get("initialTurns", {}):
+		check(a.state.turns[id] == int(level.initialTurns[id]), "%s preserves initial turn %s" % [level.localId, id])
+	if level.localId in ["S02", "S25", "S28"]:
+		var changed := level.duplicate(true)
+		changed.initialTurns = {}
+		check(Attempt.new("", changed)._signature != a._signature, "%s initial turns are signed" % level.localId)
+	var annotated := level.duplicate(true)
+	annotated.expectedTopology = "not-a-victory-condition"
+	check(Attempt.new("", annotated)._signature == a._signature, "%s audit topology is not a rule signature" % level.localId)
+	_actions(a, audit.witness)
+	check(a.inspect().ok and a.persisted_clear, "%s witness is durable" % level.localId)
+	check(Attempt.new(path, level).persisted_clear, "%s completed save restores" % level.localId)
+	_check_pending_restart(a, path, "%s durable unsigned clear" % level.localId)
+	for replay in audit.get("extraReplays", []):
+		var extra := Attempt.new("", level)
+		_actions(extra, replay.actions)
+		check(extra.inspect().ok, "%s extra solution %s" % [level.localId, replay.id])
+		if level.localId == "S30":
+			check(a.inspect().edges.size() == 6 and extra.inspect().edges.size() == 7
+				and a.state.poses.keys().all(func(id): return extra.state.poses.has(id)), "S30 accepts tree and ring for the same seven cards")
+	for example in audit.get("counterexamples", []):
+		var rejected := Attempt.new("", level)
+		_actions(rejected, example.actions)
+		var report: Dictionary = rejected.inspect()
+		check(not report.ok and not rejected.cleared, "%s rejects %s" % [level.localId, example.id])
+		var expected: Dictionary = example.expected
+		check(report.count == int(expected.count) and report.bad.size() == int(expected.badSeams) and report.connected == expected.connected,
+			"%s diagnostic count, bad seams and connection: %s" % [level.localId, example.id])
+		var kind := str(expected.layer)
+		check(rejected.feedback(report).kind == ({"symbol": "symbols", "quantity": "count"}.get(kind, kind)), "%s diagnostic priority: %s" % [level.localId, example.id])
+		if expected.has("pair"):
+			var pair: Array = expected.pair
+			var edges: Array = report.edges.filter(func(e): return e.a in pair and e.b in pair)
+			check(edges.size() == 1 and edges[0].contacts.size() == int(expected.contacts)
+				and edges[0].contacts.filter(func(c): return c.match).size() == int(expected.matches), "Both actual contact symbols are checked")
+		_actions(rejected, example.get("recovery", []))
+		check(rejected.inspect().ok, "%s counterexample recovers: %s" % [level.localId, example.id])
 
 
 func _geometry() -> void:
-	var a := Attempt.new("", catalog)
-	check(a.inspect().count == 4 and a.inspect().bad.is_empty(), "Authored four-card initial chain")
-	check(a.shape("E", 1) == [{"x": 2, "y": 0, "v": 1}, {"x": 2, "y": 1, "v": 4}, {"x": 1, "y": 0, "v": 2}, {"x": 1, "y": 1, "v": 0}, {"x": 0, "y": 0, "v": 3}, {"x": 0, "y": 1, "v": 5}], "Rotate all six actual symbols clockwise")
+	var a := Attempt.new("", catalog[0])
 	var before: Dictionary = a.state.duplicate(true)
-	check(not place(a, "E", 0, 0) and a.state == before and a.history.is_empty(), "Overlap preserves committed board/history")
-	check(place(a, "E", -100, -100), "Negative offscreen coordinates remain valid")
+	check(not a.act({"type": "place", "id": "E", "x": 0, "y": 0}) and a.state == before and a.history.is_empty(), "Overlap preserves board and history")
+	check(a.act({"type": "place", "id": "E", "x": -100, "y": -100}), "Negative offscreen coordinates are legal")
 	check(a.act({"type": "rotate", "id": "E"}), "Placed card rotates")
-	check(a.act({"type": "return", "id": "E"}) and a.state.turns.E == 1, "Return preserves orientation")
-	check(a.undo() and a.state.poses.E.r == 1, "Undo restores returned card")
-	var blocked := Attempt.new("", catalog)
-	check(place(blocked, "E", 2, 0), "Adjacent card may have mismatching seam")
-	var size: int = blocked.history.size()
-	check(not blocked.act({"type": "rotate", "id": "A"}) and blocked.history.size() == size and blocked.state.turns.A == 0, "Blocked rotation preserves history/turn")
-	check(a._valid_state(a.state), "Actions maintain valid native state")
-
-
-func _diagnostics() -> void:
-	var a := Attempt.new("", catalog)
-	check(place(a, "H", 0, 12), "Formal one-symbol counterexample placement")
-	var report: Dictionary = a.inspect()
-	check(report.bad.size() == 1 and report.bad[0].contacts.size() == 2 and report.bad[0].contacts.filter(func(c): return c.match).size() == 1, "Counterexample compares both contact symbols")
-	check(a.read().kind == "count", "Count outranks symbol defect")
-	check(place(a, "E", 20, 20) and place(a, "F", 30, 30), "Seven mixed cards")
-	check(a.read().kind == "symbols", "Symbols outrank disconnected groups")
-	check(place(a, "F", 22, 20), "Add three-contact E/F defect after earlier D/H symbol defect")
-	check(a.read().kind == "length", "Contact length outranks earlier symbol mismatch")
-	check(a.act({"type": "return", "id": "H"}) and place(a, "G", 40, 40), "Remove symbol defect")
-	check(place(a, "F", 30, 30) and a.read().kind == "groups", "Seven cards with no bad seam still need connection")
-	check(place(a, "H", 50, 50) and a.read().message == "收回 1 张", "More than seven is rejected")
-
-
-func _solve(a) -> void:
-	for action in catalog.witness:
-		if action.type != "read":
-			check(place(a, action.id, int(action.x), int(action.y)), "Formal witness " + action.id)
+	check(a.act({"type": "return", "id": "E"}) and a.state.turns.E == 1, "Return preserves rotation")
+	check(a.undo() and a.state.poses.E.r == 1, "Undo restores complete card state")
+	check(a._valid_state(a.state), "Geometry actions preserve state contract")
+	check(a.shape("E", 1) == [{"x": 2, "y": 0, "v": 1}, {"x": 2, "y": 1, "v": 2}, {"x": 1, "y": 0, "v": 4}, {"x": 1, "y": 1, "v": 0}, {"x": 0, "y": 0, "v": 0}, {"x": 0, "y": 1, "v": 4}], "Clockwise rotation moves all six authored symbols")
 
 
 func _progress() -> void:
-	var a := Attempt.new(fixture, catalog)
+	var base := fixture_dir.path_join("multi")
+	var path := base + ".s01.cfg"
+	var a = Attempt.open(base, 1)
 	a.set_tutorial_step(2)
 	a.mark_assisted()
-	check(place(a, "E", 0, 12), "Save first move")
-	check(a.act({"type": "pan", "dx": -3, "dy": 7}), "Save viewport")
-	var resumed := Attempt.new(fixture, catalog)
-	check(resumed.started and resumed.state == a.state and resumed.history.size() == 1 and resumed.tutorial_step == 2 and resumed.assisted, "Resume pose, history, viewport, tutorial and assistance")
-	check(resumed.undo() and resumed.state.camera == {"x": -3, "y": 7} and resumed.tutorial_step == 2, "Undo preserves viewport and tutorial")
-	_solve(resumed)
-	check(not resumed.cleared and resumed.inspect().ok, "Seven valid cards await explicit read")
-	check(resumed.read().firstClear and resumed.letter_pending and resumed.cleared, "First clear committed at read")
-	check(not resumed.read().firstClear, "Repeated read does not repeat first clear")
-	var saved := Attempt.new(fixture, catalog)
-	check(saved.letter_pending and saved.cleared and saved.inspect().ok, "Interrupted success resumes pending letter")
-	var receipt: Dictionary = saved.close_letter()
-	check(receipt.firstClear and receipt.station == "signal" and receipt == saved.close_letter(), "Repeated close returns same receipt")
-	var route := Attempt.new(fixture, catalog)
-	check(route.consume_receipt(receipt.completionId) and not route.consume_receipt(receipt.completionId), "Receipt consumes exactly once")
-	check(not Attempt.new(fixture, catalog).consume_receipt(receipt.completionId), "Receipt consumption survives restart")
-	route.restart()
-	_solve(route)
-	check(not route.read().firstClear and route.completion_id == receipt.completionId, "Replay retains completion identity without first-clear grant")
-	check(not route.close_letter().firstClear, "Replay receipt has no first-clear effect")
-	var stale := Attempt.new(fixture, catalog)
-	route.restart()
-	var bytes := FileAccess.get_file_as_bytes(fixture)
+	a.act({"type": "place", "id": "E", "x": 0, "y": 12})
+	a.act({"type": "pan", "dx": -3, "dy": 7})
+	var confirmed_file: ConfigFile = a._disk_file
+	check(a._save() and a._disk_file == confirmed_file and a._confirmed_previous._revision == a._revision,
+		"Unchanged signal bytes reuse the parsed file and detached confirmed previous state")
+	var resumed = Attempt.open(base, 1)
+	check(resumed.state == a.state and resumed.tutorial_step == 2 and resumed.assisted, "Resume geometry, camera and help")
+	check(resumed.undo() and resumed.state.camera == {"x": -3, "y": 7}, "Undo preserves camera")
+	_actions(resumed, catalog[0].hintActions)
+	check(resumed.solved and not resumed.cleared and not resumed.persisted_clear, "Valid geometry alone does not unlock")
+	var bytes := FileAccess.get_file_as_bytes(path)
+	DirAccess.make_dir_absolute(path + ".tmp")
+	var result: Dictionary = resumed.read()
+	var identity: String = resumed.completion_id
+	check(resumed.cleared and not resumed.persisted_clear and not result.firstClear and not result.saved, "Failed first-clear write leaves only a local solved result")
+	_check_pending_restart(resumed, path, "failed first-clear save")
+	check(resumed.close_letter().is_empty() and resumed.letter_pending and not resumed.consume_receipt(identity), "Failed save cannot issue or consume a receipt")
+	check(bytes == FileAccess.get_file_as_bytes(path) and not Attempt.open(base, 1).persisted_clear, "Failure preserves durable bytes")
+	DirAccess.remove_absolute(path + ".tmp")
+	var receipt: Dictionary = resumed.close_letter()
+	check(resumed.persisted_clear and receipt.get("completionId") == identity and receipt.get("firstClear", false), "Retry persists the original completion identity")
+	check(resumed.return_receipt() == receipt, "Ready receipt has a public, non-writing identity check")
+	_check_pending_restart(resumed, path, "closed but unsigned letter")
+	check(Attempt.open(base, 1).persisted_clear and not Attempt.open(base, 2).started, "Per-level saves isolate neighboring progress")
+	DirAccess.make_dir_absolute(path + ".tmp")
+	check(not resumed.consume_receipt(identity) and not resumed.receipt_consumed, "Consumption write failure rolls back")
+	var revision: int = resumed._revision
+	check(resumed.close_letter() == receipt and resumed._revision == revision,
+		"Receipt retry reuses the already durable close without another write")
+	_check_pending_restart(resumed, path, "receipt write failure")
+	DirAccess.remove_absolute(path + ".tmp")
+	var recovery = Attempt.open(base, 1)
+	check(recovery.return_receipt() == receipt, "Cold start retains the same unsigned receipt")
+	_check_pending_restart(recovery, path, "cold-start unsigned letter")
+	check(recovery.consume_receipt(identity) and not recovery.consume_receipt(identity), "Recovered receipt consumes once")
+	check(not Attempt.open(base, 1).consume_receipt(identity), "Consumption remains durable after restart")
+	check(recovery.restart(), "Signed receipt permits normal replay")
+	check(recovery.return_receipt().is_empty(), "Editing a signed replay cannot submit the old result receipt")
+	_actions(recovery, catalog[0].hintActions)
+	check(not recovery.read().firstClear and recovery.completion_id == identity and recovery.persisted_clear, "Replay retains durable first clear")
+	var stale = Attempt.open(base, 1)
+	var replay: Dictionary = recovery.close_letter()
+	check(not replay.firstClear and replay.completionId == identity and replay == recovery.return_receipt(),
+		"Signed replay returns a valid non-first-clear receipt with the original ID")
+	recovery.restart()
+	bytes = FileAccess.get_file_as_bytes(path)
 	stale.restart()
-	check(not stale.save_ok and bytes == FileAccess.get_file_as_bytes(fixture), "Stale instance cannot overwrite newer progress")
-	check(DirAccess.make_dir_absolute(fixture + ".tmp") == OK, "Create failing write fixture")
-	check(place(route, "E", 0, 12) and not route.save_ok and bytes == FileAccess.get_file_as_bytes(fixture), "Failed atomic save retains previous bytes and allows play")
-	DirAccess.remove_absolute(fixture + ".tmp")
-	# Capped histories retain a valid truncated chain after repeated undo/save.
-	DirAccess.remove_absolute(fixture)
-	var capped := Attempt.new(fixture, catalog)
+	check(not stale.save_ok and bytes == FileAccess.get_file_as_bytes(path), "Stale scene cannot erase newer receipt")
+	var cap := Attempt.new(fixture_dir.path_join("capped.cfg"), catalog[0])
 	for i in 105:
-		check(capped.act({"type": "rotate", "id": "I"}), "Capped-history rotation")
-	var cap_resume := Attempt.new(fixture, catalog)
-	check(cap_resume.started and cap_resume.history.size() == 100 and cap_resume.undo(), "Capped history restores and undoes")
+		cap.act({"type": "rotate", "id": "A"})
+	var cap_resume := Attempt.new(cap._path, catalog[0])
+	check(cap_resume.history.size() == 100 and cap_resume.undo(), "Capped undo history restores")
+
+
+func _check_pending_restart(attempt, path: String, phase: String) -> void:
+	var state: Dictionary = attempt.state.duplicate(true)
+	var history: Array = attempt.history.duplicate(true)
+	var identity: String = attempt.completion_id
+	var pending: bool = attempt.letter_pending
+	var bytes := FileAccess.get_file_as_bytes(path)
+	check(not attempt.restart() and not attempt.undo()
+		and not attempt.act({"type": "rotate", "id": "A"}), phase + " cannot bypass signing through restart or edit")
+	check(attempt.state == state and attempt.history == history and attempt.completion_id == identity
+		and attempt.letter_pending == pending and FileAccess.get_file_as_bytes(path) == bytes,
+		phase + " preserves the solution, history, completion identity and durable bytes")
+
+
+func _legacy_unsigned_restart() -> void:
+	var path := fixture_dir.path_join("unsigned-legacy-restart.cfg")
+	var original := Attempt.new(path, catalog[0])
+	_actions(original, catalog[0].hintActions)
+	original.read()
+	var receipt: Dictionary = original.close_letter()
+	var file := ConfigFile.new()
+	file.load(path)
+	var record: Dictionary = file.get_value(Attempt.SECTION, "attempt")
+	# Previous builds allowed restart after clearing but before consumption.
+	record.state = original._initial()
+	record.history = []
+	record.truncated = false
+	file.set_value(Attempt.SECTION, "attempt", record)
+	file.save(path)
+	var bytes := FileAccess.get_file_as_bytes(path)
+	var recovered := Attempt.new(path, catalog[0])
+	check(recovered.save_ok and recovered.inspect().ok and recovered.state == original.state
+		and recovered.return_receipt() == receipt and FileAccess.get_file_as_bytes(path) == bytes,
+		"Older unsigned replay restores the proven result and original ID without eager disk mutation")
+	_check_pending_restart(recovered, path, "older unsigned replay")
+	check(recovered.consume_receipt(receipt.completionId), "Older unsigned replay can sign its original receipt")
+	var signed := Attempt.new(path, catalog[0])
+	check(signed.receipt_consumed and signed.completion_id == receipt.completionId and signed.restart(),
+		"Recovered legacy receipt remains valid after cold start and permits replay")
 
 
 func _corruption() -> void:
-	var original := FileAccess.get_file_as_bytes(fixture)
-	for kind in ["pose", "history", "camera", "report", "victory", "type"]:
+	var path := fixture_dir.path_join("corruption.cfg")
+	var a := Attempt.new(path, catalog[0])
+	a.act({"type": "rotate", "id": "A"})
+	var original := FileAccess.get_file_as_bytes(path)
+	for kind in ["pose", "history", "camera", "report", "victory", "signature", "legacy"]:
 		var file := ConfigFile.new()
-		file.load(fixture)
+		file.load(path)
 		var data: Dictionary = file.get_value(Attempt.SECTION, "attempt")
 		match kind:
-			"pose": data.state.poses.B = data.state.poses.A.duplicate()
+			"pose": data.state.poses.B = data.state.poses.H.duplicate()
 			"history": data.history[0].turns.A = 3
 			"camera": data.state.camera.x = "invalid"
 			"report": data.state.report = {"ok": true}
 			"victory": data.cleared = true
-			"type": data.state.poses.A = {"x": 0, "y": 0, "r": "zero"}
+			"signature": data.signature = "wrong"
+			"legacy": data.version = 1
 		file.set_value(Attempt.SECTION, "attempt", data)
-		file.save(fixture)
-		var bytes := FileAccess.get_file_as_bytes(fixture)
-		var rejected := Attempt.new(fixture, catalog)
-		check(not rejected.started and not rejected.save_ok, "Reject corrupted " + kind)
+		file.save(path)
+		var bytes := FileAccess.get_file_as_bytes(path)
+		var rejected := Attempt.new(path, catalog[0])
+		check(not rejected.started and not rejected.save_ok and not rejected.persisted_clear, "Reject corrupted " + kind)
 		rejected.restart()
-		check(bytes == FileAccess.get_file_as_bytes(fixture), "Preserve corrupted " + kind)
-		var writer := FileAccess.open(fixture, FileAccess.WRITE)
+		check(bytes == FileAccess.get_file_as_bytes(path), "Preserve corrupted " + kind)
+		var writer := FileAccess.open(path, FileAccess.WRITE)
 		writer.store_buffer(original)
 		writer.close()
+	for missing in ["[unrelated]\nvalue=1\n", "[signal]\n"]:
+		var broken_path := fixture_dir.path_join("missing-section.cfg")
+		var missing_writer := FileAccess.open(broken_path, FileAccess.WRITE)
+		missing_writer.store_string(missing)
+		missing_writer.close()
+		var rejected := Attempt.new(broken_path, catalog[0])
+		check(not rejected.save_ok and not rejected.started, "Missing save section/key is read-only")
+		rejected.restart()
+		check(FileAccess.get_file_as_string(broken_path) == missing, "Missing save section/key bytes are preserved")
+	var changed: Dictionary = catalog[0].duplicate(true)
+	changed.title = "文案更正"
+	check(Attempt.new(path, changed).started, "Copy does not invalidate a geometry signature")
+	changed.initialTurns = {"A": 1}
+	check(not Attempt.new(path, changed).started, "Initial turns are part of the signature")
+	var legacy_path := fixture_dir.path_join("signal-s01.cfg")
+	var writer := FileAccess.open(legacy_path, FileAccess.WRITE)
+	writer.store_string("legacy original bytes")
+	writer.close()
+	Attempt.open(fixture_dir.path_join("signal-weaving"), 1).restart()
+	check(FileAccess.get_file_as_string(legacy_path) == "legacy original bytes", "New S01 never reads or changes the old path")
+
+
+func _hint_continuations() -> void:
+	for level in catalog:
+		var a := Attempt.new("", level)
+		for step in level.hintActions:
+			var hint: Dictionary = a.verified_hint()
+			check(hint == a._native_action(step), "%s hint preserves every action including turns" % level.localId)
+			check(a.act(hint), "%s verified hint applies" % level.localId)
+		check(a.inspect().ok and a.verified_hint().is_empty(), "Hints end at a true solution")
+	var deviated := Attempt.new("", catalog[1])
+	deviated.act({"type": "place", "id": "F", "x": 100, "y": 100})
+	check(deviated.verified_hint().is_empty(), "Never expose an authored action on an unverified current layout")

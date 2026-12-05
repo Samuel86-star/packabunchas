@@ -1,0 +1,485 @@
+{
+  "version": 1,
+  "chapterId": 2,
+  "difficulty": "D4",
+  "optimal": "unproven",
+  "instruction": "让所有伙伴登船。",
+  "width": 5,
+  "height": 4,
+  "cabin": {
+    "x": 1,
+    "y": 0,
+    "size": 3
+  },
+  "id": 12,
+  "localId": "P12",
+  "title": "会搬家的装载口",
+  "board": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      4,
+      2
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      3
+    ],
+    [
+      4,
+      3
+    ]
+  ],
+  "pieces": [
+    {
+      "id": "A",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ],
+      "locked": true,
+      "cabinIndex": 0
+    },
+    {
+      "id": "H",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "initialRotation": 1,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ],
+      "heavy": true
+    },
+    {
+      "id": "D",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ]
+    },
+    {
+      "id": "E",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ]
+    },
+    {
+      "id": "C",
+      "cells": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ]
+    }
+  ],
+  "initialPlacements": {
+    "A": {
+      "x": 2,
+      "y": 0,
+      "r": 0
+    }
+  },
+  "witness": [
+    {
+      "type": "turnCabin",
+      "index": 0
+    },
+    {
+      "type": "place",
+      "id": "H",
+      "x": 1,
+      "y": 0
+    },
+    {
+      "type": "turnCabin",
+      "index": 0
+    },
+    {
+      "type": "place",
+      "id": "D",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "type": "place",
+      "id": "E",
+      "x": 0,
+      "y": 1
+    },
+    {
+      "type": "place",
+      "id": "C",
+      "x": 3,
+      "y": 0
+    }
+  ],
+  "solution": {
+    "A": {
+      "x": 1,
+      "y": 2,
+      "r": 2
+    },
+    "H": {
+      "x": 2,
+      "y": 0,
+      "r": 2
+    },
+    "D": {
+      "x": 0,
+      "y": 0,
+      "r": 0
+    },
+    "E": {
+      "x": 0,
+      "y": 1,
+      "r": 0
+    },
+    "C": {
+      "x": 3,
+      "y": 0,
+      "r": 0
+    }
+  },
+  "lesson": "第一次转舱改变固定占格与空腔位置；在新的装载口让重型登船，再借舱改变朝向。",
+  "counterexamples": [
+    {
+      "id": "geometry-stale-loading-port-after-first-turn",
+      "actions": [
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 1,
+          "y": 1,
+          "accepted": false
+        }
+      ],
+      "expected": {
+        "category": "geometry-rejection",
+        "complete": false,
+        "reason": "overlap",
+        "blockingPiece": "A"
+      },
+      "recovery": [
+        {
+          "type": "place",
+          "id": "H",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 3,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "legal-filling-the-new-worktable",
+      "actions": [
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "expected": {
+        "category": "legal-misstep",
+        "complete": false,
+        "effect": "action-rejected",
+        "setupLength": 1,
+        "affectedAction": {
+          "type": "place",
+          "id": "H",
+          "x": 1,
+          "y": 0
+        },
+        "reason": "overlap",
+        "blockingPiece": "C"
+      },
+      "recovery": [
+        {
+          "type": "undo"
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 3,
+          "y": 0
+        }
+      ]
+    }
+  ],
+  "hints": {
+    "L1": "固定伙伴移动后，能借用的空腔也换了位置。不要照搬第一眼看到的装载口。",
+    "L2": "先转舱一次；再把 H 以 r1 放到新的 (1,0)，然后再转舱。"
+  },
+  "mechanismEvidence": {
+    "kind": "loading-port-moves-with-phase",
+    "heavyId": "H",
+    "fixedId": "A",
+    "firstTurnWitnessIndex": 0,
+    "loadingWitnessIndex": 1,
+    "borrowTurnWitnessIndex": 2,
+    "oldLoadingPose": {
+      "x": 1,
+      "y": 1,
+      "r": 1
+    },
+    "newLoadingPose": {
+      "x": 1,
+      "y": 0,
+      "r": 1
+    },
+    "oldPhase": 0,
+    "newPhase": 1,
+    "terminalPhase": 2,
+    "minimumTurnControl": {
+      "kind": "static-phase-cover",
+      "zeroTurn": [
+        {
+          "phase": 0,
+          "heavyRotation": 1,
+          "solutions": 0,
+          "exhausted": true
+        }
+      ],
+      "oneTurn": [
+        {
+          "phase": 1,
+          "heavyRotation": 1,
+          "solutions": 0,
+          "exhausted": true
+        },
+        {
+          "phase": 1,
+          "heavyRotation": 2,
+          "solutions": 0,
+          "exhausted": true
+        }
+      ],
+      "scope": "0 或 1 次舱转的全部可能重型朝向均无完整铺满；证明至少两次舱转，不证明总动作最优，也不排除两次随舱转等替代路线。"
+    }
+  },
+  "blueprintDeviation": {
+    "field": "异形 mask",
+    "expected": "异形",
+    "actual": "5×4 全部 20 格有效，为矩形",
+    "reason": "固定宽5、高4、有效格20时没有无效格；保留批准的尺寸与格数，不把矩形称作异形。"
+  },
+  "evidence": {
+    "status": "candidate",
+    "solvability": "witness",
+    "necessity": "cabin-free-unsat-proven",
+    "optimality": "unproven",
+    "humanPlaytest": "not-run",
+    "visual": "not-run"
+  },
+  "evidenceBoundary": "真实导入 demo/core.js 回放见证、拒绝、合法误入与恢复；无舱静态穷举无解。最少总动作未证明，未进行真人、Godot 运行、美术或实体微信验证；所有合法满载均接受。"
+}

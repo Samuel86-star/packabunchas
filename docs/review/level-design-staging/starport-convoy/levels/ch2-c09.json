@@ -1,0 +1,644 @@
+{
+  "localId": "ch2-c09",
+  "title": "两边都绕，还是同拍",
+  "levelVersion": 1,
+  "rulesVersion": "godot/source/starport-convoy/model.js@d7a53219",
+  "evidenceBoundary": "Node真实模型功能证据；真人、视觉与Godot原生验收未运行。",
+  "optimality": "unproven",
+  "human": "not-run",
+  "w": 6,
+  "h": 6,
+  "ships": [
+    {
+      "id": "a",
+      "x": 1,
+      "y": 2
+    },
+    {
+      "id": "b",
+      "x": 3,
+      "y": 0
+    }
+  ],
+  "order": [
+    "a",
+    "b"
+  ],
+  "exit": {
+    "x": 5,
+    "y": 2
+  },
+  "blocks": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      5,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      3,
+      3
+    ],
+    [
+      4,
+      3
+    ],
+    [
+      5,
+      3
+    ],
+    [
+      0,
+      4
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      4
+    ],
+    [
+      5,
+      4
+    ],
+    [
+      0,
+      5
+    ],
+    [
+      1,
+      5
+    ],
+    [
+      2,
+      5
+    ],
+    [
+      3,
+      5
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      5
+    ]
+  ],
+  "fixed": {
+    "4,2": 10,
+    "5,2": 8
+  },
+  "junctions": {
+    "3,2": {
+      "inputs": [
+        "W",
+        "N"
+      ],
+      "output": "E"
+    }
+  },
+  "initial": {},
+  "budget": null,
+  "routes": [
+    {
+      "id": "recover-a-direct",
+      "cells": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          5,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "recover-b-plus2",
+      "cells": [
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          5,
+          2
+        ]
+      ]
+    }
+  ],
+  "arrivalTicks": {
+    "a": 4,
+    "b": 6
+  },
+  "counterexamples": [
+    {
+      "id": "direct-same-tick",
+      "phase": "simulate",
+      "routes": [
+        {
+          "id": "recover-a-direct",
+          "cells": [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              5,
+              2
+            ]
+          ]
+        },
+        {
+          "id": "recover-b-direct",
+          "cells": [
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              5,
+              2
+            ]
+          ]
+        }
+      ],
+      "result": {
+        "code": "collision",
+        "tick": 2,
+        "cells": [
+          [
+            3,
+            2
+          ]
+        ],
+        "attempts": [
+          {
+            "id": "a",
+            "from": [
+              2,
+              2
+            ],
+            "to": [
+              3,
+              2
+            ],
+            "dir": "E"
+          },
+          {
+            "id": "b",
+            "from": [
+              3,
+              1
+            ],
+            "to": [
+              3,
+              2
+            ],
+            "dir": "S"
+          }
+        ],
+        "frames": 2,
+        "arrivals": []
+      },
+      "recovery": {
+        "operations": [
+          {
+            "id": "remove-3,0",
+            "cells": [
+              [
+                3,
+                0
+              ]
+            ],
+            "erase": true
+          },
+          {
+            "id": "remove-3,1",
+            "cells": [
+              [
+                3,
+                1
+              ]
+            ],
+            "erase": true
+          },
+          {
+            "id": "recover-a-direct",
+            "cells": [
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                5,
+                2
+              ]
+            ]
+          },
+          {
+            "id": "recover-b-plus2",
+            "cells": [
+              [
+                3,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                5,
+                2
+              ]
+            ]
+          }
+        ],
+        "arrivalTicks": {
+          "a": 4,
+          "b": 6
+        }
+      }
+    },
+    {
+      "id": "both-plus2-still-same-tick",
+      "phase": "simulate",
+      "routes": [
+        {
+          "id": "recover-a-plus2",
+          "cells": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              5,
+              2
+            ]
+          ]
+        },
+        {
+          "id": "recover-b-plus2",
+          "cells": [
+            [
+              3,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              5,
+              2
+            ]
+          ]
+        }
+      ],
+      "result": {
+        "code": "collision",
+        "tick": 4,
+        "cells": [
+          [
+            3,
+            2
+          ]
+        ],
+        "attempts": [
+          {
+            "id": "a",
+            "from": [
+              2,
+              2
+            ],
+            "to": [
+              3,
+              2
+            ],
+            "dir": "E"
+          },
+          {
+            "id": "b",
+            "from": [
+              3,
+              1
+            ],
+            "to": [
+              3,
+              2
+            ],
+            "dir": "S"
+          }
+        ],
+        "frames": 4,
+        "arrivals": []
+      },
+      "recovery": {
+        "operations": [
+          {
+            "id": "remove-1,2",
+            "cells": [
+              [
+                1,
+                2
+              ]
+            ],
+            "erase": true
+          },
+          {
+            "id": "remove-1,3",
+            "cells": [
+              [
+                1,
+                3
+              ]
+            ],
+            "erase": true
+          },
+          {
+            "id": "remove-2,3",
+            "cells": [
+              [
+                2,
+                3
+              ]
+            ],
+            "erase": true
+          },
+          {
+            "id": "remove-2,2",
+            "cells": [
+              [
+                2,
+                2
+              ]
+            ],
+            "erase": true
+          },
+          {
+            "id": "recover-a-direct",
+            "cells": [
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                5,
+                2
+              ]
+            ]
+          },
+          {
+            "id": "recover-b-plus2",
+            "cells": [
+              [
+                3,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                5,
+                2
+              ]
+            ]
+          }
+        ],
+        "arrivalTicks": {
+          "a": 4,
+          "b": 6
+        }
+      }
+    }
+  ],
+  "hints": [
+    "L1：分别数两艇到汇口的距离，再看同加两格后它们在哪一拍相遇。",
+    "L2：两边同增不会改相对间隔；只改关键一侧才会错拍。",
+    "L3：左艇保持直达，上艇向右绕一小弯再回北口。"
+  ],
+  "evidence": {
+    "solutionUsedCells": 6,
+    "minimum": "unproven",
+    "pathCounts": {
+      "a": 2,
+      "b": 2
+    },
+    "pathLengths": {
+      "a": [
+        4,
+        6
+      ],
+      "b": [
+        4,
+        6
+      ]
+    },
+    "antiSkip": "verifier 要求 direct/direct 与 +2/+2 都是真实 collision，并检查成功只让指定艇净增 2 格。",
+    "viewport": {
+      "width": 320,
+      "height": 568,
+      "cell": 44,
+      "boardWidth": 264,
+      "boardHeight": 264,
+      "scaling": "none",
+      "panning": "none",
+      "status": "self-check"
+    }
+  }
+}

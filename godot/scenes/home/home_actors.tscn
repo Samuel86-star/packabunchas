@@ -1,8 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/home/home_actors.gd" id="ActorScript"]
-[ext_resource type="Shader" path="res://scenes/home/home_actor_shadow.gdshader" id="Shadow"]
-[ext_resource type="Shader" path="res://scenes/home/home_actor_light.gdshader" id="Light"]
 [ext_resource type="Texture2D" path="res://assets/packing.png" id="packing"]
 [ext_resource type="Texture2D" path="res://assets/packing-actor-backfill.png" id="packing-actor-backfill"]
 [ext_resource type="Texture2D" path="res://assets/packing-doorframe-occlusion.png" id="packing-doorframe-occlusion"]
@@ -115,8 +113,6 @@ _data = {&"freight_loop": SubResource("Freight")}
 [node name="Actors" type="Node2D"]
 texture_filter = 4
 script = ExtResource("ActorScript")
-shadow_shader = ExtResource("Shadow")
-light_shader = ExtResource("Light")
 
 [node name="Freight" type="Node2D" parent="."]
 position = Vector2(550, 1240)

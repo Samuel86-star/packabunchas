@@ -1,6 +1,6 @@
 # 陨石立交 · 两档已认可整页稿
 
-共 25 个状态，50 张 2× 单帧。逻辑尺寸为 320×568（底部 34 px）和 390×844（底部 0 px）。这些是静态视觉基准。
+共 25 个状态，50 张 2× 单帧。逻辑尺寸为 320×568（底部 34 px）和 390×844（底部 0 px）。这些是旧独立试玩的静态视觉来源。当前 Godot 纸签、两层实时提示、2A 全件衔接与四拍入场以[Godot 定案](../godot-art-direction.md)和[原生验收](../../../../../review/gameplay/bridge-workshop/godot/README.md)为准，本目录旧三层稿不作为当前逻辑验收。
 
 [研发交接](../../../../../dev/gameplay/bridge-workshop/ui-handoff/README.md) · [文件与 SHA-256](manifest.json)
 

@@ -381,7 +381,7 @@
       "art/concepts/starport-convoy/board/style-anchor-concept.png": "bff575d6c6689afa73ff9eb4aa24afbe1891c4ea73a3dc6c6a1d1d7ab252a41e",
       "art/concepts/route/starport-level-select-final.png": "c078a2fc6b901a1004b452d954f983860107d17479b0038d0bb9b7e98a7e93c6",
       "art/concepts/bridge-workshop/board/style-anchor-concept.png": "7bf546ca939c24f259b1d12918013070c808a9293086c57260ce36b47fc8a152",
-      "docs/game-design/gameplay/starport-convoy/ui-art/board.png": "a22e13d2a14a56a24de11e82fb6bc2b05e074c07d4d1879ddd8a00fb1cd21842"
+      "art/source/starport-convoy/approved-board.png": "a22e13d2a14a56a24de11e82fb6bc2b05e074c07d4d1879ddd8a00fb1cd21842"
     },
     "nativeYardSources": [
       {

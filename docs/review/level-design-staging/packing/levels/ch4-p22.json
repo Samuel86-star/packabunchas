@@ -1,0 +1,340 @@
+{
+  "id": 22,
+  "localId": "P22",
+  "version": 1,
+  "chapterId": 4,
+  "title": "舱外自有一席",
+  "difficulty": "D1",
+  "optimal": "unproven",
+  "instruction": "下方 E 完全待在两个方框之外。转舱时上面的 A、B 移动，E 保持原位和原朝向。",
+  "lesson": "下方 E 完全待在两个方框之外。转舱时上面的 A、B 移动，E 保持原位和原朝向。",
+  "width": 6,
+  "height": 4,
+  "board": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      4,
+      2
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      3
+    ],
+    [
+      4,
+      3
+    ]
+  ],
+  "pieces": [
+    {
+      "id": "A",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "initialRotation": 3,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ],
+      "locked": true,
+      "cabinIndex": 0
+    },
+    {
+      "id": "B",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "initialRotation": 1,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ],
+      "locked": true,
+      "cabinIndex": 1
+    },
+    {
+      "id": "C",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          5,
+          0
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ]
+    },
+    {
+      "id": "E",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ]
+    }
+  ],
+  "solution": {
+    "A": {
+      "x": 1,
+      "y": 1,
+      "r": 0
+    },
+    "B": {
+      "x": 3,
+      "y": 1,
+      "r": 0
+    },
+    "C": {
+      "x": 0,
+      "y": 0,
+      "r": 0
+    },
+    "E": {
+      "x": 1,
+      "y": 3,
+      "r": 0
+    }
+  },
+  "witness": [
+    {
+      "type": "turnCabin",
+      "index": 0
+    },
+    {
+      "type": "place",
+      "id": "C",
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "counterexamples": [
+    {
+      "id": "legal-unneeded-turn-of-finishing-bar",
+      "actions": [
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "rotate",
+          "id": "C"
+        }
+      ],
+      "expected": {
+        "category": "legal-misstep",
+        "setupLength": 1,
+        "effect": "action-rejected",
+        "affectedAction": {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 0
+        },
+        "reason": "missing-board-cell"
+      },
+      "recovery": [
+        {
+          "type": "undo"
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "note": "上面已经形成横向空缺。候船 C 多转一次仍是合法准备动作，竖着却无法补进这一排"
+    },
+    {
+      "id": "geometry-before-linked-clearance",
+      "actions": [
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 0,
+          "accepted": false
+        }
+      ],
+      "expected": {
+        "category": "geometry-rejection",
+        "reason": "overlap",
+        "blockingPiece": "A"
+      },
+      "recovery": [
+        {
+          "type": "turnCabin",
+          "index": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "note": "开局平放 C 会碰 A、B。转好两个方框，底部的 E 姿态始终原样"
+    }
+  ],
+  "hints": {
+    "L1": "下方长块已经在两个转区之外。只数两个方框里的伙伴。",
+    "L2": "点左舱完成联动，再把横着的 C 放到首排。"
+  },
+  "evidence": {
+    "status": "candidate",
+    "solvability": "witness",
+    "necessity": "unproven",
+    "optimality": "unproven",
+    "humanPlaytest": "not-run",
+    "visual": "not-run"
+  },
+  "evidenceBoundary": "使用暂存区 Node 规则模型回放，合法满载即可完成。动作数为见证上界。真人、视觉和 Godot 原生未运行。",
+  "cabin": {
+    "x": 0,
+    "y": 0,
+    "size": 3
+  },
+  "cabins": [
+    {
+      "x": 0,
+      "y": 0,
+      "size": 3
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "size": 3
+    }
+  ],
+  "gears": true,
+  "initialPlacements": {
+    "E": {
+      "x": 1,
+      "y": 3,
+      "r": 0
+    },
+    "A": {
+      "x": 1,
+      "y": 0,
+      "r": 3
+    },
+    "B": {
+      "x": 3,
+      "y": 0,
+      "r": 1
+    }
+  }
+}

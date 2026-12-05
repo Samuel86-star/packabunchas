@@ -1,0 +1,2069 @@
+{
+  "schema": 2,
+  "method": {
+    "model": "godot/source/starport-convoy/model.js",
+    "modelSha256": "6e78d833710dbbe369bec5a90a5dad92ecc3d0c14c9790c2289311792a517854",
+    "formalSourceSha256": "46addcdd75b68d6df302c8727a2d24fd350808083991882c90b16c3e99eaf780",
+    "stopFixtureSha256": null,
+    "fixtureSha256": "08bff2932e39563da3f0d3e6ec6919674966321e6c9d075d8c79d66ff8d5e627",
+    "limits": {
+      "pathsPerShip": 4000,
+      "traversalPerShip": 150000,
+      "combinationNodes": 10000000,
+      "layouts": 50000,
+      "wallMilliseconds": 180000
+    },
+    "wallGuardSeconds": 30,
+    "tieOrder": "N,E,S,W; shortest length first",
+    "G0": "First compatible all-shortest layout in N,E,S,W path order, else a minimum-total-length compatible layout, else an explicitly invalid independent attempt. Record the independent attempt separately. Endpoints cannot be crossed; editable initial may be erased",
+    "denominator": "Unique compatible, within-budget connected final layouts, no extraneous rails; deterministic prefix is explicitly nonuniform when capped",
+    "routedMinimum": "Per-ship simple-route minimum through a common-reachable directed junction; alternatives retained. routingJointEvidence separately certifies each lower bound only when matched by an actual compatible layout; absent witnesses are review flags, not inferred impossibility.",
+    "optimality": "Formal revision 2: minimum paid cells checked across all connected buildable layouts; benchmarks: routed +4 and supplied known witnesses only. No certification of fewest editing gestures.",
+    "timing": "Geometry counts edges; elapsed ticks add mandatory stop holds. Stop occupancy is read from official simulator frames. Length windows and long-snake buckets remain geometric.",
+    "sharing": "Cell-visit convention includes source/exit and fixed cells in both numerator components; actual shared editable cell counts reported separately",
+    "junctionAblation": "Excluded, separately listed",
+    "initial": "Repairable through erase/rebuild; cost is final editable cells, not edit actions",
+    "humanValidation": "not-run-by-this-node-checker",
+    "godotRuntimeValidation": "not-run-by-this-node-checker",
+    "reportLanguage": "中文；字段名与枚举保留稳定机器接口",
+    "scopeNotes": [
+      "主表统一采用每车过所有艇均可达的候选最终汇口的最短路至该最短路+4；多汇口取可替代路线联合，不指定作者入口；单艇无需汇口。先过滤端口和预算，再按最终轨道掩码去重；分母不是路径组合数。",
+      "G0优先取全部routed最短路径中首个可同铺盘面。若不存在，显式使用候选集合内总路程最小的可同铺参考；独立最短的编辑失败仍单列。",
+      "0/1为真实成功观察；2记录新矛盾或共享段联动对照，不等于人类最低推理阶数；3必须在完整候选族中排除所有同入口拓扑胜解。",
+      "少数稀疏关另做全部简单路径穷举并保留范围；主表命中率仍使用+4，不混用扩大后的分母。",
+      "必经口径采用全部艇可达的候选最终汇口，不读作者路线；这是联合铺轨前的必要条件下界。routingJointEvidence逐艇给出共同可铺见证，只有吻合时才证明该艇最短值确实可达；缺见证进入reviewFlags。",
+      "全部关卡追加末位艇相对routed最短+6/+8探针，固定其它艇在真实成功参考；二艇也检查，紧预算也做放宽对照。负结果只覆盖该参考族；采样或发现窄窗变宽均进入reviewFlags，不自动判通过。",
+      "正式新版另用汇口合流树遍历全盘，所有艇可同时重画。fullBudget 列出总数、最省用轨、保持贪心入口的胜解、上游配对分布及末艇 +6/+8 全盘胜解。只在完整有解且原入口零胜解时以此证明三阶。",
+      "第六章起先穷举公开预算内全盘连通树，用每艇在真实可铺盘面上的最短长度开 +4 窗及 +6/+8 探针，同时保留独立过口下界。另记实际双入口合流的位置与次序；原配对零胜时，另遍历公开预算加二的所有可铺树，逐价记录原配对胜解。保留初轨检查取成功路线与所有初轨端口的并集，再核用料、连接和试跑。",
+      "窗口优先取枚举胜解；+4无胜解时回退到真实hintTracks/solution见证并注明来源。单车窗口不适用。",
+      "共享率统一用格访问次数：起点、出口、固定轨和汇口同时进入总访问与去重使用格；另列实际自铺共用格及自铺访问节省率。单艇借免费轨不会虚增共享。",
+      "逐删木箱与普通固定轨均真实重算；汇口另列排除。小幅变化不证明元素必要，无变化仅提示有界冗余候选。",
+      "默认省略大段路线坐标；--details输出全轨迹。相同输入与参数可逐字节复现；无真人、当前Godot运行或最优步数认证声明。"
+    ]
+  },
+  "groups": [
+    {
+      "name": "fixture",
+      "levels": [
+        {
+          "extraSearch": null,
+          "shortestTies": {
+            "scope": "supplied directed simple-path banks; default Lmin_routed..Lmin_routed+4, all alternative junctions eligible; final layouts after initial repair, no extraneous tracks",
+            "status": "exact-in-bounded-model",
+            "cutoff": null,
+            "pathCounts": [
+              8,
+              6
+            ],
+            "pathEnumerationComplete": true,
+            "rawPathProduct": "48",
+            "visitedCombinationNodes": 56,
+            "degreeRejectedCombinations": "36",
+            "budgetRejectedCombinations": "0",
+            "compatiblePathCombinations": "12",
+            "unvisitedPathCombinations": "0",
+            "denominator": 12,
+            "denominatorUnit": "unique compatible budget-admissible connected editable track masks",
+            "success": 6,
+            "passRate": 0.5,
+            "samplingBias": null,
+            "outcomes": {
+              "success": 6,
+              "collision": 6
+            },
+            "editableCellsUsedByAtLeastOneLayout": 15,
+            "minimumWindow": 1,
+            "successfulTopologyCounts": {
+              "2,2<2,1|2,2<1,2": 6
+            },
+            "buildableMinimumByShip": [
+              {
+                "ship": "a",
+                "minimumEdges": 7,
+                "witnessPaths": {
+                  "pathEdges": [
+                    7,
+                    7
+                  ],
+                  "pathSha256": "1aaf241de96373d57ee3389ce9314ea05dbbe011d3574367cb8e657838db28e1",
+                  "detail": "完整路线请加 --details"
+                }
+              },
+              {
+                "ship": "b",
+                "minimumEdges": 7,
+                "witnessPaths": {
+                  "pathEdges": [
+                    7,
+                    7
+                  ],
+                  "pathSha256": "1aaf241de96373d57ee3389ce9314ea05dbbe011d3574367cb8e657838db28e1",
+                  "detail": "完整路线请加 --details"
+                }
+              }
+            ]
+          },
+          "id": "S01",
+          "title": "雨停以前",
+          "qualityTargets": null,
+          "geometry": {
+            "width": 5,
+            "height": 5,
+            "area": 25,
+            "crates": 0,
+            "ordinaryFixed": 0,
+            "stops": 1,
+            "junctions": 1,
+            "editableCells": 23,
+            "R_open": 0.92
+          },
+          "paths": [
+            {
+              "ship": "a",
+              "minimumEdges": 7,
+              "independentMinimumEdges": 7,
+              "routing": {
+                "rule": "common-reachable-directed-junction",
+                "alternatives": [
+                  "2,2"
+                ],
+                "status": "certified-by-all-public-budget-layouts",
+                "meaning": "Minimum for this car over all jointly buildable public-budget trees, including timing failures.",
+                "independentRoutedLowerBound": 7
+              },
+              "count": 47,
+              "complete": true,
+              "visits": 2004,
+              "cutoff": null
+            },
+            {
+              "ship": "b",
+              "minimumEdges": 7,
+              "independentMinimumEdges": 5,
+              "routing": {
+                "rule": "common-reachable-directed-junction",
+                "alternatives": [
+                  "2,2"
+                ],
+                "status": "certified-by-all-public-budget-layouts",
+                "meaning": "Minimum for this car over all jointly buildable public-budget trees, including timing failures.",
+                "independentRoutedLowerBound": 7
+              },
+              "count": 61,
+              "complete": true,
+              "visits": 2166,
+              "cutoff": null
+            }
+          ],
+          "connected": {
+            "scope": "supplied directed simple-path banks; default Lmin_routed..Lmin_routed+4, all alternative junctions eligible; final layouts after initial repair, no extraneous tracks",
+            "status": "exact-in-bounded-model",
+            "cutoff": null,
+            "pathCounts": [
+              47,
+              61
+            ],
+            "pathEnumerationComplete": true,
+            "rawPathProduct": "2867",
+            "visitedCombinationNodes": 2914,
+            "degreeRejectedCombinations": "2763",
+            "budgetRejectedCombinations": "92",
+            "compatiblePathCombinations": "12",
+            "unvisitedPathCombinations": "0",
+            "denominator": 12,
+            "denominatorUnit": "unique compatible budget-admissible connected editable track masks",
+            "success": 6,
+            "passRate": 0.5,
+            "samplingBias": null,
+            "outcomes": {
+              "success": 6,
+              "collision": 6
+            },
+            "editableCellsUsedByAtLeastOneLayout": 15,
+            "minimumWindow": 1,
+            "successfulTopologyCounts": {
+              "2,2<2,1|2,2<1,2": 6
+            },
+            "buildableMinimumByShip": [
+              {
+                "ship": "a",
+                "minimumEdges": 7,
+                "witnessPaths": {
+                  "pathEdges": [
+                    7,
+                    7
+                  ],
+                  "pathSha256": "1aaf241de96373d57ee3389ce9314ea05dbbe011d3574367cb8e657838db28e1",
+                  "detail": "完整路线请加 --details"
+                }
+              },
+              {
+                "ship": "b",
+                "minimumEdges": 7,
+                "witnessPaths": {
+                  "pathEdges": [
+                    7,
+                    7
+                  ],
+                  "pathSha256": "1aaf241de96373d57ee3389ce9314ea05dbbe011d3574367cb8e657838db28e1",
+                  "detail": "完整路线请加 --details"
+                }
+              }
+            ],
+            "assessmentZh": "有界精确"
+          },
+          "routingJointEvidence": {
+            "scope": "Each individual routed minimum is compared to an actual jointly buildable within-budget layout. These layouts may differ per ship and may fail timing; they prove geometric attainability, not all-shortest coexistence or success.",
+            "ships": [
+              {
+                "ship": "a",
+                "minimumEdges": 7,
+                "witnessPaths": {
+                  "pathEdges": [
+                    7,
+                    7
+                  ],
+                  "pathSha256": "1aaf241de96373d57ee3389ce9314ea05dbbe011d3574367cb8e657838db28e1",
+                  "detail": "完整路线请加 --details"
+                },
+                "routedMinimumEdges": 7,
+                "certifiedIndividualMinimum": true
+              },
+              {
+                "ship": "b",
+                "minimumEdges": 7,
+                "witnessPaths": {
+                  "pathEdges": [
+                    7,
+                    7
+                  ],
+                  "pathSha256": "1aaf241de96373d57ee3389ce9314ea05dbbe011d3574367cb8e657838db28e1",
+                  "detail": "完整路线请加 --details"
+                },
+                "routedMinimumEdges": 7,
+                "certifiedIndividualMinimum": true
+              }
+            ]
+          },
+          "trap": {
+            "tier": 0,
+            "status": "observed-exact-witness",
+            "coupledRepair": null,
+            "independentShortestAttempt": {
+              "paths": {
+                "pathEdges": [
+                  7,
+                  5
+                ],
+                "pathSha256": "501c85a8c3d292f0160868ff67b7a9d2177f4524b5d9767ccbf222228150a993",
+                "detail": "完整路线请加 --details"
+              },
+              "result": {
+                "code": "degree",
+                "phase": "edit",
+                "tick": null,
+                "cells": [
+                  [
+                    4,
+                    3
+                  ]
+                ],
+                "arrivals": []
+              }
+            },
+            "G0": {
+              "selection": "first-compatible-all-shortest-layout",
+              "paths": {
+                "pathEdges": [
+                  7,
+                  7
+                ],
+                "pathSha256": "1aaf241de96373d57ee3389ce9314ea05dbbe011d3574367cb8e657838db28e1",
+                "detail": "完整路线请加 --details"
+              },
+              "result": {
+                "code": "success",
+                "phase": "run",
+                "tick": null,
+                "cells": [],
+                "arrivals": [
+                  "b",
+                  "a"
+                ]
+              },
+              "conflictShips": []
+            },
+            "G1": null,
+            "plus2SuccessfulRepair": null,
+            "newContradictionEvidence": null,
+            "sameTopologySuccessfulLayouts": 6,
+            "oneCarSameTopology": {
+              "completeWithinPlus4": true,
+              "successfulRepairs": 4,
+              "firstSuccess": {
+                "ship": "a",
+                "extraEdges": 0,
+                "result": {
+                  "code": "success",
+                  "phase": "run",
+                  "tick": null,
+                  "cells": [],
+                  "arrivals": [
+                    "b",
+                    "a"
+                  ]
+                },
+                "paths": {
+                  "pathEdges": [
+                    7,
+                    7
+                  ],
+                  "pathSha256": "1aaf241de96373d57ee3389ce9314ea05dbbe011d3574367cb8e657838db28e1",
+                  "detail": "完整路线请加 --details"
+                }
+              }
+            },
+            "topologyChangedWinner": null,
+            "globalTier": "unproven",
+            "limitations": "Tier 2 is witnessed new contradiction, not proof every repair needs two stages. Tier 3 excludes all same-junction-entry successful layouts in the reported complete candidate family, including jointly changing lengths; outside this family remains unproven. Incompatible G0 or no +2 option is not automatically tier 3.",
+            "assessmentZh": "真实观察"
+          },
+          "cost": {
+            "knownBestEditableCells": 10,
+            "status": "minimum-paid-cells-in-complete-constructive-layouts",
+            "S_slack": 13,
+            "budget": 11,
+            "deltaB": 1,
+            "deltaL": 0
+          },
+          "knownWitness": {
+            "cost": 10,
+            "paths": {
+              "pathEdges": [
+                7,
+                7
+              ],
+              "pathSha256": "1aaf241de96373d57ee3389ce9314ea05dbbe011d3574367cb8e657838db28e1",
+              "detail": "完整路线请加 --details"
+            },
+            "tracks": {
+              "cellCount": 10,
+              "maskSha256": "58b1cf96a92d240dcde42efb6ac436e1474e9d0875485b8d8a4033abab995cd3",
+              "detail": "完整轨道请加 --details"
+            },
+            "lengthEdges": [
+              7,
+              7
+            ],
+            "elapsedTicks": [
+              8,
+              7
+            ],
+            "occupancy": [
+              {
+                "ship": "a",
+                "cell": "1,0",
+                "enteredTick": 1,
+                "heldTick": 2,
+                "departureTick": 3
+              }
+            ],
+            "sharing": {
+              "unit": "cell visits including source and exit; fixed/junction cells included in total",
+              "totalCellVisits": 16,
+              "uniqueUsedCells": 12,
+              "U_share": 0.25,
+              "sharedEditableCells": [
+                "3,2",
+                "4,2",
+                "4,3"
+              ],
+              "sharedEditableCellCount": 3,
+              "editableCellVisits": 13,
+              "editableReuseFraction": 0.23076923076923078
+            },
+            "windows": {
+              "2,2": {
+                "visits": [
+                  {
+                    "ship": "b",
+                    "tick": 4
+                  },
+                  {
+                    "ship": "a",
+                    "tick": 5
+                  }
+                ],
+                "minimumGap": 1
+              },
+              "1,0": {
+                "visits": [
+                  {
+                    "ship": "a",
+                    "tick": 1
+                  }
+                ],
+                "minimumGap": null
+              },
+              "4,3": {
+                "visits": [
+                  {
+                    "ship": "b",
+                    "tick": 7
+                  },
+                  {
+                    "ship": "a",
+                    "tick": 8
+                  }
+                ],
+                "minimumGap": 1
+              }
+            },
+            "source": "hintTracks"
+          },
+          "bestWitness": {
+            "cost": 10,
+            "paths": {
+              "pathEdges": [
+                7,
+                7
+              ],
+              "pathSha256": "1aaf241de96373d57ee3389ce9314ea05dbbe011d3574367cb8e657838db28e1",
+              "detail": "完整路线请加 --details"
+            },
+            "tracks": {
+              "cellCount": 10,
+              "maskSha256": "58b1cf96a92d240dcde42efb6ac436e1474e9d0875485b8d8a4033abab995cd3",
+              "detail": "完整轨道请加 --details"
+            },
+            "lengthEdges": [
+              7,
+              7
+            ],
+            "elapsedTicks": [
+              8,
+              7
+            ],
+            "occupancy": [
+              {
+                "ship": "a",
+                "cell": "1,0",
+                "enteredTick": 1,
+                "heldTick": 2,
+                "departureTick": 3
+              }
+            ],
+            "sharing": {
+              "unit": "cell visits including source and exit; fixed/junction cells included in total",
+              "totalCellVisits": 16,
+              "uniqueUsedCells": 12,
+              "U_share": 0.25,
+              "sharedEditableCells": [
+                "3,2",
+                "4,2",
+                "4,3"
+              ],
+              "sharedEditableCellCount": 3,
+              "editableCellVisits": 13,
+              "editableReuseFraction": 0.23076923076923078
+            },
+            "windows": {
+              "2,2": {
+                "visits": [
+                  {
+                    "ship": "b",
+                    "tick": 4
+                  },
+                  {
+                    "ship": "a",
+                    "tick": 5
+                  }
+                ],
+                "minimumGap": 1
+              },
+              "1,0": {
+                "visits": [
+                  {
+                    "ship": "a",
+                    "tick": 1
+                  }
+                ],
+                "minimumGap": null
+              },
+              "4,3": {
+                "visits": [
+                  {
+                    "ship": "b",
+                    "tick": 7
+                  },
+                  {
+                    "ship": "a",
+                    "tick": 8
+                  }
+                ],
+                "minimumGap": 1
+              }
+            }
+          },
+          "initialRepair": {
+            "status": "erase-and-rebuild-replayed-successfully",
+            "rebuiltTrackCells": 10,
+            "targetMaskReproduced": true,
+            "initialCells": 0,
+            "changedOrRemovedInitialCells": [],
+            "clearCellOperations": 0,
+            "meaning": "Metrics count final track-cell cost, not edit gestures. Initial is editable, not a fixed obstacle.",
+            "initialSimulation": {
+              "code": "broken",
+              "phase": "run",
+              "tick": 1,
+              "cells": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  4
+                ]
+              ],
+              "arrivals": []
+            }
+          },
+          "sharing": {
+            "unit": "cell visits including source and exit; fixed/junction cells included in total",
+            "totalCellVisits": 16,
+            "uniqueUsedCells": 12,
+            "U_share": 0.25,
+            "sharedEditableCells": [
+              "3,2",
+              "4,2",
+              "4,3"
+            ],
+            "sharedEditableCellCount": 3,
+            "editableCellVisits": 13,
+            "editableReuseFraction": 0.23076923076923078
+          },
+          "timing": {
+            "minimumWindowAcrossEnumeratedWins": 1,
+            "minimumWindow": 1,
+            "minimumWindowSource": "bounded-enumerated-wins",
+            "bestWitnessWindows": {
+              "2,2": {
+                "visits": [
+                  {
+                    "ship": "b",
+                    "tick": 4
+                  },
+                  {
+                    "ship": "a",
+                    "tick": 5
+                  }
+                ],
+                "minimumGap": 1
+              },
+              "1,0": {
+                "visits": [
+                  {
+                    "ship": "a",
+                    "tick": 1
+                  }
+                ],
+                "minimumGap": null
+              },
+              "4,3": {
+                "visits": [
+                  {
+                    "ship": "b",
+                    "tick": 7
+                  },
+                  {
+                    "ship": "a",
+                    "tick": 8
+                  }
+                ],
+                "minimumGap": 1
+              }
+            },
+            "upstreamPlus2Effects": [
+              {
+                "ship": "a",
+                "tested": 8,
+                "completeWithinPlus4": true,
+                "outcomes": {
+                  "budget": 1,
+                  "degree": 7
+                },
+                "firstFailure": {
+                  "paths": {
+                    "pathEdges": [
+                      9,
+                      7
+                    ],
+                    "pathSha256": "8592b8bcb807e8409b79ea3add185eda0cd3dbf3de0090bd7b863fdff0d4e914",
+                    "detail": "完整路线请加 --details"
+                  },
+                  "result": {
+                    "code": "budget",
+                    "phase": "edit",
+                    "tick": null,
+                    "cells": [],
+                    "arrivals": []
+                  },
+                  "nominalArrivalTicks": {
+                    "a": 10,
+                    "b": 7
+                  }
+                },
+                "firstSuccess": null,
+                "note": "Other selected paths held fixed; degree/budget rejection is edit-phase, not a runtime contradiction."
+              },
+              {
+                "ship": "b",
+                "tested": 12,
+                "completeWithinPlus4": true,
+                "outcomes": {
+                  "budget": 3,
+                  "degree": 9
+                },
+                "firstFailure": {
+                  "paths": {
+                    "pathEdges": [
+                      7,
+                      9
+                    ],
+                    "pathSha256": "76f16f0713340057db404256e97f9e7108139e77b6add3daeba1c8531d62a99e",
+                    "detail": "完整路线请加 --details"
+                  },
+                  "result": {
+                    "code": "budget",
+                    "phase": "edit",
+                    "tick": null,
+                    "cells": [],
+                    "arrivals": []
+                  },
+                  "nominalArrivalTicks": {
+                    "a": 8,
+                    "b": 9
+                  }
+                },
+                "firstSuccess": null,
+                "note": "Other selected paths held fixed; degree/budget rejection is edit-phase, not a runtime contradiction."
+              }
+            ],
+            "longSnakeProbe": {
+              "status": "completed-held-other-ships-probe",
+              "required": false,
+              "trigger": "tight-budget-control",
+              "ship": "a",
+              "routedMinimumEdges": 7,
+              "baselineTerminalGaps": {
+                "2,2": 1,
+                "4,3": 1
+              },
+              "baselinePaths": {
+                "pathEdges": [
+                  7,
+                  7
+                ],
+                "pathSha256": "1aaf241de96373d57ee3389ce9314ea05dbbe011d3574367cb8e657838db28e1",
+                "detail": "完整路线请加 --details"
+              },
+              "probes": [
+                {
+                  "extraEdges": 6,
+                  "targetEdges": 13,
+                  "relativeTo": "Lmin_routed",
+                  "pathCount": 0,
+                  "visits": 367,
+                  "complete": true,
+                  "cutoff": null,
+                  "status": "exact-held-other-ships-family",
+                  "outcomes": {},
+                  "relaxedOutcomes": {},
+                  "widestTerminalGap": null,
+                  "firstSuccess": null,
+                  "wideningWitness": null,
+                  "budgetBlockedWitness": null
+                },
+                {
+                  "extraEdges": 8,
+                  "targetEdges": 15,
+                  "relativeTo": "Lmin_routed",
+                  "pathCount": 0,
+                  "visits": 497,
+                  "complete": true,
+                  "cutoff": null,
+                  "status": "exact-held-other-ships-family",
+                  "outcomes": {},
+                  "relaxedOutcomes": {},
+                  "widestTerminalGap": null,
+                  "firstSuccess": null,
+                  "wideningWitness": null,
+                  "budgetBlockedWitness": null
+                }
+              ],
+              "shortDetourControls": [
+                {
+                  "extraEdges": 2,
+                  "targetEdges": 9,
+                  "relativeTo": "Lmin_routed",
+                  "pathCount": 1,
+                  "visits": 121,
+                  "complete": true,
+                  "cutoff": null,
+                  "status": "exact-held-other-ships-family",
+                  "outcomes": {
+                    "budget": 1
+                  },
+                  "relaxedOutcomes": {
+                    "success": 1
+                  },
+                  "widestTerminalGap": null,
+                  "firstSuccess": null,
+                  "wideningWitness": null,
+                  "budgetBlockedWitness": {
+                    "paths": {
+                      "pathEdges": [
+                        9,
+                        7
+                      ],
+                      "pathSha256": "8592b8bcb807e8409b79ea3add185eda0cd3dbf3de0090bd7b863fdff0d4e914",
+                      "detail": "完整路线请加 --details"
+                    },
+                    "result": {
+                      "code": "budget",
+                      "phase": "edit",
+                      "tick": null,
+                      "cells": [],
+                      "arrivals": []
+                    },
+                    "relaxedResult": {
+                      "code": "success",
+                      "phase": "run",
+                      "tick": null,
+                      "cells": [],
+                      "arrivals": [
+                        "b",
+                        "a"
+                      ]
+                    },
+                    "cost": 12,
+                    "terminalGaps": {
+                      "2,2": 3,
+                      "4,3": 3
+                    },
+                    "widenedCells": [
+                      "2,2",
+                      "4,3"
+                    ]
+                  }
+                },
+                {
+                  "extraEdges": 4,
+                  "targetEdges": 11,
+                  "relativeTo": "Lmin_routed",
+                  "pathCount": 1,
+                  "visits": 239,
+                  "complete": true,
+                  "cutoff": null,
+                  "status": "exact-held-other-ships-family",
+                  "outcomes": {
+                    "budget": 1
+                  },
+                  "relaxedOutcomes": {
+                    "success": 1
+                  },
+                  "widestTerminalGap": null,
+                  "firstSuccess": null,
+                  "wideningWitness": null,
+                  "budgetBlockedWitness": {
+                    "paths": {
+                      "pathEdges": [
+                        11,
+                        7
+                      ],
+                      "pathSha256": "04f87a07c5a12fde2e77a925ee65cfc4269e4a2159629e1bafb2acf6179a9557",
+                      "detail": "完整路线请加 --details"
+                    },
+                    "result": {
+                      "code": "budget",
+                      "phase": "edit",
+                      "tick": null,
+                      "cells": [],
+                      "arrivals": []
+                    },
+                    "relaxedResult": {
+                      "code": "success",
+                      "phase": "run",
+                      "tick": null,
+                      "cells": [],
+                      "arrivals": [
+                        "b",
+                        "a"
+                      ]
+                    },
+                    "cost": 14,
+                    "terminalGaps": {
+                      "2,2": 5,
+                      "4,3": 5
+                    },
+                    "widenedCells": [
+                      "2,2",
+                      "4,3"
+                    ]
+                  }
+                }
+              ],
+              "shortDetourWidened": false,
+              "shortDetourMeaning": "Separate +2/+4 timing observations, already represented in the main bounded family. These are normal short-detour controls, not the +6/+8 long-snake rejection gate.",
+              "widened": false,
+              "budgetBlockedWidening": false,
+              "limitations": "Only the last ship changes; other ships are held at the supplied successful baseline. Complete means exact in this held-route +6/+8 family, not all joint topologies. A negative sampled result proves nothing. Gap is last ship minus preceding visitor at each shared junction/exit, not the global minimum gap. All budgets are tested, including tight-budget relaxed controls."
+            }
+          },
+          "ablations": [],
+          "exclusions": {
+            "junctions": [
+              {
+                "cell": "2,2",
+                "reason": "Directed junction is a rule element; ordinary-fixed deletion gate does not remove it"
+              }
+            ],
+            "fixedAliasesOfJunctions": [],
+            "initialCells": [],
+            "reason": "Initial editable tracks are repairable, so not removed as ordinary fixed rails. Their repair is reported separately."
+          },
+          "reviewFlags": [],
+          "fullBudget": {
+            "nodes": 3465,
+            "layouts": 12,
+            "scope": "all budget-admissible connected simple routes, no unused decorations",
+            "wins": 6,
+            "inWindowLayouts": 12,
+            "inWindowWins": 6,
+            "minimumPaid": 10,
+            "greedyEntries": "2,2<2,1|2,2<1,2",
+            "winsWithGreedyEntries": 6,
+            "winsWithOneLongerBranch": 0,
+            "greedyPair": null,
+            "winningPairs": {},
+            "longLast": {
+              "6": {
+                "layouts": 0,
+                "wins": 0
+              },
+              "8": {
+                "layouts": 0,
+                "wins": 0
+              }
+            }
+          },
+          "stopEvidence": {
+            "geometryUnit": "edges; waiting is never counted as a duplicate route cell",
+            "timingUnit": "official simulator frames, including one occupied-cell wait after every arrival at a stop",
+            "witness": {
+              "lengthEdges": [
+                7,
+                7
+              ],
+              "elapsedTicks": [
+                8,
+                7
+              ],
+              "occupancy": [
+                {
+                  "ship": "a",
+                  "cell": "1,0",
+                  "enteredTick": 1,
+                  "heldTick": 2,
+                  "departureTick": 3
+                }
+              ]
+            },
+            "ordinaryFixedControl": {
+              "nodes": 3465,
+              "layouts": 12,
+              "wins": 0,
+              "outcomes": {
+                "collision": 12
+              }
+            },
+            "counterexamples": [
+              {
+                "id": "s01-counter-1",
+                "name": "上岸直走",
+                "cost": 11,
+                "actual": {
+                  "code": "collision",
+                  "phase": "run",
+                  "tick": 4,
+                  "cells": [
+                    [
+                      2,
+                      2
+                    ]
+                  ],
+                  "arrivals": []
+                },
+                "attempts": [
+                  {
+                    "id": "a",
+                    "from": [
+                      2,
+                      1
+                    ],
+                    "to": [
+                      2,
+                      2
+                    ],
+                    "dir": "S"
+                  },
+                  {
+                    "id": "b",
+                    "from": [
+                      1,
+                      2
+                    ],
+                    "to": [
+                      2,
+                      2
+                    ],
+                    "dir": "E"
+                  }
+                ],
+                "explanation": "①避开停靠台，②从下岸靠近；两车各走4格，于第4拍同时进入(2,2)汇口。两条反例都是同一等长冲突的空间变式，不宣称第二层顿悟。",
+                "ordinaryFixed": {
+                  "code": "collision",
+                  "phase": "run",
+                  "tick": 4,
+                  "cells": [
+                    [
+                      2,
+                      2
+                    ]
+                  ],
+                  "arrivals": []
+                },
+                "recovery": {
+                  "code": "success",
+                  "phase": "run",
+                  "tick": null,
+                  "cells": [],
+                  "arrivals": [
+                    "b",
+                    "a"
+                  ],
+                  "cost": 10,
+                  "explanation": "撤销两笔，保留②的到达时点，让①经上沿停靠台多占一拍后接回北入口。"
+                }
+              },
+              {
+                "id": "s01-counter-2",
+                "name": "从内湾靠近",
+                "cost": 11,
+                "actual": {
+                  "code": "collision",
+                  "phase": "run",
+                  "tick": 4,
+                  "cells": [
+                    [
+                      2,
+                      2
+                    ]
+                  ],
+                  "arrivals": []
+                },
+                "attempts": [
+                  {
+                    "id": "a",
+                    "from": [
+                      2,
+                      1
+                    ],
+                    "to": [
+                      2,
+                      2
+                    ],
+                    "dir": "S"
+                  },
+                  {
+                    "id": "b",
+                    "from": [
+                      1,
+                      2
+                    ],
+                    "to": [
+                      2,
+                      2
+                    ],
+                    "dir": "E"
+                  }
+                ],
+                "explanation": "①避开停靠台，②从下岸靠近；两车各走4格，于第4拍同时进入(2,2)汇口。两条反例都是同一等长冲突的空间变式，不宣称第二层顿悟。",
+                "ordinaryFixed": {
+                  "code": "collision",
+                  "phase": "run",
+                  "tick": 4,
+                  "cells": [
+                    [
+                      2,
+                      2
+                    ]
+                  ],
+                  "arrivals": []
+                },
+                "recovery": {
+                  "code": "success",
+                  "phase": "run",
+                  "tick": null,
+                  "cells": [],
+                  "arrivals": [
+                    "b",
+                    "a"
+                  ],
+                  "cost": 10,
+                  "explanation": "撤销两笔，保留②的到达时点，让①经上沿停靠台多占一拍后接回北入口。"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "extraSearch": null,
+          "shortestTies": {
+            "scope": "supplied directed simple-path banks; default Lmin_routed..Lmin_routed+4, all alternative junctions eligible; final layouts after initial repair, no extraneous tracks",
+            "status": "exact-in-bounded-model",
+            "cutoff": null,
+            "pathCounts": [
+              1,
+              2
+            ],
+            "pathEnumerationComplete": true,
+            "rawPathProduct": "2",
+            "visitedCombinationNodes": 3,
+            "degreeRejectedCombinations": "1",
+            "budgetRejectedCombinations": "0",
+            "compatiblePathCombinations": "1",
+            "unvisitedPathCombinations": "0",
+            "denominator": 1,
+            "denominatorUnit": "unique compatible budget-admissible connected editable track masks",
+            "success": 0,
+            "passRate": 0,
+            "samplingBias": null,
+            "outcomes": {
+              "collision": 1
+            },
+            "editableCellsUsedByAtLeastOneLayout": 7,
+            "minimumWindow": null,
+            "successfulTopologyCounts": {},
+            "buildableMinimumByShip": [
+              {
+                "ship": "a",
+                "minimumEdges": 5,
+                "witnessPaths": {
+                  "pathEdges": [
+                    5,
+                    6
+                  ],
+                  "pathSha256": "08d8fcf340c860f079d6620842e8fb426f186a263ae34b7d060db19135f3588f",
+                  "detail": "完整路线请加 --details"
+                }
+              },
+              {
+                "ship": "b",
+                "minimumEdges": 6,
+                "witnessPaths": {
+                  "pathEdges": [
+                    5,
+                    6
+                  ],
+                  "pathSha256": "08d8fcf340c860f079d6620842e8fb426f186a263ae34b7d060db19135f3588f",
+                  "detail": "完整路线请加 --details"
+                }
+              }
+            ]
+          },
+          "id": "S02",
+          "title": "长椅边的风",
+          "qualityTargets": null,
+          "geometry": {
+            "width": 5,
+            "height": 5,
+            "area": 25,
+            "crates": 0,
+            "ordinaryFixed": 0,
+            "stops": 1,
+            "junctions": 1,
+            "editableCells": 23,
+            "R_open": 0.92
+          },
+          "paths": [
+            {
+              "ship": "a",
+              "minimumEdges": 5,
+              "independentMinimumEdges": 5,
+              "routing": {
+                "rule": "common-reachable-directed-junction",
+                "alternatives": [
+                  "2,2"
+                ],
+                "status": "certified-by-all-public-budget-layouts",
+                "meaning": "Minimum for this car over all jointly buildable public-budget trees, including timing failures.",
+                "independentRoutedLowerBound": 5
+              },
+              "count": 6,
+              "complete": true,
+              "visits": 499,
+              "cutoff": null
+            },
+            {
+              "ship": "b",
+              "minimumEdges": 6,
+              "independentMinimumEdges": 6,
+              "routing": {
+                "rule": "common-reachable-directed-junction",
+                "alternatives": [
+                  "2,2"
+                ],
+                "status": "certified-by-all-public-budget-layouts",
+                "meaning": "Minimum for this car over all jointly buildable public-budget trees, including timing failures.",
+                "independentRoutedLowerBound": 6
+              },
+              "count": 9,
+              "complete": true,
+              "visits": 679,
+              "cutoff": null
+            }
+          ],
+          "connected": {
+            "scope": "supplied directed simple-path banks; default Lmin_routed..Lmin_routed+4, all alternative junctions eligible; final layouts after initial repair, no extraneous tracks",
+            "status": "exact-in-bounded-model",
+            "cutoff": null,
+            "pathCounts": [
+              6,
+              9
+            ],
+            "pathEnumerationComplete": true,
+            "rawPathProduct": "54",
+            "visitedCombinationNodes": 60,
+            "degreeRejectedCombinations": "36",
+            "budgetRejectedCombinations": "13",
+            "compatiblePathCombinations": "5",
+            "unvisitedPathCombinations": "0",
+            "denominator": 5,
+            "denominatorUnit": "unique compatible budget-admissible connected editable track masks",
+            "success": 3,
+            "passRate": 0.6,
+            "samplingBias": null,
+            "outcomes": {
+              "collision": 2,
+              "success": 3
+            },
+            "editableCellsUsedByAtLeastOneLayout": 12,
+            "minimumWindow": 3,
+            "successfulTopologyCounts": {
+              "2,2<1,2|2,2<2,1": 3
+            },
+            "buildableMinimumByShip": [
+              {
+                "ship": "a",
+                "minimumEdges": 5,
+                "witnessPaths": {
+                  "pathEdges": [
+                    5,
+                    6
+                  ],
+                  "pathSha256": "08d8fcf340c860f079d6620842e8fb426f186a263ae34b7d060db19135f3588f",
+                  "detail": "完整路线请加 --details"
+                }
+              },
+              {
+                "ship": "b",
+                "minimumEdges": 6,
+                "witnessPaths": {
+                  "pathEdges": [
+                    5,
+                    6
+                  ],
+                  "pathSha256": "08d8fcf340c860f079d6620842e8fb426f186a263ae34b7d060db19135f3588f",
+                  "detail": "完整路线请加 --details"
+                }
+              }
+            ],
+            "assessmentZh": "有界精确"
+          },
+          "routingJointEvidence": {
+            "scope": "Each individual routed minimum is compared to an actual jointly buildable within-budget layout. These layouts may differ per ship and may fail timing; they prove geometric attainability, not all-shortest coexistence or success.",
+            "ships": [
+              {
+                "ship": "a",
+                "minimumEdges": 5,
+                "witnessPaths": {
+                  "pathEdges": [
+                    5,
+                    6
+                  ],
+                  "pathSha256": "08d8fcf340c860f079d6620842e8fb426f186a263ae34b7d060db19135f3588f",
+                  "detail": "完整路线请加 --details"
+                },
+                "routedMinimumEdges": 5,
+                "certifiedIndividualMinimum": true
+              },
+              {
+                "ship": "b",
+                "minimumEdges": 6,
+                "witnessPaths": {
+                  "pathEdges": [
+                    5,
+                    6
+                  ],
+                  "pathSha256": "08d8fcf340c860f079d6620842e8fb426f186a263ae34b7d060db19135f3588f",
+                  "detail": "完整路线请加 --details"
+                },
+                "routedMinimumEdges": 6,
+                "certifiedIndividualMinimum": true
+              }
+            ]
+          },
+          "trap": {
+            "tier": 1,
+            "status": "observed-exact-witness",
+            "coupledRepair": null,
+            "independentShortestAttempt": {
+              "paths": {
+                "pathEdges": [
+                  5,
+                  6
+                ],
+                "pathSha256": "ba374b1370f9617818947df9af5a5bf7f501203b583ab03370871260d266c7f1",
+                "detail": "完整路线请加 --details"
+              },
+              "result": {
+                "code": "degree",
+                "phase": "edit",
+                "tick": null,
+                "cells": [
+                  [
+                    4,
+                    2
+                  ]
+                ],
+                "arrivals": []
+              }
+            },
+            "G0": {
+              "selection": "first-compatible-all-shortest-layout",
+              "paths": {
+                "pathEdges": [
+                  5,
+                  6
+                ],
+                "pathSha256": "08d8fcf340c860f079d6620842e8fb426f186a263ae34b7d060db19135f3588f",
+                "detail": "完整路线请加 --details"
+              },
+              "result": {
+                "code": "collision",
+                "phase": "run",
+                "tick": 4,
+                "cells": [
+                  [
+                    3,
+                    2
+                  ]
+                ],
+                "arrivals": []
+              },
+              "conflictShips": [
+                "a",
+                "b"
+              ]
+            },
+            "G1": {
+              "ship": "a",
+              "extraEdges": 2,
+              "result": {
+                "code": "collision",
+                "phase": "run",
+                "tick": 5,
+                "cells": [
+                  [
+                    3,
+                    2
+                  ]
+                ],
+                "arrivals": []
+              },
+              "paths": {
+                "pathEdges": [
+                  7,
+                  6
+                ],
+                "pathSha256": "709c5b1b71ab609f8bcda6b96801381b3512c47b1c1f0788a440ab99a95fa16b",
+                "detail": "完整路线请加 --details"
+              },
+              "budgetRelaxedResult": null,
+              "newContradiction": false
+            },
+            "plus2SuccessfulRepair": {
+              "ship": "b",
+              "extraEdges": 2,
+              "result": {
+                "code": "success",
+                "phase": "run",
+                "tick": null,
+                "cells": [],
+                "arrivals": [
+                  "a",
+                  "b"
+                ]
+              },
+              "paths": {
+                "pathEdges": [
+                  5,
+                  8
+                ],
+                "pathSha256": "635727aad2de5e969792070142b88286f4bf621a9c104706c4c4ed09c62b3a0b",
+                "detail": "完整路线请加 --details"
+              },
+              "budgetRelaxedResult": null,
+              "newContradiction": false
+            },
+            "newContradictionEvidence": null,
+            "sameTopologySuccessfulLayouts": 3,
+            "oneCarSameTopology": {
+              "completeWithinPlus4": true,
+              "successfulRepairs": 3,
+              "firstSuccess": {
+                "ship": "b",
+                "extraEdges": 2,
+                "result": {
+                  "code": "success",
+                  "phase": "run",
+                  "tick": null,
+                  "cells": [],
+                  "arrivals": [
+                    "a",
+                    "b"
+                  ]
+                },
+                "paths": {
+                  "pathEdges": [
+                    5,
+                    8
+                  ],
+                  "pathSha256": "635727aad2de5e969792070142b88286f4bf621a9c104706c4c4ed09c62b3a0b",
+                  "detail": "完整路线请加 --details"
+                }
+              }
+            },
+            "topologyChangedWinner": null,
+            "globalTier": "unproven",
+            "limitations": "Tier 2 is witnessed new contradiction, not proof every repair needs two stages. Tier 3 excludes all same-junction-entry successful layouts in the reported complete candidate family, including jointly changing lengths; outside this family remains unproven. Incompatible G0 or no +2 option is not automatically tier 3.",
+            "assessmentZh": "真实观察"
+          },
+          "cost": {
+            "knownBestEditableCells": 9,
+            "status": "minimum-paid-cells-in-complete-constructive-layouts",
+            "S_slack": 14,
+            "budget": 10,
+            "deltaB": 1,
+            "deltaL": 2
+          },
+          "knownWitness": {
+            "cost": 9,
+            "paths": {
+              "pathEdges": [
+                5,
+                8
+              ],
+              "pathSha256": "635727aad2de5e969792070142b88286f4bf621a9c104706c4c4ed09c62b3a0b",
+              "detail": "完整路线请加 --details"
+            },
+            "tracks": {
+              "cellCount": 9,
+              "maskSha256": "8552ef5dbf321b221688da2b59b7701e75098ca3a9e4f4ff9bf3edf995486948",
+              "detail": "完整轨道请加 --details"
+            },
+            "lengthEdges": [
+              5,
+              8
+            ],
+            "elapsedTicks": [
+              6,
+              9
+            ],
+            "occupancy": [
+              {
+                "ship": "a",
+                "cell": "3,2",
+                "enteredTick": 3,
+                "heldTick": 4,
+                "departureTick": 5
+              },
+              {
+                "ship": "b",
+                "cell": "3,2",
+                "enteredTick": 6,
+                "heldTick": 7,
+                "departureTick": 8
+              }
+            ],
+            "sharing": {
+              "unit": "cell visits including source and exit; fixed/junction cells included in total",
+              "totalCellVisits": 15,
+              "uniqueUsedCells": 11,
+              "U_share": 0.26666666666666666,
+              "sharedEditableCells": [
+                "4,2",
+                "4,3"
+              ],
+              "sharedEditableCellCount": 2,
+              "editableCellVisits": 11,
+              "editableReuseFraction": 0.18181818181818182
+            },
+            "windows": {
+              "2,2": {
+                "visits": [
+                  {
+                    "ship": "a",
+                    "tick": 2
+                  },
+                  {
+                    "ship": "b",
+                    "tick": 5
+                  }
+                ],
+                "minimumGap": 3
+              },
+              "3,2": {
+                "visits": [
+                  {
+                    "ship": "a",
+                    "tick": 3
+                  },
+                  {
+                    "ship": "b",
+                    "tick": 6
+                  }
+                ],
+                "minimumGap": 3
+              },
+              "4,3": {
+                "visits": [
+                  {
+                    "ship": "a",
+                    "tick": 6
+                  },
+                  {
+                    "ship": "b",
+                    "tick": 9
+                  }
+                ],
+                "minimumGap": 3
+              }
+            },
+            "source": "hintTracks"
+          },
+          "bestWitness": {
+            "cost": 9,
+            "paths": {
+              "pathEdges": [
+                5,
+                8
+              ],
+              "pathSha256": "635727aad2de5e969792070142b88286f4bf621a9c104706c4c4ed09c62b3a0b",
+              "detail": "完整路线请加 --details"
+            },
+            "tracks": {
+              "cellCount": 9,
+              "maskSha256": "8552ef5dbf321b221688da2b59b7701e75098ca3a9e4f4ff9bf3edf995486948",
+              "detail": "完整轨道请加 --details"
+            },
+            "lengthEdges": [
+              5,
+              8
+            ],
+            "elapsedTicks": [
+              6,
+              9
+            ],
+            "occupancy": [
+              {
+                "ship": "a",
+                "cell": "3,2",
+                "enteredTick": 3,
+                "heldTick": 4,
+                "departureTick": 5
+              },
+              {
+                "ship": "b",
+                "cell": "3,2",
+                "enteredTick": 6,
+                "heldTick": 7,
+                "departureTick": 8
+              }
+            ],
+            "sharing": {
+              "unit": "cell visits including source and exit; fixed/junction cells included in total",
+              "totalCellVisits": 15,
+              "uniqueUsedCells": 11,
+              "U_share": 0.26666666666666666,
+              "sharedEditableCells": [
+                "4,2",
+                "4,3"
+              ],
+              "sharedEditableCellCount": 2,
+              "editableCellVisits": 11,
+              "editableReuseFraction": 0.18181818181818182
+            },
+            "windows": {
+              "2,2": {
+                "visits": [
+                  {
+                    "ship": "a",
+                    "tick": 2
+                  },
+                  {
+                    "ship": "b",
+                    "tick": 5
+                  }
+                ],
+                "minimumGap": 3
+              },
+              "3,2": {
+                "visits": [
+                  {
+                    "ship": "a",
+                    "tick": 3
+                  },
+                  {
+                    "ship": "b",
+                    "tick": 6
+                  }
+                ],
+                "minimumGap": 3
+              },
+              "4,3": {
+                "visits": [
+                  {
+                    "ship": "a",
+                    "tick": 6
+                  },
+                  {
+                    "ship": "b",
+                    "tick": 9
+                  }
+                ],
+                "minimumGap": 3
+              }
+            }
+          },
+          "initialRepair": {
+            "status": "erase-and-rebuild-replayed-successfully",
+            "rebuiltTrackCells": 9,
+            "targetMaskReproduced": true,
+            "initialCells": 0,
+            "changedOrRemovedInitialCells": [],
+            "clearCellOperations": 0,
+            "meaning": "Metrics count final track-cell cost, not edit gestures. Initial is editable, not a fixed obstacle.",
+            "initialSimulation": {
+              "code": "broken",
+              "phase": "run",
+              "tick": 1,
+              "cells": [
+                [
+                  0,
+                  2
+                ],
+                [
+                  0,
+                  1
+                ]
+              ],
+              "arrivals": []
+            }
+          },
+          "sharing": {
+            "unit": "cell visits including source and exit; fixed/junction cells included in total",
+            "totalCellVisits": 15,
+            "uniqueUsedCells": 11,
+            "U_share": 0.26666666666666666,
+            "sharedEditableCells": [
+              "4,2",
+              "4,3"
+            ],
+            "sharedEditableCellCount": 2,
+            "editableCellVisits": 11,
+            "editableReuseFraction": 0.18181818181818182
+          },
+          "timing": {
+            "minimumWindowAcrossEnumeratedWins": 3,
+            "minimumWindow": 3,
+            "minimumWindowSource": "bounded-enumerated-wins",
+            "bestWitnessWindows": {
+              "2,2": {
+                "visits": [
+                  {
+                    "ship": "a",
+                    "tick": 2
+                  },
+                  {
+                    "ship": "b",
+                    "tick": 5
+                  }
+                ],
+                "minimumGap": 3
+              },
+              "3,2": {
+                "visits": [
+                  {
+                    "ship": "a",
+                    "tick": 3
+                  },
+                  {
+                    "ship": "b",
+                    "tick": 6
+                  }
+                ],
+                "minimumGap": 3
+              },
+              "4,3": {
+                "visits": [
+                  {
+                    "ship": "a",
+                    "tick": 6
+                  },
+                  {
+                    "ship": "b",
+                    "tick": 9
+                  }
+                ],
+                "minimumGap": 3
+              }
+            },
+            "upstreamPlus2Effects": [
+              {
+                "ship": "a",
+                "tested": 1,
+                "completeWithinPlus4": true,
+                "outcomes": {
+                  "budget": 1
+                },
+                "firstFailure": {
+                  "paths": {
+                    "pathEdges": [
+                      7,
+                      8
+                    ],
+                    "pathSha256": "adec8457d67c168563445ceae53fac6c2888a6fac8f22c228f99ce5abf66d5be",
+                    "detail": "完整路线请加 --details"
+                  },
+                  "result": {
+                    "code": "budget",
+                    "phase": "edit",
+                    "tick": null,
+                    "cells": [],
+                    "arrivals": []
+                  },
+                  "nominalArrivalTicks": {
+                    "a": 8,
+                    "b": 9
+                  }
+                },
+                "firstSuccess": null,
+                "note": "Other selected paths held fixed; degree/budget rejection is edit-phase, not a runtime contradiction."
+              },
+              {
+                "ship": "b",
+                "tested": 2,
+                "completeWithinPlus4": true,
+                "outcomes": {
+                  "budget": 2
+                },
+                "firstFailure": {
+                  "paths": {
+                    "pathEdges": [
+                      5,
+                      10
+                    ],
+                    "pathSha256": "bec9db0f9bfc43a9a20c8f173b5841bb24013d9ba74fc8abefb25bd5e8916209",
+                    "detail": "完整路线请加 --details"
+                  },
+                  "result": {
+                    "code": "budget",
+                    "phase": "edit",
+                    "tick": null,
+                    "cells": [],
+                    "arrivals": []
+                  },
+                  "nominalArrivalTicks": {
+                    "a": 6,
+                    "b": 11
+                  }
+                },
+                "firstSuccess": null,
+                "note": "Other selected paths held fixed; degree/budget rejection is edit-phase, not a runtime contradiction."
+              }
+            ],
+            "longSnakeProbe": {
+              "status": "completed-held-other-ships-probe",
+              "required": false,
+              "trigger": "tight-budget-control",
+              "ship": "b",
+              "routedMinimumEdges": 6,
+              "baselineTerminalGaps": {
+                "2,2": 3,
+                "3,2": 3,
+                "4,3": 3
+              },
+              "baselinePaths": {
+                "pathEdges": [
+                  5,
+                  8
+                ],
+                "pathSha256": "635727aad2de5e969792070142b88286f4bf621a9c104706c4c4ed09c62b3a0b",
+                "detail": "完整路线请加 --details"
+              },
+              "probes": [
+                {
+                  "extraEdges": 6,
+                  "targetEdges": 12,
+                  "relativeTo": "Lmin_routed",
+                  "pathCount": 2,
+                  "visits": 513,
+                  "complete": true,
+                  "cutoff": null,
+                  "status": "exact-held-other-ships-family",
+                  "outcomes": {
+                    "budget": 2
+                  },
+                  "relaxedOutcomes": {
+                    "success": 2
+                  },
+                  "widestTerminalGap": null,
+                  "firstSuccess": null,
+                  "wideningWitness": null,
+                  "budgetBlockedWitness": null
+                },
+                {
+                  "extraEdges": 8,
+                  "targetEdges": 14,
+                  "relativeTo": "Lmin_routed",
+                  "pathCount": 0,
+                  "visits": 752,
+                  "complete": true,
+                  "cutoff": null,
+                  "status": "exact-held-other-ships-family",
+                  "outcomes": {},
+                  "relaxedOutcomes": {},
+                  "widestTerminalGap": null,
+                  "firstSuccess": null,
+                  "wideningWitness": null,
+                  "budgetBlockedWitness": null
+                }
+              ],
+              "shortDetourControls": [
+                {
+                  "extraEdges": 2,
+                  "targetEdges": 8,
+                  "relativeTo": "Lmin_routed",
+                  "pathCount": 3,
+                  "visits": 104,
+                  "complete": true,
+                  "cutoff": null,
+                  "status": "exact-held-other-ships-family",
+                  "outcomes": {
+                    "success": 3
+                  },
+                  "relaxedOutcomes": {
+                    "success": 3
+                  },
+                  "widestTerminalGap": 3,
+                  "firstSuccess": {
+                    "paths": {
+                      "pathEdges": [
+                        5,
+                        8
+                      ],
+                      "pathSha256": "635727aad2de5e969792070142b88286f4bf621a9c104706c4c4ed09c62b3a0b",
+                      "detail": "完整路线请加 --details"
+                    },
+                    "result": {
+                      "code": "success",
+                      "phase": "run",
+                      "tick": null,
+                      "cells": [],
+                      "arrivals": [
+                        "a",
+                        "b"
+                      ]
+                    },
+                    "relaxedResult": {
+                      "code": "success",
+                      "phase": "run",
+                      "tick": null,
+                      "cells": [],
+                      "arrivals": [
+                        "a",
+                        "b"
+                      ]
+                    },
+                    "cost": 9,
+                    "terminalGaps": {
+                      "2,2": 3,
+                      "3,2": 3,
+                      "4,3": 3
+                    },
+                    "widenedCells": []
+                  },
+                  "wideningWitness": null,
+                  "budgetBlockedWitness": null
+                },
+                {
+                  "extraEdges": 4,
+                  "targetEdges": 10,
+                  "relativeTo": "Lmin_routed",
+                  "pathCount": 2,
+                  "visits": 287,
+                  "complete": true,
+                  "cutoff": null,
+                  "status": "exact-held-other-ships-family",
+                  "outcomes": {
+                    "budget": 2
+                  },
+                  "relaxedOutcomes": {
+                    "success": 2
+                  },
+                  "widestTerminalGap": null,
+                  "firstSuccess": null,
+                  "wideningWitness": null,
+                  "budgetBlockedWitness": null
+                }
+              ],
+              "shortDetourWidened": false,
+              "shortDetourMeaning": "Separate +2/+4 timing observations, already represented in the main bounded family. These are normal short-detour controls, not the +6/+8 long-snake rejection gate.",
+              "widened": false,
+              "budgetBlockedWidening": false,
+              "limitations": "Only the last ship changes; other ships are held at the supplied successful baseline. Complete means exact in this held-route +6/+8 family, not all joint topologies. A negative sampled result proves nothing. Gap is last ship minus preceding visitor at each shared junction/exit, not the global minimum gap. All budgets are tested, including tight-budget relaxed controls."
+            }
+          },
+          "ablations": [],
+          "exclusions": {
+            "junctions": [
+              {
+                "cell": "2,2",
+                "reason": "Directed junction is a rule element; ordinary-fixed deletion gate does not remove it"
+              }
+            ],
+            "fixedAliasesOfJunctions": [],
+            "initialCells": [],
+            "reason": "Initial editable tracks are repairable, so not removed as ordinary fixed rails. Their repair is reported separately."
+          },
+          "reviewFlags": [],
+          "fullBudget": {
+            "nodes": 1062,
+            "layouts": 5,
+            "scope": "all budget-admissible connected simple routes, no unused decorations",
+            "wins": 3,
+            "inWindowLayouts": 5,
+            "inWindowWins": 3,
+            "minimumPaid": 9,
+            "greedyEntries": "2,2<1,2|2,2<2,1",
+            "winsWithGreedyEntries": 3,
+            "winsWithOneLongerBranch": 3,
+            "greedyPair": null,
+            "winningPairs": {},
+            "longLast": {
+              "6": {
+                "layouts": 0,
+                "wins": 0
+              },
+              "8": {
+                "layouts": 0,
+                "wins": 0
+              }
+            }
+          },
+          "stopEvidence": {
+            "geometryUnit": "edges; waiting is never counted as a duplicate route cell",
+            "timingUnit": "official simulator frames, including one occupied-cell wait after every arrival at a stop",
+            "witness": {
+              "lengthEdges": [
+                5,
+                8
+              ],
+              "elapsedTicks": [
+                6,
+                9
+              ],
+              "occupancy": [
+                {
+                  "ship": "a",
+                  "cell": "3,2",
+                  "enteredTick": 3,
+                  "heldTick": 4,
+                  "departureTick": 5
+                },
+                {
+                  "ship": "b",
+                  "cell": "3,2",
+                  "enteredTick": 6,
+                  "heldTick": 7,
+                  "departureTick": 8
+                }
+              ]
+            },
+            "ordinaryFixedControl": {
+              "nodes": 1062,
+              "layouts": 5,
+              "wins": 4,
+              "outcomes": {
+                "success": 4,
+                "order": 1
+              }
+            },
+            "counterexamples": [
+              {
+                "id": "s02-counter-1",
+                "name": "一拍紧跟",
+                "cost": 7,
+                "actual": {
+                  "code": "collision",
+                  "phase": "run",
+                  "tick": 4,
+                  "cells": [
+                    [
+                      3,
+                      2
+                    ]
+                  ],
+                  "arrivals": []
+                },
+                "attempts": [
+                  {
+                    "id": "a",
+                    "from": [
+                      3,
+                      2
+                    ],
+                    "to": [
+                      3,
+                      2
+                    ],
+                    "dir": "E",
+                    "wait": true
+                  },
+                  {
+                    "id": "b",
+                    "from": [
+                      2,
+                      2
+                    ],
+                    "to": [
+                      3,
+                      2
+                    ],
+                    "dir": "E"
+                  }
+                ],
+                "explanation": "①第3拍进入(3,2)，第4拍原地停靠；②原本落后1拍，第4拍也要进入(3,2)，同向追尾。普通直轨下①第4拍离开，跟车安全并按序完成。",
+                "ordinaryFixed": {
+                  "code": "success",
+                  "phase": "run",
+                  "tick": null,
+                  "cells": [],
+                  "arrivals": [
+                    "a",
+                    "b"
+                  ]
+                },
+                "recovery": {
+                  "code": "success",
+                  "phase": "run",
+                  "tick": null,
+                  "cells": [],
+                  "arrivals": [
+                    "a",
+                    "b"
+                  ],
+                  "cost": 9,
+                  "explanation": "撤销两笔，让①回到短路，把多出的两格放在②的上沿支路。"
+                }
+              },
+              {
+                "id": "s02-counter-2",
+                "name": "只拉长前车",
+                "cost": 9,
+                "actual": {
+                  "code": "collision",
+                  "phase": "run",
+                  "tick": 5,
+                  "cells": [
+                    [
+                      3,
+                      2
+                    ]
+                  ],
+                  "arrivals": []
+                },
+                "attempts": [
+                  {
+                    "id": "a",
+                    "from": [
+                      2,
+                      2
+                    ],
+                    "to": [
+                      3,
+                      2
+                    ],
+                    "dir": "E"
+                  },
+                  {
+                    "id": "b",
+                    "from": [
+                      3,
+                      2
+                    ],
+                    "to": [
+                      3,
+                      2
+                    ],
+                    "dir": "E",
+                    "wait": true
+                  }
+                ],
+                "explanation": "只给①绕两格，把原来的前后关系颠倒：②第4拍进入站台，第5拍原地等待，①第5拍追入。多走两格不是任意给一辆车都有效。",
+                "ordinaryFixed": {
+                  "code": "order",
+                  "phase": "run",
+                  "tick": 6,
+                  "cells": [
+                    [
+                      4,
+                      3
+                    ]
+                  ],
+                  "arrivals": []
+                },
+                "recovery": {
+                  "code": "success",
+                  "phase": "run",
+                  "tick": null,
+                  "cells": [],
+                  "arrivals": [
+                    "a",
+                    "b"
+                  ],
+                  "cost": 9,
+                  "explanation": "撤销两笔，让①回到短路，把多出的两格放在②的上沿支路。"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

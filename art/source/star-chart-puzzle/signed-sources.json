@@ -1,11 +1,5 @@
 {
   "paths": {
-    "assets/art/journal-source/play/star-chart-puzzle/cut-config.json": "art/source/star-chart-puzzle/cut-config.json",
-    "assets/art/journal-source/play/star-chart-puzzle/j01.png": "art/source/star-chart-puzzle/j01.png",
-    "assets/art/journal-source/play/star-chart-puzzle/j03.png": "art/source/star-chart-puzzle/j03.png",
-    "assets/art/journal-source/play/star-chart-puzzle/j04.png": "art/source/star-chart-puzzle/j04.png",
-    "assets/art/journal-source/play/star-chart-puzzle/j07.png": "art/source/star-chart-puzzle/j07.png",
-    "assets/art/journal-source/play/star-chart-puzzle/j21.png": "art/source/star-chart-puzzle/j21.png",
     "assets/art/journal-source/play/star-chart-puzzle/ui/journal.ttf": "art/fonts/star-chart-puzzle/journal.ttf",
     "assets/art/journal-source/play/star-letter-weaving/finish-components/leather-tool-disabled.png": "art/source/star-letter-weaving/finish-components/leather-tool-disabled.png",
     "assets/art/journal-source/play/star-letter-weaving/finish-components/leather-tool-pressed.png": "art/source/star-letter-weaving/finish-components/leather-tool-pressed.png",
@@ -15,7 +9,37 @@
     "assets/fonts/storybook-display.ttf": "art/fonts/storybook-display.ttf",
     "docs/game-design/gameplay/packing/ui-art/details/mobile-controls.png": "art/source/packing/approved-mobile-controls.png",
     "godot/assets/packing-route/back.png": "art/ui/route/starport/back.png",
-    "godot/assets/settings.png": "art/ui/home/lobby-plaques/settings.png"
+    "godot/assets/settings.png": "art/ui/home/lobby-plaques/settings.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/departure-cabin-porthole.png": "art/source/star-chart-puzzle/j01.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/launch-ramp-mail-sail.png": "art/source/star-chart-puzzle/j02.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/open-crate-diamond-kite.png": "art/source/star-chart-puzzle/j03.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/hearth-crescent-bun.png": "art/source/star-chart-puzzle/j04.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/ridge-star-listening-horn.png": "art/source/star-chart-puzzle/j05.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/morning-balloon-winch.png": "art/source/star-chart-puzzle/j06.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-2/j07.png": "art/source/star-chart-puzzle/j07.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-2/j08.png": "art/source/star-chart-puzzle/j08.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-2/j09.png": "art/source/star-chart-puzzle/j09.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-2/j10.png": "art/source/star-chart-puzzle/j10.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-2/j11.png": "art/source/star-chart-puzzle/j11.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-2/j12.png": "art/source/star-chart-puzzle/j12.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-3/j13.png": "art/source/star-chart-puzzle/j13.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-3/j14.png": "art/source/star-chart-puzzle/j14.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-3/j15.png": "art/source/star-chart-puzzle/j15.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-3/j16.png": "art/source/star-chart-puzzle/j16.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-3/j17.png": "art/source/star-chart-puzzle/j17.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-3/j18.png": "art/source/star-chart-puzzle/j18.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-4/j19.png": "art/source/star-chart-puzzle/j19.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-4/j20.png": "art/source/star-chart-puzzle/j20.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-4/j21.png": "art/source/star-chart-puzzle/j21.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-4/j22.png": "art/source/star-chart-puzzle/j22.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-4/j23.png": "art/source/star-chart-puzzle/j23.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-4/j24.png": "art/source/star-chart-puzzle/j24.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-5/j25.png": "art/source/star-chart-puzzle/j25.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-5/j26.png": "art/source/star-chart-puzzle/j26.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-5/j27.png": "art/source/star-chart-puzzle/j27.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-5/j28.png": "art/source/star-chart-puzzle/j28.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-5/j29.png": "art/source/star-chart-puzzle/j29.png",
+    "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-5/j30.png": "art/source/star-chart-puzzle/j30.png"
   },
   "recipes": {
     "art/backgrounds/star-chart-puzzle/source/build.py": {
@@ -38,5 +62,224 @@
       "file": "art/source/star-chart-puzzle/signed-recipes/godot-board-draft.py.txt",
       "sha256": "f2f6953ab0de7f52c3a220f751fe75616504ba42b425df5a1435753c3c0e562d"
     }
+  },
+  "paintings": {
+    "J01": {
+      "source": "art/source/star-chart-puzzle/j01.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/departure-cabin-porthole.png",
+      "imageSha256": "1d870ada318652c98f2faed9f288d1b1e26c9552f8de7ba43426b2dee41245a2",
+      "cutSha256": "f6929397e1faec7cb7f4d84563e4b3540e8ca242512e6777fa39b4e7ac3e31cf",
+      "stagingSha256": "67da6b9e925c1afedff4f1e16be78ae76957ba0cbe66bea13f3babcb9209d7f1"
+    },
+    "J02": {
+      "source": "art/source/star-chart-puzzle/j02.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/launch-ramp-mail-sail.png",
+      "imageSha256": "bb3732b25101a4a91b5bbc467a77d7ce2438cfc67c376b5554ba56a634048ebb",
+      "cutSha256": "374cc17ae2d69e8277f37452b5fcc476977deb301c9666a76508eb045d211d30",
+      "stagingSha256": "c8ab470e056686d611083d8756899581bfa9d09d52ec7d40f63f981fc1e57b74"
+    },
+    "J03": {
+      "source": "art/source/star-chart-puzzle/j03.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/open-crate-diamond-kite.png",
+      "imageSha256": "be7568d249d048bb9a01e6df52fe0cb34398787296044e1ad3787d32672f8f89",
+      "cutSha256": "c53d5d725d71eb4a5f299cc941feba693637a7d03bbac1874d92e3b33bb1b3bb",
+      "stagingSha256": "a5b0fb8c26d9f40a37ca217a7ab6afba91c52b537969442e752bfb7c9e7dd479"
+    },
+    "J04": {
+      "source": "art/source/star-chart-puzzle/j04.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/hearth-crescent-bun.png",
+      "imageSha256": "e64e7fc640f43b8de450d276e15c7bce4c1750835ed6e95d1110dfc916e97347",
+      "cutSha256": "75249e01fbccc521286256cd664a7bb92d9258e119df2459f87c8e79171e243e",
+      "stagingSha256": "d7ea53d1ee5d281a37e4ebeefba8fbb53a38c277e577d835fca834aba5114000"
+    },
+    "J05": {
+      "source": "art/source/star-chart-puzzle/j05.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/ridge-star-listening-horn.png",
+      "imageSha256": "afe67e680aec4da9dc293493f179ac2aa1d43cdb06e5454d286035b0295ee144",
+      "cutSha256": "617e04cf9f42d9612417d4bd01b8eeefd2b172ada39d73849b83266b1a659adc",
+      "stagingSha256": "4f4b6e748f854c8a1770ed62ae8d7dba6389abb96ad8f26abda574fa468fd363"
+    },
+    "J06": {
+      "source": "art/source/star-chart-puzzle/j06.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/morning-balloon-winch.png",
+      "imageSha256": "f4d6fe36f4a8ed30bc45cbd7fcb3e73b2d93ebfcb665ed88f29bfbd12f0b91d1",
+      "cutSha256": "ef7d4be9bd3d6c3fe7b8a18d49345bd8c4b4cb5709b99fe2b78138ba596d4f8c",
+      "stagingSha256": "efdd3baaaa4bb1fd74a2b0cd532d84f2952184d2b0daa7303891f71c83c5347f"
+    },
+    "J07": {
+      "source": "art/source/star-chart-puzzle/j07.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-2/j07.png",
+      "imageSha256": "b634f02c01ff37792432b835b151c63eb157322912a7e5eec6ed5b344f9a1563",
+      "cutSha256": "2fbd13245c44df0f09f78b6c97a988c174fcf62e5a9b99f6c4c95989517c11fc",
+      "stagingSha256": "96a53e3edf59b7e796f0307314fdf739ca30ac743d4f920e88c620927dab8a81"
+    },
+    "J08": {
+      "source": "art/source/star-chart-puzzle/j08.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-2/j08.png",
+      "imageSha256": "cdee4f4bccf405682cef0c5f13ca7e2d005544353c3ea10cbad7bbd85b4d7d8e",
+      "cutSha256": "45bed9fdc2fa2ff9ac5ec81491c2e4dbb3236bc28dcd0199a6a3ba35db03fbc0",
+      "stagingSha256": "eb2076249575171a5f59d6cad1a1052e3dfbcd1cf9f314691a835b9459e6b71f"
+    },
+    "J09": {
+      "source": "art/source/star-chart-puzzle/j09.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-2/j09.png",
+      "imageSha256": "5d84afc328e986f9f2224a5db69d96de15744a42ca79871a9d3c610d4900f215",
+      "cutSha256": "5c14a65d486f9239a0c599b9a02dd5016620f405826acef0330b2f07796d4743",
+      "stagingSha256": "9f6deb3167be8cab83234602ea9003b7bfb6a6d9bedd64b6caf95f47e8e5432b"
+    },
+    "J10": {
+      "source": "art/source/star-chart-puzzle/j10.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-2/j10.png",
+      "imageSha256": "fb4db6e5f835f9584e7701ccd3b5fa991f335ed9de6811b9340d022f55da3569",
+      "cutSha256": "723b4eaec0396487c7e34fc7e9d07719fad05b083d2466c8f58d53a2c03b14d8",
+      "stagingSha256": "d3ee4f973b00063aac11d41a0aad9073dd0ba425c2b5ab8b858d5039b156e931"
+    },
+    "J11": {
+      "source": "art/source/star-chart-puzzle/j11.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-2/j11.png",
+      "imageSha256": "22955d303f7ea8eedbbebbe03d502edcb44a8f9f10f615bc401cd784d9070a81",
+      "cutSha256": "f21e95f26a4189f385b8a216cac05407d517ef8303369dadb7e2141c41d47bc3",
+      "stagingSha256": "ec328dadc58c25daa01f13087b5a2c28464b4d8b3fbaa1fd8ce9617216ce30cb"
+    },
+    "J12": {
+      "source": "art/source/star-chart-puzzle/j12.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-2/j12.png",
+      "imageSha256": "a21bcf96ca881332f7411a01dc324e0613b280d03a5bee963cf46055585b6417",
+      "cutSha256": "320ea6609d8c78af2081a5f734149d341750f209bce9b088f3e181b28763defe",
+      "stagingSha256": "4ddaa477f0834ab488c38fe3a04ee53d027d769ece980e4f673777098c411468"
+    },
+    "J13": {
+      "source": "art/source/star-chart-puzzle/j13.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-3/j13.png",
+      "imageSha256": "537ff76d52ea8362e2c811e1c7f75182c976a343290673ea23e3b3ecaeff86ff",
+      "cutSha256": "d76b04ea05fb5e489cdf46d9a2d7b95a8b52a5878e94ccf9e44e2d0a3b3146d2",
+      "stagingSha256": "b96fd60f89c2ab0c6e2151adc3a91f6ba3d41aecfd3b52736cc9b6ba186a6a32"
+    },
+    "J14": {
+      "source": "art/source/star-chart-puzzle/j14.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-3/j14.png",
+      "imageSha256": "820c5be5650e2a75c3f44398182f5c31e4ca9c0baed745e00e64cb2abfa27869",
+      "cutSha256": "9113f8a1c3d890f9bbd4dc7eee3a7534a3de3ecfb52d161056c9e0c0d2343b4e",
+      "stagingSha256": "b4a40d74eeb92bc545a2d13f4b8d9ee6bab82380f90dd0004ab373a86edfeaf2"
+    },
+    "J15": {
+      "source": "art/source/star-chart-puzzle/j15.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-3/j15.png",
+      "imageSha256": "d977c7d0849364b3be51153bd084aa6302df539170c8b5b728a76031bda8a1b8",
+      "cutSha256": "714cd6d211c8ea06c44c3c960fb7199e8d3044fcd75626e85db826c37a996a34",
+      "stagingSha256": "b01be0cb888cb63c2a645db08cfbd4a212ba1f04d0c23c677dd1cfa9d1b582a8"
+    },
+    "J16": {
+      "source": "art/source/star-chart-puzzle/j16.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-3/j16.png",
+      "imageSha256": "6763be694b03e0fb3ae5f432f5291410de1df08ac0309b0189a125409632863c",
+      "cutSha256": "22c8372775bf55b8f3f5b8e85a95919362db4e0f1bdfac5edf2d73313d56895b",
+      "stagingSha256": "3fe6733a937af04a7be57f77cd438e914d0a9132cde077fde560278f2940a287"
+    },
+    "J17": {
+      "source": "art/source/star-chart-puzzle/j17.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-3/j17.png",
+      "imageSha256": "9b96c6a8b566f604286419f694d5f977535336bf37ed414585fe8f65c4ca04e7",
+      "cutSha256": "97ed6cfaaafb324aa71158b6ca4b4608bac66306424f42b58f394e1c15619250",
+      "stagingSha256": "cd1a464d31990cece46ef97be1e21e3be755abd01934fbe211d24eca319087b2"
+    },
+    "J18": {
+      "source": "art/source/star-chart-puzzle/j18.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-3/j18.png",
+      "imageSha256": "617b5406b24ae37a13e43586b47dd28a6d2b142f7cd502557680d27cc1cc2eb5",
+      "cutSha256": "407586729b7cea7d4e5842590479fc2663e5dc65b38d8a67bf3863b079c209c7",
+      "stagingSha256": "4ae75fed8e8fca8b0932189764bd56336b9f2182c17e1ce466bc4c98a9fd428f"
+    },
+    "J19": {
+      "source": "art/source/star-chart-puzzle/j19.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-4/j19.png",
+      "imageSha256": "a9493077ac3ee4fd4c0baaae93d4e335f40da1441db084a2e4f800bb90e82c24",
+      "cutSha256": "30e29e73ffc2c227e6846684692d1c122442196037e046960a60ee5d8aa56e89",
+      "stagingSha256": "2a4bf53d7b1205e2e9998f4c1099130f2fa6b7944c8e5396fe4236b6b4c6c027"
+    },
+    "J20": {
+      "source": "art/source/star-chart-puzzle/j20.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-4/j20.png",
+      "imageSha256": "30989c8a50e1d3fb8b44105f08c4d48f7aea0895f0891e0b5752d28a48f622da",
+      "cutSha256": "ad24120e3dcbd4988c3860c8764d01ae68beb9c95fde4a32641842b4e54b97e2",
+      "stagingSha256": "ca1190ac3ea31b3fbd740402fc91ee3dfd665d3cc28e0f7ac346b33d94be1ca8"
+    },
+    "J21": {
+      "source": "art/source/star-chart-puzzle/j21.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-4/j21.png",
+      "imageSha256": "b716fca808144fa78fb2f0f0d43d3d19ebd88bf80f79e180073b2c04883a5596",
+      "cutSha256": "7e9591b1f72f86c90c3c104a17b130d4576ab5396bf979454e244bfe9de1b195",
+      "stagingSha256": "c03ba6fd1faa6a0dd9f41b1134be17dcb47dca533ea134ade1a83026306a2232"
+    },
+    "J22": {
+      "source": "art/source/star-chart-puzzle/j22.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-4/j22.png",
+      "imageSha256": "b6c7cdbf39740ef67ab2ad29e1be50498e5a0002d7e3ea364faf0354526bf3e3",
+      "cutSha256": "505bb930ddf21a017afc950d28cb571721658562a497bd68e986c7d09c776b8b",
+      "stagingSha256": "a607e6988ba7b880458e941669d3ddde159cfbaeff938d73d78e5a06369d6154"
+    },
+    "J23": {
+      "source": "art/source/star-chart-puzzle/j23.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-4/j23.png",
+      "imageSha256": "f8b7afb19211d8c4f785cc761e41a12cca99951733e6fce68ec32582a9301cdb",
+      "cutSha256": "1b3ef5251585a0276e0b0b898963cb78420582d543874a5a438d4c9040979ce7",
+      "stagingSha256": "ad4f19f15f01ed9ce762620be69d4a6a5cb96589e32da469409020c816aa7ab8"
+    },
+    "J24": {
+      "source": "art/source/star-chart-puzzle/j24.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-4/j24.png",
+      "imageSha256": "7a143838901dcfc9dba3903d47511e734e666c3acb09d52f0f3d53d071353126",
+      "cutSha256": "ab7ffd1e5b7515e5c32a024c5d6477aced26638b16877737cc0022b5383b9c9e",
+      "stagingSha256": "f69470347c77aed39405c669dbc740d569b5ca07aeea68a448c982ae67f0e824"
+    },
+    "J25": {
+      "source": "art/source/star-chart-puzzle/j25.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-5/j25.png",
+      "imageSha256": "68fc2d6ff9cc8002787d073ff4c005e4d5d04e7bf76d451c314570b1efd924e2",
+      "cutSha256": "6d5f4f675d192c0c182b5051fee6817733d1891a3e943ebda673329a0dfa12a8",
+      "stagingSha256": "ec6870ad89a27b0e20bb5501eb3ae7af5de4b25414bc13ec6aab4e1e8416ccea"
+    },
+    "J26": {
+      "source": "art/source/star-chart-puzzle/j26.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-5/j26.png",
+      "imageSha256": "bd2f426e81d8f199f0530bb10b006a72eb492fe78c535d8d7a026a85a6c7a50e",
+      "cutSha256": "1f9d5d363a5a9ee1bce94003bc42b91d99a8c09b1b1427f1c32520132cf99282",
+      "stagingSha256": "cabb216ae9e581601ccece4d056a7dace953c506f0a7bac31ea2cb85fa9283ce"
+    },
+    "J27": {
+      "source": "art/source/star-chart-puzzle/j27.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-5/j27.png",
+      "imageSha256": "120ff7e7d2e5771a22e75e82eeee1b37960c007ae95932634e9ccb0c354b3c7f",
+      "cutSha256": "6380b12aa8fb3000fbea13659bb6111c1da41c89e83fad4a61d7f4570918fcdd",
+      "stagingSha256": "bbd3ffe0bcd4b46c3fb3ea0c80a6bf1fb40659446478ae64a8319611e640d400"
+    },
+    "J28": {
+      "source": "art/source/star-chart-puzzle/j28.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-5/j28.png",
+      "imageSha256": "d1396e21f327768a6b78f72d024948ffe3168467c5f7f12d8516c01736fc1524",
+      "cutSha256": "268bdd9e2b20d98e753562c020aaa0e4d9390ca7bca86712ea5dbf1cc887e138",
+      "stagingSha256": "4d4e16434fd3671a3e9b24bceb58cdb2b873d7e81b9697b7ce79e6f35478fe59"
+    },
+    "J29": {
+      "source": "art/source/star-chart-puzzle/j29.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-5/j29.png",
+      "imageSha256": "59df5c6ce28abf3b64df397df0ec41431834ed845d1f24c5f7332c0094464d4d",
+      "cutSha256": "a1fe2de65d3b47bf6a4e59f2c6fd7eed0e2c27b4703c7066b858873c2eb61651",
+      "stagingSha256": "8ff8c6263cb37382d9be175a29f078a2c9912016ffdd03be045b697b84501f3e"
+    },
+    "J30": {
+      "source": "art/source/star-chart-puzzle/j30.png",
+      "candidate": "art/concepts/star-chart-puzzle/clean-art-candidates/chapter-5/j30.png",
+      "imageSha256": "641803b6b9bbb6260fa088c2a08baea943651e7d6a11ead82ef0a8661885efd6",
+      "cutSha256": "b0088fd5d5c20b32c614040bb35e45eb1342310d1df63be7c8b1af278306a2ad",
+      "stagingSha256": "fec5ef9c1fc2df08287ce4f716149d3b119663d2409ea6761e7e86d3ecc47502"
+    }
+  },
+  "review": {
+    "producerVisualReview": "passed",
+    "pixelReconstruction": "zero-error-30-of-30",
+    "suMeasured": "not-run",
+    "blindRecognition": "not-run",
+    "humanPlaytest": "not-run"
   }
 }

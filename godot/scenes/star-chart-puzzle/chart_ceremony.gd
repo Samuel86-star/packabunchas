@@ -12,6 +12,7 @@ const SKIP_END := {"A": 2.00, "B": 2.50, "C": 0.90}
 const CARD_START := {"A": 2.15, "B": 2.65, "C": 1.05}
 const RETURN_LAG := 0.08
 const TRACK_EPSILON := 0.00001
+const AFTERGLOW_TAIL := 3.0
 const AUDIO_IDS := ["chart_select", "chart_rotate", "chart_lift", "chart_snap", "chart_reject", "chart_page",
 	"chart_astrolabe_spin", "chart_illuminate", "chart_stamp_settle"]
 const GOLD := Color("#e8b458")
@@ -67,7 +68,7 @@ func _ready() -> void:
 	rotate_player = _player("RotateAnimation")
 	finish_player = _player("FinishAnimation")
 	finish_player.animation_finished.connect(_on_finished)
-	lamp_player.play("ambient_lamp")
+	_update_lamp()
 	for i in 4:
 		var voice := AudioStreamPlayer.new()
 		voice.name = "SFX%d" % i
@@ -103,6 +104,12 @@ func _process(delta: float) -> void:
 		if _skip_remaining <= 0.0:
 			settle()
 	changed.emit()
+	_sync_process()
+
+
+func _sync_process() -> void:
+	set_process(not _suspended and not _sampling
+		and (playing or (skipped and not settled) or has_afterglow() or rotate_player.is_playing()))
 
 
 func reset_for_board() -> void:
@@ -121,7 +128,7 @@ func reset_for_board() -> void:
 	_update_lamp()
 
 
-func begin(kind: String = "A") -> void:
+func begin(kind: String = "A", streak: int = 0) -> void:
 	tier = kind if LENGTHS.has(kind) else "A"
 	duration = float(LENGTHS[tier])
 	finish_time = 0.0
@@ -137,8 +144,9 @@ func begin(kind: String = "A") -> void:
 	if reduced_motion or _suspended:
 		settle()
 	else:
-		play_sfx("chart_snap")
+		play_snap(streak)
 		_play_voice("chart_rotate", false, 0.80, -12.0)
+	_update_lamp()
 	changed.emit()
 
 
@@ -157,6 +165,7 @@ func skip() -> void:
 	_sampling = false
 	playing = false
 	_skip_remaining = 0.15
+	_sync_process()
 	changed.emit()
 
 
@@ -170,6 +179,7 @@ func settle(natural := false) -> void:
 	playing = false
 	settled = true
 	_skip_remaining = 0.0
+	_update_lamp()
 	changed.emit()
 	if not was_settled:
 		finished.emit()
@@ -208,10 +218,12 @@ func set_ambient_blocked(value: bool) -> void:
 
 
 func _update_lamp() -> void:
-	if reduced_motion or _ambient_blocked or _suspended or _sampling:
+	var animated := playing or (skipped and not settled)
+	if reduced_motion or _ambient_blocked or _suspended or _sampling or not animated:
 		lamp_player.pause()
 	else:
 		lamp_player.play("ambient_lamp")
+	_sync_process()
 	changed.emit()
 
 
@@ -228,6 +240,7 @@ func reveal_rotate() -> void:
 	else:
 		rotate_player.play("rotate_reveal")
 		rotate_player.advance(0.0)
+	_sync_process()
 	changed.emit()
 
 
@@ -296,7 +309,7 @@ func flash_alpha() -> float:
 
 
 func has_afterglow() -> bool:
-	return _natural_finish and tier != "C" and not reduced_motion and not _suspended
+	return _natural_finish and tier != "C" and not reduced_motion and not _suspended and ambient_time < duration + AFTERGLOW_TAIL
 
 
 func frame_scale() -> float:
@@ -389,11 +402,35 @@ func set_sound_enabled(value: bool) -> void:
 
 
 func play_sfx(id: String) -> void:
-	_play_voice(id, true)
+	# Reduced motion removes presentation cues, not feedback for deliberate actions.
+	_play_voice(id, true, 1.0, -3.0 if id == "chart_select" else 0.0, true)
 
 
-func _play_voice(id: String, report: bool, pitch := 1.0, volume := 0.0) -> AudioStreamPlayer:
-	if not sound_enabled or reduced_motion or _suspended or _sampling or not _streams.has(id) or _voices.is_empty():
+func play_reference(opening: bool, peek := false) -> void:
+	if opening:
+		_play_voice("chart_page", true, 1.0, -2.0, true)
+	elif peek:
+		_play_voice("chart_page", true, 0.84, -8.5, true)
+	else:
+		_play_voice("chart_page", true, 0.88, -5.5, true)
+
+
+func play_snap(streak: int) -> void:
+	var rise := clampi(streak - 1, 0, 5)
+	var pitch := 1.0 + float(rise) * .02
+	var primary := _play_voice("chart_snap", true, pitch, 0.0, true)
+	if primary != null and rise > 0 and not reduced_motion:
+		# A quiet octave colors the same landing; it is not a second game cue.
+		_play_voice("chart_snap", false, pitch * 2.0, -32.0 + rise, true)
+
+
+func play_entry_anchor() -> void:
+	# Entry is presentation, so muted/reduced/suspended states suppress it.
+	_play_voice("chart_select", false, .88, -11.0)
+
+
+func _play_voice(id: String, report: bool, pitch := 1.0, volume := 0.0, user_action := false) -> AudioStreamPlayer:
+	if not sound_enabled or (reduced_motion and not user_action) or _suspended or _sampling or not _streams.has(id) or _voices.is_empty():
 		return null
 	var voice := _voices[_voice_index % _voices.size()]
 	_voice_index += 1
@@ -417,7 +454,7 @@ func _cue(id: String) -> void:
 	if id == "chart_illuminate" and _spin_voice != null:
 		_spin_voice.stop()
 		_spin_voice = null
-	play_sfx(id)
+	_play_voice(id, true)
 
 
 func stop_audio() -> void:
@@ -443,6 +480,7 @@ func sample_finish(seconds: float) -> void:
 	finish_player.play("finish_" + tier.to_lower())
 	finish_player.seek(clampf(seconds, 0.0, duration), true)
 	finish_player.pause()
+	_sync_process()
 	changed.emit()
 
 
@@ -632,6 +670,8 @@ func _paint_dust(canvas: CanvasItem, frame: Rect2, stage: Rect2) -> void:
 	if has_afterglow() or (_live() and tier != "C" and finish_time >= (1.80 if tier == "A" else 2.25)):
 		var begin := 1.80 if tier == "A" else 2.25
 		var fade := 1.0 if has_afterglow() else smoothstep(begin, float(CARD_START[tier]), finish_time)
+		if has_afterglow():
+			fade *= 1.0 - smoothstep(duration + AFTERGLOW_TAIL - 0.5, duration + AFTERGLOW_TAIL, ambient_time)
 		for i in 12:
 			var p := fposmod(ambient_time * (0.28 + 0.012 * i) + i * 0.163, 1.0)
 			var x := stage.position.x + stage.size.x * (0.075 + fposmod(float(i) * 0.221, 0.85))

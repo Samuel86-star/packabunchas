@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/home/home_motion.gd" id="Controller"]
+[ext_resource type="Script" path="res://scenes/home/home_water.gd" id="Water"]
+[ext_resource type="PackedScene" path="res://scenes/home/home_actors.tscn" id="Actors"]
+[ext_resource type="Shader" path="res://scenes/home/home_water.gdshader" id="WaterShader"]
+[ext_resource type="Shader" path="res://scenes/home/home_water_lamps.gdshader" id="LampShader"]
+[ext_resource type="Texture2D" path="res://assets/water-mask.png" id="water-mask"]
+[ext_resource type="Texture2D" path="res://assets/warm-reflections.png" id="warm-reflections"]
+
+[node name="HomeMotion" type="Node2D"]
+scale = Vector2(0.76433121, 0.76646707)
+script = ExtResource("Controller")
+motion_art = Dictionary[String, Texture2D]({
+"water-mask": ExtResource("water-mask"),
+"warm-reflections": ExtResource("warm-reflections")
+})
+
+[node name="Water" type="Node2D" parent="."]
+script = ExtResource("Water")
+water_shader = ExtResource("WaterShader")
+lamp_shader = ExtResource("LampShader")
+
+[node name="Actors" parent="." instance=ExtResource("Actors")]

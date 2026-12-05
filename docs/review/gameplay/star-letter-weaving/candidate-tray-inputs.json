@@ -1,0 +1,11 @@
+{
+  "git_head": "d7a53219cc880cba3ce3c6daba33bedd40d48233",
+  "scope": "uncommitted working tree; star-letter-weaving candidate tray",
+  "sha256": {
+    "godot/scenes/star-letter-weaving/signal_board.gd": "371e21c1084354017f88e37bf4446c3b50b827dccd899d46e6b76416c4adb46c",
+    "godot/tests/signal_board_test.gd": "08315de3da1465faa37e31631bbcff66b7ddae4315868a83f81f75e0dcbf2ba7",
+    "godot/tests/capture_signal_tray.gd": "438b4ddb5656a262f2ecca2f4d7eb3926ddaaf263704e83737c3371fe4daed29",
+    "demo/tools/star-letter-weaving-art/render.gd": "4a382aef9c3b9ddfe23e9992d76c1ce9ff0cef0415283d3c0f64d65cd83fe97a",
+    "godot/assets/signal-play/levels.tres": "911d4a2fe3faa563bd8d3191de0cbf49209846127ffac4050d70d6d9d6924e82"
+  }
+}

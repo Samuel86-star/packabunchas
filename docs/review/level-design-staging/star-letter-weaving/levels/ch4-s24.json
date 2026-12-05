@@ -1,0 +1,547 @@
+{
+  "id": "signal:24",
+  "localId": "S24",
+  "title": "桥要留给全局，不留给眼前",
+  "difficulty": "D4",
+  "rulesVersion": 1,
+  "levelVersion": 1,
+  "deck": {
+    "A": [
+      5,
+      1,
+      0,
+      3,
+      5,
+      1
+    ],
+    "B": [
+      5,
+      5,
+      0,
+      3,
+      5,
+      1
+    ],
+    "C": [
+      5,
+      1,
+      4,
+      0,
+      0,
+      2
+    ],
+    "D": [
+      0,
+      2,
+      2,
+      0,
+      4,
+      4
+    ],
+    "E": [
+      4,
+      5,
+      1,
+      5,
+      2,
+      4
+    ],
+    "F": [
+      5,
+      0,
+      5,
+      5,
+      5,
+      0
+    ],
+    "G": [
+      3,
+      1,
+      1,
+      0,
+      3,
+      5
+    ],
+    "H": [
+      0,
+      3,
+      5,
+      4,
+      1,
+      2
+    ],
+    "I": [
+      2,
+      3,
+      2,
+      1,
+      5,
+      1
+    ]
+  },
+  "initialPoses": {
+    "E": {
+      "x": -2,
+      "y": 1,
+      "r": 0
+    },
+    "F": {
+      "x": 0,
+      "y": 0,
+      "r": 0
+    },
+    "G": {
+      "x": 4,
+      "y": 0,
+      "r": 0
+    },
+    "H": {
+      "x": 6,
+      "y": 1,
+      "r": 0
+    }
+  },
+  "expectedTopology": "bridge-Y-tree",
+  "witness": [
+    {
+      "type": "place",
+      "id": "A",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "type": "place",
+      "id": "C",
+      "x": 2,
+      "y": 4
+    },
+    {
+      "type": "place",
+      "id": "D",
+      "x": 4,
+      "y": 5
+    },
+    {
+      "type": "read"
+    }
+  ],
+  "extraReplays": [],
+  "counterexamples": [
+    {
+      "id": "near-bridge-main-correct-side-wrong",
+      "actions": [
+        {
+          "type": "place",
+          "id": "B",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 2,
+          "y": 4
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "type": "read"
+        }
+      ],
+      "expected": {
+        "layer": "symbol",
+        "count": 7,
+        "badSeams": 1,
+        "connected": false,
+        "pair": [
+          "G",
+          "B"
+        ],
+        "contacts": 2,
+        "matches": 1
+      },
+      "recovery": [
+        {
+          "type": "return",
+          "id": "B"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "type": "read"
+        }
+      ]
+    },
+    {
+      "id": "near-allocation-disconnected-seven",
+      "actions": [
+        {
+          "type": "place",
+          "id": "A",
+          "x": 2,
+          "y": -1
+        },
+        {
+          "type": "place",
+          "id": "I",
+          "x": 2,
+          "y": -4
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 20,
+          "y": 0
+        },
+        {
+          "type": "read"
+        }
+      ],
+      "expected": {
+        "layer": "groups",
+        "count": 7,
+        "badSeams": 0,
+        "connected": false,
+        "components": [
+          [
+            "A",
+            "E",
+            "F",
+            "G",
+            "H",
+            "I"
+          ],
+          [
+            "D"
+          ]
+        ]
+      },
+      "recovery": [
+        {
+          "type": "return",
+          "id": "A"
+        },
+        {
+          "type": "return",
+          "id": "D"
+        },
+        {
+          "type": "return",
+          "id": "I"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 2,
+          "y": 4
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "type": "read"
+        }
+      ]
+    }
+  ],
+  "discards": [
+    {
+      "id": "B",
+      "role": "side-seam",
+      "pair": [
+        "G",
+        "B"
+      ],
+      "actions": [
+        {
+          "type": "place",
+          "id": "B",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 2,
+          "y": 4
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 4,
+          "y": 5
+        }
+      ],
+      "contacts": 2,
+      "matches": 1,
+      "mainPair": [
+        "F",
+        "B"
+      ],
+      "mainContacts": 2,
+      "mainMatches": 2
+    },
+    {
+      "id": "I",
+      "role": "dead-end",
+      "pair": [
+        "A",
+        "I"
+      ],
+      "actions": [
+        {
+          "type": "place",
+          "id": "A",
+          "x": 2,
+          "y": -1
+        },
+        {
+          "type": "place",
+          "id": "I",
+          "x": 2,
+          "y": -4
+        }
+      ],
+      "contacts": 2,
+      "matches": 2
+    }
+  ],
+  "opening": {
+    "anchorIds": null,
+    "authorFirstId": "A"
+  },
+  "hints": {
+    "observe": "桥卡同时面对两组与第三枝。",
+    "relation": "近端接对不等于全局接口保住了；还要查看侧缝。",
+    "action": "把A保留在下桥位置，再接C与转弯的D。"
+  },
+  "evidence": {
+    "status": "candidate",
+    "solvability": "witness",
+    "necessity": "recorded-allocation-traps-proven",
+    "optimality": "unproven",
+    "humanPlaytest": "not-run",
+    "visual": "not-run"
+  },
+  "evidenceBoundary": "真实Node模型；证明仅覆盖保留所记错误分配及其他既有牌位置、朝向不动时的新增牌完整扩展，不是全局无解。收回/重排可恢复；最优、真人、视觉、Godot原生未验。",
+  "viewportCheck": {
+    "width": 320,
+    "height": 568,
+    "boardWidth": 280,
+    "boardHeight": 254,
+    "trayPageSize": 3,
+    "initialAnchorIds": [
+      "E",
+      "F",
+      "G",
+      "H"
+    ]
+  },
+  "mechanismEvidence": {
+    "kind": "global-bridge-and-third-branch",
+    "bridgeCardId": "A",
+    "correctPose": {
+      "x": 2,
+      "y": 1,
+      "r": 0
+    },
+    "wrongPose": {
+      "x": 2,
+      "y": -1,
+      "r": 0
+    },
+    "nearTrap": {
+      "E": {
+        "x": -2,
+        "y": 1,
+        "r": 0
+      },
+      "F": {
+        "x": 0,
+        "y": 0,
+        "r": 0
+      },
+      "G": {
+        "x": 4,
+        "y": 0,
+        "r": 0
+      },
+      "H": {
+        "x": 6,
+        "y": 1,
+        "r": 0
+      },
+      "A": {
+        "x": 2,
+        "y": -1,
+        "r": 0
+      },
+      "I": {
+        "x": 2,
+        "y": -4,
+        "r": 0
+      }
+    },
+    "mainPair": [
+      "F",
+      "B"
+    ],
+    "sidePair": [
+      "G",
+      "B"
+    ],
+    "appendOnlyWrongAllocationProof": {
+      "visited": 3,
+      "found": 0,
+      "exhausted": true,
+      "branches": [
+        {
+          "id": "B",
+          "x": 2,
+          "y": -4,
+          "r": 0
+        },
+        {
+          "id": "I",
+          "x": 2,
+          "y": -4,
+          "r": 0
+        }
+      ]
+    },
+    "discardProofs": [
+      {
+        "discardId": "I",
+        "visited": 1,
+        "found": 0,
+        "exhausted": true,
+        "branches": []
+      }
+    ],
+    "opening": {
+      "first": [
+        {
+          "id": "A",
+          "x": 2,
+          "y": -1,
+          "r": 0
+        },
+        {
+          "id": "A",
+          "x": 2,
+          "y": 1,
+          "r": 0
+        },
+        {
+          "id": "B",
+          "x": 2,
+          "y": -1,
+          "r": 0
+        }
+      ],
+      "second": [
+        {
+          "id": "C",
+          "x": 2,
+          "y": 4,
+          "r": 0
+        },
+        {
+          "id": "B",
+          "x": 0,
+          "y": -2,
+          "r": 3
+        }
+      ],
+      "allFirstContinuations": [
+        {
+          "first": {
+            "id": "A",
+            "x": 2,
+            "y": -1,
+            "r": 0
+          },
+          "next": [
+            {
+              "id": "B",
+              "x": 2,
+              "y": -4,
+              "r": 0
+            },
+            {
+              "id": "I",
+              "x": 2,
+              "y": -4,
+              "r": 0
+            }
+          ]
+        },
+        {
+          "first": {
+            "id": "A",
+            "x": 2,
+            "y": 1,
+            "r": 0
+          },
+          "next": [
+            {
+              "id": "C",
+              "x": 2,
+              "y": 4,
+              "r": 0
+            },
+            {
+              "id": "B",
+              "x": 0,
+              "y": -2,
+              "r": 3
+            }
+          ]
+        },
+        {
+          "first": {
+            "id": "B",
+            "x": 2,
+            "y": -1,
+            "r": 0
+          },
+          "next": []
+        }
+      ]
+    },
+    "openingBudgetBoundary": {
+      "first": "pass",
+      "authorSecond": "pass",
+      "allFirstBranches": "not-all-within-blueprint",
+      "offBudget": [
+        {
+          "first": {
+            "id": "B",
+            "x": 2,
+            "y": -1,
+            "r": 0
+          },
+          "secondCount": 0
+        }
+      ],
+      "scope": "共享构造器仅验作者分支；严格全部保留首步的次步预算仍有偏差，见题卡。"
+    }
+  }
+}

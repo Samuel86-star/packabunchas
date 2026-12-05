@@ -2,6 +2,8 @@
 
 [Godot 双尺寸图册、三档有声演出与回归，待主美复核](godot/README.md)
 
+[第六章独立盲玩](blind-review-c31-c36.md)记录 C31–C36 的首次反应、跳过、无提示回访，以及与 C29 的体验比较。
+
 ## 独立网页原型
 
 [研发接入](../../../dev/gameplay/starport-convoy/README.md) · [旧设计图册哈希](design-atlas-evidence.json) · [共用开场与专项验收](../../../game-design/gameplay/opening-development.md)

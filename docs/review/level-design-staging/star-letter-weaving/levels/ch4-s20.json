@@ -1,0 +1,534 @@
+{
+  "id": "signal:20",
+  "localId": "S20",
+  "title": "桥接对了，也会擦边",
+  "difficulty": "D2",
+  "rulesVersion": 1,
+  "levelVersion": 1,
+  "deck": {
+    "A": [
+      1,
+      3,
+      1,
+      4,
+      0,
+      2
+    ],
+    "B": [
+      2,
+      0,
+      5,
+      3,
+      3,
+      4
+    ],
+    "C": [
+      1,
+      3,
+      4,
+      2,
+      0,
+      2
+    ],
+    "D": [
+      2,
+      1,
+      0,
+      3,
+      2,
+      1
+    ],
+    "E": [
+      3,
+      0,
+      3,
+      4,
+      5,
+      0
+    ],
+    "F": [
+      1,
+      3,
+      5,
+      4,
+      4,
+      2
+    ],
+    "G": [
+      4,
+      3,
+      4,
+      4,
+      0,
+      2
+    ],
+    "H": [
+      5,
+      5,
+      3,
+      1,
+      1,
+      1
+    ],
+    "I": [
+      3,
+      5,
+      2,
+      5,
+      0,
+      1
+    ]
+  },
+  "initialPoses": {
+    "H": {
+      "x": 0,
+      "y": 0,
+      "r": 0
+    },
+    "I": {
+      "x": -1,
+      "y": -2,
+      "r": 1
+    },
+    "B": {
+      "x": 1,
+      "y": -5,
+      "r": 1
+    },
+    "D": {
+      "x": 4,
+      "y": -5,
+      "r": 0
+    }
+  },
+  "expectedTopology": "bridge-chain",
+  "witness": [
+    {
+      "type": "place",
+      "id": "A",
+      "x": -1,
+      "y": -5
+    },
+    {
+      "type": "rotate",
+      "id": "F"
+    },
+    {
+      "type": "rotate",
+      "id": "F"
+    },
+    {
+      "type": "rotate",
+      "id": "F"
+    },
+    {
+      "type": "place",
+      "id": "F",
+      "x": 6,
+      "y": -4
+    },
+    {
+      "type": "rotate",
+      "id": "G"
+    },
+    {
+      "type": "rotate",
+      "id": "G"
+    },
+    {
+      "type": "place",
+      "id": "G",
+      "x": 9,
+      "y": -4
+    },
+    {
+      "type": "read"
+    }
+  ],
+  "extraReplays": [],
+  "counterexamples": [
+    {
+      "id": "bridge-matches-with-extra-side-contact",
+      "actions": [
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "x": 6,
+          "y": -4
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": 9,
+          "y": -4
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 2,
+          "y": -3
+        },
+        {
+          "type": "read"
+        }
+      ],
+      "expected": {
+        "layer": "length",
+        "count": 7,
+        "badSeams": 1,
+        "connected": true,
+        "pair": [
+          "D",
+          "E"
+        ],
+        "contacts": 1,
+        "matches": 0
+      },
+      "recovery": [
+        {
+          "type": "return",
+          "id": "E"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": -1,
+          "y": -5
+        },
+        {
+          "type": "read"
+        }
+      ]
+    },
+    {
+      "id": "seven-are-still-separate",
+      "actions": [
+        {
+          "type": "place",
+          "id": "A",
+          "x": -1,
+          "y": -5
+        },
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 6,
+          "y": -4
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": 20,
+          "y": 20
+        },
+        {
+          "type": "read"
+        }
+      ],
+      "expected": {
+        "layer": "groups",
+        "count": 7,
+        "badSeams": 0,
+        "connected": false,
+        "components": [
+          [
+            "A",
+            "B",
+            "C",
+            "D",
+            "H",
+            "I"
+          ],
+          [
+            "G"
+          ]
+        ]
+      },
+      "recovery": [
+        {
+          "type": "return",
+          "id": "G"
+        },
+        {
+          "type": "return",
+          "id": "C"
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "x": 6,
+          "y": -4
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": 9,
+          "y": -4
+        },
+        {
+          "type": "read"
+        }
+      ]
+    },
+    {
+      "id": "plain-substitute-leaves-remote-port-unmatched",
+      "actions": [
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "x": 6,
+          "y": -4
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": 9,
+          "y": -4
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": -1,
+          "y": -5
+        },
+        {
+          "type": "read"
+        }
+      ],
+      "expected": {
+        "layer": "symbol",
+        "count": 7,
+        "badSeams": 1,
+        "connected": false,
+        "pair": [
+          "B",
+          "C"
+        ],
+        "contacts": 2,
+        "matches": 1
+      },
+      "recovery": [
+        {
+          "type": "return",
+          "id": "C"
+        },
+        {
+          "type": "place",
+          "id": "A",
+          "x": -1,
+          "y": -5
+        },
+        {
+          "type": "read"
+        }
+      ]
+    }
+  ],
+  "discards": [
+    {
+      "id": "C",
+      "role": "dead-end",
+      "pair": [
+        "D",
+        "C"
+      ],
+      "actions": [
+        {
+          "type": "place",
+          "id": "A",
+          "x": -1,
+          "y": -5
+        },
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "rotate",
+          "id": "C"
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 6,
+          "y": -4
+        }
+      ],
+      "contacts": 2,
+      "matches": 2
+    },
+    {
+      "id": "E",
+      "role": "side-seam",
+      "pair": [
+        "D",
+        "E"
+      ],
+      "actions": [
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "rotate",
+          "id": "F"
+        },
+        {
+          "type": "place",
+          "id": "F",
+          "x": 6,
+          "y": -4
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "rotate",
+          "id": "G"
+        },
+        {
+          "type": "place",
+          "id": "G",
+          "x": 9,
+          "y": -4
+        },
+        {
+          "type": "place",
+          "id": "E",
+          "x": 2,
+          "y": -3
+        }
+      ],
+      "contacts": 1,
+      "matches": 0,
+      "mainPair": [
+        "I",
+        "E"
+      ],
+      "mainContacts": 2,
+      "mainMatches": 2,
+      "requiredMainPairs": [
+        [
+          "I",
+          "E"
+        ],
+        [
+          "B",
+          "E"
+        ]
+      ]
+    }
+  ],
+  "opening": {
+    "anchorIds": null,
+    "authorFirstId": "A"
+  },
+  "hints": {
+    "observe": "沿桥位的外缘走一圈，看看两岸之外还有哪张纸卡会被擦到。",
+    "relation": "两条主缝都接好后，再单独检查第三张纸卡。擦到一格也算一条接缝，译读会先报接触长度。",
+    "action": "若桥擦到 D，先收回擦边的桥卡。把 A 放在 I 上方，左边对齐。让 A 的底边接 I、右边接 B，并给 D 留出空隙。"
+  },
+  "evidence": {
+    "status": "candidate",
+    "solvability": "witness",
+    "necessity": "unproven",
+    "optimality": "unproven",
+    "humanPlaytest": "not-run",
+    "visual": "not-run"
+  },
+  "evidenceBoundary": "真实 Node 规则回放。最优、真人、视觉与 Godot 原生未验。",
+  "viewportCheck": {
+    "width": 320,
+    "height": 568,
+    "boardWidth": 280,
+    "boardHeight": 254,
+    "trayPageSize": 3,
+    "initialAnchorIds": [
+      "H",
+      "I",
+      "B",
+      "D"
+    ]
+  }
+}

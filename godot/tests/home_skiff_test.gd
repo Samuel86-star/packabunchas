@@ -59,6 +59,7 @@ func _run() -> void:
 		skiff.seek(19.06, false)
 		_check(expected == Vector3(skiff.course_x, skiff.course_y, skiff.course_scale), "Seeking a prior pose must not depend on playback history")
 		skiff.free()
+	await preload("res://tests/home_mask_pixels.gd").check(self, "skiff", _check)
 	if _failures == 0:
 		print("HOME skiff passed: native key poses, 48s schedule, cross-loop continuity, reduced motion and deterministic seeking (scene and script APIs).")
 	quit(0 if _failures == 0 else 1)

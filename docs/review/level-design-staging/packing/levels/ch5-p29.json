@@ -1,0 +1,684 @@
+{
+  "id": 29,
+  "localId": "P29",
+  "version": 1,
+  "chapterId": 5,
+  "title": "大个子换班",
+  "difficulty": "D5",
+  "optimal": "unproven",
+  "instruction": "让所有伙伴登船。",
+  "lesson": "两位重型必须按锁侧接力借转，再分别搬到终位。",
+  "width": 7,
+  "height": 4,
+  "board": [
+    [
+      0,
+      0
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      5,
+      2
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      6,
+      3
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      6,
+      2
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      4,
+      3
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      5,
+      1
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      4,
+      2
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      3,
+      3
+    ]
+  ],
+  "pieces": [
+    {
+      "id": "A",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "initialRotation": 2,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ],
+      "locked": true,
+      "cabinIndex": 0
+    },
+    {
+      "id": "B",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "initialRotation": 2,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ],
+      "locked": true,
+      "cabinIndex": 1
+    },
+    {
+      "id": "H",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "initialRotation": 1,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ],
+      "heavy": true
+    },
+    {
+      "id": "J",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "initialRotation": 3,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ],
+      "heavy": true
+    },
+    {
+      "id": "C",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ]
+    },
+    {
+      "id": "D",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "initialRotation": 0,
+      "color": [
+        "#f4dfb5",
+        "#9b6b43"
+      ]
+    }
+  ],
+  "solution": {
+    "A": {
+      "x": 0,
+      "y": 1,
+      "r": 3
+    },
+    "B": {
+      "x": 4,
+      "y": 1,
+      "r": 0
+    },
+    "C": {
+      "x": 2,
+      "y": 1,
+      "r": 0
+    },
+    "D": {
+      "x": 3,
+      "y": 0,
+      "r": 1
+    },
+    "H": {
+      "x": 5,
+      "y": 1,
+      "r": 2
+    },
+    "J": {
+      "x": 0,
+      "y": 0,
+      "r": 1
+    }
+  },
+  "witness": [
+    {
+      "type": "place",
+      "id": "J",
+      "x": 3,
+      "y": 1
+    },
+    {
+      "type": "turnCabin",
+      "index": 1,
+      "accepted": true
+    },
+    {
+      "type": "turnCabin",
+      "index": 1,
+      "accepted": true
+    },
+    {
+      "type": "holdCabin",
+      "index": 1
+    },
+    {
+      "type": "place",
+      "id": "H",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "type": "turnCabin",
+      "index": 0,
+      "accepted": true
+    },
+    {
+      "type": "return",
+      "id": "H"
+    },
+    {
+      "type": "return",
+      "id": "J"
+    },
+    {
+      "type": "place",
+      "id": "H",
+      "x": 5,
+      "y": 1
+    },
+    {
+      "type": "place",
+      "id": "J",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "type": "place",
+      "id": "C",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "type": "rotate",
+      "id": "D"
+    },
+    {
+      "type": "place",
+      "id": "D",
+      "x": 3,
+      "y": 0
+    }
+  ],
+  "counterexamples": [
+    {
+      "id": "legal-heavy-misses-terminal",
+      "actions": [
+        {
+          "type": "place",
+          "id": "J",
+          "x": 3,
+          "y": 1
+        },
+        {
+          "type": "turnCabin",
+          "index": 1,
+          "accepted": true
+        },
+        {
+          "type": "turnCabin",
+          "index": 1,
+          "accepted": true
+        },
+        {
+          "type": "holdCabin",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "turnCabin",
+          "index": 0,
+          "accepted": true
+        },
+        {
+          "type": "return",
+          "id": "H"
+        },
+        {
+          "type": "return",
+          "id": "J"
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 1,
+          "y": 0
+        }
+      ],
+      "expected": {
+        "category": "legal-misstep",
+        "complete": false,
+        "effect": "static-continuation-unsat",
+        "setupLength": 8,
+        "staticWithoutCabinContinuation": 0
+      },
+      "recovery": [
+        {
+          "type": "undo"
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 5,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "J",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 3,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "geometry-outside-board",
+      "actions": [
+        {
+          "type": "place",
+          "id": "H",
+          "x": 8,
+          "y": 5,
+          "accepted": false
+        }
+      ],
+      "expected": {
+        "category": "geometry-rejection",
+        "complete": false,
+        "reason": "missing-board-cell",
+        "piece": "H",
+        "pureMissing": true
+      },
+      "recovery": [
+        {
+          "type": "place",
+          "id": "J",
+          "x": 3,
+          "y": 1
+        },
+        {
+          "type": "turnCabin",
+          "index": 1,
+          "accepted": true
+        },
+        {
+          "type": "turnCabin",
+          "index": 1,
+          "accepted": true
+        },
+        {
+          "type": "holdCabin",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "turnCabin",
+          "index": 0,
+          "accepted": true
+        },
+        {
+          "type": "return",
+          "id": "H"
+        },
+        {
+          "type": "return",
+          "id": "J"
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 5,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "J",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 3,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "rule-turn-locked-left-too-early",
+      "actions": [
+        {
+          "type": "turnCabin",
+          "index": 0,
+          "accepted": false
+        }
+      ],
+      "expected": {
+        "category": "rule-rejection",
+        "complete": false,
+        "reason": "held-cabin"
+      },
+      "recovery": [
+        {
+          "type": "place",
+          "id": "J",
+          "x": 3,
+          "y": 1
+        },
+        {
+          "type": "turnCabin",
+          "index": 1,
+          "accepted": true
+        },
+        {
+          "type": "turnCabin",
+          "index": 1,
+          "accepted": true
+        },
+        {
+          "type": "holdCabin",
+          "index": 1
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "turnCabin",
+          "index": 0,
+          "accepted": true
+        },
+        {
+          "type": "return",
+          "id": "H"
+        },
+        {
+          "type": "return",
+          "id": "J"
+        },
+        {
+          "type": "place",
+          "id": "H",
+          "x": 5,
+          "y": 1
+        },
+        {
+          "type": "place",
+          "id": "J",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "place",
+          "id": "C",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "type": "rotate",
+          "id": "D"
+        },
+        {
+          "type": "place",
+          "id": "D",
+          "x": 3,
+          "y": 0
+        }
+      ]
+    }
+  ],
+  "hints": {
+    "L1": "先处理右舱重型，再换锁处理左舱重型。",
+    "L2": "先将 J 以 r3 放到 (3,1)，连续两次 turnCabin(1)，再换锁到右舱。"
+  },
+  "evidence": {
+    "status": "candidate",
+    "solvability": "witness",
+    "necessity": "clutch-required-by-phase-invariant-and-relaxed-exact-cover",
+    "optimality": "unproven",
+    "humanPlaytest": "not-run"
+  },
+  "evidenceBoundary": "见证由真实动作回放；接受全部合法满载。未证明最少动作。具体必要性仅覆盖 verification-report 中列出的关闭机制对照。",
+  "cabin": {
+    "x": 0,
+    "y": 0,
+    "size": 3
+  },
+  "cabins": [
+    {
+      "x": 0,
+      "y": 0,
+      "size": 3
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "size": 3
+    }
+  ],
+  "gears": true,
+  "clutch": true,
+  "initialHeldCabin": 0,
+  "initialPlacements": {
+    "A": {
+      "x": 1,
+      "y": 1,
+      "r": 2
+    },
+    "B": {
+      "x": 3,
+      "y": 0,
+      "r": 2
+    }
+  }
+}

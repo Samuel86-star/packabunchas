@@ -94,5 +94,27 @@
   "approval": "共用组件方案与查看型主动作已明确；用户授权更新文件，不等于本批图片逐张最终美术认可",
   "currentMasterSystem": "../../../shared/gameplay-ui-master/README.md",
   "currentDelivery": "../../../../../assets/art/reference/gameplay-ui-master/concept-update-manifest.json",
-  "atlasMigrationStatus": "cover-synchronized; existing-state-and-size-sheets-not-reexported"
+  "atlasMigrationStatus": "cover-synchronized; existing-state-and-size-sheets-not-reexported",
+  "candidateTray": {
+    "status": "lowfi-approved; layered-art-and-native-updated; pending-user-art-review",
+    "staticProofManifest": "art/concepts/star-chart-puzzle/board/manifest.json",
+    "renderer": "art/concepts/star-chart-puzzle/board/render.py",
+    "nativeEvidence": "docs/review/gameplay/star-chart-puzzle/godot/candidate-tray.md",
+    "views": [
+      [
+        320,
+        568
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "realSilhouetteCentered": true,
+    "persistentActionCopy": [
+      "- 拖拼片入图框 -",
+      "- 拖拼片入图框，横滑翻页 -"
+    ],
+    "deviceRun": false
+  }
 }

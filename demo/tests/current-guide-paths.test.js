@@ -57,10 +57,10 @@ test('coverage paths resolve from the documented base and match the generator ca
  assert.deepEqual(coverage.groups.map(g=>g.directory),RUNTIME_GUIDE_SYSTEMS.map(s=>s.directory));
  for(const entry of coverage.entries)for(const image of entry.images)await readArchivedEvidence(new URL(image,root));
 });
-test('root gallery displays the approved lobby and map art, linking to all five gameplay folders',async()=>{
+test('root gallery displays the current lobby and map art, linking to all five gameplay folders',async()=>{
  const html=renderGuide(manifest);
  const images=[...html.matchAll(/<img src="([^"]+)"/g)].map(m=>m[1]);
- const homeCapture='../review/home/godot/home-390.png';
+ const homeCapture='../review/home/godot/home-open-stations.webp';
  const routeCapture='../review/route/godot/packing-390.png';
  assert.equal(images.length,2);assert(images.includes(homeCapture));assert(images.includes(routeCapture));
  await fs.access(new URL(routeCapture,root));
@@ -85,7 +85,7 @@ test('root gallery displays the approved lobby and map art, linking to all five 
   assert.equal(createHash('sha256').update(bytes).digest('hex'),sha256,file);
   assert(guide.includes(`](${file})`),file);
  }
- assert.match(html,/<img src="\.\.\/review\/home\/godot\/home-390\.png"[^>]* width="390" height="844">/);
+ assert.match(html,/<img src="\.\.\/review\/home\/godot\/home-open-stations\.webp"[^>]* width="722" height="844">/);
  const homeFiles=await fs.readdir(new URL('home/',root),{withFileTypes:true});
  assert.equal(homeFiles.some(entry=>entry.isDirectory()),false);
  for(const name of ['PRD.md','lobby-flow.md','route-migration.md','route-mapping.csv']){

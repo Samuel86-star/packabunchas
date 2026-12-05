@@ -1,0 +1,92 @@
+{
+  "id": "bridge:08",
+  "localId": "ch2-b08",
+  "title": "三棒接一座桥",
+  "difficulty": "D2",
+  "revision": 1,
+  "rulesVersion": "bridge-voxel-1",
+  "bounds": [3, 3, 2],
+  "routes": [
+    {
+      "key": "lower",
+      "z": 0,
+      "start": [
+        1,
+        0
+      ],
+      "end": [
+        1,
+        2
+      ],
+      "solid": false
+    },
+    {
+      "key": "upper",
+      "z": 1,
+      "start": [
+        0,
+        1
+      ],
+      "end": [
+        2,
+        1
+      ],
+      "solid": true
+    }
+  ],
+  "pieces": {
+    "A": [
+      [0, 0, 0],
+      [0, 0, 1],
+      [0, 1, 0],
+      [0, 1, 1]
+    ],
+    "B": [
+      [0, 0, 0],
+      [0, 1, 0]
+    ],
+    "C": [
+      [0, 0, 0],
+      [0, 0, 1],
+      [0, 1, 1]
+    ]
+  },
+  "initial": {
+    "turns": {"A": 2, "B": 2, "C": 0},
+    "poses": {}
+  },
+  "hintScope": "initial-state-only",
+  "optimal": "unproven",
+  "humanPlaytest": "not-run",
+  "witness": [
+    {"type": "rotate", "id": "A", "axis": "Z"},
+    {"type": "place", "id": "A", "x": 0, "y": 1, "z": 0},
+    {"type": "rotate", "id": "B", "axis": "Z"},
+    {"type": "place", "id": "B", "x": 1, "y": 1, "z": 1},
+    {"type": "place", "id": "C", "x": 2, "y": 1, "z": 0},
+    {"type": "trial"}
+  ],
+  "counterexample": {
+    "actions": [
+      {"type": "rotate", "id": "A", "axis": "Z"},
+      {"type": "place", "id": "A", "x": 2, "y": 1, "z": 0},
+      {"type": "place", "id": "B", "x": 1, "y": 0, "z": 1},
+      {"type": "place", "id": "C", "x": 0, "y": 1, "z": 0},
+      {"type": "trial"}
+    ],
+    "recovery": [
+      {"type": "return", "id": "A"},
+      {"type": "rotate", "id": "B", "axis": "Z"},
+      {"type": "place", "id": "B", "x": 1, "y": 1, "z": 1},
+      {"type": "place", "id": "C", "x": 2, "y": 1, "z": 0},
+      {"type": "place", "id": "A", "x": 0, "y": 1, "z": 0},
+      {"type": "trial"}
+    ]
+  },
+  "hints": {
+    "observation": "沿着三段桥面走一遍，看看哪两块只在尖角碰了一下。",
+    "relation": "只挨一个角还走不过去，中间那根短条得和两头各贴住一条边。",
+    "stepText": "点一下双层方板的顶面，让它的长边转向棋盘前后。",
+    "action": {"type": "rotate", "id": "A", "axis": "Z"}
+  }
+}

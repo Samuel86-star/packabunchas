@@ -1,6 +1,55 @@
-# 陨石立交 Godot · B01–B04 整改复审
+# 陨石立交 Godot · 原生界面验收
 
 [当前玩法](../../../../game-design/gameplay/bridge-workshop/README.md) · [局内定案](../../../../game-design/gameplay/bridge-workshop/ui-art/godot-art-direction.md) · [演出定案与硬门禁](../../../../../art/motion/bridge-workshop/b04-motion.md#六双轨验收责任矩阵与反平淡硬验收门禁)
+
+## 当前提示、试跑与入场
+
+Godot 4.7.2 按真实盘面提供两层提示。B03 将绿件 B 以朝向 0 放到 `(0,1,0)` 会封住下层出口。第一层标出冲突格和观察滑杆的「下层」，第二层请玩家移开 B。移开后按有效一步装好 A，再求助时显示 B 的立体金影、目标落层及托盘高亮。观察诊断免费，显示有效具体动作才记辅助，构件始终由玩家动手。
+
+全件扣合时，只读诊断与正式试跑分开。两路已通的最后一次放置在 450 ms 后发车，减少动态效果时为 150 ms。按下、撤销、切层、菜单、后台或手动试跑均能取消待发车。全齐堵路时保持编辑，青金试跑键、纸签和空托盘共同提示检查。续关回执先淡收，再显示新关文字；轻触能立即结束 550 ms 入场并执行同一次操作。
+
+| 双屏原生实采 | 320×568 | 390×844 |
+| --- | --- | --- |
+| 专项帧数／底部安全区 | 13／34 px | 13／0 px |
+| 原生 PNG 分辨率 | 640×1136 | 780×1688 |
+| 纸签常态 | 296×29，单行 | 350×43，双行 |
+| 代表帧 | [小屏六帧](experience-320.webp) | [标准屏六帧](experience-390.webp) |
+
+逐帧检查了 B03 常态纸签、堵路与可解局的两层、全齐堵路的试跑引导，以及 B29 的 0.22／0.31／0.42 秒、落稳和减动效帧、B01 续入 B02 的旧回执及预置件落座。纸签铆钉和边缘保留源图比例，正文与按钮均避开铆钉。金影虚线勾出朝向，下方格线仍然可见。切错落层时目标键出现暖金边。两档活动触区均至少 44 px，采到的提示态无按钮相交。
+
+桌面 120 个代表盘面覆盖 30 关的开局、部分进展、反例与全齐已通局。验收轮最慢 0.364 ms（B04 开局），最大 76 个搜索节点。无解压力夹具在第 2500 个节点停止，用时 5.499 ms，返回 `unknown`。两路寻路与现有规则核对了 1024 个单层占格案例。这些是本机测量，实体微信的触控、帧时间与扬声器混音仍待验证。
+
+本轮通过 4 组立交回归（规则、盘面、演出、完成回执）和 8 组联动回归（四站完成、首章持久化、站点航线、下一关、启动、旅程续局、旅程存档、大厅导航）。每档另跑 19 张托盘及 64 张全题库原生采图，所有断言通过。大厅导航的短音效断言改为等待实际播放或混音完成通知。部分 headless 套件退出时仍报告 ObjectDB／资源未释放。客户端沿用原有纸面、珐琅和音效，273 项运行资源通过清单哈希复核。
+
+双屏复采命令从仓库根目录执行，存档和逐帧报告均隔离。
+
+```sh
+"$GODOT_BIN" --path godot --disable-vsync --fixed-fps 30 --script res://tests/capture_bridge.gd -- /tmp/bridge-experience/320 320 experience
+"$GODOT_BIN" --path godot --disable-vsync --fixed-fps 30 --script res://tests/capture_bridge.gd -- /tmp/bridge-experience/390 390 experience
+```
+
+## 当前待装区
+
+Godot 4.7.2 已接入待装区旋转。B02 首次点选 B，再点任一侧面或下方旋钮均绕 Z 轴顺转。B29 在工作台绕 X 翻面并拖回托盘后，B、C 一次即显示「转正」，对称件 A 到第二次才显示。转正恢复准确开局朝向，保留选中并收回次格。撤销可恢复翻面状态。开启「减少动态效果」时直接切换。[原生六态双屏图](tray-rotation.png) · [签收分镜与尺寸](../../../../game-design/gameplay/bridge-workshop/planning/board-states/board-states.md#待装区旋转提案)
+
+| 原生实测（逻辑 px） | 320×568 | 390×844 |
+| --- | --- | --- |
+| 底部安全区／托盘高度 | 34／106 | 0／146 |
+| 构件中线／抓区 | y=413／56×44 | y=673／78×65 |
+| 胶囊触区／三键触区顶沿 | y=434..478／486 | y=709..753／761 |
+| 胶囊到底栏三键的净空 | 8 | 8 |
+
+小屏槽内投影实测高 35 px，下沿 y=430.5，距旋钮触区 3.5 px。两组原生 2× 整屏已逐帧核对。两档的铭牌完整，主格与 3 px 尖角始终对准所选件，A/B 向右展开、C 向左展开。选中后提示与所选字母让位，邻件字母清楚可见。拖起 C 后，原槽留框，提示恢复，台上拖影无字母，待装计数为 3。另采 C 的两种按下状态，逐像素对照确认只有按下的半格改变。
+
+B03 从右槽提起 B，依次拖过铭牌和反馈纸签。对照同局静止帧，在抓点周围 21×21 个原生像素中，两档铭牌均有 441 个像素显示持握面，纸签有 359／315 个像素达到色差门槛。构件轮廓在纸签和托盘边缘连续可见，进入工作台才出现落点轮廓与勾／叉，回槽后仍计两件。[双屏跨区拖动实采，左 320、右 390](b03-drag-crossing.webp)
+
+专项采图每档 19 张，含六个签收状态、两个按压态、两帧 B03 跨区拖动、单件、双件、空盘和六件分页夹具。另以两档均 34 px 底安全区跑完 B01–B30 全题库采图，均为 0 失败。规则、盘面、演出和完成回执四组回归通过。盘面测试每档遍历 865 种构件朝向。启动、站点导航、跨站回执、首章存档恢复及下一关跳转五组联动回归也通过。部分 headless 测试退出时仍有 ObjectDB／资源释放提示，盘面测试详细日志列出两条背景音乐。实体微信的手指遮挡、手势、安全区与帧率待验。
+
+程序绘制的胶囊共用连续黄铜细框和深青珐琅面，「转正」两张旧贴图的运行副本、导入元数据及对应缓存已清理。美术源稿和来源清单留存，观察滑钮继续使用自身贴图。同步后的 273 个运行文件均通过清单 SHA-256 核对。[四站原生对照](../../candidate-trays.png)
+
+以下为早期整页及演出验收存档，其中的托盘截图和尺寸记录对应当时版本。
+
+## 2026-11-27 整页及演出复审存档
 
 **终审状态 · 主美终审全量签收通过（2026-11-27，终轮托盘正下方居中字母与 3D 路线端点微标已 2× 原像素复核关闭；实体微信真机触控、安全区与扬声器混音留待真机联调复验）。**
 
@@ -119,7 +168,10 @@ godot --headless --path godot --editor --import --quit
 godot --headless --path godot --script res://tests/bridge_attempt_test.gd
 godot --headless --path godot --script res://tests/bridge_board_test.gd
 godot --headless --path godot --script res://tests/bridge_motion_test.gd
+godot --headless --path godot --script res://tests/bridge_completion_test.gd
+godot --path godot --disable-vsync --fixed-fps 30 --script res://tests/capture_bridge.gd -- /tmp/bridge-trays-320 320 trays
+godot --path godot --disable-vsync --fixed-fps 30 --script res://tests/capture_bridge.gd -- /tmp/bridge-trays-390 390 trays
+python3 -B demo/tools/candidate-trays-sheet.py --bridge-rotation /tmp/bridge-trays-320 /tmp/bridge-trays-390
 godot --path godot --disable-vsync --fixed-fps 30 --script res://tests/capture_bridge.gd -- /tmp/bridge-320 320
 godot --path godot --disable-vsync --fixed-fps 30 --script res://tests/capture_bridge.gd -- /tmp/bridge-390 390
-python3 godot/tools/package_bridge_capture.py /tmp/bridge-320 /tmp/bridge-390 docs/review/gameplay/bridge-workshop/godot
 ```

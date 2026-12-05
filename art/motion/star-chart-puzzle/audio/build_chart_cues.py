@@ -1,15 +1,56 @@
-"""Original, deterministic paper/wood/brass synthesis for SCP-M-05 (stdlib only)."""
+"""Legacy cue synthesis plus the shared production chart_page recipe (stdlib + ffmpeg)."""
 from array import array
 from hashlib import sha256
-from math import exp, log10, pi, sin, sqrt
+from math import cos, exp, log10, pi, sin, sqrt
 from pathlib import Path
 from random import Random
 import json
 import sys
+import subprocess
 import wave
 
 RATE = 48000
 OUTPUT = Path(__file__).resolve().parent
+PAGE_SOURCE = OUTPUT / 'sources/kenney-scratch_001.wav'
+PAGE_SOURCE_SHA256 = '8db53f023af3410573861dc7b434a052965b6282573b999af17e31d23557d7d2'
+PAGE_DURATION_MS = 160
+PAGE_PEAK = 10 ** (-9.8 / 20)
+PAGE_DESCRIPTION = '单次厚纸翻页滑擦，30ms平滑起音、单拱形衰减与零尾'
+
+
+def render_chart_page():
+    """Single CC0 paper rub; no delayed scratch or terminal click layer."""
+    if sha256(PAGE_SOURCE.read_bytes()).hexdigest() != PAGE_SOURCE_SHA256:
+        raise ValueError('chart_page source hash mismatch')
+    raw = subprocess.check_output([
+        'ffmpeg', '-v', 'error', '-i', str(PAGE_SOURCE), '-af',
+        'asetrate=41544.23,aresample=48000,highpass=f=220,lowpass=f=2600,atrim=duration=0.134',
+        '-ar', str(RATE), '-ac', '1', '-f', 'f32le', '-',
+    ], timeout=30)
+    rub = array('f')
+    rub.frombytes(raw)
+    if sys.byteorder != 'little':
+        rub.byteswap()
+    frames = round(PAGE_DURATION_MS / 1000 * RATE)
+    # Stretch the active rub once, then shape one smooth arch. The final sample
+    # is explicitly zero; both envelope slopes reach zero at their boundaries.
+    attack = round(.030 * RATE)
+    for i in range(frames):
+        position = i * (len(rub) - 1) / (frames - 1)
+        left = int(position)
+        frac = position - left
+        value = rub[left] * (1 - frac) + rub[min(left + 1, len(rub) - 1)] * frac
+        env = (sin(pi / 2 * i / attack) ** 2 if i < attack else
+               cos(pi / 2 * (i - attack) / (frames - 1 - attack)) ** 2)
+        yield 0.0 if i in (0, frames - 1) else value * env
+
+
+def write_chart_page():
+    info = write_cue('chart_page', PAGE_DURATION_MS, PAGE_PEAK, PAGE_DESCRIPTION)
+    info.update({'sourceSample': 'sources/kenney-scratch_001.wav',
+                 'sourceSampleSha256': PAGE_SOURCE_SHA256,
+                 'recipe': 'build_chart_cues.py:render_chart_page'})
+    return info
 
 
 def envelope(t, duration, attack=.002, release=.018):
@@ -46,6 +87,9 @@ def musical_strike(t, pitch, decay, brightness=.24):
 
 
 def render(name, duration):
+    if name == 'chart_page':
+        yield from render_chart_page()
+        return
     frames = round(duration * RATE)
     noise = noise_band(frames, 20261126 + sum(map(ord, name)))
     for i, fibre in enumerate(noise):
@@ -63,9 +107,6 @@ def render(name, duration):
             value += .16 * strike(t - .009, 310, 52)
         elif name == 'chart_reject':
             value = .10 * fibre * exp(-65 * t) + .72 * strike(t, 142, 46)
-        elif name == 'chart_page':
-            rub = sin(pi * t / duration) ** 1.7
-            value = fibre * rub * (.78 + .22 * sin(2 * pi * 43 * t))
         elif name == 'chart_astrolabe_spin':
             # Quiet paired brass teeth accelerate toward the 1.05 s lock/bloom.
             teeth = (0, .095, .180, .255, .320, .380, .430, .475, .510, .540, .565, .585)
@@ -134,15 +175,15 @@ if __name__ == '__main__':
         ('chart_lift', 85, .22, '厚纸离台的短摩擦气音'),
         ('chart_snap', 135, .40, '厚卡纸贴平、暖木短共鸣'),
         ('chart_reject', 115, .27, '低柔闷木轻叩'),
-        ('chart_page', 145, .25, '厚纸翻页滑擦'),
+        ('chart_page', PAGE_DURATION_MS, PAGE_PEAK, PAGE_DESCRIPTION),
         ('chart_astrolabe_spin', 650, .32, '渐密黄铜齿轮轻转、C大调上行竖琴蓄势'),
         ('chart_illuminate', 1100, .48, '八度暖铜片琴C大三和弦、竖琴与轻风铃喜悦绽放'),
         ('chart_stamp_settle', 250, .56, '厚纸火漆干脆低沉落印、轻脆溅射金粉微响'),
     )
     manifest = {'source': 'build_chart_cues.py', 'sourceSha256': sha256(Path(__file__).read_bytes()).hexdigest(),
-                'provenance': 'Original deterministic procedural synthesis; no samples, recordings, or external media.',
+                'provenance': 'Legacy deterministic procedural cues; chart_page uses Kenney Interface Sounds scratch_001 (CC0), see ../../../audio/LICENSES.md.',
                 'specification': '../j04-motion.md#五声画同步与-sfx-清单',
                 'format': '48 kHz mono PCM16', 'sampleRate': RATE, 'channels': 1,
-                'assets': [write_cue(*track) for track in tracks]}
+                'assets': [write_chart_page() if track[0] == 'chart_page' else write_cue(*track) for track in tracks]}
     (OUTPUT / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(f'Rendered {len(tracks)} chart cues; {sum(item[1] for item in tracks)} ms total')

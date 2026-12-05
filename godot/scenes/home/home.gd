@@ -17,6 +17,8 @@ const PLAQUES := [
 ]
 # The approved hit areas follow the whole station, including its plaque.
 const ROUTES := [&"signal", &"chart", &"bridge", &"packing", &"convoy"]
+# Release visibility is independent of the artwork slots and saved station IDs.
+const HIDDEN_ROUTES := [&"bridge"]
 const PLOT_BOUNDS := [
 	Rect2(8, 245, 304, 243), Rect2(434, 197, 278, 291), Rect2(55, 510, 611, 181),
 	Rect2(8, 740, 414, 395), Rect2(444, 846, 268, 314),
@@ -29,17 +31,21 @@ const INK := Color("#332015")
 const PACKING_INK := Color("#381b0c")
 const ARROW_GAP := 5.0
 const ARROW_WIDTH := 5.0
-const TAG_FONT_SIZE := 20.0
+const TAG_FONT_SIZE := 22.0
 const TAG_HEIGHT := 32.0
 const PRESS_SCALE := 0.97
 const PRESS_RETURN := 0.14
 # Tag centers share the plaque lettering axis. Convoy hangs below its plate.
 const TAG_TOPS := [298.0, 301.0, 512.0, 789.0, 965.0]
 const TAG_FASTENERS := [334.0, 335.0, 550.0, 827.0, 0.0]
+const RECOMMEND_BOUNDS := Rect2(334, 832, 61, 31)
+
 
 @export var lettering: Font
 @export var badge_lettering: Font
-@export var plates: Array[Texture2D]
+@export var finished_plates: Array[Texture2D]
+@export var face_masks: Array[Texture2D]
+@export var packing_amber: Texture2D
 @export var motion_scene: PackedScene
 
 @onready var _packing_plate: TextureRect = $PackingPlaque
@@ -54,14 +60,16 @@ var _reduced_feedback := false
 var _press_amounts: Array[float] = []
 var _held: Array[bool] = []
 var _rebounds: Array[Tween] = []
-var focus_station: StringName = &"packing"
-var focus_level := 0
+var _station_progress: Dictionary = {}
+var packing_recommended := true
 
 
 func _ready() -> void:
 	for index in ROUTES.size():
 		_place_plaque_surface(index)
 		var target := TouchTarget.new(PLAQUES[index][0])
+		target.visible = ROUTES[index] not in HIDDEN_ROUTES
+		target.disabled = not target.visible
 		add_child(target)
 		target.place(PLOT_BOUNDS[index])
 		target.pressed.connect(func(): station_requested.emit(ROUTES[index]))
@@ -73,7 +81,7 @@ func _ready() -> void:
 		target.button_up.connect(_set_station_press.bind(index, false))
 		target.mouse_exited.connect(_set_station_press.bind(index, false))
 		target.gui_input.connect(_track_station_drag.bind(index))
-	_apply_focus()
+	_apply_recommendation()
 	_settings_hit = TouchTarget.new("设置")
 	_settings_hit.name = "SettingsHit"
 	add_child(_settings_hit)
@@ -95,11 +103,15 @@ func _place_plaque_surface(index: int) -> void:
 		surface.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		var finish := ShaderMaterial.new()
 		finish.shader = _packing_finish.shader
-		finish.set_shader_parameter(&"inset", 0.72 if index < 2 else 1.0)
+		finish.set_shader_parameter(&"sweep", -1.0)
+		finish.set_shader_parameter(&"face_mask", face_masks[index])
 		surface.material = finish
 		add_child(surface)
+	else:
+		_packing_finish.set_shader_parameter(&"face_mask", face_masks[index])
 	var bounds: Rect2 = PLAQUES[index][1]
-	surface.texture = plates[index]
+	surface.texture = finished_plates[index]
+	surface.visible = ROUTES[index] not in HIDDEN_ROUTES
 	surface.position = bounds.position
 	surface.size = bounds.size
 	surface.pivot_offset = _plaque_center(index) - bounds.position
@@ -114,45 +126,48 @@ func prepare_motion(stage: Control, backdrop: TextureRect, reduced: bool, meteor
 	motion.configure(backdrop.texture, reduced, meteor_seed)
 
 
-func set_focus(station: StringName, level: int = 0) -> void:
-	focus_station = station if station in ROUTES and (level > 0 or station == &"packing") else &""
-	focus_level = maxi(0, level) if not focus_station.is_empty() else 0
-	_apply_focus()
+func set_journey(stations: Dictionary, recommended: bool) -> void:
+	_station_progress = stations
+	packing_recommended = recommended
+	_apply_recommendation()
 	queue_redraw()
 
 
-func _apply_focus() -> void:
-	for index in _plaque_surfaces.size():
-		var finish := _plaque_surfaces[index].material as ShaderMaterial
-		var selected: bool = ROUTES[index] == focus_station
-		finish.set_shader_parameter(&"amber", 1.0 if selected else 0.0)
-		finish.set_shader_parameter(&"sweep", _sweep if selected else -1.0)
+func _apply_recommendation() -> void:
+	if is_instance_valid(_packing_finish) and finished_plates.size() == ROUTES.size():
+		_packing_plate.texture = packing_amber if packing_recommended else finished_plates[PACKING]
+		_packing_finish.set_shader_parameter(&"sweep", _sweep if packing_recommended else -1.0)
 
 
-func _sample_focus_sweep(seconds: float, reduced: bool) -> void:
+func set_reduced_feedback(reduced: bool) -> void:
 	if _reduced_feedback != reduced:
 		_reduced_feedback = reduced
 		for index in ROUTES.size():
 			_stop_rebound(index)
 			_apply_press(1.0 if _held[index] else 0.0, index)
+
+
+func _sample_focus_sweep(seconds: float, reduced: bool) -> void:
+	set_reduced_feedback(reduced)
 	var progress := (fposmod(seconds, SWEEP_PERIOD) - SWEEP_START) / SWEEP_DURATION
 	var next := smoothstep(0.0, 1.0, progress) if not reduced and progress >= 0.0 and progress < 1.0 else -1.0
 	if next != _sweep:
 		_sweep = next
-		_apply_focus()
+		_apply_recommendation()
 
 
-func focus_tag_text() -> String:
-	if focus_station.is_empty():
+func station_tag_text(station: StringName) -> String:
+	if station in HIDDEN_ROUTES:
 		return ""
-	return "推荐" if focus_level == 0 else "续玩第 %d 关" % focus_level
+	return _station_progress.get(station, {}).get("label", "")
 
 
-func focus_tag_bounds() -> Rect2:
-	var index := ROUTES.find(focus_station)
-	if index < 0:
+func station_tag_bounds(station: StringName) -> Rect2:
+	var index := ROUTES.find(station)
+	var copy := station_tag_text(station)
+	if index < 0 or copy.is_empty():
 		return Rect2()
-	var text_width := CanvasText.width(badge_lettering, focus_tag_text(), TAG_FONT_SIZE, CanvasText.raster(self))
+	var text_width := CanvasText.width(badge_lettering, copy, TAG_FONT_SIZE, CanvasText.raster(self))
 	var width := maxf(58.0, text_width + 20.0)
 	return Rect2(Vector2(_plaque_center(index).x - width * 0.5, TAG_TOPS[index]), Vector2(width, TAG_HEIGHT))
 
@@ -162,15 +177,20 @@ func place_menu(center: Vector2, diameter: float, tap_size: float) -> void:
 	$Settings.position = center - extent / 2.0
 	$Settings.size = extent
 	var tap_extent := Vector2(tap_size, tap_size)
-	_settings_hit.place(Rect2(center - tap_extent / 2.0, tap_extent))
+	var hit := Rect2(center - tap_extent / 2.0, tap_extent)
+	var view := get_viewport_rect().size
+	if WechatPlatform.capsule(view).has_area():
+		var status_top := get_global_transform_with_canvas().affine_inverse() * Vector2(0, WechatPlatform.raw_top(view))
+		hit.position.y = maxf(hit.position.y, status_top.y)
+	_settings_hit.place(hit)
 
 
 func set_interaction(enabled: bool) -> void:
 	_settings_hit.disabled = not enabled
 	for index in _station_hits.size():
-		_station_hits[index].disabled = not enabled
+		_station_hits[index].disabled = not enabled or not _station_hits[index].visible
 		if not enabled:
-			_set_station_press(index, false)
+			_reset_station_press(index)
 
 
 func _plaque_center(index: int) -> Vector2:
@@ -228,17 +248,20 @@ func _press_transform(index: int) -> Transform2D:
 
 func _draw() -> void:
 	for index in PLAQUES.size():
-		var ink := PACKING_INK if ROUTES[index] == focus_station else INK
+		var station: StringName = ROUTES[index]
+		if station in HIDDEN_ROUTES:
+			continue
+		var ink := PACKING_INK if index == PACKING and packing_recommended else INK
 		_draw_plaque_lettering(index, ink)
+		var bounds := station_tag_bounds(station)
+		if bounds.has_area():
+			_draw_progress_tag(index, bounds, station_tag_text(station))
+		if index == PACKING and packing_recommended:
+			_draw_recommendation()
 	draw_set_transform_matrix(Transform2D.IDENTITY)
-	_draw_focus_tag()
 
 
-func _draw_focus_tag() -> void:
-	var index := ROUTES.find(focus_station)
-	if index < 0:
-		return
-	var bounds := focus_tag_bounds()
+func _draw_progress_tag(index: int, bounds: Rect2, copy: String) -> void:
 	var press_transform := _press_transform(index)
 	draw_set_transform_matrix(press_transform)
 	var pressure := _press_amounts[index]
@@ -268,14 +291,36 @@ func _draw_focus_tag() -> void:
 		draw_circle(rivet, 2.2, Color("#513b24"), true, -1.0, true)
 		draw_circle(rivet - Vector2(0, 0.3), 1.5, Color("#b18a50"), true, -1.0, true)
 		draw_circle(rivet - Vector2(0.4, 0.7), 0.55, Color("#ddbc7d"), true, -1.0, true)
+	_draw_tag_text(press_transform, bounds.get_center(), copy, TAG_FONT_SIZE, Color("#fff0ce"))
+
+
+func _draw_recommendation() -> void:
+	var pressed := _press_transform(PACKING)
+	var center := RECOMMEND_BOUNDS.get_center()
+	var tip := RECOMMEND_BOUNDS.position.x
+	var far := RECOMMEND_BOUNDS.end.x
+	var neck := tip + 8.0
+	var top := RECOMMEND_BOUNDS.position.y
+	var bottom := RECOMMEND_BOUNDS.end.y
+	var points := PackedVector2Array([Vector2(tip, center.y), Vector2(neck, top),
+		Vector2(far - 3, top), Vector2(far, top + 3), Vector2(far, bottom - 3),
+		Vector2(far - 3, bottom), Vector2(neck, bottom)])
+	draw_set_transform_matrix(pressed)
+	draw_colored_polygon(points, Color("#ecc181").darkened(0.1 * _press_amounts[PACKING]))
+	points.append(points[0])
+	draw_polyline(points, Color("#664427"), 1.8, true)
+	draw_line(Vector2(neck, top + 2.5), Vector2(far - 4, top + 2.5), Color("#fff0c8"), 1.0, true)
+	draw_circle(Vector2(tip + 5, center.y), 1.8, Color("#795331"), true, -1, true)
+	_draw_tag_text(pressed, center + Vector2(3, 0), "推荐", TAG_FONT_SIZE, INK)
+
+
+func _draw_tag_text(pressed: Transform2D, center: Vector2, copy: String, font_size: float, color: Color) -> void:
 	var density := CanvasText.raster(self)
-	var pixels := roundi(TAG_FONT_SIZE * density)
-	var copy := focus_tag_text()
+	var pixels := roundi(font_size * density)
 	var ink := CanvasText.ink_bounds(badge_lettering, copy, pixels)
-	draw_set_transform_matrix(press_transform * Transform2D(0.0, Vector2.ONE / density, 0.0, bounds.get_center()))
+	draw_set_transform_matrix(pressed * Transform2D(0.0, Vector2.ONE / density, 0.0, center))
 	draw_string(badge_lettering, -ink.get_center(), copy, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels,
-		Color("#fff0ce"))
-	draw_set_transform_matrix(Transform2D.IDENTITY)
+		color)
 
 
 func _draw_plaque_lettering(index: int, ink: Color) -> void:

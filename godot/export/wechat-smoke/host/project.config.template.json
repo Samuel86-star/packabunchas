@@ -1,0 +1,9 @@
+{
+  "description": "隔离 Godot 4.7.2 微信宿主诊断；不含正式游戏与真实广告",
+  "compileType": "game",
+  "appid": "",
+  "projectname": "packabunchas-wechat-smoke",
+  "miniprogramRoot": "./",
+  "setting": { "es6": true, "minified": false },
+  "packOptions": { "ignore": [{ "type": "folder", "value": "tests" }, { "type": "file", "value": "README.md" }] }
+}
