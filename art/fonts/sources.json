@@ -50,7 +50,7 @@
     },
     {
       "file": "art/fonts/star-journal.ttf",
-      "sha256": "ed1022292628915ca3cb23626187b6774ff14a7694f93c05e4883b886929dcc7",
+      "sha256": "23f9b1b22b07352e2a8cd6e427fd9bfb84b0d9ee1f6e5fd054c29e7a07d53559",
       "originalPaths": [
         "assets/fonts/star-journal.ttf"
       ],
@@ -69,7 +69,7 @@
     },
     {
       "file": "art/fonts/storybook-display.ttf",
-      "sha256": "76ab3b1887776166792a019c8aa5ebbeba4507b8a686d804b6780405389609d7",
+      "sha256": "3238ff4823612ffbc97d7cfb2e11140e8df73e56d01ccc58f0053ed593f4d53d",
       "originalPaths": [
         "assets/fonts/storybook-display.ttf"
       ],
@@ -79,7 +79,7 @@
     },
     {
       "file": "art/fonts/storybook-display-runtime.ttf",
-      "sha256": "76ab3b1887776166792a019c8aa5ebbeba4507b8a686d804b6780405389609d7",
+      "sha256": "3238ff4823612ffbc97d7cfb2e11140e8df73e56d01ccc58f0053ed593f4d53d",
       "license": "OFL-1.1",
       "licenseFile": "art/fonts/storybook-OFL.txt",
       "recipe": "build-storybook-subset.py: pinned Noto Serif SC wght=600; current player-facing text"

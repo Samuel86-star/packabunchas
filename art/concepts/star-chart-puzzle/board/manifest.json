@@ -290,13 +290,14 @@
     },
     {
       "file": "art/fonts/storybook-display.ttf",
-      "bytes": 473836,
-      "sha256": "76ab3b1887776166792a019c8aa5ebbeba4507b8a686d804b6780405389609d7",
+      "bytes": 482112,
+      "sha256": "3238ff4823612ffbc97d7cfb2e11140e8df73e56d01ccc58f0053ed593f4d53d",
       "previousApprovedSha256": "fda003c2047fc1a6d9a5f8fc2a87211aad81df3ca1ba3909c85195e1c08d314d",
       "glyphCoverageUpdate": "User-requested all-game runtime glyph expansion; same pinned Noto Serif SC, static wght=600; all 208 previously approved glyph outlines and horizontal metrics verified unchanged; new licensed rotation symbol provenance: art/fonts/runtime-symbols.json",
       "beforeWP5BSha256": "ac9a478544a1a732cf12ebf8f31255e4a1627a77f1c27dea59eca11a59492cf3",
       "wp5bPreservedGlyphs": 904,
-      "beforeAlbumGlyphCoverageSha256": "ad6cad52c152b6aa3d09ae5144afd5cb1b4fcc1a67a1d00f7be649fedab201a0"
+      "beforeAlbumGlyphCoverageSha256": "ad6cad52c152b6aa3d09ae5144afd5cb1b4fcc1a67a1d00f7be649fedab201a0",
+      "beforeWechatPreviewGlyphCoverageSha256": "76ab3b1887776166792a019c8aa5ebbeba4507b8a686d804b6780405389609d7"
     }
   ],
   "sharedArt": [
