@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+	<meta name="theme-color" content="#102f33">
+	<link rel="icon" href="data:,">
+	<title>星际拼客</title>
+	<style>
+* {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	overflow: hidden;
+	overscroll-behavior: none;
+}
+
+body {
+	display: grid;
+	place-items: center;
+	color: #f5ead2;
+	background: radial-gradient(circle at 50% 20%, #1c494b 0, #102f33 58%, #0a2226 100%);
+	font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+#game-frame {
+	position: relative;
+	width: 100vw;
+	height: 100dvh;
+	overflow: hidden;
+	background: #253f42;
+}
+
+#canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	outline: none;
+	touch-action: none;
+}
+
+#status {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 18px;
+	padding: 32px;
+	background: #253f42;
+	text-align: center;
+}
+
+#status-card {
+	width: min(270px, 82%);
+	padding: 24px 22px;
+	border: 1px solid #a88a58;
+	border-radius: 12px;
+	background: #f0e3c8;
+	box-shadow: 0 10px 30px #071b1f66, inset 0 0 0 2px #fff7e466;
+	color: #453626;
+}
+
+#status-title {
+	margin: 0 0 16px;
+	font-size: 17px;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+}
+
+#status-progress {
+	display: block;
+	width: 100%;
+	height: 10px;
+	accent-color: #426f69;
+}
+
+#status-percent {
+	display: block;
+	margin-top: 10px;
+	color: #725e43;
+	font-size: 13px;
+}
+
+#status-notice {
+	display: none;
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.7;
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+}
+
+#status.failed #status-card {
+	background: #f1dfc4;
+}
+
+#status.failed #status-progress,
+#status.failed #status-percent {
+	display: none;
+}
+
+#status.failed #status-notice {
+	display: block;
+}
+
+@media (min-width: 700px) and (pointer: fine) {
+	#game-frame {
+		width: min(390px, 46.2085dvh);
+		height: min(844px, 100dvh);
+		max-height: 100dvh;
+		aspect-ratio: 390 / 844;
+		border: 1px solid #b99a6866;
+		border-radius: 18px;
+		box-shadow: 0 24px 70px #020e12aa, 0 0 0 5px #d5bb8420;
+	}
+}
+	</style>
+	
+</head>
+<body>
+	<main id="game-frame" aria-label="星际拼客游戏画面">
+		<canvas id="canvas" tabindex="0">
+			当前浏览器不支持 Canvas，请使用支持 WebGL2 的新版浏览器。
+		</canvas>
+		<div id="status" role="status" aria-live="polite">
+			<div id="status-card">
+				<p id="status-title">正在准备星际旅程</p>
+				<progress id="status-progress" max="100" value="0" aria-label="游戏加载进度"></progress>
+				<span id="status-percent">0%</span>
+				<p id="status-notice"></p>
+			</div>
+		</div>
+	</main>
+	<noscript>请启用 JavaScript 后再进入星际拼客。</noscript>
+	<script>
+const trackedAudioContexts = new Set();
+for (const key of ['AudioContext', 'webkitAudioContext']) {
+	const NativeAudioContext = window[key];
+	if (typeof NativeAudioContext === 'function') {
+		window[key] = new Proxy(NativeAudioContext, {
+			construct(target, args) {
+				const context = Reflect.construct(target, args);
+				trackedAudioContexts.add(context);
+				return context;
+			},
+		});
+	}
+}
+
+function unlockAudio() {
+	for (const context of trackedAudioContexts) {
+		if (context.state === 'suspended') {
+			context.resume().catch(() => {});
+		}
+	}
+}
+document.addEventListener('pointerdown', unlockAudio, { capture: true, passive: true });
+document.addEventListener('touchstart', unlockAudio, { capture: true, passive: true });
+document.addEventListener('keydown', unlockAudio, { capture: true });
+document.addEventListener('dblclick', event => event.preventDefault());
+document.addEventListener('gesturestart', event => event.preventDefault());
+document.addEventListener('selectstart', event => event.preventDefault());
+document.addEventListener('contextmenu', event => event.preventDefault());
+	</script>
+	<script src="index.js"></script>
+	<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":15828208,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const canvas = document.getElementById('canvas');
+const statusOverlay = document.getElementById('status');
+const statusProgress = document.getElementById('status-progress');
+const statusPercent = document.getElementById('status-percent');
+const statusNotice = document.getElementById('status-notice');
+const engine = new Engine(GODOT_CONFIG);
+let started = false;
+
+function resizeCanvas() {
+	const bounds = canvas.getBoundingClientRect();
+	const ratio = window.devicePixelRatio || 1;
+	const width = Math.max(1, Math.round(bounds.width * ratio));
+	const height = Math.max(1, Math.round(bounds.height * ratio));
+	if (canvas.width !== width) canvas.width = width;
+	if (canvas.height !== height) canvas.height = height;
+}
+
+function displayFailureNotice(error) {
+	const detail = error instanceof Error ? error.message : String(error);
+	statusOverlay.classList.add('failed');
+	statusNotice.textContent = '加载失败，请刷新重试\n' + detail;
+	console.error(error);
+}
+
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+window.visualViewport?.addEventListener('resize', resizeCanvas);
+
+const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+if (missing.length !== 0) {
+	displayFailureNotice(new Error('当前浏览器缺少运行所需功能：' + missing.join('、') + '。请使用支持 WebGL2 的新版浏览器。'));
+} else {
+	engine.startGame({
+		canvas,
+		canvasResizePolicy: 0,
+		onProgress(current, total) {
+			if (started || !statusOverlay.isConnected) return;
+			if (current >= 0 && total > 0) {
+				const percent = Math.min(100, Math.floor(current / total * 100));
+				statusProgress.value = percent;
+				statusPercent.textContent = percent + '%';
+			} else {
+				statusProgress.removeAttribute('value');
+				statusPercent.textContent = '资源加载中…';
+			}
+		},
+	}).then(() => {
+		started = true;
+		resizeCanvas();
+		statusOverlay.remove();
+	}, displayFailureNotice);
+}
+	</script>
+</body>
+</html>
+
