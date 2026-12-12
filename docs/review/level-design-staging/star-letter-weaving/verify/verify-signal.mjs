@@ -1,3 +1,4 @@
+import {readCards} from '../../cards.mjs';
 import assert from 'node:assert/strict';
 import {readFile, readdir} from 'node:fs/promises';
 import {createSignalRules, SIGNAL_RULES_VERSION} from '../../../../../demo/fusion-lab/signal-rules.js';
@@ -36,12 +37,9 @@ const IDS = [...'ABCDEFGHI'];
 const pairKey = (a, b) => [a, b].sort().join('-');
 const cellKey = (x, y) => `${x},${y}`;
 
-const [levelFiles, cardFiles] = await Promise.all([
-  readdir(new URL('../levels/', import.meta.url)),
-  readdir(new URL('../cards/', import.meta.url)),
-]);
+const levelFiles = await readdir(new URL('../levels/', import.meta.url));
 assert.deepEqual(levelFiles.filter(name => name.endsWith('.json')).sort(), FILES);
-assert.deepEqual(cardFiles.filter(name => name.endsWith('.md')).sort(), FILES.map(name => name.replace(/\.json$/, '.md')));
+const cards = readCards(new URL('../', import.meta.url));
 
 const levels = await Promise.all(FILES.map(async file => {
   const level = JSON.parse(await readFile(new URL(`../levels/${file}`, import.meta.url), 'utf8'));
@@ -148,7 +146,7 @@ for (const {file, level, rules} of levels) {
   assert.equal(level.evidence.humanPlaytest, 'not-run', `${file}: human evidence boundary`);
   if (BATCH_TWO.includes(file)) {
     assert.equal(level.evidence.visual, 'not-run');
-    const card = await readFile(new URL(`../cards/${file.replace(/\.json$/, '.md')}`, import.meta.url), 'utf8');
+    const card = cards.get(file.slice(0, -5));
     assert.deepEqual([...card.matchAll(/^## ([1-8])\./gm)].map(match => Number(match[1])), [1, 2, 3, 4, 5, 6, 7, 8]);
   }
   assert(rules.validateState(rules.create()), `${file}: lawful initial state`);
@@ -728,5 +726,5 @@ for (const {level, rules} of levels) {
   assert(finalBox.width <= 21 && finalBox.height <= 21);
   console.log(`VIEW320 ${level.localId} trayPages=${trayPages} pageSize=3 board=280x254 focusCamera=${camera.x},${camera.y} visibleAnchors=${visibleAnchors.join('/') || 'tray:' + view.initialAnchorIds.join('/')} finalBBox=${finalBox.width}x${finalBox.height} visualRuntime=NOT-RUN`);
 }
-console.log('PASS static viewport data; Godot integration remains signal:01 only, human playtest NOT-RUN, optimality UNPROVEN');
+console.log('PASS static viewport data; Godot integration NOT-RUN by this verifier, human playtest NOT-RUN, optimality UNPROVEN');
 console.log(`PASS ${levels.length}/${FILES.length} levels; ${isoPairs} cross-level isomorphism pairs; human=not-run; optimality=unproven; viewport=self-check only`);

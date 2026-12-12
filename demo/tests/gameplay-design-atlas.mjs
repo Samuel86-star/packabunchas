@@ -31,8 +31,8 @@ try{
   const fromPage=file=>htmlOnly?path.relative(dir,path.join(root,file)):pathToFileURL(path.join(root,file)).href;
   const master=fromPage(spec.master);
   const font=fromPage('assets/art/reference/gameplay-state-atlas/journal.ttf');
-  const art=fromPage(`docs/game-design/gameplay/${name}/ui-art/README.md`);
-  const planning=fromPage(`docs/game-design/gameplay/${name}/planning/ui-states.md`);
+  const art=fromPage(`docs/game-design/gameplay/${name}/ui-art/manifest.json`);
+  const planning=fromPage(`docs/game-design/gameplay/${name}/README.md`);
   let states=`<h1>${esc(spec.title)} · 局部状态说明</h1><p>基准局面：${esc(spec.state)}。</p><p class="notice">左侧只展示母版对应区域，右侧定义状态变化。没有图示的状态明确以文字说明，不重复整屏，也不声称已完成全部变体美术。</p>`;
   for(const region of spec.regions){
    const [x,y,w,h]=region.rect;assert(x>=0&&y>=0&&w>0&&h>0&&x+w<=width&&y+h<=height,`${name}: region outside master`);

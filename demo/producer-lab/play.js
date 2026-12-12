@@ -159,7 +159,7 @@ comparison.onpointerdown=e=>{if(!beforeTurn||motion)return;e.preventDefault();co
 comparison.onpointerup=comparison.onpointercancel=()=>{compare=false;render();};
 comparison.onkeydown=e=>{if([' ','Enter'].includes(e.key)&&beforeTurn&&!motion){e.preventDefault();compare=true;render();}};
 comparison.onkeyup=()=>{compare=false;render();};
-buttons.get('exit').b.onclick=()=>location.assign('../../docs/game-design/product/brainstorm/producer-lab.md');
+buttons.get('exit').b.onclick=()=>location.assign('../../docs/game-design/product/brainstorm/README.md#研究与实验');
 function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
 function boardCell(pt){
   if(pt.y<BY||pt.y>=BY+3*U)return null;

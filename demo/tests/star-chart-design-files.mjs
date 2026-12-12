@@ -38,7 +38,7 @@ await fs.access(path.join(root,spec.master));
 await fs.access(path.join(root,spec.contract));
 const config=await json(`${src}/cut-config.json`);for(const p of Object.values(config.puzzles)){assert.equal(p.trayOrder.length,p.pieces.length-p.preset.length);assert.equal(hash(await read(`${src}/${p.image}`)),p.sourceSha256);checks++;}
 async function walk(dir){let out=[];for(const e of await fs.readdir(path.join(root,dir),{withFileTypes:true})){const f=dir+'/'+e.name;if(e.isDirectory())out.push(...await walk(f));else out.push(f);}return out;}
-const files=[...await walk(d),...await walk(src),...await walk(tool),...await walk(archive),'docs/review/gameplay/star-chart-puzzle/art-fix-response.md'];const links=[];
+const files=[...await walk(d),...await walk(src),...await walk(tool),...await walk(archive),'docs/review/README.md'];const links=[];
 for(const file of files.filter(f=>/\.(md|html)$/.test(f))){const content=(await read(file)).toString();const patterns=file.endsWith('.html')?[/\b(?:src|href)=["']([^"']+)["']/g]:[/\]\(([^)]+)\)/g];for(const regex of patterns)for(const m of content.matchAll(regex)){const ref=m[1].split('#')[0].split('?')[0];if(!ref||/^(https?:|data:|mailto:)/.test(ref))continue;const target=path.resolve(root,path.dirname(file),decodeURIComponent(ref.replace(/:\d+$/,'')));await fs.access(target).catch(()=>links.push({file,ref}));checks++;}}
 assert.deepEqual(links,[],'Broken document links');
 const baselineIndex=process.argv.indexOf('--baseline');

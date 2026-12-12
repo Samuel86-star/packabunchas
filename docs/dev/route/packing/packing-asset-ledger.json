@@ -1,8 +1,8 @@
 {
   "route": "packing",
   "approval_sources": [
-    "docs/dev/route/production-handoff.md",
-    "docs/dev/route/packing/packing-production-handoff.md",
+    "docs/art-direction/ui-art-workflow.md",
+    "art/README.md",
     "art/concepts/route/packing/level-select-final.png",
     "art/concepts/route/packing/assembly-lane-decor.png"
   ],
@@ -62,7 +62,7 @@
         "packing_close_and_light"
       ],
       "editor_version": null,
-      "evidence": "art/motion/route/packing/README.md"
+      "evidence": "art/motion/cues.json"
     },
     {
       "key": "shared_node",
@@ -79,7 +79,7 @@
         "node_unlock"
       ],
       "editor_version": null,
-      "evidence": "art/motion/route/shared/evidence/README.md"
+      "evidence": "art/motion/cues.json"
     }
   ],
   "assets": [
@@ -127,7 +127,7 @@
       ],
       "export_file": "art/backgrounds/route/packing/scene_tile.png",
       "sha256": "a04e03715453d6971c2686e21f0ff2a9e94cac48302da45c549772f24bf3fe95",
-      "evidence": "docs/review/route/packing/README.md"
+      "evidence": "docs/review/README.md"
     },
     {
       "key": "backfill_berth",
@@ -165,7 +165,7 @@
       ],
       "export_file": "art/backgrounds/route/packing/backfill_berth.png",
       "sha256": "70a38506ac28eefd248ac0f3f964406a53151e86f063b7f5b3ea035518b2b688",
-      "evidence": "docs/review/route/packing/README.md"
+      "evidence": "docs/review/README.md"
     },
     {
       "key": "backfill_railbed",
@@ -203,7 +203,7 @@
       ],
       "export_file": "art/backgrounds/route/packing/backfill_railbed.png",
       "sha256": "4c66ac7f83f5c2b2e93e4e9792d28cf204134d16da324639807c7fc13b05f86b",
-      "evidence": "docs/review/route/packing/README.md"
+      "evidence": "docs/review/README.md"
     },
     {
       "key": "backfill_rack",
@@ -295,7 +295,7 @@
       ],
       "export_file": "art/backgrounds/route/packing/occluder_ramp.png",
       "sha256": "823a86ca673d6a6f630a0c5d1c8d04f12a5c45895f3107e129ba4ae0e484b8b8",
-      "evidence": "docs/review/route/packing/README.md"
+      "evidence": "docs/review/README.md"
     },
     {
       "key": "occluder_hatch_frame",
@@ -333,7 +333,7 @@
       ],
       "export_file": "art/backgrounds/route/packing/occluder_hatch_frame.png",
       "sha256": "254851aa49e961af34b74e3049108561280a7e69d9d558bf6bc2a2a8c441db63",
-      "evidence": "docs/review/route/packing/README.md"
+      "evidence": "docs/review/README.md"
     },
     {
       "key": "badge_trim_hinge",
@@ -371,7 +371,7 @@
       ],
       "export_file": "art/ui/route/packing/badge_trim_hinge.png",
       "sha256": "95e44197754aaa9d9d69dc584d895e09e7afdc7e27095948dec58239aa93b2b6",
-      "evidence": "art/ui/route/packing/evidence/README.md"
+      "evidence": "art/source/catalog.json"
     },
     {
       "key": "badge_trim_latch",
@@ -410,7 +410,7 @@
       ],
       "export_file": "art/ui/route/packing/badge_trim_latch.png",
       "sha256": "a52ac2e5b2a7b5943fa01bdefa29494d2a30bffff6089441ff313d7f172cf57b",
-      "evidence": "art/ui/route/packing/evidence/README.md"
+      "evidence": "art/source/catalog.json"
     },
     {
       "key": "badge_trim_rivet",
@@ -449,7 +449,7 @@
       ],
       "export_file": "art/ui/route/packing/badge_trim_rivet.png",
       "sha256": "cb8b9cd91da04c42ea8b12079309fec8b8ae0cc4f4c6dd9b0035c61ae4e3bde1",
-      "evidence": "art/ui/route/packing/evidence/README.md"
+      "evidence": "art/source/catalog.json"
     },
     {
       "key": "badge_trim_checkpoint_key",
@@ -487,7 +487,7 @@
       ],
       "export_file": "art/ui/route/packing/badge_trim_checkpoint_key.png",
       "sha256": "fb79371913cef438b3e615256d9ff21b0429b8808afd155e9d4a2972445ef024",
-      "evidence": "art/ui/route/packing/evidence/README.md"
+      "evidence": "art/source/catalog.json"
     },
     {
       "key": "path_reached_rail",
@@ -526,7 +526,7 @@
       ],
       "export_file": "art/ui/route/packing/path_reached_rail.json",
       "sha256": "9c580f376ba21b86ddddeb33bca0fe693f4c6094dc7165ab48f05d93b9428723",
-      "evidence": "art/ui/route/packing/evidence/README.md"
+      "evidence": "art/source/catalog.json"
     },
     {
       "key": "path_reached_joint",
@@ -565,7 +565,7 @@
       ],
       "export_file": "art/ui/route/packing/path_reached_joint.json",
       "sha256": "e29ef8fe2405e04f838fe2f7d777ae6b8be3a678eceddfab6c0f857435941c06",
-      "evidence": "art/ui/route/packing/evidence/README.md"
+      "evidence": "art/source/catalog.json"
     },
     {
       "key": "path_locked_rail",
@@ -604,7 +604,7 @@
       ],
       "export_file": "art/ui/route/packing/path_locked_rail.json",
       "sha256": "1a7aa602f891e1426b5e2455d409f84cc4ee02f0174ddcbf8dd13752a21f8642",
-      "evidence": "art/ui/route/packing/evidence/README.md"
+      "evidence": "art/source/catalog.json"
     },
     {
       "key": "path_locked_joint",
@@ -643,7 +643,7 @@
       ],
       "export_file": "art/ui/route/packing/path_locked_joint.json",
       "sha256": "ce77ae568ec8f29e06e7decb84b3c3dd630daa4fa2327589d699addd5d4ce97d",
-      "evidence": "art/ui/route/packing/evidence/README.md"
+      "evidence": "art/source/catalog.json"
     }
   ],
   "retiredAssetLocations": {

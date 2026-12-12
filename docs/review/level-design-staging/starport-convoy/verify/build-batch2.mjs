@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { open, readFile, rename, unlink, writeFile } from 'node:fs/promises';
+import { renderCard } from '../../cards.mjs';
 import {
   DIRS,
   applyStroke,
@@ -96,7 +97,7 @@ function resultSummary(result) {
   return `code=${error.code || result.code}; tick=${error.tick ?? null}; cells=${JSON.stringify(error.cells || [])}; attempts=${JSON.stringify(error.attempts || [])}; frames=${result.frames?.length || 0}; arrivals=${JSON.stringify(result.arrivals || [])}`;
 }
 
-function createCard(level, spec, enumeration, solution) {
+function createCard(level, spec, solution) {
   const prefix = level.localId;
   const order = level.order.join(' → ');
   const arrivals = level.order.map((id) => `${id}=t${level.arrivalTicks[id]}`).join('，');
@@ -108,24 +109,35 @@ function createCard(level, spec, enumeration, solution) {
       : entry.phase === 'edit'
         ? '这是编辑阶段原子拒绝，tick=null，不伪造仿真拍。'
         : `最后合法帧后冻结于 **t${r.tick}**，完整 attempts 已存入 JSON。`;
-    return `- **${entry.id}**：\`${r.code}\`，tick=${r.tick === null ? 'null' : 't' + r.tick}，cells=${JSON.stringify(r.cells)}，frames=${r.frames}，arrivals=${JSON.stringify(r.arrivals)}。${extra} 从失败盘或拒绝所保留的轨执行 ${entry.recovery.operations.length} 笔局部拆接，恢复到作者成功轨并再次实跑成功。`;
-  }).join('\n');
+    return `**${entry.id}**：\`${r.code}\`，tick=${r.tick === null ? 'null' : 't' + r.tick}，cells=${JSON.stringify(r.cells)}，frames=${r.frames}，arrivals=${JSON.stringify(r.arrivals)}。${extra} 从失败盘或拒绝所保留的轨执行 ${entry.recovery.operations.length} 笔局部拆接，恢复到作者成功轨并再次实跑成功。`;
+  });
   const proof = level.evidence.budgetProof
     ? `穷举 ${level.evidence.budgetProof.combinations} 个简单路径组合，${spec.unrestrictedBudgetProof ? '无预算端口有效' : '预算内有效'} ${level.evidence.budgetProof.validConfigurations}，成功 ${level.evidence.budgetProof.successfulConfigurations}，成功成本 ${JSON.stringify(level.evidence.budgetProof.successfulCosts)}；因此仅就当前模型证明 **B_min=${level.evidence.budgetProof.minimumEditableCells}**。这不是路线最优或唯一解认证。`
     : level.budget == null
       ? '本题无占格预算。路径枚举用于反旷野与证据复核，不构成路线最优或唯一解认证。'
       : `预算见证实际 ${level.evidence.solutionUsedCells}/${level.budget} 格；最少占格标记 **unproven**，未把较少用轨见证冒充 B_min。`;
-  return `# ${level.localId.slice(4).toUpperCase()} · ${level.title}\n\n` +
-    `## 1. 核心命题\n${spec.core}\n\n` +
-    `## 2. 前置与非同构\n${spec.nonIsomorphic} 难度标签 **${spec.difficulty}** 是设计档位，不是真人实测。规范化去重同时比较旋转/镜像、平移、艇身份、固定轨、汇口、初轨、目标队列和预算。\n\n` +
-    `## 3. 配置索引\n- 题面：\`levels/${prefix}.json\`，${level.w}×${level.h}；起点 ${level.ships.map((s) => `${s.id}=(${s.x},${s.y})`).join('，')}；出口 (${level.exit.x},${level.exit.y})；目标 ${order}。\n` +
-    `- 汇口：${Object.entries(level.junctions).map(([key, j]) => `${key}: ${j.inputs.join('/')}→${j.output}`).join('；') || '无'}；固定设施 ${Object.keys(level.fixed).length} 格，初轨 ${Object.keys(level.initial).length} 格；预算 ${level.budget == null ? '无' : level.budget + ' 个可编辑格'}。\n` +
-    `- 作者路线逐格存于 \`routes\`：${level.routes.map((r) => `${r.id}${r.erase ? '(erase)' : ''}=${JSON.stringify(r.cells)}`).join('；')}。\n\n` +
-    `## 4. 合法见证与到达拍\n真实 \`applyStroke\` 逐笔重建后 \`validateTracks.ok=true\`、\`simulate=success\`。首次归队帧派生：**${arrivals}**；总 ${solution.ticks} 拍，arrivals=[${solution.arrivals.join(',')}]。作者解使用 ${level.evidence.solutionUsedCells} 个可编辑格，其它合法路线同样接受，\`optimality=unproven\`。\n\n` +
-    `## 5. 直觉翻车反例与精确冻结拍/恢复\n${caseLines}\n\n` +
-    `## 6. 证据与反逃课\n简单路径枚举：${paths}。${proof}\n\n${spec.antiSkip} 所有错误 code/tick/cells/attempts 与恢复轨由共用 verifier 对真实模型逐字段复核；真人、视觉、Godot 原生和实体触控均未运行。\n\n` +
-    `## 7. L1观察/L2关系/L3动作\n- **L1 观察：** ${level.hints[0].replace(/^L1[：:]\s*/, '')}\n- **L2 关系：** ${level.hints[1].replace(/^L2[：:]\s*/, '')}\n- **L3 动作：** ${level.hints[2].replace(/^L3[：:]\s*/, '')}\n\n` +
-    `## 8. 320×568全图直编自检\n按 44 px 正方格，${level.w}×${level.h} 净棋盘为 **${level.w * 44}×${level.h * 44} px**；所有起点、汇口、障碍和出口同屏。编辑、超额拒绝、失败定位和恢复共用相同格尺，无缩放、平移或移图。此项只是配置尺寸自检，不冒充真实运行截图或实体触控通过。\n`;
+  const section = (heading, ...blocks) => ({heading, blocks});
+  return {
+    id: prefix,
+    title: `${prefix.slice(4).toUpperCase()} · ${level.title}`,
+    objective: section('1. 核心命题', spec.core),
+    prerequisites: section('2. 前置与非同构', `${spec.nonIsomorphic} 难度标签 **${spec.difficulty}** 是设计档位，不是真人实测。规范化去重同时比较旋转/镜像、平移、艇身份、固定轨、汇口、初轨、目标队列和预算。`),
+    configuration: section('3. 配置索引', {items: [
+      `题面：\`levels/${prefix}.json\`，${level.w}×${level.h}；起点 ${level.ships.map((s) => `${s.id}=(${s.x},${s.y})`).join('，')}；出口 (${level.exit.x},${level.exit.y})；目标 ${order}。`,
+      `汇口：${Object.entries(level.junctions).map(([key, j]) => `${key}: ${j.inputs.join('/')}→${j.output}`).join('；') || '无'}；固定设施 ${Object.keys(level.fixed).length} 格，初轨 ${Object.keys(level.initial).length} 格；预算 ${level.budget == null ? '无' : level.budget + ' 个可编辑格'}。`,
+      `作者路线逐格存于 \`routes\`：${level.routes.map((r) => `${r.id}${r.erase ? '(erase)' : ''}=${JSON.stringify(r.cells)}`).join('；')}。`,
+    ]}),
+    witness: section('4. 合法见证与到达拍', `真实 \`applyStroke\` 逐笔重建后 \`validateTracks.ok=true\`、\`simulate=success\`。首次归队帧派生：**${arrivals}**；总 ${solution.ticks} 拍，arrivals=[${solution.arrivals.join(',')}]。作者解使用 ${level.evidence.solutionUsedCells} 个可编辑格，其它合法路线同样接受，\`optimality=unproven\`。`),
+    failures: section('5. 直觉翻车反例与精确冻结拍/恢复', {items: caseLines}),
+    evidence: section('6. 证据与反逃课', `简单路径枚举：${paths}。${proof}`,
+      `${spec.antiSkip} 所有错误 code/tick/cells/attempts 与恢复轨由共用 verifier 对真实模型逐字段复核；真人、视觉、Godot 原生和实体触控均未运行。`),
+    hints: section('7. L1观察/L2关系/L3动作', {items: [
+      `**L1 观察：** ${level.hints[0].replace(/^L1[：:]\s*/, '')}`,
+      `**L2 关系：** ${level.hints[1].replace(/^L2[：:]\s*/, '')}`,
+      `**L3 动作：** ${level.hints[2].replace(/^L3[：:]\s*/, '')}`,
+    ]}),
+    viewport: section('8. 320×568全图直编自检', `按 44 px 正方格，${level.w}×${level.h} 净棋盘为 **${level.w * 44}×${level.h * 44} px**；所有起点、汇口、障碍和出口同屏。编辑、超额拒绝、失败定位和恢复共用相同格尺，无缩放、平移或移图。此项只是配置尺寸自检，不冒充真实运行截图或实体触控通过。`),
+  };
 }
 
 function buildLevel(spec) {
@@ -888,12 +900,40 @@ const [chapter, levelId] = process.argv.slice(2);
 assert.ok(CHAPTERS[chapter], `usage: node build-batch2.mjs ${Object.keys(CHAPTERS).join('|')} [level-id]`);
 const specs = CHAPTERS[chapter].filter((spec) => !levelId || spec.id === levelId);
 assert.ok(specs.length > 0, `no level ${levelId} in ${chapter}`);
-await mkdir(new URL('levels/', ROOT), { recursive: true });
-await mkdir(new URL('cards/', ROOT), { recursive: true });
-for (const spec of specs) {
-  const built = buildLevel(spec);
-  const prefix = spec.id;
-  await writeFile(new URL(`levels/${prefix}.json`, ROOT), JSON.stringify(built.level, null, 2) + '\n');
-  await writeFile(new URL(`cards/${prefix}.md`, ROOT), createCard(built.level, spec, built.enumeration, built.solution));
-  console.log(`${prefix} generated | arrivals=${JSON.stringify(built.level.arrivalTicks)}; cases=${built.level.counterexamples.map((c) => c.result.code).join(',')}; paths=${JSON.stringify(built.enumeration.pathCounts)}; lengths=${JSON.stringify(built.enumeration.pathLengths)}`);
+// Batch 2 only owns its twenty entries. Keep the ten calibration cards and
+// other chapters intact. Validate the full selection before publishing a file.
+const index = new URL('cards.json', ROOT);
+// Claim the index before reading it. Renaming publishes the new contents
+// and releases the claim atomically, even when chapters run concurrently.
+const temporary = new URL('cards.json.tmp', ROOT);
+const output = await open(temporary, 'wx').catch(error => {
+  if (error.code !== 'EEXIST') throw error;
+  throw new Error('星港题卡写入被占用，请稍后重试。若上次进程异常退出，确认没有生成任务后再检查并移走 cards.json.tmp。');
+});
+let selected;
+try {
+  const cards = JSON.parse(await readFile(index, 'utf8'));
+  const byId = new Map(cards.map((card, i) => [card.id, i]));
+  assert.equal(byId.size, cards.length, 'duplicate card ID');
+  selected = specs.map(spec => {
+    assert.ok(byId.has(spec.id), `missing card ${spec.id}`);
+    const built = buildLevel(spec);
+    const card = createCard(built.level, spec, built.solution);
+    renderCard(card);
+    cards[byId.get(spec.id)] = card;
+    return built.level;
+  });
+  for (const level of selected) {
+    await writeFile(new URL(`levels/${level.localId}.json`, ROOT), JSON.stringify(level, null, 2) + '\n');
+  }
+  await output.writeFile(JSON.stringify(cards, null, 2) + '\n');
+  await output.close();
+  await rename(temporary, index);
+} catch (error) {
+  await output.close();
+  await unlink(temporary);
+  throw error;
+}
+for (const level of selected) {
+  console.log(`${level.localId} generated | arrivals=${JSON.stringify(level.arrivalTicks)}; cases=${level.counterexamples.map((c) => c.result.code).join(',')}; paths=${JSON.stringify(level.evidence.pathCounts)}; lengths=${JSON.stringify(level.evidence.pathLengths)}`);
 }

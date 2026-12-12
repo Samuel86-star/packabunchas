@@ -2,7 +2,7 @@
   "source": "build_convoy_cues.py",
   "sourceSha256": "cafc39210950ea6d1ceb3ab6ea68192593d8b9faa8559df0980f2de7963596a4",
   "provenance": "art/audio/build_storybook_audio.py — MuseScore_General.sf3 (MIT) + Kenney Interface Sounds (CC0); see art/audio/LICENSES.md",
-  "specification": "../c02-motion.md#五声画同步与-sfx-清单",
+  "specification": "../../../audio/README.md",
   "format": "48 kHz mono PCM16",
   "sampleRate": 48000,
   "channels": 1,

@@ -1,7 +1,7 @@
-// Run from any directory. Only the adjacent generated review report is written.
+import {readCards, writeReport} from '../../cards.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createBridge } from '../../../../../demo/phase-one/bridge.js';
 import { path as findPath } from '../../../../../demo/fusion-lab/voxel-rules.js';
 
@@ -9,7 +9,10 @@ const file = path => new URL(path, import.meta.url);
 const read = path => readFileSync(file(path), 'utf8');
 const sha = data => createHash('sha256').update(data).digest('hex');
 const blueprint = read('../00-blueprint-30.md');
-const blueprintHash = '2a0d80f6de8290c75980433f13b051a4c9f8b609508c861d1c866ece2117d4b4';
+// Only PRD and report links changed from the original locked blueprint
+// SHA-256 2a0d80f6de8290c75980433f13b051a4c9f8b609508c861d1c866ece2117d4b4.
+const blueprintHash = 'c5c9198dd473e409044fe40667534c942dd5013962a5751d00da10e8b14cbd41';
+const cards = readCards(new URL('../', import.meta.url));
 assert.equal(sha(blueprint), blueprintHash, '锁定蓝图发生变化');
 const calibration = [1, 2, 3, 4, 5, 6, 9, 15, 19, 29];
 const stageArg = process.argv.slice(2).find(arg=>arg.startsWith('--through-chapter='));
@@ -586,7 +589,7 @@ function validateLevel(n,stem) {
   assert.equal(l.optimal,'unproven'); assert.equal(l.humanPlaytest,'not-run');
   const blueprintRow=blueprint.split('\n').find(v=>v.startsWith('| '+label(n)+' · ')).split('|').map(v=>v.trim());
   assert.equal(l.title,blueprintRow[1].split(' · ')[1]); assert.equal(l.difficulty,blueprintRow[3]);
-  const card=read('../cards/'+stem+'.md');
+  const card=cards.get(stem);
   assert.equal((card.match(/^##\s+/gm)??[]).length,8);
   assert.equal(l.hintScope,'initial-state-only');
   assert.deepEqual(l.hints.action,l.witness[0],'具体一步的结构化动作应沿用同一条已复演见证');
@@ -871,10 +874,10 @@ line('# 陨石立交 · 分章生产核验报告','',
   '蓝图 SHA-256 为 `'+blueprintHash+'`。真实 [bridge.js](../../../../../demo/phase-one/bridge.js) 与 [voxel-rules.js](../../../../../demo/fusion-lab/voxel-rules.js) 的 SHA-256 分别为 `'+sha(read('../../../../../demo/phase-one/bridge.js'))+'` 和 `'+sha(read('../../../../../demo/fusion-lab/voxel-rules.js'))+'`。','','## 1. 成功回放、错盘试跑与局部恢复','',
   '每个动作由真实 reduce 接受，逐步 validState。成功与恢复的末步都验证试跑前 complete=false，主动试跑后 complete=true。错盘末步仍为 false。恢复从这份带失败报告的原盘继续，全程禁止 reset，每一步至少保留一件在台。表中诊断顺序为上桥／下路／已装件数。','');
 table(['题卡／定义','成功诊断','错盘诊断','恢复诊断','题意与消融实测'],results.map(r=>[
-  '['+title(r)+'](../cards/'+r.stem+'.md)／[JSON](../levels/'+r.stem+'.json)',diag(r.w.report),diag(r.t.report),diag(r.h.report),r.message
+  '['+title(r)+'](../cards.json)／[JSON](../levels/'+r.stem+'.json)',diag(r.w.report),diag(r.t.report),diag(r.h.report),r.message
 ]));
 line('### 分章复跑与零转向对照','',
-  '校准批固定为十关。每次纳入下一章的五道新题，仍复跑此前的全部题目与题对。用下表参数可以在同一版本重演任一批次。每次运行会重写本报告，终审使用不带章节参数的全线命令。','');
+  '校准批固定为十关。每次纳入下一章的五道新题，仍复跑此前的全部题目与题对。用下表参数可以在同一版本重演任一批次。每次运行会另存一份临时报告，终审使用不带章节参数的全线命令。','');
 table(['复跑范围','参数','累计关数','累计题对'],Array.from({length:chapter},(_,i)=>{
   const stage=i+1, count=10+5*i;
   return [stage===1?'校准十关':'加齐 Ch'+stage,'`--through-chapter='+stage+' --strict-blueprint`',count,count*(count-1)/2];
@@ -963,8 +966,8 @@ if(chapter===5) line('生产中曾发现 B01/B16、B05/B20、B17/B21、B04/B25�
 table(['题对','整题变换数','构件组','完整初态','近重复复查'],symRows);
 line('完整初态重复 0 对。几何近邻：'+(nearPairs.join('、')||'未发现一格增减或整组同形')+'。','','## 6. 内容身份与复核边界','');
 table(['题号','候选 JSON SHA-256'],results.map(r=>[title(r),r.hash]));
-line('最优性均为 `unproven`，真人试玩均为 `not-run`。未把本批候选接入正式主线。');
-writeFileSync(file('verification-report.md'),lines.join('\n')+'\n');
+line('最优性均为 `unproven`，真人试玩均为 `not-run`。本次仅验算暂存题面，未运行原生客户端。');
+writeReport(import.meta.url,lines.join('\n')+'\n');
 console.log('PASS: '+numbers.length+' engine replays / counterexamples / recoveries; required ablations; '+pairCount+' symmetry pairs.');
 for (const issue of exceptions) console.log('BLUEPRINT REVIEW: '+issue);
 if (process.argv.includes('--strict-blueprint') && exceptions.length) process.exitCode=1;

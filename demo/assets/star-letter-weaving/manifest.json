@@ -31,7 +31,7 @@
     "formalRouteIntegrated": false
   },
   "sourceCopy": "assets/fonts/star-letter-weaving-copy.json",
-  "review": "docs/review/gameplay/star-letter-weaving/production-resources.md",
+  "review": "docs/review/README.md",
   "export": {
     "cropSize": [
       615,

@@ -74,7 +74,7 @@ for md in ROOT.glob('*.md'):
     for target in re.findall(r'!?\[[^\]]*\]\(([^)]+)\)',md.read_text()):
         if not target.startswith(('http:','https:','#')):
             assert (md.parent/target.split('#')[0]).exists(), (md.name,target)
-text = (ROOT/'level-blueprint.md').read_text()
-assert len(re.findall(r'^\| D\d\d ',text,re.M)) == 24
+text = (ROOT/'gdd.md').read_text()
+assert re.findall(r'^\| (D\d\d) ',text,re.M) == [f'D{i:02d}' for i in range(1,25)]
 print('PASS: seat coordinates, inverse/period, complete tiling, magnetic pivot/contacts/blocker, scoring, economy, SVG XML, document links, 24 design slots.')
 print('Scope: proposal math only; no game engine, full level solving, multiplayer, device or player validation.')

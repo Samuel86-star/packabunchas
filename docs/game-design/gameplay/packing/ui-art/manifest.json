@@ -39,7 +39,7 @@
         "godot/assets/star-journal.ttf",
         "godot/assets/storybook-display.ttf"
       ],
-      "runtimeEvidence": "docs/review/gameplay/packing/candidate-trays.md"
+      "runtimeEvidence": "docs/review/README.md"
     },
     {
       "file": "board.png",
@@ -255,7 +255,7 @@
   "classification": "current-common-ui-design-concepts-not-runtime",
   "userArtApproval": false,
   "currentRefinement": "../../../../../assets/art/reference/gameplay-ui-master/concept-prompts.json",
-  "currentMasterSystem": "../../../shared/gameplay-ui-master/README.md",
+  "currentMasterSystem": "../../../shared/README.md",
   "currentDelivery": "../../../../../assets/art/reference/gameplay-ui-master/concept-update-manifest.json",
   "atlasMigrationStatus": "cover-synchronized; existing-state-and-size-sheets-not-reexported",
   "preservedDetails": "11张规则局部图保持不变；原取景尺寸未重新绑定本轮整页，不作为新布局尺寸验证。"

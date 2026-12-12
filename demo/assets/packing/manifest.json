@@ -2725,7 +2725,7 @@
   "validation": {
     "resourceCheck": "demo/tests/packing-production-resources.mjs",
     "previewCheck": "demo/tests/packing-production-preview.mjs",
-    "handoff": "docs/review/gameplay/packing/production-handoff.md",
+    "handoff": "docs/review/README.md",
     "rule": "Run both checks after exporting. Detailed reports are written to separate temporary directories."
   },
   "drawingModuleBytes": 27232

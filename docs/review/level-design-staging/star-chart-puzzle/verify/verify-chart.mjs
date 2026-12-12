@@ -1,7 +1,7 @@
-// Run from any directory. Only a fully verified batch replaces the sibling report.
+import {readCards, writeReport} from '../../cards.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {readFileSync, readdirSync, renameSync, writeFileSync} from 'node:fs';
+import {readFileSync, readdirSync} from 'node:fs';
 import {
   createPuzzle, create, candidatePage, reduce, status, piecePath, serialize, restore,
 } from '../../../../../demo/phase-one/jigsaw.js';
@@ -25,15 +25,15 @@ const assertIDs = (actual, expected, message) =>
 // Scheme 1 is separately registered; historical composition approval remains
 // in the blueprint and is not reissued by this mechanical rule replay.
 const contract = JSON.parse(textFile('verify/recut-contract.json'));
+const cards = readCards(root);
 function checkInventory() {
-  for (const [dir, extension] of [['levels', 'json'], ['cards', 'md']]) {
-    const file = n => stem(n) + '.' + extension;
-    const names = readdirSync(new URL(dir + '/', root)).filter(name => name.endsWith('.' + extension));
-    assertIDs(names, fullRoute.map(file), dir + ' exact route coverage');
-    for (const n of numbers) {
-      const path = dir + '/' + file(n);
-      assert.equal(hash(textFile(path)), contract.files[path], '方案一登记文件发生变更：' + path);
-    }
+  const names = readdirSync(new URL('levels/', root)).filter(name => name.endsWith('.json'));
+  assertIDs(names, fullRoute.map(n => stem(n) + '.json'), 'levels exact route coverage');
+  for (const n of numbers) {
+    const name = stem(n);
+    const path = 'levels/' + name + '.json';
+    assert.equal(hash(textFile(path)), contract.files[path], '方案一登记文件发生变更：' + path);
+    assert.equal(hash(cards.get(name)), contract.files['cards/' + name + '.md'], '方案一登记题卡发生变更：' + name);
   }
 }
 
@@ -441,7 +441,7 @@ function checkHintLibrary(results) {
 function run(number, row) {
   const name = stem(number);
   const raw = textFile('levels/' + name + '.json');
-  const card = textFile('cards/' + name + '.md');
+  const card = cards.get(name);
   const config = JSON.parse(raw);
   const level = createPuzzle(config);
   checkDesign(number, config, level, row, card);
@@ -486,7 +486,7 @@ function buildReport(results, {pairs, shared}, hintLines) {
   ];
   for (const {config: c, name, code, level, pages, rotated, wrong, clamp} of results) {
     const anchors = c.openingAnchors.map(a => a.label + '（' + a.page + '）').join('／');
-    report.push(`| [${code} · ${c.title}](../cards/${name}.md) | ${c.difficulty} | ${level.cols}×${level.rows} | ${c.preplaced.length}／${level.trayOrder.length}／${pages} | ${rotated} | ${anchors} | ${wrong.join('→')} | ${clamp} | ${c.suLimits.S}%／${c.suLimits.U}% |`);
+    report.push(`| [${code} · ${c.title}](../cards.json) | ${c.difficulty} | ${level.cols}×${level.rows} | ${c.preplaced.length}／${level.trayOrder.length}／${pages} | ${rotated} | ${anchors} | ${wrong.join('→')} | ${clamp} | ${c.suLimits.S}%／${c.suLimits.U}% |`);
   }
   report.push('', '## 二、两条完整见证', '',
     '下列片号按实际成功落位顺序记录。每次都按压紧后的托盘重算目标页，翻到可见页、选片、按当前朝向顺转，再把片心松到来源槽。在半程保存、恢复后继续，末片落定才完成。两次回放均核对每步页内容、完成计数以及终局存档。换页数逐次统计相邻两页之间的主动翻页。自然补位和末页回夹分别核验。', '',
@@ -557,8 +557,6 @@ if (chapter === 5) {
   assert.equal(results.reduce((sum, r) => sum + r.rotated, 0), contract.statistics.rotated);
   assert.equal(results.reduce((sum, r) => sum + r.config.preplaced.length, 0), contract.statistics.preset);
   const report = buildReport(results, comparisons, hintLines);
-  const temporary = new URL(`verification-report.${process.pid}.tmp`, import.meta.url);
-  writeFileSync(temporary, report);
-  renameSync(temporary, new URL('verification-report.md', import.meta.url));
+  writeReport(import.meta.url, report);
 }
 console.log(`PASS · Ch${chapter} · ${results.length} 关 · ${cells} 格 · ${loose} 枚待拼 · ${hintLines} 条独立提示 · ${results.length * 2} 条双起手见证 · ${results.length} 条错误恢复至完成 · ${comparisons.pairs} 对去重`);

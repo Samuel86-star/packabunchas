@@ -57,7 +57,7 @@
   "userArtApproval": false,
   "deviceRun": false,
   "approval": "共用组件方案与查看型主动作已明确；用户授权更新文件，不等于本批图片逐张最终美术认可",
-  "currentMasterSystem": "../../../shared/gameplay-ui-master/README.md",
+  "currentMasterSystem": "../../../shared/README.md",
   "currentDelivery": "../../../../../assets/art/reference/gameplay-ui-master/concept-update-manifest.json",
   "atlasMigrationStatus": "cover-synchronized; existing-state-and-size-sheets-not-reexported",
   "candidateTray": {

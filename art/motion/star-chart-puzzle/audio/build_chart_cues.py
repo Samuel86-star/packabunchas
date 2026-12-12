@@ -182,7 +182,7 @@ if __name__ == '__main__':
     )
     manifest = {'source': 'build_chart_cues.py', 'sourceSha256': sha256(Path(__file__).read_bytes()).hexdigest(),
                 'provenance': 'Legacy deterministic procedural cues; chart_page uses Kenney Interface Sounds scratch_001 (CC0), see ../../../audio/LICENSES.md.',
-                'specification': '../j04-motion.md#五声画同步与-sfx-清单',
+                'specification': '../../../audio/README.md',
                 'format': '48 kHz mono PCM16', 'sampleRate': RATE, 'channels': 1,
                 'assets': [write_chart_page() if track[0] == 'chart_page' else write_cue(*track) for track in tracks]}
     (OUTPUT / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

@@ -1,8 +1,8 @@
 {
   "source": "build_bridge_cues.py",
-  "sourceSha256": "b3cf9c8650f7f4e7c3fcffc19fee22952b0de715ed57adcbddcd882b55130572",
+  "sourceSha256": "455c6330bf20aea72e89774080d87a3a21aded51776ea7777a6f9631dc06bc84",
   "provenance": "art/audio/build_storybook_audio.py — MuseScore_General.sf3 (MIT) + Kenney Interface Sounds (CC0); see art/audio/LICENSES.md",
-  "specification": "../b04-motion.md#五声画同步与-sfx-清单",
+  "specification": "../../../audio/README.md",
   "format": "48 kHz mono PCM16",
   "sampleRate": 48000,
   "channels": 1,

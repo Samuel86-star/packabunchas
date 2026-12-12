@@ -16,7 +16,7 @@
         "packing_close_and_light"
       ],
       "editor_version": null,
-      "evidence": "art/motion/route/packing/README.md"
+      "evidence": "art/motion/route/packing/evidence/capture-manifest.json"
     }
   ],
   "runtime_evidence": "art/motion/route/packing/evidence/capture-manifest.json",

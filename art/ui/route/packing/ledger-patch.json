@@ -20,7 +20,7 @@
     ],
     "export_file": "art/ui/route/packing/badge_trim_hinge.png",
     "sha256": "95e44197754aaa9d9d69dc584d895e09e7afdc7e27095948dec58239aa93b2b6",
-    "evidence": "art/ui/route/packing/evidence/README.md",
+    "evidence": "art/ui/route/packing/evidence/component-checks.json",
     "status": "ready",
     "source_gap": null
   },
@@ -46,7 +46,7 @@
     ],
     "export_file": "art/ui/route/packing/badge_trim_latch.png",
     "sha256": "a52ac2e5b2a7b5943fa01bdefa29494d2a30bffff6089441ff313d7f172cf57b",
-    "evidence": "art/ui/route/packing/evidence/README.md",
+    "evidence": "art/ui/route/packing/evidence/component-checks.json",
     "status": "ready",
     "source_gap": null
   },
@@ -72,7 +72,7 @@
     ],
     "export_file": "art/ui/route/packing/badge_trim_rivet.png",
     "sha256": "cb8b9cd91da04c42ea8b12079309fec8b8ae0cc4f4c6dd9b0035c61ae4e3bde1",
-    "evidence": "art/ui/route/packing/evidence/README.md",
+    "evidence": "art/ui/route/packing/evidence/component-checks.json",
     "status": "ready",
     "source_gap": null
   },
@@ -97,7 +97,7 @@
     ],
     "export_file": "art/ui/route/packing/badge_trim_checkpoint_key.png",
     "sha256": "fb79371913cef438b3e615256d9ff21b0429b8808afd155e9d4a2972445ef024",
-    "evidence": "art/ui/route/packing/evidence/README.md",
+    "evidence": "art/ui/route/packing/evidence/component-checks.json",
     "status": "ready",
     "source_gap": null
   },
@@ -123,7 +123,7 @@
     ],
     "export_file": "art/ui/route/packing/path_reached_rail.json",
     "sha256": "9c580f376ba21b86ddddeb33bca0fe693f4c6094dc7165ab48f05d93b9428723",
-    "evidence": "art/ui/route/packing/evidence/README.md",
+    "evidence": "art/ui/route/packing/evidence/component-checks.json",
     "status": "ready",
     "source_gap": null
   },
@@ -149,7 +149,7 @@
     ],
     "export_file": "art/ui/route/packing/path_locked_rail.json",
     "sha256": "1a7aa602f891e1426b5e2455d409f84cc4ee02f0174ddcbf8dd13752a21f8642",
-    "evidence": "art/ui/route/packing/evidence/README.md",
+    "evidence": "art/ui/route/packing/evidence/component-checks.json",
     "status": "ready",
     "source_gap": null
   },
@@ -175,7 +175,7 @@
     ],
     "export_file": "art/ui/route/packing/path_reached_joint.json",
     "sha256": "e29ef8fe2405e04f838fe2f7d777ae6b8be3a678eceddfab6c0f857435941c06",
-    "evidence": "art/ui/route/packing/evidence/README.md",
+    "evidence": "art/ui/route/packing/evidence/component-checks.json",
     "status": "ready",
     "source_gap": null
   },
@@ -201,7 +201,7 @@
     ],
     "export_file": "art/ui/route/packing/path_locked_joint.json",
     "sha256": "ce77ae568ec8f29e06e7decb84b3c3dd630daa4fa2327589d699addd5d4ce97d",
-    "evidence": "art/ui/route/packing/evidence/README.md",
+    "evidence": "art/ui/route/packing/evidence/component-checks.json",
     "status": "ready",
     "source_gap": null
   }

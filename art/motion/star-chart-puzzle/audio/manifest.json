@@ -1,8 +1,8 @@
 {
   "source": "build_chart_cues.py",
-  "sourceSha256": "2a0e76e6752969b985d228c1a1997e7f9439ee8a482ce24b38c5e70deb8244ad",
+  "sourceSha256": "3e63a0437d31307395b09364789312181d6dfc96d7271da9009924bef64a9d2c",
   "provenance": "art/audio/build_storybook_audio.py — MuseScore_General.sf3 (MIT) + Kenney Interface Sounds (CC0); see art/audio/LICENSES.md",
-  "specification": "../j04-motion.md#五声画同步与-sfx-清单",
+  "specification": "../../../audio/README.md",
   "format": "48 kHz mono PCM16",
   "sampleRate": 48000,
   "channels": 1,

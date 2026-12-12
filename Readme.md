@@ -4,14 +4,13 @@
 
 ## 当前版本
 
-Godot 4.7.2 大厅本期开放船舱拼装、星讯编织、拼合星图和星港编队，其中星港编队 60 关，其余各 30 关。陨石立交本期暂不开放，大厅石桥仅作风景；玩法实现、分包与既有存档兼容保留，后续可按需恢复。[大厅双屏实采](docs/review/home/godot/README.md)
+Godot 4.7.2 大厅本期开放船舱拼装、星讯编织、拼合星图和星港编队，其中星港编队 60 关，其余各 30 关。陨石立交本期暂不开放，大厅石桥仅作风景；玩法实现、分包与既有存档兼容保留，后续可按需恢复。[大厅双屏实采](docs/review/README.md#界面实采与签收)
 
-星图 30 张净图已接入。旧档隔离、微信宿主回归和包体数据见此前验收，实体微信待验。[星图导出与验收](docs/review/gameplay/star-chart-puzzle/wp-5b.md) · [阶段二验收](docs/review/godot-four-routes-stage2-acceptance.md) · [历史发布证据](docs/review/release-readiness.md) · [保护标签归档](docs/maintenance/repo-cleanup-audit.md#查阅归档)
+[游戏设计目录](docs/game-design/README.md)汇总现行规则和实现边界。真机复测和遗留问题见[工程验收](docs/review/README.md)，完整设备验收待完成。
 
 ## 项目入口
 
-- [文档总入口](docs/README.md)
-- [当前游戏说明与图册](docs/game-design/README.md)
+- [功能目录](docs/game-design/README.md)与[文档维护](docs/game-design/README.md#文档维护)
 - [美术规范与认可基准](docs/art-direction/README.md)
 - [Godot 原生客户端与运行](godot/README.md)
 - [退役浏览器源码与取证归档](demo/README.md)
@@ -23,11 +22,14 @@ Godot 4.7.2 大厅本期开放船舱拼装、星讯编织、拼合星图和星�
 ```sh
 node godot/tools/sync_assets.mjs
 python3 godot/tools/check_contracts.py --assets
+python3 -B -m unittest discover -s godot/tools -p 'check_contracts_test.py'
 GODOT_BIN=/Applications/Godot.app/Contents/MacOS/Godot
 "$GODOT_BIN" --headless --path godot --import
 "$GODOT_BIN" --headless --path godot --script res://tests/boot_test.gd
 # 其余原生回归与采图命令见 godot/README.md
 ```
+
+合约检查覆盖功能说明唯一性、关卡目录与文档数量一致性、本地链接、标题锚点、设计版本副本和临时计划及全仓 Markdown 数量（含未跟踪、未忽略文件）。
 
 大厅交互回归检查四个开放入口及原石桥区域。存档和玩法回归仍覆盖含立交记录的旧档、立交地图和独立盘面。移动设备真机验证待完成。
 

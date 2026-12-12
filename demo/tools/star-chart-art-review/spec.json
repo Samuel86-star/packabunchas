@@ -21,7 +21,7 @@
   "deviceRun": false,
   "userArtApproval": false,
   "scope": "代表题设计图册；不是22关生产包或运行截图",
-  "contract": "docs/game-design/gameplay/star-chart-puzzle/planning/interaction-contract.md",
+  "contract": "docs/game-design/gameplay/star-chart-puzzle/README.md",
   "regionsByViewport": {
     "320x568": {
       "J04": {

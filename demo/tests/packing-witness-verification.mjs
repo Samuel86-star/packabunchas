@@ -9,28 +9,26 @@ import { PACKING_CAMPAIGN } from '../packing-campaign.js';
 
 const command = 'node demo/tests/packing-witness-verification.mjs';
 const root = new URL('../../', import.meta.url);
-const cardsPath = 'docs/game-design/gameplay/packing/planning/level-design/levels.md';
+const cardsPath = 'demo/tests/packing-witnesses.json';
 const outputPath = 'docs/review/gameplay/packing/packing-witness-verification.json';
-const cards = readFileSync(new URL(cardsPath, root), 'utf8');
-
-// The Markdown rows are the fixture. A missing, duplicated or unreadable row fails the run.
-const witnessRows = [...cards.matchAll(/^\| (P\d{2})（v(\d+) · [^）]+） \| ([^|\n]+) \|$/gm)];
-const errorRows = [...cards.matchAll(/^\| (P\d{2})／原[^\n|]+\|[^\n]+?见证第 (\d+) 步前试放 ([A-Z])\((-?\d+),(-?\d+);r([0-3])\)，([^；\n]+)；/gm)];
-const witnesses = new Map(witnessRows.map(([, id, version, steps]) => [
-  id, { version: Number(version), steps: steps.trim().split('；') },
-]));
-const errors = new Map(errorRows.map(([, id, step, partner, x, y, r, reason]) => [
-  id, { step: Number(step), partner, pose: { x: Number(x), y: Number(y), r: Number(r) }, reason },
-]));
+const cases = JSON.parse(readFileSync(new URL(cardsPath, root), 'utf8'));
+assert.equal(cases.length, 60, 'Expected one witness and failure case for each slow-mode level');
+const witnesses = new Map();
+const errors = new Map();
+for (const { id, version, steps, error } of cases) {
+  assert(!witnesses.has(id), `Duplicate witness for ${id}`);
+  assert(Array.isArray(steps) && steps.length && Number.isInteger(version), `Malformed witness for ${id}`);
+  assert(error && Number.isInteger(error.step) && /^[A-Z]$/.test(error.partner)
+    && Number.isInteger(error.pose.x) && Number.isInteger(error.pose.y)
+    && [0, 1, 2, 3].includes(error.pose.r), `Malformed rejection for ${id}`);
+  witnesses.set(id, { version, steps });
+  errors.set(id, error);
+}
 const levels = new Map(PACKING_CAMPAIGN.levels.map(level => [
   `P${String(level.id).padStart(2, '0')}`, level,
 ]));
 assert.equal(PACKING_CAMPAIGN.levels.length, 60, 'Expected 60 formal slow-mode levels');
 assert.equal(levels.size, 60, 'Duplicate formal level ID');
-assert.equal(witnessRows.length, 60, 'Expected 60 readable witness rows');
-assert.equal(witnesses.size, 60, 'Duplicate witness row');
-assert.equal(errorRows.length, 60, 'Expected 60 readable invalid-placement rows');
-assert.equal(errors.size, 60, 'Duplicate invalid-placement row');
 
 const placementPattern = /^([A-Z])\((-?\d+),(-?\d+);r([0-3])\)$/;
 
@@ -199,7 +197,7 @@ const rejectionCounts = Object.fromEntries(['overlap', 'out-of-bounds', 'missing
 const report = {
   checkedAt: new Date().toISOString(),
   command,
-  scope: 'Read-only replay of the Markdown witnesses against the formal slow-mode rule engine',
+  scope: 'Read-only replay of the structured witnesses against the formal slow-mode rule engine',
   nodeVersion: process.version,
   rulesVersion: PACKING_CAMPAIGN.rulesVersion,
   sourceHashes: Object.fromEntries(sourcePaths.map(path => [path, sha256(readFileSync(new URL(path, root)))])),

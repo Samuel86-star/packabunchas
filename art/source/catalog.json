@@ -1,0 +1,1296 @@
+{
+  "tool": "ImageGen",
+  "sourceCatalog": "art/source/star-chart-puzzle/signed-sources.json",
+  "illustrations": {
+    "J01": {
+      "title": "Departure cabin porthole",
+      "source": "art/source/star-chart-puzzle/j01.png",
+      "sizePx": [
+        1024,
+        1536
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/departure-cabin-porthole.md",
+      "lines": [
+        1,
+        29
+      ]
+    },
+    "J02": {
+      "title": "Launch ramp mail-sail",
+      "source": "art/source/star-chart-puzzle/j02.png",
+      "sizePx": [
+        1024,
+        1536
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/launch-ramp-mail-sail.md",
+      "lines": [
+        1,
+        30
+      ]
+    },
+    "J03": {
+      "title": "Open crate with diamond kite",
+      "source": "art/source/star-chart-puzzle/j03.png",
+      "sizePx": [
+        1200,
+        1200
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/open-crate-diamond-kite.md",
+      "lines": [
+        1,
+        43
+      ]
+    },
+    "J04": {
+      "title": "Hearth crescent bun · J04",
+      "source": "art/source/star-chart-puzzle/j04.png",
+      "sizePx": [
+        1024,
+        1536
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/hearth-crescent-bun.md",
+      "lines": [
+        1,
+        36
+      ]
+    },
+    "J05": {
+      "title": "J05 · Ridge star-listening horn",
+      "source": "art/source/star-chart-puzzle/j05.png",
+      "sizePx": [
+        1200,
+        1200
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/ridge-star-listening-horn.md",
+      "lines": [
+        1,
+        37
+      ]
+    },
+    "J06": {
+      "title": "J06 · Morning balloon on the winch hill",
+      "source": "art/source/star-chart-puzzle/j06.png",
+      "sizePx": [
+        1200,
+        1200
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/morning-balloon-winch.md",
+      "lines": [
+        1,
+        32
+      ]
+    },
+    "J07": {
+      "title": "退潮后亮起的灯塔",
+      "source": "art/source/star-chart-puzzle/j07.png",
+      "sizePx": [
+        1200,
+        1200
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/chapter-2.md",
+      "lines": [
+        25,
+        50
+      ]
+    },
+    "J08": {
+      "title": "风里接住邮袋",
+      "source": "art/source/star-chart-puzzle/j08.png",
+      "sizePx": [
+        1200,
+        1200
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/chapter-2.md",
+      "lines": [
+        51,
+        85
+      ]
+    },
+    "J09": {
+      "title": "钟楼开盖检修",
+      "source": "art/source/star-chart-puzzle/j09.png",
+      "sizePx": [
+        1200,
+        1600
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/chapter-2.md",
+      "lines": [
+        86,
+        118
+      ]
+    },
+    "J10": {
+      "title": "雨停，披风上架",
+      "source": "art/source/star-chart-puzzle/j10.png",
+      "sizePx": [
+        1200,
+        1200
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/chapter-2.md",
+      "lines": [
+        119,
+        148
+      ]
+    },
+    "J11": {
+      "title": "滑向海面的船台",
+      "source": "art/source/star-chart-puzzle/j11.png",
+      "sizePx": [
+        1200,
+        1600
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/chapter-2.md",
+      "lines": [
+        149,
+        186
+      ]
+    },
+    "J12": {
+      "title": "穿过白石海门",
+      "source": "art/source/star-chart-puzzle/j12.png",
+      "sizePx": [
+        1200,
+        1600
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/chapter-2.md",
+      "lines": [
+        187,
+        223
+      ]
+    },
+    "J13": {
+      "title": "云泉冒了两团汽",
+      "source": "art/source/star-chart-puzzle/j13.png",
+      "sizePx": [
+        1200,
+        1600
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/chapter-3.md",
+      "lines": [
+        38,
+        74
+      ]
+    },
+    "J14": {
+      "title": "两道流光换班",
+      "source": "art/source/star-chart-puzzle/j14.png",
+      "sizePx": [
+        1200,
+        1600
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/chapter-3.md",
+      "lines": [
+        75,
+        106
+      ]
+    },
+    "J15": {
+      "title": "河汊口的两座泵房",
+      "source": "art/source/star-chart-puzzle/j15.png",
+      "sizePx": [
+        1200,
+        1600
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/chapter-3.md",
+      "lines": [
+        107,
+        137
+      ]
+    },
+    "J16": {
+      "title": "山口铺开一条大毯",
+      "source": "art/source/star-chart-puzzle/j16.png",
+      "sizePx": [
+        1200,
+        1600
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/chapter-3.md",
+      "lines": [
+        138,
+        167
+      ]
+    },
+    "J17": {
+      "title": "渡船驶进芦苇湾",
+      "source": "art/source/star-chart-puzzle/j17.png",
+      "sizePx": [
+        1200,
+        1600
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/chapter-3.md",
+      "lines": [
+        168,
+        201
+      ]
+    },
+    "J18": {
+      "title": "冰洞中传来的驮铃",
+      "source": "art/source/star-chart-puzzle/j18.png",
+      "sizePx": [
+        1200,
+        1600
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/chapter-3.md",
+      "lines": [
+        202,
+        235
+      ]
+    },
+    "J19": {
+      "title": "两岸递过第一根缆",
+      "source": "art/source/star-chart-puzzle/j19.png",
+      "sizePx": [
+        1200,
+        1200
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/chapter-4.md",
+      "lines": [
+        40,
+        85
+      ]
+    },
+    "J20": {
+      "title": "风车给苗床浇水",
+      "source": "art/source/star-chart-puzzle/j20.png",
+      "sizePx": [
+        1200,
+        1200
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/chapter-4.md",
+      "lines": [
+        86,
+        123
+      ]
+    },
+    "J21": {
+      "title": "花篮从井底升起",
+      "source": "art/source/star-chart-puzzle/j21.png",
+      "sizePx": [
+        1200,
+        1500
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/chapter-4.md",
+      "lines": [
+        124,
+        164
+      ]
+    },
+    "J22": {
+      "title": "铃铛挂回驿站门口",
+      "source": "art/source/star-chart-puzzle/j22.png",
+      "sizePx": [
+        1200,
+        1600
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/chapter-4.md",
+      "lines": [
+        165,
+        194
+      ]
+    },
+    "J23": {
+      "title": "熄灯后的盐田",
+      "source": "art/source/star-chart-puzzle/j23.png",
+      "sizePx": [
+        1200,
+        1200
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/chapter-4.md",
+      "lines": [
+        195,
+        235
+      ]
+    },
+    "J24": {
+      "title": "吊装一面月镜",
+      "source": "art/source/star-chart-puzzle/j24.png",
+      "sizePx": [
+        1200,
+        1200
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/chapter-4.md",
+      "lines": [
+        236,
+        280
+      ]
+    },
+    "J25": {
+      "title": "山渠第一次放水",
+      "source": "art/source/star-chart-puzzle/j25.png",
+      "sizePx": [
+        1200,
+        1200
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/chapter-5.md",
+      "lines": [
+        40,
+        73
+      ]
+    },
+    "J26": {
+      "title": "小乐队排练的午后",
+      "source": "art/source/star-chart-puzzle/j26.png",
+      "sizePx": [
+        1200,
+        1200
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/chapter-5.md",
+      "lines": [
+        74,
+        107
+      ]
+    },
+    "J27": {
+      "title": "归航艇转进检修台",
+      "source": "art/source/star-chart-puzzle/j27.png",
+      "sizePx": [
+        1200,
+        1200
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/chapter-5.md",
+      "lines": [
+        108,
+        125
+      ]
+    },
+    "J28": {
+      "title": "吊床轻轻晃",
+      "source": "art/source/star-chart-puzzle/j28.png",
+      "sizePx": [
+        1200,
+        1600
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/chapter-5.md",
+      "lines": [
+        126,
+        155
+      ]
+    },
+    "J29": {
+      "title": "潮门为夜航船打开",
+      "source": "art/source/star-chart-puzzle/j29.png",
+      "sizePx": [
+        1200,
+        1500
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/chapter-5.md",
+      "lines": [
+        156,
+        202
+      ]
+    },
+    "J30": {
+      "title": "给窗边留一个位子",
+      "source": "art/source/star-chart-puzzle/j30.png",
+      "sizePx": [
+        1200,
+        1600
+      ],
+      "prompt": "a89b744:art/concepts/star-chart-puzzle/clean-art-candidates/chapter-5.md",
+      "lines": [
+        203,
+        231
+      ]
+    }
+  },
+  "sheets": {
+    "home": {
+      "master": "art/backgrounds/home/lobby-master.png",
+      "sha256": "a471ff6085651bbd40d9ca9062a128a16dc7fcab56ce3bb8d98142c76233bf77",
+      "recipe": {
+        "git": "a89b744:art/concepts/home/lobby-source.md",
+        "sha256": "16c5793e5a1555631db7147a2fe653c4446a8857d84ed89c7da743545d498938"
+      },
+      "references": [
+        {
+          "line": 11,
+          "ids": [
+            "exec-d680776e-d818-4365-bf0a-7afed9376f24.png"
+          ]
+        },
+        {
+          "line": 12,
+          "ids": [
+            "exec-e74e4255-61b4-436b-8944-b34f65fbecd7.png"
+          ]
+        },
+        {
+          "line": 14,
+          "ids": [
+            "a471ff6085651bbd40d9ca9062a128a16dc7fcab56ce3bb8d98142c76233bf77"
+          ]
+        },
+        {
+          "line": 38,
+          "ids": [
+            "041c710d9709ee042ed7b54c2165409e86c1a107d0a91c70e0d505aa538622df",
+            "73b4eb1282e9e7a4874f54696c21b1452229f076d0394ee28d83996b2ba0f239"
+          ]
+        },
+        {
+          "line": 50,
+          "ids": [
+            "exec-b6cd49f3-ee33-439f-9c89-787b384403c7.png"
+          ]
+        },
+        {
+          "line": 51,
+          "ids": [
+            "exec-e76af3c8-c4fe-42db-9338-a6594b633ea7.png"
+          ]
+        },
+        {
+          "line": 52,
+          "ids": [
+            "exec-4f587238-c7cb-4f39-8e26-4045eaf08df2.png"
+          ]
+        },
+        {
+          "line": 98,
+          "ids": [
+            "exec-f9a90dfc-5612-430a-bd86-61f9c0253658.png"
+          ]
+        },
+        {
+          "line": 110,
+          "ids": [
+            "exec-46ae3d8d-c514-4791-bc85-2a6c1798f81e.png",
+            "exec-57947165-e276-4a7f-a731-685a3a85189b.png",
+            "exec-4827e8fc-d9c2-4133-9175-6623689e2beb.png"
+          ]
+        },
+        {
+          "line": 120,
+          "ids": [
+            "exec-83de1fab-b67f-4228-a902-aa92471bfb59.png",
+            "exec-1f759345-a6d3-4733-be78-48f9398fcce2.png"
+          ]
+        },
+        {
+          "line": 136,
+          "ids": [
+            "4cce7fbb30f0c7d21ab3aeea5b246671927f6a9461954ebb120706d912c05acf",
+            "exec-ea2cbe00-6e8a-4ea1-ba18-67cac183c354.png",
+            "exec-38414862-a811-4d3a-a083-5875328f408b.png",
+            "exec-75b59e5c-5a08-4308-b199-c2749b07de11.png",
+            "exec-2edc7c72-7497-4056-8d2f-54ce202317b4.png"
+          ]
+        }
+      ],
+      "sections": [
+        {
+          "label": "正式母版局部精修",
+          "line": 5
+        },
+        {
+          "label": "构图与高清重绘来源",
+          "line": 16
+        },
+        {
+          "label": "局部补画提示",
+          "line": 30
+        },
+        {
+          "label": "720×1280 布局与高清无字母版",
+          "line": 40
+        },
+        {
+          "label": "高清重绘提示",
+          "line": 54
+        },
+        {
+          "label": "上部",
+          "line": 62
+        },
+        {
+          "label": "立交",
+          "line": 68
+        },
+        {
+          "label": "前景",
+          "line": 74
+        },
+        {
+          "label": "船舱试拆来源",
+          "line": 80
+        },
+        {
+          "label": "礼盒补底提示",
+          "line": 84
+        },
+        {
+          "label": "生产切件与接景来源",
+          "line": 94
+        },
+        {
+          "label": "船舱坡道补底来源",
+          "line": 96
+        },
+        {
+          "label": "标准屏上下接景",
+          "line": 104
+        },
+        {
+          "label": "独立天空来源",
+          "line": 118
+        },
+        {
+          "label": "天空补底",
+          "line": 122
+        },
+        {
+          "label": "独立云纹",
+          "line": 128
+        },
+        {
+          "label": "高清回拼来源",
+          "line": 134
+        },
+        {
+          "label": "空站台",
+          "line": 138
+        },
+        {
+          "label": "舱口补底",
+          "line": 144
+        },
+        {
+          "label": "天空补底",
+          "line": 150
+        },
+        {
+          "label": "无字牌面",
+          "line": 156
+        }
+      ]
+    },
+    "loading": {
+      "master": "art/backgrounds/loading/arrival-surround.png",
+      "sha256": "1eebe852b1503ad9c11f202ca47d34bff32852e67232263b80355d7ad6885e8b",
+      "recipe": {
+        "git": "a89b744:art/concepts/loading/source.md",
+        "sha256": "e95152ac3762b4812ba033ce606dcb77055ccf741d75cc0aa06956bacfd1c585"
+      },
+      "references": [
+        {
+          "line": 7,
+          "ids": [
+            "exec-005df6fb-3ca4-477b-b46a-909411b80acc.png"
+          ]
+        },
+        {
+          "line": 9,
+          "ids": [
+            "exec-8163b541-7251-4359-88a6-247e97744c67.png"
+          ]
+        },
+        {
+          "line": 12,
+          "ids": [
+            "exec-84625279-18c9-4c32-ba70-79e65693d490.png",
+            "exec-74a23f78-9367-4e47-99cc-13e4588c7173.png",
+            "exec-0d799639-c5dd-4586-959a-8363d539b6c0.png",
+            "1eebe852b1503ad9c11f202ca47d34bff32852e67232263b80355d7ad6885e8b"
+          ]
+        }
+      ],
+      "sections": [
+        {
+          "label": "Godot 字标与内沿精修",
+          "line": 16
+        }
+      ]
+    },
+    "hangar": {
+      "master": "art/backgrounds/packing/hangar-master.png",
+      "sha256": "cf1a30f212dfd939997c6f973b01a37896a546f3217aef290dbe068a4483af5b",
+      "recipe": {
+        "git": "a89b744:art/backgrounds/packing/hangar-master.md",
+        "sha256": "78bed7c9cddefa4eb1ea6d7c3fd27c6b3360db401be86c4e41c219ed0f72c1e4"
+      },
+      "references": [
+        {
+          "line": 32,
+          "ids": [
+            "cf1a30f212dfd939997c6f973b01a37896a546f3217aef290dbe068a4483af5b"
+          ]
+        }
+      ],
+      "sections": [
+        {
+          "label": "Godot P01 回拼",
+          "line": 26
+        },
+        {
+          "label": "原画来源",
+          "line": 30
+        },
+        {
+          "label": "重绘提示词",
+          "line": 34
+        }
+      ]
+    },
+    "hull": {
+      "master": "art/concepts/packing/p04-harbor-cabin.png",
+      "sha256": "55213cf8c2ee1134fea97083affe422af25c7680855f2a5213669a0684e8e6a5",
+      "recipe": {
+        "git": "a89b744:art/concepts/packing/source.md",
+        "sha256": "de7181957a5ca527076819b2699368d21585f4db3209633a5ca1abd23ac5408a"
+      },
+      "sections": [
+        {
+          "label": "机库整屏精修",
+          "line": 7
+        },
+        {
+          "label": "独立机库背景提案",
+          "line": 21
+        },
+        {
+          "label": "原画提示词",
+          "line": 31
+        },
+        {
+          "label": "上下接景提示词",
+          "line": 43
+        },
+        {
+          "label": "整屏材质与受光",
+          "line": 49
+        },
+        {
+          "label": "首页机库受光修订",
+          "line": 57
+        },
+        {
+          "label": "第一版布局对照",
+          "line": 75
+        },
+        {
+          "label": "低保真核对",
+          "line": 81
+        },
+        {
+          "label": "船壳来源",
+          "line": 87
+        }
+      ]
+    },
+    "signal": {
+      "master": "art/backgrounds/star-letter-weaving/s01-workbench-concept.png",
+      "sha256": "f56f783218191369590207877527ef6acd03614ad329a4039379ffb974908421",
+      "recipe": {
+        "git": "a89b744:art/backgrounds/star-letter-weaving/s01-workbench-source.md",
+        "sha256": "b613edbddaffe45ad8c9419f65c53e930621b07a20ccbe233f45da9f3de9a44f"
+      },
+      "references": [
+        {
+          "line": 3,
+          "ids": [
+            "exec-a8e8f31c-af8e-425a-9554-c5b9d55081ac.png"
+          ]
+        }
+      ],
+      "sections": [
+        {
+          "label": "当前生产重建源（2026-11-26）",
+          "line": 9
+        },
+        {
+          "label": "本轮生成提示",
+          "line": 19
+        }
+      ]
+    },
+    "materials": {
+      "master": "art/source/star-letter-weaving/review-materials.png",
+      "sha256": "355051178e7f2c64de46e69547599a3d68433bf95d223b15ffdcd7818e0b94b5",
+      "recipe": {
+        "git": "a89b744:art/source/star-letter-weaving/review-materials.prompt.md",
+        "sha256": "42bf3a520109415120c4b152719325bbbd3e0b4d17cdce21d8b435c46a2129ec"
+      },
+      "sections": [
+        {
+          "label": "实际提示词",
+          "line": 8
+        }
+      ],
+      "input": "docs/game-design/gameplay/star-letter-weaving/ui-art/board.png",
+      "prompt": "Use case: ui-mockup, source materials for a 2D game UI mockup. Generate ONE square material and icon board in a strictly aligned 2x2 quadrant layout (edges at precisely 50% horizontal and vertical). Reference image is for the specific illustration style, color and craft details only. Upper left quadrant: edge-to-edge seamless-looking warm matte pale golden ivory parchment fiber surface, even tone and very subtle fine grain, no edges or objects. Upper right quadrant: edge-to-edge warm medium chestnut brown fine natural vegetable-tanned leather with gentle pebbled grain, evenly lit, no stitching or objects. Lower left quadrant: edge-to-edge dark teal blue watercolor starfield with tiny pale gold stars and no clouds, like the thumbnail in the approved UI. Lower right quadrant: a single centered three-quarter ivory folded envelope with tiny muted copper wax seal embossed with a star, a sparse pair of muted sage watercolor leafy sprigs just under envelope and a few tiny warm stars behind it, illustrated exactly like the mission emblem at the upper left of the reference, set on dark teal navy watercolor starfield that fills this quadrant, no border. The emblem should fit within the central 76% of its quadrant. Soft matte hand-painted finish throughout. Quadrant boundaries clean and fully separate with no gridlines or margins. No text, letters, captions, UI elements, numerals, frame lines, bright plastic gloss or glow. This image supplies source materials for deterministic layout and is not itself a UI mockup."
+    },
+    "takeoff": {
+      "master": "art/source/packing/takeoff/steam_puff.png",
+      "sha256": "e129c44742741cdc9bb001e58e4ce408de420554d29fb6f98f79d47d3207390f",
+      "recipe": {
+        "git": "a89b744:art/source/packing/takeoff/README.md",
+        "sha256": "f1df3a130b6542802bb388636f6d16d33ed91ad9175d0210d2b79eb4b7c9cd10"
+      },
+      "sections": [
+        {
+          "label": "蒸汽提示词",
+          "line": 12
+        },
+        {
+          "label": "夜空提示词",
+          "line": 18
+        }
+      ]
+    },
+    "dock": {
+      "master": "art/backgrounds/route/packing/scene-source.ora",
+      "sha256": "4db595ba8724892b5bc5364f047d9db61a6de1ae495d3f58789caea879dc0af5",
+      "recipe": {
+        "git": "a89b744:art/backgrounds/route/packing/SOURCE.md",
+        "sha256": "250f63839637eaba3908a729ff25d40730e43b77c437f11723cdba57a897436c"
+      },
+      "sections": [
+        {
+          "label": "原画与遮挡",
+          "line": 5
+        },
+        {
+          "label": "新绘提示与复现",
+          "line": 14
+        },
+        {
+          "label": "Godot 选关二期切件",
+          "line": 20
+        }
+      ]
+    }
+  },
+  "mounts": {
+    "home": [
+      {
+        "铭牌": "星讯编织",
+        "布局贴图挂点": "(134.52, 313.49)",
+        "布局字组中心": "(201.02, 348.00)",
+        "原画贴图挂点": "(269.04, 978.98)",
+        "原画字组中心": "(402.04, 1048.00)"
+      },
+      {
+        "铭牌": "拼合星图",
+        "布局贴图挂点": "(489.17, 315.78)",
+        "布局字组中心": "(556.43, 345.10)",
+        "原画贴图挂点": "(978.34, 983.56)",
+        "原画字组中心": "(1112.86, 1042.20)"
+      },
+      {
+        "铭牌": "陨石立交",
+        "布局贴图挂点": "(251.46, 541.13)",
+        "布局字组中心": "(350.83, 570.25)",
+        "原画贴图挂点": "(502.92, 1434.26)",
+        "原画字组中心": "(701.66, 1492.50)"
+      },
+      {
+        "铭牌": "船舱拼装",
+        "布局贴图挂点": "(148.28, 807.09)",
+        "布局字组中心": "(245.35, 849.99)",
+        "原画贴图挂点": "(296.56, 1966.18)",
+        "原画字组中心": "(490.70, 2051.98)"
+      },
+      {
+        "铭牌": "星港编队",
+        "布局贴图挂点": "(520.51, 914.40)",
+        "布局字组中心": "(605.73, 952.38)",
+        "原画贴图挂点": "(1041.02, 2180.80)",
+        "原画字组中心": "(1211.46, 2256.76)"
+      },
+      {
+        "铭牌": "星讯编织",
+        "字号（逻辑单位）": "21",
+        "相对上表字组中心的本地 Y 偏移": "−2"
+      },
+      {
+        "铭牌": "拼合星图",
+        "字号（逻辑单位）": "21",
+        "相对上表字组中心的本地 Y 偏移": "−1"
+      },
+      {
+        "铭牌": "陨石立交",
+        "字号（逻辑单位）": "25",
+        "相对上表字组中心的本地 Y 偏移": "−3"
+      },
+      {
+        "铭牌": "船舱拼装",
+        "字号（逻辑单位）": "30",
+        "相对上表字组中心的本地 Y 偏移": "−4"
+      },
+      {
+        "铭牌": "星港编队",
+        "字号（逻辑单位）": "27",
+        "相对上表字组中心的本地 Y 偏移": "0"
+      },
+      {
+        "部件": "船舱 Spine 局部原点",
+        "720×1280 布局坐标": "(29.81, 820.12)",
+        "原画坐标": "(59.62, 1992.24)"
+      },
+      {
+        "部件": "舱口坡道铰链",
+        "720×1280 布局坐标": "(248.41, 988.74)",
+        "原画坐标": "(496.82, 2329.49)"
+      },
+      {
+        "部件": "星港货车 Spine 局部原点",
+        "720×1280 布局坐标": "(420.38, 950.42)",
+        "原画坐标": "(840.76, 2252.84)"
+      },
+      {
+        "部件": "陨石立交左灯",
+        "720×1280 布局坐标": "(248.41, 622.37)",
+        "原画坐标": "(496.82, 1596.74)"
+      },
+      {
+        "部件": "陨石立交右灯",
+        "720×1280 布局坐标": "(450.19, 622.37)",
+        "原画坐标": "(900.38, 1596.74)"
+      },
+      {
+        "部件": "天空开口与水域遮罩",
+        "720×1280 布局坐标": "(0.00, 0.00)",
+        "原画坐标": "(0.00, 352.00)"
+      }
+    ],
+    "packing": [
+      {
+        "部件": "船壳外框 (x, y, w, h)",
+        "320×568": "(5, 112, 310, 216)",
+        "390×844": "(4, 141, 382, 317)"
+      },
+      {
+        "部件": "4×3 棋盘 (x, y, w, h)",
+        "320×568": "(60, 151, 200, 150)",
+        "390×844": "(71, 228, 248, 186)"
+      },
+      {
+        "部件": "候船口袋 (x, y, w, h)",
+        "320×568": "(11, 399, 298, 100)",
+        "390×844": "(14, 582, 362, 172)"
+      },
+      {
+        "部件": "工具行 (x, y, w, h)",
+        "320×568": "(19, 508, 282, 44)",
+        "390×844": "(26, 776, 338, 52)"
+      }
+    ],
+    "signal": [
+      {
+        "切件": "turn_tab_idle / turn_tab_pressed",
+        "PNG 尺寸": "96×56",
+        "使用约束": "透明外边，磨砂深青珐琅、旧黄铜压边和暖金顺时针箭头分组可编辑。按下时扣面略沉并压暗。小屏可见约 20×11，触区仍至少 44×44。底中锚点。"
+      },
+      {
+        "切件": "workbench_leather / tool_leather",
+        "PNG 尺寸": "512×160 / 256×112",
+        "使用约束": "托盘和底栏共用暖棕皮面。撤销和提示使用同一按键底片，禁用及按压的深浅由客户端绘制。"
+      },
+      {
+        "切件": "read_teal_idle / read_teal_pressed",
+        "PNG 尺寸": "416×144",
+        "使用约束": "与暖棕按键共用缝线工艺，保留深青主色和按压态。图标文字由运行时绘制。未满七张仍可译读。"
+      },
+      {
+        "切件": "signal_card_face / signal_card_back",
+        "PNG 尺寸": "176×264",
+        "使用约束": "暖纸及既有星空材质，无牌号、符号和信文。同中心锚点。比例由实际牌身决定，不能把旧局面烘焙进去。"
+      },
+      {
+        "切件": "signal_card_edge",
+        "PNG 尺寸": "10×264",
+        "使用约束": "暖金纸边。动画中按实际视口显示 2–3 px 宽。"
+      },
+      {
+        "切件": "letter_blank",
+        "PNG 尺寸": "1152×1440",
+        "使用约束": "空白来信纸框。内容安全框 [76,76,1000,1268]。"
+      },
+      {
+        "切件": "star_envelope_back / star_envelope_front",
+        "PNG 尺寸": "408×260",
+        "使用约束": "信封内衬与正面壳，共用中心锚。深青星空纹理叠暖金烫边。"
+      },
+      {
+        "切件": "star_envelope_flap / star_envelope_seal",
+        "PNG 尺寸": "408×150 / 96×96",
+        "使用约束": "三角翻盖以顶边中心为轴，赤金守望台火漆以中心为锚。"
+      },
+      {
+        "切件": "read_star_ring / read_star_compass / read_night_vignette",
+        "PNG 尺寸": "448×448 / 192×192 / 384×384",
+        "使用约束": "双星环、星芒罗盘与深青夜幕，独立透明图层。"
+      },
+      {
+        "切件": "read_glow / read_ink_band",
+        "PNG 尺寸": "各 96×96",
+        "使用约束": "Additive 径向柔光和渐变光带。亮核以接缝为锚，斜光裁在拓印内框。"
+      }
+    ],
+    "chart": [
+      {
+        "2× 切件": "chart_brass_frame",
+        "结构与接入定位": "深木宽边、内侧黄铜刻尺和四角带铆钉的铸铜包件。保留透明内孔。四角固定采样，棋盘内框沿用定稿尺寸。装饰边向外扩 1–2 逻辑 px，棋盘与铭牌仍有至少 10 px 净空。内侧压角只覆盖画面四角极少区域。"
+      },
+      {
+        "2× 切件": "chart_empty_well",
+        "结构与接入定位": "焦糖旧羊皮纸与淡压印星盘环。凹槽阴影与深褐压线使用真实切分轮廓，在铺入时独立叠加。"
+      },
+      {
+        "2× 切件": "tray_box_frame、tray_linen_inlay",
+        "结构与接入定位": "同一栗棕马鞍皮托盘拆出的卷边、缝线、四角铜铆钉及暖纸衬。两层同矩形、同九宫格、同定位。纸衬在下，真实邻片露边裁在内侧，皮框在上。"
+      },
+      {
+        "2× 切件": "tray_plaque_brass",
+        "结构与接入定位": "铜铆暖纸铭牌。两端固定铆钉，中心文字由待拼数驱动。"
+      },
+      {
+        "2× 切件": "goal_paper_card、paper_small_button、reference_frame、complete_card",
+        "结构与接入定位": "奶油焦糖羊皮纸、烧色边、真实纤维。原生原图参照直接复用棋盘。纵向纸面 reference_frame 仅保留签收母版与历史稿复现用途。完成卡两侧星盘徽记来自星讯，静态内容写在独立层。"
+      },
+      {
+        "2× 切件": "rotate_enamel_idle／pressed、return_teal_idle／pressed",
+        "结构与接入定位": "同一源珐琅与老铜倒角。旋钮按下态箭头下沉 1 px、面层压暗 10%。底座始终骑托盘下沿，320／390 直径 28／32 px，触区 44×44。返航按下态为独立压暗面并附位移参数。"
+      },
+      {
+        "2× 切件": "chart_star_glow、chart_route_ribbon、chart_sparkle",
+        "结构与接入定位": "星路柔带、窗灯径向光核、四角星屑。回拼沿真实挂点合成，限制到棋盘内框。"
+      },
+      {
+        "2× 切件": "astrolabe_outer_ring",
+        "结构与接入定位": "512×512，中心锚点。旧铜细边、96 分位中的 84 条刻度、四向四角星标。原珐琅源图的铜环材质采样到精确几何，置于画框后顺转。"
+      },
+      {
+        "2× 切件": "astrolabe_inner_arc",
+        "结构与接入定位": "448×448，中心锚点。两段错位开口铜仪轨、端部铜销与两组共八颗星座点，置于画框后逆转，中央完全透明。"
+      },
+      {
+        "2× 切件": "chart_sheen_sweep",
+        "结构与接入定位": "256×512，中心锚点。相对竖直线 30°、从左下向右上倾斜的奶油暖金扫带，亮芯 #FFF0C8、alpha 0.78。暖琥珀光晕 #E8A842、alpha 0.45，四边透明羽化。由客户端移动并裁切至画内或返航按钮内。"
+      }
+    ],
+    "observatory": [
+      {
+        "层序": "0",
+        "2× 资产": "洁净底图",
+        "定位与遮挡": "整屏铺满。顶部斜梁与铜角固定在实景内。"
+      },
+      {
+        "层序": "10",
+        "2× 资产": "台面琥珀光罩",
+        "定位与遮挡": "388×278。源挂点 (271,72) 对齐出光口，右上向左下渐弱。目标纸签仅在上／右窄边接收暖反射，正文与航图从自身材质绘制。"
+      },
+      {
+        "层序": "11",
+        "2× 资产": "做旧黄铜灯体",
+        "定位与遮挡": "240×154。依照源 alpha 裁出安装盘、灯臂与灯罩，独立压在受光罩之上。"
+      },
+      {
+        "层序": "12",
+        "2× 资产": "灯芯与罩内反光",
+        "定位与遮挡": "与灯体共用 240×154 坐标，出光口为归一化 (0.283,0.869)。灯芯与木板光可按 6.8 s 同相呼吸，在 0.85 档回拼。"
+      }
+    ]
+  },
+  "guides": {
+    "bridge-workshop": {
+      "art": "art/concepts/bridge-workshop/rules",
+      "approved": true,
+      "pages": [
+        {
+          "步骤": "看清两条路",
+          "画面重点": "上层实线显示连通方向，下层虚线标出需保留的通道",
+          "320×568 · 2× PNG": "第 1 屏",
+          "390×844 · 2× PNG": "第 1 屏"
+        },
+        {
+          "步骤": "把构件装上台",
+          "画面重点": "保留构件拖入的有效落位预览与待装托盘，提示「拖入构件，轻点转向」",
+          "320×568 · 2× PNG": "第 2 屏",
+          "390×844 · 2× PNG": "第 2 屏"
+        },
+        {
+          "步骤": "全部就位后试跑",
+          "画面重点": "已装齐的工作台、反馈纸签和「试跑」按钮同屏",
+          "320×568 · 2× PNG": "第 3 屏",
+          "390×844 · 2× PNG": "第 3 屏"
+        }
+      ],
+      "layout": [
+        {
+          "视口": "320×568",
+          "弹窗矩形 (x, y, w, h)": "(16, 48, 288, 466)",
+          "说明图矩形": "(31, 130, 258, 244)",
+          "关闭触区": "44×44",
+          "「继续游戏」触区": "248×44"
+        },
+        {
+          "视口": "390×844",
+          "弹窗矩形 (x, y, w, h)": "(20, 82, 350, 678)",
+          "说明图矩形": "(38, 186, 314, 397)",
+          "关闭触区": "44×44",
+          "「继续游戏」触区": "304×50"
+        }
+      ]
+    },
+    "packing": {
+      "art": "art/concepts/packing/rules",
+      "approved": true,
+      "pages": [
+        {
+          "画面": "展开玩法说明",
+          "2× 美术稿": "320×568 · 390×844"
+        },
+        {
+          "画面": "试放到合法空位",
+          "2× 美术稿": "320×568"
+        }
+      ],
+      "layout": [
+        {
+          "视口": "320×568",
+          "纸签 (x, y, w, h)": "(12, 332, 296, 56)",
+          "收起触区": "56×44",
+          "现行棋盘格尺": "50 px",
+          "候船口袋高": "100 px"
+        },
+        {
+          "视口": "390×844",
+          "纸签 (x, y, w, h)": "(26, 471, 338, 56)",
+          "收起触区": "56×44",
+          "现行棋盘格尺": "62 px",
+          "候船口袋高": "172 px"
+        }
+      ]
+    },
+    "star-chart-puzzle": {
+      "art": "art/concepts/star-chart-puzzle/rules",
+      "approved": true,
+      "pages": [
+        {
+          "页": "看全图",
+          "画面与来源状态": "J04 未裁净图，说明通过顶部缩略图免费回看",
+          "320×568 · 2× PNG": "第 1 屏",
+          "390×844 · 2× PNG": "第 1 屏"
+        },
+        {
+          "页": "选片与翻页",
+          "画面与来源状态": "J21 的第 1、2 页真实候选组，按左滑方向排列",
+          "320×568 · 2× PNG": "第 2 屏",
+          "390×844 · 2× PNG": "第 2 屏"
+        },
+        {
+          "页": "选中后旋转",
+          "画面与来源状态": "J07 的 J07-r1c2，对照顺时针转 90° 前后的灯塔和卡榫",
+          "320×568 · 2× PNG": "第 3 屏",
+          "390×844 · 2× PNG": "第 3 屏"
+        },
+        {
+          "页": "拖放与撤销",
+          "画面与来源状态": "J04 的 J04-r2c1，对照落位到 7/12 与撤回到 6/12 的棋盘局部",
+          "320×568 · 2× PNG": "第 4 屏",
+          "390×844 · 2× PNG": "第 4 屏"
+        },
+        {
+          "页": "按需使用提示",
+          "画面与来源状态": "J01 的观察、关系和具体一步待揭示态，图中保留「显示一步」入口",
+          "320×568 · 2× PNG": "第 5 屏",
+          "390×844 · 2× PNG": "第 5 屏"
+        }
+      ],
+      "layout": [
+        {
+          "视口": "320×568，底部安全区 34 px",
+          "弹窗 (x, y, w, h)": "(17, 57, 286, 471)",
+          "图示 (x, y, w, h)": "(31, 149, 258, 231)",
+          "关闭触区": "(252, 63, 44, 44)",
+          "「继续游戏」触区": "(34, 465, 252, 44)",
+          "单行页脚中心线": "y=435"
+        },
+        {
+          "视口": "390×844，底部安全区 0 px",
+          "弹窗 (x, y, w, h)": "(24, 87, 342, 648)",
+          "图示 (x, y, w, h)": "(38, 197, 314, 328)",
+          "关闭触区": "(315, 93, 44, 44)",
+          "「继续游戏」触区": "(41, 663, 308, 50)",
+          "单行页脚中心线": "y=616"
+        }
+      ]
+    },
+    "star-letter-weaving": {
+      "art": "art/concepts/star-letter-weaving/rules",
+      "approved": true,
+      "pages": [
+        {
+          "步骤": "选卡与摆放",
+          "画面重点": "从托盘拖出 B 卡，虚线预览标明落点，侧面展示转向工具",
+          "320×568 · 2× PNG": "第 1 屏",
+          "390×844 · 2× PNG": "第 1 屏"
+        },
+        {
+          "步骤": "对齐接缝",
+          "画面重点": "放大月牙与太阳两对符号，使用两组格边和铜夹对应接缝的两格",
+          "320×568 · 2× PNG": "第 2 屏",
+          "390×844 · 2× PNG": "第 2 屏"
+        },
+        {
+          "步骤": "连通后译读",
+          "画面重点": "七张卡通过六处合法接缝连成一组，示意从 7 / 7 到「译读星讯」",
+          "320×568 · 2× PNG": "第 3 屏",
+          "390×844 · 2× PNG": "第 3 屏"
+        }
+      ],
+      "layout": [
+        {
+          "视口": "320×568，底部安全区 34 px",
+          "弹窗 (x, y, w, h)": "(17, 57, 286, 471)",
+          "图示 (x, y, w, h)": "(31, 149, 258, 231)",
+          "关闭触区": "44×44",
+          "「继续游戏」触区": "252×44"
+        },
+        {
+          "视口": "390×844，底部安全区 0 px",
+          "弹窗 (x, y, w, h)": "(24, 87, 342, 648)",
+          "图示 (x, y, w, h)": "(38, 197, 314, 328)",
+          "关闭触区": "44×44",
+          "「继续游戏」触区": "308×50"
+        }
+      ]
+    },
+    "starport-convoy": {
+      "art": "art/concepts/starport-convoy/rules",
+      "approved": true,
+      "pages": [
+        {
+          "步骤": "铺轨",
+          "画面与规则来源": "C01 的起点、货箱和出口。同一笔经过相邻四格，两格虚线强调正在延伸的部分。",
+          "320×568 · 2× PNG": "第 1 屏",
+          "390×844 · 2× PNG": "第 1 屏"
+        },
+        {
+          "步骤": "同步出发",
+          "画面与规则来源": "对照 C02 的第 0 拍和第 1 拍。淡影标出原位置，两艘艇在同一拍各前进一格。",
+          "320×568 · 2× PNG": "第 2 屏",
+          "390×844 · 2× PNG": "第 2 屏"
+        },
+        {
+          "步骤": "按序归队",
+          "画面与规则来源": "C02 的目标顺序为 ①→②。试运行后，①第 6 拍进出口，②第 8 拍进出口，归队计数达到 2/2。图中的「试运行」用于讲解。",
+          "320×568 · 2× PNG": "第 3 屏",
+          "390×844 · 2× PNG": "第 3 屏"
+        }
+      ],
+      "layout": [
+        {
+          "视口": "320×568，底部安全区 34 px",
+          "弹窗 (x, y, w, h)": "(17, 57, 286, 471)",
+          "说明图": "(31, 149, 258, 231)",
+          "关闭触区": "(252, 63, 44, 44)",
+          "「继续游戏」触区": "(34, 465, 252, 44)",
+          "页脚中心线": "y=435"
+        },
+        {
+          "视口": "390×844，底部安全区 0 px",
+          "弹窗 (x, y, w, h)": "(24, 87, 342, 648)",
+          "说明图": "(38, 197, 314, 328)",
+          "关闭触区": "(315, 93, 44, 44)",
+          "「继续游戏」触区": "(41, 663, 308, 50)",
+          "页脚中心线": "y=616"
+        }
+      ]
+    }
+  },
+  "route": {
+    "packing": {
+      "master": "art/concepts/route/packing/level-select-final.png",
+      "sha256": "4330f92be132c7673a21f379dc88f7a3db81694eccdbdb62cc02fde90f19f53a",
+      "approved": "Chromium 2× Canvas 320×568 / 390×844",
+      "promptFiles": [
+        "art/concepts/route/packing/decor-prompt.txt",
+        "art/concepts/route/packing/prompt.txt"
+      ],
+      "recipe": {
+        "git": "a89b744:art/concepts/route/packing/source.md",
+        "sha256": "d064530eec0a0868c832b49ddec72eacd442cbac8f058998755cd6a27574cb8f"
+      }
+    },
+    "signal": {
+      "master": "art/concepts/route/signal/level-select-final.png",
+      "sha256": "7f05f95a4c85f3f15919f29b3e1693d99c68c108aa2fbc638484237836c10f8a",
+      "approved": "Chromium 2× Canvas 320×568 / 390×844",
+      "promptFiles": [
+        "art/concepts/route/signal/lighting-prompt.txt",
+        "art/concepts/route/signal/prompt.txt"
+      ],
+      "generationIDs": [
+        "cdc5c8bc",
+        "93759116",
+        "7946a764",
+        "892e9fa2"
+      ],
+      "recipe": {
+        "git": "a89b744:art/concepts/route/signal/source.md",
+        "sha256": "4fccc75ee51dbf76fa5807700a44f1be48ee8cd1d27b0f42d49d17254904569e"
+      }
+    },
+    "chart": {
+      "master": "art/concepts/route/chart/level-select-final.png",
+      "sha256": "594415743df5b4e304917923473c431ac45005139a506fad22c5e9b635d22174",
+      "approved": "Chromium 2× Canvas 320×568 / 390×844",
+      "promptFiles": [
+        "art/concepts/route/chart/prompt.txt"
+      ],
+      "generationIDs": [
+        "289d49ba",
+        "8489adab",
+        "88fba84b"
+      ],
+      "recipe": {
+        "git": "a89b744:art/concepts/route/chart/source.md",
+        "sha256": "50fd3078c66e87c1e10121dac2cd33f0652a7b347bdb6937a85c4d09d3865caf"
+      }
+    },
+    "bridge": {
+      "master": "art/concepts/route/bridge/level-select-final.png",
+      "sha256": "f6533fc9149aede03294b6e62fcda2fcc7a866daabc27b6d8f59c1d8b9b46120",
+      "approved": "Chromium 2× Canvas 320×568 / 390×844",
+      "promptFiles": [
+        "art/concepts/route/bridge/culvert-traverse-prompt.txt",
+        "art/concepts/route/bridge/prompt.txt",
+        "art/concepts/route/bridge/underpass-prompt.txt"
+      ],
+      "generationIDs": [
+        "b4b61231",
+        "112d248e",
+        "cc9e7df7",
+        "f95f280d",
+        "a9da9a16",
+        "5f923525",
+        "ec1c7bd0",
+        "b6b5da9b",
+        "8948a6da",
+        "d097f963"
+      ],
+      "recipe": {
+        "git": "a89b744:art/concepts/route/bridge/source.md",
+        "sha256": "c12051b921146f092cd629285794fea8f3fa30f154ffe67d73a5a89ce2b44b80"
+      }
+    },
+    "starport": {
+      "master": "art/concepts/route/starport-level-select-final.png",
+      "sha256": "c078a2fc6b901a1004b452d954f983860107d17479b0038d0bb9b7e98a7e93c6",
+      "approved": "Chromium 2× Canvas 320×568 / 390×844",
+      "promptFiles": [
+        "art/concepts/route/selection-theme-board-prompt.txt",
+        "art/concepts/route/starport-detail-prompt.txt",
+        "art/concepts/route/starport-edge-prompt.txt",
+        "art/concepts/route/starport-perimeter-prompt.txt",
+        "art/concepts/route/starport-repeat-prompt.txt"
+      ],
+      "recipe": {
+        "git": "a89b744:art/concepts/route/source.md",
+        "sha256": "bd1f436d3de793d2100cc5011160b8979c7d200b4f4c273ebfddc708a5b46bce"
+      }
+    }
+  }
+}

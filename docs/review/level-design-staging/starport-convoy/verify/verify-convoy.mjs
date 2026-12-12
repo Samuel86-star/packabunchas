@@ -1,3 +1,4 @@
+import {readCards} from '../../cards.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -345,12 +346,11 @@ function assertRequiredShape(level, id) {
   assert.equal(level.evidence.viewport.status, 'self-check');
 }
 
-async function verifyLevel(id) {
+async function verifyLevel(id, cards) {
   const filePrefix = FILE_PREFIX[id] || 'ch1';
   const levelUrl = new URL(`levels/${filePrefix}-${id}.json`, ROOT);
-  const cardUrl = new URL(`cards/${filePrefix}-${id}.md`, ROOT);
   const level = JSON.parse(await readFile(levelUrl, 'utf8'));
-  const card = await readFile(cardUrl, 'utf8');
+  const card = cards.get(`${filePrefix}-${id}`);
   assertRequiredShape(level, id);
   for (const heading of ['核心命题', '前置与非同构', '配置索引', '合法见证与到达拍', '直觉翻车反例与精确冻结拍/恢复', '证据与反逃课', 'L1观察/L2关系/L3动作', '320×568全图直编自检']) {
     assert.ok(card.includes(heading), `${id} card missing ${heading}`);
@@ -740,8 +740,9 @@ async function verifyLevel(id) {
 }
 
 async function main() {
+  const cards = readCards(ROOT);
   const reports = [];
-  for (const id of EXPECTED) reports.push(await verifyLevel(id));
+  for (const id of EXPECTED) reports.push(await verifyLevel(id, cards));
   assert.equal(reports.length, 30);
   for (const { id, level, canonical } of reports) {
     const reverseEntries = (record) => Object.fromEntries(Object.entries(record).reverse());

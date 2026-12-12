@@ -4,7 +4,7 @@
   "renderHost": "macOS / Apple M5 / Godot 4.7.2 Compatibility",
   "pixelRatio": 2,
   "physicalMobileVerified": false,
-  "currentDelivery": "README.md",
+  "currentDelivery": "../README.md",
   "frames": [
     {
       "file": "../../../../review/gameplay/starport-convoy/godot/approved/390-campaign-c07-opening.png",
@@ -105,7 +105,8 @@
   ],
   "nativeScene": "res://scenes/starport-convoy/convoy_board.tscn",
   "captureScript": "res://tests/capture_convoy.gd",
-  "nativeReview": "../../../../review/gameplay/starport-convoy/godot/native-redesign.md",
+  "nativeReview": "../../../../review/README.md",
+  "identityScope": "签收当时的题库。当前 60 关、C24 预算及隔离美术题分别见 currentDelivery。wireframe 中的 Markdown 为当时登记的原始文件名和哈希。",
   "levelIdentity": {
     "productionCampaign": "正式30关。C02单车5×4，C24三车6×6、上限12条。",
     "isolatedArtReference": "美术对照 C02 双车7×4，C24三车7×7、上限17条。"
@@ -140,5 +141,5 @@
     }
   ],
   "layerSources": "../../../../../assets/art/journal-source/starport-convoy/interaction-redesign/source.md",
-  "artDirection": "godot-art-direction.md"
+  "artDirection": "../../../../art-direction/ui-art-workflow.md"
 }

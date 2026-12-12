@@ -1,3 +1,4 @@
+import {readCards, writeReport} from '../../cards.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -167,10 +168,8 @@ function canonicalTerminal(level) {
 const levels = [];
 try {
   const files = fs.readdirSync(levelsDir).filter(f => f.endsWith('.json')).sort();
-  const cardsDir = path.join(root, 'cards');
-  const cards = fs.readdirSync(cardsDir).filter(f => f.endsWith('.md')).sort();
+  const cards = readCards(new URL('../', import.meta.url));
   assert.equal(files.length, expectedIds.length);
-  assert.deepEqual(cards, files.map(f => f.replace(/\.json$/, '.md')));
   for (const file of files) {
     const raw = fs.readFileSync(path.join(levelsDir, file), 'utf8');
     const level = JSON.parse(raw);
@@ -185,7 +184,7 @@ try {
     assert.equal(level.evidence.humanPlaytest, 'not-run');
     if (batch2Ids.includes(level.id)) {
       assert.equal(level.evidence.visual, 'not-run');
-      const card = fs.readFileSync(path.join(cardsDir, file.replace(/\.json$/, '.md')), 'utf8');
+      const card = cards.get(path.basename(file, '.json'));
       assert.equal(card.match(/^## [1-8]\./gm)?.length, 8, `${level.localId}: expected eight card sections`);
     }
     assert.equal(new Set(level.board.map(p => p.join(','))).size, level.board.length);
@@ -629,5 +628,5 @@ try {
 } finally {
   const scope = expectedIds.map(id => `P${String(id).padStart(2, '0')}`).join('、');
   const report = `# Packing Batch 2 验证报告\n\n- 一键命令为 \`node docs/review/level-design-staging/packing/verify/verify-packing.mjs\`。\n- Node \`${process.version}\`，真实规则由 \`demo/core.js\` 导入，完备对照使用 \`verify/packing-search.mjs\`。\n- 当前验证范围为 ${scope}。\n- 真人、视觉、Godot 原生及实体触控未运行。每关最少动作均未认证。\n- 无舱完备对照强制覆盖除 P01/P02/P10 外全部 27 关；普通伙伴允许所有朝向，重型保持初始朝向，固定伙伴保持初态，穷尽全部满载摆法为零。\n- P25/P26/P27/P29 的无锁对照以相位和不变量枚举四个可能相位，并放宽重型为全部朝向；更大的终局集合仍穷尽零解，证明完整无锁路径不存在。\n- P28 单列零次转舱穷尽零解，并回放保留初始右锁、零换锁的真实见证。P02 的零次单体旋转对照另列。\n\n## 完整实跑日志\n\n\`\`\`text\n${logs.join('\n')}\n\`\`\`\n`;
-  fs.writeFileSync(path.join(here, 'verification-report.md'), report);
+  writeReport(import.meta.url, report);
 }

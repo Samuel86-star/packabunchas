@@ -1,28 +1,25 @@
-# 共享游戏源码
+# 旧客户端与迁移输入
 
-此目录保留退役的浏览器 Canvas 2D 实现，供历史取证和阶段 1 迁移参考；它不是当前游戏客户端，也不再与微信包组成发布链路。玩法、系统和截图统一见 [game-design](../docs/game-design/README.md)。
+[Godot 工程](../godot/README.md)负责当前运行与验收。本目录保留 Canvas 原型、迁移数据、工具和可复算的浏览器旧样本。只在核对旧档、素材身份或复现设计实验时使用。
 
-在项目根目录运行 `python3 -m http.server 8767 --directory .`，访问 `/demo/`。请使用 HTTP，不直接通过 file:// 加载 ES 模块。游戏只有正式旅程入口；正式设置不提供开发试玩，新关卡按需提供独立体验地址。
+## 可执行依据
 
-## 代码入口
+| 范围 | 输入与边界 |
+| --- | --- |
+| 旧船舱 | [目录](packing-campaign.js)与[规则](core.js)对应旧 60 题。[回放数据](tests/packing-witnesses.json)含每关版本、放置步骤和一项错误落位。`node demo/tests/packing-witness-verification.mjs` 会改写旧验收报告，回放时用隔离副本。当前 P01–P30 的身份查[迁移契约](../docs/dev/godot-five-routes-level-migration.md)。 |
+| 其他玩法 | [玩法目录](../docs/game-design/gameplay/README.md)提供题卡和验证命令。旧星港的运动学、预算与回放仅适用原型。当前规则和逐拍复算见[星港](../docs/game-design/gameplay/starport-convoy/README.md)。 |
+| 探索 | [融合实验](fusion-lab/index.html)和[顺风舱](producer-lab/index.html)用于比较操作与目标。独立实验不计入正式关数。 |
+| 船坞与 UI | 旧船坞的装配、推车、环境、飞船和转场按各自生成脚本查来源。当前交付从[美术总览](../art/README.md)按功能查找。 |
+| 旧档与事务 | 保留原始存档、关号和已确认成果。只在隔离环境做读取、拒写和重试测试。旧截图不作为当前移动端验收。 |
 
-- `packing-campaign.js`：当前正式60题慢想目录，复用 `production-campaign.js` 的源题身份及章节；不是150关混合路线。
-- `levels.js`、`linked-campaign-data.js`、`relay-campaign-data.js`、`transfer-campaign-data.js`：正式关卡数据。
-- `core.js`、`linked-hint.js`：规则与提示求解。
-- `storage.js`、`packing-storage.js`、`controller.js`：旧成果保留、独立慢想存档、交互与保存成功后的结算。
-- `packing-view.js`、`packing-draw.js`、`packing-guidance.js`：生产布局、真实规则投影、分页与三级提示；`render.js` 接入正式玩法并保留其他页面。
-- `main.js`：退役浏览器适配层；当前客户端入口见 [Godot 原生客户端](../godot/README.md)。
+[早期路线表](../docs/game-design/gameplay/phase-one-route.csv)中带版本号的 `design_path` 和 `source_path` 指向 Git 对象，可用 `git show <版本号:路径>` 查阅。两列只用于追溯，不参与运行数据生成。
 
-浏览器只在 `localhost`／`127.0.0.1` 暴露 `window.advanceTime`；其他来源即使带 `preview`／`diagnostics` 参数也不开放手动推进。只读 `render_game_to_text` 保留用于诊断。这是入口契约，不是防篡改或服务端授权边界。
+## 星图原型
 
-## 验证
+[十张分镜及来源](../docs/game-design/gameplay/star-chart-puzzle/README.md#美术与原型证据)包含旧版五道示例的布局、提示、保存和恢复。现有 PNG 可核验，原网页[导出器](tools/star-chart-puzzle-planning/export-data.mjs)依赖迁出工作树的 `assets/art/journal-source/play/star-chart-puzzle/design-data.mjs`。Godot 候选区的[草图导出器](../godot/source/tools/star-chart-puzzle-planning/export-data.mjs)仍依赖同目录旧 `cut-config.json`。切分清单结构和字体指纹有变化，不能用现行素材直接覆盖签批图。
 
-历史浏览器回归可在项目根目录执行 `node --test demo/tests/*.test.js`，但不作为当前客户端发布门槛。`tests/fixtures/` 保留正式关卡的参考路径、机制样例及数据生成脚本，这些不进入运行包。
+## 素材和许可
 
-浏览器脚本 `tests/*.mjs` 需要 Playwright、Chromium 和 HTTP 服务，均属于退役客户端的历史取证入口。测试使用隔离存档；临时日志和截图不提交。当前原生验证见 [Godot 测试与采图](../godot/README.md#验证)，方法与图册边界见 [图册维护](../docs/game-design/shared/README.md#当前目录与刷新方式)。
-
-现用素材保留在 `assets/`；其中 `crew-l-sample` 是沿用的紫色 L 材质路径，已被正式关卡和微信构建使用，属于生产素材。素材实验室与独立样板入口已移除。
-
-发布接口回归：`tests/debug-api-browser.mjs` 用本地代理模拟正式来源并检查正常入关；渲染成本采样：`tests/render-cost-browser.mjs` 测六场景真实 RAF、弹窗与轻动效停绘、两种渐变创建和控件签名序列化，默认每场景采样12秒，输出到 `/tmp/render-cost/`。浏览器计时不代表手机 GPU 或耗电。
-
-packing专项：`node --test demo/tests/packing-*.test.js`；`packing-interaction-browser.mjs` 验证三尺寸正式浏览器pointer/touch，`packing-performance-browser.mjs` 检查连续转舱、缓存与后台停绘。当前完整边界见[packing说明](../docs/game-design/gameplay/packing/README.md)。
+- [音乐与音效原始记录](../assets/audio/manifest.json)保留原始曲目、参数与路径。原型首页与飞行使用《星间漫游》，局内使用《纸上星光》。现行客户端的授权和制作信息见[声音](../art/audio/README.md)。
+- [字体来源与指纹](../assets/fonts/manifest.json)记录 LXGW WenKai Regular。随包子集保留改名与授权，详见[文楷 OFL](../assets/fonts/OFL.txt)、[标题字体 OFL](../assets/fonts/storybook-OFL.txt)、[星港子集记录](../assets/fonts/starport-convoy/manifest.json)和[星港 OFL](../assets/fonts/starport-convoy/OFL.txt)。
+- 旧船坞独立预览的 `@esotericsoftware/spine-canvas@4.2.119` 沿用[随包许可](tools/working-dock-hero/vendor/LICENSE)。预览使用范围不能推定正式发行权限。
