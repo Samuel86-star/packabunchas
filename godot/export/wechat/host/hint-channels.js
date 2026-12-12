@@ -10,6 +10,7 @@ function createHintChannels(wx, config = {}, report = () => {}, options = {}) {
   const schedule = options.setTimeout || setTimeout;
   const cancel = options.clearTimeout || clearTimeout;
   const shareHideWindowMs = 5000;
+  const videoStartTimeoutMs = options.videoStartTimeoutMs ?? 15000;
   const records = new Map();
   let active = null;
   let hidden = false;
@@ -120,8 +121,16 @@ function createHintChannels(wx, config = {}, report = () => {}, options = {}) {
         };
         ad.onClose(request.onClose);
         ad.onError(request.onError);
+        // One deadline covers startup only. Viewing may outlast it by any amount.
+        request.timer = schedule(() => {
+          if (request.timer !== undefined) request.onError(Error('Rewarded video startup timed out'));
+        }, videoStartTimeoutMs);
         Promise.resolve(ad.load()).then(() => {
           if (active === request) return ad.show();
+        }).then(() => {
+          if (active !== request) return;
+          cancel(request.timer);
+          request.timer = undefined;
         }).catch(request.onError);
       } catch (error) {
         report('hint_video_failed', { message: String(error) });

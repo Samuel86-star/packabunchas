@@ -68,8 +68,8 @@ func _run() -> void:
 			await _verify_navigation(boot, view, voyage, orbit, cue, shade)
 	else:
 		_check(false, "The game must boot into the real Home")
-	view.queue_free()
-	await process_frame
+	_check(await preload("res://tests/audio_test_support.gd").free_and_wait(view),
+		"Lobby transitions release the active music playback before exit")
 	if FileAccess.file_exists(preferences):
 		DirAccess.remove_absolute(preferences)
 	for failure in _failures:

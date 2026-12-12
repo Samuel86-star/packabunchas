@@ -3,6 +3,18 @@ extends SceneTree
 const Scene := preload("res://scenes/starport-convoy/convoy_board.tscn")
 const Attempt := preload("res://scenes/starport-convoy/convoy_attempt.gd")
 const Fixtures := preload("res://tests/ch1_fixtures.gd")
+
+class PrewarmBoard extends "res://scenes/starport-convoy/convoy_board.gd":
+	signal prewarm_draw
+	var starts := 0
+	func _prewarm_renderer_available() -> bool:
+		return true
+	func _prewarm_wait_post_draw() -> void:
+		await prewarm_draw
+	func _prewarm_ceremony_resources() -> void:
+		starts += 1
+		super._prewarm_ceremony_resources()
+
 var errors: Array[String] = []
 var board: Control
 var view: SubViewport
@@ -55,7 +67,9 @@ func active_targets(label: String) -> void:
 	var back: Rect2 = board.target("Back").get_global_rect()
 	var settings: Rect2 = board.target("Settings").get_global_rect()
 	var css_scale := WechatPlatform.logical_scale(Vector2(view.size))
-	check((settings.position.x - back.end.x) / css_scale.x >= 7.99, "%s top navigation target gap >=8 CSS px" % label)
+	var center_spacing := (settings.get_center().x - back.get_center().x) / css_scale.x
+	var expected_spacing := 50.0 if board.get("_capsule").has_area() else 50.0 * maxf(1.0, safe.size.x / 390.0) / css_scale.x
+	check(absf(center_spacing - expected_spacing) < 0.5, "%s top navigation center spacing matches the shared route unit" % label)
 	var visuals := {"Undo": board.layout.actions[0], "Hint": board.hint_action_rect(false), "HintClose": board.hint_action_rect(true), "Trial": board.layout.actions[2]}
 	for i in board.review_actions().size():
 		visuals["Review%d" % i] = board.layout.actions[i]
@@ -64,7 +78,10 @@ func active_targets(label: String) -> void:
 	for key in visuals:
 		if board.target(key).visible:
 			var visual: Rect2 = visuals[key]
-			check(board.canvas_point(visual.get_center()).is_equal_approx(board.target(key).get_global_rect().get_center()), "%s %s paint and hit centers align" % [label, key])
+			var actual_center: Vector2 = board.target(key).get_global_rect().get_center()
+			if key == "Hint" and board.attempt.gesture_enabled():
+				actual_center = board.canvas_point(board.target("Hint")._core.get_center())
+			check(board.canvas_point(visual.get_center()).is_equal_approx(actual_center), "%s %s paint and core hit centers align" % [label, key])
 
 
 func shot(label: String) -> void:
@@ -90,6 +107,7 @@ func _run() -> void:
 	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	root.add_child(view)
 	board = Scene.instantiate()
+	check(board.art.get("_pill_style") is StyleBoxFlat, "Convoy pills use one preallocated StyleBoxFlat")
 	view.add_child(board)
 	# Assert the production cue schedule without enqueueing audio into a headless
 	# host whose audio thread may not drain before this deterministic test exits.
@@ -104,7 +122,10 @@ func _run() -> void:
 	safe = Rect2(0, 0, 390, 810)
 	board.ui_click_requested.connect(func(): clicks.append(true))
 	board.cue_played.connect(func(id: String, _time: float): played.append(id))
+	await _check_layer_redraw()
+	await _check_prewarm_retry()
 	_check_level_intro()
+	_check_wechat_touch_ids()
 	_check_gestures()
 	_check_budget_feedback()
 	_check_click_feedback()
@@ -125,6 +146,95 @@ func _run() -> void:
 	if errors.is_empty():
 		print("PASS convoy board: once-only level opening and first-frame touch; mode-free gestures/cascade undo/cancellation, failure editing/feedback/hints, pause/step; durable C01–06 ceremony/receipt gates; 320/390/430 targets and gestures")
 	quit(0 if errors.is_empty() else 1)
+
+
+func _check_layer_redraw() -> void:
+	var paint_source := FileAccess.get_file_as_string("res://scenes/starport-convoy/convoy_paint.gd")
+	var navigation_source := paint_source.get_slice("func navigation(", 1).get_slice("static func dizzy_orbit(", 0)
+	check(navigation_source.contains("Nav.paint(c, b.target(\"Back\"), b.target(\"Settings\"))"),
+		"Navigation uses the shared 37px artwork instead of a local circle painter")
+	board.set_active(true)
+	board.set_reduced_motion(true)
+	board.set_sound_enabled(false)
+	board.begin(_gesture_fixture())
+	board.fit(safe)
+	await process_frame
+	await process_frame
+	var draws := {"background": 0, "effects": 0, "canvas": 0, "board_static": 0, "board_dynamic": 0, "hud": 0, "goal_layer": 0, "goal_fx": 0, "footer_layer": 0, "footer_fx": 0, "nav_layer": 0, "ceremony_fg": 0}
+	for key in draws:
+		var canvas := board.get("_" + key) as Control
+		check(canvas != null, "Convoy has a separate layer: " + key)
+		if canvas != null:
+			canvas.draw.connect(func(): draws[key] += 1)
+	board._start_stroke(-1, board.cell_center(Vector2i(1, 1)))
+	board._trace_to(board.cell_center(Vector2i(2, 1)))
+	await process_frame
+	await process_frame
+	check(draws.background == 0 and draws.effects == 0, "Convoy drag leaves static backdrop and water/light untouched")
+	check(draws.canvas == 0 and draws.board_static == 0 and draws.nav_layer == 0, "Convoy drag leaves the public frame, stable board and navigation cached")
+	check(draws.board_dynamic > 0 and draws.goal_layer == 0 and draws.footer_layer == 0 and draws.footer_fx > 0 and draws.hud == 0, "Convoy drag redraws only dynamic board and direct note text; all SubViewport caches stay unchanged")
+	board.ambient += 1.0
+	board._redraw()
+	await process_frame
+	await process_frame
+	check(draws.background == 0 and draws.effects > 0, "Convoy ambient change redraws water/light without the static backdrop")
+	board.cancel_gesture()
+	board.set_reduced_motion(false)
+
+
+func _check_prewarm_retry() -> void:
+	var probe := PrewarmBoard.new()
+	view.add_child(probe)
+	probe.size = Vector2(390, 844)
+	probe.set_sound_enabled(false)
+	var a := Attempt.open("", 1) as Attempt
+	draw_solution(a)
+	probe.begin(a, false)
+	probe.fit(safe)
+	probe.trial()
+	await process_frame
+	await process_frame
+	check(probe.starts == 1 and probe.get("_prewarm_running") == true, "Successful trial enters the running prewarm state")
+	check(probe.motion._textures.is_empty() and probe.motion._spark == null,
+		"The shader frame must not decode the ceremony textures")
+	if probe.get("_prewarm_running") != true:
+		probe.queue_free()
+		await process_frame
+		return
+	probe.hide()
+	probe.prewarm_draw.emit()
+	await process_frame
+	check(probe.get("_prewarm_running") == false and probe.get("_prewarm_done") == false,
+		"Interrupted prewarm clears running without claiming completion")
+	probe.begin(a, false)
+	probe.trial()
+	await process_frame
+	await process_frame
+	check(probe.starts == 2 and probe.get("_prewarm_running") == true,
+		"A later successful trial retries prewarm after hide interruption")
+	for step in 12:
+		var before: int = probe.motion._textures.size()
+		probe.prewarm_draw.emit()
+		await process_frame
+		check(probe.motion._textures.size() - before <= 1, "One trial frame loads at most one cart or prop")
+		if step == 0:
+			check(probe.motion._spark != null and probe.motion._glow == null, "First texture step loads only the spark")
+	check(probe.motion._textures.size() == 5 and probe.motion._steam != null, "Warm-up covers the whole ceremony")
+	check(probe.get("_prewarm_running") == false and probe.get("_prewarm_done") == true and probe._prewarm_viewport == null,
+		"Only a complete shader and texture sequence marks prewarm done")
+	probe.release_cache_viewports(true)
+	check(probe.get("_prewarm_running") == false and probe.get("_prewarm_done") == false,
+		"Texture release resets completed prewarm state")
+	probe.begin(a, false)
+	probe.trial()
+	await process_frame
+	await process_frame
+	check(probe.starts == 3 and probe.get("_prewarm_running") == true,
+		"Successful trial prewarms again after texture release")
+	probe.hide()
+	probe.prewarm_draw.emit()
+	probe.queue_free()
+	await process_frame
 
 
 func _check_level_intro() -> void:
@@ -181,10 +291,10 @@ func _check_level_intro() -> void:
 	check(board._audio[0].stream == board._sounds[cue] and board._audio[0].volume_db == -6.0, "Reduced opening plays the station bell six decibels lower")
 	board.set_reduced_motion(false)
 	board.set_sound_enabled(false)
-	board.begin(Attempt.open("",3))
+	board.begin(Attempt.open(fixture.path_join("intro-hint"),3))
 	check(board.intro_active and played.count(cue) == 3, "Muted opening animates in silence")
 	_tap_target("Hint")
-	check(board.hint_layer == 1 and not board.intro_active, "Hint is usable during the opening")
+	check(not board._hint_step.is_empty() and not board.intro_active, "Gesture hint is usable during the opening")
 	board.begin(Attempt.open("",3))
 	_tap_target("Trial")
 	check(board.phase == "run" and not board.intro_active, "Trial starts on the first press during the opening")
@@ -197,6 +307,144 @@ func _check_level_intro() -> void:
 	played.clear()
 	clicks.clear()
 	progress_events.clear()
+
+
+func _touch_tap_cell_id(cell: Vector2i, id: int) -> void:
+	var point: Vector2 = board.canvas_point(board.cell_center(cell))
+	var touch := InputEventScreenTouch.new()
+	touch.index = id
+	touch.position = point
+	touch.pressed = true
+	view.push_input(touch, true)
+	touch.pressed = false
+	view.push_input(touch, true)
+
+
+func _touch_stroke_id(cells: Array, id: int) -> void:
+	var first: Vector2 = board.canvas_point(board.cell_center(board.cell_of(cells[0])))
+	var touch := InputEventScreenTouch.new()
+	touch.index = id
+	touch.position = first
+	touch.pressed = true
+	view.push_input(touch, true)
+	var previous := first
+	for value in cells.slice(1):
+		var point: Vector2 = board.canvas_point(board.cell_center(board.cell_of(value)))
+		var drag := InputEventScreenDrag.new()
+		drag.index = id
+		drag.position = point
+		drag.relative = point - previous
+		view.push_input(drag, true)
+		previous = point
+	touch.position = previous
+	touch.pressed = false
+	view.push_input(touch, true)
+
+
+func _touch_trial_id(id: int) -> void:
+	var point: Vector2 = board.target("Trial").get_global_rect().get_center()
+	var touch := InputEventScreenTouch.new()
+	touch.index = id
+	touch.position = point
+	touch.pressed = true
+	view.push_input(touch, true)
+	# WebKit emits the emulated mouse release before the real ScreenTouch release.
+	# Push the same order explicitly; Viewport.push_input does not synthesize it.
+	for pressed in [true, false]:
+		var mouse := InputEventMouseButton.new()
+		mouse.device = InputEvent.DEVICE_ID_EMULATION
+		mouse.button_index = MOUSE_BUTTON_LEFT
+		mouse.position = point
+		mouse.pressed = pressed
+		view.push_input(mouse, true)
+	touch.pressed = false
+	view.push_input(touch, true)
+
+
+func _webkit_failure_fixture(next_id: int) -> Dictionary:
+	var audit := Fixtures.audit("convoy", 3)
+	var sample: Dictionary
+	for candidate in audit.counterexamples:
+		if candidate.id == "direct-order":
+			sample = candidate
+			break
+	board.set_active(true)
+	board.set_reduced_motion(true)
+	board.begin(Attempt.open("", 3), false)
+	board.fit(safe)
+	for operation in sample.routes:
+		_touch_stroke_id(operation.cells, next_id)
+		next_id += 1
+	check(board.attempt.history.size() == sample.routes.size(), "WebKit fixture lays every route through real touch input")
+	return {"sample": sample, "next_id": next_id}
+
+
+func _check_wechat_touch_ids() -> void:
+	var fixture := _webkit_failure_fixture(100)
+	var sample: Dictionary = fixture.sample
+	var next_id: int = fixture.next_id
+	_touch_trial_id(next_id)
+	next_id += 1
+	check(board.phase == "run", "WebKit emulated mouse release starts the trial")
+	board.advance_trial(100)
+	check(board.phase == "failure", "WebKit trial reaches its real order failure")
+	check(board._touches.is_empty() and not board._touch_blocked, "Trial release cleans its non-board touch before entering run")
+	for operation in sample.recovery.operations:
+		var before: Dictionary = board.attempt.tracks.duplicate()
+		var history_before: int = board.attempt.history.size()
+		if operation.get("erase", false):
+			var cell: Vector2i = board.cell_of(operation.cells[0])
+			_touch_tap_cell_id(cell, next_id)
+			next_id += 1
+			_touch_tap_cell_id(cell, next_id)
+			next_id += 1
+		else:
+			_touch_stroke_id(operation.cells, next_id)
+			next_id += 1
+		check(board.attempt.tracks != before and board.attempt.history.size() == history_before + 1,
+			"Increasing WebKit ID edits directly after failure: " + str(operation))
+		check(board._touches.is_empty() and not board._touch_blocked and board.phase == "edit",
+			"Direct failure recovery leaves a clean touch state")
+
+	fixture = _webkit_failure_fixture(next_id)
+	sample = fixture.sample
+	next_id = fixture.next_id
+	_touch_trial_id(next_id)
+	next_id += 1
+	board.advance_trial(100)
+	check(board.phase == "failure", "Second WebKit trial reaches failure")
+	_touch_trial_id(next_id)
+	next_id += 1
+	check(board.phase == "edit" and board._touches.is_empty() and not board._touch_blocked,
+		"Return-to-edit touch cannot leave a ghost ID")
+	for operation in sample.recovery.operations:
+		var before: Dictionary = board.attempt.tracks.duplicate()
+		var history_before: int = board.attempt.history.size()
+		if operation.get("erase", false):
+			var cell: Vector2i = board.cell_of(operation.cells[0])
+			_touch_tap_cell_id(cell, next_id)
+			next_id += 1
+			_touch_tap_cell_id(cell, next_id)
+			next_id += 1
+		else:
+			_touch_stroke_id(operation.cells, next_id)
+			next_id += 1
+		check(board.attempt.tracks != before and board.attempt.history.size() == history_before + 1,
+			"Increasing WebKit ID draws and erases after return-to-edit: " + str(operation))
+		check(board._touches.is_empty() and not board._touch_blocked,
+			"Return-to-edit recovery leaves no blocked or tracked touches")
+	check(next_id >= 103, "Regression uses increasing nonzero 32-bit WebKit touch IDs")
+	var held := InputEventScreenTouch.new()
+	held.index = next_id
+	held.pressed = true
+	held.position = board.canvas_point(board.cell_center(Vector2i(1, 1)))
+	view.push_input(held, true)
+	board.hide()
+	check(board._touches.is_empty() and not board._touch_blocked and board._pointer == board.NO_POINTER,
+		"Hiding the board clears every held WebKit touch and gesture")
+	board.show()
+	held.pressed = false
+	view.push_input(held, true)
 
 
 func _check_receipt_hint_copy() -> void:
@@ -484,13 +732,13 @@ func _check_click_feedback() -> void:
 	view.push_input(canceled,true)
 	check(board.attempt.tracks == original and board.attempt.history.is_empty() and board.preview.is_empty()
 		and played.is_empty() and clicks.is_empty(),"Canceled real mouse stroke clears preview without committing rails or emitting feedback")
-	board.begin(Attempt.open("",6),false)
+	board.begin(Attempt.open(fixture.path_join("click-hint"),6),false)
 	board.fit(safe)
 	_tap_target("Hint", true)
-	check(clicks.is_empty() and board.hint_layer == 0, "Dragged-out button cancels silently")
+	check(clicks.is_empty() and board._hint_step.is_empty(), "Dragged-out button cancels silently")
 	board.set_sound_enabled(false)
 	_tap_target("Hint")
-	check(clicks.is_empty() and board.hint_layer == 1,"Muted hint changes state without click request")
+	check(clicks.is_empty() and not board._hint_step.is_empty(),"Muted gesture hint plays without a click request")
 	board.set_sound_enabled(true)
 	for i in 3:
 		_tap_target("Hint")
@@ -933,7 +1181,7 @@ func _check_obstruction() -> void:
 	# its sound once; the hidden former next-beat key cannot replay it.
 	board._stop_audio()
 	board.set_reduced_motion(false)
-	board.begin(_failure_fixture(6, "initial-old-port-reverse"))
+	board.begin(_failure_fixture(6, "initial-old-port-reverse", fixture.path_join("pause-reverse")))
 	board.fit(safe)
 	_tap_target("Trial")
 	_tap_target("Review2")
@@ -950,7 +1198,7 @@ func _check_obstruction() -> void:
 	_mouse_target("Hint", true)
 	check(not board.fail_fx.is_animating() and board.phase == "failure", "Hint press settles failure immediately without clearing diagnosis")
 	_mouse_target("Hint", false)
-	check(board.hint_layer == 1 and not board.replay_data.is_empty(), "The interrupting hint click still opens help over the failure")
+	check(not board._hint_step.is_empty() and not board.replay_data.is_empty(), "The interrupting hint click plays over the preserved failure")
 
 	# Reduced motion is a .12 second stationary fade and an instant return.
 	_show_failure(_failure_fixture(3, "direct-order"), true)
@@ -965,12 +1213,11 @@ func _check_obstruction() -> void:
 	_tap_target("Trial")
 	check(board.phase == "edit" and not board.fail_fx.returning, "Reduced return is instantaneous")
 
-	_show_failure(_failure_fixture(3, "direct-order"))
-	for layer in range(1,4):
-		_tap_target("Hint")
-		check(board.hint_layer == layer and board.fail_fx.order_mark_alpha() == 1 and board.note_lines()[1] != "点轨道就能改。", "Hints keep the expected slot visible and supply their own text at layer %d" % layer)
+	_show_failure(_failure_fixture(3, "direct-order", fixture.path_join("hint-order")))
 	_tap_target("Hint")
-	check(board.note_lines() == ["该①先进站，②抢先到了门口。","点轨道就能改。"] and board.fail_fx.order_mark_alpha() == 1, "Closing hints restores the compact order note")
+	check(not board._hint_step.is_empty() and board.fail_fx.order_mark_alpha() == 1 and not board.replay_data.is_empty(), "Gesture hint keeps the expected slot and order evidence")
+	_tap_target("HintClose")
+	check(board.note_lines() == ["该①先进站，②抢先到了门口。","点轨道就能改。"] and board.fail_fx.order_mark_alpha() == 1, "Closing the gesture restores the compact order note")
 	var ship: Dictionary = board.attempt.level.ships[0]
 	var rail := Vector2i(ship.x, ship.y)
 	_stroke_cells([rail])
@@ -983,13 +1230,13 @@ func _check_obstruction() -> void:
 
 	# Canceling an in-flight return with a real hint press settles at once and
 	# still delivers that very click, rather than eating the input.
-	_show_failure(_failure_fixture(3, "direct-order"))
+	_show_failure(_failure_fixture(3, "direct-order", fixture.path_join("return-hint")))
 	_tap_target("Trial")
 	board._process(.05)
 	_mouse_target("Hint", true)
 	check(not board.fail_fx.returning, "Hint press immediately settles return before release")
 	_mouse_target("Hint", false)
-	check(board.hint_layer == 1, "Hint receives the same press that interrupted return")
+	check(not board._hint_step.is_empty(), "Hint receives the same press that interrupted return")
 
 	# Failed selection/cancel/rejection preserves diagnosis; accepted changes
 	# and successful undo leave failure immediately, without a waiting state.
@@ -1035,26 +1282,27 @@ func _check_hint_close() -> void:
 		board.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 		board.size = Vector2(pixels)
 		safe = Rect2(0, 0, pixels.x, pixels.y - 34)
-		for depth in [1, 2, 3]:
-			var a := Attempt.open("", 3) as Attempt
-			draw_solution(a)
-			# Erase one editable rail to create a reproducible failed trial.
-			check(a.apply_stroke([[1, 0]], true).changed, "Hint-close fixture opens a broken route")
-			board.begin(a, false)
-			board.fit(safe)
-			board.trial()
-			board.advance_trial(100)
-			check(board.phase == "failure", "Hint-close fixture preserves failure")
-			var diagnostic: Array = board.note_lines().duplicate()
-			var replay: Dictionary = board.replay_data.duplicate(true)
-			for layer in depth:
-				_tap_target("Hint")
-			active_targets("%d direct hint close layer %d" % [pixels.x, depth])
-			var record: Dictionary = a._record()
-			_tap_target("HintClose" if depth < 3 else "Hint")
-			check(board.hint_layer == 0 and board.note_lines() == diagnostic and board.replay_data == replay,
-				"Any hint layer closes in one click to exactly the previous failure")
-			check(a._record() == record, "Closing does not edit or count a new reveal")
+		var a := Attempt.open(fixture.path_join("hint-close-%d" % pixels.x), 3) as Attempt
+		draw_solution(a)
+		# Erase one editable rail to create a reproducible failed trial.
+		check(a.apply_stroke([[1, 0]], true).changed, "Hint-close fixture opens a broken route")
+		check(a.apply_stroke([[0, 2]], true).changed, "Hint-close fixture leaves two atomic repairs")
+		board.begin(a, false)
+		board.fit(safe)
+		board.trial()
+		board.advance_trial(100)
+		check(board.phase == "failure", "Hint-close fixture preserves failure")
+		var diagnostic: Array = board.note_lines().duplicate()
+		var replay: Dictionary = board.replay_data.duplicate(true)
+		_tap_target("Hint")
+		active_targets("%d gesture hint" % pixels.x)
+		var record: Dictionary = a._record()
+		_tap_target("Hint")
+		check(not board._hint_step.is_empty() and a._record() == record, "Middle Hint replays instead of closing or charging: step=%s before=%s after=%s" % [board._hint_step, record.gesture, a._record().gesture])
+		_tap_target("HintClose")
+		check(board._hint_step.is_empty() and board.note_lines() == diagnostic and board.replay_data == replay,
+			"Paper close restores exactly the previous failure")
+		check(a._record() == record, "Closing does not edit or count a new reveal")
 
 
 func _check_hint_save_gate() -> void:
@@ -1070,50 +1318,52 @@ func _check_hint_save_gate() -> void:
 			board.begin(a, false)
 			board.fit(safe)
 			DirAccess.make_dir_absolute(a._path + ".tmp")
-			for layer in [1, 2]:
-				_tap_target("Hint")
-				check(board.hint_layer == layer and not a.save_ok and not a.assisted, "UI light clues remain usable through first or later refusal")
 			var facts := a._record()
 			_tap_target("Hint")
-			check(board.hint_layer == 0 and board.hint_cells.is_empty() and board.hint_label() == "重试" and a._record() == facts, "Refused UI L3 has no answer and keeps direct same-layer retry")
-			check(board.note_lines() == ["这一步还没存好。", "点「重试」，也可以继续铺轨。"], "Refusal gives gentle two-line retry copy")
-			check(board.target("HintClose").visible, "Refused hint keeps the existing close target")
-			active_targets("%d concrete refusal" % pixels.x)
+			check(board._hint_step.is_empty() and not a.save_ok and not a.assisted and a._record() == facts, "Refused gesture has no answer and no accounting")
+			check(board.note_lines() == ["暂时无法保存，请重试", ""], "Refusal gives a one-line retry note")
+			check(board.target("HintClose").visible, "Refused gesture keeps the paper close target")
+			active_targets("%d gesture refusal" % pixels.x)
 			if seeded:
 				await shot("%d-hint-refused" % pixels.x)
 			DirAccess.remove_absolute(a._path + ".tmp")
 			_tap_target("Hint")
-			check(board.hint_layer == 3 and not board.hint_cells.is_empty() and a.assisted and Attempt.open(base, 3).assisted, "One real retry click saves and reveals the requested concrete layer")
+			check(not board._hint_step.is_empty() and a.assisted and Attempt.open(base, 3).assisted, "One real retry click saves and reveals the gesture")
+			check(a.gesture_mark_presented(a.gesture.authorization.id), "Retry confirms its first frame")
 			if seeded:
 				await shot("%d-hint-retried" % pixels.x)
 			_tap_target("Hint")
-			check(board.hint_layer == 0 and not board.note_lines()[0].contains("没存好"), "Closing retried help restores the original note")
-			for _layer in 2:
-				_tap_target("Hint")
-			DirAccess.make_dir_absolute(a._path + ".tmp")
-			_tap_target("Hint")
-			check(board.hint_layer == 0 and board.hint_cells.is_empty() and a.assisted, "Even prior assistance does not permit another UI L3 through refusal")
+			check(not board._hint_step.is_empty() and not board.note_lines()[0].contains("无法保存"), "Middle Hint replays the authorized action")
 			_tap_target("HintClose")
-			check(board.hint_layer == 0 and board.hint_label() == "提示", "Persistent refusal can close without retrying")
+			check(board._hint_step.is_empty(), "Paper close dismisses only the presentation")
+			var action: Dictionary = a.gesture.authorization.action
+			check(a.apply_stroke(action.cells, action.erase).changed, "Player completes the first authorized action")
+			board._on_edit()
+			DirAccess.make_dir_absolute(a._path + ".tmp")
+			facts = a._record()
 			_tap_target("Hint")
-			check(board.hint_layer == 1, "Light clue reopens while concrete writes are still refused")
+			check(board._hint_step.is_empty() and board.note_lines()[0] == "暂时无法保存，请重试" and a._record() == facts and a.assisted, "A new step still requires a fresh durable write")
+			_tap_target("HintClose")
 			DirAccess.remove_absolute(a._path + ".tmp")
 			_tap_target("Trial")
 			check(board.phase == "run", "Refused help keeps normal trial action usable")
-		var failed := _failure_fixture(3, "direct-order", fixture.path_join("refused-close-%d" % pixels.x))
+		var failed := Attempt.open(fixture.path_join("refused-close-%d" % pixels.x), 3) as Attempt
+		draw_solution(failed)
+		check(failed.apply_stroke([[1, 0]], true).changed, "Refusal fixture removes one real solution rail")
+		check(failed.apply_stroke([[0, 2]], true).changed, "Refusal fixture leaves two atomic repairs")
 		_show_failure(failed)
+		board.fail_fx.settle()
 		var diagnosis: Array = board.note_lines().duplicate()
 		var replay: Dictionary = board.replay_data.duplicate(true)
 		DirAccess.make_dir_absolute(failed._path + ".tmp")
-		for _layer in 3:
-			_tap_target("Hint")
+		_tap_target("Hint")
 		var facts: Dictionary = failed._record()
 		_tap_target("HintClose")
-		check(board.phase == "failure" and board.note_lines() == diagnosis and board.replay_data == replay and failed._record() == facts, "Refused concrete help closes to the exact failure scene without recording another reveal")
-		_tap_target("Hint")
-		check(board.hint_layer == 1 and board.replay_data == replay, "Failure can reread light help during continued refusal")
+		check(board.phase == "failure" and board.note_lines() == diagnosis and board.replay_data == replay and failed._record() == facts, "Refused gesture closes to the exact failure scene without recording help")
 		DirAccess.remove_absolute(failed._path + ".tmp")
-	# A normal exit retries pending light facts after storage recovers.
+		_tap_target("Hint")
+		check(not board._hint_step.is_empty() and board.replay_data == replay, "Recovered storage reveals over the same failure")
+	# An exit after a refused reveal persists only the unchanged, independent facts.
 	var base := fixture.path_join("hint-exit")
 	var a := Attempt.open(base, 3) as Attempt
 	board.begin(a, false)
@@ -1126,7 +1376,8 @@ func _check_hint_save_gate() -> void:
 	for connection in listeners:
 		board.back_requested.disconnect(connection.callable)
 	_tap_target("Back")
-	check(Attempt.open(base, 3).hint_seen == 1 and a.save_ok, "Real exit click retries and durably preserves a previously refused light clue")
+	var cold := Attempt.open(base, 3) as Attempt
+	check(not cold.assisted and cold.gesture.total_used == 0 and a.save_ok, "Exit retry never fabricates an unrevealed assisted result")
 	for connection in listeners:
 		board.back_requested.connect(connection.callable)
 

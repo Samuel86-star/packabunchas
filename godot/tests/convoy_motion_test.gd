@@ -38,6 +38,9 @@ func check(ok: bool, description: String) -> void:
 
 func _run() -> void:
 	root.add_child(motion)
+	check(motion.get("_surface") == null, "Ceremony does not eagerly allocate an off-screen surface")
+	check(motion.get("_resources_ready") == false and motion._textures.is_empty(), "Ceremony does not load its textures during board entry")
+	check(motion.has_method("sync_underlay"), "Ceremony exposes direct ColorRect underlay synchronization")
 	motion.cue.connect(func(id: String, at: float): events.append([id,at]))
 	for spec in [["standard","A",2.55,2.88,2.95,2.70,2.82,2.30], ["grand","B",3.15,3.48,3.55,3.30,3.42,2.90], ["replay","C",1.05,1.28,1.45,1.13,1.25,.95]]:
 		var card := float(spec[2])
@@ -45,6 +48,7 @@ func _run() -> void:
 		var replay: bool = spec[1] == "C"
 		events.clear()
 		motion.start(spec[0],["b","c","a"],false)
+		check(motion._resources_ready and motion._textures.size() == 5, "Ceremony lazily loads exactly three carts and two dispatch textures")
 		check(motion.tier == spec[1] and motion.playing,"Tier selected from committed result")
 		check(not motion.result_visible and not motion.skip_enabled,"No input on first frame")
 		motion.sample(.15)
@@ -124,6 +128,7 @@ func _run() -> void:
 	check(not motion.playing and motion.return_enabled and events.is_empty(),"Mid-flight reduced motion suppresses remaining cues")
 	motion.stop()
 	check(not motion.result_visible and not motion.return_enabled and not motion.skip_enabled,"Leaving scene clears all transient state")
+	_check_triangle_helpers()
 	_check_collision_poses()
 	_check_campaign_stop_poses()
 	_check_obstruction_timing()
@@ -134,6 +139,47 @@ func _run() -> void:
 	if failures.is_empty():
 		print("PASS: Convoy A/B/C timeline, exact-once sound, stamp staging, input gap, restoration, obstruction timing, return glide, opening poses and reduced motion")
 	quit(int(not failures.is_empty()))
+
+func _check_triangle_helpers() -> void:
+	var methods := ["_append_quad", "_append_star", "_append_disc", "_submit_triangles"]
+	var complete := true
+	for method: String in methods:
+		var exists := motion.has_method(method)
+		check(exists, "Ceremony exposes batching helper " + method)
+		complete = complete and exists
+	if not complete:
+		return
+	var points := PackedVector2Array()
+	var colors := PackedColorArray()
+	motion._append_disc(points, colors, Vector2(12, 13), 3.0, Color(1.0, 0.8, 0.4, 0.5))
+	check(points.size() == 90 and colors.size() == 90, "Ten-segment disc emits ten center triangles and ten feather quads")
+	var has_clear := false
+	var has_solid := false
+	for color: Color in colors:
+		has_clear = has_clear or is_zero_approx(color.a)
+		has_solid = has_solid or is_equal_approx(color.a, .5)
+	check(has_clear and has_solid, "Disc batch retains solid centers and transparent feather edges")
+	points.clear()
+	colors.clear()
+	var quad := PackedVector2Array([Vector2(0, 0), Vector2(4, 0), Vector2(4, 3), Vector2(0, 3)])
+	motion._append_quad(points, colors, quad, Color.WHITE)
+	check(points.size() == 6 and colors.size() == 6, "Convex quad emits two direct non-overlapping triangles")
+	check(points == PackedVector2Array([quad[0], quad[1], quad[2], quad[0], quad[2], quad[3]]), "Quad triangle winding is stable")
+	points.clear()
+	colors.clear()
+	var center := Vector2(12, 13)
+	var star := PackedVector2Array()
+	for i in 8:
+		star.append(center + Vector2.from_angle(i * TAU / 8.0) * (8.0 if i % 2 == 0 else 2.0))
+	motion._append_star(points, colors, center, star, Color.WHITE)
+	check(points.size() == 24 and colors.size() == 24, "Concave star emits eight center-radial non-overlapping triangles")
+	var radial := true
+	for i in 8:
+		radial = radial and points[i * 3] == center and points[i * 3 + 1] == star[i] and points[i * 3 + 2] == star[(i + 1) % 8]
+	check(radial, "Every star triangle shares the authored center and adjacent perimeter vertices")
+	var ceremony_source := FileAccess.get_file_as_string("res://scenes/starport-convoy/convoy_ceremony.gd")
+	check(ceremony_source.contains("const DISC_COS := [") and ceremony_source.contains("const DISC_SIN := ["), "Disc unit-circle cosine and sine tables are precomputed")
+	check(not ceremony_source.contains("Geometry2D.triangulate_polygon"), "Ceremony performs no runtime polygon ear clipping")
 
 func _check_intro_timing() -> void:
 	var initial := Paint.intro_pose(0.0)

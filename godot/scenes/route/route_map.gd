@@ -31,6 +31,7 @@ var _offset := 0.0
 var _nav_y := 49.0
 var _nav_bottom := 112.0
 var _capsule_present := false
+var _native_capsule := Rect2()
 var _header: GradientTexture2D
 var _back: TouchTarget
 var _menu: TouchTarget
@@ -149,19 +150,27 @@ func fit(safe: Rect2, unit: float) -> void:
 	_safe = safe
 	_unit = unit
 	_prepare_layout()
-	var capsule := WechatPlatform.capsule(size)
+	var capsule := _native_capsule if _native_capsule.has_area() else WechatPlatform.capsule(size)
 	_capsule_present = capsule.has_area()
 	_nav_y = capsule.get_center().y if _capsule_present else safe.position.y + 49.0 * unit
 	_nav_bottom = maxf(safe.position.y + 38.0 * unit, _nav_y + 63.0 * unit)
 	_min_offset = _world_y(_levels.size()) - (_nav_bottom + 36.0 * unit)
 	# The lowest badge's action tag extends 50 units below its center.
 	_max_offset = maxf(_min_offset, _world_y(1) - (safe.end.y - 64.0 * unit))
-	NavKeys.place(_back, _menu, safe.position.x, _nav_y, unit)
+	NavKeys.place(_back, _menu, safe.position.x, _nav_y, unit, _native_capsule)
 	var anchor := _world_y(_levels.size())
 	if old_pitch > 0.0:
 		anchor += (focus - old_top) * _pitch / old_pitch
 	_scroll_to(anchor - _focus_y())
 	_rearm_focus()
+
+
+func set_native_capsule(bounds: Rect2) -> void:
+	if _native_capsule == bounds:
+		return
+	_native_capsule = bounds
+	if _safe.has_area() and not _levels.is_empty():
+		fit(_safe, _unit)
 
 
 func _prepare_layout() -> void:
@@ -498,7 +507,7 @@ func _draw_sweep_band(outline: PackedVector2Array, at: float, width: float, opac
 
 func _draw_header() -> void:
 	draw_texture_rect(_header, Rect2(0, 0, size.x, _nav_bottom), false)
-	NavKeys.paint(self, _back, _menu, _unit)
+	NavKeys.paint(self, _back, _menu)
 	# Keep the approved optical center. Native Godot has no WeChat capsule.
 	var title_at := Vector2(_safe.get_center().x if _capsule_present else _safe.get_center().x + 4.0 * _unit, _nav_y)
 	_text_center(title_font, station_title, title_at, Vector2(0, 1), 17, Color("#162223"))

@@ -27,3 +27,6 @@ project.private.config.json
 /.tmp.driveupload/
 /.tmp.drivedownload/
 /.playwright-mcp/
+
+# Generated single-thread Web export.
+/godot/export/web/generated/

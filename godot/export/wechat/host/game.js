@@ -39,19 +39,22 @@ const hints = createHintChannels(wxHost, manifest.hints, (event, value) => {
 const bridge = createBridge(wxHost, { elapsedMs, onTouch: (name, count) => gate.touch(name, count),
   onWindowResize: () => gate.wake(),
   traceTouches: false, audio: hostAudioProxy(), log(row) {
-  if (row.event === 'packing_interaction') {
-    perf.interaction(row.payload);
+  if (row.event === 'packing_interaction' || row.event === 'signal_interaction' || row.event === 'chart_interaction') {
+    perf.interaction(row.payload, row.event);
     return;
   }
   log(row);
   boot.observe(row);
   if (row.event === 'engine_start_stage') splash?.stage(row.payload.stage);
+  if (row.event === 'godot_scene_ready') perf.resetWindow();
   if (manifest.qa && row.event === 'qa_perf_start') perf.startProbe(row.payload.name);
   if (manifest.qa && row.event === 'qa_perf_end') perf.endProbe(row.payload.name);
 } });
-const perf = createPerformance(clock, bridge.report, manifest.qa);
+const perf = createPerformance(clock, bridge.report, Boolean(manifest.qa || manifest.perfTrace));
+let skiffVisible = false;
 const gate = createFrameGate({ request: nativeFrame, now: clock,
-  sample: (callback, timestamp, active) => perf.frame(callback, timestamp, active) });
+  sample: (callback, timestamp, active) => perf.frame(callback, timestamp, active),
+  onSleep: () => perf.markIdle() });
 const audio = hostAudio(wxHost, manifest.audio, bridge.report);
 const saves = saveMirror(wxHost, bridge.report);
 const stations = stationPackLoader(wxHost, manifest.stations, bridge.report);
@@ -67,7 +70,9 @@ Object.assign(bridge, {
   ...hints,
   commitSave: saves.commit,
   flushSaves: saves.flush,
-  setFrameActivity(page, busy) {
+  setFrameActivity(page, busy, skiff) {
+    skiffVisible = skiff;
+    perf.skiff(skiff);
     if (!manifest.baseline) gate.setActivity(page, busy);
   },
   setRenderMemory: perf.setMemory,
@@ -85,16 +90,27 @@ Object.assign(bridge, {
     });
   },
 });
+// Only acceptance builds expose a wall-clock driver. Static production pages
+// keep their 0 Hz policy; each QA timer/frame request wakes at most one frame.
+if (manifest.qa) {
+  bridge.wakeQA = () => gate.wake();
+  bridge.waitQA = (milliseconds, callback) => setTimeout(() => {
+    gate.wake();
+    callback();
+  }, milliseconds);
+}
 root.WechatSmoke = bridge;
 globalThis.WechatSmoke = bridge;
 wxHost.onTouchStart(audio.unlock);
 wxHost.onHide(() => {
+  perf.skiff(false, 'background');
   perf.interaction({ phase: 'end', name: 'drag', reason: 'background' });
   saves.flush();
   gate.setHidden(true);
 });
 wxHost.onShow(() => {
   perf.resetWindow();
+  perf.skiff(skiffVisible);
   gate.setHidden(false);
 });
 
@@ -127,10 +143,10 @@ async function start() {
   update('engine')({ progress: 100 });
   await startRuntime(wxHost, wasm, {
     godotWasmPath: 'runtime/godot/game.wasm.br',
-    loadOfficialModule: () => require('./runtime/godot/game'),
+    loadOfficialModule: () => require('./godot-engine'),
     requestEngineFrame: gate.request,
     measureGl: perf.attach,
-    traceLateLinks: manifest.qa,
+    traceLateLinks: Boolean(manifest.qa || manifest.perfTrace),
     configureEngine(value) {
       engine = value;
       saves.restore(engine);

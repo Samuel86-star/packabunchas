@@ -1,15 +1,48 @@
 extends RefCounted
 class_name WechatPlatform
 
+static var _in_flight_pack_callbacks: Array = []
+
 class PendingPack:
 	signal finished
+	signal received
 	var path := ""
 	var done := false
 
 	func receive(args: Array) -> void:
-		path = str(args[0]) if not args.is_empty() else ""
+		if not done:
+			path = str(args[0]) if not args.is_empty() else ""
+			done = true
+			finished.emit()
+		received.emit()
+
+	func cancel() -> void:
+		if done:
+			return
+		path = ""
 		done = true
 		finished.emit()
+
+	func wait(cancel_source: Object = null) -> bool:
+		var connected := false
+		if cancel_source != null and is_instance_valid(cancel_source) and cancel_source.has_signal("cancel_accepted"):
+			cancel_source.connect("cancel_accepted", cancel)
+			connected = true
+			if cancel_source.get("cancelled") == true:
+				cancel()
+		if not done:
+			await finished
+		if connected and is_instance_valid(cancel_source) and cancel_source.is_connected("cancel_accepted", cancel):
+			cancel_source.disconnect("cancel_accepted", cancel)
+		var cancelled: bool = cancel_source != null and (not is_instance_valid(cancel_source) or cancel_source.get("cancelled") == true)
+		return not cancelled and not path.is_empty()
+
+
+static func _track_pack_callback(pending: PendingPack, callback: Variant) -> void:
+	var entry: Array = [pending, callback]
+	_in_flight_pack_callbacks.append(entry)
+	pending.received.connect(func() -> void:
+		_in_flight_pack_callbacks.erase(entry), CONNECT_ONE_SHOT)
 
 
 static func is_wechat() -> bool:
@@ -66,7 +99,7 @@ static func raw_top(view: Vector2) -> float:
 	return float(safe.top) * view.y / float(info.windowHeight) if safe is Dictionary else 0.0
 
 
-static func mount(station: StringName) -> bool:
+static func mount(station: StringName, cancel_source: Object = null) -> bool:
 	var api := host()
 	if api == null:
 		return true
@@ -75,10 +108,10 @@ static func mount(station: StringName) -> bool:
 	var started := Time.get_ticks_msec()
 	var pending := PendingPack.new()
 	var callback := JavaScriptBridge.create_callback(pending.receive)
+	_track_pack_callback(pending, callback)
 	api.requestStationPack(str(station), callback)
-	if not pending.done:
-		await pending.finished
-	var success := not pending.path.is_empty() and ProjectSettings.load_resource_pack(pending.path, false)
+	var completed := await pending.wait(cancel_source)
+	var success := completed and ProjectSettings.load_resource_pack(pending.path, false)
 	if success:
 		api.markStationMounted(str(station))
 	report("station_pack_mounted", {"station": str(station), "ok": success, "durationMs": Time.get_ticks_msec() - started})
@@ -93,6 +126,14 @@ static func prefetch(station: StringName) -> void:
 
 
 static func rename(source: String, destination: String, checkpoint := true) -> Error:
+	return _rename(source, destination, checkpoint, null)
+
+
+static func rename_encoded(source: String, destination: String, checkpoint := true, encoded := "") -> Error:
+	return _rename(source, destination, checkpoint, encoded)
+
+
+static func _rename(source: String, destination: String, checkpoint: bool, encoded: Variant) -> Error:
 	var api := host()
 	if api == null or not destination.begins_with("user://"):
 		return DirAccess.rename_absolute(source, destination)
@@ -103,8 +144,8 @@ static func rename(source: String, destination: String, checkpoint := true) -> E
 	var succeeded := DirAccess.rename_absolute(source, destination)
 	if succeeded != OK:
 		return succeeded
-	if api.commitSave(destination.trim_prefix("user://"),
-		Marshalls.raw_to_base64(FileAccess.get_file_as_bytes(destination)), checkpoint):
+	var payload: String = encoded if encoded is String else Marshalls.raw_to_base64(FileAccess.get_file_as_bytes(destination))
+	if api.commitSave(destination.trim_prefix("user://"), payload, checkpoint):
 		return OK
 	if not had_previous:
 		DirAccess.remove_absolute(destination)
@@ -123,6 +164,7 @@ static func flush_saves() -> bool:
 
 static func scene_memory(stage: String) -> void:
 	report("scene_render_memory", {"stage": stage, "textureBytes": Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED),
+		"bufferBytes": Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED),
 		"videoBytes": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)})
 
 
@@ -169,6 +211,10 @@ static func ready() -> void:
 	if api != null:
 		api.setSceneReady()
 	scene_memory("home")
+
+
+static func can_save_wallpaper() -> bool:
+	return false
 
 
 static func save_wallpaper_jpg(_jpg_bytes: PackedByteArray, _filename: String) -> Dictionary:

@@ -132,7 +132,7 @@ func _ui() -> void:
 		view.add_child(board)
 		board.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		board.set_sound_enabled(false)
-		var a = make()
+		var a = make(fixture.path_join("ui-%d.cfg" % logical.x))
 		board.begin(a)
 		board.fit(Rect2(Vector2.ZERO, Vector2(logical) - Vector2(0, 34)))
 		board.set_active(true)
@@ -140,18 +140,31 @@ func _ui() -> void:
 		board.teaching = false
 		var ids: Array = a.candidates().duplicate()
 		for index in 3:
+			a.change_page(floori(a.candidates().find(ids[index]) / 3.0) + 1)
 			board._select(ids[index])
 			board._hint()
-			board._hint_action()
-			check(a.hint_visible() and a.free_hints_remaining() == 2 - index, "UI reveals actionable free step")
+			check(board._hint_step.get("id") == ids[index] and a.gesture_status().free_remaining == 2 - index
+				and a.hint_reveal_count == index + 1 and a.assisted, "UI authorizes one complete playtest piece")
+			check(board.target("Hint").visible and not board._targets.has("HintAction"), "Single lantern replaces legacy Show Step")
+			await process_frame
+			RenderingServer.force_draw(false)
+			RenderingServer.force_sync()
+			check(a.gesture.authorization.get("presented", false), "First frame confirms before the test completes the piece")
+			var target: Dictionary = a.piece(ids[index])
+			while a.turns[ids[index]] != 0:
+				a.rotate()
+			check(a.release_piece(ids[index], int(target.row), int(target.col)).ok, "Player completes the authorized piece")
+			board._refresh()
 		open_hint(a, ids[3])
 		board._refresh()
-		board._hint_action()
-		check(board.note == "本关免费提示已用完" and board.paint.hint_copy({}) == board.note
-			and board.target("HintAction").accessibility_name == board.note, "UI explicitly explains exhausted quota")
-		var body: Rect2 = board.paint.hint_body_box(board.paint.author_note_box(board.layout))
-		var extent: Vector2 = board.art.ink_extent(board._canvas, board.note, 12 if board.layout.compact else 13)
-		check(extent.x <= body.size.x and extent.y <= body.size.y, "Exhausted copy fits existing paper at " + str(logical))
+		board._hint()
+		check(board._gesture_copy == "本关额度用完" and board.target("Hint").accessibility_name == "提示，本关新指引已用完",
+			"UI explicitly explains exhausted quota")
+		check(board.target("Hint").visible and not board._targets.has("HintAction"), "Exhausted lantern remains in place")
+		var left: float = board.layout.thumb.end.x + 8
+		var width: float = board.layout.teach_hide.position.x - 5 - left
+		var extent: Vector2 = board.art.ink_extent(board._canvas, board._gesture_copy, 11 if board.layout.compact else 12)
+		check(extent.x <= width, "Exhausted copy fits existing paper at " + str(logical))
 		await process_frame
 		if DisplayServer.get_name() != "headless":
 			await RenderingServer.frame_post_draw

@@ -4,9 +4,10 @@ const assert=require('node:assert/strict');
 const {readFileSync,writeFileSync}=require('node:fs');
 const {brotliDecompressSync}=require('node:zlib');
 const path=require('node:path');
+const {injectedSaveWarnings}=require('./qa-warnings.cjs');
 const root=process.env.TEST_PACKAGE||path.resolve('godot/export/wechat/generated/project');
 const out=process.env.TEST_EVIDENCE || require('node:fs').mkdtempSync(path.join(require('node:os').tmpdir(), 'wechat-stage1b-web.'));
-const names=['game','production-manifest','bootstrap','bridge','boot-status','runtime-adapter','startup-screen','progress-shader','entropy','rewarded-ad-mock','hint-channels','audio','saves','station-packs','sha256','frame-gate','performance','runtime/godot/game'];
+const names=['game','production-manifest','bootstrap','bridge','boot-status','runtime-adapter','startup-screen','progress-shader','entropy','rewarded-ad-mock','hint-channels','audio','saves','station-packs','sha256','frame-gate','performance','godot-engine','runtime/godot/game'];
 const modules=Object.fromEntries(names.map(name=>[name,readFileSync(path.join(root,name+'.js'),'utf8')]));
 const manifest=require(path.join(root,'production-manifest'));
 const stationEntries=Object.values(manifest.stations);
@@ -30,6 +31,7 @@ r.end(q.url==='/engine.wasm'?wasm:readFileSync(path.join(root,q.url)));
 (async()=>{
 await new Promise(r=>srv.listen(0,'127.0.0.1',r));
 let browser;const events=[], errors=[], warnings=[];
+const saveWarnings=injectedSaveWarnings(process.env.QA==='1');
 const w=Number(process.argv[2])||430,h=w===320?568:w===390?844:932;
 try {
 browser=await chromium.launch({executablePath:process.env.CHROMIUM_BIN || undefined,headless:true});
@@ -46,12 +48,12 @@ function onEvent(row) {
 page.on('console',m=>{
   const msg=m.text();
   if(msg.startsWith('[wechat-stage1b] ')){
-    const row=JSON.parse(msg.slice(17));events.push(row);onEvent(row);
+    const row=JSON.parse(msg.slice(17));events.push(row);saveWarnings.observe(row);onEvent(row);
     if(row.event==='qa_snapshot')captures.push(page.screenshot({path:path.join(out,row.payload.name+'-'+w+'.png')}));
     if(row.event==='travel_cover_painted'&&events.filter(x=>x.event===row.event).length===1)captures.push(page.screenshot({path:path.join(out,'transition-'+w+'.png')}));
     if(/scene|station|restore|motion|fail|qa_|travel/.test(row.event))console.log(row.event,row.payload);
   }else if (m.type()==='error'||m.type()==='warning'||/\bERROR:|Shader compilation failed|Godot error|not found|Cannot load/i.test(msg)){
-    const injectedSaveWarning = process.env.QA==='1' && (msg==='WARNING: Signal save failed; previous progress preserved.' || /^\s+at: push_warning \(core\/variant\/variant_utility\.cpp:\d+\)$/.test(msg));
+    const injectedSaveWarning = saveWarnings.accept(msg);
     // Headless Chromium can report a synchronous framebuffer read at startup.
     // Keep it in the performance evidence, and keep failing on runtime errors.
     const startupReadback = m.type() === 'warning' && !events.some(row => row.event === 'godot_scene_ready')
@@ -112,7 +114,7 @@ const wx={
  setEnableDebug({enableDebug}){globalThis.fixtureDebug=enableDebug;},
  createInnerAudioContext(){let playing=()=>{},done=()=>{};return {paused:true,play(){this.paused=false;playing();if(!this.loop)setTimeout(done,40);},pause(){this.paused=true;},stop(){},destroy(){},onEnded(f){done=f;},onPlay(f){playing=f;},onError(){}};},
  loadSubpackage({success,name}){if(![...packs,'runtime'].includes(name))throw Error(name);setTimeout(success,name.startsWith('pack-')?450:35);return {onProgressUpdate(f){f({progress:37});}};},
- getUserCryptoManager:()=>({getRandomValues({length,success}){success({randomValues:secure.getRandomValues(new Uint8Array(length)).buffer});}}),
+ getUserCryptoManager:()=>({getRandomValues({length,success}){setTimeout(()=>success({randomValues:secure.getRandomValues(new Uint8Array(length)).buffer}),5);}}),
  getStorageSync:k=>store.get(k),setStorageSync:(k,v)=>store.set(k,v),removeStorageSync:k=>store.delete(k),showLoading(){},hideLoading(){},showToast(){},showModal(arg){console.error(arg.content);},
 };
 for(const n of ['Show','Hide','TouchStart','TouchMove','TouchEnd','TouchCancel','WindowResize','Error','UnhandledRejection']){
@@ -175,6 +177,9 @@ await wait('godot_scene_ready');
 await page.evaluate(()=>tap(210,330));
 await page.screenshot({path:path.join(out,'home-'+w+'.png')});
 await wait('home_motion_attached');
+const motion=events.find(row=>row.event==='home_motion_attached').payload;
+assert(motion.textures>0 && motion.batches>=Math.ceil(motion.textures/2) && motion.batches<=motion.textures);
+assert(motion.wallMs>=motion.durationMs && motion.scanFrames>=0);
 await page.screenshot({path:path.join(out,'home-motion-'+w+'.png')});
 assert(events.some(row=>row.event==='engine_gl_context'&&row.payload.api==='webgl2'&&row.payload.present));
 if(packingPerf){
@@ -206,6 +211,42 @@ await wait('qa_complete',1,240000);
 assert((await Promise.all(dragTasks)).every(error => error === null), "drag driver failed");
 await Promise.all(captures);
 assert.deepEqual(events.filter(row=>row.event==='qa_station_pass').map(row=>row.payload.station),['bridge','convoy','chart','signal','packing']);
+for(const [station,level,reason] of [['chart','J01','cancelled'],['signal','S06','ended']]){
+  const drag=events.find(row=>row.event===station+'_interaction_perf'&&row.payload.level===level&&
+    row.payload.reason===reason&&row.payload.peakIntervalCpuMs!=null)?.payload;
+  assert(drag&&drag.name==='drag'&&drag.peakIntervalCpuMs+drag.peakIntervalWaitMs===drag.maxActiveFrameIntervalMs,
+    station+' drag must separate callback time from the remainder of its longest interval');
+}
+assert(!events.some(row=>row.event==='signal_interaction_perf'&&row.payload.level==='S02'),
+  'Paging the tray must not start a card drag sample');
+const nextChart=events.find(row=>row.event==='chart_next_painted'&&row.payload.level==='J02')?.payload;
+assert(nextChart&&nextChart.openMs>=0&&nextChart.firstFrameMs>=nextChart.openMs,'Chart Continue must paint J02 before Back');
+assert(events.some(row=>row.event==='signal_read_prewarm'&&row.payload.level==='S01'&&row.payload.reads.letter_blank>=0),
+  'Signal reports the first letter sheet decode after activation');
+const readAction=events.find(row=>row.event==='station_action'&&row.payload.action==='signal_read'&&row.payload.level==='S01')?.payload;
+assert(readAction&&typeof readAction.saved==='boolean'&&
+  ['judgeMs','saveMs','savePrepareMs','saveSerializeMs','saveCommitMs','saveVerifyMs','saveFinishMs',
+    'layoutMs','progressMs','ceremonyMs','refreshMs','resolveMs','setupMs'].every(k=>readAction[k]>=0),
+  'Signal separates judgment, confirmed writes, progress and ceremony preparation');
+assert(events.some(row=>row.event==='signal_read_painted'&&row.payload.level==='S01'&&
+  row.payload.toDrawMs>=0&&row.payload.firstFrameMs>=row.payload.toDrawMs),
+  'Signal reports the first ceremony frame on the active board');
+for(const station of ['convoy','signal']){
+  const route=events.find(row=>row.event==='station_route_prepare'&&row.payload.station===station).payload;
+  assert(route.entered&&route.loadMs>=0&&route.progressMs>=0&&route.setupMs>=0);
+  assert.equal(route.liveAttempts,0,station+' must not create attempts on an empty map');
+}
+for(const station of ['convoy','chart','signal']){
+  const {reads,prepareMs,enterMs,entered}=events.find(row=>row.event==='station_board_prepare'&&row.payload.station===station).payload;
+  assert(entered&&prepareMs>=0&&enterMs>=0&&reads.textureMs>=reads.maxTextureMs);
+  assert(reads[station+'_board.gd']>=0&&reads[station+'_board.tscn']>=0);
+}
+const packingReads=events.find(row=>row.event==='packing_scene_attach').payload.reads;
+assert(packingReads['packing_board.gd']>=0&&packingReads.boardSceneMs>=0);
+const map=events.find(row=>row.event==='packing_route_prepare').payload;
+for(const file of ['route_map.gd','packing_route.gd','packing_route.tscn','map.tres','berth_wide_ship.png','packing-route-rails.png','bridge_steam_puff.png'])
+  assert(map.resources[file]>=0,'Packing route preloads '+file+' before instantiation');
+assert(map.maxSliceMs>=map.maxReadMs&&map.textures>0);
 assert.deepEqual(events.filter(row=>row.event==='qa_late_board').map(row=>row.payload.level),[22,27,20,30]);
 assert.equal(events.filter(row=>row.event==='qa_nav_axis').length,10);
 assert.deepEqual(events.filter(row=>row.event==='qa_touch_bounds').map(row=>row.payload.state),[
@@ -218,6 +259,12 @@ assert.equal(events.find(row=>row.event==='qa_packing_rotation').payload.inputMs
 assert.equal(events.filter(row=>row.event==='travel_cover_painted').length,19);
 assert(events.filter(row=>row.event==='travel_target_painted').every(row=>row.payload.covered===true));
 assert(events.filter(row=>row.event==='qa_return_gpu').every(row=>row.payload.largest.length===0));
+const returns=events.filter(row=>row.event==='scene_render_memory'&&row.payload.stage==='return_home');
+assert.equal(returns.length,5);
+for(const {payload} of returns){
+  assert(payload.bufferBytes>0 && payload.textureBytes>0 && payload.videoBytes>=payload.bufferBytes,
+    'Home must report both buffer and texture memory after each station');
+}
 assert(!events.some(row=>row.event==='audio_error'));
 assert.deepEqual(events.filter(row=>row.event==='save_sync_failed').map(row=>[row.payload.path,row.payload.message]), [
   ['bridge-workshop.b01.cfg','Error: QA checkpoint refusal'],
@@ -230,6 +277,7 @@ assert.deepEqual(events.filter(row=>row.event==='save_sync_failed').map(row=>[ro
   ['signal-weaving.s01.cfg','Error: QA checkpoint refusal'],
   ['signal-weaving.s01.cfg','Error: QA receipt refusal'],
 ]);
+assert.deepEqual(saveWarnings.counts,{pending:0,matched:3});
 assert.deepEqual(events.filter(row=>row.event==='qa_receipt_retried').map(row=>row.payload.station),['convoy','chart','signal']);
 assert(events.some(row=>row.event==='audio_play'&&row.payload.bus==='Music'));
 assert(await page.evaluate(()=>{
@@ -245,10 +293,32 @@ assert(await page.evaluate(()=>{
   return persisted!==previous && persisted.byteLength===previous.byteLength && audioPaused;
 }));
 const saved=await page.evaluate(()=>[...fixtureFiles].filter(([key])=>key.startsWith('/wx-files/packabunchas-godot/')).map(([key,value])=>[key,Array.from(new Uint8Array(value))]));
+const beforeRestore=events.filter(row=>row.event==='home_journey_scan').length;
 await launch(saved);
 await wait('qa_restored');
+await wait('qa_chart_replay_saved');
+const detail=events.filter(row=>row.event==='chart_detail_painted'&&row.payload.level==='J01'&&row.payload.source==='album');
+assert.equal(detail.length,1,'Only the preview still visible after drawing may report');
+assert(typeof detail[0].payload.cached==='boolean'&&
+  ['setupMs','readMs','layoutMs','audioMs','toDrawMs','firstFrameMs'].every(k=>detail[0].payload[k]>=0),
+  'Chart details report original read, layout, audio and first draw separately');
+const replayStart=events.findIndex(row=>row.event==='qa_chart_replay_start');
+assert(replayStart>=0);
+assert.equal(events.slice(replayStart).filter(row=>row.event==='save_file_committed' &&
+  row.payload.path==='star-chart-puzzle/j01.cfg').length,0,'ordinary replay edits must use the merge queue');
+const replayFile=await page.evaluate(()=>new TextDecoder().decode(
+  fixtureFiles.get('/wx-files/packabunchas-godot/star-chart-puzzle/j01.cfg')));
+const revision=events.find(row=>row.event==='qa_chart_replay_saved').payload.revision;
+assert(replayFile.includes('"revision": '+revision+','),'flush must persist the latest replay edit');
+const scans=events.filter(row=>row.event==='home_journey_scan').slice(beforeRestore).map(row=>row.payload);
+assert.deepEqual([...new Set(scans.map(scan=>scan.station))].sort(),['bridge','chart','convoy','packing','signal']);
+assert(scans.every(scan=>scan.beginMs>=0 && scan.beginMs<=scan.maxSliceMs &&
+  scan.maxSliceMs<=scan.activeMs && scan.activeMs<=scan.durationMs));
+assert(scans.every(scan=>scan.catalogMs>=0 && scan.recordsMs>=scan.maxRecordMs &&
+  scan.maxRecordMs>=0 && Object.values(scan.reads).every(ms=>Number.isFinite(ms) && ms>=0)));
 const restored=events.find(row=>row.event==='qa_restored').payload;
 for(const station of ['convoy','signal']){
+  assert(Object.hasOwn(scans.find(scan=>scan.station===station).reads,station+'_attempt.gd'));
   assert.equal(restored[station].pending,0);
   assert.equal(restored[station].next,2);
 }
@@ -261,6 +331,7 @@ await page.waitForTimeout(300);
 await Promise.all(captures);
 await page.screenshot({path:path.join(out,'packing-route-'+w+'.png')});
 }
+assert(!events.some(row => row.event === 'engine_entropy_unavailable'), 'secure entropy provider failed');
 assert.deepEqual(errors, []);
 }finally{writeFileSync(path.join(out,'browser-'+w+'.json'),JSON.stringify({events,errors,warnings},null,2));if(browser)await browser.close();srv.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

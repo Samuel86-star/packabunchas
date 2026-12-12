@@ -6,6 +6,13 @@
 [ext_resource type="Texture2D" path="res://assets/packing-route/trim.png" id="4"]
 [ext_resource type="Texture2D" path="res://assets/packing-route/berth_warm.png" id="7"]
 [ext_resource type="Texture2D" path="res://assets/packing-route/window_warm.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/packing-play/steam_puff.png" id="steam"]
+[ext_resource type="Texture2D" path="res://assets/packing-route/milestone_pipes_lamp.png" id="milestone"]
+[ext_resource type="Texture2D" path="res://assets/packing-route/berth_wide_ship.png" id="wide_berth"]
+[ext_resource type="Texture2D" path="res://assets/packing-route/wide_window_warm.png" id="wide_window"]
+[ext_resource type="Texture2D" path="res://assets/packing-route/berth_bunting.png" id="bunting"]
+[ext_resource type="Texture2D" path="res://assets/packing-route/near_quay_awning.png" id="quay_awning"]
+[ext_resource type="Texture2D" path="res://assets/packing-route/near_quay_backfill.png" id="quay_backfill"]
 [ext_resource type="AnimationLibrary" path="res://scenes/packing/packing_route_lighting.tres" id="9"]
 [ext_resource type="AnimationLibrary" path="res://scenes/packing/packing_route_return.tres" id="10"]
 
@@ -26,6 +33,13 @@ body_font = ExtResource("3")
 trim = ExtResource("4")
 berth_warm = ExtResource("7")
 window_warm = ExtResource("8")
+steam = ExtResource("steam")
+milestone = ExtResource("milestone")
+wide_berth = ExtResource("wide_berth")
+wide_window = ExtResource("wide_window")
+bunting = ExtResource("bunting")
+quay_awning = ExtResource("quay_awning")
+quay_backfill = ExtResource("quay_backfill")
 
 [node name="FocusMotion" type="AnimationPlayer" parent="."]
 libraries = {&"": ExtResource("9")}

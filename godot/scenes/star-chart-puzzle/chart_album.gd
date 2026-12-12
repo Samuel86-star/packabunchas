@@ -2,14 +2,16 @@ extends Control
 ## Read-only collection of chart completion records. No progress or entitlement writes.
 signal closed
 signal level_requested(id: int)
+signal menu_requested
 
 const Art := preload("res://scenes/star-chart-puzzle/chart_art.gd")
 const Mount := preload("res://scenes/star-chart-puzzle/chart_wallpaper_mount.gd")
 const Wallpaper := preload("res://scenes/star-chart-puzzle/chart_wallpaper.gd")
 const Paper := preload("res://shared/paper_dialog.gd")
+const CanvasText := preload("res://shared/canvas_text.gd")
+const NavKeys := preload("res://shared/route_nav_keys.gd")
 const Target := preload("res://shared/touch_target.gd")
 const PortraitLayout := preload("res://shared/portrait_layout.gd")
-const CEREMONY := preload("res://scenes/star-chart-puzzle/chart_ceremony.gd")
 const DESK := preload("res://scenes/star-chart-puzzle/chart_desk.gdshader")
 const INK := Color("#49382b")
 const MUTED := Color("#78634c")
@@ -50,6 +52,7 @@ var _clock_time := ""
 var _preview: Texture2D
 var _selected_picture: Texture2D
 var _desk: TextureRect
+var _desk_crop: AtlasTexture
 var _desk_material: ShaderMaterial
 var _safe := Rect2()
 var _paper := Rect2()
@@ -66,8 +69,20 @@ var _lamp_finished := false
 var _voice := AudioStreamPlayer.new()
 var _print_clip: Control
 var _page_art: Control
+var _lamp_art: Control
+var _chrome_art: Control
 var _keys_art: Control
 var _edge_art: Control
+var _page_painter: Control
+var _chrome_painter: Control
+var _keys_painter: Control
+var _edge_painter: Control
+var _cache_viewports: Dictionary = {}
+var _cache_painters: Dictionary = {}
+var _cache_views: Dictionary = {}
+var _cache_rects: Dictionary = {}
+var _cache_sizes: Dictionary = {}
+var _cache_serials: Dictionary = {}
 var _slip: Control
 var _title_box := Rect2()
 var _scroll_home := Vector2.ZERO
@@ -96,6 +111,7 @@ func _ready() -> void:
 			_cancel_picture_loads()
 			_textures.clear()
 			_stop_feedback()
+			release_cache_viewports()
 		set_process(is_visible_in_tree())
 		_sync_lamp()
 		_sync_clock())
@@ -105,7 +121,6 @@ func _ready() -> void:
 	_desk_material.shader = DESK
 	_desk = TextureRect.new()
 	_desk.name = "ObservatoryDesk"
-	_desk.texture = _art.texture("observatory_desk_clean")
 	_desk.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_desk.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_desk.material = _desk_material
@@ -113,18 +128,21 @@ func _ready() -> void:
 	_voice.bus = &"SFX"
 	add_child(_voice)
 	var ambient := AnimationLibrary.new()
-	ambient.add_animation(&"ambient_lamp", CEREMONY.MOTION.get_animation(&"ambient_lamp"))
+	ambient.add_animation(&"ambient_lamp", _ambient_lamp_animation())
 	add_child(_lamp_player)
 	_lamp_player.add_animation_library(&"", ambient)
 	_layer = Control.new()
 	_layer.name = "AlbumPage"
 	_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_layer.draw.connect(_paint)
 	add_child(_layer)
+	_lamp_art = _paint_layer(_layer, "DeskLamp", _paint_lamp)
+	_chrome_art = _cached_layer(_layer, "chrome", "DeskChrome", _paint_chrome)
+	_chrome_painter = _cache_painters.chrome
 	_print_clip = Control.new()
 	_print_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(_print_clip)
-	_page_art = _paint_layer(_print_clip, "DeskObjects", _paint_page)
+	_page_art = _cached_layer(_print_clip, "page", "DeskObjects", _paint_page)
+	_page_painter = _cache_painters.page
 	_scroll = ScrollContainer.new()
 	_scroll.name = "AlbumScroll"
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -142,9 +160,12 @@ func _ready() -> void:
 	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_content.draw.connect(_paint_cards)
 	_scroll.add_child(_content)
-	_edge_art = _paint_layer(_layer, "PageEdge", _paint_edge)
-	_keys_art = _paint_layer(_layer, "DeskActions", _paint_actions)
+	_edge_art = _cached_layer(_layer, "edge", "PageEdge", _paint_edge)
+	_edge_painter = _cache_painters.edge
+	_keys_art = _cached_layer(_layer, "keys", "DeskActions", _paint_actions)
+	_keys_painter = _cache_painters["keys"]
 	_target("Back", "返回", request_back)
+	_target("Settings", "设置", func(): menu_requested.emit())
 	_target("AlbumReturn", "返回航线", request_back)
 	_target("ToggleClock", "隐藏或显示锁屏时间示意", _toggle_clock)
 	_target("ToggleCaption", "隐藏或显示画名落款", _toggle_caption)
@@ -183,6 +204,18 @@ func collection_sections() -> Dictionary:
 	return {"completed": _cleared.duplicate(), "next": next, "extras": _theme_extras.duplicate(true)}
 
 
+func wechat_activity() -> Dictionary:
+	var transient: bool = _elapsed < .28 or _receipt_age < .28 \
+		or _ink_jobs.values().any(func(tween: Tween): return tween.is_running()) \
+		or _press_jobs.values().any(func(tween: Tween): return tween.is_running())
+	# The native scroll view may keep moving after its touch tail. Each actual
+	# value change refreshes this short window; stable content then sleeps.
+	var busy := not _texture_queue.is_empty() or Time.get_ticks_msec() - _last_scroll_msec < 200
+	var ambient := transient or (is_instance_valid(_lamp_player) and _lamp_player.is_playing())
+	var clock := is_instance_valid(_clock_timer) and not _clock_timer.is_stopped()
+	return {"busy": busy, "ambient": ambient, "clock": clock}
+
+
 func show_album() -> void:
 	if not is_visible_in_tree():
 		_lamp_started = -1
@@ -198,12 +231,12 @@ func show_album() -> void:
 	_scroll.scroll_vertical = scroll_offset
 	_begin_page()
 	_gallery_enter(reduced_motion)
-	_refresh()
 
 
 func show_preview(id: int, source: StringName = &"album") -> void:
 	if not id in _cleared:
 		return
+	var started := Time.get_ticks_usec()
 	if not is_visible_in_tree():
 		_lamp_started = -1
 		_lamp_finished = false
@@ -218,14 +251,31 @@ func show_preview(id: int, source: StringName = &"album") -> void:
 	_ink_clock = 1.0
 	_ink_caption = 1.0
 	_cancel_picture_loads()
+	# Only the native gallery holds full paintings suitable for export.
+	var reused: Texture2D = null if WechatPlatform.is_wechat() else _textures.get(id)
 	_textures.clear()
-	_selected_picture = _picture(id)
+	var trace := WechatPlatform.is_wechat() and DisplayServer.get_name() != "headless"
+	var cached := trace and ResourceLoader.has_cached(Art.PLAY + str(_puzzle(id).image))
+	var reading := Time.get_ticks_usec()
+	_selected_picture = reused if reused != null else _picture(id)
+	var loaded := Time.get_ticks_usec()
 	_regenerate_preview()
 	show()
+	# fit already refreshes every visible cache, including the preview clock.
 	fit(_safe if _safe.has_area() else Rect2(Vector2.ZERO, size))
 	_begin_page()
+	var laid_out := Time.get_ticks_usec()
 	_sound("chart_page", -11.0)
-	_refresh()
+	if trace and _selected_picture != null:
+		var prepared := Time.get_ticks_usec()
+		var generation := _texture_generation
+		await RenderingServer.frame_post_draw
+		if generation == _texture_generation and is_visible_in_tree() and page == &"preview" and selected_id == id:
+			var drawn := Time.get_ticks_usec()
+			WechatPlatform.report("chart_detail_painted", {"level": "J%02d" % id, "source": str(source),
+				"cached": cached, "setupMs": (reading - started) / 1000.0, "readMs": (loaded - reading) / 1000.0,
+				"layoutMs": (laid_out - loaded) / 1000.0, "audioMs": (prepared - laid_out) / 1000.0,
+				"toDrawMs": (drawn - prepared) / 1000.0, "firstFrameMs": (drawn - started) / 1000.0})
 
 
 func show_postcard_from_result(id: int) -> void:
@@ -281,7 +331,7 @@ func fit(safe: Rect2) -> void:
 	_safe = safe
 	if _layer == null or not safe.has_area():
 		return
-	_compact = safe.size.y / safe.size.x < 1.95
+	_compact = size.y / maxf(safe.size.x, 1.0) < 1.99
 	# Keep the small-screen controls at full logical size when system bars
 	# reduce height. The print and scrolling viewport absorb that difference.
 	var ref := Vector2(320, 568) if _compact else Vector2(390, 844)
@@ -292,10 +342,9 @@ func fit(safe: Rect2) -> void:
 	_layer.size = _view
 	var cx := _view.x * 0.5
 	var high := _view.y
-	var key_side := 33.0 if _compact else 38.0
-	_place("Back", Rect2(16 if _compact else 18, 12 if _compact else 20, key_side, key_side))
 	var title_width := 160.0 if _compact else 191.0
 	_title_box = Rect2(cx - title_width / 2, 55 if _compact else 78, title_width, 25 if _compact else 32)
+	_place_navigation()
 	var paper_width := 282.0 if _compact else 342.0
 	var tray_y := 89.0 if _compact else 126.0
 	_paper = Rect2(cx - paper_width / 2, tray_y, paper_width, high - tray_y - (54 if _compact else 81))
@@ -342,6 +391,19 @@ func fit(safe: Rect2) -> void:
 	var crop: Dictionary = _art.background.viewportCrop["320x568"]
 	_desk_material.set_shader_parameter("transition_rows", Vector2(crop.transitionRowsAt2x[0], crop.transitionRowsAt2x[1]))
 	_desk_material.set_shader_parameter("core_offset", float(crop.bodySourceYOffsetPx))
+	if _compact:
+		_desk.texture = _art.texture("observatory_desk_clean")
+		_desk.material = _desk_material
+	else:
+		if _desk_crop == null:
+			_desk_crop = AtlasTexture.new()
+		_desk_crop.atlas = _art.texture("observatory_desk_clean")
+		var atlas_size := _desk_crop.atlas.get_size()
+		var cover := minf(atlas_size.x / size.x, atlas_size.y / size.y)
+		var crop_size := size * cover
+		_desk_crop.region = Rect2((atlas_size - crop_size) * 0.5, crop_size)
+		_desk.texture = _desk_crop
+		_desk.material = null
 	if page == &"album" and is_visible_in_tree():
 		_rebuild_cards()
 	_pose()
@@ -366,6 +428,69 @@ func _place(key: String, rect: Rect2) -> void:
 	_targets[key].place(rect, Vector2(44, 44))
 
 
+func _place_navigation() -> void:
+	var center_y := (12.0 if _compact else 20.0) + NavKeys.VISUAL_SIZE * 0.5
+	var safe_left := (16.0 if _compact else 18.0) + NavKeys.VISUAL_SIZE * 0.5 - NavKeys.FIRST_CENTER_X
+	var capsule := _native_capsule if _native_capsule.has_area() else WechatPlatform.capsule(size)
+	var unit := NavKeys.local_unit(_targets.Back, _safe)
+	NavKeys.place(_targets.Back, _targets.Settings, safe_left, center_y, unit, capsule)
+
+
+static func _ambient_lamp_animation() -> Animation:
+	var anim := Animation.new()
+	anim.length = 6.8
+	anim.loop_mode = Animation.LOOP_LINEAR
+	var track := anim.add_track(Animation.TYPE_VALUE)
+	anim.track_set_path(track, NodePath(".:lamp_phase"))
+	anim.track_insert_key(track, 0.0, 0.0)
+	anim.track_insert_key(track, 6.8, TAU)
+	return anim
+
+
+func prewarm_step(step: int) -> bool:
+	# Spread small UI chrome and derived textures across idle frames on the route
+	# map; never bake SubViewports or decode any J01-J30 painting here.
+	match step:
+		0:
+			_art.texture("observatory_desk_clean")
+		1:
+			Mount.prepare_title_plaque(_art)
+		2:
+			Mount._relief("album_photo_stock", Paper.PAPER, Color("#c2ad8e"), Color("#fff5dc"))
+		3:
+			Mount._relief("album_photo_corner", Paper.PAPER, Color("#614e38"), Color("#cbb58a"))
+		4:
+			Mount._relief("album_wax_impression", _art.texture("observatory_wax_seal"), Color("#84462f"), Color("#f0cea1"), true)
+		5:
+			for key in ["tray_linen_inlay", "tray_box_frame", "return_teal_idle", "lamp_body", "desk_lamp_glow", "lamp_wick"]:
+				_art.texture(key)
+		_:
+			return false
+	return step < 5
+
+
+func release_cache_viewports() -> void:
+	for region: String in _cache_viewports:
+		_cache_serials[region] = int(_cache_serials.get(region, 0)) + 1
+		var painter := _cache_painters.get(region) as Control
+		var view := _cache_views.get(region) as Control
+		var viewport := _cache_viewports.get(region) as SubViewport
+		if is_instance_valid(painter):
+			RenderingServer.canvas_item_clear(painter.get_canvas_item())
+		if is_instance_valid(view):
+			RenderingServer.canvas_item_clear(view.get_canvas_item())
+		if is_instance_valid(viewport):
+			viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+			if viewport.size != Vector2i.ONE:
+				viewport.size = Vector2i.ONE
+	_cache_rects.clear()
+	_cache_sizes.clear()
+
+
+func _exit_tree() -> void:
+	release_cache_viewports()
+
+
 func _refresh() -> void:
 	if _layer == null:
 		return
@@ -374,6 +499,7 @@ func _refresh() -> void:
 	for key in _targets:
 		_targets[key].hide()
 	_targets.Back.visible = page != &"result_share"
+	_targets.Settings.visible = page != &"result_share"
 	_targets.AlbumReturn.visible = page == &"album"
 	for key in ["ToggleClock", "ToggleCaption", "SaveWallpaper", "SharePostcard", "PreviewReturn"]:
 		_targets[key].visible = page == &"preview"
@@ -389,18 +515,19 @@ func _refresh() -> void:
 		_targets[key].disabled = _saving or (_modal != &"" and not key in modal_keys)
 	for card_button in _content.get_children():
 		card_button.disabled = _saving or _modal != &"" or page != &"album"
+	_chrome_art.visible = page != &"result_share"
+	_page_art.visible = page != &"result_share"
+	_keys_art.visible = page != &"result_share"
 	_edge_art.visible = page == &"album"
-	_sync_clock()
+	_sync_clock(true)
 	_sync_lamp()
 	_redraw()
 
 
 func _redraw() -> void:
 	queue_redraw()
-	_layer.queue_redraw()
-	_page_art.queue_redraw()
-	_keys_art.queue_redraw()
-	_edge_art.queue_redraw()
+	_lamp_art.queue_redraw()
+	_update_static_caches()
 	_overlay.queue_redraw()
 	_slip.queue_redraw()
 
@@ -418,6 +545,7 @@ var _gallery_reduced := false
 var _gallery_serif: Font = Art._pixel_font(preload("res://assets/storybook-display.ttf"))
 var _gallery_body: Font = Art._pixel_font(preload("res://assets/star-journal.ttf"))
 var _gallery_bounds: Dictionary = {}
+var _gallery_stock_style := StyleBoxFlat.new()
 
 
 func _rebuild_cards() -> void:
@@ -527,15 +655,19 @@ func _update_visible_textures() -> void:
 
 
 func _load_visible_pictures(generation: int) -> void:
+	var spaced := not reduced_motion and DisplayServer.get_name() != "headless"
 	while not _texture_queue.is_empty():
-		# The first frame keeps the card framework. Each later frame decodes at most
-		# one visible original; a hide or newer scroll invalidates the remainder.
+		# Leave the entrance free of gallery work and pace visible cards.
 		await get_tree().process_frame
+		if spaced and _elapsed < 0.28:
+			continue
+		if spaced:
+			await get_tree().process_frame
 		if generation != _texture_generation or not is_visible_in_tree() or page != &"album":
 			return
 		var id: int = _texture_queue.pop_front()
 		if not _textures.has(id):
-			_textures[id] = _picture(id)
+			_textures[id] = Art.thumbnail(_puzzle(id))
 		_content.queue_redraw()
 
 func _puzzle(id: int) -> Dictionary:
@@ -546,7 +678,7 @@ func _picture(id: int) -> Texture2D:
 	var data := _puzzle(id)
 	if data.is_empty():
 		return null
-	return load("res://assets/chart-play/" + str(data.image)) as Texture2D
+	return load(Art.PLAY + str(data.image)) as Texture2D
 
 
 func _regenerate_preview() -> void:
@@ -559,11 +691,11 @@ func _regenerate_preview() -> void:
 
 # The host owns the local calendar and time zone. Keep reading wall time so sleep,
 # midnight and clock corrections never accumulate simulated elapsed minutes.
-func _sync_clock() -> void:
+func _sync_clock(redrawing := false) -> void:
 	if not is_instance_valid(_clock_timer) or not _clock_timer.is_inside_tree():
 		return
 	if is_visible_in_tree() and can_process() and page == &"preview" and clock_visible and _modal == &"":
-		_update_clock()
+		_update_clock(Time.get_datetime_dict_from_system(), redrawing)
 		if _clock_timer.is_stopped():
 			_clock_timer.start()
 	else:
@@ -578,13 +710,14 @@ func _notification(what: int) -> void:
 			_voice.stop()
 
 
-func _update_clock(now: Dictionary = Time.get_datetime_dict_from_system()) -> void:
+func _update_clock(now: Dictionary = Time.get_datetime_dict_from_system(), redrawing := false) -> void:
 	var local_date := "%d月%d日 周%s" % [now.month, now.day, "日一二三四五六"[now.weekday]]
 	var local_time := "%02d:%02d" % [now.hour, now.minute]
 	if local_date != _clock_date or local_time != _clock_time:
 		_clock_date = local_date
 		_clock_time = local_time
-		_page_art.queue_redraw()
+		if not redrawing:
+			_invalidate_cache("page")
 
 
 func _toggle_clock() -> void:
@@ -607,6 +740,10 @@ func _toggle_caption() -> void:
 
 func save_wallpaper() -> void:
 	if _saving or _modal != &"" or page != &"preview" or not selected_id in _cleared:
+		return
+	if not WechatPlatform.can_save_wallpaper():
+		last_save_result = {"ok": false, "status": "failed", "retryable": false, "path": "", "error": "微信相册保存尚未接入，请返回预览。"}
+		show_save_receipt(last_save_result)
 		return
 	var request_id := selected_id
 	var request_caption := caption_visible
@@ -692,10 +829,131 @@ func _paint_layer(parent: Control, label: String, painter: Callable) -> Control:
 	return layer
 
 
+func _cached_layer(parent: Control, region: String, label: String, callback: Callable) -> Control:
+	var outer := Control.new()
+	outer.name = label
+	outer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(outer)
+	var viewport := SubViewport.new()
+	viewport.name = "Cache" + label
+	viewport.disable_3d = true
+	viewport.transparent_bg = true
+	viewport.gui_disable_input = true
+	viewport.msaa_2d = Viewport.MSAA_DISABLED
+	viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	viewport.size = Vector2i.ONE
+	add_child(viewport)
+	var painter := Control.new()
+	painter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	painter.draw.connect(callback)
+	viewport.add_child(painter)
+	var view := Control.new()
+	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	var material := CanvasItemMaterial.new()
+	material.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
+	view.material = material
+	view.draw.connect(_draw_cache_view.bind(region, view))
+	outer.add_child(view)
+	_cache_viewports[region] = viewport
+	_cache_painters[region] = painter
+	_cache_views[region] = view
+	return outer
+
+
+func _draw_cache_view(region: String, canvas: Control) -> void:
+	var viewport := _cache_viewports.get(region) as SubViewport
+	var rect := _cache_rects.get(region, Rect2()) as Rect2
+	if viewport != null and rect.has_area():
+		canvas.draw_texture_rect(viewport.get_texture(), rect, false)
+
+
+func _update_static_caches() -> void:
+	if not is_visible_in_tree() or page == &"result_share" or _cache_viewports.size() != 4:
+		return
+	var chrome_rect := _title_box
+	for key in ["Back", "Settings"]:
+		var button := _targets[key] as Button
+		chrome_rect = chrome_rect.merge(button.get_rect())
+		chrome_rect = chrome_rect.merge(NavKeys.visual_rect(button))
+	chrome_rect = chrome_rect.grow(8.0)
+	var page_rect := (_paper if page == &"album" else _wall).grow(8.0)
+	var keys_rect := Rect2()
+	for key in ["AlbumReturn", "PreviewReturn", "ToggleClock", "ToggleCaption", "SaveWallpaper", "SharePostcard"]:
+		var button := _targets[key] as Button
+		if button.visible:
+			keys_rect = keys_rect.merge(button.visual_bounds) if keys_rect.has_area() else button.visual_bounds
+	keys_rect = keys_rect.grow(8.0) if keys_rect.has_area() else Rect2()
+	var edge_rect := Rect2(_scroll_home + Vector2(0, _scroll.size.y - 24.0), Vector2(_scroll.size.x, 24.0)).grow(2.0)
+	var rects := {"chrome": chrome_rect, "page": page_rect, "keys": keys_rect, "edge": edge_rect}
+	var physical := CanvasText.physical_transform(_layer).get_scale().abs().max(Vector2.ONE)
+	for region: String in rects:
+		var rect: Rect2 = rects[region]
+		if not rect.has_area():
+			continue
+		var outer := get("_" + region + "_art") as Control if region != "keys" else _keys_art
+		if outer != null:
+			outer.size = _view
+		var view := _cache_views[region] as Control
+		view.size = _view
+		var vp_size := Vector2i(maxi(1, ceili(rect.size.x * physical.x)), maxi(1, ceili(rect.size.y * physical.y)))
+		_bake_cache(region, rect, vp_size)
+
+
+func _bake_cache(region: String, rect: Rect2, vp_size: Vector2i) -> void:
+	var viewport := _cache_viewports.get(region) as SubViewport
+	var painter := _cache_painters.get(region) as Control
+	var view := _cache_views.get(region) as Control
+	if viewport == null or painter == null or view == null or not rect.has_area():
+		return
+	_cache_rects[region] = rect
+	_cache_sizes[region] = vp_size
+	if viewport.size != vp_size:
+		viewport.size = vp_size
+	var ratio := Vector2(vp_size) / rect.size
+	viewport.canvas_transform = Transform2D(0.0, ratio, 0.0, -rect.position * ratio)
+	painter.size = rect.end
+	painter.queue_redraw()
+	view.queue_redraw()
+	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_cache_serials[region] = int(_cache_serials.get(region, 0)) + 1
+	_disable_cache_after_draw(region, int(_cache_serials[region]))
+
+
+func _invalidate_cache(region: String) -> void:
+	if _cache_rects.has(region) and _cache_sizes.has(region):
+		_bake_cache(region, _cache_rects[region], _cache_sizes[region])
+
+
+func _disable_cache_after_draw(region: String, serial: int) -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+	var viewport := _cache_viewports.get(region) as SubViewport
+	var view := _cache_views.get(region) as Control
+	if not is_instance_valid(viewport) or not is_instance_valid(view) or serial != int(_cache_serials.get(region, 0)):
+		return
+	if not view.is_visible_in_tree():
+		await view.visibility_changed
+		if is_instance_valid(viewport) and is_instance_valid(view) and serial == int(_cache_serials.get(region, 0)):
+			_disable_cache_after_draw(region, serial)
+		return
+	viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+
+
 func set_native_capsule(bounds: Rect2) -> void:
+	if _native_capsule == bounds:
+		return
 	_native_capsule = bounds
 	if _layer != null:
-		_layer.queue_redraw()
+		if _safe.has_area():
+			_place_navigation()
+			if is_visible_in_tree():
+				_update_static_caches()
+		_lamp_art.queue_redraw()
 
 
 func set_reduced_motion(enabled: bool) -> void:
@@ -779,7 +1037,7 @@ func _process(delta: float) -> void:
 			_lamp_player.pause()
 			_lamp_finished = true
 			lamp_phase = 0.0
-		_layer.queue_redraw()
+		_lamp_art.queue_redraw()
 	_sync_process()
 
 
@@ -806,13 +1064,16 @@ func _pose_receipt() -> void:
 	_slip.position.y = 0.0 if reduced_motion else 6.0 * (1.0 - progress)
 	_slip.modulate.a = progress
 	_slip.queue_redraw()
-	_page_art.queue_redraw()
+	_invalidate_cache("page")
 
 
 func _press(key: String, down: bool) -> void:
 	if down and _elapsed < .28:
 		_elapsed = .28
 		_pose()
+	if key in ["Back", "Settings"]:
+		_invalidate_cache("chrome")
+		return
 	if _press_jobs.has(key):
 		_press_jobs[key].kill()
 	if reduced_motion:
@@ -822,7 +1083,7 @@ func _press(key: String, down: bool) -> void:
 	_press_jobs[key] = tween
 	tween.tween_method(func(value: float):
 		_press_levels[key] = value
-		_keys_art.queue_redraw()
+		_invalidate_cache("keys")
 		_slip.queue_redraw(), float(_press_levels.get(key, 0.0)), float(down), .06 if down else .09)
 
 
@@ -837,11 +1098,11 @@ func _animate_ink(kind: StringName, visible_ink: bool) -> void:
 			_ink_clock = value
 		else:
 			_ink_caption = value
-		_page_art.queue_redraw(), _ink_clock if clock else _ink_caption, float(visible_ink),
+		_invalidate_cache("page"), _ink_clock if clock else _ink_caption, float(visible_ink),
 		.08 if reduced_motion else (.14 if clock else .16))
 
 
-func _paint() -> void:
+func _paint_lamp() -> void:
 	if page == &"result_share":
 		return
 	var shelf := Rect2(0, 0, _view.x, _title_box.position.y)
@@ -850,41 +1111,48 @@ func _paint() -> void:
 		var local := _layer.get_transform().affine_inverse() * capsule
 		if shelf.intersects(local):
 			shelf.size.x = maxf(0, local.position.x - 5)
-	Mount.desk_lamp(_layer, _art, shelf, 0.0 if reduced_motion else lamp_phase)
-	_layer.draw_texture_rect(preload("res://assets/packing-route/back.png"), _targets.Back.visual_bounds, false)
-	Mount.title_plaque(_layer, _art, _title_box, "航线画册" if page == &"album" else "锁屏壁纸", 15 if _compact else 19)
+	Mount.desk_lamp(_lamp_art, _art, shelf, 0.0 if reduced_motion else lamp_phase, 1 if _compact else 0)
+
+
+func _paint_chrome() -> void:
+	if page == &"result_share" or not _title_box.has_area():
+		return
+	NavKeys.paint(_chrome_painter, _targets.Back, _targets.Settings)
+	Mount.title_plaque(_chrome_painter, _art, _title_box, "航线画册" if page == &"album" else "锁屏壁纸", 15 if _compact else 19)
 
 
 func _paint_wallpaper_preview() -> void:
-	Mount.paper_sheet(_page_art, _wall, null)
+	Mount.paper_sheet(_page_painter, _wall, null)
 	if _preview == null:
 		return
 	var paper := _wall.grow(-0.35)
 	var radius := _wall.size.x * 0.025
-	Paper.rounded(_page_art, paper, Wallpaper.BASE, Color.TRANSPARENT, roundi(radius))
-	Paper.textured_round(_page_art, paper, Wallpaper.PAPER, radius, Color(1, 1, 1, 0.33))
+	Paper.rounded(_page_painter, paper, Wallpaper.BASE, Color.TRANSPARENT, roundi(radius))
+	Paper.textured_round(_page_painter, paper, Wallpaper.PAPER, radius, Color(1, 1, 1, 0.33))
 	var scale := paper.size / Vector2(Wallpaper.SIZE)
 	var geometry := Wallpaper.layout(Vector2i(_preview.get_size()))
 	var frame := Rect2(paper.position + Vector2(geometry.frame.position) * scale, Vector2(geometry.frame.size) * scale)
 	var artwork := Rect2(paper.position + Vector2(geometry.art.position) * scale, Vector2(geometry.art.size) * scale)
-	_art.shadow(_page_art, frame, 0, 0.18, 4)
-	_page_art.draw_rect(frame, Wallpaper.CARD)
+	_art.shadow(_page_painter, frame, 0, 0.18, 4)
+	_page_painter.draw_rect(frame, Wallpaper.CARD)
 	var edge := maxf(0.25, scale.x)
-	_page_art.draw_rect(frame.grow(-4.0 * scale.x), Color("ab9175"), false, edge)
-	_page_art.draw_rect(frame.grow(-13.0 * scale.x), Color("d7c5a6"), false, edge)
-	_page_art.draw_texture_rect(_preview, artwork, false)
+	_page_painter.draw_rect(frame.grow(-4.0 * scale.x), Color("ab9175"), false, edge)
+	_page_painter.draw_rect(frame.grow(-13.0 * scale.x), Color("d7c5a6"), false, edge)
+	_page_painter.draw_texture_rect(_preview, artwork, false)
 
 
 func _paint_page() -> void:
 	if page == &"result_share":
 		return
 	if page == &"album":
-		_art.shadow(_page_art, _paper, 3, .55, 3)
-		_art.plate(_page_art, "tray_linen_inlay", _paper, .26, Color("#e3dbcb"))
+		if not _paper.has_area():
+			return
+		_art.shadow(_page_painter, _paper, 3, .55, 3)
+		_art.plate(_page_painter, "tray_linen_inlay", _paper, .26, Color("#e3dbcb"))
 		var leaf := _paper.grow(-8)
-		Paper.rounded(_page_art, leaf, Color("#e4d6b8"), Color("#b9a587"), 2)
-		Paper.textured_round(_page_art, leaf.grow(-1), Paper.PAPER, 2, Color(1, 1, 1, .22))
-		Art.NinePatch.paint(_page_art, _art.texture("tray_box_frame"), _paper,
+		Paper.rounded(_page_painter, leaf, Color("#e4d6b8"), Color("#b9a587"), 2)
+		Paper.textured_round(_page_painter, leaf.grow(-1), Paper.PAPER, 2, Color(1, 1, 1, .22))
+		Art.NinePatch.paint(_page_painter, _art.texture("tray_box_frame"), _paper,
 			Vector4(75,68,75,68), Vector4(18,15,18,15), Color("#d1d1cb"))
 		return
 	_paint_wallpaper_preview()
@@ -893,13 +1161,13 @@ func _paint_page() -> void:
 		var cx := _wall.get_center().x
 		var date_y := _wall.position.y + _wall.size.y * .086 + dy
 		var time_y := _wall.position.y + _wall.size.y * .179 + dy
-		_art.ink(_page_art, _clock_date, Rect2(cx - _wall.size.x/2, date_y-11, _wall.size.x, 22), 11.5 if _compact else 15, Color(Color("#6c533c"), _ink_clock), false, true)
-		_art.ink(_page_art, _clock_time, Rect2(_wall.position.x, time_y-24, _wall.size.x, 48), 33 if _compact else 48, Color(Color("#503c2e"), _ink_clock), false, true)
+		_art.ink(_page_painter, _clock_date, Rect2(cx - _wall.size.x/2, date_y-11, _wall.size.x, 22), 11.5 if _compact else 15, Color(Color("#6c533c"), _ink_clock), false, true)
+		_art.ink(_page_painter, _clock_time, Rect2(_wall.position.x, time_y-24, _wall.size.x, 48), 33 if _compact else 48, Color(Color("#503c2e"), _ink_clock), false, true)
 	if _ink_caption > 0.001:
 		var cy := _wall.position.y + _wall.size.y * _caption_ratio
 		var label := Rect2(_wall.position.x + 5, cy - 12, _wall.size.x - 10, 24)
 		var scale_factor := 1.0 if reduced_motion else lerpf(1.03, 1.0, _ink_caption)
-		_art.ink(_page_art, "J%02d · %s" % [selected_id, _puzzle(selected_id).title], label,
+		_art.ink(_page_painter, "J%02d · %s" % [selected_id, _puzzle(selected_id).title], label,
 			(10.5 if _compact else 14.0) * scale_factor, Color(Color("#62472e"), _ink_caption), false, true)
 	if _save_confirmed and not reduced_motion and _receipt_age < .28:
 		var width := _wall.size.x * .28
@@ -907,13 +1175,13 @@ func _paint_page() -> void:
 		var clipped := strip.intersection(_wall.grow(-3))
 		if clipped.has_area():
 			var sheen := _art.texture("chart_sheen_sweep")
-			_page_art.draw_texture_rect_region(sheen, clipped, Rect2((clipped.position - strip.position) / strip.size * sheen.get_size(),
+			_page_painter.draw_texture_rect_region(sheen, clipped, Rect2((clipped.position - strip.position) / strip.size * sheen.get_size(),
 				clipped.size / strip.size * sheen.get_size()), Color(1, 1, 1, .12))
 
 
 func _paint_edge() -> void:
 	if page == &"album":
-		_gallery_paint_fade(_edge_art, Rect2(_scroll_home, _scroll.size))
+		_gallery_paint_fade(_edge_painter, Rect2(_scroll_home, _scroll.size))
 
 
 func _paint_actions() -> void:
@@ -921,12 +1189,12 @@ func _paint_actions() -> void:
 		return
 	var exit_key := "AlbumReturn" if page == &"album" else "PreviewReturn"
 	var label := "返回航线" if page == &"album" else ("返回画册" if _source == &"album" else "返回成果")
-	Mount.exit_button(_keys_art, _art, _targets[exit_key].visual_bounds, label, _press_levels.get(exit_key, 0.0))
+	Mount.exit_button(_keys_painter, _art, _targets[exit_key].visual_bounds, label, _press_levels.get(exit_key, 0.0))
 	if page == &"preview":
-		Mount.paper_tag(_keys_art, _art, _targets.ToggleClock.visual_bounds, "时间预览", "watch", _press_levels.get("ToggleClock", 0.0), clock_visible, true, 12 if _compact else 14)
-		Mount.paper_tag(_keys_art, _art, _targets.ToggleCaption.visual_bounds, "画名落款", "seal", _press_levels.get("ToggleCaption", 0.0), caption_visible, true, 12 if _compact else 14)
-		_leather(_keys_art, "SaveWallpaper", "正在保存…" if _saving else "带走这幅画")
-		Mount.share_seal(_keys_art, _art, _targets.SharePostcard.visual_bounds, _press_levels.get("SharePostcard", 0.0))
+		Mount.paper_tag(_keys_painter, _art, _targets.ToggleClock.visual_bounds, "时间预览", "watch", _press_levels.get("ToggleClock", 0.0), clock_visible, true, 12 if _compact else 14)
+		Mount.paper_tag(_keys_painter, _art, _targets.ToggleCaption.visual_bounds, "画名落款", "seal", _press_levels.get("ToggleCaption", 0.0), caption_visible, true, 12 if _compact else 14)
+		_leather(_keys_painter, "SaveWallpaper", "正在保存…" if _saving else "带走这幅画")
+		Mount.share_seal(_keys_painter, _art, _targets.SharePostcard.visual_bounds, _press_levels.get("SharePostcard", 0.0))
 
 
 func _leather(canvas: CanvasItem, key: String, copy: String) -> void:
@@ -1097,7 +1365,7 @@ func _gallery_press(id: int, down: bool) -> void:
 	_content.queue_redraw()
 
 func _gallery_stock(rect: Rect2, opacity: float) -> void:
-	var style := StyleBoxFlat.new()
+	var style := _gallery_stock_style
 	style.bg_color = Color(Color("#fff5dc"), opacity)
 	style.border_color = Color(Color("#c6a882"), opacity)
 	style.set_border_width_all(1)
@@ -1116,8 +1384,7 @@ func _gallery_photo(card: Dictionary, rect: Rect2, placement: Transform2D, opaci
 	var caption := 23.0 if small else 36.0
 	var box := Rect2(inset, inset, rect.size.x - 2 * inset, rect.size.y - caption - inset)
 	_gallery_crop(_textures.get(card.id), box, card.id, opacity)
-	_gallery_corner(box.position - Vector2.ONE, 8 if small else 10, false, opacity)
-	_gallery_corner(box.end + Vector2.ONE, 8 if small else 10, true, opacity)
+	_gallery_corners(box.position - Vector2.ONE, box.end + Vector2.ONE, 8 if small else 10, opacity)
 	if not small:
 		_gallery_ink("J%02d" % card.id, Rect2(3, rect.size.y - caption + 3, rect.size.x - 6, 12), 9.5, Color("#79543c"), placement, opacity, false)
 	_gallery_ink(_puzzle(card.id).title, Rect2(3, rect.size.y - (23 if small else 25), rect.size.x - 6, 23), 11.5 if small else 14, INK, placement, opacity)
@@ -1132,8 +1399,7 @@ func _gallery_postcard(card: Dictionary, rect: Rect2, placement: Transform2D, op
 	var texture: Texture2D = _textures.get(card.id)
 	if texture != null:
 		_content.draw_texture_rect(texture, photo, false, Color(1, 1, 1, opacity))
-	_gallery_corner(photo.position - Vector2.ONE * 0.6, 8 if small else 11, false, opacity)
-	_gallery_corner(photo.end + Vector2.ONE * 0.6, 8 if small else 11, true, opacity)
+	_gallery_corners(photo.position - Vector2.ONE * 0.6, photo.end + Vector2.ONE * 0.6, 8 if small else 11, opacity)
 	var left := photo.end.x + (7.0 if small else 12.0)
 	_content.draw_line(Vector2(left, rect.size.y * 0.17), Vector2(left, rect.size.y * 0.85), Color(Color("#b9a684"), opacity), 0.75, true)
 	var text_box := Rect2(left + 4, 0, rect.size.x - left - 8, rect.size.y)
@@ -1166,14 +1432,19 @@ func _gallery_crop(texture: Texture2D, box: Rect2, id: int, opacity: float) -> v
 	_content.draw_texture_rect_region(texture, box, source, Color(1, 1, 1, opacity))
 
 
-func _gallery_corner(at: Vector2, side: float, reverse: bool, opacity: float) -> void:
-	var direction := -1.0 if reverse else 1.0
-	var points := PackedVector2Array([at, at + Vector2(side * direction, 0), at + Vector2(0, side * direction)])
-	var uv := PackedVector2Array([Vector2.ZERO, Vector2.RIGHT, Vector2.DOWN])
+func _gallery_corners(top_left: Vector2, bottom_right: Vector2, side: float, opacity: float) -> void:
 	var stock := Mount._relief("album_photo_corner", Paper.PAPER, Color("#614e38"), Color("#cbb58a"))
-	_content.draw_polygon(points, PackedColorArray([Color(1, 1, 1, opacity)]), uv, stock)
-	_content.draw_line(points[1], points[2], Color(Color("#69573e"), opacity), 0.7, true)
-	_content.draw_line(points[1] + Vector2(-1, -1) * direction, points[2] + Vector2(-1, -1) * direction, Color(Color("#decb9e"), opacity), 0.6, true)
+	var uv := PackedVector2Array([Vector2.ZERO, Vector2.RIGHT, Vector2.DOWN])
+	var tint := PackedColorArray([Color(1, 1, 1, opacity)])
+	var a := PackedVector2Array([top_left, top_left + Vector2(side, 0), top_left + Vector2(0, side)])
+	var b := PackedVector2Array([bottom_right, bottom_right + Vector2(-side, 0), bottom_right + Vector2(0, -side)])
+	_content.draw_polygon(a, tint, uv, stock)
+	_content.draw_polygon(b, tint, uv, stock)
+	_content.draw_multiline(PackedVector2Array([a[1], a[2], b[1], b[2]]), Color(Color("#69573e"), opacity), 0.7, true)
+	_content.draw_multiline(PackedVector2Array([
+		a[1] + Vector2(-1, -1), a[2] + Vector2(-1, -1),
+		b[1] + Vector2(1, 1), b[2] + Vector2(1, 1),
+	]), Color(Color("#decb9e"), opacity), 0.6, true)
 
 
 func _gallery_heading(section: Dictionary) -> void:

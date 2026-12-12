@@ -83,11 +83,10 @@ func _capture_size(experience_only: bool) -> void:
 		_open(number)
 		await _shot("j%02d-opening" % number)
 		board._hide_teaching()
-		board._hint()
-		await _shot("j%02d-hint-clue" % number)
-		board._hint_action()
-		await _shot("j%02d-hint-revealed" % number)
-		board._hide_note()
+		await _capture_gesture("j%02d" % number)
+		await _capture_gesture("j%02d-replay" % number)
+		_tap(Vector2(2, 2))
+		check(not board._gesture_paint.visible, "Touch stops the gesture before paging")
 		board._turn_page(board.attempt.page_count())
 		board._select(board.attempt.page_pieces().back())
 		await _shot("j%02d-tray-last" % number)
@@ -177,38 +176,50 @@ func _j07_reference() -> void:
 	board._select(shore)
 	_drop(shore, board.piece_cell("J07-r1c2"))
 	check(board.note == "换个位置试试" and board.attempt.placed.size() == 2, "Wrong shore gives slot feedback and preserves progress")
-	board._hint()
-	check(board.attempt.hint_region().has_area() and board.attempt.hint_answer().is_empty(), "Selected shore receives only an amber region")
 	await _shot("j07-shore-comparison")
 	_drop(shore, board.piece_cell(shore))
-	check(board.attempt.placed.size() == 3 and not board.attempt.assisted, "Player may place the shore after the clue without marking assistance")
+	check(board.attempt.placed.size() == 3 and not board.attempt.assisted, "Player may place the shore after the failed placement without marking assistance")
 	check(board.attempt.undo(), "Domain snapshot restoration remains available to the isolated capture fixture")
 	board._refresh()
 	board._turn_page(1)
 	board._select(shell)
-	board._hint()
-	check(board.attempt.hint.target == shell and board.attempt.hint_answer().is_empty()
-		and board.attempt.hint_region().size == Vector2i(2, 2), "J07 first tier shows the selected shell's 2x2 amber region")
-	await _shot("j07-shell-clue")
-	board._hint_action()
-	check(board.attempt.hint_visible() and board.attempt.hint_answer().id == shell, "J07 explicit reveal targets selected shell")
-	await _shot("j07-shell-revealed")
-	board._rotate()
-	check(board.attempt.hint_visible() and board.attempt.hint_answer().remainingTurns == 0, "J07 revealed shell rotates upright without losing help")
-	await _shot("j07-shell-revealed-upright")
+	await _capture_gesture("j07-shell")
+	check(board.hint_selected == shell and board._hint_step.get("turns") == 1,
+		"J07 gestures point to the selected shell and the real rotation control")
+	_tap(board.target("Rotate").get_global_rect().get_center())
+	check(not board._gesture_paint.visible and board.attempt.turns[shell] == 0,
+		"Player rotation stops playback and turns the shell upright")
+	await _capture_gesture("j07-shell-upright")
+	check(board.hint_selected == shell and board._hint_step.get("turns") == 0,
+		"Replay skips the completed turn")
 
 func _j21_recommendation() -> void:
 	_open(21)
 	board._turn_page(6)
 	check(board.attempt.page == 6 and board.attempt.selected.is_empty(), "J21 starts recommendation review from its sixth tray page")
 	await _shot("j21-sixth-page")
-	board._hint()
-	var recommended: String = board.attempt.hint_recommended()
-	check(not recommended.is_empty() and recommended in board.attempt.page_pieces()
-		and board.attempt.page != 6 and board.attempt.selected.is_empty()
-		and not board.attempt.hint_region().has_area() and not board.attempt.assisted,
-		"J21 first-tier recommendation finds an adjacent piece across pages without selection or assistance")
-	await _shot("j21-cross-page-recommendation")
+	await _capture_gesture("j21-cross-page")
+	check(board.attempt.page == 6 and board._display_page() != 6 and not board.hint_selected.is_empty()
+		and board.attempt.selected.is_empty(), "J21 moves only the displayed tray to the recommended piece")
+
+
+func _capture_gesture(label: String) -> void:
+	var before: Dictionary = board.attempt._board()
+	_tap(board.target("Hint").get_global_rect().get_center())
+	if not board._gesture_page_pause.is_stopped():
+		await board._gesture_page_pause.timeout
+	await _shot(label + "-gesture")
+	check(board._gesture_paint.visible and not board._hint_step.is_empty()
+		and board.attempt.gesture.total_used == 1 and board.attempt._board() == before,
+		label + " shows a verified gesture without playing for the player or charging twice")
+
+
+func _tap(point: Vector2) -> void:
+	for pressed in [true, false]:
+		var event := InputEventScreenTouch.new()
+		event.position = point
+		event.pressed = pressed
+		view.push_input(event, true)
 
 
 func _entry_frames() -> void:

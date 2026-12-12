@@ -1,5 +1,7 @@
 extends SceneTree
 
+const AudioTest := preload("res://tests/audio_test_support.gd")
+
 const BOOT := preload("res://app/boot.tscn")
 const HomeTest := preload("res://tests/home_interaction_test.gd")
 const Preferences := preload("res://shared/preferences.gd")
@@ -75,8 +77,7 @@ func _run() -> void:
 			_expect(false, "Gear must open the actual Godot settings scene")
 		else:
 			await _verify_panel(view, boot, panel)
-	view.queue_free()
-	await process_frame
+	_expect(await AudioTest.free_and_wait(view), "The mixer releases the restarted Home music")
 	_verify_preference_protection()
 	DirAccess.remove_absolute(fixture)
 	for failure in failures:
@@ -177,7 +178,7 @@ func _verify_panel(view: SubViewport, boot: Control, panel: Control) -> void:
 		and values.get_value("preferences", "reduced_motion", false) == true, "Three whole-row taps must toggle and persist their own values")
 	_expect(AudioServer.is_bus_mute(AudioServer.get_bus_index("Music")) and AudioServer.is_bus_mute(AudioServer.get_bus_index("SFX")), "Audio switches must apply to separate engine buses")
 	HomeTest.back(view)
-	_expect(not panel.visible and not motion.is_processing(), "Back should close without restarting reduced motion")
+	_expect(not panel.visible and not boot._home.motion.is_processing(), "Back should close without restarting reduced motion")
 	boot.queue_free()
 	await process_frame
 	var restarted := await _boot(view)

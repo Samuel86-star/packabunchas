@@ -53,7 +53,16 @@ func _run() -> void:
 				var back: Button = board._back if station == "signal" else board.target("Back")
 				check(back.visible and not back.disabled,tag+" explicit route exit remains accessible")
 				if not capture.is_empty():
+					if station == "chart":
+						for frame in 3:
+							await process_frame
+						board.result_elapsed = 0.08
+						board._redraw()
+						await process_frame
+						check(board.result_reveal(true) == 1.0 and (number == last or board.next_picture_preview() != null),
+							tag+" capture includes the settled primary action")
 					RenderingServer.force_draw(false)
+					RenderingServer.force_sync()
 					check(view.get_texture().get_image().save_png(capture.path_join(tag+".png")) == OK,tag+" screenshot")
 				var before := continued.size()
 				_tap(view,primary)
@@ -64,10 +73,14 @@ func _run() -> void:
 				_tap(view,primary)
 				check(continued.size() == before+2 and returned.is_empty(),tag+" rejected continue retries same intent")
 				board.receipt_save_failed()
+				var painting: Texture2D = board.art.picture if station == "chart" else null
 				_tap(view,back)
 				check(returned.size() == 1,tag+" explicit back emits route return")
 				board.receipt_save_failed()
 				check(board.return_label() == "返回航线",tag+" failed explicit return keeps return label")
+				if station == "chart":
+					check(painting != null and board.art.picture == painting,tag+" failed return keeps the painting for retry")
+					RenderingServer.force_draw(false)
 				_tap(view,primary)
 				check(returned.size() == 2 and continued.size() == before+2,tag+" primary retry preserves return intent")
 				returned.clear()

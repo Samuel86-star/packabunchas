@@ -32,7 +32,7 @@ func _run() -> void:
 		var file := FileAccess.open(destination.path_join("measurements.json"), FileAccess.WRITE)
 		file.store_string(JSON.stringify({"viewports": measurements, "failures": failures}, "  "))
 	if failures.is_empty():
-		print("PASS: S01–30 hints at 320/390/430; S20 44px nearest-card touch/drag/pan, negative framing, initial turns and S30 player hints/tree/ring results")
+		print("PASS: S01–30 single-lamp gestures at 320/390/430; S20 44px nearest-card touch/drag/pan, negative framing, initial turns and S30 tree/ring results")
 	quit(int(not failures.is_empty()))
 
 
@@ -46,7 +46,7 @@ func _verify(dimensions: Vector2i) -> void:
 	board.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	board.size = dimensions
 	for number in range(1, 31):
-		var a = Attempt.open("", number)
+		var a = Attempt.new("/tmp/signal-expansion-%d-%d-%d.cfg" % [OS.get_process_id(), dimensions.x, number], Attempt.levels()[number - 1])
 		board.begin(a)
 		board.fit(Rect2(0, 0, dimensions.x, dimensions.y - (34 if dimensions.x == 320 else 0)))
 		board.set_active(true)
@@ -55,7 +55,6 @@ func _verify(dimensions: Vector2i) -> void:
 		var prefix := "%d-S%02d" % [dimensions.x, number]
 		var initial: Dictionary = a.state.duplicate(true)
 		var paper: Rect2 = board.paper
-		var camera: Vector2 = board._camera
 		for key in ["Back", "Settings", "Undo", "Hint", "Read"]:
 			var target: Rect2 = board._targets[key].get_global_rect()
 			check(target.size.x >= 44 and target.size.y >= 44, prefix + " target size " + key)
@@ -75,41 +74,36 @@ func _verify(dimensions: Vector2i) -> void:
 				_verify_paper_touch(view, board, prefix)
 		await _shot(view, prefix + "-entry", number)
 		var hints: Array = []
-		for tier in 2:
-			_tap(view, board._targets.Hint if tier == 0 else board._targets.NextHint)
-			check(board._hint_level == tier + 1, prefix + " hint touch tier " + str(tier + 1))
-			var copy: String = a.level.hints["observe" if tier == 0 else "relation"]
-			if number == 30:
-				var expected := "看已放好的两张卡：哪些边缘符号能接上手里的卡？" if tier == 0 else "每条接缝的符号都要相同；连成分支或围成一圈，都能译读。"
-				check(copy == expected and board._authored_hint_copy() == expected, prefix + " player-facing S30 hint " + str(tier + 1))
-			var lines: Array[String] = board._hint_lines()
-			check("".join(lines) == copy, prefix + " complete authored hint without truncation")
-			var font_size := 11 if board._compact else 14
-			for line in lines:
-				check(board._art.ink_width(line, font_size, board._art.text_raster(board._front)) <= board._help.size.x - 20,
-					prefix + " hint line stays inside note")
-			check(board.paper == paper and board._camera == camera and a.state == initial, prefix + " hints preserve geometry and saved camera")
-			check(not board._help.intersects(board._paper_window.get_rect()), prefix + " note cannot cover an active landing")
-			check(board._help.end.y + 6 < board.tray.position.y, prefix + " note clears candidates")
-			check(not board._targets.NextHint.get_rect().intersects(board._targets.CloseHint.get_rect()), prefix + " independent hint controls")
-			check(board._targets.CloseHint.size == Vector2(52, 52), prefix + " close target retained")
-			if number == 20:
-				for id in a.state.poses:
-					check(board._paper_window.get_rect().encloses(board.paper_rect(id)), prefix + " hint keeps initial card visible " + str(id))
-			hints.append({"tier": tier + 1, "copy": copy, "lines": lines, "note": str(board._help), "paperOffset": board._hint_paper_offset})
-			await _shot(view, prefix + "-hint-%d" % (tier + 1), number)
-		check(not a.assisted or number == 1, prefix + " observation and relation do not grant action assistance")
-		_tap(view, board._targets.NextHint)
-		check(board._hint_level == 3 and not board._hint_step.is_empty() and a.assisted, prefix + " verified concrete hint")
-		check(board._hint_paper_offset == 0, prefix + " concrete step returns normal view")
-		await _shot(view, prefix + "-hint-3", number)
-		_tap(view, board._targets.CloseHint)
-		check(board._hint_level == 0 and board.paper == paper and board._hint_paper_offset == 0, prefix + " close restores note layout")
+		var history: Array = a.history.duplicate(true)
+		var ready: Dictionary = a.gesture_preflight()
+		var window: Rect2 = board._paper_window.get_rect()
+		_tap(view, board._targets.Hint)
+		if not board._gesture_page_pause.is_stopped():
+			await board._gesture_page_pause.timeout
+		await process_frame
+		check(not board._targets.has("NextHint"), prefix + " single lamp without legacy tiers")
+		check(a.state == initial and a.history == history and a.state.camera == initial.camera, prefix + " gesture preserves geometry, history and saved camera")
+		if ready.get("ok", false):
+			check(board._gesture_paint.visible and not board._hint_step.is_empty() and a.assisted, prefix + " verified concrete gesture")
+			check(board._gesture_copy.is_empty() and board._paper_window.get_rect() == window, prefix + " pure gesture has no text note or paper compression")
+			check(a.gesture.total_used == 1, prefix + " first gesture charges once")
+		else:
+			check(not board._gesture_paint.visible and board._hint_step.is_empty() and not a.assisted, prefix + " protected ending has no paid reveal")
+			check(not board._gesture_copy.is_empty() and board._targets.CloseHint.visible, prefix + " free short note has independent close")
+		check(board.paper == paper, prefix + " hint keeps the approved paper layout")
+		check(board._help.end.y + 6 < board.tray.position.y, prefix + " note clears candidates")
+		hints.append({"ok": ready.get("ok", false), "action": board._hint_step, "note": board._gesture_copy})
+		await _shot(view, prefix + "-hint-gesture", number)
+		board._dismiss_hint()
+		check(not board._gesture_paint.visible and board._gesture_copy.is_empty() and board.paper == paper
+			and board._paper_window.get_rect() == window, prefix + " close preserves the full paper window")
 		var card: String = board._ordered_candidates()[0]
 		check(a.act({"type": "rotate", "id": card}), prefix + " change current board")
 		board._update_after_move(card, false)
 		board._show_hint()
-		check(board._authored_hint_copy().is_empty(), prefix + " changed board receives current-state diagnosis")
+		check(board._paper_window.get_rect() == window and board.paper == paper, prefix + " changed board retains the full paper")
+		DirAccess.remove_absolute(a._path)
+		DirAccess.remove_absolute(a._path + ".tmp")
 		measurements.append({"viewport": str(dimensions), "level": number, "safeBottom": 34 if dimensions.x == 320 else 0, "paper": str(paper), "hints": hints})
 		if number == 30:
 			await _solutions(view, board, prefix)

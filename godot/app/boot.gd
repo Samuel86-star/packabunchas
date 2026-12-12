@@ -8,7 +8,9 @@ signal convoy_returned(receipt: Dictionary)
 
 const CompletionAction := preload("res://shared/completion_action.gd")
 const PortraitLayout := preload("res://shared/portrait_layout.gd")
+const NavKeys := preload("res://shared/route_nav_keys.gd")
 const Preferences := preload("res://shared/preferences.gd")
+const RouteTransition := preload("res://app/route_transition.gd")
 const HomeJourney := preload("res://app/home_journey.gd")
 const PACKING_ROUTE := "res://scenes/packing/packing_route.tscn"
 const STATION_ROUTE := "res://scenes/route/station_route.tscn"
@@ -17,6 +19,9 @@ const PACKING_BOARD := "res://scenes/packing/packing_board.tscn"
 # Give the overlay a frame between expensive reads. Cheap cache hits and small
 # atlases can share a frame on faster devices.
 const PACKING_LOAD_SLICE_USEC := 4000
+# The route has many small decoration textures. Share up to half a 60 Hz frame
+# under its cover, keeping scripts and interactive board handoffs on 4 ms.
+const ROUTE_TEXTURE_SLICE_USEC := 8000
 const PackingAttempt := preload("res://scenes/packing/packing_attempt.gd")
 const SignalAttempt := preload("res://scenes/star-letter-weaving/signal_attempt.gd")
 const SIGNAL_BOARD := "res://scenes/star-letter-weaving/signal_board.tscn"
@@ -33,13 +38,70 @@ const CONVOY_BOARD := "res://scenes/starport-convoy/convoy_board.tscn"
 const STATION_LABELS := {&"signal": "星讯编织", &"chart": "拼合星图", &"bridge": "陨石立交", &"packing": "船舱拼装", &"convoy": "星港编队"}
 const TIMEOUT := 10.0
 const COLD_DWELL := 0.70
-const ROUTE_HALF_FADE := 0.11
 const MUSIC_FADE := 0.24
 const VOYAGE_DB := -7.0
 const ORBIT_DB := -9.5
 const LABELS := [&"loading", &"failed", &"retrying", &"arriving", &"home"]
 enum Phase { LOADING, FAILED, RETRYING, ARRIVING, HOME }
 enum PackingReturn { NONE, FIRST_CLEAR, REPLAY }
+
+
+class WechatStationSample:
+	extends Node
+	var board: Control
+	var station: String
+	var clock := Callable()
+	var started := -1
+	var previous_active := -1
+	var active_frames := 0
+	var active_elapsed := 0
+	var done := false
+	var last_report: Dictionary = {}
+
+	func _init(target: Control, id: String) -> void:
+		board = target
+		station = id
+		# Run after the board so entering still is reported on this very frame.
+		process_priority = 1000
+
+	func _ready() -> void:
+		started = _now()
+
+	func _now() -> int:
+		return int(clock.call()) if clock.is_valid() else Time.get_ticks_msec()
+
+	func _process(_delta: float) -> void:
+		if done:
+			return
+		if not is_instance_valid(board) or not board.visible:
+			done = true
+			queue_free()
+			return
+		var now := _now()
+		if started < 0:
+			started = now
+		if not board.wechat_has_motion():
+			_finish(true)
+			return
+		if previous_active >= 0:
+			active_elapsed += maxi(0, now - previous_active)
+		active_frames += 1
+		previous_active = now
+		if now - started >= 2000:
+			_finish(false)
+
+	func _finish(sleeping: bool) -> void:
+		done = true
+		var intervals := maxi(0, active_frames - 1)
+		var active_fps: Variant = 1000.0 * intervals / active_elapsed if active_elapsed > 0 else null
+		last_report = {"station": station, "fps": active_fps, "activeFps": active_fps,
+			"sampleMs": maxi(0, _now() - started), "activeFrames": active_frames,
+			"activeIntervals": intervals, "activeElapsedMs": active_elapsed,
+			"sleeping": sleeping, "mode": "still" if sleeping else "active"}
+		WechatPlatform.report("station_fps", last_report)
+		set_process(false)
+		queue_free()
+
 
 @export var reduced_motion := false
 var preferences_path := "user://preferences.cfg"
@@ -58,6 +120,7 @@ var resource_paths: Dictionary[String, String] = {
 	"settings": "res://scenes/settings/settings.tscn",
 }
 var _in_flight: Dictionary[String, String] = {}
+var _settings_script: Script
 var _resources: Dictionary[String, Resource] = {}
 var _phase := Phase.LOADING
 var _elapsed := 0.0
@@ -71,6 +134,7 @@ var _journey: HomeJourney
 var _journey_summaries: Dictionary = {}
 var _journey_dirty: Dictionary = {}
 var _journey_pending: Dictionary = {}
+var _journey_scan_tokens: Dictionary = {}
 var _forced_reduction := false
 var _quit_on_back := true
 var _modal_open := false
@@ -79,6 +143,7 @@ var _station_route: Control
 var _station_guide: Control
 var _signal_board: Control
 var _signal_attempts: Dictionary = {}
+var _signal_map_progress: Dictionary = {}
 var _chart_board: Control
 var _chart_album: Control
 var _chart_from_album := false
@@ -91,6 +156,11 @@ var _bridge_board: Control
 var _bridge_attempts: Dictionary = {}
 var _convoy_board: Control
 var _convoy_attempts: Dictionary = {}
+# Read-only map evidence from safely released attempts; never a playable state.
+var _convoy_released_progress: Dictionary = {}
+var _convoy_release_token := 0
+var _convoy_release_pending := false
+var _convoy_release_keep_id := 0
 var _packing_board: Control
 var _packing_attempt: PackingAttempt
 var _packing_cleared := PackedInt32Array()
@@ -98,7 +168,7 @@ var _packing_resume_id := 0
 var _packing_return := PackingReturn.NONE
 var _packing_continuing := false
 var _packing_auto_advanced := false
-var _route_transition: Tween
+var _route_transition: RouteTransition
 var _music_fade: Tween
 var _current_music: AudioStreamPlayer
 var _on_packing := false
@@ -106,6 +176,8 @@ var _quit_from_home := true
 var _wechat_plate: Control
 var _wechat_transition: Control
 var _wechat_motion_loading := false
+var _journey_busy_frame := -1
+var _station_sample: Node
 var _wechat_packing_textures: Dictionary[String, Texture2D] = {}
 
 @onready var _stage: Control = $Stage
@@ -204,7 +276,16 @@ func _request_missing() -> void:
 			continue
 		var source := resource_paths[key]
 		resource_requested.emit(key)
+		if key == "settings":
+			# Godot 4.7.2 leaves five RefCounteds when the worker first resolves this script's
+			# texture preloads. Warm it alongside the other requests, after the loading plate.
+			_settings_script = load("res://scenes/settings/settings.gd")
+			if _settings_script == null:
+				failed = true
+				continue
 		if not ResourceLoader.exists(source) or ResourceLoader.load_threaded_request(source) != OK:
+			if key == "settings":
+				_settings_script = null
 			failed = true
 		else:
 			_in_flight[key] = source
@@ -222,6 +303,8 @@ func _process(delta: float) -> void:
 		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			continue
 		_in_flight.erase(key)
+		if key == "settings":
+			_settings_script = null
 		if status == ResourceLoader.THREAD_LOAD_LOADED:
 			var resource := ResourceLoader.load_threaded_get(path)
 			if (resource is Texture2D if key in ["dock", "lobby_grade"] else resource is PackedScene):
@@ -302,19 +385,18 @@ func _attach_native_home_motion() -> void:
 
 
 func _place_home_menu(safe: Rect2) -> void:
-	var pixel := 1.0 / get_viewport().get_stretch_transform().get_scale().x
-	# Keep the phone-size minimum and scale the corner inset along with the icon
-	# when the same scene is displayed in a larger desktop or HiDPI viewport.
-	var menu_unit := maxf(pixel, PortraitLayout.DESIGN.x * _stage.scale.x / 390.0)
+	var menu_unit := _route_unit(safe)
 	var local_unit := menu_unit / _stage.scale.x
 	if _native_capsule.has_area():
 		var css := WechatPlatform.logical_scale(size).x
 		local_unit = css / _stage.scale.x
-		var center := Vector2(safe.position.x + 38.0 * css, _native_capsule.get_center().y)
-		_home.place_menu((center - _stage.position) / _stage.scale, 34.0 * local_unit, 44.0 * local_unit)
+		var center := Vector2(safe.position.x + NavKeys.FIRST_CENTER_X * css, _native_capsule.get_center().y)
+		_home.place_menu((center - _stage.position) / _stage.scale,
+			NavKeys.VISUAL_SIZE * local_unit, NavKeys.HIT_SIZE * local_unit, _native_capsule)
 		return
-	_home.place_menu((Vector2(maxf(_stage.position.x, safe.position.x) + 34.0 * menu_unit,
-		safe.position.y + 30.0 * menu_unit) - _stage.position) / _stage.scale, 34.0 * local_unit, 44.0 * local_unit)
+	_home.place_menu((Vector2(maxf(_stage.position.x, safe.position.x) + NavKeys.FIRST_CENTER_X * menu_unit,
+		safe.position.y + 30.0 * menu_unit) - _stage.position) / _stage.scale,
+		NavKeys.VISUAL_SIZE * local_unit, NavKeys.HIT_SIZE * local_unit, _native_capsule)
 
 
 func _place_settings(safe: Rect2) -> void:
@@ -328,8 +410,17 @@ func _place_settings(safe: Rect2) -> void:
 ## Host bridge coordinates in this client viewport. Native controls stay outside the canvas.
 func set_native_capsule(bounds: Rect2) -> void:
 	_native_capsule = bounds
-	if is_instance_valid(_station_route) and _station_route.station_key == &"chart":
-		_station_route.set_album_capsule(bounds)
+	var safe := PortraitLayout.safe_area(size)
+	if is_instance_valid(_home):
+		_place_home_menu(safe)
+	if is_instance_valid(_packing_route):
+		_packing_route.set_native_capsule(bounds)
+	if is_instance_valid(_station_route):
+		_station_route.set_native_capsule(bounds)
+	if is_instance_valid(_packing_board):
+		_packing_board.set_native_capsule(bounds)
+	if is_instance_valid(_signal_board):
+		_signal_board.set_native_capsule(bounds)
 	if is_instance_valid(_chart_board):
 		_chart_board.set_native_capsule(bounds)
 	if is_instance_valid(_chart_album):
@@ -338,6 +429,8 @@ func set_native_capsule(bounds: Rect2) -> void:
 		_bridge_board.set_native_capsule(bounds)
 	if is_instance_valid(_convoy_board):
 		_convoy_board.set_native_capsule(bounds)
+	if is_instance_valid(_wechat_transition):
+		_wechat_transition.set_native_capsule(bounds)
 
 
 func _open_settings() -> void:
@@ -350,21 +443,28 @@ func _open_settings() -> void:
 func _open_station(route: StringName) -> void:
 	if _phase != Phase.HOME or _route_transition != null or _modal_open or _paused or not _focused or _on_packing or _station_route != null or _wechat_is_travelling():
 		return
+	_convoy_release_token += 1
+	_convoy_release_pending = false
 	_play_home_click()
 	_quit_from_home = get_tree().quit_on_go_back
 	if WechatPlatform.is_wechat():
 		_wechat_open_station(route)
 		return
-	_change_route(_enter_station.bind(route), _notice_unavailable.bind(route))
+	var after := _notice_unavailable.bind(route)
+	if route == &"convoy":
+		_change_route(_enter_station.bind(route, true), after, _wechat_open_convoy_attempts)
+	else:
+		_change_route(_enter_station.bind(route), after)
 
 
 func _wechat_open_station(route: StringName) -> void:
 	if not await _wechat_begin_travel("正在前往 · " + STATION_LABELS[route]):
 		return
+	_stage.hide()
 	var mounted := false
 	if not _wechat_transition.cancelled:
-		mounted = await WechatPlatform.mount(route)
-	if not await _wechat_wait_until_ready():
+		mounted = await WechatPlatform.mount(route, _wechat_transition)
+	if not await _wait_until_ready():
 		return
 	var cancelled: bool = _wechat_transition.cancelled
 	var entered := false
@@ -373,26 +473,30 @@ func _wechat_open_station(route: StringName) -> void:
 		if not await _wechat_next_paint():
 			return
 		_drop_wechat_home_motion()
-		if not await _wechat_next_frame():
+		if not await _next_frame():
 			return
 		if route == &"packing":
 			entered = await _wechat_enter_packing_route()
 		else:
-			entered = _enter_station(route)
+			entered = await _wechat_enter_station_route(route)
+	if not entered:
+		_stage.show()
 	if not await _wechat_finish_travel("station:" + str(route)):
 		return
 	if entered and route == &"packing" and _board_visible(_packing_route):
 		WechatPlatform.prefetch(&"packing-board")
 	if not entered and _phase == Phase.HOME and not _on_packing and _station_route == null:
 		_load_wechat_motion(false)
-		if not cancelled and await _wechat_wait_until_ready():
+		if not cancelled and await _wait_until_ready():
 			_notice_unavailable(route)
 
 
-func _enter_station(route: StringName) -> bool:
+func _enter_station(route: StringName, progress_prepared := false) -> bool:
+	_convoy_release_token += 1
+	_convoy_release_pending = false
 	if route == &"packing":
 		return _open_packing()
-	return _open_station_route(route)
+	return _open_station_route(route, progress_prepared)
 
 
 func _notice_unavailable(route: StringName) -> void:
@@ -401,33 +505,32 @@ func _notice_unavailable(route: StringName) -> void:
 		_place_settings(PortraitLayout.safe_area(size))
 
 
-func _change_route(change: Callable, after := Callable()) -> void:
-	if _route_transition != null or _modal_open or _paused or not _focused:
+func _change_route(change: Callable, after := Callable(), prepare := Callable()) -> void:
+	if _route_transition != null or _modal_open or _paused or not _focused or _wechat_is_travelling():
 		return
-	if reduced_motion:
-		change.call()
-		_finish_route_change(after)
-		return
+	# Claim input before a synchronous reduced-motion cut can emit another request.
+	var transition := RouteTransition.new()
+	_route_transition = transition
 	get_tree().quit_on_go_back = false
-	_shade.show()
-	_route_transition = create_tween().set_trans(Tween.TRANS_SINE)
-	_route_transition.tween_property(_shade, "color:a", 1.0, ROUTE_HALF_FADE).set_ease(Tween.EASE_OUT)
-	_route_transition.tween_callback(change)
-	_route_transition.tween_property(_shade, "color:a", 0.0, ROUTE_HALF_FADE).set_ease(Tween.EASE_IN)
-	_route_transition.tween_callback(_finish_route_change.bind(after))
 	_sync_home_activity()
-
-
-func _finish_route_change(after: Callable) -> void:
+	await transition.run(_shade, reduced_motion, change, prepare)
+	if _route_transition != transition or not is_inside_tree() or is_queued_for_deletion():
+		return
 	_route_transition = null
-	get_tree().quit_on_go_back = _quit_from_home if not _on_packing and _station_route == null else false
-	_sync_home_activity()
+	_restore_route_input()
 	_shade.hide()
 	if after.is_valid():
 		after.call()
 
 
-func _open_station_route(key: StringName) -> bool:
+func _restore_route_input() -> void:
+	if not is_inside_tree() or is_queued_for_deletion() or _route_transition != null or _wechat_is_travelling() or _modal_open:
+		return
+	get_tree().quit_on_go_back = _quit_from_home if not _on_packing and _station_route == null else false
+	_sync_home_activity()
+
+
+func _open_station_route(key: StringName, progress_prepared := false) -> bool:
 	var scene := load(STATION_ROUTE) as PackedScene
 	var catalog := load("res://assets/stations/%s.tres" % key) as JSON
 	if scene == null or catalog == null:
@@ -437,17 +540,22 @@ func _open_station_route(key: StringName) -> bool:
 	add_child(_station_route)
 	move_child(_station_route, _settings.get_index())
 	_station_route.load_station(key, catalog)
+	_station_route.set_native_capsule(_native_capsule)
 	if key == &"signal":
-		_sync_signal_route()
+		_sync_signal_route(not progress_prepared)
 	elif key == &"chart":
 		_open_chart_attempts()
 		_sync_chart_route()
 		_station_route.album_requested.connect(_open_chart_album)
 		_station_route.set_album_capsule(_native_capsule)
+		# A still WeChat map sleeps at 0 Hz. Deferred work would run on the
+		# next touch, including a drag or a request to leave the station.
+		if not WechatPlatform.is_wechat():
+			_prewarm_chart_album.call_deferred()
 	elif key == &"bridge":
 		_sync_bridge_route()
 	elif key == &"convoy":
-		_sync_convoy_route()
+		_sync_convoy_route(not progress_prepared)
 	_station_route.back_requested.connect(_leave_active_route)
 	_station_route.menu_requested.connect(_open_station_menu)
 	_station_route.level_activated.connect(_on_route_level_activated)
@@ -491,8 +599,17 @@ func _close_station_route() -> void:
 	_station_route = null
 	remove_child(closed)
 	closed.queue_free()
+	if closed.station_key == &"convoy":
+		_convoy_release_keep_id = 0
+		if is_instance_valid(_convoy_board) and (_convoy_board.phase in ["run", "failure", "pending_save"] or _convoy_board._hint_retry_layer > 0):
+			_convoy_release_keep_id = int(_convoy_board.attempt.level.id)
 	if WechatPlatform.is_wechat():
-		_release_wechat_station()
+		_release_wechat_station(closed.station_key)
+	if closed.station_key == &"convoy":
+		_convoy_release_token += 1
+		_convoy_release_pending = true
+		if not WechatPlatform.is_wechat():
+			_release_convoy_attempts.call_deferred(_convoy_release_token)
 	_stage.show()
 	_sync_home_activity()
 
@@ -510,16 +627,30 @@ func _wechat_show_station_level(id: int) -> void:
 	var route := _station_route
 	if not _board_visible(route) or route.level_state(id) not in [&"current", &"complete"]:
 		return
-	var station: StringName = route.station_key
-	if not await _wechat_begin_travel("正在进入 · 第 %d 关" % id) or not await _wechat_wait_until_ready():
+	if not await _wechat_begin_travel("正在进入 · 第 %d 关" % id) or not await _wait_until_ready():
 		return
+	if is_instance_valid(route) and route == _station_route and not route.is_queued_for_deletion():
+		route.hide()
+	var entered := false
+	var retained: Array[Resource] = []
 	if not _wechat_transition.cancelled:
 		_wechat_transition.mark_target_loading()
 		if not await _wechat_next_paint():
 			return
-		if is_instance_valid(route) and route == _station_route and route.is_visible_in_tree() \
-				and not route.is_queued_for_deletion() and route.station_key == station:
-			_enter_station_level(id)
+		if is_instance_valid(route) and route == _station_route and not route.is_queued_for_deletion():
+			var station: StringName = route.station_key
+			var reads := {}
+			var started := Time.get_ticks_msec()
+			var ready := await _wechat_prepare_station_board(station, id, retained, reads)
+			if ready and is_instance_valid(route) and route == _station_route \
+					and not route.is_queued_for_deletion():
+				var prepared := Time.get_ticks_msec()
+				entered = _enter_station_level(id)
+				WechatPlatform.report("station_board_prepare", {"station": str(station), "level": id,
+					"prepareMs": prepared - started, "enterMs": Time.get_ticks_msec() - prepared,
+					"reads": reads, "entered": entered})
+	if not entered and is_instance_valid(route) and route == _station_route and not route.is_queued_for_deletion():
+		route.show()
 	await _wechat_finish_travel("level:%d" % id)
 
 
@@ -551,26 +682,122 @@ func _open_following_station_level(receipt: Dictionary) -> bool:
 	return next > 0 and _enter_station_level(next)
 
 
-func _sync_convoy_route() -> void:
+func _convoy_route_record(id: int, revalidate := true) -> Dictionary:
+	if not _convoy_attempts.has(id):
+		var known: Dictionary = _convoy_released_progress.get(id, {})
+		var path := convoy_save_path + ".c%02d.cfg" % id
+		# An untouched slot has no progress. Never turn absence into trusted
+		# evidence: recheck at map boundaries and fully open on selection.
+		# Previously released or live records keep their normal ownership path.
+		if known.is_empty() and (not revalidate or convoy_save_path.is_empty() or not FileAccess.file_exists(path)):
+			return {"cleared": false, "started": false}
+		if known.get("path", "") == path:
+			if not revalidate:
+				return known # The current map visit already verified this record.
+			var digest := FileAccess.get_sha256(path) if FileAccess.file_exists(path) else ""
+			if not digest.is_empty() and digest == known.get("sha256", ""):
+				return known
+		_open_convoy_attempt(id)
+	var attempt: ConvoyAttempt = _convoy_attempts[id]
+	return {"cleared": attempt.route_cleared, "started": attempt.started}
+
+
+func _open_convoy_attempt(id: int) -> ConvoyAttempt:
+	if not _convoy_attempts.has(id):
+		# Always reconstruct the selected board through the complete save and
+		# recovery validator, even when the map just reused an identical digest.
+		_convoy_released_progress.erase(id)
+		var opened: ConvoyAttempt = ConvoyAttempt.open(convoy_save_path, id)
+		opened.verified_play_saved.connect(_record_home_play.bind(&"convoy", id))
+		_convoy_attempts[id] = opened
+	return _convoy_attempts[id]
+
+
+func _sync_convoy_route(revalidate := false) -> void:
 	if _station_route == null or _station_route.station_key != &"convoy":
 		return
 	var cleared := PackedInt32Array()
 	var resume_id := 0
-	for id in range(1, ConvoyAttempt.levels().size() + 1):
-		if not _convoy_attempts.has(id):
-			var opened: ConvoyAttempt = ConvoyAttempt.open(convoy_save_path, id)
-			opened.verified_play_saved.connect(_record_home_play.bind(&"convoy", id))
-			_convoy_attempts[id] = opened
-		var attempt: ConvoyAttempt = _convoy_attempts[id]
-		if attempt.route_cleared:
+	for id in range(1, _station_route.level_count() + 1):
+		var record := _convoy_route_record(id, revalidate)
+		if record.cleared:
 			cleared.append(id)
-		elif attempt.started and resume_id == 0:
+		elif record.started and resume_id == 0:
 			resume_id = id
 	_station_route.set_progress(cleared, resume_id)
 
 
+func _wechat_open_convoy_attempts() -> bool:
+	var count: int = ConvoyAttempt.level_count()
+	if not await _next_load_slice():
+		return false
+	var slice_start := Time.get_ticks_usec()
+	for id in range(1, count + 1):
+		var known := {}
+		if _journey != null and not _convoy_attempts.has(id) and not _convoy_released_progress.has(id):
+			known = _journey.map_progress(&"convoy", id, convoy_save_path + ".c%02d.cfg" % id)
+		if known.is_empty():
+			_convoy_route_record(id)
+		else:
+			_convoy_released_progress[id] = known
+		if Time.get_ticks_usec() - slice_start >= PACKING_LOAD_SLICE_USEC:
+			if not await _next_load_slice():
+				return false
+			slice_start = Time.get_ticks_usec()
+	return true
+
+
+func _release_convoy_attempts(token: int, covered := false) -> void:
+	# Only this departure owns this sweep. Entry invalidates it before loading
+	# any station, so an older coroutine cannot erase a newly adopted attempt.
+	if not await _next_frame():
+		return
+	var ids := _convoy_attempts.keys()
+	var slice_start := Time.get_ticks_usec()
+	for id: int in ids:
+		while is_inside_tree() and not is_queued_for_deletion() and token == _convoy_release_token \
+				and (_paused or not _focused or (not covered and _route_transition != null)):
+			await get_tree().process_frame
+			slice_start = Time.get_ticks_usec()
+		if not is_inside_tree() or is_queued_for_deletion() or token != _convoy_release_token \
+				or _on_packing or _station_route != null:
+			return
+		_release_convoy_attempt(id)
+		if Time.get_ticks_usec() - slice_start >= PACKING_LOAD_SLICE_USEC:
+			if not await _next_frame():
+				return
+			slice_start = Time.get_ticks_usec()
+	if token == _convoy_release_token:
+		_convoy_release_pending = false
+
+
+func _release_convoy_attempt(id: int) -> void:
+	if id == _convoy_release_keep_id:
+		return
+	var attempt: ConvoyAttempt = _convoy_attempts.get(id)
+	if attempt == null or not attempt.can_release():
+		return
+	if is_instance_valid(_convoy_board) and _convoy_board.attempt == attempt:
+		if _convoy_board.phase in ["run", "failure", "pending_save"] or _convoy_board._hint_retry_layer > 0:
+			return
+		_convoy_board.release_cache_viewports(true)
+		_convoy_board.queue_free()
+		_convoy_board = null
+	var snapshot := HomeJourney.map_snapshot(attempt, attempt.route_cleared)
+	if not snapshot.is_empty():
+		_convoy_released_progress[id] = snapshot
+	# No yield separates the ownership/record check from releasing this object.
+	_convoy_attempts.erase(id)
+
+
 func _open_convoy_board(id: int) -> bool:
-	if not _convoy_attempts.has(id):
+	if _station_route == null or _station_route.station_key != &"convoy" or id < 1 or id > _station_route.level_count():
+		return false
+	var attempt := _open_convoy_attempt(id)
+	# An external writer may change a released save after the map appeared.
+	# Rebuild progress with the freshly validated attempt before entering it.
+	_sync_convoy_route(true)
+	if _station_route.level_state(id) not in [&"current", &"complete"]:
 		return false
 	if not is_instance_valid(_convoy_board):
 		var scene := load(CONVOY_BOARD) as PackedScene
@@ -586,15 +813,14 @@ func _open_convoy_board(id: int) -> bool:
 		_convoy_board.ui_click_requested.connect(_play_home_click)
 		_convoy_board.menu_requested.connect(_open_station_menu)
 		_convoy_board.progress_changed.connect(_sync_convoy_route)
-	var attempt: ConvoyAttempt = _convoy_attempts[id]
 	if attempt.completed and attempt.receipt_consumed:
 		attempt.restart()
 	_station_route.hide()
+	_convoy_board._capsule = _native_capsule
+	_convoy_board._safe = PortraitLayout.safe_area(size)
 	_convoy_board.set_reduced_motion(reduced_motion)
 	_convoy_board.set_sound_enabled(_preferences.enabled(&"sound"))
 	_convoy_board.begin(attempt)
-	_convoy_board.fit(PortraitLayout.safe_area(size))
-	_convoy_board.set_native_capsule(_native_capsule)
 	_sync_home_activity()
 	if WechatPlatform.is_wechat():
 		_sample_wechat_station.call_deferred(_convoy_board, "convoy")
@@ -618,6 +844,7 @@ func _return_to_convoy_route(receipt: Dictionary, advance := false) -> void:
 	_sync_convoy_route()
 	if advance and _open_following_station_level(receipt):
 		return
+	_sync_convoy_route(true)
 	_convoy_board.hide()
 	_station_route.show()
 	_sync_home_activity()
@@ -640,7 +867,7 @@ func _sync_bridge_route() -> void:
 		return
 	var cleared := PackedInt32Array()
 	var resume_id := 0
-	var count := BridgeAttempt.levels().size()
+	var count: int = _station_route.level_count()
 	for id in range(1, count + 1):
 		if not _bridge_attempts.has(id):
 			var opened: BridgeAttempt = BridgeAttempt.open(bridge_save_path, id)
@@ -652,6 +879,23 @@ func _sync_bridge_route() -> void:
 		elif attempt.started and resume_id == 0:
 			resume_id = id
 	_station_route.set_bridge_progress(cleared, resume_id, count)
+
+
+func _wechat_open_bridge_attempts() -> bool:
+	var levels: Array = BridgeAttempt.levels()
+	if not await _next_load_slice():
+		return false
+	var slice_start := Time.get_ticks_usec()
+	for id in range(1, levels.size() + 1):
+		if not _bridge_attempts.has(id):
+			var opened: BridgeAttempt = BridgeAttempt.open(bridge_save_path, id)
+			opened.verified_play_saved.connect(_record_home_play.bind(&"bridge", id))
+			_bridge_attempts[id] = opened
+		if Time.get_ticks_usec() - slice_start >= PACKING_LOAD_SLICE_USEC:
+			if not await _next_load_slice():
+				return false
+			slice_start = Time.get_ticks_usec()
+	return true
 
 
 func _open_bridge_board(id: int) -> bool:
@@ -717,6 +961,23 @@ func _return_to_bridge_route(receipt: Dictionary, advance := false) -> void:
 		bridge_returned.emit(receipt)
 
 
+func _open_chart_attempt(puzzle: Dictionary, latest_finished_write: int) -> int:
+	var id := str(puzzle.id).trim_prefix("J").to_int()
+	var attempt: ChartAttempt = ChartAttempt.new()
+	var path := chart_save_dir.path_join("j%02d.cfg" % id) if not chart_save_dir.is_empty() else ""
+	attempt.configure(puzzle, "jigsaw:%02d" % id, path)
+	attempt.verified_play_saved.connect(_record_home_play.bind(&"chart", id))
+	_chart_attempts[id] = attempt
+	# Older saves have no completion timestamp. Only a verified, finished
+	# board can supply a cold-start cover. Ignore later edits to unfinished replays.
+	if not attempt.completion_receipt().is_empty() and FileAccess.file_exists(attempt._path):
+		var written := FileAccess.get_modified_time(attempt._path)
+		if written > latest_finished_write or (written == latest_finished_write and id > _chart_album_cover_id):
+			latest_finished_write = written
+			_chart_album_cover_id = id
+	return latest_finished_write
+
+
 func _open_chart_attempts() -> void:
 	if not _chart_catalog.is_empty():
 		return
@@ -726,19 +987,30 @@ func _open_chart_attempts() -> void:
 	_chart_catalog = catalog.data
 	var latest_finished_write := 0
 	for puzzle: Dictionary in _chart_catalog.puzzles.values():
-		var id := str(puzzle.id).trim_prefix("J").to_int()
-		var attempt := ChartAttempt.new()
-		var path := chart_save_dir.path_join("j%02d.cfg" % id) if not chart_save_dir.is_empty() else ""
-		attempt.configure(puzzle, "jigsaw:%02d" % id, path)
-		attempt.verified_play_saved.connect(_record_home_play.bind(&"chart", id))
-		_chart_attempts[id] = attempt
-		# Older saves have no completion timestamp. Only a verified, finished
-		# board can supply a cold-start cover. Ignore later edits to unfinished replays.
-		if not attempt.completion_receipt().is_empty() and FileAccess.file_exists(attempt._path):
-			var written := FileAccess.get_modified_time(attempt._path)
-			if written > latest_finished_write or (written == latest_finished_write and id > _chart_album_cover_id):
-				latest_finished_write = written
-				_chart_album_cover_id = id
+		latest_finished_write = _open_chart_attempt(puzzle, latest_finished_write)
+
+
+func _wechat_open_chart_attempts() -> bool:
+	if not _chart_catalog.is_empty():
+		return true
+	var catalog := load(CHART_CATALOG) as JSON
+	if catalog == null:
+		return false
+	var catalog_data: Dictionary = catalog.data
+	if not await _next_load_slice():
+		return false
+	_chart_attempts.clear()
+	_chart_album_cover_id = 0
+	var latest_finished_write := 0
+	var slice_start := Time.get_ticks_usec()
+	for puzzle: Dictionary in catalog_data.puzzles.values():
+		latest_finished_write = _open_chart_attempt(puzzle, latest_finished_write)
+		if Time.get_ticks_usec() - slice_start >= PACKING_LOAD_SLICE_USEC:
+			if not await _next_load_slice():
+				return false
+			slice_start = Time.get_ticks_usec()
+	_chart_catalog = catalog_data
+	return true
 
 
 func _sync_chart_route() -> void:
@@ -767,6 +1039,7 @@ func _prepare_chart_album() -> void:
 		_chart_album.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		_chart_album.closed.connect(_close_chart_album)
 		_chart_album.level_requested.connect(_play_chart_from_album)
+		_chart_album.menu_requested.connect(_open_station_menu)
 	if is_instance_valid(_chart_board) and _chart_album.get_index() < _chart_board.get_index():
 		move_child(_chart_album, _chart_board.get_index())
 	elif _chart_album.get_index() > _settings.get_index():
@@ -774,33 +1047,112 @@ func _prepare_chart_album() -> void:
 	_chart_album.set_native_capsule(_native_capsule)
 	_chart_album.set_reduced_motion(reduced_motion)
 	_chart_album.configure(_chart_catalog, _station_route.confirmed_chart_levels())
-	_chart_album.fit(PortraitLayout.safe_area(size))
+	var safe := PortraitLayout.safe_area(size)
+	if _chart_album.visible:
+		_chart_album.fit(safe)
+	else:
+		_chart_album._safe = safe
+
+
+func _prewarm_chart_album() -> void:
+	while is_inside_tree() and _wechat_is_travelling():
+		await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	var route := _station_route
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_inside_tree() or not is_instance_valid(route) or route != _station_route \
+			or route.station_key != &"chart" or not route.is_visible_in_tree() or _chart_album != null:
+		return
+	_prepare_chart_album()
+	var album := _chart_album
+	var step := 0
+	while true:
+		await get_tree().process_frame
+		if not is_inside_tree() or not is_instance_valid(route) or route != _station_route \
+				or not is_instance_valid(album) or album != _chart_album or album.visible \
+				or not route.is_visible_in_tree():
+			return
+		if not album.prewarm_step(step):
+			return
+		step += 1
 
 
 func _open_chart_album() -> void:
-	if not _board_visible(_station_route) or _station_route.station_key != &"chart":
+	if _wechat_is_travelling() or not _board_visible(_station_route) or _station_route.station_key != &"chart":
 		return
 	_play_home_click()
-	_prepare_chart_album()
-	_station_route.hide()
-	_chart_album.show_album()
-	_sync_home_activity()
+	_show_chart_collection(&"album")
 
 
 func _open_chart_keepsake(postcard: bool) -> void:
-	if not _board_visible(_chart_board) or _board_visible(_chart_album) or not _chart_board.motion.settled:
+	if _wechat_is_travelling() or not _board_visible(_chart_board) or _board_visible(_chart_album) or not _chart_board.motion.settled:
 		return
 	if _chart_attempt.completion_receipt().is_empty():
 		return
-	var id := str(_chart_attempt.puzzle.id).trim_prefix("J").to_int()
-	_prepare_chart_album()
-	_chart_board.hide()
-	_chart_board_covered = true
-	if postcard:
-		_chart_album.show_postcard_from_result(id)
+	_show_chart_collection(&"postcard" if postcard else &"preview")
+
+
+func _show_chart_collection(page: StringName) -> void:
+	var cold := WechatPlatform.is_wechat() and _chart_album == null
+	if cold:
+		var route := _station_route
+		var origin := route if page == &"album" else _chart_board
+		if not await _wechat_begin_travel("正在前往 · 航线画册") or not await _wait_until_ready():
+			return
+		var prepared := await _wechat_prepare_chart_album(route)
+		if not prepared or not _board_visible(origin) or origin.is_queued_for_deletion():
+			await _wechat_finish_travel("chart:cancelled")
+			return
 	else:
-		_chart_album.show_preview(id, &"result")
+		_prepare_chart_album()
+	if page == &"album":
+		_station_route.hide()
+		_chart_album.show_album()
+	else:
+		var id := str(_chart_attempt.puzzle.id).trim_prefix("J").to_int()
+		_chart_board.hide()
+		_chart_board.release_picture_references()
+		_chart_board_covered = true
+		if page == &"postcard":
+			_chart_album.show_postcard_from_result(id)
+		else:
+			_chart_album.show_preview(id, &"result")
 	_sync_home_activity()
+	if cold:
+		await _wechat_finish_travel("chart:" + str(page))
+
+
+func _wechat_prepare_chart_album(route: Control) -> bool:
+	if not is_instance_valid(route) or route != _station_route or _wechat_transition.cancelled:
+		return false
+	var started := Time.get_ticks_msec()
+	var retained: Array[Resource] = []
+	var reads := {}
+	var scripts: Array[String] = ["res://scenes/star-chart-puzzle/chart_art.gd",
+		"res://scenes/star-chart-puzzle/chart_wallpaper_mount.gd",
+		"res://scenes/star-chart-puzzle/chart_wallpaper.gd", CHART_ALBUM]
+	if not await _wechat_retain_resources(scripts, retained, reads) or not is_instance_valid(route) \
+			or route != _station_route or route.is_queued_for_deletion():
+		return false
+	_wechat_transition.mark_target_loading()
+	var setup := Time.get_ticks_msec()
+	_prepare_chart_album()
+	var setup_ms := Time.get_ticks_msec() - setup
+	var steps: Array[int] = []
+	while true:
+		if not await _next_load_slice() or not is_instance_valid(route) or route != _station_route \
+				or route.is_queued_for_deletion() or not is_instance_valid(_chart_album):
+			return false
+		var at := Time.get_ticks_msec()
+		var more: bool = _chart_album.prewarm_step(steps.size())
+		steps.append(Time.get_ticks_msec() - at)
+		if not more:
+			break
+	WechatPlatform.report("chart_album_prepare", {"reads": reads, "setupMs": setup_ms,
+		"stepsMs": steps, "durationMs": Time.get_ticks_msec() - started})
+	return true
 
 
 func _play_chart_from_album(id: int) -> void:
@@ -816,6 +1168,7 @@ func _close_chart_album() -> void:
 	if _chart_board_covered:
 		if is_instance_valid(_chart_board):
 			_chart_board.show()
+			_chart_board.restore_picture()
 		_chart_board_covered = false
 	elif not _board_visible(_chart_board):
 		_station_route.show()
@@ -853,13 +1206,13 @@ func _open_chart_board(id: int) -> bool:
 	if is_instance_valid(_chart_album):
 		_chart_album.hide()
 	_station_route.hide()
+	_chart_board._effective = PortraitLayout.safe_area(size)
+	_chart_board.native_capsule = _native_capsule
 	_chart_board.set_reduced_motion(reduced_motion)
 	_chart_board.set_sound_enabled(_preferences.enabled(&"sound"))
 	_chart_board.begin(_chart_attempt, _chart_catalog.get("finishMarks", {}),
 		_chart_attempts[1].persisted_clear and _chart_attempts[2].persisted_clear)
 	_chart_board.set_album_origin(_chart_from_album)
-	_chart_board.fit(PortraitLayout.safe_area(size))
-	_chart_board.set_native_capsule(_native_capsule)
 	_chart_board.show()
 	_sync_home_activity()
 	if WechatPlatform.is_wechat():
@@ -868,6 +1221,7 @@ func _open_chart_board(id: int) -> bool:
 
 
 func _return_to_chart_route(receipt: Dictionary, advance := false) -> void:
+	var started := Time.get_ticks_usec()
 	WechatPlatform.flush_saves()
 	if not _board_visible(_chart_board) or _board_visible(_chart_album) or _station_route == null:
 		return
@@ -883,7 +1237,17 @@ func _return_to_chart_route(receipt: Dictionary, advance := false) -> void:
 		_chart_album_cover_id = str(_chart_attempt.puzzle.id).trim_prefix("J").to_int()
 	_sync_chart_route()
 	if advance and _open_following_station_level(receipt):
+		if WechatPlatform.is_wechat():
+			var opened := Time.get_ticks_usec()
+			var current := _chart_attempt
+			if DisplayServer.get_name() != "headless":
+				await RenderingServer.frame_post_draw
+			if current == _chart_attempt and _board_visible(_chart_board):
+				WechatPlatform.report("chart_next_painted", {"level": current.puzzle.id,
+					"openMs": (opened - started) / 1000.0,
+					"firstFrameMs": (Time.get_ticks_usec() - started) / 1000.0})
 		return
+	_chart_board.release_picture_references()
 	_chart_board.hide()
 	var return_to_album := _chart_from_album and not advance
 	_chart_from_album = false
@@ -899,28 +1263,74 @@ func _return_to_chart_route(receipt: Dictionary, advance := false) -> void:
 		chart_returned.emit(receipt)
 
 
-func _sync_signal_route() -> void:
+func _open_signal_attempt(id: int) -> SignalAttempt:
+	if not _signal_attempts.has(id):
+		_signal_map_progress.erase(id)
+		var opened: SignalAttempt = SignalAttempt.open(signal_save_path, id)
+		opened.verified_play_saved.connect(_record_home_play.bind(&"signal", id))
+		_signal_attempts[id] = opened
+	return _signal_attempts[id]
+
+
+func _scan_signal_attempt(id: int, from_home := false) -> void:
+	# A missing file is only a map observation. Keep live attempts (including
+	# unconfirmed writes), and let open() validate even a zero-byte file.
+	var check_summary := from_home or _signal_map_progress.has(id)
+	_signal_map_progress.erase(id)
+	if _signal_attempts.has(id) or signal_save_path.is_empty():
+		return
+	var path: String = SignalAttempt.save_path(signal_save_path, id)
+	if check_summary and _journey != null:
+		var known := _journey.map_progress(&"signal", id, path)
+		if not known.is_empty():
+			_signal_map_progress[id] = known
+			return
+	if FileAccess.file_exists(path):
+		_open_signal_attempt(id)
+
+
+func _sync_signal_route(scan_files := true) -> void:
 	if _station_route == null or _station_route.station_key != &"signal":
 		return
 	var cleared := PackedInt32Array()
 	var resume_id := 0
-	for id in range(1, SignalAttempt.levels().size() + 1):
-		if not _signal_attempts.has(id):
-			var opened: SignalAttempt = SignalAttempt.open(signal_save_path, id)
-			opened.verified_play_saved.connect(_record_home_play.bind(&"signal", id))
-			_signal_attempts[id] = opened
-		var attempt: SignalAttempt = _signal_attempts[id]
-		if attempt.persisted_clear:
+	for id in range(1, _station_route.level_count() + 1):
+		if scan_files:
+			_scan_signal_attempt(id)
+		var attempt: SignalAttempt = _signal_attempts.get(id)
+		var known: Dictionary = _signal_map_progress.get(id, {})
+		var complete: bool = attempt.persisted_clear if attempt != null else known.get("cleared", false)
+		if complete:
 			cleared.append(id)
-		elif attempt.started and resume_id == 0:
+		elif resume_id == 0 and (attempt.started if attempt != null else known.get("started", false)):
 			resume_id = id
 	_station_route.set_progress(cleared, resume_id)
 
 
-func _open_signal_board(id: int) -> bool:
-	if not _signal_attempts.has(id):
+func _wechat_open_signal_attempts() -> bool:
+	var count: int = SignalAttempt.level_count()
+	if not await _next_load_slice():
 		return false
-	var attempt: SignalAttempt = _signal_attempts[id]
+	var slice_start := Time.get_ticks_usec()
+	for id in range(1, count + 1):
+		_scan_signal_attempt(id, true)
+		if Time.get_ticks_usec() - slice_start >= PACKING_LOAD_SLICE_USEC:
+			if not await _next_load_slice():
+				return false
+			slice_start = Time.get_ticks_usec()
+	return true
+
+
+func _open_signal_board(id: int) -> bool:
+	if _station_route == null or _station_route.station_key != &"signal" or id < 1 or id > _station_route.level_count():
+		return false
+	# A prerequisite can change after the map was painted. Check it before
+	# opening a replay (which may write) or adopting the next board.
+	if not _signal_map_progress.is_empty():
+		_sync_signal_route()
+		if _station_route.level_state(id) not in [&"current", &"complete"]:
+			return false
+	var attempt := _open_signal_attempt(id)
 	if _signal_board == null:
 		var scene := load(SIGNAL_BOARD) as PackedScene
 		if scene == null:
@@ -932,12 +1342,13 @@ func _open_signal_board(id: int) -> bool:
 		_signal_board.continue_requested.connect(_return_to_signal_route.bind(true))
 		_signal_board.ui_click_requested.connect(_play_home_click)
 		_signal_board.menu_requested.connect(_open_station_menu)
-		_signal_board.progress_changed.connect(_sync_signal_route)
+		_signal_board.progress_changed.connect(_sync_signal_route.bind(false))
 	if attempt.receipt_consumed and not attempt.letter_pending and attempt.inspect().ok:
 		attempt.restart()
 	_station_route.hide()
 	_signal_board.set_sound_enabled(_preferences.enabled(&"sound"))
 	_signal_board.set_reduced_motion(reduced_motion)
+	_signal_board.set_native_capsule(_native_capsule)
 	_signal_board.begin(attempt)
 	_signal_board.fit(PortraitLayout.safe_area(size))
 	_sync_home_activity()
@@ -948,6 +1359,8 @@ func _open_signal_board(id: int) -> bool:
 
 func _return_to_signal_route(receipt: Dictionary, advance := false) -> void:
 	if not _board_visible(_signal_board) or _station_route == null or _station_route.station_key != &"signal":
+		return
+	if _signal_board.is_level_handoff_active():
 		return
 	WechatPlatform.flush_saves()
 	var attempt: SignalAttempt = _signal_board.attempt
@@ -961,11 +1374,34 @@ func _return_to_signal_route(receipt: Dictionary, advance := false) -> void:
 			_signal_board.receipt_save_failed()
 			return
 	_sync_signal_route()
-	if advance and _open_following_station_level(receipt):
-		return
+	if advance:
+		var next: int = _signal_board.next_level()
+		if next > 0 and _station_route.level_state(next) in [&"current", &"complete"]:
+			var target := _open_signal_attempt(next)
+			var open_next := _finish_signal_handoff.bind(_signal_board, _station_route, attempt, target, receipt)
+			if _signal_board.start_level_handoff(target, open_next):
+				return
+	_show_signal_route_after_result(receipt)
+
+
+func _finish_signal_handoff(board: Control, route: Control, previous: SignalAttempt,
+		target: SignalAttempt, receipt: Dictionary) -> bool:
+	if board != _signal_board or route != _station_route or not _board_visible(board) \
+			or board.attempt != previous or not is_instance_valid(route) or route.station_key != &"signal":
+		return false
+	# Opening a replay can restart it. Check the exact session before any write.
+	var next: int = board.next_level()
+	if _signal_attempts.get(next) == target and _enter_station_level(next):
+		return true
+	_show_signal_route_after_result(receipt)
+	return false
+
+
+func _show_signal_route_after_result(receipt: Dictionary) -> void:
 	_signal_board.hide()
 	_station_route.show()
 	_sync_home_activity()
+	_signal_board.release_cache_viewports(false)
 	if receipt.get("firstClear", false):
 		_station_route.focus_current()
 		_station_route.celebrate_signal_return(receipt)
@@ -989,10 +1425,11 @@ func _open_packing() -> bool:
 		_packing_route.level_activated.connect(_on_route_level_activated)
 		_packing_route.level_requested.connect(_show_packing_level)
 		_packing_route.menu_requested.connect(_open_packing_menu)
-		var progress := PackingAttempt.read_progress(packing_save_path)
+		var progress: Dictionary = PackingAttempt.read_progress(packing_save_path)
 		_packing_cleared = progress.cleared
 		_packing_resume_id = progress.resume_id
 		_update_packing_progress()
+		_packing_route.set_native_capsule(_native_capsule)
 	_place_packing(PortraitLayout.safe_area(size))
 	_on_packing = true
 	_stage.hide()
@@ -1002,32 +1439,237 @@ func _open_packing() -> bool:
 
 
 func _wechat_enter_packing_route() -> bool:
-	# map.tres references its entire painted tile and its decoration layers.
-	# Read them across frames while the cover is up, then let the real map
-	# resolve the same cached resources during construction.
-	var paths: Array[String] = []
+	# Resolve the scene's script chain separately from its painted layers.
+	# Retain these only until the actual route has taken ownership.
+	var paths: Array[String] = [HomeJourney.ATTEMPT_PATHS[&"packing"],
+		"res://scenes/route/route_map.gd", "res://scenes/packing/packing_route.gd"]
 	var known := {}
 	_wechat_motion_dependencies("res://assets/packing-route/map.tres", known, paths)
 	_wechat_motion_dependencies(PACKING_ROUTE, known, paths)
+	var rails := "res://wechat/packing-route-rails.png"
+	if ResourceLoader.exists(rails):
+		paths.append(rails)
+	paths.append("res://assets/packing-route/map.tres")
+	paths.append(PACKING_ROUTE)
 	var retained: Array[Resource] = []
 	var slice_start := Time.get_ticks_usec()
 	var total_us := 0
 	var longest_us := 0
+	var reads := {}
+	var texture_count := 0
+	var max_slice := 0
 	for path in paths:
 		var at := Time.get_ticks_usec()
-		retained.append(load(path))
+		var resource := load(path)
+		if resource == null:
+			return false
+		retained.append(resource)
 		var elapsed := Time.get_ticks_usec() - at
-		total_us += elapsed
-		longest_us = maxi(longest_us, elapsed)
-		if Time.get_ticks_usec() - slice_start >= PACKING_LOAD_SLICE_USEC:
-			if not await _wechat_next_frame() or not await _wechat_wait_until_ready():
+		reads[path.get_file()] = elapsed / 1000.0
+		if resource is Texture2D:
+			texture_count += 1
+			total_us += elapsed
+			longest_us = maxi(longest_us, elapsed)
+		var slice_us := Time.get_ticks_usec() - slice_start
+		max_slice = maxi(max_slice, slice_us)
+		if slice_us >= (ROUTE_TEXTURE_SLICE_USEC if resource is Texture2D else PACKING_LOAD_SLICE_USEC):
+			if not await _next_load_slice():
 				return false
 			slice_start = Time.get_ticks_usec()
 	var setup_at := Time.get_ticks_msec()
 	var opened := _enter_station(&"packing")
 	WechatPlatform.report("packing_route_prepare", {"reads": paths.size(), "textureMs": total_us / 1000.0,
+		"attemptMs": reads["packing_attempt.gd"], "resources": reads, "textures": texture_count,
+		"maxSliceMs": max_slice / 1000.0,
 		"maxReadMs": longest_us / 1000.0, "setupMs": Time.get_ticks_msec() - setup_at})
 	return opened
+
+
+func _wechat_station_route_paths(route: StringName) -> Array[String]:
+	var catalog_path := "res://assets/stations/%s.tres" % route
+	var paths: Array[String] = [HomeJourney.ATTEMPT_PATHS[route]]
+	var known := {}
+	_wechat_motion_dependencies(STATION_ROUTE, known, paths)
+	_wechat_motion_dependencies(catalog_path, known, paths)
+	paths.append(STATION_ROUTE)
+	paths.append(catalog_path)
+	return paths
+
+
+# Order the expensive preload() leaves before their consumers. Keep paths
+# dynamic: a board must never pull its station pack into the startup scene.
+func _wechat_board_scripts(station: StringName) -> Array[String]:
+	var scripts: Array[String] = ["res://shared/gesture_paint.gd"]
+	if station == &"packing":
+		scripts.append_array(["res://scenes/packing/packing_board_art.gd", "res://scenes/packing/packing_gesture_paint.gd"])
+		scripts.append_array(["res://scenes/packing/packing_takeoff_art.gd", "res://scenes/packing/packing_board.gd"])
+		return scripts
+	scripts.append("res://scenes/packing/packing_hint_channel.gd")
+	match station:
+		&"convoy":
+			scripts.append_array(["res://scenes/starport-convoy/convoy_paint.gd", "res://scenes/starport-convoy/convoy_ceremony.gd",
+				"res://scenes/starport-convoy/convoy_gesture_paint.gd", "res://scenes/starport-convoy/convoy_obstruction.gd",
+				"res://scenes/starport-convoy/convoy_board.gd"])
+		&"signal":
+			scripts.append_array(["res://scenes/star-letter-weaving/signal_board_art.gd", "res://scenes/star-letter-weaving/signal_read_ceremony.gd",
+				"res://scenes/star-letter-weaving/signal_board_cache.gd", "res://scenes/star-letter-weaving/signal_level_handoff.gd",
+				"res://scenes/star-letter-weaving/signal_gesture_paint.gd",
+				"res://scenes/star-letter-weaving/signal_board_view.gd",
+				"res://scenes/star-letter-weaving/signal_board.gd"])
+		&"chart":
+			scripts.append_array(["res://scenes/star-chart-puzzle/chart_art.gd", "res://scenes/star-chart-puzzle/chart_wallpaper_mount.gd",
+				"res://scenes/star-chart-puzzle/chart_board_paint.gd", "res://scenes/star-chart-puzzle/chart_ceremony.gd",
+				"res://scenes/star-chart-puzzle/chart_gesture_paint.gd", "res://scenes/star-chart-puzzle/chart_board.gd"])
+		_:
+			return []
+	return scripts
+
+
+func _wechat_station_board_paths(station: StringName, id: int) -> Array[String]:
+	var scene_path := ""
+	if (station == &"chart" and is_instance_valid(_chart_board)) or (station == &"signal" and is_instance_valid(_signal_board)) \
+			or (station == &"bridge" and is_instance_valid(_bridge_board)) or (station == &"convoy" and is_instance_valid(_convoy_board)):
+		return []
+	var candidates: Array[String] = []
+	if station == &"chart":
+		scene_path = CHART_BOARD
+		for key in ["observatory_desk_clean", "chart_empty_well", "chart_brass_frame", "goal_paper_card",
+			"tray_linen_inlay", "tray_box_frame", "tray_plaque_brass", "lamp_body", "desk_lamp_glow", "lamp_wick",
+			"paper_small_button", "return_teal_idle", "rotate_enamel_idle", "rotate_enamel_pressed"]:
+			candidates.append("res://assets/chart-play/" + key + ".png")
+	elif station == &"signal":
+		scene_path = SIGNAL_BOARD
+		candidates.assign(["res://assets/signal-play/envelope-emblem.jpg", "res://assets/signal-play/read-night-stars.jpg"])
+		for key in ["workbench_clean", "signal_card_face", "symbol-0-moon", "symbol-1-sun", "symbol-2-star",
+			"symbol-3-waves", "symbol-4-leaf", "symbol-5-diamond", "tool-undo", "tool-hint", "tool-read"]:
+			candidates.append("res://assets/signal-play/" + key + ".png")
+	elif station == &"bridge":
+		scene_path = BRIDGE_BOARD
+		for key in ["bridge_canyon_workshop", "canal_water_shimmer", "bridge_lantern_glow", "bridge_emblem",
+			"bridge_pass_seal", "bridge_skiff_iso", "bridge_steam_puff", "feedback_paper", "observation_rail", "observation_thumb"]:
+			candidates.append("res://assets/bridge-play/" + key + ".png")
+		for key in ["goal_paper_card", "tray_box_frame", "tray_linen_inlay", "tray_plaque_brass", "paper_small_button",
+			"return_teal_idle", "return_teal_pressed", "chart_star_glow", "chart_sparkle", "chart_sheen_sweep"]:
+			candidates.append("res://assets/chart-play/" + key + ".png")
+		for key in ["leather-base", "leather-tool", "leather-tool-pressed", "leather-tool-disabled", "tool-undo", "tool-hint"]:
+			candidates.append("res://assets/signal-play/" + key + ".png")
+	elif station == &"convoy":
+		scene_path = CONVOY_BOARD
+		for key in ["convoy_yard_workshop@2x", "convoy_water_shimmer@2x", "convoy_lantern_glow@2x",
+			"convoy_board_stone@2x", "convoy_crate@2x", "convoy_exit_gate@2x"]:
+			candidates.append("res://assets/convoy-play/" + key + ".png")
+		for identity in ["mint", "coral", "nebula"]:
+			candidates.append("res://assets/convoy-play/convoy_cart_%s@2x.png" % identity)
+		candidates.assign(candidates + [
+			"res://assets/chart-play/goal_paper_card.png", "res://assets/chart-play/return_teal_idle.png",
+			"res://assets/signal-play/leather-base.png", "res://assets/signal-play/leather-tool-disabled.png",
+			"res://assets/signal-play/tool-undo.png", "res://assets/signal-play/tool-hint.png"])
+		# Normal entry keeps no result sprites. A pending receipt goes directly
+		# to the ceremony, so keep its reads under the travel cover.
+		var attempt: ConvoyAttempt = _convoy_attempts.get(id)
+		if (attempt != null and attempt.completed and not attempt.receipt_consumed) or _convoy_released_progress.has(id):
+			candidates.append_array(["res://assets/convoy-play/convoy_dispatch_track@2x.png",
+				"res://assets/convoy-play/convoy_dispatch_seal@2x.png", "res://assets/chart-play/chart_star_glow.png",
+				"res://assets/chart-play/chart_sparkle.png", "res://assets/bridge-play/bridge_steam_puff.png"])
+			for identity in ["mint", "coral", "nebula"]:
+				candidates.append("res://assets/convoy-play/convoy_cart_%s_happy@2x.png" % identity)
+	else:
+		return []
+	var paths: Array[String] = []
+	var known := {}
+	_wechat_motion_dependencies(scene_path, known, paths)
+	for path: String in candidates:
+		if not known.has(path) and ResourceLoader.exists(path):
+			known[path] = true
+			paths.append(path)
+	paths.append_array(_wechat_board_scripts(station))
+	paths.append(scene_path)
+	return paths
+
+
+# The caller keeps the resources alive until the route or board takes over.
+# An already warm board has no paths, which is a successful preparation.
+func _wechat_retain_resources(paths: Array[String], retained: Array[Resource], reads: Dictionary) -> bool:
+	var slice_start := Time.get_ticks_usec()
+	for path: String in paths:
+		if _wechat_transition.cancelled:
+			return false
+		var started := Time.get_ticks_msec()
+		var resource := load(path)
+		var duration := Time.get_ticks_msec() - started
+		if path.get_extension() in ["gd", "tscn", "tres"]:
+			reads[path.get_file()] = duration
+		else:
+			reads["textureMs"] = int(reads.get("textureMs", 0)) + duration
+			reads["maxTextureMs"] = maxi(int(reads.get("maxTextureMs", 0)), duration)
+		if resource != null:
+			retained.append(resource)
+		elif path.ends_with(".gd") or path.ends_with(".tscn"):
+			return false
+		if Time.get_ticks_usec() - slice_start >= PACKING_LOAD_SLICE_USEC:
+			if not await _next_load_slice():
+				return false
+			slice_start = Time.get_ticks_usec()
+	return not _wechat_transition.cancelled
+
+
+func _wechat_prepare_station_board(station: StringName, id: int, retained: Array[Resource], reads: Dictionary) -> bool:
+	if not await _wechat_retain_resources(_wechat_station_board_paths(station, id), retained, reads):
+		return false
+	if station == &"chart" and _chart_attempts.has(id):
+		var puzzle: Dictionary = _chart_attempts[id].puzzle
+		var picture_path := "res://assets/chart-play/" + str(puzzle.get("image", ""))
+		if not puzzle.is_empty() and ResourceLoader.exists(picture_path):
+			if not await _next_load_slice() or _wechat_transition.cancelled:
+				return false
+			var started := Time.get_ticks_msec()
+			retained.append(load(picture_path))
+			reads["pictureMs"] = Time.get_ticks_msec() - started
+			return await _next_load_slice() and not _wechat_transition.cancelled
+	return true
+
+
+func _wechat_enter_station_route(route: StringName) -> bool:
+	var retained: Array[Resource] = []
+	var reads := {}
+	var started := Time.get_ticks_msec()
+	if not await _wechat_retain_resources(_wechat_station_route_paths(route), retained, reads):
+		return false
+	var loaded := Time.get_ticks_msec()
+	if route == &"chart":
+		if not await _wechat_open_chart_attempts():
+			return false
+		if _chart_album_cover_id > 0:
+			# Decode the visible keepsake cover in its own covered frame. The route
+			# retains the same cached resource when _refresh_album_cover() runs.
+			if not await _next_load_slice():
+				return false
+			var puzzle: Dictionary = _chart_catalog.puzzles.get("J%02d" % _chart_album_cover_id, {})
+			if not puzzle.is_empty():
+				retained.append(load("res://assets/chart-play/" + str(puzzle.image)))
+				if not await _next_load_slice():
+					return false
+	if route == &"signal":
+		if not await _wechat_open_signal_attempts():
+			return false
+	if route == &"bridge":
+		if not await _wechat_open_bridge_attempts():
+			return false
+	if route == &"convoy":
+		if not await _wechat_open_convoy_attempts():
+			return false
+	var prepared := Time.get_ticks_msec()
+	var entered := _enter_station(route, route in [&"convoy", &"signal"])
+	var timing := {"station": str(route), "reads": reads, "loadMs": loaded - started,
+		"progressMs": prepared - loaded, "setupMs": Time.get_ticks_msec() - prepared, "entered": entered}
+	if route == &"convoy":
+		timing.liveAttempts = _convoy_attempts.size()
+		timing.mapSummaries = _convoy_released_progress.size()
+	elif route == &"signal":
+		timing.liveAttempts = _signal_attempts.size()
+		timing.mapSummaries = _signal_map_progress.size()
+	WechatPlatform.report("station_route_prepare", timing)
+	return entered
 
 
 func _place_packing(safe: Rect2) -> void:
@@ -1038,8 +1680,7 @@ func _place_packing(safe: Rect2) -> void:
 
 
 func _route_unit(safe: Rect2) -> float:
-	var pixel := 1.0 / get_viewport().get_stretch_transform().get_scale().x
-	return maxf(pixel, safe.size.x / 390.0)
+	return NavKeys.route_unit(self, safe)
 
 
 func _leave_packing() -> void:
@@ -1076,12 +1717,12 @@ func _wechat_show_packing_level(id: int) -> void:
 	if not _board_visible(_packing_route) or _packing_route.level_state(id) not in [&"current", &"complete"]:
 		return
 	var route_id := _packing_route.get_instance_id()
-	if not await _wechat_begin_travel("正在进入 · 第 %d 关" % id) or not await _wechat_wait_until_ready():
+	if not await _wechat_begin_travel("正在进入 · 第 %d 关" % id) or not await _wait_until_ready():
 		return
 	var mounted := false
 	if not _wechat_transition.cancelled:
-		mounted = await WechatPlatform.mount(&"packing-board")
-	if not await _wechat_wait_until_ready():
+		mounted = await WechatPlatform.mount(&"packing-board", _wechat_transition)
+	if not await _wait_until_ready():
 		return
 	var cancelled: bool = _wechat_transition.cancelled
 	if mounted and not cancelled:
@@ -1119,15 +1760,17 @@ func _show_packing_board(id: int, replay: bool, continuing := false) -> void:
 			var reads := {}
 			var scene_ms := 0
 			var slice_start := Time.get_ticks_usec()
-			for path in ["res://scenes/packing/packing_board_art.gd", "res://scenes/packing/packing_gesture_paint.gd",
-					"res://scenes/packing/packing_takeoff_art.gd"]:
+			for path in _wechat_board_scripts(&"packing"):
 				var started := Time.get_ticks_msec()
-				dependencies.append(load(path))
+				var script := load(path)
+				if script == null:
+					return
+				dependencies.append(script)
 				var duration := Time.get_ticks_msec() - started
 				reads[path.get_file()] = duration
 				scene_ms += duration
 				if Time.get_ticks_usec() - slice_start >= PACKING_LOAD_SLICE_USEC:
-					if not await _wechat_next_frame() or not await _wechat_wait_until_ready() or not _wechat_packing_route_active(route_id):
+					if not await _next_load_slice() or not _wechat_packing_route_active(route_id):
 						return
 					slice_start = Time.get_ticks_usec()
 			var scene_at := Time.get_ticks_msec()
@@ -1135,7 +1778,13 @@ func _show_packing_board(id: int, replay: bool, continuing := false) -> void:
 			var remaining := Time.get_ticks_msec() - scene_at
 			reads["boardSceneMs"] = remaining
 			scene_ms += remaining
-			if scene == null or not await _wechat_next_frame() or not await _wechat_wait_until_ready() or not _wechat_packing_route_active(route_id):
+			# The controller already yielded on a cold load. Only give the
+			# remaining scene its own frame if it actually spent the budget.
+			if scene == null:
+				return
+			if Time.get_ticks_usec() - slice_start >= PACKING_LOAD_SLICE_USEC and not await _next_load_slice():
+				return
+			if not _wechat_packing_route_active(route_id):
 				return
 			var attach_at := Time.get_ticks_msec()
 			var board := scene.instantiate() as Control
@@ -1143,7 +1792,7 @@ func _show_packing_board(id: int, replay: bool, continuing := false) -> void:
 			add_child(board)
 			WechatPlatform.report("packing_scene_attach", {"sceneMs": scene_ms, "reads": reads,
 				"attachMs": Time.get_ticks_msec() - attach_at})
-			if not await _wechat_next_frame() or not _wechat_packing_route_active(route_id):
+			if not await _next_frame() or not _wechat_packing_route_active(route_id):
 				board.queue_free()
 				return
 			_packing_board = board
@@ -1159,10 +1808,13 @@ func _show_packing_board(id: int, replay: bool, continuing := false) -> void:
 		_packing_board.back_requested.connect(_return_to_packing_route)
 		_packing_board.continue_requested.connect(_continue_packing_level)
 		_packing_board.progress_changed.connect(_update_packing_progress)
+		_packing_board.set_native_capsule(_native_capsule)
+	var attempt_started := Time.get_ticks_usec()
 	var next_attempt := _packing_attempt
 	var begin_board := next_attempt == null or int(next_attempt.level.id) != id
 	if begin_board:
-		next_attempt = PackingAttempt.new(packing_save_path, id)
+		next_attempt = PackingAttempt.new(packing_save_path, id, null,
+			_packing_attempt if continuing and WechatPlatform.is_wechat() else null)
 		next_attempt.verified_play_saved.connect(_record_home_play.bind(&"packing", id))
 	if replay:
 		if next_attempt.is_full():
@@ -1170,37 +1822,49 @@ func _show_packing_board(id: int, replay: bool, continuing := false) -> void:
 			begin_board = true
 	if begin_board or fresh_view:
 		if WechatPlatform.is_wechat():
-			var warm_started := Time.get_ticks_msec()
+			var warm_started := Time.get_ticks_usec()
 			var atlas_hits: int = _packing_board.wechat_begin_fabric(next_attempt, continuing)
+			var pending: int = _packing_board.wechat_pending_fabric()
+			var queued := Time.get_ticks_usec()
 			var longest := 0
 			var yields := 0
+			# Never stack an expensive save validation and the first decode.
+			# An already warm board can still commit without an extra frame.
+			var split_start := pending > 0 and queued - attempt_started >= PACKING_LOAD_SLICE_USEC
+			if split_start:
+				if not await _next_load_slice() or not _wechat_packing_route_active(route_id, continuing):
+					return
+				yields += 1
 			var slice_start := Time.get_ticks_usec()
 			var longest_slice := 0
-			while true:
-				var step_at := Time.get_ticks_msec()
-				var ready: bool = _packing_board.wechat_step_fabric()
-				longest = maxi(longest, Time.get_ticks_msec() - step_at)
+			var ready := pending == 0
+			while not ready:
+				var step_at := Time.get_ticks_usec()
+				ready = _packing_board.wechat_step_fabric()
+				longest = maxi(longest, Time.get_ticks_usec() - step_at)
 				var slice_us := Time.get_ticks_usec() - slice_start
 				longest_slice = maxi(longest_slice, slice_us)
-				if ready:
-					break
-				if slice_us < PACKING_LOAD_SLICE_USEC:
+				if ready or slice_us < PACKING_LOAD_SLICE_USEC:
 					continue
 				yields += 1
-				if not await _wechat_next_frame() or not await _wechat_wait_until_ready() \
+				if not await _next_load_slice() \
 						or not _wechat_packing_route_active(route_id, continuing):
 					return
 				slice_start = Time.get_ticks_usec()
-			WechatPlatform.report("packing_orientation_warm", {"durationMs": Time.get_ticks_msec() - warm_started,
-				"maxStepMs": longest, "maxSliceMs": longest_slice / 1000.0, "reusedAtlases": atlas_hits, "yieldedFrames": yields})
-			if not await _wechat_wait_until_ready() or not _wechat_packing_route_active(route_id, continuing):
+			WechatPlatform.report("packing_orientation_warm", {"durationMs": (Time.get_ticks_usec() - warm_started) / 1000.0,
+				"attemptMs": (warm_started - attempt_started) / 1000.0, "queueMs": (queued - warm_started) / 1000.0,
+				"pendingAtlases": pending, "splitStart": split_start, "maxStepMs": longest / 1000.0,
+				"maxSliceMs": longest_slice / 1000.0, "reusedAtlases": atlas_hits, "yieldedFrames": yields})
+			if not await _wait_until_ready() or not _wechat_packing_route_active(route_id, continuing):
 				return
 		_packing_attempt = next_attempt
 		_packing_board.begin(_packing_attempt)
 		if WechatPlatform.is_wechat() and continuing:
 			# The old reduced-motion frame may still draw its partners while warming.
 			# Prune those atlases only after the board switches, without yielding.
-			_packing_board.wechat_begin_fabric(next_attempt)
+			var carried: int = _packing_board.wechat_commit_fabric()
+			if carried > 0:
+				WechatPlatform.report("packing_atlas_carried", {"level": id, "textureBytes": carried})
 		_place_packing(PortraitLayout.safe_area(size))
 	if replay:
 		_packing_board.show_replay_notice()
@@ -1238,14 +1902,18 @@ func _continue_packing_level() -> void:
 func _wechat_continue_packing_level(id: int) -> void:
 	var source := _packing_attempt
 	var route_id := _packing_route.get_instance_id()
-	var started := Time.get_ticks_msec()
+	var started := Time.get_ticks_usec()
 	# This station and board are already mounted. Keep the departed/faded frame
 	# visible while warming new partner poses; never insert a travel/loading page.
 	if not WechatPlatform.flush_saves():
 		WechatPlatform.report("packing_continue_save_failed", {"level": int(source.level.id)})
 		_packing_board.cancel_takeoff()
+		_packing_board.wechat_begin_fabric(source)
 		return
-	if not await _wechat_wait_until_ready():
+	var flush_us := Time.get_ticks_usec() - started
+	if flush_us >= PACKING_LOAD_SLICE_USEC and not await _next_load_slice():
+		return
+	if not await _wait_until_ready():
 		return
 	if _wechat_packing_route_active(route_id, true) and _packing_attempt == source:
 		await _show_packing_board(id, id in _packing_cleared, true)
@@ -1259,7 +1927,7 @@ func _wechat_continue_packing_level(id: int) -> void:
 	if not is_inside_tree() or is_queued_for_deletion():
 		return
 	WechatPlatform.report("packing_next_painted", {"level": id,
-		"durationMs": Time.get_ticks_msec() - started, "covered": false})
+		"durationMs": (Time.get_ticks_usec() - started) / 1000.0, "flushMs": flush_us / 1000.0, "covered": false})
 
 
 func _return_to_packing_route() -> void:
@@ -1291,7 +1959,7 @@ func _wechat_return_to_packing_route() -> void:
 		return
 	_wechat_transition.mark_target_loading()
 	WechatPlatform.flush_saves()
-	if not await _wechat_next_frame():
+	if not await _next_frame():
 		return
 	var completed := _packing_return
 	var level := int(_packing_attempt.level.id)
@@ -1303,9 +1971,9 @@ func _wechat_return_to_packing_route() -> void:
 	var parked_atlas_bytes: int = _packing_board.wechat_park_fabric()
 	_packing_board.queue_free()
 	_packing_board = null
-	if not await _wechat_next_frame():
+	if not await _next_frame():
 		return
-	if not await _wechat_next_frame():
+	if not await _next_frame():
 		return
 	_packing_route.show()
 	if completed == PackingReturn.NONE and auto_advanced:
@@ -1497,7 +2165,16 @@ func _exit_tree() -> void:
 		_wechat_transition.hide()
 		_wechat_transition.transitioning = false
 		get_tree().quit_on_go_back = _quit_from_home
-	elif _route_transition != null or _on_packing or _station_route != null:
+	elif _route_transition != null:
+		var retired := _route_transition
+		_route_transition = null
+		retired.cancel()
+		_shade.hide()
+		_shade.color.a = 0.0
+		get_tree().quit_on_go_back = _quit_from_home
+		# A detached Boot may be attached again without another _ready().
+		tree_entered.connect(_restore_route_input, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+	elif _on_packing or _station_route != null:
 		get_tree().quit_on_go_back = _quit_from_home
 	elif _modal_open:
 		get_tree().quit_on_go_back = _quit_on_back
@@ -1512,14 +2189,17 @@ func _apply_preferences() -> void:
 	if is_instance_valid(_home):
 		_home.set_reduced_feedback(reduced_motion)
 		if is_instance_valid(_home.motion):
-			if not reduced_motion and _home.motion.get_node_or_null("Sky") == null:
+			if (not reduced_motion and _home.motion.get_node_or_null("Sky") == null) or (not WechatPlatform.is_wechat() and reduced_motion and _home.motion.get_node_or_null("Sky") != null):
 				if WechatPlatform.is_wechat():
 					_drop_wechat_home_motion()
 					_load_wechat_motion.call_deferred(false)
 				else:
+					var elapsed: float = _home.motion.elapsed
+					_home.motion.get_parent().remove_child(_home.motion)
 					_home.motion.queue_free()
 					_home.motion = null
 					_attach_native_home_motion()
+					_home.motion.seek(elapsed)
 					_home.motion.start()
 					_sync_home_activity()
 			else:
@@ -1642,23 +2322,27 @@ func _sync_media_pause() -> void:
 	_orbit.stream_paused = suspended
 	if suspended:
 		_home_click.stop()
-	for tween in [_route_transition, _music_fade]:
-		if tween == null:
-			continue
+	if _route_transition != null:
+		_route_transition.suspend(suspended)
+	if _music_fade != null and _music_fade.is_valid():
 		if suspended:
-			tween.pause()
+			_music_fade.pause()
 		else:
-			tween.play()
+			_music_fade.play()
 
 
 func _record_home_play(station: StringName, level: int) -> void:
 	if _journey == null:
 		return
+	# A suspended scan must never publish an older view after this save.
+	_journey_scan_tokens[station] = int(_journey_scan_tokens.get(station, 0)) + 1
 	_journey.record_play(station, level)
 	var attempt := _home_attempt(station, level)
 	if attempt == null:
 		_journey_dirty[station] = true
 	else:
+		if _journey_pending.has(station) and _journey_pending[station].level != level:
+			_journey_dirty[station] = true
 		# Home is covered while a board is open. Merge the latest state on return,
 		# so an intervening Undo is reflected without rescanning the other 29 saves.
 		_journey_pending[station] = {"level": level, "attempt": attempt}
@@ -1680,21 +2364,28 @@ func _home_attempt(station: StringName, level: int) -> RefCounted:
 
 
 func _scan_home_journey() -> void:
+	var wait_frame := true
 	for station: StringName in HomeJourney.STATIONS:
-		await get_tree().process_frame
-		while is_inside_tree() and (_paused or not _focused):
+		if wait_frame:
 			await get_tree().process_frame
-		if not is_inside_tree():
+		while is_inside_tree() and (_paused or not _focused or _modal_open or _on_packing or _station_route != null or _route_transition != null or _wechat_is_travelling()):
+			await get_tree().process_frame
+		if not is_inside_tree() or is_queued_for_deletion():
 			return
+		var frame := Engine.get_process_frames()
 		if not _journey_summaries.has(station):
-			_refresh_journey_station(station)
+			await _scan_journey_station(station)
+		# A sliced scan already yielded after its final expensive record.
+		# Start the next catalog now, instead of stacking the last station
+		# against the motion scene attach. Keep cheap scans one per frame.
+		wait_frame = not WechatPlatform.is_wechat() or frame == Engine.get_process_frames()
 
 
 func _refresh_journey_station(station: StringName) -> void:
 	if _journey == null:
 		return
-	var dirty := _journey_dirty.erase(station)
-	if _journey_summaries.has(station) and not dirty:
+	# Only a published full scan can clear a multi-level invalidation.
+	if _journey_summaries.has(station) and not _journey_dirty.has(station):
 		if _journey_pending.has(station):
 			var pending: Dictionary = _journey_pending[station]
 			_journey_pending.erase(station)
@@ -1707,14 +2398,65 @@ func _refresh_journey_station(station: StringName) -> void:
 				_journey_dirty[station] = true
 		if not _journey_dirty.has(station):
 			return
+	_scan_journey_station(station)
+
+
+func _scan_journey_station(station: StringName) -> void:
+	if _journey == null:
+		return
+	var token := int(_journey_scan_tokens.get(station, 0)) + 1
+	_journey_scan_tokens[station] = token
 	var paths := {
 		&"packing": packing_save_path, &"signal": signal_save_path, &"chart": chart_save_dir,
 		&"bridge": bridge_save_path, &"convoy": convoy_save_path,
 	}
+	var started := Time.get_ticks_usec()
+	var slice := {"start": started, "active": 0, "begin": -1, "peak": 0, "yields": 0}
+	var timing := {}
+	var summary := await _journey.scan_current_sliced(station, paths[station],
+		_journey_scan_checkpoint.bind(station, token, slice), timing)
+	if summary.is_empty() or not is_inside_tree() or is_queued_for_deletion() or _journey_scan_tokens.get(station) != token:
+		return
 	_journey_pending.erase(station)
-	_journey_summaries[station] = _journey.scan_current(station, paths[station])
+	_journey_dirty.erase(station)
+	_journey_summaries[station] = summary
 	var journey := _journey.resolve(_journey_summaries)
 	_home.set_journey(journey.stations, journey.recommended)
+	if WechatPlatform.is_wechat():
+		var now := Time.get_ticks_usec()
+		var last := now - int(slice.start)
+		timing.merge({"station": str(station), "durationMs": (now - started) / 1000.0,
+			"beginMs": int(slice.begin) / 1000.0, "activeMs": (int(slice.active) + last) / 1000.0,
+			"maxSliceMs": maxi(slice.peak, last) / 1000.0, "yieldedFrames": slice.yields})
+		WechatPlatform.report("home_journey_scan", timing)
+
+
+func _journey_scan_checkpoint(station: StringName, token: int, slice: Dictionary) -> bool:
+	if not is_inside_tree() or is_queued_for_deletion() or _journey_scan_tokens.get(station) != token:
+		return false
+	var elapsed := Time.get_ticks_usec() - int(slice.start)
+	if slice.begin < 0:
+		slice.begin = elapsed
+	if elapsed >= PACKING_LOAD_SLICE_USEC:
+		slice.active += elapsed
+		slice.peak = maxi(slice.peak, elapsed)
+		slice.yields += 1
+		# Defer at most one upload per station, even when the first expensive
+		# read follows a cheap catalog lookup.
+		if slice.yields == 1:
+			_journey_busy_frame = Engine.get_process_frames()
+		await get_tree().process_frame
+		if not is_inside_tree() or is_queued_for_deletion():
+			return false
+		# Pausing retains the next unread record; a save or a newer scan cancels it.
+		while _paused or not _focused or _modal_open or _on_packing or _station_route != null or _route_transition != null or _wechat_is_travelling():
+			if _journey_scan_tokens.get(station) != token:
+				return false
+			await get_tree().process_frame
+			if not is_inside_tree() or is_queued_for_deletion():
+				return false
+		slice.start = Time.get_ticks_usec()
+	return _journey_scan_tokens.get(station) == token
 
 
 func _show_home() -> void:
@@ -1790,12 +2532,15 @@ func _wechat_return_home(close_station: Callable) -> void:
 		return
 	_wechat_transition.mark_target_loading()
 	WechatPlatform.flush_saves()
-	if not await _wechat_next_frame():
+	if not await _next_frame():
 		return
 	close_station.call()
-	if not await _wechat_next_frame():
+	if _convoy_release_pending:
+		# Keep the existing travel cover supplying frames until cleanup settles.
+		await _release_convoy_attempts(_convoy_release_token, true)
+	if not await _next_frame():
 		return
-	if not await _wechat_next_frame():
+	if not await _next_frame():
 		return
 	await _load_wechat_motion(false, true)
 	if not await _wechat_finish_travel("return:home"):
@@ -1810,6 +2555,7 @@ func _wechat_begin_travel(copy: String, cancellable := true) -> bool:
 		_wechat_transition.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		_wechat_transition.settings_requested.connect(_open_settings)
 		_wechat_transition.cancel_accepted.connect(_play_home_click)
+		_wechat_transition.set_native_capsule(_native_capsule)
 	_wechat_transition.begin(copy, reduced_motion, cancellable)
 	get_tree().quit_on_go_back = false
 	_sync_home_activity()
@@ -1819,9 +2565,19 @@ func _wechat_begin_travel(copy: String, cancellable := true) -> bool:
 	return true
 
 
-func _wechat_wait_until_ready() -> bool:
+# Both native convoy and WeChat yield at the end of a load slice. Do not
+# resume a retired request if Boot left and rejoined the tree in this frame.
+func _next_load_slice() -> bool:
+	var request := _route_transition
+	return await _next_frame() and request == _route_transition and await _wait_until_ready()
+
+
+func _wait_until_ready() -> bool:
+	var request := _route_transition
 	while is_inside_tree() and not is_queued_for_deletion() and (_modal_open or _paused or not _focused):
 		await get_tree().process_frame
+		if request != _route_transition:
+			return false
 	return is_inside_tree() and not is_queued_for_deletion()
 
 
@@ -1832,7 +2588,7 @@ func _wechat_finish_travel(destination: String) -> bool:
 	await _wechat_transition.finish(reduced_motion)
 	if not is_inside_tree() or is_queued_for_deletion():
 		return false
-	_finish_route_change(Callable())
+	_restore_route_input()
 	return true
 
 
@@ -1845,10 +2601,10 @@ func _wechat_next_paint() -> bool:
 		queue_redraw()
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
-	return await _wechat_next_frame()
+	return await _next_frame()
 
 
-func _wechat_next_frame() -> bool:
+func _next_frame() -> bool:
 	if not is_inside_tree() or is_queued_for_deletion():
 		return false
 	await get_tree().process_frame
@@ -1861,6 +2617,10 @@ func _drop_wechat_home_motion() -> void:
 		_home.motion.queue_free()
 		_home.motion = null
 	_home.motion_scene = null
+
+
+func _can_load_home_motion(allow_during_travel: bool) -> bool:
+	return await _wait_until_ready() and (allow_during_travel or not _wechat_is_travelling()) and not _on_packing and _station_route == null
 
 
 func _load_wechat_motion(initial := true, allow_during_travel := false) -> void:
@@ -1876,9 +2636,10 @@ func _load_wechat_motion(initial := true, allow_during_travel := false) -> void:
 			return
 		WechatPlatform.report("loading_to_home")
 		WechatPlatform.ready()
-	if not await _wechat_next_frame():
+	if not await _next_frame():
 		_wechat_motion_loading = false
 		return
+	var load_started := Time.get_ticks_usec()
 	var paths: Array[String] = []
 	var motion_path := _home_motion_path()
 	_wechat_motion_dependencies(motion_path, {}, paths)
@@ -1886,11 +2647,18 @@ func _load_wechat_motion(initial := true, allow_during_travel := false) -> void:
 	var read_us := 0
 	var slowest_us := 0
 	var slowest_path := ""
+	var batches := 0
+	var batch_size := 0
+	var batch_started := load_started
+	var scan_frames := 0
 	for path in paths:
-		if not await _wechat_wait_until_ready():
-			_wechat_motion_loading = false
-			return
-		if (not allow_during_travel and _wechat_is_travelling()) or _on_packing or _station_route != null:
+		while _journey_busy_frame == Engine.get_process_frames():
+			scan_frames += 1
+			if not await _next_frame():
+				_wechat_motion_loading = false
+				return
+			batch_started = Time.get_ticks_usec()
+		if not await _can_load_home_motion(allow_during_travel):
 			_wechat_motion_loading = false
 			return
 		var started := Time.get_ticks_usec()
@@ -1900,24 +2668,40 @@ func _load_wechat_motion(initial := true, allow_during_travel := false) -> void:
 		if elapsed_us > slowest_us:
 			slowest_us = elapsed_us
 			slowest_path = path
-		if not await _wechat_next_frame():
-			_wechat_motion_loading = false
-			return
-	_wechat_motion_loading = false
-	if (not allow_during_travel and _wechat_is_travelling()) or _on_packing or _station_route != null:
+		# Limit both synchronous reads and the uploads submitted together.
+		batch_size += 1
+		if batch_size == 2 or retained.size() == paths.size() or Time.get_ticks_usec() - batch_started >= PACKING_LOAD_SLICE_USEC:
+			batches += 1
+			if not await _next_frame():
+				_wechat_motion_loading = false
+				return
+			batch_size = 0
+			batch_started = Time.get_ticks_usec()
+	if not await _can_load_home_motion(allow_during_travel):
+		_wechat_motion_loading = false
 		return
 	var last := Time.get_ticks_usec()
-	_home.motion_scene = load(motion_path) as PackedScene
+	var scene := load(motion_path) as PackedScene
 	var scene_us := Time.get_ticks_usec() - last
 	read_us += scene_us
+	# Recheck navigation after yielding. A cancelled load must not publish a scene.
+	if scene_us >= PACKING_LOAD_SLICE_USEC and not await _next_frame():
+		_wechat_motion_loading = false
+		return
+	var can_attach := await _can_load_home_motion(allow_during_travel)
+	_wechat_motion_loading = false
+	if not can_attach:
+		return
 	var attach_started := Time.get_ticks_usec()
+	_home.motion_scene = scene
 	_home.prepare_motion(_stage, _backdrop, reduced_motion, meteor_seed)
 	_home.motion.start()
 	_sync_home_activity()
 	WechatPlatform.report("home_motion_attached", {"durationMs": read_us / 1000.0,
+		"wallMs": (Time.get_ticks_usec() - load_started) / 1000.0, "textures": paths.size(), "batches": batches, "scanFrames": scan_frames,
 		"sceneLoadMs": scene_us / 1000.0, "attachMs": (Time.get_ticks_usec() - attach_started) / 1000.0,
 		"slowestReadMs": slowest_us / 1000.0, "slowestResource": slowest_path})
-	if await _wechat_next_frame():
+	if await _next_frame():
 		WechatPlatform.scene_memory("home_motion")
 
 
@@ -1933,13 +2717,20 @@ func _wechat_motion_dependencies(path: String, visited: Dictionary, textures: Ar
 			textures.append(resource)
 
 
-func _release_wechat_station() -> void:
+func _release_wechat_station(station: StringName = &"") -> void:
+	if station == &"chart" and ResourceLoader.has_cached("res://scenes/star-chart-puzzle/chart_wallpaper_mount.gd"):
+		var mount := load("res://scenes/star-chart-puzzle/chart_wallpaper_mount.gd") as GDScript
+		mount.release_wechat_cache()
 	if not _wechat_packing_textures.is_empty():
 		var art := load("res://scenes/packing/packing_board_art.gd") as GDScript
 		art.release_wechat_fabric_cache()
 		var released := _wechat_packing_textures.size()
 		_wechat_packing_textures.clear()
 		WechatPlatform.report("packing_station_cache_released", {"textures": released})
+	if is_instance_valid(_signal_board):
+		_signal_board.release_cache_viewports(true)
+	if is_instance_valid(_convoy_board):
+		_convoy_board.release_cache_viewports(true)
 	for node: Control in [_packing_route, _packing_board, _signal_board, _chart_board, _bridge_board, _convoy_board, _station_guide]:
 		if is_instance_valid(node):
 			node.queue_free()
@@ -1980,7 +2771,7 @@ func _wechat_prepare_packing_board(route_id: int) -> bool:
 		steps[path.get_file()] = duration
 		total += duration
 		if Time.get_ticks_usec() - slice_start >= PACKING_LOAD_SLICE_USEC:
-			if not await _wechat_next_frame() or not await _wechat_wait_until_ready() or not _wechat_packing_route_active(route_id):
+			if not await _next_load_slice() or not _wechat_packing_route_active(route_id):
 				return false
 			slice_start = Time.get_ticks_usec()
 	_wechat_packing_textures = textures
@@ -1990,14 +2781,11 @@ func _wechat_prepare_packing_board(route_id: int) -> bool:
 
 
 func _sample_wechat_station(board: Control, station: String) -> void:
-	if not await _wechat_next_frame() or not is_instance_valid(board) or not board.visible:
+	if not await _next_frame() or not is_instance_valid(board) or not board.visible:
 		return
 	WechatPlatform.report("station_playable", {"station": station})
 	WechatPlatform.scene_memory(station)
-	var started := Time.get_ticks_msec()
-	var frames := 0
-	while Time.get_ticks_msec() - started < 2000:
-		if not await _wechat_next_frame() or not is_instance_valid(board) or not board.visible:
-			return
-		frames += 1
-	WechatPlatform.report("station_fps", {"station": station, "fps": 1000.0 * frames / (Time.get_ticks_msec() - started)})
+	if is_instance_valid(_station_sample):
+		_station_sample.queue_free()
+	_station_sample = WechatStationSample.new(board, station)
+	add_child(_station_sample)

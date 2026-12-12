@@ -12,7 +12,8 @@ const project = mkdtempSync('/private/tmp/wechat-packing-partner-test.');
 const engine = process.env.GODOT_BIN || 'godot';
 try {
   for (const name of ['scenes/packing/packing_board_art.gd', 'scenes/packing/packing_attempt.gd',
-    'assets/packing-play/cloth.png', 'assets/star-journal.ttf', 'shared/canvas_text.gd', 'shared/platform.gd']) {
+    'scenes/packing/packing_hint_solver.gd',
+    'assets/packing-play/cloth.png', 'assets/star-journal.ttf', 'shared/canvas_text.gd', 'shared/gesture_paint.gd', 'shared/platform.gd']) {
     mkdirSync(path.dirname(path.join(project, name)), { recursive: true });
     copyFileSync(path.join(root, name), path.join(project, name));
   }

@@ -74,6 +74,17 @@ var _return_arrival_glow := 0.0:
 		queue_redraw()
 
 
+func _sync_motion() -> void:
+	if WechatPlatform.is_wechat():
+		_stop_focus()
+		_berth_motion.stop()
+		_berth_gain = 0.0
+		_window_gain = 0.0
+		_bank_phase = 0.0
+		return
+	super()
+
+
 func load_station(key: StringName, catalog: JSON) -> void:
 	station_key = key
 	station_title = catalog.data.title
@@ -114,7 +125,8 @@ func fit(safe: Rect2, unit: float) -> void:
 	_place_album_entry()
 
 
-func set_album_capsule(_bounds: Rect2) -> void:
+func set_album_capsule(bounds: Rect2) -> void:
+	set_native_capsule(bounds)
 	# Keep the host update contract; the bottom keepsake never follows its capsule.
 	_place_album_entry()
 

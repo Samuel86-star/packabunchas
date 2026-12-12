@@ -60,12 +60,16 @@ func _run() -> void:
 		root.add_child(flow)
 		return
 	boot.reduced_motion = true
+	boot.journey_save_path = packing_path + ".journey"
+	boot.tree_exiting.connect(func(): DirAccess.remove_absolute(packing_path + ".journey"), CONNECT_ONE_SHOT)
 	root.add_child(boot)
 	var home := func(): return is_instance_valid(boot._home.motion) and not boot._wechat_is_travelling()
 	var finished := func(): return not boot._wechat_is_travelling()
 	if not await _until(func(): return boot.phase_name() == "home"):
 		quit(1)
 		return
+	for path in boot.HomeJourney.ATTEMPT_PATHS.values():
+		_check(not ResourceLoader.has_cached(path), "Fresh Home loaded gameplay rules for " + path)
 	boot._open_station(&"packing")
 	var cover: Control = boot._wechat_transition
 	var cancels: Array[bool] = []
@@ -77,6 +81,9 @@ func _run() -> void:
 	boot.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	_check(cancels.size() == 1, "Only the first accepted cancel requests audio")
 	_check(await _until(home), "cold entry cancellation did not restore Home motion")
+	_check(await _until(func(): return boot._journey_summaries.size() == boot.HomeJourney.STATIONS.size()), "Empty journey scan timed out")
+	for path in boot.HomeJourney.ATTEMPT_PATHS.values():
+		_check(not ResourceLoader.has_cached(path), "Fresh journey loaded gameplay rules for " + path)
 	_check(boot._stage.visible and not boot._modal_open and not boot._on_packing, "cancellation retained a route or displayed a notice")
 
 	for station: StringName in [&"packing", &"bridge", &"signal", &"convoy"]:
@@ -92,6 +99,61 @@ func _run() -> void:
 		await _check_rejected_request(boot, route, level_count + 1)
 		route.back_requested.emit()
 		_check(await _until(home), "Route failed to return Home: " + station)
+
+	boot._open_station(&"chart")
+	_check(await _until(finished), "Chart route timed out")
+	var chart: Control = boot._station_route
+	for frame in 12:
+		await process_frame
+	_check(boot._chart_album == null and chart.visible, "Map idle and wake frames do not create a hidden album")
+	chart.album_requested.emit()
+	chart.album_requested.emit()
+	cover.request_cancel()
+	_check(await _until(finished) and chart.visible and boot._chart_album == null,
+		"Double tap and cold cancellation keep the map interactive")
+	chart.album_requested.emit()
+	_check(await _until(finished) and not chart.visible and boot._chart_album.visible,
+		"Opening the album explicitly completes the covered preparation")
+	var album: Control = boot._chart_album
+	album.request_back()
+	chart.album_requested.emit()
+	_check(album == boot._chart_album and album.visible and not cover.visible, "Warm entry reuses the same album immediately")
+	album.request_back()
+	chart.back_requested.emit()
+	_check(await _until(home) and boot._chart_album == null, "Leaving Chart releases the album")
+
+	# A completed puzzle can be the first route to the collection, too.
+	boot._open_station(&"chart")
+	_check(await _until(finished), "Chart re-entry timed out")
+	boot._show_station_level(1)
+	_check(await _until(finished), "J01 did not open")
+	var board: Control = boot._chart_board
+	var puzzle: RefCounted = board.attempt
+	while not puzzle.candidates().is_empty():
+		var id: String = puzzle.page_pieces()[0]
+		puzzle.select(id)
+		while puzzle.turns[id] != 0:
+			puzzle.rotate()
+		var piece: Dictionary = puzzle.piece(id)
+		if not puzzle.release_piece(id, piece.row, piece.col).ok:
+			break
+	board.progress_changed.emit()
+	board.motion.settle()
+	_check(board.result_export_ready() and boot._chart_album == null, "Result is ready before any album is built")
+	board.request_wallpaper()
+	cover.request_cancel()
+	_check(await _until(finished) and board.result_export_ready() and board.art.picture != null,
+		"Cancelling a cold preview restores the result and its painting")
+	board.request_wallpaper()
+	_check(await _until(finished) and is_instance_valid(boot._chart_album) and boot._chart_album.visible
+		and boot._chart_album.page == &"preview" and board.art.picture == null,
+		"Cold preview opens from the result and releases the covered painting")
+	if is_instance_valid(boot._chart_album):
+		boot._chart_album.request_back()
+	_check(board.result_export_ready() and board.art.picture != null, "Preview returns to the same usable result")
+	boot._return_to_chart_route(puzzle.completion_receipt())
+	boot._station_route.back_requested.emit()
+	_check(await _until(home), "Chart result did not return Home")
 
 	# Replace the mounted resource in memory. The staging directory stays intact,
 	# and restoring the original resource exercises retry in the same process.

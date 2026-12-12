@@ -1,5 +1,6 @@
 extends SceneTree
 
+const AudioTest := preload("res://tests/audio_test_support.gd")
 const BOOT := "res://app/boot.tscn"
 var failures: Array[String] = []
 
@@ -105,6 +106,32 @@ func _check_upper_lights(boot: Control, motion: Node2D) -> void:
 		motion.suspend(true)
 
 
+func _check_wechat_sampling(motion: Node2D) -> void:
+	var samples: Array[float] = []
+	var record := func(seconds: float, _reduced: bool): samples.append(seconds)
+	var skiff := motion.get_node("Skiff")
+	motion.seek(4.0)
+	motion.sampled.connect(record)
+	var poses := 0
+	for i in 30:
+		var previous: float = skiff.course_x
+		# Alternate a little either side of 30 Hz, as on a real display.
+		motion._advance_wechat((1.0 / 30.0) + (0.002 if i % 2 == 0 else -0.002))
+		if skiff.course_x != previous:
+			poses += 1
+	motion.sampled.disconnect(record)
+	_check(poses == 30 and samples.size() == 15, "Skiff tracks every 30 Hz frame while scenery stays at 15 Hz")
+	var end_x: float = skiff.course_x
+	_check(is_equal_approx(motion.elapsed, 5.0), "Frame jitter does not change the shared clock")
+	motion.seek(5.0)
+	_check(is_equal_approx(skiff.course_x, end_x), "The WeChat skiff keeps the original course and speed")
+	motion.seek(10.74)
+	motion._advance_wechat(1.0 / 30.0)
+	_check(not skiff.visible, "The skiff retires even between two scenery samples")
+	motion._advance_wechat(5.0)
+	_check(skiff.visible and skiff.material.get_shader_parameter("returning"), "A long frame seeks straight to the return trip")
+
+
 func _run() -> void:
 	var scene := load(BOOT) as PackedScene
 	var fixture := "/tmp/home-motion-test-%s" % OS.get_process_id()
@@ -141,6 +168,7 @@ func _run() -> void:
 	boot.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
 	_check(await _until(func(): return motion.elapsed > frozen), "Foreground must resume the same clock")
 	motion.suspend(true)
+	_check_wechat_sampling(motion)
 	await _check_upper_lights(boot, motion)
 	var home = boot.get_node("Stage/Home")
 	home.set_journey({}, true)
@@ -257,10 +285,19 @@ func _run() -> void:
 		upgraded._toggle_preference(&"reduced_motion")
 		_check(await _until(func(): return is_instance_valid(upgraded._home.motion) and upgraded._home.motion.get_node_or_null("Sky") != null),
 			"Turning reduced motion off replaces the compact scene with the complete motion scene")
+		var complete: Node2D = upgraded._home.motion
+		complete.seek(7.25)
+		upgraded._toggle_preference(&"reduced_motion")
+		await process_frame
+		_check(not is_instance_valid(complete) and upgraded._home.motion.get_node_or_null("Sky") == null,
+			"Turning reduction back on frees the full motion node and restores the compact scene")
+		_check(is_equal_approx(upgraded._home.motion.elapsed, 7.25) and not upgraded._home.motion.is_processing(),
+			"Replacing motion preserves its sampled clock while reduction remains still")
+		_check(not ResourceLoader.has_cached(upgraded.HOME_MOTION),
+			"The Home PackedScene must not retain full motion after returning to reduction")
 	else:
 		_check(false, "Preference-driven reduced Home must load")
-	upgraded.queue_free()
-	await process_frame
+	_check(await AudioTest.free_and_wait(upgraded), "The mixer releases the final Home playback")
 	for message in failures:
 		print("FAIL: ", message)
 	if failures.is_empty():

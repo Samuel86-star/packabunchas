@@ -4,6 +4,7 @@ signal station_requested(route: StringName)
 signal settings_requested
 
 const TouchTarget := preload("res://shared/touch_target.gd")
+const NavKeys := preload("res://shared/route_nav_keys.gd")
 const CanvasText := preload("res://shared/canvas_text.gd")
 
 # Placements from art/ui/home/lobby-plaques/plaques.js on the 720 × 1280 core.
@@ -172,17 +173,12 @@ func station_tag_bounds(station: StringName) -> Rect2:
 	return Rect2(Vector2(_plaque_center(index).x - width * 0.5, TAG_TOPS[index]), Vector2(width, TAG_HEIGHT))
 
 
-func place_menu(center: Vector2, diameter: float, tap_size: float) -> void:
-	var extent := Vector2(diameter, diameter)
-	$Settings.position = center - extent / 2.0
-	$Settings.size = extent
-	var tap_extent := Vector2(tap_size, tap_size)
-	var hit := Rect2(center - tap_extent / 2.0, tap_extent)
-	var view := get_viewport_rect().size
-	if WechatPlatform.capsule(view).has_area():
-		var status_top := get_global_transform_with_canvas().affine_inverse() * Vector2(0, WechatPlatform.raw_top(view))
-		hit.position.y = maxf(hit.position.y, status_top.y)
-	_settings_hit.place(hit)
+func place_menu(center: Vector2, _diameter: float, tap_size: float, native_capsule := Rect2()) -> void:
+	var unit := tap_size / NavKeys.HIT_SIZE
+	NavKeys.place_single(_settings_hit, center.x - NavKeys.FIRST_CENTER_X * unit, center.y, unit, native_capsule)
+	var visual := NavKeys.visual_rect(_settings_hit)
+	$Settings.position = visual.position
+	$Settings.size = visual.size
 
 
 func set_interaction(enabled: bool) -> void:

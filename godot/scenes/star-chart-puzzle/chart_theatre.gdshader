@@ -19,8 +19,9 @@ float stars(vec2 uv, vec2 grid_size, float cutoff, float seed) {
 	vec2 at = vec2(0.20 + noise_hash(cell + 2.0) * 0.60, 0.20 + noise_hash(cell + 4.0) * 0.60);
 	vec2 offset = (fract(grid) - at) / vec2(1.0, 1.12);
 	float shimmer = 0.69 + 0.31 * sin(TIME * (1.6 + id * 2.4) + id * 112.0);
-	float core = 1.0 - smoothstep(0.017, 0.12, length(offset));
-	float halo = (1.0 - smoothstep(0.045, 0.21, length(offset))) * 0.26;
+	float distance = length(offset);
+	float core = 1.0 - smoothstep(0.017, 0.12, distance);
+	float halo = (1.0 - smoothstep(0.045, 0.21, distance)) * 0.26;
 	return (core + halo) * shimmer * smoothstep(cutoff, 1.0, id);
 }
 

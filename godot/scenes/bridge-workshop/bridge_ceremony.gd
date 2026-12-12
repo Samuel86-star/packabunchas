@@ -65,7 +65,6 @@ var seal_alpha := 0.0
 var controls_restored := true
 var navigation_alpha := 1.0
 var sweep_progress := -1.0
-var probe_energy := 0.0
 var upper_phase := false
 var lower_phase := false
 var upper_progress := 0.0
@@ -209,7 +208,6 @@ func _refresh() -> void:
 			shake = Vector2(cos(impact_age * 103), -.44 * sin(impact_age * 93)) * 3.0 * pow(1.0 - impact_age / .14, 2)
 	navigation_alpha = lerpf(.60, 1.0, goal_alpha)
 	sweep_progress = _sweep if active and not failed else -1.0
-	probe_energy = sin(PI * clampf((time - 2.40) / .45, 0, 1)) if active and tier == "B" and not failed else 0.0
 	var card_time := float(CARD[tier])
 	var skip_close := card_time - .25
 	skip_enabled = active and not failed and time >= .15 and time < skip_close
@@ -503,16 +501,6 @@ func lamp_alpha(index: int) -> float:
 		return lamp_energy
 	return lamp_energy + .08 * sin(ambient_time * TAU / 6.4 + index * PI / 2)
 
-func water_offset() -> float:
-	return 0.0 if reduced_motion or _ambient_blocked or _suspended or playing else 2.5 * sin(ambient_time * TAU / 4.8)
-
-func probe_alpha() -> float:
-	if probe_energy > 0.0:
-		return probe_energy
-	if reduced_motion or _ambient_blocked or _suspended or playing:
-		return 0.0
-	return .16 * pow(maxf(0, sin(ambient_time * TAU / 7.5)), 18)
-
 func set_ambient_blocked(value: bool) -> void:
 	_ambient_blocked = value
 
@@ -619,7 +607,6 @@ func paint_vehicle_trail(canvas: CanvasItem, head: Vector2, heading: Vector2, ki
 	var length := 42.0 if kind == "skiff" else 27.0
 	var vertices := PackedVector2Array()
 	var colors := PackedColorArray()
-	var indices := PackedInt32Array()
 	var rails := [-1.0, -.35, 0.0, .35, 1.0]
 	var tint := Color("#87b8a5") if kind == "skiff" else Color("#edc988")
 	for row in 19:
@@ -631,24 +618,28 @@ func paint_vehicle_trail(canvas: CanvasItem, head: Vector2, heading: Vector2, ki
 		for rail in rails:
 			vertices.append(at + normal * width * rail)
 			colors.append(Color(tint, light * .55 * (1.0 - absf(rail))))
-		if row > 0:
+	var mesh: ArrayMesh = _trail_meshes[kind]
+	if mesh.get_surface_count() == 0:
+		var indices := PackedInt32Array()
+		for row in range(1, 19):
 			for band in 4:
 				var a := (row - 1) * 5 + band
 				var b := a + 5
 				indices.append_array([a, b, a + 1, a + 1, b, b + 1])
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = vertices
-	arrays[Mesh.ARRAY_COLOR] = colors
-	arrays[Mesh.ARRAY_INDEX] = indices
-	var mesh: ArrayMesh = _trail_meshes[kind]
-	if mesh.get_surface_count() == 0:
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+		arrays[Mesh.ARRAY_COLOR] = colors
+		arrays[Mesh.ARRAY_INDEX] = indices
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, Mesh.ARRAY_FLAG_USE_2D_VERTICES)
 	else:
-		# Topology and index count are fixed. Update only the existing vertex/color
-		# buffers instead of clearing and relinking the same surface every frame.
+		# This surface has only RGBA8 attributes. encode_u32 writes the low byte first.
+		var rgba := PackedByteArray()
+		rgba.resize(colors.size() * 4)
+		for i in colors.size():
+			rgba.encode_u32(i * 4, colors[i].to_abgr32())
 		mesh.surface_update_vertex_region(0, 0, vertices.to_byte_array())
-		mesh.surface_update_attribute_region(0, 0, colors.to_byte_array())
+		mesh.surface_update_attribute_region(0, 0, rgba)
 	canvas.draw_mesh(mesh, null)
 	for i in 4:
 		var at := head - tangent * (7 + i * 6) + normal * sin(time * 9 + i) * (2 + i)

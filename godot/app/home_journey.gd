@@ -1,8 +1,22 @@
 extends RefCounted
 ## Per-station evidence preserves continuation after Undo restores the initial
-## board. Scans are read-only and may run one station per frame after Home.
+## board. Scans are read-only; the Home caller can yield between records.
 const STATIONS := [&"packing", &"chart", &"bridge", &"convoy", &"signal"]
+const ATTEMPT_PATHS := {
+	&"packing": "res://scenes/packing/packing_attempt.gd",
+	&"chart": "res://scenes/star-chart-puzzle/chart_attempt.gd",
+	&"bridge": "res://scenes/bridge-workshop/bridge_attempt.gd",
+	&"convoy": "res://scenes/starport-convoy/convoy_attempt.gd",
+	&"signal": "res://scenes/star-letter-weaving/signal_attempt.gd",
+}
 const SECTION := "journey"
+# Cold loads on the single-threaded host. Keep these leaves alive just until
+# their attempt script takes ownership. Empty slots never load either script.
+const SCAN_DEPENDENCIES := {
+	&"packing": ["res://scenes/packing/packing_hint_solver.gd"],
+	&"convoy": ["res://scenes/starport-convoy/convoy_model.gd", "res://scenes/starport-convoy/convoy_hint_solver.gd"],
+	&"signal": ["res://scenes/star-letter-weaving/signal_hint_solver.gd"],
+}
 var entries: Dictionary = {}
 var damaged := false
 var _path := ""
@@ -51,7 +65,7 @@ func record_play(station: StringName, level: int) -> bool:
 	var current := FileAccess.get_file_as_bytes(_path) if FileAccess.file_exists(_path) else PackedByteArray()
 	if current != _disk_bytes:
 		return false
-	var identity: int = load("res://scenes/packing/packing_attempt.gd").save_id(level) if station == &"packing" else level
+	var identity: int = load(ATTEMPT_PATHS[station]).save_id(level) if station == &"packing" else level
 	if entries.get(station, {}).get("level", 0) == identity:
 		return true
 	var next := entries.duplicate(true)
@@ -94,7 +108,7 @@ func _candidate(station: StringName, summary: Dictionary) -> Dictionary:
 	var resumed := int(summary.get("active", 0)) == level
 	if not resumed and int(summary.get("saved", 0)) == level:
 		# A verified edit can be undone back to the initial board.
-		var identity: int = load("res://scenes/packing/packing_attempt.gd").save_id(level) if station == &"packing" else level
+		var identity: int = load(ATTEMPT_PATHS[station]).save_id(level) if station == &"packing" else level
 		resumed = entries.get(station, {}).get("level", 0) == identity
 	if not resumed and cleared == 0:
 		return {}
@@ -105,6 +119,61 @@ func scan_current(station: StringName, path: String) -> Dictionary:
 	var result := scan_station(station, path, details)
 	_scan_details[station] = details
 	return result
+
+
+func scan_current_sliced(station: StringName, path: String, checkpoint: Callable, timing: Dictionary = {}) -> Dictionary:
+	var started := Time.get_ticks_usec()
+	var scan := _begin_scan(station, path)
+	timing.catalogMs = (Time.get_ticks_usec() - started) / 1000.0
+	timing.reads = {}
+	timing.recordsMs = 0.0
+	timing.maxRecordMs = 0.0
+	if not scan.has("result"):
+		var retained: Array[Resource] = []
+		for dependency: String in SCAN_DEPENDENCIES.get(station, []):
+			if not await checkpoint.call():
+				return {}
+			started = Time.get_ticks_usec()
+			retained.append(load(dependency))
+			timing.reads[dependency.get_file()] = (Time.get_ticks_usec() - started) / 1000.0
+		if not await checkpoint.call():
+			return {}
+		started = Time.get_ticks_usec()
+		_open_scan(scan)
+		timing.reads[ATTEMPT_PATHS[station].get_file()] = (Time.get_ticks_usec() - started) / 1000.0
+		scan.map_records = {}
+	while not scan.has("result") and scan.index < scan.ids.size():
+		if not await checkpoint.call():
+			return {}
+		started = Time.get_ticks_usec()
+		_scan_record(scan)
+		var elapsed := (Time.get_ticks_usec() - started) / 1000.0
+		timing.recordsMs += elapsed
+		timing.maxRecordMs = maxf(timing.maxRecordMs, elapsed)
+	if not await checkpoint.call():
+		return {}
+	var details := {}
+	var result := _finish_scan(scan, details)
+	details.map_records = scan.get("map_records", {})
+	_scan_details[station] = details
+	return result
+
+
+func map_progress(station: StringName, level: int, path: String) -> Dictionary:
+	# No persistent trust or shared attempt. Verify against the bytes the
+	# validator saw, including same-size edits and changes of save directory.
+	var entry: Dictionary = _scan_details.get(station, {}).get("map_records", {}).get(level, {})
+	if entry.is_empty() or entry.path != path or not FileAccess.file_exists(path):
+		return {}
+	return entry.duplicate() if FileAccess.get_sha256(path) == entry.sha256 else {}
+
+
+static func map_snapshot(a: RefCounted, cleared: bool) -> Dictionary:
+	# Hash the exact input the validator accepted, never a second file read.
+	var hash := HashingContext.new()
+	if a._disk_bytes.is_empty() or hash.start(HashingContext.HASH_SHA256) != OK or hash.update(a._disk_bytes) != OK:
+		return {}
+	return {"path": a._path, "sha256": hash.finish().hex_encode(), "started": a.started, "cleared": cleared}
 
 
 func apply_attempt(station: StringName, level: int, attempt: RefCounted) -> Dictionary:
@@ -121,6 +190,7 @@ func apply_attempt(station: StringName, level: int, attempt: RefCounted) -> Dict
 	if not details.has("ids") or not details.has("records"):
 		return {}
 	var records: Dictionary = details.records
+	details.get("map_records", {}).erase(level)
 	records[level] = _attempt_record(station, attempt)
 	var damaged_ids: Dictionary = details.damaged_ids
 	damaged_ids.erase(level) # A verified successful save revalidates this level only.
@@ -147,13 +217,13 @@ static func _summarize(ids: Array, records: Dictionary, base_damaged: bool, dama
 static func _attempt_record(station: StringName, a: RefCounted) -> Dictionary:
 	match station:
 		&"packing":
-			var script = load("res://scenes/packing/packing_attempt.gd")
+			var script = load(ATTEMPT_PATHS[station])
 			var initial = script.new("", int(a.level.id))
 			return {"cleared": a.persisted_clear,
 				"active": a.poses != initial.poses or a._cabin_turns != initial._cabin_turns or a.held_cabin != initial.held_cabin or not a.history.is_empty(),
 				"pending": false}
 		&"chart":
-			var script = load("res://scenes/star-chart-puzzle/chart_attempt.gd")
+			var script = load(ATTEMPT_PATHS[station])
 			var initial = script.new("", a.puzzle, "jigsaw:%02d" % int(str(a.puzzle.id).trim_prefix("J").to_int()))
 			var played: bool = a.placed != initial.placed or a.turns != initial.turns
 			for entry: Dictionary in a.history:
@@ -177,107 +247,113 @@ static func _attempt_record(station: StringName, a: RefCounted) -> Dictionary:
 
 
 static func scan_station(station: StringName, path: String, details: Dictionary = {}) -> Dictionary:
+	var scan := _begin_scan(station, path)
+	if not scan.has("result"):
+		_open_scan(scan)
+	while not scan.has("result") and scan.index < scan.ids.size():
+		_scan_record(scan)
+	return _finish_scan(scan, details)
+
+
+static func _begin_scan(station: StringName, path: String) -> Dictionary:
 	var result := {"active": 0, "pending": 0, "next": 0, "saved": 0, "cleared_count": 0, "damaged": false}
+	var scan := {"station": station, "path": path, "ids": [], "index": 0,
+		"records": {}, "damaged_ids": {}, "base_damaged": false}
 	if station not in STATIONS:
-		return result
+		scan.result = result
+		return scan
 	if station == &"packing":
-		result.available_count = (load("res://assets/packing-route/catalog.tres") as JSON).data.boards.size()
-	var records := {}
-	var ids: Array = []
-	var damaged_ids := {}
-	var base_damaged := false
+		scan.rules = load("res://assets/packing-route/catalog.tres")
+		result.available_count = scan.rules.data.boards.size()
+	elif station == &"chart":
+		scan.rules = load("res://assets/chart-play/catalog.tres")
+	else:
+		# Keep the catalog resident across open() calls during this scan only.
+		scan.rules = load("res://assets/%s-play/levels.tres" % station)
+	scan.ids = _station_ids(station, scan.rules)
 	if not _has_save(station, path):
 		result.next = 1
-		_store_details(details, _station_ids(station), records, false, damaged_ids)
-		return result
+		scan.result = result
+	return scan
+
+
+static func _open_scan(scan: Dictionary) -> void:
+	var station: StringName = scan.station
+	var path: String = scan.path
+	scan.script = load(ATTEMPT_PATHS[station])
 	match station:
 		&"packing":
-			var script = load("res://scenes/packing/packing_attempt.gd")
-			# Keep the resource alive while each attempt borrows its rule data.
-			var rules := load("res://assets/packing-route/catalog.tres") as JSON
-			var catalog: Dictionary = rules.data
 			var file := ConfigFile.new()
 			var status := ERR_FILE_NOT_FOUND if path.is_empty() else file.load(path)
-			result.damaged = status != OK and status != ERR_FILE_NOT_FOUND
-			base_damaged = result.damaged
-			var found := false
-			for board in catalog.get("boards", [catalog.p01]):
-				var id := int(board.id)
-				ids.append(id)
-				if status != OK or not file.has_section(script._section(id)):
-					continue
-				found = true
-				var a = script.new("", id)
-				var initial: Array = a.poses.duplicate()
-				var initial_turns: Array = a._cabin_turns.duplicate()
-				var initial_held: int = a.held_cabin
-				if not a._restore(file):
-					result.damaged = true
-					damaged_ids[id] = true
-					continue
-				records[id] = {"cleared": a.persisted_clear, "active": a.poses != initial or a._cabin_turns != initial_turns or a.held_cabin != initial_held or not a.history.is_empty(), "pending": false}
-			base_damaged = base_damaged or (status == OK and not found)
-			result.damaged = result.damaged or base_damaged
+			scan.file = file
+			scan.status = status
+			scan.found = false
+			scan.base_damaged = status != OK and status != ERR_FILE_NOT_FOUND
 		&"chart":
-			var script = load("res://scenes/star-chart-puzzle/chart_attempt.gd")
-			var catalog: Dictionary = load("res://assets/chart-play/catalog.tres").data
-			for puzzle: Dictionary in catalog.puzzles.values():
-				var id := str(puzzle.id).trim_prefix("J").to_int()
-				ids.append(id)
-				var save_path := path.path_join("j%02d.cfg" % id)
-				if path.is_empty() or not FileAccess.file_exists(save_path):
-					continue
-				var a = script.new(save_path, puzzle, "jigsaw:%02d" % id)
-				result.damaged = result.damaged or a.recovered
-				if a.recovered:
-					damaged_ids[id] = true
-				if not a.started:
-					continue
-				var initial = script.new("", puzzle, "jigsaw:%02d" % id)
-				var played: bool = a.placed != initial.placed or a.turns != initial.turns
-				for entry: Dictionary in a.history:
-					played = played or entry.board.placed != initial.placed or entry.board.turns != initial.turns
-				records[id] = {"cleared": a.persisted_clear, "active": played, "pending": a.completed and a.persisted_clear and not a.receipt_consumed}
+			scan.puzzles = {}
+			for puzzle: Dictionary in scan.rules.data.puzzles.values():
+				scan.puzzles[str(puzzle.id).trim_prefix("J").to_int()] = puzzle
+
+
+static func _scan_record(scan: Dictionary) -> void:
+	var id: int = scan.ids[scan.index]
+	scan.index += 1
+	var station: StringName = scan.station
+	var script: Script = scan.script
+	var path: String = scan.path
+	var a: RefCounted
+	match station:
+		&"packing":
+			if scan.status != OK or not scan.file.has_section(script._section(id)):
+				return
+			scan.found = true
+			a = script.new("", id)
+			if not a._restore(scan.file):
+				scan.damaged_ids[id] = true
+				return
+		&"chart":
+			var save_path := path.path_join("j%02d.cfg" % id)
+			if path.is_empty() or not FileAccess.file_exists(save_path):
+				return
+			a = script.new(save_path, scan.puzzles[id], "jigsaw:%02d" % id)
+			if a.recovered:
+				scan.damaged_ids[id] = true
+			if not a.started:
+				return
 		&"bridge", &"convoy":
-			var script = load("res://scenes/bridge-workshop/bridge_attempt.gd" if station == &"bridge" else "res://scenes/starport-convoy/convoy_attempt.gd")
-			for id in range(1, script.levels().size() + 1):
-				ids.append(id)
-				if path.is_empty() or not FileAccess.file_exists(path + (".b%02d.cfg" if station == &"bridge" else ".c%02d.cfg") % id):
-					continue
-				var a = script.open(path, id)
-				var cleared: bool = a.route_cleared if station == &"convoy" else a.persisted_clear
-				var damaged: bool = a.save_damaged if station == &"convoy" else a.recovered
-				result.damaged = result.damaged or damaged
-				if damaged:
-					damaged_ids[id] = true
-				if not a.started and not cleared:
-					continue
-				var played := false
-				if station == &"bridge":
-					var initial: Dictionary = a._initial()
-					played = a.poses != initial.poses or a.turns != initial.turns
-					for entry: Dictionary in a.history:
-						played = played or entry.board.poses != initial.poses or entry.board.turns != initial.turns
-				else:
-					played = a.tracks != a.level.initial
-					for entry: Dictionary in a.history:
-						played = played or entry.tracks != a.level.initial
-				records[id] = {"cleared": cleared, "active": played, "pending": a.completed and a.first_clear and not a.receipt_consumed}
+			if path.is_empty() or not FileAccess.file_exists(path + (".b%02d.cfg" if station == &"bridge" else ".c%02d.cfg") % id):
+				return
+			a = script.open(path, id)
+			var cleared: bool = a.route_cleared if station == &"convoy" else a.persisted_clear
+			var damaged: bool = a.save_damaged if station == &"convoy" else a.recovered
+			if damaged:
+				scan.damaged_ids[id] = true
+			if not a.started and not cleared:
+				return
 		&"signal":
-			var script = load("res://scenes/star-letter-weaving/signal_attempt.gd")
-			for id in range(1, script.levels().size() + 1):
-				ids.append(id)
-				if not FileAccess.file_exists(path + ".s%02d.cfg" % id):
-					continue
-				var a = script.open(path, id)
-				result.damaged = result.damaged or a._read_only
-				if a._read_only:
-					damaged_ids[id] = true
-				if a.started:
-					records[id] = {"cleared": a.persisted_clear, "active": not a._same_board(a.state, a._initial()) or not a.history.is_empty(), "pending": a.persisted_clear and not a.receipt_consumed}
-	ids.sort()
-	_store_details(details, ids, records, base_damaged, damaged_ids)
-	return _summarize(ids, records, base_damaged, damaged_ids)
+			if not FileAccess.file_exists(path + ".s%02d.cfg" % id):
+				return
+			a = script.open(path, id)
+			if a._read_only:
+				scan.damaged_ids[id] = true
+			if not a.started:
+				return
+	scan.records[id] = _attempt_record(station, a)
+	if scan.has("map_records") and station in [&"signal", &"convoy"] and a.save_ok and not scan.records[id].pending:
+		if station == &"convoy" and not a.can_release():
+			return
+		if not a.gesture.get("pending", {}).is_empty() or not a.gesture.get("authorization", {}).is_empty():
+			return
+		scan.map_records[id] = map_snapshot(a, scan.records[id].cleared)
+
+
+static func _finish_scan(scan: Dictionary, details: Dictionary) -> Dictionary:
+	if scan.has("found"):
+		scan.base_damaged = scan.base_damaged or (scan.status == OK and not scan.found)
+	_store_details(details, scan.ids, scan.records, scan.base_damaged, scan.damaged_ids)
+	if scan.has("result"):
+		return scan.result
+	return _summarize(scan.ids, scan.records, scan.base_damaged, scan.damaged_ids)
 
 
 static func _store_details(details: Dictionary, ids: Array, records: Dictionary, base_damaged: bool, damaged_ids: Dictionary) -> void:
@@ -287,23 +363,19 @@ static func _store_details(details: Dictionary, ids: Array, records: Dictionary,
 	details.damaged_ids = damaged_ids.duplicate()
 
 
-static func _station_ids(station: StringName) -> Array:
+static func _station_ids(station: StringName, rules: JSON) -> Array:
 	var ids: Array = []
+	var catalog: Dictionary = rules.data
 	match station:
 		&"packing":
-			var catalog: Dictionary = (load("res://assets/packing-route/catalog.tres") as JSON).data
 			for board in catalog.get("boards", [catalog.p01]):
 				ids.append(int(board.id))
 		&"chart":
-			var catalog: Dictionary = load("res://assets/chart-play/catalog.tres").data
 			for puzzle: Dictionary in catalog.puzzles.values():
 				ids.append(str(puzzle.id).trim_prefix("J").to_int())
-		&"bridge", &"convoy":
-			var script = load("res://scenes/bridge-workshop/bridge_attempt.gd" if station == &"bridge" else "res://scenes/starport-convoy/convoy_attempt.gd")
-			ids.assign(range(1, script.levels().size() + 1))
-		&"signal":
-			var script = load("res://scenes/star-letter-weaving/signal_attempt.gd")
-			ids.assign(range(1, script.levels().size() + 1))
+		&"bridge", &"convoy", &"signal":
+			# These stations use contiguous IDs. No attempt or deep copy is needed to count them.
+			ids.assign(range(1, catalog.levels.size() + 1))
 	ids.sort()
 	return ids
 

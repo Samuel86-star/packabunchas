@@ -980,7 +980,7 @@ func hud(c: CanvasItem, b: Control) -> void:
 		return
 	var motion: Node = b.motion
 	if motion.navigation_alpha > 0.05:
-		Nav.paint(c,b.target("Back"),b.target("Settings"),1.0,38.0)
+		Nav.paint(c, b.target("Back"), b.target("Settings"))
 	var goal: Rect2 = b.layout.goal
 	goal.position.y += motion.goal_shift + motion.entrance_goal_shift
 	if motion.goal_alpha > 0.0:

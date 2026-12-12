@@ -6,6 +6,7 @@ var failures: Array[String] = []
 var watched := 0
 var first_draws := {}
 var frames := 0
+const NATURAL := [1, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 29]
 
 func _ready() -> void:
 	_run.call_deferred()
@@ -16,12 +17,17 @@ func check(ok: bool, detail: String) -> bool:
 		WechatPlatform.report("qa_failed", {"detail": detail})
 	return ok
 
+func _next_frame() -> void:
+	# A completed, still board has no production clock to advance a QA timer.
+	WechatPlatform.host().wakeQA()
+	await get_tree().process_frame
+
 func wait_idle() -> void:
 	var deadline := Time.get_ticks_msec() + 20000
 	while boot._wechat_is_travelling() or boot._packing_continuing:
 		if not check(Time.get_ticks_msec() < deadline, "Packing navigation timed out"):
 			return
-		await get_tree().process_frame
+		await _next_frame()
 
 func _run() -> void:
 	await get_tree().process_frame
@@ -55,14 +61,19 @@ func _run() -> void:
 		check(source.persisted_clear and source.is_full() and board._taking_off, "Durable solve starts takeoff")
 		watched = id + 1 if id < 30 else 0
 		WechatPlatform.report("qa_continue_start", {"from": id, "reduced": reduced,
-			"mode": "natural" if id in [1, 3, 12, 13, 29] else "skip"})
+			"mode": "natural" if id in NATURAL else "skip"})
 		if id == 4:
+			var current_poses: Array = board.Art._fabrics.keys()
+			board._takeoff_motion.advance(0.8)
+			check(board._takeoff_warmed == 1, "Partial preparation before flush failure")
 			JavaScriptBridge.eval("globalThis.qaOriginalFlush = WechatSmoke.flushSaves; WechatSmoke.flushSaves = () => false")
 			board._completion_action()
 			check(board.attempt == source and board._active and not board._completion_handoff and not board._taking_off,
 				"Failed flush restores an actionable saved-result fallback")
+			check(board.Art._fabrics.size() == current_poses.size() and board.Art._fabrics.has_all(current_poses)
+				and board.Art._partner_queue.is_empty(), "Failed flush releases speculative poses")
 			JavaScriptBridge.eval("WechatSmoke.flushSaves = globalThis.qaOriginalFlush")
-		if id not in [1, 3, 12, 13, 29]:
+		if id not in NATURAL:
 			board._completion_action()
 		else:
 			while board.attempt == source and not board._completion_handoff:
@@ -78,7 +89,7 @@ func _run() -> void:
 			if id in [2, 13] and boot._packing_continuing and board.attempt == source:
 				boot.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
 				for frame in 3:
-					await get_tree().process_frame
+					await _next_frame()
 				check(board.attempt == source and boot._packing_attempt == source and not board._active,
 					"Paused warm keeps old board and attempt together")
 				boot.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
@@ -91,9 +102,11 @@ func _run() -> void:
 			await wait_idle()
 			check(boot._packing_route.visible and boot._packing_board == null, "P30 returns to route without P31")
 		if id in [1, 2, 12, 30]:
-			await get_tree().create_timer(0.15).timeout
+			await _next_frame()
 			WechatPlatform.report("qa_snapshot", {"name": "after-p%02d" % id})
-			await get_tree().create_timer(0.3).timeout
+			var until := Time.get_ticks_msec() + 300
+			while Time.get_ticks_msec() < until:
+				await _next_frame()
 	WechatPlatform.report("qa_continue_done", {"firstDraws": first_draws.size(), "failures": failures.size()})
 	WechatPlatform.report("qa_preview_done")
 
@@ -107,7 +120,7 @@ func _drawn(board: Control) -> void:
 		for turn in 4:
 			var key: String = board.Art._fabric_path(board.attempt.shape(index, turn),
 				board.Art._pigment(board.attempt.level.pieces[index], watched == 1))
-			complete = complete and board.Art._fabrics.has(key)
+			complete = complete and board.Art._fabrics.has(key) and board.Art._fabrics[key].size() == 4
 	check(complete, "Next level first draw has its complete layout and all partner poses")
 	first_draws[watched] = frames
 	WechatPlatform.report("qa_next_first_draw", {"level": watched, "ready": complete,

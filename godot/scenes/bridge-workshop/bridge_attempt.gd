@@ -30,6 +30,7 @@ var confirmed: Dictionary = {}
 var last_reason := ""
 var _path := ""
 var _signature := ""
+var _disk_exists := false
 var _disk_bytes := PackedByteArray()
 var _revision := 0
 var _truncated := false
@@ -39,8 +40,12 @@ var _diagnose_version := -1
 var _diagnose_cache: Dictionary = {}
 
 
+static func _catalog() -> Array:
+	return (load("res://assets/bridge-play/levels.tres") as JSON).data.levels
+
+
 static func levels() -> Array:
-	return load("res://assets/bridge-play/levels.tres").data.levels.duplicate(true)
+	return _catalog().duplicate(true)
 
 
 static func open(base_path: String, level_number: int = 1):
@@ -65,7 +70,7 @@ static func open_fixture(definition: Dictionary, base_path: String = ""):
 
 
 func _init(base_path: String = "", level_number: int = 1, definition: Dictionary = {}) -> void:
-	var catalog := levels()
+	var catalog := _catalog()
 	assert(not definition.is_empty() or (level_number >= 1 and level_number <= catalog.size()), "Unknown bridge level")
 	level = (catalog[level_number - 1] if definition.is_empty() else definition).duplicate(true)
 	assert(level.rulesVersion == "bridge-voxel-1" and level.bounds == [3, 3, 2])
@@ -90,6 +95,7 @@ func _init(base_path: String = "", level_number: int = 1, definition: Dictionary
 	if not FileAccess.file_exists(_path):
 		return
 	if _load_path(_path):
+		_disk_exists = true
 		_disk_bytes = FileAccess.get_file_as_bytes(_path)
 		return
 	recovered = true
@@ -99,6 +105,7 @@ func _init(base_path: String = "", level_number: int = 1, definition: Dictionary
 		if FileAccess.file_exists(recovery):
 			if _load_path(recovery):
 				_path = recovery
+				_disk_exists = true
 				_disk_bytes = FileAccess.get_file_as_bytes(_path)
 				return
 		else:
@@ -670,8 +677,8 @@ func save() -> bool:
 		if save_ok:
 			confirmed = _record()
 		return save_ok
-	var current := FileAccess.get_file_as_bytes(_path) if FileAccess.file_exists(_path) else PackedByteArray()
-	if current != _disk_bytes:
+	if FileAccess.file_exists(_path) != _disk_exists \
+			or (_disk_exists and (_disk_bytes.is_empty() or FileAccess.get_file_as_bytes(_path) != _disk_bytes)):
 		save_ok = false
 		return false
 	var file := ConfigFile.new()
@@ -685,6 +692,7 @@ func save() -> bool:
 		save_ok = readback.load(_path) == OK and readback.has_section_key(SECTION, "attempt") and readback.get_value(SECTION, "attempt") == record
 	if save_ok:
 		_revision += 1
+		_disk_exists = true
 		_disk_bytes = FileAccess.get_file_as_bytes(_path)
 		confirmed = record.duplicate(true)
 		var backup := _path + ".confirmed"

@@ -1,8 +1,47 @@
 extends SceneTree
 
+const AudioTest := preload("res://tests/audio_test_support.gd")
+
 const BOOT := "res://app/boot.tscn"
 const HOME := "res://scenes/home/home.tscn"
 const LOADING := "res://scenes/loading/loading.tscn"
+const SignalAttempt := preload("res://scenes/star-letter-weaving/signal_attempt.gd")
+
+
+class TravelCover:
+	extends Control
+	signal cancel_accepted
+	var cancelled := false
+	var transitioning := false
+
+	func begin(_copy: String, _reduced: bool, _cancellable := true) -> void:
+		cancelled = false
+		transitioning = true
+		modulate.a = 1.0
+		show()
+
+	func mark_target_loading() -> void:
+		pass
+
+	func request_cancel() -> void:
+		if transitioning and not cancelled:
+			cancelled = true
+			cancel_accepted.emit()
+
+	func finish(reduced: bool) -> void:
+		if not reduced:
+			await create_tween().tween_property(self, "modulate:a", 0.0, 0.22).finished
+		hide()
+		transitioning = false
+
+
+class SampleBoard:
+	extends Control
+	var moving := true
+	func wechat_has_motion() -> bool:
+		return moving
+
+
 var failures: Array[String] = []
 
 
@@ -88,6 +127,8 @@ func _run() -> void:
 	_check(await _until(func(): return boot.phase_name() == "home"), "arrival must finish at Home")
 	_check(boot.get_node("Stage/Home/Settings").size.x > 10.0, "the real Home scene must position its settings artwork")
 	_check(requests == ["home"], "retry must only request the missing resource once")
+	_check(boot._settings_script == null and is_instance_valid(boot._settings),
+		"The loaded panel no longer needs a separate script reference after retry")
 	_check(backdrop.texture == first_texture and stage.get_global_transform() == first_transform, "window and Home must keep one shared camera and background")
 	boot.queue_free()
 	await process_frame
@@ -129,11 +170,432 @@ func _run() -> void:
 	_check(not reduced.has_node("Stage/Loading"), "a finished arrival must release the startup layer")
 	reduced.queue_free()
 	await process_frame
+	await _check_wechat_route_preparation(scene)
+	await _check_wechat_mount_cancellation()
+	await _check_wechat_signal_preparation(scene)
+	await _check_wechat_bridge_convoy_preparation(scene)
+	await _check_station_sampling()
 	for failure in failures:
 		print("FAIL: ", failure)
 	if failures.is_empty():
 		print("PASS: capped smooth progress, foreground cold dwell, layered arrival freeze, real retry, shared view, and reduced motion")
 	quit(0 if failures.is_empty() else 1)
+
+
+func _check_station_sampling() -> void:
+	var boot_script := load("res://app/boot.gd") as GDScript
+	var sampler_class: Variant = boot_script.get("WechatStationSample")
+	_check(sampler_class != null, "Station sampling owns an end-of-process still-state sampler")
+	if sampler_class == null:
+		return
+	var board := SampleBoard.new()
+	root.add_child(board)
+	var now := [0]
+	var sample = sampler_class.new(board, "convoy")
+	sample.clock = func(): return now[0]
+	root.add_child(sample)
+	sample._process(0.0)
+	now[0] = 16
+	sample._process(0.016)
+	board.moving = false
+	now[0] = 32
+	sample._process(0.016)
+	_check(sample.done and sample.last_report.get("sleeping", false), "Still state reports immediately without waiting for a 0Hz frame")
+	_check(is_equal_approx(sample.last_report.get("activeFps", 0.0), 62.5), "Station FPS uses active intervals, not wall-clock sleep")
+	_check(sample.last_report.get("activeIntervals", 0) == 1 and sample.last_report.get("mode", "") == "still",
+		"Station report separates active frames from still mode")
+	board.queue_free()
+	sample.queue_free()
+	await process_frame
+
+
+func _check_wechat_route_preparation(scene: PackedScene) -> void:
+	var preferences := "/tmp/boot-wechat-test-%s.cfg" % OS.get_process_id()
+	var travel = scene.instantiate()
+	_isolate_saves(travel, preferences)
+	root.add_child(travel)
+	if not await _until(func(): return travel.phase_name() == "home"):
+		_check(false, "WeChat travel fixture must reach Home")
+		travel.queue_free()
+		await process_frame
+		return
+	var transition := TravelCover.new()
+	travel.add_child(transition)
+	transition.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	travel._wechat_transition = transition
+	travel._paused = true
+	travel._wechat_open_station(&"chart")
+	_check(await _until(func(): return travel._wechat_is_travelling()), "Station travel starts")
+	await process_frame
+	_check(not travel._stage.is_visible_in_tree(), "Covered station travel hides the lobby before mounting and loading")
+	transition.request_cancel()
+	travel._paused = false
+	var fade_checked := false
+	var deadline := Time.get_ticks_msec() + 4000
+	while travel._wechat_is_travelling() and Time.get_ticks_msec() < deadline:
+		if transition.modulate.a < 0.999:
+			fade_checked = true
+			_check(travel._stage.is_visible_in_tree(), "Cancelled station travel restores the lobby before cover fade")
+		await process_frame
+	_check(not travel._wechat_is_travelling(), "Cancelled station travel finishes[0]")
+	_check(fade_checked, "Cancelled station travel exercises the real 0.22s fade")
+	_check(travel._stage.is_visible_in_tree() and travel._station_route == null,
+		"Cancelled station travel ends on the restored lobby")
+	travel.queue_free()
+	await process_frame
+
+	var chart = scene.instantiate()
+	_isolate_saves(chart, preferences)
+	chart.reduced_motion = true
+	root.add_child(chart)
+	if not await _until(func(): return chart.phase_name() == "home"):
+		_check(false, "Chart preparation fixture must reach Home")
+		chart.queue_free()
+		await process_frame
+		return
+	var route_paths: Array = chart._wechat_station_route_paths(&"chart") if chart.has_method("_wechat_station_route_paths") else []
+	var scene_at := route_paths.find("res://scenes/route/station_route.tscn")
+	var catalog_at := route_paths.find("res://assets/stations/chart.tres")
+	var tile_at := route_paths.find("res://assets/stations/chart-tile.png")
+	var badges_at := route_paths.find("res://assets/stations/chart-badges.png")
+	_check(tile_at >= 0 and badges_at >= 0 and tile_at < scene_at and tile_at < catalog_at
+		and badges_at < scene_at and badges_at < catalog_at,
+		"Chart route leaf textures load before the scene and catalog")
+	chart.chart_save_dir = _create_chart_completion_fixture()
+	chart._open_chart_attempts()
+	var synchronous := _chart_attempt_snapshot(chart)
+	chart._chart_catalog = {}
+	chart._chart_attempts.clear()
+	chart._chart_album_cover_id = 0
+	_check(chart.has_method("_wechat_open_chart_attempts"), "WeChat chart preparation exposes a sliced attempt loader")
+	if chart.has_method("_wechat_open_chart_attempts"):
+		await chart._wechat_open_chart_attempts()
+		_check(_chart_attempt_snapshot(chart) == synchronous,
+			"Sliced and synchronous chart loading produce identical attempts, clear states and album cover")
+
+	transition = TravelCover.new()
+	chart.add_child(transition)
+	transition.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	transition.transitioning = true
+	transition.show()
+	chart._wechat_transition = transition
+	_check(chart.has_method("_wechat_enter_station_route"), "WeChat station route exposes a sliced preparation path")
+	var route_opened := false
+	if chart.has_method("_wechat_enter_station_route"):
+		route_opened = await chart._wechat_enter_station_route(&"chart")
+	_check(route_opened, "Sliced chart route preparation opens the route")
+	for frame in 4:
+		await process_frame
+	_check(chart._chart_album == null, "Album construction and prewarm steps wait for the travel cover fade to finish")
+	transition.transitioning = false
+	chart._sync_home_activity()
+	_check(await _until(func():
+		return is_instance_valid(chart._chart_album) and chart._chart_album._art._textures.has("res://assets/chart-play/tray_linen_inlay.png")),
+		"Album prewarm resumes after travel and completes all six frame slices")
+	chart.queue_free()
+	await process_frame
+
+
+func _check_wechat_mount_cancellation() -> void:
+	var platform := GDScript.new()
+	platform.source_code = FileAccess.get_file_as_string("res://export/wechat/source/platform.gd").replace("class_name WechatPlatform", "")
+	var compiled := platform.reload()
+	_check(compiled == OK, "WeChat platform cancellation fixture compiles without registering a duplicate global class")
+	if compiled != OK:
+		return
+	var cover := TravelCover.new()
+	root.add_child(cover)
+	cover.transitioning = true
+	var pending = platform.PendingPack.new()
+	_check(pending.has_method("wait"), "PendingPack exposes the production cancellable wait")
+	_check(platform.has_method("_track_pack_callback"), "Mount retains each JS callback until its actual receipt")
+	if not pending.has_method("wait") or not platform.has_method("_track_pack_callback"):
+		cover.queue_free()
+		await process_frame
+		return
+	var callback := Object.new()
+	platform._track_pack_callback(pending, callback)
+	_check(platform._in_flight_pack_callbacks.size() == 1,
+		"Mount tracking strongly retains pending state and its JS callback")
+	var finishes := [0]
+	pending.finished.connect(func(): finishes[0] += 1)
+	pending.wait(cover)
+	await process_frame
+	_check(not pending.done and cover.cancel_accepted.is_connected(pending.cancel),
+		"Pending download keeps one cancellation connection")
+	cover.request_cancel()
+	await process_frame
+	_check(pending.done and pending.path.is_empty() and finishes[0] == 1,
+		"Cancellation settles the pending mount exactly once: " + str([pending.done, pending.path, finishes[0]]))
+	_check(not cover.cancel_accepted.is_connected(pending.cancel),
+		"Cancellation wait disconnects its listener")
+	_check(platform._in_flight_pack_callbacks.size() == 1,
+		"Cancellation alone cannot release the JS callback before its late receipt")
+	pending.receive(["/tmp/late-pack.pck"])
+	_check(pending.path.is_empty() and finishes[0] == 1,
+		"Late pack callback cannot revive a cancelled mount: " + str([pending.done, pending.path, finishes[0]]))
+	_check(platform._in_flight_pack_callbacks.is_empty(),
+		"Actual JS receipt releases the retained callback without changing cancellation")
+	var pending_reference: WeakRef = weakref(pending)
+	pending = null
+	await process_frame
+	_check(pending_reference.get_ref() == null,
+		"Receipt cleanup breaks the pending-to-listener reference cycle")
+	callback.free()
+	cover.queue_free()
+	await process_frame
+
+
+func _check_wechat_signal_preparation(scene: PackedScene) -> void:
+	var boot = scene.instantiate()
+	_isolate_saves(boot, "/tmp/boot-signal-test-%s.cfg" % OS.get_process_id())
+	boot.reduced_motion = true
+	root.add_child(boot)
+	if not await _until(func(): return boot.phase_name() == "home"):
+		_check(false, "Signal preparation fixture must reach Home")
+		boot.queue_free()
+		await process_frame
+		return
+	for station: StringName in [&"chart", &"signal", &"bridge", &"convoy"]:
+		var paths: Array = boot._wechat_station_board_paths(station, 1) if boot.has_method("_wechat_station_board_paths") else []
+		var scene_paths := {
+			&"chart": "res://scenes/star-chart-puzzle/chart_board.tscn",
+			&"signal": "res://scenes/star-letter-weaving/signal_board.tscn",
+			&"bridge": "res://scenes/bridge-workshop/bridge_board.tscn",
+			&"convoy": "res://scenes/starport-convoy/convoy_board.tscn",
+		}
+		var scene_at := paths.find(scene_paths[station])
+		var leaves_ok := scene_at > 0 and scene_at == paths.size() - 1
+		var scripts: Array[String] = []
+		for index in range(maxi(0, scene_at)):
+			if paths[index].get_extension() == "gd":
+				scripts.append(paths[index].get_file())
+				leaves_ok = leaves_ok and ResourceLoader.exists(paths[index])
+			else:
+				leaves_ok = leaves_ok and scripts.is_empty() and paths[index].get_extension() in ["png", "jpg", "webp"]
+		_check(leaves_ok and scripts.size() < scene_at, str(station) + " textures load before scripts and the final scene")
+		if station != &"bridge":
+			_check(scripts.has("gesture_paint.gd") and not scripts.has("packing_board_art.gd")
+				and not scripts.has("packing_gesture_paint.gd"), str(station) + " uses only shared gesture ink")
+			var paint: String = {&"signal": "signal_board_art.gd", &"chart": "chart_board_paint.gd", &"convoy": "convoy_paint.gd"}[station]
+			_check(scripts.has(paint) and scripts.back() == str(station) + "_board.gd",
+				str(station) + " warms its painter separately before the controller")
+		if station == &"signal":
+			_check(scripts.find("signal_board_view.gd") > scripts.find("signal_board_cache.gd")
+				and scripts.find("signal_board_view.gd") < scripts.find("signal_board.gd"),
+				"Signal loads its cache, then the view, then the controller")
+	var cover := TravelCover.new()
+	boot.add_child(cover)
+	boot._wechat_transition = cover
+	var held: Array[Resource] = []
+	var reads := {}
+	cover.cancelled = true
+	_check(not await boot._wechat_prepare_station_board(&"signal", 1, held, reads) and held.is_empty(),
+		"A cancelled request loads no board dependencies")
+	cover.cancelled = false
+	_check(await boot._wechat_prepare_station_board(&"signal", 1, held, reads) and held.back() is PackedScene
+		and reads.has("signal_board_art.gd") and reads.has("signal_gesture_paint.gd")
+		and reads.has("signal_board_view.gd") and reads.has("signal_board.gd") and reads.has("signal_board.tscn"),
+		"Cold Signal retains scripts through the scene load and reports their separate cost")
+	held.clear()
+	boot._wechat_transition = null
+	cover.free()
+	boot.signal_save_path = _create_signal_attempt_fixture()
+	var base: String = boot.signal_save_path
+	boot.signal_save_path = base + "-empty"
+	_check(await boot._wechat_open_signal_attempts() and boot._signal_attempts.is_empty(),
+		"Preparing an empty Signal map constructs no playable attempts")
+	boot._signal_attempts.clear()
+	boot.signal_save_path = base
+	_check(boot._open_station_route(&"signal"), "Signal route opens for synchronous attempt baseline")
+	var synchronous := _signal_attempt_snapshot(boot)
+	_check(boot._signal_attempts.size() == 2 and boot._station_route.level_state(1) == &"complete"
+		and boot._station_route.level_state(2) == &"current" and boot._signal_attempts[1].letter_pending,
+		"Only the pending letter and resumed board are opened for this map")
+	boot._signal_attempts.clear()
+	_check(boot.has_method("_wechat_open_signal_attempts"), "WeChat signal preparation exposes a sliced attempt loader")
+	if boot.has_method("_wechat_open_signal_attempts"):
+		await boot._wechat_open_signal_attempts()
+		_check(_signal_attempt_snapshot(boot) == synchronous,
+			"Sliced and synchronous Signal loading produce identical level counts and play states")
+	var owned = boot._signal_attempts[2]
+	var external := base + ".s03.cfg"
+	FileAccess.open(external, FileAccess.WRITE).close()
+	boot._sync_signal_route()
+	_check(boot._signal_attempts.has(3) and not boot._signal_attempts[3].save_ok
+		and not boot._signal_attempts[3]._save() and FileAccess.get_file_as_bytes(external).is_empty()
+		and FileAccess.file_exists(external), "A newly created empty file is protected at the next map boundary")
+	_check(boot._signal_attempts[2] == owned and boot._signal_attempts.size() == 3,
+		"Refreshing a sparse map retains the live board and does not open unrelated slots")
+	_check(not boot._open_signal_board(0) and not boot._open_signal_board(boot._station_route.level_count() + 1),
+		"Reject invalid ids before opening")
+	var late = SignalAttempt.open(base, 4)
+	late.set_tutorial_step(1)
+	_check(boot._open_signal_board(4) and boot._signal_board.attempt.tutorial_step == 1
+		and boot._signal_attempts.size() == 4, "Selection validates a save created after the last scan")
+	var selected = boot._signal_board.attempt
+	boot._sync_signal_route()
+	_check(boot._signal_attempts[4] == selected and selected.verified_play_saved.get_connections().size() == 1,
+		"Repeated progress updates retain a single Home listener per open attempt")
+	boot.queue_free()
+	await process_frame
+
+	boot = scene.instantiate()
+	_isolate_saves(boot, base + "-map.cfg")
+	boot.reduced_motion = true
+	boot.signal_save_path = _create_signal_attempt_fixture()
+	root.add_child(boot)
+	_check(await _until(func(): return boot.phase_name() == "home"), "Summary fixture reaches Home")
+	boot._journey = boot.HomeJourney.new("")
+	await boot._scan_journey_station(&"signal")
+	var first := SignalAttempt.open(boot.signal_save_path, 1) as SignalAttempt
+	_check(boot._journey.map_progress(&"signal", 1, first._path).is_empty(),
+		"Unsigned letters keep their normal recovery path")
+	first.close_letter()
+	_check(first.consume_receipt(first.completion_id), "Sign fixture before taking Home snapshot")
+	await boot._scan_journey_station(&"signal")
+	_check(await boot._wechat_open_signal_attempts() and boot._signal_attempts.is_empty()
+		and boot._signal_map_progress.size() == 2 and boot._open_station_route(&"signal", true)
+		and boot._station_route.level_state(2) == &"current", "Only map evidence is reused for unchanged saves")
+	var changed := FileAccess.get_file_as_bytes(first._path)
+	changed[0] = 33
+	var output := FileAccess.open(first._path, FileAccess.WRITE)
+	output.store_buffer(changed)
+	output.close()
+	_check(not boot._open_signal_board(2) and boot._station_route.level_state(1) == &"current"
+		and not boot._signal_attempts[1].save_ok and FileAccess.get_file_as_bytes(first._path) == changed,
+		"Same-size prerequisite damage after paint blocks stale selection and preserves bytes")
+	boot.queue_free()
+	await process_frame
+
+
+func _check_wechat_bridge_convoy_preparation(scene: PackedScene) -> void:
+	var bridge_source := FileAccess.get_file_as_string("res://scenes/bridge-workshop/bridge_attempt.gd")
+	var signal_source := FileAccess.get_file_as_string("res://scenes/star-letter-weaving/signal_attempt.gd")
+	var bridge_init := bridge_source.get_slice("func _init(", 1).get_slice("\nstatic func", 0)
+	var signal_open := signal_source.get_slice("static func open(", 1).get_slice("\nfunc ", 0)
+	_check("_catalog()" in bridge_init and not "var catalog := levels()" in bridge_init,
+		"Bridge attempt construction indexes the shared catalog instead of deep-copying all levels")
+	_check("_catalog()" in signal_open and not "var catalog := levels()" in signal_open,
+		"Signal attempt construction indexes the shared catalog instead of deep-copying all levels")
+	var boot_source := FileAccess.get_file_as_string("res://app/boot.gd")
+	for station: StringName in [&"convoy", &"bridge"]:
+		var sync_source := boot_source.get_slice("func _sync_" + str(station) + "_route(", 1).get_slice("\nfunc ", 0)
+		_check(sync_source.contains("_station_route.level_count()") and not sync_source.contains("Attempt.levels()"),
+			str(station) + " route refresh uses the loaded read-only count without a catalog deep copy")
+	for station: StringName in [&"bridge", &"convoy"]:
+		var boot = scene.instantiate()
+		_isolate_saves(boot, "/tmp/boot-%s-test-%s.cfg" % [station, OS.get_process_id()])
+		boot.reduced_motion = true
+		root.add_child(boot)
+		if not await _until(func(): return boot.phase_name() == "home"):
+			_check(false, str(station) + " preparation fixture must reach Home")
+			boot.queue_free()
+			await process_frame
+			continue
+		boot._journey = load("res://app/home_journey.gd").new("")
+		var waiting_cover := TravelCover.new()
+		boot.add_child(waiting_cover)
+		waiting_cover.transitioning = true
+		boot._wechat_transition = waiting_cover
+		boot._scan_home_journey()
+		for frame in 3:
+			await process_frame
+		_check(boot._journey_summaries.is_empty(),
+			str(station) + " travel pauses Home's read-only journey scan")
+		waiting_cover.transitioning = false
+		_check(await _until(func(): return boot._journey_summaries.size() == boot.HomeJourney.STATIONS.size()),
+			str(station) + " returns Home journey scanning after travel")
+		boot._wechat_transition = null
+		waiting_cover.queue_free()
+		if station == &"convoy":
+			# Exercise complete validation in both paths even with lazy empty levels.
+			boot.convoy_save_path = "user://boot-convoy-%d" % OS.get_process_id()
+			for id in range(1, 61):
+				var attempt = boot.ConvoyAttempt.open(boot.convoy_save_path, id)
+				_check(attempt.save(), "Create a real isolated Convoy record")
+		_check(boot._open_station_route(station), str(station) + " route opens for synchronous attempt baseline")
+		var synchronous := _station_attempt_snapshot(boot, station)
+		var expected_count := 60 if station == &"convoy" else 30
+		_check((boot._bridge_attempts if station == &"bridge" else boot._convoy_attempts).size() == expected_count,
+			str(station) + " synchronous baseline contains every current level")
+		if station == &"bridge":
+			boot._bridge_attempts.clear()
+		else:
+			boot._convoy_attempts.clear()
+		var method := "_wechat_open_" + str(station) + "_attempts"
+		_check(boot.has_method(method), str(station) + " exposes a sliced attempt loader")
+		if boot.has_method(method):
+			await boot.call(method)
+			_check(_station_attempt_snapshot(boot, station) == synchronous,
+				str(station) + " sliced and synchronous loading produce identical attempts")
+		_check(await AudioTest.free_and_wait(boot), "The mixer releases Home music after " + str(station))
+
+
+func _station_attempt_snapshot(boot: Control, station: StringName) -> Dictionary:
+	var attempts: Dictionary = boot._bridge_attempts if station == &"bridge" else boot._convoy_attempts
+	var rows: Array = []
+	var ids := attempts.keys()
+	ids.sort()
+	for id: int in ids:
+		var attempt = attempts[id]
+		rows.append([id, attempt.started, attempt.persisted_clear, attempt.save_ok, attempt._path])
+	return {"attempts": rows}
+
+
+func _create_signal_attempt_fixture() -> String:
+	var folder := "/tmp/boot-signal-attempts-%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()]
+	DirAccess.make_dir_recursive_absolute(folder)
+	var base := folder.path_join("signal")
+	var completed = SignalAttempt.open(base, 1)
+	for step: Dictionary in completed.level.hintActions:
+		completed.act(completed._native_action(step))
+	completed.read()
+	var started = SignalAttempt.open(base, 2)
+	var first: Dictionary = started.level.hintActions[0]
+	started.act(started._native_action(first))
+	_check(completed.persisted_clear and started.started, "Isolated Signal fixture contains one clear and one started level")
+	return base
+
+
+func _signal_attempt_snapshot(boot: Control) -> Dictionary:
+	var rows: Array = []
+	var ids: Array = boot._signal_attempts.keys()
+	ids.sort()
+	for id: int in ids:
+		var attempt = boot._signal_attempts[id]
+		rows.append([id, attempt.started, attempt.persisted_clear, attempt.letter_pending,
+			attempt.receipt_consumed, attempt.save_ok, attempt._path])
+	return {"attempts": rows}
+
+
+func _create_chart_completion_fixture() -> String:
+	var folder := "/tmp/boot-chart-attempts-%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()]
+	DirAccess.make_dir_recursive_absolute(folder)
+	var catalog := load("res://assets/chart-play/catalog.tres") as JSON
+	var puzzle: Dictionary = catalog.data.puzzles.J01
+	var attempt = load("res://scenes/star-chart-puzzle/chart_attempt.gd").new(
+		folder.path_join("j01.cfg"), puzzle, "jigsaw:01")
+	while not attempt.completed:
+		var id: String = attempt.page_pieces()[0]
+		attempt.select(id)
+		while attempt.turns[id] != 0:
+			attempt.rotate()
+		var piece: Dictionary = attempt.piece(id)
+		attempt.release_piece(id, piece.row, piece.col)
+	_check(attempt.completed and attempt.persisted_clear, "Isolated chart fixture creates one confirmed completion")
+	return folder
+
+
+func _chart_attempt_snapshot(boot: Control) -> Dictionary:
+	var rows: Array = []
+	var ids: Array = boot._chart_attempts.keys()
+	ids.sort()
+	for id: int in ids:
+		var attempt = boot._chart_attempts[id]
+		rows.append([id, attempt.started, attempt.completed, attempt.cleared, attempt.persisted_clear,
+			attempt.receipt_consumed, attempt.save_ok, attempt._path])
+	return {"attempts": rows, "cover": boot._chart_album_cover_id}
 
 
 func _requests_finished(boot: Control) -> bool:
@@ -257,7 +719,7 @@ func _check_loading_presentation() -> void:
 	_check(title.modulate.a > 0.0 and title.modulate.a < 1.0, "title must fade during the first segment")
 	motion.seek(0.22, true)
 	for name in ["Compass", "TitleDepth", "Title", "Status", "ProgressTrack", "Retry", "Note"]:
-		_check(is_zero_approx(loading.get_node("Overlay/" + name).modulate.a), "%s must be gone before surround finishes" % name)
+		_check(is_zero_approx(loading.get_node("Overlay/" + name).modulate.a), "%s must be gone before surround finishes[0]" % name)
 	_check(surround.scale.x > 1.0 and surround.scale.x < 1.05 and surround.modulate.a > 0.0 and surround.modulate.a < 1.0, "second arrival segment only pushes and fades the surround")
 	_check(loading.get_node("Overlay").modulate == Color.WHITE and loading.get_node("Overlay").scale == Vector2.ONE, "arrival must preserve shared composition and graphic geometry")
 	loading.queue_free()

@@ -40,6 +40,8 @@ function saveMirror(wx, report, { schedule = setTimeout, cancel = clearTimeout, 
   const fs = wx.getFileSystemManager();
   const root = wx.env.USER_DATA_PATH + '/packabunchas-godot';
   const pending = new Map();
+  const retryDelays = [300, 1000, 3000];
+  let retryIndex = 0;
   let timer = null;
   const exists = path => { try { fs.accessSync(path); return true; } catch (_) { return false; } };
   function readFolder(prefix, output) {
@@ -76,7 +78,15 @@ function saveMirror(wx, report, { schedule = setTimeout, cancel = clearTimeout, 
     for (const [key, base64] of pending) {
       if (write(key, base64, false)) pending.delete(key);
     }
-    return !pending.size;
+    if (!pending.size) {
+      retryIndex = 0;
+      return true;
+    }
+    if (retryIndex < retryDelays.length) {
+      timer = schedule(flush, retryDelays[retryIndex]);
+      retryIndex++;
+    }
+    return false;
   }
   return {
     flush,
@@ -91,9 +101,13 @@ function saveMirror(wx, report, { schedule = setTimeout, cancel = clearTimeout, 
       if (checkpoint) {
         if (!write(key, base64, true)) return false;
         pending.delete(key);
-        if (!pending.size) stopTimer();
+        if (!pending.size) {
+          retryIndex = 0;
+          stopTimer();
+        }
       } else {
         pending.set(key, base64);
+        retryIndex = 0;
         stopTimer();
         timer = schedule(flush, 300);
       }

@@ -19,6 +19,7 @@ if (!path.isAbsolute(project || '') || !path.isAbsolute(template || '') || readd
 const hullPath = 'assets/packing-play/hangar-hull.png';
 // Long edges leave whole cells at 192, 240 or 256 px in the signed layouts.
 const chartSizeLimits = { '1024x1536': 768, '1200x1200': 768, '1200x1600': 960, '1200x1500': 960 };
+const rawHomeMasters = ['star-letter.png', 'star-chart.png', 'meteor-bridge.png', 'cabin-packing.png', 'starport-convoy.png'];
 
 function files(directory, prefix = '') {
   return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
@@ -29,6 +30,22 @@ function files(directory, prefix = '') {
 function edit(relative, transform) {
   const name = path.join(project, relative);
   writeFileSync(name, transform(readFileSync(name, 'utf8')));
+}
+function upsertImport(relative, values) {
+  const file = path.join(project, relative + '.import');
+  let source = '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]\n';
+  try {
+    source = readFileSync(file, 'utf8');
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
+  if (!/^\[params\]$/m.test(source)) source += '\n[params]\n';
+  for (const [key, value] of Object.entries(values)) {
+    const setting = new RegExp('^' + key + '=.*$', 'm');
+    source = setting.test(source) ? source.replace(setting, key + '=' + value)
+      : source.replace(/^\[params\]$/m, '[params]\n' + key + '=' + value);
+  }
+  writeFileSync(file, source);
 }
 function replace(source, from, to) {
   if (!source.includes(from)) throw new Error('Production source anchor changed: ' + from.slice(0, 110));
@@ -48,13 +65,15 @@ execFileSync('python3', ['-B', path.join(godot, 'scenes/home/bake_home.py'), '--
 // the identical source; redirect its dynamic warm list as well as both painters.
 const packingSteam = 'assets/packing-play/steam_puff.png';
 const sharedSteam = 'assets/bridge-play/bridge_steam_puff.png';
+const skippedTextureImports = new Set([packingSteam, 'assets/surround.png',
+  ...rawHomeMasters.map(name => 'assets/' + name)]);
 if (!readFileSync(path.join(project, packingSteam)).equals(readFileSync(path.join(project, sharedSteam)))) {
   throw new Error('The two steam sprites are no longer interchangeable');
 }
-for (const file of ['app/boot.gd', 'scenes/packing/packing_route.gd', 'scenes/packing/packing_takeoff_art.gd']) {
+for (const file of ['app/boot.gd', 'scenes/packing/packing_route.tscn', 'scenes/packing/packing_takeoff_art.gd']) {
   edit(file, source => replace(source, packingSteam, sharedSteam));
 }
-for (const suffix of ['', '.import']) rmSync(path.join(project, packingSteam + suffix));
+for (const suffix of ['', '.import']) rmSync(path.join(project, packingSteam + suffix), { force: suffix === '.import' });
 
 // Offline media transcoding, audio bridge typing, and WeChat .import budgets.
 for (const name of files(project)) {
@@ -79,8 +98,8 @@ for (const name of files(project)) {
       return name.endsWith('.gd') ? rewriteAudioScript(name, source) : source;
     });
   }
-  if (/\.(png|jpg)\.import$/.test(name)) {
-    const relative = name.slice(0, -7);
+  if (/\.(png|jpg)$/.test(name) && !skippedTextureImports.has(name)) {
+    const relative = name;
     const input = readFileSync(path.join(project, relative));
     const png = relative.endsWith('.png');
     const dim = png ? Math.max(input.readUInt32BE(16), input.readUInt32BE(20)) : 0;
@@ -97,6 +116,8 @@ for (const name of files(project)) {
       'assets/bridge-play/bridge_canyon_workshop.png': 1600,
       'assets/convoy-play/convoy_yard_workshop@2x.png': 1600,
       'assets/signal-play/workbench_clean.png': 1600,
+      // The letter is at most 444 logical pixels tall. Ink and seals draw separately.
+      'assets/signal-play/letter_blank.png': 800,
       // Exact quarter-scale of the registered 1440 × 3116 overlay canvas.
       'assets/bridge-play/canal_water_shimmer.png': 779,
       'assets/bridge-play/bridge_lantern_glow.png': 779,
@@ -107,22 +128,32 @@ for (const name of files(project)) {
       const dimensions = input.readUInt32BE(16) + 'x' + input.readUInt32BE(20);
       if (!chartSizeLimits[dimensions]) throw new Error('Unbudgeted chart dimensions: ' + relative);
       backdropLimits[relative] = chartSizeLimits[dimensions];
+      // Import a second size from the same sync_assets painting, only in the
+      // isolated Chart pack. Godot exports the small texture, not the PNG.
+      const preview = 'assets/chart-play/previews/' + path.basename(relative);
+      mkdirSync(path.dirname(path.join(project, preview)), { recursive: true });
+      writeFileSync(path.join(project, preview), input);
+      upsertImport(preview, {
+        'compress/mode': 1, 'compress/lossy_quality': 0.84,
+        'process/size_limit': 192, 'mipmaps/generate': false,
+      });
     }
     const softWater = /^assets\/(?:water-mask|warm-reflections)\.png$/.test(relative);
     const size = softWater ? 640 : relative === 'assets/skiff-return-water.png' ? 0 : masks ? Math.floor(Math.min(dim, 1920) / 2)
       : backdropLimits[relative] || 0;
     const lossy = input.length > 60000 && !masks && !alignedSprites
       && relative !== 'scenes/home/baked/lobby-grade-premult.png' && !/settings-|badges|icon/.test(relative);
-    edit(name, source => source
-      .replace(/^compress\/mode=.*/m, 'compress/mode=' + (lossy ? 1 : 0))
-      .replace(/^compress\/lossy_quality=.*/m, 'compress/lossy_quality=' + (relative === hullPath ? 0.90 : 0.84))
-      .replace(/^process\/size_limit=.*/m, 'process/size_limit=' + size)
-      .replace(/^mipmaps\/generate=.*/m, 'mipmaps/generate=false'));
+    upsertImport(relative, {
+      'compress/mode': lossy ? 1 : 0,
+      'compress/lossy_quality': relative === hullPath ? 0.90 : 0.84,
+      'process/size_limit': size,
+      'mipmaps/generate': false,
+    });
   }
 }
 
 // Raw HOME masters are authoring inputs, not runtime dependencies after baking.
-for (const name of ['star-letter.png', 'star-chart.png', 'meteor-bridge.png', 'cabin-packing.png', 'starport-convoy.png']) {
+for (const name of rawHomeMasters) {
   for (const suffix of ['', '.import']) rmSync(path.join(project, 'assets', name + suffix), { force: true });
 }
 for (const name of ['assets/lobby-lighting.gdshader', 'assets/plaque-finish.gdshader',
@@ -139,20 +170,7 @@ if (process.env.WECHAT_TEST_THREE_FREE_HINTS === '1') {
   edit('project.godot', source => source + '\n[playtest]\n\nthree_free_hints=true\n');
 }
 
-// The shared generator already separates core rules from packing map textures.
-// The native shape cache depends on attempt instance state. The extracted bake
-// function is pure, so remove only those cache statements in this disposable copy.
-const packingAttemptPath = path.join(project, 'scenes/packing/packing_attempt.gd');
-const packingAttemptSource = readFileSync(packingAttemptPath, 'utf8');
-let packingBakeSource = replace(packingAttemptSource, '\tvar key := index * 4 + posmod(rotation, 4)\n', '');
-packingBakeSource = replace(packingBakeSource, '\tif _shape_cache.has(key):\n\t\treturn _shape_cache[key]\n', '');
-packingBakeSource = replace(packingBakeSource, '\t_shape_cache[key] = result\n', '');
-writeFileSync(packingAttemptPath, packingBakeSource);
-try {
-  bakePackingFabric(project);
-} finally {
-  writeFileSync(packingAttemptPath, packingAttemptSource);
-}
+bakePackingFabric(project);
 
 // Install WeChat runtime helpers and swap the platform adapter cleanly in place.
 const adapter = path.join(project, 'wechat');
@@ -186,13 +204,24 @@ writeFileSync(path.join(adapter, 'boot_overlay.gdshader'),
   readFileSync(path.join(smoke, 'source/boot_overlay.gdshader'), 'utf8').replaceAll('res://smoke/', 'res://wechat/'));
 
 // Strip desktop-only or deferred-load scene references from exported scenes.
+// Boot keeps concrete attempt types in the native client. In the single-threaded
+// WeChat copy, resolve them only for an existing save or under a station cover.
+edit('app/boot.gd', source => {
+  const attempts = [...source.matchAll(/^const (\w+Attempt) := preload\("(res:\/\/scenes\/[^"]+_attempt\.gd)"\)$/gm)];
+  if (attempts.length !== 5) throw new Error('Review Boot attempt dependencies before exporting');
+  for (const [declaration, name, file] of attempts) {
+    source = replace(source, declaration, [
+      'var ' + name + ': GDScript:', '\tget:', '\t\tif ' + name + ' == null:',
+      '\t\t\t' + name + ' = load("' + file + '")', '\t\treturn ' + name,
+    ].join('\n'));
+    source = source.replace(new RegExp('(: |-> )' + name + '\\b', 'g'), '$1RefCounted');
+  }
+  return source;
+});
 edit('scenes/loading/loading.tscn', source => source
   .replace(/^.*path="res:\/\/assets\/surround.png".*\n/m, '')
   .replace(/^texture = ExtResource\("2"\)\n/m, ''));
-for (const file of ['assets/surround.png', 'assets/surround.png.import']) rmSync(path.join(project, file));
-edit('scenes/home/home.tscn', source => source
-  .replace(/^.*path="res:\/\/scenes\/home\/home_motion.tscn".*\n/m, '')
-  .replace(/^motion_scene = ExtResource\("10"\)\n/m, ''));
+for (const file of ['assets/surround.png', 'assets/surround.png.import']) rmSync(path.join(project, file), { force: file.endsWith('.import') });
 edit('app/boot.tscn', source => {
   source = replace(source, '[ext_resource type="Script" path="res://app/boot.gd" id="1"]',
     '[ext_resource type="Script" path="res://app/boot.gd" id="1"]\n[ext_resource type="Script" path="res://wechat/audio_player.gd" id="WechatAudio"]');

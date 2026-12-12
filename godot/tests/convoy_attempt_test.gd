@@ -173,6 +173,18 @@ func _storage() -> void:
 	check(receipt.firstClear and receipt.levelId == "convoy:01", "Durable first receipt identity")
 	cold = Attempt.open(base,1)
 	check(cold.completion_receipt() == receipt and cold.persisted_clear, "Cold completion")
+	var expected := Model.simulate(cold.level, cold.tracks)
+	check(cold.last_trial == expected and cold.trial_tracks == cold.tracks, "Cold completion restores every verified tick")
+	cold.last_trial.frames[0].boats.clear()
+	check(cold.trial() == expected, "Playback edits cannot change the verified simulation")
+	var rejected := {}
+	var forged: Dictionary = cold._record()
+	forged.history[0].action.cells = [[99, 99]]
+	check(not cold._valid_record(forged, rejected) and rejected.is_empty(),
+		"A legal victory with invalid history must not publish a simulation")
+	forged = cold._record()
+	forged.gesture.steps += 1
+	check(not cold._valid_record(forged), "Restored steps must match the level, even when the quota would be unchanged")
 	var pending_record: Dictionary = cold._record()
 	check(not cold.can_restart() and not cold.restart() and cold._record() == pending_record, "Pending first receipt blocks restart without mutation")
 	DirAccess.make_dir_absolute(cold._path + ".tmp")
@@ -245,6 +257,7 @@ func _run() -> void:
 	_edits()
 	_hints()
 	_storage()
+	_save_byte_reuse()
 	_hint_history()
 	_hint_refusal_cold()
 	_light_hint_refusal()
@@ -279,6 +292,13 @@ func _legacy_pending_restart() -> void:
 			record.history = []
 			record.truncated = true
 		check(a._valid_record(record), "Legacy pending restart fixture is a valid existing save")
+		var invalid: Dictionary = record.duplicate(true)
+		invalid.victory["-1,-1"] = 1
+		check(not a._valid_record(invalid), "Invalid victory tracks cannot prove a pending first clear")
+		if not truncated:
+			invalid = record.duplicate(true)
+			invalid.history[-1].tracks["-1,-1"] = 1
+			check(not a._valid_record(invalid), "A completed restart must replay legal tracks")
 		var file := ConfigFile.new()
 		file.set_value(a.SECTION, "attempt", record)
 		check(file.save(a._path) == OK, "Write isolated legacy pending restart")
@@ -286,9 +306,29 @@ func _legacy_pending_restart() -> void:
 		var restored = Attempt.open(base, 1)
 		check(restored.completed and restored.tracks == a.tracks and restored.completion_receipt() == receipt and not restored.can_restart(), "Legacy pending first clear restores its original result and receipt")
 		check(restored._valid_record(restored._record()) and FileAccess.get_file_as_bytes(a._path) == original, "Legacy restoration keeps a valid history and does not rewrite disk on read")
+		check(restored.last_trial == Model.simulate(restored.level, restored.tracks),
+			"Unsigned legacy restarts use the recovered victory for playback")
 		check(restored.consume_receipt(receipt.completionId), "Legacy first receipt can be signed exactly once")
 		var signed = Attempt.open(base, 1)
 		check(signed.completed and signed.receipt_consumed and not signed.consume_receipt(receipt.completionId) and signed.restart(), "Signed legacy result survives cold load and permits normal replay")
+
+
+func _save_byte_reuse() -> void:
+	var source := FileAccess.get_file_as_string("res://scenes/starport-convoy/convoy_attempt.gd")
+	var save_source := source.get_slice("func save(", 1).get_slice("func _journey_change", 0)
+	check(save_source.contains("rename_encoded") and save_source.contains("store_buffer(content)"),
+		"Ordinary save reuses exact serialized bytes for main and confirmed copies")
+	var base := fixture + "/byte-reuse"
+	var a = Attempt.open(base, 3)
+	check(a.save(), "Byte-reuse baseline persists")
+	var operation: Dictionary = Fixtures.audit("convoy", 3).routes[0]
+	check(a.apply_stroke(operation.cells, operation.get("erase", false)).changed and a.save_ok, "Byte-reuse ordinary edit succeeds")
+	var main := FileAccess.get_file_as_bytes(a._path)
+	var backup := FileAccess.get_file_as_bytes(a._path + ".confirmed")
+	check(not main.is_empty() and main == backup, "Main and confirmed files contain identical serialized bytes")
+	var cold = Attempt.open(base, 3)
+	check(cold.tracks == a.tracks and cold.history == a.history and cold._revision == a._revision,
+		"Byte-reuse readback and cold load preserve record identity")
 
 
 func _full_contract() -> void:

@@ -18,6 +18,7 @@ var picture: Texture2D
 var _regions: Dictionary = {}
 var _textures: Dictionary = {}
 var _outlines: Dictionary = {}
+var _triangles: Dictionary = {}
 var _trace_cache: Dictionary = {}
 var turn_span: Dictionary[String, float] = {}
 var _edge_offsets: Dictionary = {}
@@ -49,7 +50,7 @@ func _init() -> void:
 
 
 static func _pixel_font(source: FontFile) -> FontFile:
-	var font := source.duplicate() as FontFile
+	var font := source if WechatPlatform.is_wechat() else source.duplicate() as FontFile
 	font.generate_mipmaps = false
 	font.oversampling = 1.0
 	font.hinting = TextServer.HINTING_NORMAL
@@ -58,11 +59,19 @@ static func _pixel_font(source: FontFile) -> FontFile:
 	return font
 
 
-func configure(puzzle: Dictionary) -> void:
+static func thumbnail(puzzle: Dictionary) -> Texture2D:
+	var folder := "previews/" if WechatPlatform.is_wechat() else ""
+	return load(PLAY + folder + str(puzzle.image)) as Texture2D
+
+
+func configure(puzzle: Dictionary, prepared_picture: Texture2D = null) -> void:
 	# Keep only the current painting. The skin cache lives across replays and level changes.
-	picture = load(PLAY + str(puzzle.image)) as Texture2D
+	# Release the previous level's strong reference before decoding the next one.
+	picture = null
+	picture = prepared_picture if prepared_picture != null else load(PLAY + str(puzzle.image)) as Texture2D
 	_step = Vector2(1.0 / float(puzzle.cols), 1.0 / float(puzzle.rows))
 	_outlines.clear()
+	_triangles.clear()
 	_trace_cache.clear()
 	turn_span.clear()
 	_edge_offsets.clear()
@@ -72,6 +81,7 @@ func configure(puzzle: Dictionary) -> void:
 		var offsets := PackedInt32Array()
 		var outline := _path(piece, offsets)
 		_outlines[id] = outline
+		_triangles[id] = Geometry2D.triangulate_polygon(outline)
 		_edge_offsets[id] = offsets
 		var coords := PackedVector2Array()
 		var bounds := Rect2(outline[0], Vector2.ZERO)
@@ -222,6 +232,14 @@ func piece(canvas: CanvasItem, id: String, at: Vector2, unit: float, angle: floa
 	var uv: PackedVector2Array = _uv[id]
 	var tint := Color(1, 1, 1, opacity)
 	if crop.has_area():
+		var fully_inside := true
+		for point in points:
+			if not crop.has_point(point):
+				fully_inside = false
+				break
+		if fully_inside:
+			canvas.draw_polygon(points, PackedColorArray([tint]), uv, picture)
+			return
 		var mask := PackedVector2Array([crop.position, Vector2(crop.end.x, crop.position.y),
 			crop.end, Vector2(crop.position.x, crop.end.y)])
 		var src: PackedVector2Array = _outlines[id]
@@ -252,8 +270,21 @@ static func line(canvas: CanvasItem, points: PackedVector2Array, color: Color, w
 	canvas.draw_polyline(closed, color, width, true)
 
 
+static func append_closed_segments(target: PackedVector2Array, points: PackedVector2Array) -> void:
+	var count := points.size()
+	if count < 2:
+		return
+	var base := target.size()
+	target.resize(base + count * 2)
+	for i in count:
+		target[base + i * 2] = points[i]
+		target[base + i * 2 + 1] = points[(i + 1) % count]
+
+
 static func dash(canvas: CanvasItem, points: PackedVector2Array, color: Color, accent := false) -> void:
 	var distance := 0.0
+	var segments := PackedVector2Array()
+	var dots := PackedVector2Array()
 	for i in points.size():
 		var from := points[i]
 		var to := points[(i + 1) % points.size()]
@@ -266,11 +297,62 @@ static func dash(canvas: CanvasItem, points: PackedVector2Array, color: Color, a
 			if end <= step + 0.0001:
 				end = minf(length, step + 0.001)
 			if phase < 5:
-				canvas.draw_line(from.lerp(to, step / length), from.lerp(to, end / length), color, 1.65, true)
+				segments.append(from.lerp(to, step / length))
+				segments.append(from.lerp(to, end / length))
 			elif accent and phase < 5.05:
-				canvas.draw_circle(from.lerp(to, end / length), 0.65, Color(GOLD, color.a), true, -1, true)
+				dots.append(from.lerp(to, end / length))
 			step = end
 		distance += length
+	if not segments.is_empty():
+		# Godot's 1.65 px AA stroke uses a 0.825 px core plus 1.25x feather.
+		canvas.draw_multiline(segments, color, 0.825, false)
+	if segments.is_empty() and dots.is_empty():
+		return
+	var dot_vertices := PackedVector2Array()
+	var dot_colors := PackedColorArray()
+	var dot_indices := PackedInt32Array()
+	var clear_line := Color(color, 0.0)
+	for i in range(0, segments.size(), 2):
+		var a := segments[i]
+		var b := segments[i + 1]
+		var direction := (b - a).normalized()
+		if direction == Vector2.ZERO:
+			continue
+		var edge := direction.orthogonal() * (0.825 * 0.5)
+		var feather := direction.orthogonal() * (1.25 * 0.825)
+		_dash_triangle(dot_vertices, dot_colors, dot_indices, a + edge, b + edge, b + edge + feather, color, color, clear_line)
+		_dash_triangle(dot_vertices, dot_colors, dot_indices, a + edge, b + edge + feather, a + edge + feather, color, clear_line, clear_line)
+		_dash_triangle(dot_vertices, dot_colors, dot_indices, a - edge, b - edge - feather, b - edge, color, clear_line, color)
+		_dash_triangle(dot_vertices, dot_colors, dot_indices, a - edge, a - edge - feather, b - edge - feather, color, clear_line, clear_line)
+	var ink := Color(GOLD, color.a)
+	var clear := Color(ink, 0.0)
+	for center in dots:
+		for i in 8:
+			var next := (i + 1) % 8
+			var a := center + Vector2.from_angle(TAU * i / 8.0) * 0.65
+			var b := center + Vector2.from_angle(TAU * next / 8.0) * 0.65
+			var outer_a := center + Vector2.from_angle(TAU * i / 8.0) * 1.10
+			var outer_b := center + Vector2.from_angle(TAU * next / 8.0) * 1.10
+			var base := dot_vertices.size()
+			dot_vertices.append_array(PackedVector2Array([center, a, b, a, outer_a, outer_b, a, outer_b, b]))
+			dot_colors.append_array(PackedColorArray([ink, ink, ink, ink, clear, clear, ink, clear, ink]))
+			for offset in 9:
+				dot_indices.append(base + offset)
+	RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(), dot_indices, dot_vertices, dot_colors)
+
+
+static func _dash_triangle(vertices: PackedVector2Array, colors: PackedColorArray, indices: PackedInt32Array,
+		a: Vector2, b: Vector2, c: Vector2, ink_a: Color, ink_b: Color, ink_c: Color) -> void:
+	var base := vertices.size()
+	vertices.append(a)
+	vertices.append(b)
+	vertices.append(c)
+	colors.append(ink_a)
+	colors.append(ink_b)
+	colors.append(ink_c)
+	indices.append(base)
+	indices.append(base + 1)
+	indices.append(base + 2)
 
 
 static func _path(piece: Dictionary, offsets: PackedInt32Array) -> PackedVector2Array:

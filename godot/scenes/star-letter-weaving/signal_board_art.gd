@@ -17,6 +17,8 @@ const TOOL_FILES := ["tool-undo", "tool-hint", "tool-read"]
 const DIMS := Color(0.21, 0.13, 0.09, 0.32)
 
 var _textures: Dictionary = {}
+var _symbol_atlas: ImageTexture
+var _symbol_regions: Array[Rect2] = []
 var _parchment := _paper_gradient(Color("#fae0b7"), Color("#e8c59a"))
 var _vellum := _paper_gradient(Color("#eed8b1"), Color("#e5c59b"))
 var _card_contact := _card_shadow()
@@ -72,9 +74,47 @@ func _paper_gradient(top: Color, bottom: Color) -> GradientTexture2D:
 
 func image(key: String) -> Texture2D:
 	if not _textures.has(key):
-		var path := "res://assets/signal-play/" + key + ".png"
+		var folder := "chart-play/" if key in ["return_teal_idle", "return_teal_pressed"] else "signal-play/"
+		var path := "res://assets/" + folder + key + ".png"
 		_textures[key] = load(path) if ResourceLoader.exists(path) else null
 	return _textures[key]
+
+
+func symbol_texture(symbol: int) -> Texture2D:
+	if symbol < 0 or symbol >= SYMBOL_FILES.size():
+		return null
+	if _symbol_atlas == null:
+		_build_symbol_atlas()
+	return _symbol_atlas if _symbol_regions[symbol].has_area() else null
+
+
+func symbol_source(symbol: int, size: Vector2) -> Rect2:
+	if symbol < 0 or symbol >= SYMBOL_FILES.size():
+		return Rect2()
+	if _symbol_atlas == null:
+		_build_symbol_atlas()
+	var region := _symbol_regions[symbol]
+	return Rect2(region.position, size) if region.has_area() else Rect2()
+
+
+func _build_symbol_atlas() -> void:
+	_symbol_regions.clear()
+	var atlas := Image.create_empty(SYMBOL_FILES.size() * 48, 48, false, Image.FORMAT_RGBA8)
+	atlas.fill(Color.TRANSPARENT)
+	for symbol in range(SYMBOL_FILES.size()):
+		var glyph := image(SYMBOL_FILES[symbol])
+		if glyph == null:
+			_symbol_regions.append(Rect2())
+			continue
+		var pixels := glyph.get_image()
+		if pixels == null or pixels.get_size() != Vector2i(48, 48):
+			_symbol_regions.append(Rect2())
+			continue
+		pixels.convert(Image.FORMAT_RGBA8)
+		var region := Rect2(symbol * 48, 0, 48, 48)
+		_symbol_regions.append(region)
+		atlas.blit_rect(pixels, Rect2(Vector2.ZERO, Vector2(48, 48)), Vector2i(symbol * 48, 0))
+	_symbol_atlas = ImageTexture.create_from_image(atlas)
 
 
 func text_raster(canvas: CanvasItem) -> float:
@@ -187,7 +227,7 @@ func caption(canvas: CanvasItem, copy: String, center: Vector2, font_size: int) 
 
 
 func tool(canvas: CanvasItem, label: String, index: int, box: Rect2,
-		pressed: bool, disabled: bool, ready: float = 0.0) -> void:
+		pressed: bool, disabled: bool, ready: float = 0.0, show_icon := true) -> void:
 	var actual := box.grow(-2)
 	if pressed:
 		actual.position.y += 1
@@ -210,11 +250,35 @@ func tool(canvas: CanvasItem, label: String, index: int, box: Rect2,
 	var raster := CanvasText.raster(canvas)
 	var label_width := ink_width(label, font_size, raster, true)
 	var left := middle.x - (extent.x + 5 + label_width) * 0.5
-	if icon != null:
+	if icon != null and show_icon:
 		canvas.draw_texture_rect(icon, Rect2(Vector2(left, middle.y - extent.y * 0.5), extent),
 			false, Color(1 + 0.18 * ready, 1 + 0.08 * ready, 1, 0.58 if disabled else 0.92))
 	ink(canvas, label, Vector2(left + extent.x + 5, middle.y), font_size,
 		Color("#d0b091") if disabled else CREAM, false, true, raster)
+
+
+func letter_action(canvas: CanvasItem, box: Rect2, label: String, pressed: bool,
+		continuing: bool, compact: bool, opacity: float) -> void:
+	var key := "return_teal_pressed" if pressed else "return_teal_idle"
+	var texture := image(key)
+	var tint := Color("#c4b69b") if pressed else Color("#e1d3b7")
+	tint.a = opacity
+	if texture != null:
+		NinePatch.scaled(canvas, texture, box, NinePatch.chart_margins(key), 0.5, tint)
+	var font_size := 15 if compact else 16
+	var raster := CanvasText.raster(canvas)
+	var width := ink_width(label, font_size, raster, true)
+	var symbol := 15.0 if compact else 17.0
+	var center := box.get_center()
+	var glyph := center - Vector2((width + 4.0) * 0.5, 0)
+	var color := Color(CREAM, opacity)
+	if continuing:
+		canvas.draw_polyline(PackedVector2Array([glyph + Vector2(-4, -5.5), glyph + Vector2(5, 0),
+			glyph + Vector2(-4, 5.5), glyph + Vector2(-4, -5.5)]), color, 1.5, true)
+	else:
+		canvas.draw_polyline(PackedVector2Array([glyph + Vector2(3, -5), glyph + Vector2(-3, 0),
+			glyph + Vector2(3, 5)]), color, 1.6, true)
+	ink(canvas, label, center + Vector2((symbol + 4.0) * 0.5, 0), font_size, color, true, true, raster)
 
 
 func face(canvas: CanvasItem, box: Rect2, tint := Color.WHITE) -> void:
@@ -236,32 +300,127 @@ func symbol_size(cell_size: Vector2) -> float:
 	return minf(cell_size.x, cell_size.y) * 0.80
 
 
-func card(canvas: CanvasItem, center: Vector2, extent: Vector2, cols: int,
+func card_parts(center: Vector2, extent: Vector2, cols: int,
 		cells: Array, tint := Color.WHITE, angle := 0.0, scale := 1.0, transform := Vector2.ZERO,
-		bottom_pad := 0.0, top_pad := 0.0) -> void:
-	canvas.draw_set_transform(center + transform, angle, Vector2.ONE * scale)
+		bottom_pad := 0.0, top_pad := 0.0) -> Dictionary:
 	var box := Rect2(-extent * 0.5, extent)
-	face(canvas, box, tint)
 	var symbols := symbol_area(box, bottom_pad, top_pad)
 	var dimensions := Vector2(cols, 3 if cols == 2 else 2)
 	var cell_size := symbols.size / dimensions
+	var vertical := PackedVector2Array()
 	for x in range(1, int(dimensions.x)):
 		var sx := symbols.position.x + x * cell_size.x
-		canvas.draw_line(Vector2(sx, symbols.position.y), Vector2(sx, symbols.end.y),
-			Color("#8f663738") * tint, 0.5, true)
+		vertical.append(Vector2(sx, symbols.position.y))
+		vertical.append(Vector2(sx, symbols.end.y))
+	var horizontal := PackedVector2Array()
 	for y in range(1, int(dimensions.y)):
 		var sy := symbols.position.y + y * cell_size.y
-		canvas.draw_line(Vector2(symbols.position.x, sy), Vector2(symbols.end.x, sy),
-			Color("#8f66373d") * tint, 0.5, true)
+		horizontal.append(Vector2(symbols.position.x, sy))
+		horizontal.append(Vector2(symbols.end.x, sy))
+	var footer := PackedVector2Array()
 	if bottom_pad > 0:
-		canvas.draw_line(Vector2(box.position.x + 4, symbols.end.y), Vector2(box.end.x - 4, symbols.end.y),
-			Color("#a4794e49") * tint, 0.5, true)
+		footer.append(Vector2(box.position.x + 4, symbols.end.y))
+		footer.append(Vector2(box.end.x - 4, symbols.end.y))
+	var glyphs: Array[Dictionary] = []
 	for cell in cells:
-		var glyph := image(SYMBOL_FILES[int(cell.v)])
 		var side := symbol_size(cell_size)
 		var spot := symbols.position + (Vector2(float(cell.x), float(cell.y)) + Vector2.ONE * 0.5) * cell_size
+		glyphs.append({"v": int(cell.v), "target": Rect2(spot - Vector2.ONE * side * 0.5, Vector2.ONE * side)})
+	return {"origin": center + transform, "transform": transform, "tint": tint,
+		"angle": angle, "scale": scale, "box": box, "symbols": symbols, "cell_size": cell_size,
+		"vertical": vertical, "horizontal": horizontal, "footer": footer, "glyphs": glyphs}
+
+
+func card_group_parts(cards: Array) -> Array[Dictionary]:
+	var staged: Array[Dictionary] = []
+	for descriptor: Dictionary in cards:
+		staged.append(card_parts(descriptor.center, descriptor.extent, int(descriptor.cols), descriptor.cells,
+			descriptor.get("tint", Color.WHITE), float(descriptor.get("angle", 0.0)),
+			float(descriptor.get("scale", 1.0)), descriptor.get("transform", Vector2.ZERO),
+			float(descriptor.get("bottom_pad", 0.0)), float(descriptor.get("top_pad", 0.0))))
+	return staged
+
+
+func card_group(canvas: CanvasItem, cards: Array) -> void:
+	var staged := card_group_parts(cards)
+	if staged.is_empty():
+		return
+	for parts: Dictionary in staged:
+		if float(parts.angle) != 0.0 or float(parts.scale) != 1.0:
+			for descriptor: Dictionary in cards:
+				card(canvas, descriptor.center, descriptor.extent, int(descriptor.cols), descriptor.cells,
+					descriptor.get("tint", Color.WHITE), float(descriptor.get("angle", 0.0)),
+					float(descriptor.get("scale", 1.0)), descriptor.get("transform", Vector2.ZERO),
+					float(descriptor.get("bottom_pad", 0.0)), float(descriptor.get("top_pad", 0.0)))
+			return
+
+	canvas.draw_set_transform(Vector2.ZERO)
+	for parts: Dictionary in staged:
+		var box: Rect2 = parts.box
+		box.position += parts.origin
+		face(canvas, box, parts.tint)
+	var vertical_groups := {}
+	var horizontal_groups := {}
+	var footer_groups := {}
+	for parts: Dictionary in staged:
+		var origin: Vector2 = parts.origin
+		var tint: Color = parts.tint
+		var vertical_color := Color("#8f663738") * tint
+		if not vertical_groups.has(vertical_color):
+			vertical_groups[vertical_color] = PackedVector2Array()
+		var vertical: PackedVector2Array = vertical_groups[vertical_color]
+		for point: Vector2 in parts.vertical:
+			vertical.append(point + origin)
+		vertical_groups[vertical_color] = vertical
+		var horizontal_color := Color("#8f66373d") * tint
+		if not horizontal_groups.has(horizontal_color):
+			horizontal_groups[horizontal_color] = PackedVector2Array()
+		var horizontal: PackedVector2Array = horizontal_groups[horizontal_color]
+		for point: Vector2 in parts.horizontal:
+			horizontal.append(point + origin)
+		horizontal_groups[horizontal_color] = horizontal
+		var footer: PackedVector2Array = parts.footer
+		if not footer.is_empty():
+			var footer_color := Color("#a4794e49") * tint
+			if not footer_groups.has(footer_color):
+				footer_groups[footer_color] = PackedVector2Array()
+			var grouped_footer: PackedVector2Array = footer_groups[footer_color]
+			for point: Vector2 in footer:
+				grouped_footer.append(point + origin)
+			footer_groups[footer_color] = grouped_footer
+	for color: Color in vertical_groups:
+		canvas.draw_multiline(vertical_groups[color], color, 0.5, true)
+	for color: Color in horizontal_groups:
+		canvas.draw_multiline(horizontal_groups[color], color, 0.5, true)
+	for color: Color in footer_groups:
+		canvas.draw_multiline(footer_groups[color], color, 0.5, true)
+	for parts: Dictionary in staged:
+		for glyph_part: Dictionary in parts.glyphs:
+			var glyph := symbol_texture(int(glyph_part.v))
+			if glyph != null:
+				var target: Rect2 = glyph_part.target
+				target.position += parts.origin
+				canvas.draw_texture_rect_region(glyph, target,
+					symbol_source(int(glyph_part.v), Vector2(48, 48)), parts.tint)
+	canvas.draw_set_transform(cards.back().get("transform", Vector2.ZERO))
+
+
+func card(canvas: CanvasItem, center: Vector2, extent: Vector2, cols: int,
+		cells: Array, tint := Color.WHITE, angle := 0.0, scale := 1.0, transform := Vector2.ZERO,
+		bottom_pad := 0.0, top_pad := 0.0) -> void:
+	var parts := card_parts(center, extent, cols, cells, tint, angle, scale, transform, bottom_pad, top_pad)
+	canvas.draw_set_transform(center + transform, angle, Vector2.ONE * scale)
+	var box: Rect2 = parts.box
+	face(canvas, box, tint)
+	canvas.draw_multiline(parts.vertical, Color("#8f663738") * tint, 0.5, true)
+	canvas.draw_multiline(parts.horizontal, Color("#8f66373d") * tint, 0.5, true)
+	if bottom_pad > 0:
+		canvas.draw_multiline(parts.footer, Color("#a4794e49") * tint, 0.5, true)
+	for glyph_part: Dictionary in parts.glyphs:
+		var glyph := symbol_texture(int(glyph_part.v))
 		if glyph != null:
-			canvas.draw_texture_rect(glyph, Rect2(spot - Vector2.ONE * side * 0.5, Vector2.ONE * side), false, tint)
+			canvas.draw_texture_rect_region(glyph, glyph_part.target,
+				symbol_source(int(glyph_part.v), Vector2(48, 48)), tint)
 	canvas.draw_set_transform(transform)
 
 
@@ -275,22 +434,96 @@ func turn(canvas: CanvasItem, box: Rect2, pressed: bool, opacity: float) -> void
 		ink(canvas, "↻", box.get_center(), 10, Color(CREAM, opacity))
 
 
-func clip(canvas: CanvasItem, center: Vector2, cell: float, vertical: bool,
-		transform: Vector2, progress := 1.0, opacity := 1.0, miniature := false) -> void:
-	var art := image("copper-clip")
-	if art == null:
-		return
+func _clip_transformed_bounds(transform: Transform2D, rect: Rect2) -> Rect2:
+	var points: Array[Vector2] = [rect.position, Vector2(rect.end.x, rect.position.y), rect.end,
+		Vector2(rect.position.x, rect.end.y)]
+	var first := transform * points[0]
+	var bounds := Rect2(first, Vector2.ZERO)
+	for index in range(1, points.size()):
+		bounds = bounds.expand(transform * points[index])
+	return bounds
+
+
+func clip_parts(center: Vector2, cell: float, vertical: bool,
+		transform: Vector2, progress := 1.0, opacity := 1.0, miniature := false) -> Dictionary:
 	var flare := sin(progress * PI) if progress >= 0 and progress < 1 else 0.0
 	var bump := lerpf(0.94, 1.0, progress) + 0.09 * flare
 	var extent := Vector2(clampf(cell * 0.34, 5.7, 7.8), clampf(cell * 0.48, 8.2, 10.2)) * bump
 	if miniature:
 		extent *= minf(1.0, cell / 16.0)
 	var normal := Vector2.RIGHT if vertical else Vector2.DOWN
-	canvas.draw_set_transform(center + transform - normal * (1.5 * (1 - progress)), PI * 0.5 if vertical else 0.0)
+	var origin := center + transform - normal * (1.5 * (1 - progress))
+	var angle := PI * 0.5 if vertical else 0.0
 	var box := Rect2(-extent * 0.5, extent)
-	if opacity >= 0.95 and not miniature:
-		Dialog.rounded(canvas, box.grow(-0.5), Color("#6f421b47"), Color.TRANSPARENT, 2, true)
-	canvas.draw_texture_rect(art, box, false, Color(1.0 + 0.30 * flare, 1.0 + 0.14 * flare, 1.0, opacity))
+	var shadow := opacity >= 0.95 and not miniature
+	var shadow_box := box.grow(-0.5)
+	var canvas_transform := Transform2D(angle, origin)
+	var bounds := _clip_transformed_bounds(canvas_transform, box)
+	if shadow:
+		var shadow_bounds := shadow_box.grow(4.0)
+		shadow_bounds.position += Vector2(0, 2)
+		bounds = bounds.merge(_clip_transformed_bounds(canvas_transform, shadow_bounds))
+	return {"center": center, "cell": cell, "vertical": vertical, "transform": transform,
+		"progress": progress, "opacity": opacity, "miniature": miniature,
+		"flare": flare, "bump": bump, "extent": extent, "normal": normal,
+		"origin": origin, "angle": angle, "box": box, "shadow": shadow, "shadow_box": shadow_box,
+		"tint": Color(1.0 + 0.30 * flare, 1.0 + 0.14 * flare, 1.0, opacity), "bounds": bounds}
+
+
+func clip_group_parts(clips: Array) -> Array[Dictionary]:
+	var staged: Array[Dictionary] = []
+	for descriptor: Dictionary in clips:
+		staged.append(clip_parts(descriptor.center, float(descriptor.cell), bool(descriptor.vertical),
+			descriptor.transform, float(descriptor.get("progress", 1.0)),
+			float(descriptor.get("opacity", 1.0)), bool(descriptor.get("miniature", false))))
+	return staged
+
+
+func clip_group_overlap(staged: Array) -> bool:
+	for first in range(staged.size()):
+		var bounds: Rect2 = staged[first].bounds
+		for second in range(first + 1, staged.size()):
+			if bounds.intersects(staged[second].bounds):
+				return true
+	return false
+
+
+func clip_group(canvas: CanvasItem, clips: Array) -> void:
+	var art := image("copper-clip")
+	if art == null:
+		return
+	var staged := clip_group_parts(clips)
+	if staged.size() < 2 or clip_group_overlap(staged):
+		for descriptor: Dictionary in clips:
+			clip(canvas, descriptor.center, float(descriptor.cell), bool(descriptor.vertical),
+				descriptor.transform, float(descriptor.get("progress", 1.0)),
+				float(descriptor.get("opacity", 1.0)), bool(descriptor.get("miniature", false)))
+		return
+
+	# Disjoint transformed bounds make shadow/texture reordering unobservable.
+	# Keep each original Transform2D: CPU-pretranslated vertices can rasterize
+	# differently at fractional positions even though their geometry is equivalent.
+	for parts: Dictionary in staged:
+		if not bool(parts.shadow):
+			continue
+		canvas.draw_set_transform(parts.origin, float(parts.angle))
+		Dialog.rounded(canvas, parts.shadow_box, Color("#6f421b47"), Color.TRANSPARENT, 2, true)
+	for parts: Dictionary in staged:
+		canvas.draw_set_transform(parts.origin, float(parts.angle))
+		canvas.draw_texture_rect(art, parts.box, false, parts.tint)
+	canvas.draw_set_transform(clips.back().get("transform", Vector2.ZERO))
+
+
+func clip(canvas: CanvasItem, center: Vector2, cell: float, vertical: bool,
+		transform: Vector2, progress := 1.0, opacity := 1.0, miniature := false) -> void:
+	var art := image("copper-clip")
+	if art == null:
+		return
+	var parts := clip_parts(center, cell, vertical, transform, progress, opacity, miniature)
+	canvas.draw_set_transform(parts.origin, float(parts.angle))
+	if bool(parts.shadow):
+		Dialog.rounded(canvas, parts.shadow_box, Color("#6f421b47"), Color.TRANSPARENT, 2, true)
+	canvas.draw_texture_rect(art, parts.box, false, parts.tint)
 	canvas.draw_set_transform(transform)
 
 

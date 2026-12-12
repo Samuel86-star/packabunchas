@@ -1,5 +1,7 @@
 extends SceneTree
 
+const AudioTest := preload("res://tests/audio_test_support.gd")
+
 const BOOT := preload("res://app/boot.tscn")
 var failures: Array[String] = []
 
@@ -35,15 +37,15 @@ func _run() -> void:
 			return
 		await process_frame
 	var gear: TextureRect = boot.get_node("Stage/Home/Settings")
-	_check_layout(gear, 34.0, view.size)
+	_check_layout(gear, 37.0, view.size)
 	view.size = Vector2i(390, 844)
 	await process_frame
-	_check_layout(gear, 34.0, view.size)
+	_check_layout(gear, 37.0, view.size)
 	view.size = Vector2i(660, 1428)
 	await process_frame
-	_check_layout(gear, 57.54, view.size)
-	view.queue_free()
-	await process_frame
+	_check_layout(gear, 37.0 * 660.0 / 390.0, view.size)
+	if not await AudioTest.free_and_wait(view):
+		failures.append("The mixer must release Home music after the layout check")
 	for failure in failures:
 		print("FAIL: ", failure)
 	if failures.is_empty():

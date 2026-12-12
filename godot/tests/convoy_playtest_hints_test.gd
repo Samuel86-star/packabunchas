@@ -115,20 +115,21 @@ func _capture(folder: String) -> void:
 	board.set_process(false)
 	for size in [Vector2i(320, 568), Vector2i(390, 844)]:
 		view.size = size
-		await process_frame
-		board.begin(Attempt.open(base + "-capture-%d" % size.x, 3), false)
+		board.begin(Attempt.open(base + "-capture-%d" % size.x, 5), false)
 		board.fit(Rect2(0, 0, size.x, size.y - 34))
-		check(board.hint_label() == "提示3", "Fresh allowance is visible")
+		await process_frame
+		check(board.hint_label() == "提示" and board.attempt.playtest_hints_remaining() == 3, "Fresh playtest allowance is visible on the single Hint key")
 		for index in 3:
-			board._show_hint(3)
-			check(board.note_lines()[1].contains(str(2 - index)), "Hint note shows remaining allowance")
+			board._open_hint()
+			check(not board._hint_step.is_empty() and board.attempt.playtest_hints_remaining() == 2 - index, "Gesture plays and consumes one playtest allowance")
 			if index == 0:
 				await _shot(view, board, folder.path_join("convoy-hint-%d.png" % size.x))
-			var info: Dictionary = board.attempt._hint_info(3)
-			board.attempt.apply_stroke(info.cells, info.erase)
+			var action: Dictionary = board.attempt.gesture.authorization.action
+			board.attempt.gesture_mark_presented(board.attempt.gesture.authorization.id)
+			board.attempt.apply_stroke(action.cells, action.erase)
 			board._on_edit()
-		board._show_hint(3)
-		check(board.hint_cells.is_empty() and board.hint_label() == "提示0" and board.note_lines()[0].contains("用完"), "Exhaustion visibly withholds new clue")
+		board._open_hint()
+		check(board._hint_step.is_empty() and board.hint_label() == "提示" and board.note_lines()[0] == "本关额度用完", "Exhaustion visibly withholds a fourth gesture")
 		await _shot(view, board, folder.path_join("convoy-exhausted-%d.png" % size.x))
 	view.queue_free()
 	await process_frame
@@ -138,7 +139,8 @@ func _shot(view: SubViewport, board: Control, path: String) -> void:
 	await process_frame
 	RenderingServer.force_draw(false)
 	RenderingServer.force_sync()
-	check(view.get_texture().get_image().save_png(path) == OK, "Save actual hint screenshot")
+	var picture := view.get_texture().get_image()
+	check(picture != null and picture.save_png(path) == OK, "Save actual hint screenshot")
 	var marks: Dictionary = board.art.measurements()
 	for key in ["note-first", "note-second", "key-group-Hint"]:
 		if marks.has(key):

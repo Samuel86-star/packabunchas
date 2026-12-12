@@ -11,18 +11,18 @@ function deferred() {
   return { promise, resolve, reject };
 }
 
-function entry({ canvasError, manifest: overrides = {} } = {}) {
+function entry({ canvasError, manifest: overrides = {}, timeout = setTimeout } = {}) {
   const calls = [];
   const observed = {};
   const core = deferred(), runtime = deferred(), entropy = deferred();
   const noop = () => {};
   const bridge = { report: noop, getWindowInfoJson: () => '{}' };
   const splash = { stage: noop, update: row => calls.push(['progress', row.progress]), finish: () => calls.push('finish') };
-  const perf = { attach: noop, interaction: noop, resetWindow: noop, setMemory: noop, startProbe: noop, endProbe: noop };
-  const gate = { request: noop, touch: noop, setActivity: noop, setHidden: noop, wake: noop };
+  const perf = { attach: noop, interaction: noop, resetWindow: () => calls.push('perf-reset'), setMemory: noop, startProbe: noop, endProbe: noop };
+  const gate = { request: noop, touch: noop, setActivity: noop, setHidden: noop, wake: () => calls.push('wake') };
   const modules = {
     './boot-status': { createBootStatus: () => ({ observe: noop, fail: error => calls.push(['failed', error.message]) }) },
-    './bridge': { createBridge: () => bridge },
+    './bridge': { createBridge: (host, options) => { observed.log = options.log; return bridge; } },
     './startup-screen': { paintStartupScreen() { calls.push('paint'); return splash; } },
     './entropy': { prepareEntropy() { calls.push('entropy'); return entropy.promise; } },
     './bootstrap': {
@@ -55,17 +55,30 @@ function entry({ canvasError, manifest: overrides = {} } = {}) {
   };
   vm.runInNewContext(readFileSync(require.resolve('../host/game.js'), 'utf8'), {
     require(name) { assert(name in modules, name); return modules[name]; },
-    console: { log: noop }, Date, setTimeout,
+    console: { log: noop }, Date, setTimeout: timeout,
     wx: { onTouchStart: noop, onHide: noop, onShow: noop, createCanvas() {
       calls.push('canvas');
       if (canvasError) throw canvasError;
       return {};
     } },
   }, { filename: 'production-game.js' });
-  return { calls, core, runtime, entropy, observed };
+  return { calls, core, runtime, entropy, observed, bridge };
 }
 
 const flush = () => new Promise(resolve => setImmediate(resolve));
+
+test('WeChat backing pixels cap DPR at 1.5 and keep the startup viewport aligned', () => {
+  const { backingSize, plateViewport, startupPixelRect } = require('../../wechat-smoke/host/startup-screen');
+  const info = { windowWidth: 428, windowHeight: 926, pixelRatio: 3,
+    adjustedSafeArea: { left: 0, top: 100, right: 428, bottom: 892, width: 428 } };
+  const [width, height] = backingSize(info);
+  assert.deepEqual([width, height], [642, 1389]);
+  const [left, top, plateWidth, plateHeight] = plateViewport(info);
+  const [x, y, w, h] = startupPixelRect(info);
+  assert.deepEqual([x, y, w, h], [Math.round(left * 1.5),
+    height - Math.round(height - (top + plateHeight) * 1.5) - Math.round(plateHeight * 1.5),
+    Math.round(plateWidth * 1.5), Math.round(plateHeight * 1.5)]);
+});
 
 test('production entry starts both packages and entropy before canvas work; engine does not wait for core', async () => {
   const f = entry();
@@ -85,7 +98,7 @@ test('production entry starts both packages and entropy before canvas work; engi
 
 test('production disables frame and GL observers while QA retains the full collector', async () => {
   for (const qa of [false, true]) {
-    const f = entry({ manifest: { qa, quietPreview: false } });
+    const f = entry({ manifest: { qa, perfTrace: false, quietPreview: false } });
     f.runtime.resolve();
     f.entropy.resolve('secure-reserve');
     f.core.resolve();
@@ -94,6 +107,17 @@ test('production disables frame and GL observers while QA retains the full colle
     assert.equal(f.observed.traceLateLinks, qa);
     assert.equal(typeof f.observed.measureGl, 'function');
   }
+});
+
+test('perfTrace enables frame and GL observers without enabling QA mode', async () => {
+  const f = entry({ manifest: { qa: false, perfTrace: true, quietPreview: false } });
+  f.runtime.resolve();
+  f.entropy.resolve('secure-reserve');
+  f.core.resolve();
+  await flush();
+  assert.equal(f.observed.performanceEnabled, true);
+  assert.equal(f.observed.traceLateLinks, true, 'a device performance trace includes late shader stalls');
+  assert.equal(typeof f.observed.measureGl, 'function');
 });
 
 
@@ -117,6 +141,15 @@ test('core failure remains a pack error instead of a successful mount', async ()
   assert.deepEqual(f.calls.slice(-2), [['failed-pack', 'core offline'], 'finish']);
 });
 
+test('godot_scene_ready resets the first performance window exactly once', () => {
+  const f = entry();
+  f.observed.log({ event: 'engine_start_stage', payload: { stage: 'call_main' } });
+  assert.equal(f.calls.filter(call => call === 'perf-reset').length, 0);
+  f.observed.log({ event: 'godot_scene_ready', payload: {} });
+  assert.equal(f.calls.filter(call => call === 'perf-reset').length, 1,
+    'scene-ready resets telemetry before the first gameplay window');
+});
+
 test('early canvas failure does not leave an unhandled runtime rejection', async () => {
   const f = entry({ canvasError: new Error('canvas unavailable') });
   f.runtime.reject(new Error('runtime offline'));
@@ -125,4 +158,25 @@ test('early canvas failure does not leave an unhandled runtime rejection', async
   await flush();
   assert(!f.calls.includes('instantiate'));
   assert.deepEqual(f.calls.at(-1), ['failed', 'canvas unavailable']);
+});
+
+
+test('QA waits keep static pages asleep until the host deadline and wake exactly once', () => {
+  const timers = [];
+  const f = entry({ manifest: { qa: true }, timeout: (callback, delay) => timers.push({ callback, delay }) });
+  let resumed = 0;
+  f.bridge.waitQA(350, () => { resumed++; });
+  assert.equal(resumed, 0);
+  assert.equal(f.calls.filter(call => call === 'wake').length, 0);
+  assert.equal(timers.length, 1);
+  assert.equal(timers[0].delay, 350);
+  timers.shift().callback();
+  assert.equal(resumed, 1);
+  assert.equal(f.calls.filter(call => call === 'wake').length, 1);
+  assert.equal(timers.length, 0, 'QA must not install a repeating frame pump');
+  f.bridge.wakeQA();
+  assert.equal(f.calls.filter(call => call === 'wake').length, 2);
+  const production = entry();
+  assert.equal(production.bridge.waitQA, undefined);
+  assert.equal(production.bridge.wakeQA, undefined);
 });

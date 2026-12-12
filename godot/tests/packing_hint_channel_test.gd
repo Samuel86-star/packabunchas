@@ -302,13 +302,20 @@ func _channel_receipt_write_failure(view: SubViewport, board: Control) -> void:
 	host.receipts[id] = "share_return"
 	board._sync_hint_channel()
 	check(not host.acknowledgements.has(id) and host.receipts.has(id), "A failed receipt save cannot discard host evidence")
+	board._update_tools()
+	check(board._channel_poll.is_stopped(), "A normal refresh cannot resume a refused receipt")
 	check(not board._gesture_paint.visible and state.gesture.total_used == 1, "Failed persistence never autoplays or consumes the pending credit")
 	DirAccess.remove_absolute(state._path + ".tmp")
+	if view.size.x == 390:
+		board.set_active(false)
+		board.set_active(true)
+		check(state.gesture_status().phase == "earned" and host.acknowledgements.count(id) == 1,
+			"Resuming explicitly retries the refused receipt after storage recovers")
 	var restored := CountAttempt.new(state._path, 8)
 	board.begin(restored)
 	board.fit(Rect2(Vector2.ZERO, Vector2(view.size) - Vector2(0, safe_bottom)), 1.0)
 	board.set_active(true)
 	board._sync_hint_channel()
-	check(restored.gesture_status().phase == "earned" and host.acknowledgements.count(id) == 1, "Cold recovery retries the retained receipt after storage recovers")
+	check(restored.gesture_status().phase == "earned" and host.acknowledgements.count(id) == 1, "Cold recovery preserves the retried credit")
 	check(host.launches.size() == 1, "Receipt recovery never launches a replacement host request")
 	await _claim(view, board, restored, host)

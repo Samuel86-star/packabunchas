@@ -22,7 +22,7 @@ ${progressShader}
 void main() { color = smoke_progress(plate, uv, progress, true); }`;
 
 function backingSize(info) {
-  const ratio = Math.min(2, info.pixelRatio);
+  const ratio = Math.min(1.5, info.pixelRatio);
   return [Math.floor(info.windowWidth * ratio), Math.floor(info.windowHeight * ratio)];
 }
 

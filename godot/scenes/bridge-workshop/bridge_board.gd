@@ -234,12 +234,12 @@ func fit(safe: Rect2) -> void:
 	_canvas.scale = Vector2.ONE * factor
 	_canvas.size = profile
 	_css_pixel = WechatPlatform.logical_scale(size) / _canvas.scale
+	# Raster supersampling must not shrink the two navigation keys in logical space.
+	# Nav.place handles the capsule axis when present.
+	var nav_unit := maxf(Nav.local_unit(_targets.Back, safe), _css_pixel.x)
 	var nav: Vector2 = layout.nav
-	if _capsule.has_area():
-		nav.y = clampf(logical(_capsule.get_center()).y, 22.0, layout.goal.position.y - 22)
-	for key in ["Back", "Settings"]:
-		_targets[key].remove_meta(&"wechat_icon_center")
-	Nav.place(_targets.Back, _targets.Settings, nav.x - 38.0, nav.y, 1.0, 48.0 if layout.compact else 50.0)
+	nav.y = maxf(nav.y, Nav.HIT_SIZE * nav_unit * 0.5)
+	Nav.place(_targets.Back, _targets.Settings, nav.x - Nav.FIRST_CENTER_X * nav_unit, nav.y, nav_unit, _capsule)
 	for pair: Array in [["Undo",layout.tools[0]],["Hint",layout.tools[1]],["Trial",layout.tools[2]],
 		["Lower",layout.down],["Upper",layout.up],["Skip",layout.skip],["Return",layout.return],["RetrySave",layout.return]]:
 		var bounds: Rect2 = pair[1]
@@ -261,17 +261,8 @@ func fit(safe: Rect2) -> void:
 		layout.tray_body_y -= grab_shift
 		layout.rotate_y = minf(layout.rotate_y,band.end.y-layout.rotate_d/2.0)
 	_targets.Rules.place(_touch_rect(Rect2(layout.goal.position + Vector2(6, 1), Vector2(44, 44))))
-	for key in ["Back", "Settings"]:
-		var button: Button = _targets[key]
-		button.set_meta(&"wechat_icon_center", Nav.visual_center(button))
-		button.place(_touch_rect(button.get_rect()))
-		button.position.x = maxf(button.position.x, 0.0)
-		if not _capsule.has_area():
-			button.position.y = maxf(button.position.y, 0.0)
 	# Native inset test surfaces have no platform capsule to place navigation.
 	var minimum_gap := 4.0 * _css_pixel.x
-	if _targets.Settings.position.x < _targets.Back.get_rect().end.x + minimum_gap:
-		_targets.Settings.position.x = _targets.Back.get_rect().end.x + minimum_gap
 	if not _capsule.has_area():
 		_targets.Rules.position.y = maxf(_targets.Rules.position.y, _targets.Back.get_rect().end.y + minimum_gap)
 	var layer_gap: float = _targets.Upper.position.x - _targets.Lower.get_rect().end.x

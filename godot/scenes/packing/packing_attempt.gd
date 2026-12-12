@@ -56,7 +56,7 @@ var gesture_preflight_count := 0
 var gesture_write_count := 0
 
 
-func _init(path: String, level_id: int = 1, rules_from: RefCounted = null) -> void:
+func _init(path: String, level_id: int = 1, rules_from: RefCounted = null, previous: RefCounted = null) -> void:
 	if rules_from != null:
 		_rules_only = true
 		level = rules_from.level
@@ -87,6 +87,15 @@ func _init(path: String, level_id: int = 1, rules_from: RefCounted = null) -> vo
 	_read_only = result != OK
 	if _read_only:
 		return
+	# A direct handoff can reuse previously restored neighbours only after
+	# rereading the exact same file. Never share mutable attempts or ConfigFile.
+	# Validate both the newly written departure and the destination afresh.
+	if previous != null and previous._path == path and previous.save_ok and not previous._read_only \
+			and previous._validated_file != null and previous._validated_file == previous._disk_file \
+			and previous._disk_bytes == _disk_bytes:
+		_validated_sections = previous._validated_sections.duplicate()
+		_validated_sections.erase(_section(int(previous.level.id)))
+		_validated_sections.erase(_section(level_id))
 	if not _valid_file(file):
 		_read_only = true
 	_section_snapshot = _snapshot(file, _section(level_id))

@@ -5,12 +5,16 @@ signal cue(id: String, time: float)
 
 const MOTION := preload("res://scenes/starport-convoy/convoy_motion.tres")
 const THEATRE := preload("res://scenes/starport-convoy/convoy_theatre.gdshader")
-const SPARK := preload("res://assets/chart-play/chart_sparkle.png")
-const GLOW := preload("res://assets/chart-play/chart_star_glow.png")
-const STEAM := preload("res://assets/bridge-play/bridge_steam_puff.png")
+var _spark: Texture2D
+var _glow: Texture2D
+var _steam: Texture2D
 const FONT := preload("res://assets/storybook-display.ttf")
 const TEXT := preload("res://shared/canvas_text.gd")
+const DISC_COS := [1.0, 0.8090169944, 0.3090169944, -0.3090169944, -0.8090169944, -1.0, -0.8090169944, -0.3090169944, 0.3090169944, 0.8090169944]
+const DISC_SIN := [0.0, 0.5877852523, 0.9510565163, 0.9510565163, 0.5877852523, 0.0, -0.5877852523, -0.9510565163, -0.9510565163, -0.5877852523]
+const QUAD_INDICES := [0, 1, 2, 0, 2, 3]
 const NAMES := {"a": "mint", "b": "coral", "c": "nebula"}
+const TEXTURE_ORDER := ["spark", "glow", "steam", "a", "b", "c", "track", "seal"]
 const NUMBERS := {"a": "1", "b": "2", "c": "3"}
 const CARD_TIME := {"A": 2.55, "B": 3.15, "C": 1.05}
 const CARD_SETTLED := {"A": 2.70, "B": 3.30, "C": 1.13}
@@ -29,11 +33,13 @@ var return_enabled := false
 var skip_enabled := false
 var _order: Array = []
 var _textures := {}
+var _resources_ready := false
 var _badge_bounds := {}
 var _player := AnimationPlayer.new()
-var _surface := SubViewport.new()
-var _screen := ColorRect.new()
+var _surface: SubViewport
+var _screen: ColorRect
 var _material := ShaderMaterial.new()
+var _offscreen_material: ShaderMaterial
 var _button_glow := GradientTexture2D.new()
 var _board_zoom := 1.0
 var _track := 0.0
@@ -49,21 +55,23 @@ var _duration := 0.0
 var _ambient := 0.0
 var _last_view := Vector2.ZERO
 var _last_draw_time := -1.0
+var _shader_keys := {}
+var _mesh_points := PackedVector2Array()
+var _mesh_colors := PackedColorArray()
+var _star_vertices := PackedVector2Array()
+var _quad_vertices := PackedVector2Array()
 
 func _ready() -> void:
+	_mesh_points.resize(4096)
+	_mesh_colors.resize(4096)
+	_mesh_points.clear()
+	_mesh_colors.clear()
+	_star_vertices.resize(8)
+	_quad_vertices.resize(4)
 	add_child(_player)
 	_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	_player.add_animation_library("", MOTION)
-	# The host paints background, board and controls in one CanvasItem. Render the
-	# material to a transparent surface so the host can insert it between its draws.
-	_surface.disable_3d = true
-	_surface.transparent_bg = true
-	_surface.gui_disable_input = true
-	_surface.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	add_child(_surface)
-	_surface.add_child(_screen)
 	_material.shader = THEATRE
-	_screen.material = _material
 	var gradient := Gradient.new()
 	gradient.offsets = PackedFloat32Array([0, .42, .72, 1])
 	gradient.colors = PackedColorArray([Color("#ecc178"), Color("#d9a85db2"), Color("#c998543e"), Color("#c9985400")])
@@ -73,13 +81,39 @@ func _ready() -> void:
 	_button_glow.fill_to = Vector2(1, .5)
 	_button_glow.width = 180
 	_button_glow.height = 64
-	for id in NAMES:
-		_textures[id] = load("res://assets/convoy-play/convoy_cart_%s_happy@2x.png" % NAMES[id])
-	for id in ["track", "seal"]:
-		_textures[id] = load("res://assets/convoy-play/convoy_dispatch_%s@2x.png" % id)
 	set_process(false)
 
+
+func prepare_texture(id: String) -> Texture2D:
+	match id:
+		"spark":
+			if _spark == null:
+				_spark = load("res://assets/chart-play/chart_sparkle.png") as Texture2D
+			return _spark
+		"glow":
+			if _glow == null:
+				_glow = load("res://assets/chart-play/chart_star_glow.png") as Texture2D
+			return _glow
+		"steam":
+			if _steam == null:
+				_steam = load("res://assets/bridge-play/bridge_steam_puff.png") as Texture2D
+			return _steam
+	if not _textures.has(id):
+		if NAMES.has(id):
+			_textures[id] = load("res://assets/convoy-play/convoy_cart_%s_happy@2x.png" % NAMES[id])
+		else:
+			_textures[id] = load("res://assets/convoy-play/convoy_dispatch_%s@2x.png" % id)
+	return _textures[id]
+
+func ensure_resources() -> void:
+	# A restored receipt or fast-forward may beat the incremental warm-up.
+	if not _resources_ready:
+		for id: String in TEXTURE_ORDER:
+			prepare_texture(id)
+		_resources_ready = true
+
 func start(kind: String, order: Array, reduced: bool) -> void:
+	ensure_resources()
 	stop()
 	tier = {"standard": "A", "grand": "B", "replay": "C"}.get(kind, kind)
 	if not CARD_TIME.has(tier):
@@ -276,9 +310,57 @@ func electrify() -> float:
 		return 0.0
 	return sin(PI * clampf(time / (.32 if tier == "C" else .65), 0, 1))
 
+func _sync_material(material: ShaderMaterial, view: Vector2) -> void:
+	var key := [view, time, _dusk, tier, playing, _reduced, _suspended]
+	var id := material.get_instance_id()
+	if _shader_keys.get(id) == key:
+		return
+	material.set_shader_parameter("logical_size", view)
+	material.set_shader_parameter("clock", time)
+	material.set_shader_parameter("dusk", _dusk)
+	material.set_shader_parameter("age", time - float(WHISTLE[tier]) if playing else -1.0)
+	material.set_shader_parameter("replay", tier == "C")
+	var sky := smoothstep(1.72, 1.94, time) * (1.0 - smoothstep(2.71, 2.99, time))
+	material.set_shader_parameter("sky", sky if playing and tier == "B" else 0.0)
+	_shader_keys[id] = key
+
+
+func sync_underlay(rect: ColorRect, view: Vector2) -> void:
+	rect.visible = not (_dusk <= 0.0001 or _suspended or _reduced or view.x <= 0.0 or view.y <= 0.0)
+	if not rect.visible:
+		return
+	rect.size = view
+	if rect.material != _material:
+		rect.material = _material
+	_sync_material(_material, view)
+
+
+func _ensure_surface(view: Vector2) -> void:
+	if _surface != null:
+		return
+	_surface = SubViewport.new()
+	_surface.disable_3d = true
+	_surface.transparent_bg = true
+	_surface.gui_disable_input = true
+	_surface.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add_child(_surface)
+	_screen = ColorRect.new()
+	_surface.add_child(_screen)
+	_offscreen_material = ShaderMaterial.new()
+	var shader := THEATRE.duplicate() as Shader
+	shader.code = THEATRE.code.replace("render_mode unshaded;", "render_mode unshaded, blend_disabled;")
+	_offscreen_material.shader = shader
+	_screen.material = _offscreen_material
+	_surface.size = Vector2i(view.ceil())
+	_screen.size = view
+	_sync_material(_offscreen_material, view)
+
+
 func paint_underlay(canvas: CanvasItem, view: Vector2) -> void:
 	if _dusk <= 0.0001 or _suspended or _reduced or view.x <= 0.0 or view.y <= 0.0:
 		return
+	_ensure_surface(view)
+	_sync_material(_offscreen_material, view)
 	var resized := view != _last_view
 	if resized:
 		_last_view = view
@@ -286,14 +368,7 @@ func paint_underlay(canvas: CanvasItem, view: Vector2) -> void:
 		# polished metalwork and tiny moving sparks in the native canvas above.
 		_surface.size = Vector2i(view.ceil())
 		_screen.size = view
-		_material.set_shader_parameter("logical_size", view)
 	if resized or time != _last_draw_time:
-		_material.set_shader_parameter("clock", time)
-		_material.set_shader_parameter("dusk", _dusk)
-		_material.set_shader_parameter("age", time - float(WHISTLE[tier]) if playing else -1.0)
-		_material.set_shader_parameter("replay", tier == "C")
-		var sky := smoothstep(1.72, 1.94, time) * (1.0 - smoothstep(2.71, 2.99, time))
-		_material.set_shader_parameter("sky", sky if playing and tier == "B" else 0.0)
 		_surface.render_target_update_mode = SubViewport.UPDATE_ONCE
 		_last_draw_time = time
 	canvas.draw_texture_rect(_surface.get_texture(), Rect2(Vector2.ZERO, view), false)
@@ -310,14 +385,21 @@ func paint_foreground(canvas: CanvasItem, view: Vector2) -> void:
 	if _natural_finish or (playing and time > (0.87 if tier == "C" else 2.02)):
 		var start_time := .87 if tier == "C" else 2.02
 		var bloom := smoothstep(start_time, start_time + .14, time)
+		var motes: Array = []
 		for i in 16:
 			var phase := fposmod((time - start_time + _ambient) * .28 + i*.061, 1.)
 			var x := .5 + .415 * sin(i*2.39996 + phase*.35)
 			var y := .74 - phase*.55 + .025 * sin(phase*PI + i)
 			var at := Vector2(x, y) * view
 			var alpha := sin(phase*PI) * bloom * .86
-			_sprite(canvas, SPARK, at, 8.+i%6, alpha)
-			canvas.draw_circle(at, 1.0+i%2*.35, Color("e6ca82", alpha), true, -1, true)
+			motes.append([at, alpha])
+		for i in 16:
+			_sprite(canvas, _spark, motes[i][0], 8.+i%6, motes[i][1])
+		_mesh_points.clear()
+		_mesh_colors.clear()
+		for i in 16:
+			_append_disc(_mesh_points, _mesh_colors, motes[i][0], 1.0+i%2*.35, Color("e6ca82", motes[i][1]))
+		_submit_triangles(canvas, _mesh_points, _mesh_colors)
 
 func _draw_track_and_train(canvas: CanvasItem, view: Vector2) -> void:
 	var rail_y := view.y*.638
@@ -353,7 +435,7 @@ func _draw_track_and_train(canvas: CanvasItem, view: Vector2) -> void:
 	for i in range(bodies.size()-1, -1, -1):
 		_cart(canvas, _order[i], bodies[i], width, _track, true)
 	var lamp := bodies[0] + Vector2(0, width * .341)
-	_sprite(canvas, GLOW, lamp, width * (.44 + .26 * (1. - jump)), .71)
+	_sprite(canvas, _glow, lamp, width * (.44 + .26 * (1. - jump)), .71)
 	# Add a short brass exhaust beside the lead car. Each puff stays where it
 	# was emitted as the train accelerates out from under it.
 	var stack := bodies[0] + Vector2(width*.34, -width*.065)
@@ -367,7 +449,7 @@ func _draw_track_and_train(canvas: CanvasItem, view: Vector2) -> void:
 			var origin_x := lead_x + emission * (view.x*.65 + _order.size()*spacing) + width*.34
 			var drift := Vector2(-p * width * (.32 + i*.05), -p * width * (.71 + i*.06))
 			var at := Vector2(origin_x, rail_y - width*.53) + drift
-			_sprite(canvas, STEAM, at, width*(.27 + .23*p), pow(sin(PI*p), .65)*.93)
+			_sprite(canvas, _steam, at, width*(.27 + .23*p), pow(sin(PI*p), .65)*.93)
 
 func _cart(canvas: CanvasItem, id: String, at: Vector2, width: float, alpha: float, with_badge: bool) -> void:
 	var tex: Texture2D = _textures.get(id)
@@ -390,6 +472,60 @@ func _cart(canvas: CanvasItem, id: String, at: Vector2, width: float, alpha: flo
 func _sprite(canvas: CanvasItem, tex: Texture2D, at: Vector2, width: float, alpha: float) -> void:
 	var size := Vector2(width, width*tex.get_height()/tex.get_width())
 	canvas.draw_texture_rect(tex, Rect2(at-size*.5, size), false, Color(1,1,1,clampf(alpha,0,1)))
+
+
+func _append_quad(points: PackedVector2Array, colors: PackedColorArray, quad: PackedVector2Array, ink: Color) -> void:
+	for index: int in QUAD_INDICES:
+		points.append(quad[index])
+		colors.append(ink)
+
+
+func _append_star(points: PackedVector2Array, colors: PackedColorArray, at: Vector2, vertices: PackedVector2Array, ink: Color) -> void:
+	for i in 8:
+		points.append(at)
+		points.append(vertices[i])
+		points.append(vertices[(i + 1) % 8])
+		colors.append(ink)
+		colors.append(ink)
+		colors.append(ink)
+
+
+func _append_disc(points: PackedVector2Array, colors: PackedColorArray, at: Vector2, radius: float, ink: Color) -> void:
+	const SEGMENTS := 10
+	var feather := 1.25 * minf(1.0, radius)
+	var clear := Color(ink, 0.0)
+	for i in SEGMENTS:
+		var next := (i + 1) % SEGMENTS
+		var direction_a := Vector2(DISC_COS[i], DISC_SIN[i])
+		var direction_b := Vector2(DISC_COS[next], DISC_SIN[next])
+		var a := at + direction_a * radius
+		var b := at + direction_b * radius
+		points.append(at)
+		points.append(a)
+		points.append(b)
+		colors.append(ink)
+		colors.append(ink)
+		colors.append(ink)
+		var outer_a := at + direction_a * (radius + feather)
+		var outer_b := at + direction_b * (radius + feather)
+		points.append(a)
+		points.append(outer_a)
+		points.append(outer_b)
+		points.append(a)
+		points.append(outer_b)
+		points.append(b)
+		colors.append(ink)
+		colors.append(clear)
+		colors.append(clear)
+		colors.append(ink)
+		colors.append(clear)
+		colors.append(ink)
+
+
+func _submit_triangles(canvas: CanvasItem, points: PackedVector2Array, colors: PackedColorArray) -> void:
+	if points.is_empty():
+		return
+	RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(), PackedInt32Array(), points, colors)
 
 func _draw_trail(canvas: CanvasItem, head: Vector2, length: float, radius: float, alpha: float, textured := false) -> void:
 	# Both continuous ribbons curl into the tail. The outer vertex rows feather
@@ -428,6 +564,8 @@ func _draw_trail(canvas: CanvasItem, head: Vector2, length: float, radius: float
 			inks.append(center_colors[i] if side == 0 else Color("94d6c0",alpha*float(i)/28.0))
 		canvas.draw_polygon(vertices, inks)
 	if textured:
+		var dust: Array = []
+		var sparks: Array = []
 		for i in 39:
 			var p := fposmod(i*.7548777 - time*.27, 1.)
 			var curl := sin(PI*p)*radius*1.95 + sin(TAU*p)*radius*.60
@@ -436,10 +574,17 @@ func _draw_trail(canvas: CanvasItem, head: Vector2, length: float, radius: float
 			var at := head - Vector2(length*(1.-p), curl + offset)
 			var tint := Color("f4d99f") if i%3 else Color("8ed2ba")
 			tint.a = alpha * (.28 + .68*p) * smoothstep(0.,.14,p)
-			canvas.draw_circle(at, .7 + (i%4)*.36, tint, true, -1, true)
+			dust.append([at, .7 + (i%4)*.36, tint])
 			if i%6 == 0:
-				_sprite(canvas, SPARK, at, 11.+5.*p, tint.a)
-	_sprite(canvas,GLOW,head,radius*2.2,alpha*.80)
+				sparks.append([at, 11.+5.*p, tint.a])
+		_mesh_points.clear()
+		_mesh_colors.clear()
+		for mote: Array in dust:
+			_append_disc(_mesh_points, _mesh_colors, mote[0], mote[1], mote[2])
+		_submit_triangles(canvas, _mesh_points, _mesh_colors)
+		for spark: Array in sparks:
+			_sprite(canvas, _spark, spark[0], spark[1], spark[2])
+	_sprite(canvas,_glow,head,radius*2.2,alpha*.80)
 
 func _bridge_point(view: Vector2, p: float) -> Vector2:
 	return Vector2(view.x*p, view.y*.126 + view.x*(.047*cos(PI*p*1.16) - .048*sin(PI*p)))
@@ -449,17 +594,26 @@ func _draw_star_bridge(canvas: CanvasItem, view: Vector2) -> void:
 	var alpha := smoothstep(0,.14,progress)*(1.-smoothstep(.84,1.,progress))
 	var rail := PackedVector2Array()
 	var foot := PackedVector2Array()
+	var supports: Array = []
+	var glows: Array = []
+	var lamps: Array = []
 	for i in 37:
 		var p := float(i)/36.
 		var at := _bridge_point(view,p)
 		rail.append(at)
 		foot.append(at+Vector2.DOWN*(5.+8.*absf(sin(PI*p*6.))))
 		if i%2 == 0:
-			canvas.draw_line(at,foot[-1],Color("9f915d",alpha*.54),1.0,true)
+			supports.append([at,foot[-1]])
 		if i%3 == 0:
 			var lamp := smoothstep(-.05,.09,progress-p+.10)*alpha
-			_sprite(canvas,GLOW,at,11.,.75*lamp)
-			canvas.draw_circle(at,1.25,Color("f4c978",lamp),true,-1,true)
+			glows.append([at,.75*lamp])
+			lamps.append([at,lamp])
+	for support: Array in supports:
+		canvas.draw_line(support[0],support[1],Color("9f915d",alpha*.54),1.0,true)
+	for glow: Array in glows:
+		_sprite(canvas,_glow,glow[0],11.,glow[1])
+	for lamp: Array in lamps:
+		canvas.draw_circle(lamp[0],1.25,Color("f4c978",lamp[1]),true,-1,true)
 	canvas.draw_polyline(rail,Color("dfbd78",.86*alpha),1.7,true)
 	canvas.draw_polyline(foot,Color("a19d78",.62*alpha),.9,true)
 	var lead := lerpf(-.07,1.17,smoothstep(0.,.92,progress))
@@ -469,7 +623,7 @@ func _draw_star_bridge(canvas: CanvasItem, view: Vector2) -> void:
 	for i in 3:
 		var at := _bridge_point(view,lead-i*.055)-Vector2(0,size*.35)
 		_cart(canvas,["a","b","c"][i],at,size,alpha,false)
-	_sprite(canvas,SPARK,_bridge_point(view,.86)-Vector2(0,4),37.,sin(PI*clampf((progress-.57)/.43,0,1)))
+	_sprite(canvas,_spark,_bridge_point(view,.86)-Vector2(0,4),37.,sin(PI*clampf((progress-.57)/.43,0,1)))
 
 func _draw_burst(canvas: CanvasItem, view: Vector2) -> void:
 	var age := time - float(WHISTLE[tier])
@@ -478,6 +632,11 @@ func _draw_burst(canvas: CanvasItem, view: Vector2) -> void:
 	age = maxf(0., age)
 	var origin := Vector2(.50, .615)
 	var count := 32 if tier == "C" else 80
+	var sparks: Array = []
+	var glows: Array = []
+	var stars: Array = []
+	var foils: Array = []
+	var dots: Array = []
 	# Low-discrepancy positions cover the viewport at the peak without stacking
 	# multiple bits at the same center or launching half the burst off screen.
 	for i in count:
@@ -492,23 +651,56 @@ func _draw_burst(canvas: CanvasItem, view: Vector2) -> void:
 				var size := 4.2 + i%5
 				if i%4 == 2:
 					size *= .64
-				var points := PackedVector2Array()
-				for corner in 8:
-					var tip := size if corner%2 == 0 else size*.22
-					points.append(at + Vector2.from_angle(angle + corner*PI/4.) * tip * Vector2(.78,1.0))
-				_sprite(canvas, SPARK, at, size*3.7, alpha)
+				sparks.append([at, size*3.7, alpha])
 				var color := Color("f4d58a") if i%4 == 0 else Color("b3e0ca")
-				canvas.draw_colored_polygon(points, Color(color, alpha*.96))
+				stars.append([at, angle, size, Color(color, alpha*.96)])
 			1:
-				canvas.draw_set_transform(at, angle)
 				var foil := Vector2(2.6+absf(sin(i+age*7.))*4.2,7.+i%5)
-				canvas.draw_rect(Rect2(-foil*.5,foil),Color("63472d",alpha*.68))
-				canvas.draw_rect(Rect2(-foil*.5,foil).grow(-.55),Color("eaba67",alpha))
-				canvas.draw_line(Vector2(-foil.x*.29,foil.y*.18),Vector2(foil.x*.29,foil.y*.18),Color("896038",alpha),.9,true)
-				canvas.draw_set_transform(Vector2.ZERO)
+				foils.append([at, angle, foil, alpha])
 			_:
-				_sprite(canvas, GLOW, at, 12.+i%7, alpha*.90)
-				canvas.draw_circle(at, 1.55+i%3*.32, Color("f1cf87", alpha), true, -1, true)
+				glows.append([at, 12.+i%7, alpha*.90])
+				dots.append([at, 1.55+i%3*.32, alpha])
+	for spark: Array in sparks:
+		_sprite(canvas, _spark, spark[0], spark[1], spark[2])
+	for glow: Array in glows:
+		_sprite(canvas, _glow, glow[0], glow[1], glow[2])
+	_mesh_points.clear()
+	_mesh_colors.clear()
+	for star: Array in stars:
+		var at: Vector2 = star[0]
+		var angle: float = star[1]
+		var size: float = star[2]
+		for corner in 8:
+			var tip := size if corner%2 == 0 else size*.22
+			_star_vertices[corner] = at + Vector2.from_angle(angle + corner*PI/4.) * tip * Vector2(.78,1.0)
+		_append_star(_mesh_points, _mesh_colors, at, _star_vertices, star[3])
+	for foil: Array in foils:
+		var basis := Transform2D(foil[1], foil[0])
+		var dimensions: Vector2 = foil[2]
+		var alpha: float = foil[3]
+		var outer := Rect2(-dimensions*.5,dimensions)
+		var inner := outer.grow(-.55)
+		_quad_vertices[0] = basis * outer.position
+		_quad_vertices[1] = basis * Vector2(outer.end.x, outer.position.y)
+		_quad_vertices[2] = basis * outer.end
+		_quad_vertices[3] = basis * Vector2(outer.position.x, outer.end.y)
+		_append_quad(_mesh_points, _mesh_colors, _quad_vertices, Color("63472d",alpha*.68))
+		_quad_vertices[0] = basis * inner.position
+		_quad_vertices[1] = basis * Vector2(inner.end.x, inner.position.y)
+		_quad_vertices[2] = basis * inner.end
+		_quad_vertices[3] = basis * Vector2(inner.position.x, inner.end.y)
+		_append_quad(_mesh_points, _mesh_colors, _quad_vertices, Color("eaba67",alpha))
+		var from := basis*Vector2(-dimensions.x*.29,dimensions.y*.18)
+		var to := basis*Vector2(dimensions.x*.29,dimensions.y*.18)
+		var normal := (to-from).normalized().orthogonal()*.45
+		_quad_vertices[0] = from - normal
+		_quad_vertices[1] = to - normal
+		_quad_vertices[2] = to + normal
+		_quad_vertices[3] = from + normal
+		_append_quad(_mesh_points, _mesh_colors, _quad_vertices, Color("896038",alpha))
+	for dot: Array in dots:
+		_append_disc(_mesh_points, _mesh_colors, dot[0], dot[1], Color("f1cf87", dot[2]))
+	_submit_triangles(canvas, _mesh_points, _mesh_colors)
 
 func paint_stamp(canvas: CanvasItem, card: Rect2, diameter: float) -> void:
 	if not seal_visible() or not _textures.get("seal"):
@@ -532,7 +724,7 @@ func paint_stamp(canvas: CanvasItem, card: Rect2, diameter: float) -> void:
 	if playing and age >= -.000001 and age < .16:
 		for i in 12:
 			var offset := Vector2.from_angle(i*TAU/12.)*(diameter*.40+age*(62.+13.*float(i%4)))
-			_sprite(canvas,SPARK,at+offset,3.5+float(i%4),1.-smoothstep(.03,.16,age))
+			_sprite(canvas,_spark,at+offset,3.5+float(i%4),1.-smoothstep(.03,.16,age))
 
 func paint_return_sheen(canvas: CanvasItem, button: Rect2) -> void:
 	var strength := return_sheen_strength()

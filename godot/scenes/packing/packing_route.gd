@@ -3,13 +3,13 @@ extends "res://scenes/route/route_map.gd"
 const RailBatch := preload("res://scenes/packing/packing_route_batch.gd")
 const RAIL_SPRITES_PATH := "res://wechat/packing-route-rails.png"
 const MAP_CATALOG_PATH := "res://assets/packing-route/map.tres"
-var STEAM := load("res://assets/packing-play/steam_puff.png") as Texture2D
-var MILESTONE := load("res://assets/packing-route/milestone_pipes_lamp.png") as Texture2D
-var WIDE_BERTH := load("res://assets/packing-route/berth_wide_ship.png") as Texture2D
-var WIDE_WINDOW := load("res://assets/packing-route/wide_window_warm.png") as Texture2D
-var BUNTING := load("res://assets/packing-route/berth_bunting.png") as Texture2D
-var QUAY_AWNING := load("res://assets/packing-route/near_quay_awning.png") as Texture2D
-var QUAY_BACKFILL := load("res://assets/packing-route/near_quay_backfill.png") as Texture2D
+@export var steam: Texture2D
+@export var milestone: Texture2D
+@export var wide_berth: Texture2D
+@export var wide_window: Texture2D
+@export var bunting: Texture2D
+@export var quay_awning: Texture2D
+@export var quay_backfill: Texture2D
 var _rail_sprites: Texture2D
 var _wechat_rail_group: RefCounted
 var _wechat_rail_trims: Array = []
@@ -352,8 +352,8 @@ func _draw_dock_tile(tile: int, y: float, end_y: float, ratio: float, current: b
 		if _rail_sprites != null and key != "scene_tile":
 			var visible_bounds := at
 			if key == "rocket_fixed_body":
-				visible_bounds = visible_bounds.merge(_dock_sprite(tile_rect, Vector2(541, 336.5), WIDE_BERTH))
-				visible_bounds = visible_bounds.merge(_dock_sprite(tile_rect, Vector2(551, 294), BUNTING))
+				visible_bounds = visible_bounds.merge(_dock_sprite(tile_rect, Vector2(541, 336.5), wide_berth))
+				visible_bounds = visible_bounds.merge(_dock_sprite(tile_rect, Vector2(551, 294), bunting))
 			elif key == "occluder_hatch_frame":
 				visible_bounds = visible_bounds.grow(20.0 * _scene_scale)
 			elif key == "berth_lantern_static":
@@ -379,10 +379,10 @@ func _draw_dock_tile(tile: int, y: float, end_y: float, ratio: float, current: b
 				draw_texture_rect(berth_warm, at, false, Color(grade, _berth_gain + echo * 0.34))
 			"rocket_fixed_body":
 				if wide:
-					draw_texture_rect(WIDE_BERTH, _dock_sprite(tile_rect, Vector2(541, 336.5), WIDE_BERTH), false)
+					draw_texture_rect(wide_berth, _dock_sprite(tile_rect, Vector2(541, 336.5), wide_berth), false)
 					var warmth := (0.39 + _window_gain if powered else 0.0) + 0.68 * echo
 					if warmth > 0.0:
-						draw_texture_rect(WIDE_WINDOW, _dock_sprite(tile_rect, Vector2(569.5, 562.5), WIDE_WINDOW),
+						draw_texture_rect(wide_window, _dock_sprite(tile_rect, Vector2(569.5, 562.5), wide_window),
 							false, Color("#fff0c9", warmth))
 				else:
 					draw_texture_rect(layer.texture, at, false)
@@ -499,20 +499,20 @@ func _near_shift(y: float) -> float:
 func _draw_near_quay(tile: Rect2) -> void:
 	if _reduced:
 		return
-	var base := _dock_sprite(tile, Vector2(12, 920), QUAY_AWNING)
+	var base := _dock_sprite(tile, Vector2(12, 920), quay_awning)
 	var shift := _near_shift(base.get_center().y)
 	if not base.grow(absf(shift)).intersects(Rect2(Vector2.ZERO, size)):
 		return
-	_draw_environment(QUAY_BACKFILL, base)
+	_draw_environment(quay_backfill, base)
 	base.position.y += shift
-	_draw_environment(QUAY_AWNING, base)
+	_draw_environment(quay_awning, base)
 
 
 func _draw_bunting(tile: Rect2) -> void:
-	var box := _dock_sprite(tile, Vector2(551, 294), BUNTING)
+	var box := _dock_sprite(tile, Vector2(551, 294), bunting)
 	var wind := deg_to_rad(1.5) * sin(_detail_time * 1.37)
 	draw_set_transform(box.get_center(), wind)
-	draw_texture_rect(BUNTING, Rect2(-box.size / 2.0, box.size), false)
+	draw_texture_rect(bunting, Rect2(-box.size / 2.0, box.size), false)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -592,7 +592,7 @@ func _draw_steam(origin: Vector2, phase: float, amount: int, opacity: float) -> 
 		var direction := -1.0 if i % 2 == 0 else 1.0
 		var at := origin + Vector2(direction * (6.0 + i * 3.0 + age * 24.0), age * 23.0 + i * 4.0) * _scene_scale
 		var extent := Vector2(25.0 + i * 2.0, 13.0) * lerpf(0.65, 1.35, age) * _scene_scale
-		draw_texture_rect(STEAM, Rect2(at - extent * 0.5, extent), false, Color("#ffedce", visible_puff * opacity))
+		draw_texture_rect(steam, Rect2(at - extent * 0.5, extent), false, Color("#ffedce", visible_puff * opacity))
 
 
 func _draw_side_reflections(tile_rect: Rect2, tile: int) -> void:
@@ -759,9 +759,9 @@ func _draw_milestone(id: int, center: Vector2) -> void:
 	var lit := 1.0 if state == &"complete" else (0.47 + 0.53 * _berth_gain if state == &"current" else 0.0)
 	if id == _celebrated_level and _grand_return:
 		lit += _return_echo() * 0.52
-	draw_texture_rect_region(MILESTONE, base, Rect2(0, 0, 256, 84), Color(1, 1, 1, visibility))
+	draw_texture_rect_region(milestone, base, Rect2(0, 0, 256, 84), Color(1, 1, 1, visibility))
 	if lit > 0.0:
-		draw_texture_rect_region(MILESTONE, base, Rect2(0, 84, 256, 84), Color(1, 1, 1, minf(lit, 1.0) * visibility))
+		draw_texture_rect_region(milestone, base, Rect2(0, 84, 256, 84), Color(1, 1, 1, minf(lit, 1.0) * visibility))
 		for side in [-1.0, 1.0]:
 			_return_halo(center + Vector2(side * 55, -3) * _unit, 11.5, lit * visibility * 0.36)
 

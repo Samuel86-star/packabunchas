@@ -6,6 +6,7 @@ const Boot := preload("res://app/boot.tscn")
 const Fixture := preload("res://tests/ch1_fixtures.gd")
 const Packing := preload("res://tests/packing_test_support.gd")
 const Journey := preload("res://tests/home_journey_boot_test.gd")
+const HomeJourney := preload("res://app/home_journey.gd")
 const Convoy := preload("res://scenes/starport-convoy/convoy_attempt.gd")
 const BOARDS := {"packing": "PackingBoard", "convoy": "ConvoyBoard", "signal": "SignalBoard", "bridge": "BridgeBoard"}
 var failures: Array[String] = []
@@ -170,7 +171,37 @@ func refuse_result_return(boot: Control, board: Control, station: String, identi
 	return_board(board, station)
 
 
+func check_empty_file_ownership() -> void:
+	var base := OS.get_temp_dir().path_join("ch1-owner-%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()])
+	var chart: Dictionary = preload("res://assets/chart-play/catalog.tres").data.puzzles.J04
+	var openers := {
+		"chart": func(): return preload("res://scenes/star-chart-puzzle/chart_attempt.gd").new(base + ".cfg", chart, chart.key),
+		"bridge": func(): return preload("res://scenes/bridge-workshop/bridge_attempt.gd").open(base, 1),
+		"convoy": func(): return Convoy.open(base, 1),
+	}
+	for station in openers:
+		var main: String = openers[station].call()._path
+		for path: String in [main, main + ".recovery"]:
+			var session = openers[station].call()
+			check(session._path == path, station + " selects the first unused branch")
+			var external := FileAccess.open(path, FileAccess.WRITE)
+			external.close()
+			if station != "bridge":
+				check(not session._gesture_owner_ok(), station + " refuses hint credit after an external empty write")
+			check(not session.save() and not session.save_ok, station + " refuses a newly created zero-byte file")
+			check(FileAccess.file_exists(path) and FileAccess.get_file_as_bytes(path).is_empty(),
+				station + " keeps the external file present and empty")
+		var fresh = openers[station].call()
+		check(fresh._path == main + ".recovery.1" and fresh.save() and fresh.save(),
+			station + " can save twice on its own recovery branch")
+		check(openers[station].call()._path == fresh._path, station + " reopens its verified recovery")
+		for path: String in [main, main + ".recovery", fresh._path, fresh._path + ".confirmed"]:
+			if FileAccess.file_exists(path):
+				DirAccess.remove_absolute(path)
+
+
 func _run() -> void:
+	check_empty_file_ownership()
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("--capture-dir="):
 			capture = argument.trim_prefix("--capture-dir=")
@@ -221,8 +252,11 @@ func exercise_station(station: String) -> void:
 		if number == 1:
 			check(not a.persisted_clear and not a.save_ok, station + " solved first result is not a durable clear")
 			check(route.level_state(1) != &"complete" and route.level_state(2) not in [&"current", &"complete"], station + " same-session route refuses an unsaved unlock")
-			boot._refresh_journey_station(StringName(station))
-			check(boot._journey_summaries[station].cleared_count == 0, station + " Home scan excludes unsaved completion")
+			# Boot pauses its background scan while the board covers Home. Verify
+			# both the persisted view and the published summary before retrying.
+			var saved := HomeJourney.scan_station(StringName(station), boot.get(station + "_save_path"))
+			check(saved.cleared_count == 0 and boot._journey_summaries[station].cleared_count == 0,
+				station + " Home scan excludes unsaved completion")
 			var identity: String = a.completion_id
 			if station == "bridge":
 				check_bridge_restart_guard(boot, board, identity)

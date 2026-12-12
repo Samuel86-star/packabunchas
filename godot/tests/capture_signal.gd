@@ -42,6 +42,7 @@ func _capture(dimensions: Vector2i, number: int) -> void:
 		return
 	board.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	board.size = dimensions
+	board.set_sound_enabled(false)
 	var path := destination.path_join("save-%d-%d" % [OS.get_process_id(), dimensions.x])
 	var a = Attempt.open(path, number)
 	board.begin(a)
@@ -56,20 +57,26 @@ func _capture(dimensions: Vector2i, number: int) -> void:
 		check(not board._tutorial_target() and not a.assisted, "S06 does not inherit first-level teaching")
 		check(board.tray_slots.has("B") and board.tray_slots.has("C"), prefix + " opening anchors are visible together")
 	elif number == 1:
-		check(board._tutorial_target() and a.assisted, prefix + " S01 teaching follows actual initial state")
+		check(board._tutorial_target() and not a.assisted and a.gesture.total_used == 0, prefix + " S01 teaching follows actual initial state")
 	await _shot(view, prefix + "-entry")
 	board._dismiss_hint()
 	await _shot(view, prefix + "-normal")
 	var paper_before: Rect2 = board.paper
-	for tier in 3:
-		_tap(view, board._targets.Hint if tier == 0 else board._targets.NextHint)
-		check(board.paper == paper_before, prefix + " hint keeps paper fixed")
-		check(board._targets.CloseHint.size == Vector2(52, 52), prefix + " close target is 52px")
-		check(board._targets.NextHint.get_rect().end.x + 16 <= board._targets.CloseHint.position.x, prefix + " hint targets have 16px gap")
-		check(board._hint_level == tier + 1, prefix + " hint tier " + str(tier + 1))
-		await _shot(view, prefix + "-hint-%d" % (tier + 1))
-	_tap(view, board._targets.CloseHint)
-	check(board._hint_level == 0 and board.paper == paper_before, prefix + " real close target")
+	var before: Dictionary = a.state.duplicate(true)
+	var step := {}
+	for play in 2:
+		_tap(view, board._targets.Hint.get_global_rect().get_center())
+		if not board._gesture_page_pause.is_stopped():
+			await board._gesture_page_pause.timeout
+		await _shot(view, prefix + ("-gesture" if play == 0 else "-replay"))
+		if play == 0:
+			step = board._hint_step.duplicate(true)
+		check(board._gesture_paint.visible and not step.is_empty() and board._hint_step == step,
+			prefix + " real lamp displays the same gesture on replay")
+		check(board.paper == paper_before and a.state == before and a.assisted and a.gesture.total_used == 1,
+			prefix + " replay preserves the board and spends no extra quota")
+		_tap(view, board._layer.get_global_transform() * (board.paper.position + Vector2(8, 8)))
+		check(not board._gesture_paint.visible, prefix + " real touch interrupts the gesture")
 	var action: Dictionary = a._native_action(a.level.hintActions[0])
 	if action.type == "place":
 		var source: Vector2 = board.tray_slots[action.id].get_center()
@@ -87,16 +94,25 @@ func _capture(dimensions: Vector2i, number: int) -> void:
 
 
 func _shot(view: SubViewport, label: String) -> void:
-	await process_frame
-	RenderingServer.force_draw(false)
+	# Render the local caches before their second process-frame callback sleeps them.
+	for frame in 2:
+		await process_frame
+		RenderingServer.force_draw(false)
+		RenderingServer.force_sync()
 	var image := view.get_texture().get_image()
 	check(image != null and image.save_png(destination.path_join(label + ".png")) == OK, label + " screenshot")
+	if image != null:
+		var paper_visible := false
+		for x in [.2, .5, .8]:
+			var color := image.get_pixel(int(view.size.x * x), int(view.size.y * .36))
+			paper_visible = paper_visible or (color.r > .6 and color.r > color.b)
+		check(paper_visible, label + " includes the warm paper, not just the background and hand")
 
 
-func _tap(view: Viewport, target: Button) -> void:
+func _tap(view: Viewport, point: Vector2) -> void:
 	for pressed in [true, false]:
 		var event := InputEventScreenTouch.new()
-		event.position = target.get_global_rect().get_center()
+		event.position = point
 		event.index = 0
 		event.pressed = pressed
 		view.push_input(event, true)
@@ -125,6 +141,7 @@ func _feedback_checks(view: SubViewport, board: Control, dimensions: Vector2i, p
 	await _shot(view, prefix + "-edge-drag")
 	var target: Vector2 = board._origin() + Vector2(1, 13.5) * board._cell()
 	board._move_pointer(target)
+	board._flush_refresh()
 	check(board._drop_valid, prefix + " revealed connection has legal preview")
 	board._release_pointer(target)
 	check(a.state.poses.get("E") == {"x": 0, "y": 12, "r": 0} and a.history.size() == 1, prefix + " same drag places exactly once")
@@ -146,6 +163,7 @@ func _feedback_checks(view: SubViewport, board: Control, dimensions: Vector2i, p
 	board._press_pointer(source, 0)
 	board._move_pointer(source - Vector2(0, 16))
 	board._move_pointer(target)
+	board._flush_refresh()
 	check(board._anchored_drop and not board._drop_valid, prefix + " visible F seam anchors clipped landing")
 	for tick in 25:
 		board._advance_edge_pan(0.05)
@@ -155,35 +173,30 @@ func _feedback_checks(view: SubViewport, board: Control, dimensions: Vector2i, p
 	check(anchored.state.poses.get("F") == {"x": 0, "y": 15, "r": 0} and anchored.history.size() == 2, prefix + " unmoved release joins fifth and sixth cards exactly once")
 	check(anchored.inspect().bad.is_empty() and anchored.inspect().connected, prefix + " revealed F actually connects both symbols")
 	check(anchored.undo() and not anchored.state.poses.has("F") and anchored.state.poses.has("E"), prefix + " anchored drop undo retains the fifth card")
-	# Basic hints do not mark a fresh non-tutorial attempt as assisted.
-	var unassisted = Attempt.open("", 2)
-	board.begin(unassisted)
-	_tap(view, board._targets.Hint)
-	_tap(view, board._targets.NextHint)
-	check(not unassisted.assisted, prefix + " observation/relation are free of action assistance")
-	# Concrete hints survive panning, closing, reopening and executing the step.
-	board.begin(Attempt.open("", 1))
+	# Replay remains tied to geometry, independent of the camera.
+	var guided = Attempt.open(destination.path_join(prefix + "-feedback-%d" % OS.get_process_id()), 1)
+	board.begin(guided)
 	board._dismiss_hint()
-	_tap(view, board._targets.Hint)
-	_tap(view, board._targets.NextHint)
-	_tap(view, board._targets.NextHint)
+	_tap(view, board._targets.Hint.get_global_rect().get_center())
+	await _shot(view, prefix + "-hint-before-move")
 	var step: Dictionary = board._hint_step.duplicate(true)
-	_tap(view, board._targets.CloseHint)
-	_tap(view, board._targets.Hint)
-	check(board._hint_level == 3 and board._hint_step == step, prefix + " concrete step reopens intact")
-	board.attempt.act({"type": "pan", "dx": 1, "dy": 0})
+	check(step.get("type") == "place", prefix + " S01 authorizes a placement")
+	guided.act({"type": "pan", "dx": 1, "dy": 0})
 	board._recheck_hint()
-	check(board._hint_step == step, prefix + " panning does not invalidate guidance")
-	board.attempt.act(step)
-	board._update_after_move(step.id)
-	check(board._hint_done and board._hint_level == 3, prefix + " executed step reports completion")
-	board._interrupt_read_wait()
-	await _shot(view, prefix + "-hint-done")
-	board._undo()
-	check(not board._hint_done and board._hint_step == step, prefix + " undo restores same useful step")
-	board.attempt.act({"type": "rotate", "id": "A"})
-	board._update_after_move("A", false)
-	check(board._hint_level == 2 and board._hint_step.is_empty(), prefix + " changed board retires stale exact step")
+	check(board._hint_step == step and not step.is_empty(), prefix + " panning keeps guidance")
+	if step.get("type") == "place":
+		check(guided._apply_gesture_action(step), prefix + " player follows the gesture")
+		board._update_after_move(step.id)
+		board._refresh()
+		check(board._hint_step.is_empty() and not board._gesture_paint.visible, prefix + " move retires the old gesture")
+		await _shot(view, prefix + "-hint-done")
+		board._undo()
+		_tap(view, board._targets.Hint.get_global_rect().get_center())
+		check(board._hint_step == step and guided.gesture.total_used == 1, prefix + " undo permits a free replay")
+		check(guided.act({"type": "rotate", "id": "A"}), prefix + " player changes a different card")
+		board._update_after_move("A", false)
+		check(not board._gesture_paint.visible and guided.gesture.total_used == 1,
+			prefix + " a different move stops playback without revoking the existing grant")
 	# Adjacent one-cell and three-cell errors remain distinct from symbol mismatch.
 	for mode in ["one", "three", "symbols"]:
 		var fault = Attempt.open("", 1)

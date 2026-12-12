@@ -45,8 +45,78 @@ func _run() -> void:
 			"Static boards expose no idle decode scheduler")
 		Art.begin_wechat_fabric_warm(next, true)
 		total += Art._partner_queue.size()
+		var expected := Art._partner_queue.duplicate()
+		Art.begin_wechat_takeoff_warm(id + 1)
+		check(Art._partner_queue.size() == expected.size() and expected.all(func(key): return key in Art._partner_queue),
+			"P%02d bake predicts exactly the missing next-board poses" % id)
+		for index in range(1, Art._partner_queue.size()):
+			check(Art._atlas_bytes(Art._partner_queue[index - 1]) <= Art._atlas_bytes(Art._partner_queue[index]),
+				"Ignition prepares small atlases first")
+		if id == 5:
+			# Enter the frame loop first. The initial deferred call and first
+			# process_frame both report frame zero.
+			await process_frame
+			board.takeoff_time = 0.8
+			check(Art._partner_cursor == 0, "Static board cannot decode a successor")
+			board._taking_off = true
+			board.takeoff_time = 0.6
+			board.hide()
+			board.takeoff_time = 0.8
+			board.show()
+			board.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+			board.takeoff_time = 0.8
+			board.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+			check(Art._partner_cursor == 0, "No read before sealing, hidden or paused")
+			board.takeoff_time = 0.8
+			board.takeoff_time = 0.81
+			check(Art._partner_cursor == 1 and Art._fabrics.has_all(current_names), "One pose per warm step, retaining old art")
+			await process_frame
+			board.takeoff_time = 0.85
+			check(Art._partner_cursor == 1, "Intervening frame stays free of reads")
+			while Engine.get_process_frames() < board._takeoff_warm_frame:
+				await process_frame
+			board._takeoff_max_read_ms = 45
+			board.takeoff_time = 0.9
+			check(Art._partner_cursor == 2, "Second read after the clean frame")
+			for frame in 3:
+				await process_frame
+				board.takeoff_time = 0.95
+				check(Art._partner_cursor == 2, "A slow read leaves three animation frames free")
+			await process_frame
+			board.takeoff_time = 1.2
+			check(Art._partner_cursor == 2, "No reads during lift")
+			board._grand_takeoff = true
+			board.takeoff_time = 1.92
+			check(Art._partner_cursor == 2, "Grand takeoff keeps the sky pan free of reads")
+			board._grand_takeoff = false
+			board.takeoff_time = 1.88
+			check(Art._partner_cursor == 2, "Let the departure sweep reach its peak first")
+			board.takeoff_time = 1.92
+			check(Art._partner_cursor == 3, "A remaining pose fits behind the fading light")
+			for frame in 4:
+				await process_frame
+			board.takeoff_time = 1.98
+			check(Art._partner_cursor == 3, "A slow decode cannot start at the handoff boundary")
+			board.cancel_takeoff()
+			Art.begin_wechat_fabric_warm(next, true)
+			check(Art._partner_queue.size() == expected.size() - 3, "Partial handoff only loads remaining poses")
 		drain()
 		check(Art._fabrics.has_all(current_names), "Transition loading retains every current orientation")
+		var before := Art._fabrics.duplicate()
+		var carry := Art.commit_wechat_fabric(id + 1, id + 2 if id < 29 else 0)
+		var extra := 0
+		for name: String in Art._fabrics:
+			check(before.get(name) == Art._fabrics[name], "Commit adds no textures")
+			var levels: Array = Art._partner_manifest[name].levels
+			if float(id + 1) not in levels:
+				check(float(id + 2) in levels and name in current_names, "Only immediately reusable poses may survive")
+				var atlas: Texture2D = Art._fabrics[name][0].atlas
+				extra += atlas.get_width() * atlas.get_height() * 4
+		check(extra == carry and extra <= Art.RETURN_CACHE_BYTES, "Bounded carry matches actual decoded bytes")
+		if id == 9:
+			check(carry > 0 and Art.begin_wechat_takeoff_warm(11) < 14, "P10 reuses P09 poses for P11")
+		if id == 29:
+			check(carry == 0, "P30 retains no speculative poses")
 		Art.begin_wechat_fabric_warm(next)
 		check(Art._partner_queue.is_empty(), "First frame and every later rotation are fully resident")
 		check(Art.park_wechat_fabric() <= Art.RETURN_CACHE_BYTES, "Route return restores the original cache ceiling")
@@ -61,6 +131,10 @@ func _run() -> void:
 	drain()
 	board.begin(final)
 	board.set_active(true)
+	board._taking_off = true
+	board.takeoff_time = 0.8
+	check(board._takeoff_warmed == 0, "No successor for the final board")
+	board.cancel_takeoff()
 	check(not board.has_method("_wechat_warm_next_step"), "Final board also has no idle successor work")
 	board.queue_free()
 	await process_frame

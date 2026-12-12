@@ -6,6 +6,7 @@ signal verified_play_saved
 ## Offline attempt. Only accepted edits enter history. A trial freezes the layout,
 ## and its last legal frame is acknowledged separately by playback.
 const Model := preload("res://scenes/starport-convoy/convoy_model.gd")
+const HintSolver := preload("res://scenes/starport-convoy/convoy_hint_solver.gd")
 const HISTORY_LIMIT := 200
 const PLAYTEST_HINT_LIMIT := 3
 # Earlier records tracked concrete help only. Silence about the first two layers is not zero.
@@ -32,6 +33,12 @@ var ever_assisted := false
 # Per-level playtest credits never belong to undo/restart history.
 var playtest_hint_reveals: Array = []
 var playtest_hint_blocked := false
+var gesture: Dictionary = {}
+var attempt_id := ""
+var share_hints_enabled := false
+var video_hints_enabled := false
+var gesture_write_count := 0
+var gesture_preflight_count := 0
 var completed := false
 var cleared := false
 var persisted_clear: bool:
@@ -57,6 +64,7 @@ var recovered := false
 var confirmed := {}
 var _path := ""
 var _signature := ""
+var _disk_exists := false
 var _disk_bytes := PackedByteArray()
 var _victory := {}
 var _truncated := false
@@ -65,8 +73,55 @@ var _ownership_lost := false
 var _simulation_ready := false
 var _simulation_source: Dictionary = {}
 var _simulation_cache: Dictionary = {}
-var _witness_goal_known := false
-var _witness_goal_ok := false
+var _initial_hint_steps: int
+
+
+func _new_attempt_id() -> String:
+	return Crypto.new().generate_random_bytes(16).hex_encode()
+
+
+func _new_gesture_ledger() -> Dictionary:
+	var total := _initial_hint_steps
+	var cap := mini(5, floori(total * 0.4))
+	return {"version": 1, "level_id": int(level.get("id", 0)), "steps": total, "limit": cap,
+		"free_used": 0, "share_used": 0, "video_used": 0, "total_used": 0, "serial": 0,
+		"pending": {}, "authorization": {}, "grants": {}, "commercial_paused": false}
+
+
+func _gesture_free_cap() -> int:
+	return mini(2, int(gesture.get("limit", 0)))
+
+
+func _gesture_share_cap() -> int:
+	return mini(1, maxi(0, int(gesture.get("limit", 0)) - _gesture_free_cap()))
+
+
+func _gesture_video_cap() -> int:
+	return maxi(0, int(gesture.get("limit", 0)) - _gesture_free_cap() - _gesture_share_cap())
+
+
+func gesture_enabled() -> bool:
+	var id := int(level.get("id", 0))
+	var catalog: Array = preload("res://assets/convoy-play/levels.tres").data.levels
+	return id >= 1 and id <= catalog.size() and level == catalog[id - 1]
+
+
+func _protect_recovered_gesture(restored: bool) -> void:
+	if not gesture_enabled():
+		return
+	# A damaged newest main record cannot prove unused commercial or free grants.
+	# Preserve known replay/pending evidence, but never replenish a stale allowance.
+	gesture.commercial_paused = true
+	gesture.free_used = maxi(int(gesture.get("free_used", 0)), _gesture_free_cap())
+	if not restored:
+		gesture.share_used = _gesture_share_cap()
+		gesture.video_used = _gesture_video_cap()
+	gesture.total_used = int(gesture.free_used) + int(gesture.share_used) + int(gesture.video_used)
+	gesture.serial = maxi(int(gesture.get("serial", 0)), int(gesture.total_used))
+
+
+static func level_count() -> int:
+	return preload("res://assets/convoy-play/levels.tres").data.levels.size()
 
 
 static func levels() -> Array:
@@ -79,7 +134,7 @@ static func open(base_path: String, level_number: int = 1):
 
 static func read_progress(base_path: String) -> Dictionary:
 	var result := {"cleared": PackedInt32Array(), "available": PackedInt32Array([1]), "resume_id": 0}
-	var count: int = preload("res://assets/convoy-play/levels.tres").data.levels.size()
+	var count := level_count()
 	for number in range(1, count + 1):
 		var a = open(base_path, number)
 		if a.route_cleared:
@@ -104,12 +159,18 @@ func _init(base_path: String = "", level_number: int = 1, definition: Dictionary
 	if not level.get("stops", {}).is_empty():
 		signature_fields.append(level.stops)
 	_signature = var_to_str(signature_fields).sha256_text()
+	attempt_id = _new_attempt_id()
+	# The initial layout belongs to this level definition. Never derive the
+	# allowance from restored data or solve it again for each recovery file.
+	_initial_hint_steps = HintSolver.total(level)
+	gesture = _new_gesture_ledger()
 	if base_path.is_empty():
 		return
 	_path = base_path + ".c%02d.cfg" % level_number
 	if not FileAccess.file_exists(_path):
 		return
 	if _load_path(_path):
+		_disk_exists = true
 		_disk_bytes = FileAccess.get_file_as_bytes(_path)
 		return
 	recovered = true
@@ -124,11 +185,14 @@ func _init(base_path: String = "", level_number: int = 1, definition: Dictionary
 		if FileAccess.file_exists(recovery):
 			if _load_path(recovery):
 				_path = recovery
+				_disk_exists = true
 				_disk_bytes = FileAccess.get_file_as_bytes(_path)
 				return
 			_verified_revision_change = false # A malformed recovery file is separate damage.
 		else:
 			var restored := _load_path(original + ".confirmed")
+			if not _verified_revision_change:
+				_protect_recovered_gesture(restored)
 			# A backup may predate a paid reveal. Never mint credits from lost evidence.
 			playtest_hint_blocked = true
 			# A backup write can fail independently after the main save succeeded.
@@ -153,7 +217,7 @@ func preview_stroke(cells: Array, erase: bool = false) -> Dictionary:
 
 
 func _remember(action: Dictionary) -> void:
-	history.append({"tracks": tracks.duplicate(), "action": action, "completed": completed, "assisted": assisted, "hint_seen": hint_seen, "hint_trusted": hint_trusted})
+	history.append({"tracks": tracks.duplicate(), "action": action, "completed": completed, "assisted": assisted, "hint_seen": hint_seen, "hint_trusted": hint_trusted, "attempt_id": attempt_id})
 	if history.size() > HISTORY_LIMIT:
 		history.pop_front()
 		_truncated = true
@@ -165,6 +229,7 @@ func apply_stroke(cells: Array, erase: bool = false) -> Dictionary:
 		_remember({"cells": cells.duplicate(true), "erase": erase})
 		tracks = change.tracks.duplicate()
 		started = true
+		_gesture_update_completion()
 		save()
 	return change
 
@@ -174,6 +239,7 @@ func undo() -> bool:
 		return false
 	var entry: Dictionary = history.pop_back()
 	tracks = entry.tracks.duplicate()
+	attempt_id = str(entry.get("attempt_id", attempt_id))
 	if entry.action.has("restart"):
 		assisted = entry.assisted
 		hint_seen = int(entry.get("hint_seen", 3 if assisted else LEGACY_HINT_UNKNOWN))
@@ -181,6 +247,7 @@ func undo() -> bool:
 		completed = entry.completed
 	if completed:
 		trial()
+	_gesture_update_completion()
 	save()
 	return true
 
@@ -196,6 +263,8 @@ func restart() -> bool:
 	completed = false
 	last_trial = {}
 	trial_tracks = {}
+	_gesture_restart()
+	attempt_id = _new_attempt_id()
 	started = true
 	save()
 	return true
@@ -264,39 +333,392 @@ func consume_receipt(id: String) -> bool:
 # Share only its first local edit, and only after the resulting route has been
 # verified all the way to an actual legal finish.
 func _witness_step() -> Dictionary:
-	var goal: Dictionary = level.get("hintTracks", {}).duplicate()
-	if not _witness_goal_known:
-		_witness_goal_known = true
-		_witness_goal_ok = not goal.is_empty() and Model.simulate(level, goal).status == "success"
-	if not _witness_goal_ok:
-		return {}
-	var board := tracks.duplicate()
-	var first := {}
-	for key in tracks:
-		if (int(board.get(key, 0)) & ~int(goal.get(key, 0))) == 0:
-			continue
-		var cell := Vector2i(int(key.get_slice(",",0)), int(key.get_slice(",",1)))
-		var remove := Model.apply_stroke(level, board, [cell], true)
-		if not remove.ok:
-			return {}
-		if remove.changed and first.is_empty():
-			first = {"cells": [[cell.x, cell.y]], "erase": true}
-		board = remove.tracks
-	for key in goal:
-		var cell := Vector2i(int(key.get_slice(",",0)), int(key.get_slice(",",1)))
-		for direction in 4:
-			if not (int(goal[key]) & (1 << direction)):
-				continue
-			var neighbor: Vector2i = cell + Model.STEPS[direction]
-			var pair := [[cell.x, cell.y], [neighbor.x, neighbor.y]]
-			var draw := Model.apply_stroke(level, board, pair)
-			if not draw.ok:
-				return {}
-			if draw.changed:
-				if first.is_empty():
-					first = {"cells": pair, "erase": false}
-				board = draw.tracks
-	return first if not first.is_empty() and Model.simulate(level, board).status == "success" else {}
+	var path := HintSolver.repair(level, tracks)
+	var actions: Array = path.get("actions", [])
+	return actions[0].duplicate(true) if path.get("ok", false) and not actions.is_empty() else {}
+
+
+# Pure route probe. It never calls the legacy, accounting-bearing hint(3).
+func gesture_preflight() -> Dictionary:
+	gesture_preflight_count += 1
+	var total := _initial_hint_steps
+	if _simulate_current().status == "success":
+		return {"ok": false, "reason": "ready", "remaining": 0, "total": total}
+	var path := HintSolver.repair(level, tracks)
+	var remaining: int = path.get("actions", []).size()
+	if path.get("ok", false) and int(path.get("erase_count", 0)) > 4:
+		var draw := HintSolver.draw_without_erase(level, tracks)
+		if draw.get("ok", false):
+			draw.merge({"remaining": remaining, "total": total}, true)
+			return draw
+		return {"ok": false, "reason": "diverged", "erase_count": path.erase_count, "remaining": remaining, "total": total}
+	if not path.get("ok", false) or remaining == 0:
+		return {"ok": false, "reason": "off_route", "remaining": remaining, "total": total}
+	if not playtest_hints_enabled() and remaining <= 1:
+		return {"ok": false, "reason": "finish", "remaining": remaining, "total": total}
+	var ready := HintSolver.action(level, tracks, path)
+	ready.merge({"remaining": remaining, "total": total}, true)
+	return ready
+
+
+func _gesture_block(reason: String, detail: Dictionary = {}) -> Dictionary:
+	var result := {"state": "blocked", "reason": reason}
+	for key in ["remaining", "erase_count", "total"]:
+		if detail.has(key):
+			result[key] = detail[key]
+	return result
+
+
+func _gesture_owner_ok() -> bool:
+	return not _path.is_empty() and _has_save_ownership()
+
+
+func _gesture_write(phase := "ledger") -> bool:
+	gesture_write_count += 1
+	var started_at := Time.get_ticks_usec()
+	var saved := save(true)
+	WechatPlatform.report("convoy_hint_checkpoint", {"phase": phase, "level": int(level.id),
+		"durationMs": (Time.get_ticks_usec() - started_at) / 1000.0, "ok": saved})
+	return saved
+
+
+func _gesture_layout_ready(gate: Variant, action: Dictionary) -> bool:
+	return bool(gate.call(action.duplicate(true))) if gate is Callable else gate == true
+
+
+func _gesture_key(action: Dictionary) -> String:
+	return var_to_str([action.get("cells", []), action.get("erase", false)]).sha256_text()
+
+
+func _gesture_known(action: Dictionary) -> Dictionary:
+	var key := _gesture_key(action)
+	var grants: Dictionary = gesture.get("grants", {})
+	if grants.has(key):
+		var known: Dictionary = grants[key]
+		if playtest_hints_enabled() or known.get("formal", false):
+			return known.duplicate(true)
+	if playtest_hints_enabled() and playtest_hint_reveals.has(key):
+		return {"id": "", "channel": "free", "formal": false}
+	return {}
+
+
+func _track_key(value: Variant) -> String:
+	return Model._key(value) if value is Vector2i else "%d,%d" % [int(value[0]), int(value[1])]
+
+
+func _gesture_matches(expected: Dictionary, actual: Dictionary, cells: Array) -> bool:
+	for value in cells:
+		var key := _track_key(value)
+		if int(expected.get(key, 0)) != int(actual.get(key, 0)):
+			return false
+	return true
+
+
+func _gesture_action_done(auth: Dictionary) -> bool:
+	var action: Dictionary = auth.get("action", {})
+	var after: Dictionary = auth.get("after", {})
+	if action.is_empty() or after.is_empty():
+		return false
+	if action.get("erase", false):
+		for value in action.get("cells", []):
+			if tracks.has(_track_key(value)):
+				return false
+		return true
+	return _gesture_matches(after, tracks, action.get("cells", []))
+
+
+func gesture_status() -> Dictionary:
+	var result := {"state": "unavailable", "limit": int(gesture.get("limit", 0)),
+		"total_used": int(gesture.get("total_used", 0)),
+		"free_remaining": maxi(0, _gesture_free_cap() - int(gesture.get("free_used", 0))),
+		"request_id": "", "channel": "", "phase": ""}
+	if not gesture_enabled():
+		return result
+	var playtest := playtest_hints_enabled()
+	if playtest:
+		result.limit = PLAYTEST_HINT_LIMIT
+		result.total_used = playtest_hint_reveals.size()
+		result.free_remaining = playtest_hints_remaining()
+	var auth: Dictionary = gesture.get("authorization", {})
+	if (not auth.is_empty() and auth.get("attempt_id", "") == attempt_id
+			and not auth.get("completed", false) and not _gesture_action_done(auth)):
+		result.merge({"state": "replay", "request_id": auth.get("id", ""), "channel": auth.get("channel", "")}, true)
+		return result
+	var pending: Dictionary = gesture.get("pending", {})
+	if not pending.is_empty():
+		result.merge({"state": "pending", "request_id": pending.get("id", ""),
+			"channel": pending.get("channel", ""), "phase": pending.get("phase", "")}, true)
+	elif playtest:
+		result.state = "free" if result.free_remaining > 0 else "exhausted"
+	elif int(gesture.get("total_used", 0)) >= int(gesture.get("limit", 0)):
+		result.state = "exhausted"
+	elif int(gesture.get("free_used", 0)) < _gesture_free_cap():
+		result.state = "free"
+	elif share_hints_enabled and int(gesture.get("share_used", 0)) < _gesture_share_cap():
+		result.state = "unavailable" if gesture.get("commercial_paused", false) else "share"
+	elif video_hints_enabled and int(gesture.get("video_used", 0)) < _gesture_video_cap():
+		result.state = "unavailable" if gesture.get("commercial_paused", false) else "video"
+	else:
+		result.state = "exhausted"
+	return result
+
+
+func _gesture_edge_done(board: Dictionary, first: Variant, second: Variant) -> bool:
+	var a := cell_to_vector(first)
+	var b := cell_to_vector(second)
+	var direction := Model.STEPS.find(b - a)
+	if direction < 0:
+		return false
+	return (Model._mask(level, board, a) & (1 << direction)) != 0 and (Model._mask(level, board, b) & (1 << ((direction + 2) % 4))) != 0
+
+
+func cell_to_vector(value: Variant) -> Vector2i:
+	return value if value is Vector2i else Vector2i(int(value[0]), int(value[1]))
+
+
+func _gesture_replay_action(auth: Dictionary) -> Dictionary:
+	if _gesture_action_done(auth):
+		return {"ok": false, "reason": "completed"}
+	var original: Dictionary = auth.action
+	var cells: Array = []
+	if original.get("erase", false):
+		for value in original.cells:
+			if tracks.has(_track_key(value)):
+				cells.append(value)
+	else:
+		var full: Array = original.cells.duplicate(true)
+		cells = full
+		if full.size() == 3:
+			var first_done := _gesture_edge_done(tracks, full[0], full[1])
+			var second_done := _gesture_edge_done(tracks, full[1], full[2])
+			if first_done and not second_done:
+				cells = full.slice(1)
+			elif second_done and not first_done:
+				cells = full.slice(0, 2)
+			elif first_done and second_done:
+				cells = []
+	if cells.is_empty():
+		return {"ok": false, "reason": "completed"}
+	if original.get("erase", false) and cells.size() == 2 and not _gesture_edge_done(tracks, cells[0], cells[1]):
+		return {"ok": false, "reason": "off_route"}
+	var change := Model.apply_stroke(level, tracks, cells, original.get("erase", false))
+	if not change.ok or not change.changed:
+		return {"ok": false, "reason": "off_route"}
+	if Model.simulate(level, change.tracks).status != "success" and not HintSolver.repair(level, change.tracks).ok:
+		return {"ok": false, "reason": "off_route"}
+	return {"ok": true, "action": {"cells": cells, "erase": original.get("erase", false), "after": change.tracks}}
+
+
+func _gesture_replay(layout_ready: Variant) -> Dictionary:
+	var auth: Dictionary = gesture.get("authorization", {})
+	if auth.is_empty() or auth.get("attempt_id", "") != attempt_id:
+		return _gesture_block("attempt")
+	var current := _gesture_replay_action(auth)
+	if current.get("ok", false):
+		if not _gesture_layout_ready(layout_ready, current.action):
+			return _gesture_block("layout")
+		return {"state": "replay", "action": current.action.duplicate(true), "request_id": auth.id,
+			"channel": auth.channel, "awaiting_first_frame": not auth.get("presented", false)}
+	if current.get("reason") == "completed":
+		return _gesture_block("completed")
+	# A changed board can invalidate an old demonstration. Rebind its already-paid
+	# request to a newly verified action; never sell the same request twice.
+	var ready := gesture_preflight()
+	if not ready.get("ok", false):
+		return _gesture_block(str(ready.get("reason", "off_route")), ready)
+	if not _gesture_layout_ready(layout_ready, ready.action):
+		return _gesture_block("layout")
+	return _gesture_authorize(ready.action, str(auth.channel), {"id": auth.id, "counted": true,
+		"formal": gesture.get("grants", {}).get(_gesture_key(auth.action), {}).get("formal", true)})
+
+
+func request_gesture(layout_ready: Variant = true) -> Dictionary:
+	if not gesture_enabled():
+		return _gesture_block("disabled")
+	if not _gesture_owner_ok():
+		return _gesture_block("ownership")
+	var status := gesture_status()
+	if status.state == "replay":
+		return _gesture_replay(layout_ready)
+	if status.state == "pending":
+		return claim_gesture(layout_ready) if status.phase == "earned" else status
+	var ready := gesture_preflight()
+	var known := _gesture_known(ready.get("action", {})) if ready.get("ok", false) else {}
+	if not known.is_empty():
+		if not _gesture_layout_ready(layout_ready, ready.action):
+			return _gesture_block("layout")
+		return _gesture_authorize(ready.action, str(known.get("channel", "free")),
+			{"id": known.get("id", ""), "counted": true, "formal": known.get("formal", false)})
+	if status.state == "exhausted":
+		return _gesture_block(str(ready.get("reason", "exhausted")) if ready.get("reason", "") in ["ready", "finish", "off_route", "diverged"] else "exhausted", ready)
+	if status.state == "unavailable":
+		return _gesture_block("unavailable")
+	if not ready.get("ok", false):
+		return _gesture_block(str(ready.get("reason", "off_route")), ready)
+	if not _gesture_layout_ready(layout_ready, ready.action):
+		return _gesture_block("layout")
+	if status.state == "free":
+		return _gesture_authorize(ready.action, "free")
+	if status.state in ["share", "video"]:
+		return {"state": "confirm", "channel": status.state}
+	return _gesture_block("exhausted")
+
+
+func confirm_gesture(channel: String, layout_ready: Variant = true, channel_available := true) -> Dictionary:
+	if not gesture_enabled() or not _gesture_owner_ok():
+		return _gesture_block("ownership")
+	var status := gesture_status()
+	if status.state == "pending":
+		return status
+	if channel not in ["share", "video"] or status.state != channel:
+		return _gesture_block("channel")
+	var ready := gesture_preflight()
+	if not ready.get("ok", false):
+		return _gesture_block(str(ready.get("reason", "off_route")), ready)
+	if not _gesture_layout_ready(layout_ready, ready.action):
+		return _gesture_block("layout")
+	if not channel_available:
+		return _gesture_block("unavailable")
+	var prior := gesture.duplicate(true)
+	gesture.serial += 1
+	var id := "convoy-gesture:%d:%d:%s" % [int(level.id), int(gesture.serial), attempt_id]
+	gesture.pending = {"id": id, "channel": channel, "phase": "waiting", "counted": false,
+		"action": ready.action.duplicate(true), "before": tracks.duplicate(), "formal": true}
+	if not _gesture_write("request"):
+		gesture = prior
+		return _gesture_block("save_failed")
+	return {"state": "waiting", "request_id": id, "channel": channel, "phase": "waiting"}
+
+
+func resolve_gesture_request(request_id: String, outcome: String, host_has_receipt := false) -> Dictionary:
+	if not _gesture_owner_ok():
+		return _gesture_block("ownership")
+	var pending: Dictionary = gesture.get("pending", {})
+	if pending.is_empty() or pending.get("id", "") != request_id:
+		return _gesture_block("old_request")
+	if pending.get("phase", "") == "earned":
+		return {"state": "pending", "request_id": pending.id, "channel": pending.channel, "phase": "earned"}
+	var accepted: bool = (pending.channel == "share" and outcome == "share_return") or (pending.channel == "video" and outcome == "video_complete")
+	if outcome not in ["cancel", "failure", "failed", "incomplete"] and not accepted:
+		return _gesture_block("evidence")
+	var prior := gesture.duplicate(true)
+	if accepted:
+		gesture.pending.phase = "earned"
+	else:
+		gesture.pending = {}
+	if not _gesture_write("receipt"):
+		if not accepted or host_has_receipt:
+			gesture = prior
+		return {"state": "pending", "request_id": request_id, "channel": pending.channel,
+			"phase": gesture.get("pending", {}).get("phase", ""), "reason": "save_failed"}
+	return gesture_status()
+
+
+func claim_gesture(layout_ready: Variant = true) -> Dictionary:
+	if not _gesture_owner_ok():
+		return _gesture_block("ownership")
+	var pending: Dictionary = gesture.get("pending", {})
+	if pending.is_empty() or pending.get("phase", "") != "earned":
+		return _gesture_block("not_earned")
+	var ready := gesture_preflight()
+	if not ready.get("ok", false):
+		return _gesture_block(str(ready.get("reason", "off_route")), ready)
+	if not _gesture_layout_ready(layout_ready, ready.action):
+		return _gesture_block("layout")
+	return _gesture_authorize(ready.action, str(pending.channel), pending)
+
+
+func _gesture_authorize(action: Dictionary, channel: String, pending: Dictionary = {}) -> Dictionary:
+	if channel not in ["free", "share", "video"] or action.get("cells", []).is_empty():
+		return _gesture_block("channel")
+	var change := Model.apply_stroke(level, tracks, action.cells, action.get("erase", false))
+	if not change.ok or not change.changed:
+		return _gesture_block("off_route")
+	if Model.simulate(level, change.tracks).status != "success" and not HintSolver.repair(level, change.tracks).ok:
+		return _gesture_block("off_route")
+	var key := _gesture_key(action)
+	var known := _gesture_known(action)
+	var counted: bool = pending.get("counted", false) or not known.is_empty()
+	var playtest := playtest_hints_enabled() and channel == "free" and not counted
+	if not counted:
+		if playtest:
+			if playtest_hint_blocked or playtest_hint_reveals.size() >= PLAYTEST_HINT_LIMIT:
+				return _gesture_block("exhausted")
+		else:
+			if int(gesture.total_used) >= int(gesture.limit):
+				return _gesture_block("exhausted")
+			var allowance := _gesture_free_cap() if channel == "free" else _gesture_share_cap() if channel == "share" else _gesture_video_cap()
+			if int(gesture[channel + "_used"]) >= allowance:
+				return _gesture_block("channel")
+	if not known.is_empty():
+		channel = str(known.get("channel", channel))
+	var request_id := str(pending.get("id", known.get("id", "")))
+	var prior := gesture.duplicate(true)
+	var prior_help := [assisted, hint_seen, ever_assisted, started]
+	if request_id.is_empty():
+		gesture.serial += 1
+		request_id = "convoy-gesture:%d:%d:%s" % [int(level.id), int(gesture.serial), attempt_id]
+	if not counted:
+		if playtest:
+			playtest_hint_reveals.append(key)
+		else:
+			gesture.total_used += 1
+			gesture[channel + "_used"] += 1
+	var grants: Dictionary = gesture.get("grants", {}).duplicate(true)
+	var formal: bool = pending.get("formal", known.get("formal", not playtest_hints_enabled()))
+	grants[key] = {"id": request_id, "channel": channel, "formal": formal}
+	gesture.grants = grants
+	gesture.authorization = {"id": request_id, "channel": channel, "attempt_id": attempt_id,
+		"action": {"cells": action.cells.duplicate(true), "erase": action.get("erase", false)},
+		"before": tracks.duplicate(), "after": change.tracks.duplicate(), "presented": false, "completed": false}
+	gesture.pending = {}
+	assisted = true
+	hint_seen = 3
+	ever_assisted = true
+	started = true
+	if not _gesture_write("authorize"):
+		gesture = prior
+		assisted = prior_help[0]
+		hint_seen = prior_help[1]
+		ever_assisted = prior_help[2]
+		started = prior_help[3]
+		if playtest:
+			playtest_hint_reveals.pop_back()
+		return _gesture_block("save_failed")
+	return {"state": "authorized", "action": gesture.authorization.action.duplicate(true), "request_id": request_id, "channel": channel}
+
+
+func gesture_mark_presented(request_id: String) -> bool:
+	if not _gesture_owner_ok():
+		return false
+	var auth: Dictionary = gesture.get("authorization", {})
+	if auth.is_empty() or auth.get("id", "") != request_id or auth.get("attempt_id", "") != attempt_id:
+		return false
+	if auth.get("presented", false):
+		return true
+	gesture.authorization.presented = true
+	if not _gesture_write("present"):
+		gesture.authorization.presented = false
+		return false
+	return true
+
+
+func _gesture_restart() -> void:
+	var auth: Dictionary = gesture.get("authorization", {})
+	if not auth.is_empty() and not auth.get("presented", false) and gesture.get("pending", {}).is_empty():
+		gesture.pending = {"id": auth.id, "channel": auth.channel, "phase": "earned", "counted": true,
+			"action": auth.action.duplicate(true), "before": auth.before.duplicate(true),
+			"formal": gesture.get("grants", {}).get(_gesture_key(auth.action), {}).get("formal", true)}
+	gesture.authorization = {}
+
+
+func _gesture_update_completion() -> void:
+	var auth: Dictionary = gesture.get("authorization", {})
+	if auth.is_empty() or auth.get("attempt_id", "") != attempt_id:
+		return
+	gesture.authorization.completed = _gesture_action_done(auth)
+	if gesture.authorization.completed and not auth.get("presented", false):
+		_gesture_restart()
 
 
 func hint(layer: int) -> Dictionary:
@@ -355,8 +777,8 @@ func _has_save_ownership() -> bool:
 		save_ok = false
 		return false
 	if not _path.is_empty():
-		var bytes := FileAccess.get_file_as_bytes(_path) if FileAccess.file_exists(_path) else PackedByteArray()
-		if bytes != _disk_bytes:
+		if FileAccess.file_exists(_path) != _disk_exists \
+				or (_disk_exists and (_disk_bytes.is_empty() or FileAccess.get_file_as_bytes(_path) != _disk_bytes)):
 			_ownership_lost = true
 			save_ok = false
 			return false
@@ -406,8 +828,8 @@ static func _boat_number(id: String) -> String:
 	return ["①", "②", "③"][index] if index >= 0 else id
 
 
-func _record() -> Dictionary:
-	return {"version": 1, "signature": _signature, "revision": _revision + 1, "tracks": tracks.duplicate(), "history": history.duplicate(true), "truncated": _truncated, "completed": completed, "cleared": cleared, "assisted": assisted, "hint_seen": hint_seen, "hint_trusted": hint_trusted, "ever_assisted": ever_assisted, "playtest_hint_reveals": playtest_hint_reveals.duplicate(), "playtest_hint_blocked": playtest_hint_blocked, "first_clear": first_clear, "first_outcome": first_outcome.duplicate(true), "id": completion_id, "consumed": receipt_consumed, "victory": _victory.duplicate()}
+func _record(copy := true) -> Dictionary:
+	return {"version": 1, "signature": _signature, "revision": _revision + 1, "tracks": (tracks.duplicate() if copy else tracks), "history": (history.duplicate(true) if copy else history), "truncated": _truncated, "completed": completed, "cleared": cleared, "assisted": assisted, "hint_seen": hint_seen, "hint_trusted": hint_trusted, "ever_assisted": ever_assisted, "playtest_hint_reveals": (playtest_hint_reveals.duplicate() if copy else playtest_hint_reveals), "playtest_hint_blocked": playtest_hint_blocked, "gesture": (gesture.duplicate(true) if copy else gesture), "attempt_id": attempt_id, "first_clear": first_clear, "first_outcome": (first_outcome.duplicate(true) if copy else first_outcome), "id": completion_id, "consumed": receipt_consumed, "victory": (_victory.duplicate() if copy else _victory)}
 
 
 func _valid_tracks(value: Variant) -> bool:
@@ -419,7 +841,90 @@ func _valid_id(id: Variant) -> bool:
 	return id is String and id.begins_with(prefix) and id.length() == prefix.length() + 32 and id.substr(prefix.length()).is_valid_hex_number(false)
 
 
-func _valid_record(value: Variant) -> bool:
+func _valid_attempt_id(value: Variant) -> bool:
+	return value is String and value.length() == 32 and value.is_valid_hex_number(false)
+
+
+func _valid_gesture_action(action: Variant) -> bool:
+	if not action is Dictionary or not action.get("erase") is bool or not action.get("cells") is Array:
+		return false
+	var cells: Array = action.cells
+	if cells.size() < 1 or cells.size() > (2 if action.erase else 3):
+		return false
+	var previous := Vector2i(-100, -100)
+	for index in cells.size():
+		var value: Variant = cells[index]
+		if not value is Array or value.size() != 2 or not value[0] is int or not value[1] is int:
+			return false
+		var point := Vector2i(value[0], value[1])
+		if not Rect2i(0, 0, int(level.w), int(level.h)).has_point(point) or (index > 0 and Model.STEPS.find(point - previous) < 0):
+			return false
+		previous = point
+	return true
+
+
+func _valid_gesture(value: Variant, reveals: Array = []) -> bool:
+	if not value is Dictionary or value.get("version") != 1 or value.get("level_id") != int(level.id):
+		return false
+	for key in ["steps", "limit", "free_used", "share_used", "video_used", "total_used", "serial"]:
+		if not value.get(key) is int or value[key] < 0:
+			return false
+	var total := _initial_hint_steps
+	var cap := mini(5, floori(total * 0.4))
+	var free_cap := mini(2, cap)
+	var share_cap := mini(1, maxi(0, cap - free_cap))
+	var video_cap := maxi(0, cap - free_cap - share_cap)
+	if (value.steps != total or value.limit != cap or value.total_used > cap
+			or value.total_used != value.free_used + value.share_used + value.video_used
+			or value.free_used > free_cap or value.share_used > share_cap or value.video_used > video_cap
+			or value.serial < value.total_used or not value.get("commercial_paused") is bool):
+		return false
+	var grants: Variant = value.get("grants")
+	if not grants is Dictionary or grants.size() > total:
+		return false
+	for key in grants:
+		var grant: Variant = grants[key]
+		if (not key is String or key.length() != 64 or not key.is_valid_hex_number(false)
+				or not grant is Dictionary or not grant.get("id") is String
+				or not grant.id.begins_with("convoy-gesture:%d:" % int(level.id))
+				or not grant.get("channel") in ["free", "share", "video"] or not grant.get("formal") is bool):
+			return false
+	for key in ["pending", "authorization"]:
+		if not value.get(key) is Dictionary:
+			return false
+		var record: Dictionary = value[key]
+		if record.is_empty():
+			continue
+		if (not record.get("id") is String or not record.id.begins_with("convoy-gesture:%d:" % int(level.id))
+				or not record.get("channel") in ["free", "share", "video"] or not _valid_gesture_action(record.get("action"))
+				or not _valid_tracks(record.get("before"))):
+			return false
+		var change := Model.apply_stroke(level, record.before, record.action.cells, record.action.erase)
+		if not change.ok or not change.changed:
+			return false
+		var linked: Dictionary = grants.get(_gesture_key(record.action), {})
+		var known: bool = (value[record.channel + "_used"] > 0 or reveals.has(_gesture_key(record.action))
+			or (linked.get("id", "") == record.id and linked.get("channel", "") == record.channel))
+		if key == "pending":
+			if not record.get("phase") in ["waiting", "earned"] or not record.get("counted") is bool or not record.get("formal") is bool:
+				return false
+			if record.phase == "waiting" and (record.channel == "free" or record.counted):
+				return false
+			# Uncounted commercial waiting/earned orders predate grants by design.
+			# Only an already-counted replacement needs linked durable evidence.
+			if record.counted and not known:
+				return false
+		else:
+			if not known:
+				return false
+			if (not _valid_attempt_id(record.get("attempt_id")) or not record.get("presented") is bool
+					or not record.get("completed") is bool or not _valid_tracks(record.get("after"))
+					or record.after != change.tracks):
+				return false
+	return true
+
+
+func _valid_record(value: Variant, verified_trial: Dictionary = {}) -> bool:
 	if not value is Dictionary or value.get("version") != 1 or value.get("signature") != _signature or not value.get("revision") is int or value.revision < 1:
 		return false
 	var reveals: Variant = value.get("playtest_hint_reveals", [])
@@ -430,6 +935,10 @@ func _valid_record(value: Variant) -> bool:
 		if not key is String or key.length() != 64 or not key.is_valid_hex_number(false) or seen.has(key):
 			return false
 		seen[key] = true
+	if value.has("gesture") and not _valid_gesture(value.gesture, reveals):
+		return false
+	if value.has("attempt_id") and not _valid_attempt_id(value.attempt_id):
+		return false
 	if value.has("hint_trusted") and not value.hint_trusted is bool:
 		return false
 	if value.has("hint_seen") and (not value.hint_seen is int or value.hint_seen < LEGACY_HINT_UNKNOWN or value.hint_seen > 3):
@@ -439,6 +948,7 @@ func _valid_record(value: Variant) -> bool:
 			return false
 	if not _valid_tracks(value.get("tracks")) or not value.get("id") is String or not value.get("first_outcome") is Dictionary or not value.get("victory") is Dictionary or not value.get("history") is Array or value.history.size() > HISTORY_LIMIT:
 		return false
+	var victory_trial := {}
 	if value.cleared:
 		var first: Dictionary = value.first_outcome
 		if first.has("hint_trusted") and not first.hint_trusted is bool:
@@ -447,7 +957,9 @@ func _valid_record(value: Variant) -> bool:
 			return false
 		if not _valid_id(value.id) or not _valid_id(first.get("completionId")) or not first.get("assisted") is bool or not _valid_tracks(first.get("tracks")):
 			return false
-		if not _valid_tracks(value.victory) or Model.simulate(level, value.victory).status != "success":
+		# simulate() validates the tracks before playing the first tick.
+		victory_trial = Model.simulate(level, value.victory)
+		if victory_trial.status != "success":
 			return false
 		if (first.assisted and not value.ever_assisted) or (value.first_clear != (first.completionId == value.id)):
 			return false
@@ -462,7 +974,9 @@ func _valid_record(value: Variant) -> bool:
 	var previous: Dictionary = level.initial
 	for i in value.history.size():
 		var entry: Variant = value.history[i]
-		if not entry is Dictionary or not _valid_tracks(entry.get("tracks")) or not entry.get("completed") is bool or not entry.get("assisted") is bool or not entry.get("action") is Dictionary:
+		if not entry is Dictionary or not entry.get("tracks") is Dictionary or not entry.get("completed") is bool or not entry.get("assisted") is bool or not entry.get("action") is Dictionary:
+			return false
+		if entry.has("attempt_id") and not _valid_attempt_id(entry.attempt_id):
 			return false
 		if (entry.assisted and not value.ever_assisted) or ((i > 0 or not value.truncated) and entry.tracks != previous):
 			return false
@@ -472,17 +986,26 @@ func _valid_record(value: Variant) -> bool:
 			return false
 		var action: Dictionary = entry.action
 		if action == {"restart": true}:
-			if entry.completed and (not value.cleared or Model.simulate(level, entry.tracks).status != "success"):
+			if entry.completed:
+				if not value.cleared or Model.simulate(level, entry.tracks).status != "success":
+					return false
+			elif not _valid_tracks(entry.tracks):
 				return false
 			previous = level.initial
 		else:
 			if entry.completed or not action.get("cells") is Array or not action.get("erase") is bool:
 				return false
+			# apply_stroke validates every source track before replaying the action.
 			var change := Model.apply_stroke(level, entry.tracks, action.cells, action.erase)
 			if not change.ok or not change.changed:
 				return false
 			previous = change.tracks
-	return value.tracks == previous or (value.truncated and value.history.is_empty())
+	if value.tracks != previous and not (value.truncated and value.history.is_empty()):
+		return false
+	# Publish only after the entire history has replayed. Each recovery path
+	# owns its own result, including when the main file was rejected.
+	verified_trial.merge(victory_trial)
+	return true
 
 
 func _load_path(path: String) -> bool:
@@ -492,7 +1015,8 @@ func _load_path(path: String) -> bool:
 	if file.load(path) != OK or not file.has_section_key(SECTION, "attempt"):
 		return false
 	var value: Variant = file.get_value(SECTION, "attempt")
-	if not _valid_record(value):
+	var verified_trial := {}
+	if not _valid_record(value, verified_trial):
 		return false
 	tracks = value.tracks
 	history = value.history
@@ -506,6 +1030,8 @@ func _load_path(path: String) -> bool:
 	ever_assisted = value.ever_assisted
 	playtest_hint_reveals = value.get("playtest_hint_reveals", []).duplicate()
 	playtest_hint_blocked = value.get("playtest_hint_blocked", false)
+	gesture = value.gesture.duplicate(true) if value.has("gesture") else _new_gesture_ledger()
+	attempt_id = str(value.get("attempt_id", attempt_id))
 	first_clear = value.first_clear
 	first_outcome = value.first_outcome
 	completion_id = value.id
@@ -530,7 +1056,13 @@ func _load_path(path: String) -> bool:
 		hint_trusted = bool(first_outcome.get("hint_trusted", false))
 		completed = true
 	if completed:
-		trial()
+		# Completed and restored unsigned attempts both have the verified
+		# victory tracks here. Keep the mutable playback separate from the cache.
+		_simulation_source = tracks.duplicate()
+		_simulation_cache = verified_trial
+		_simulation_ready = true
+		trial_tracks = tracks.duplicate()
+		last_trial = verified_trial.duplicate(true)
 	return true
 
 
@@ -546,17 +1078,32 @@ func save(checkpoint := false) -> bool:
 	var meaningful := _journey_change(record)
 	file.set_value(SECTION, "attempt", record)
 	var temporary := _path + ".tmp"
-	save_ok = file.save(temporary) == OK and WechatPlatform.rename(temporary, _path, checkpoint or completed or receipt_consumed) == OK
+	var content := PackedByteArray()
+	var encoded := ""
+	save_ok = file.save(temporary) == OK
+	if save_ok:
+		content = FileAccess.get_file_as_bytes(temporary)
+		if WechatPlatform.is_wechat():
+			encoded = Marshalls.raw_to_base64(content)
+		save_ok = WechatPlatform.rename_encoded(temporary, _path, checkpoint or completed or receipt_consumed, encoded) == OK
 	if save_ok:
 		var readback := ConfigFile.new()
 		save_ok = readback.load(_path) == OK and readback.has_section_key(SECTION, "attempt") and readback.get_value(SECTION, "attempt") == record
 	if save_ok:
 		_revision += 1
-		_disk_bytes = FileAccess.get_file_as_bytes(_path)
+		_disk_exists = true
+		_disk_bytes = content
 		confirmed = record.duplicate(true)
 		var backup := _path + ".confirmed"
-		if file.save(backup + ".tmp") == OK:
-			WechatPlatform.rename(backup + ".tmp", backup, checkpoint or completed or receipt_consumed)
+		var output := FileAccess.open(backup + ".tmp", FileAccess.WRITE)
+		var backup_ok := false
+		if output != null:
+			output.store_buffer(content)
+			output.flush()
+			backup_ok = output.get_error() == OK
+			output.close()
+		if backup_ok:
+			WechatPlatform.rename_encoded(backup + ".tmp", backup, checkpoint or completed or receipt_consumed, encoded)
 	elif FileAccess.file_exists(temporary):
 		DirAccess.remove_absolute(temporary)
 	if save_ok and meaningful:
@@ -568,3 +1115,19 @@ func _journey_change(record: Dictionary) -> bool:
 	if confirmed.get("cleared", false):
 		return record.first_clear and record.consumed and not confirmed.consumed
 	return record.cleared or confirmed.get("tracks", level.initial) != record.tracks
+
+
+func can_release() -> bool:
+	# A read-only ownership check: failed writes, recovery branches and transient
+	# trials still belong to the live attempt, as do all outstanding receipts.
+	if not save_ok or recovered or _ownership_lost or not _disk_exists or _path.is_empty():
+		return false
+	if (completed and not receipt_consumed) or last_trial.get("status") == "failure":
+		return false
+	if not gesture.get("pending", {}).is_empty() or not gesture.get("authorization", {}).is_empty():
+		return false
+	if _disk_bytes.is_empty() or FileAccess.get_file_as_bytes(_path) != _disk_bytes:
+		return false
+	var current := _record(false)
+	current.revision = _revision
+	return current == confirmed

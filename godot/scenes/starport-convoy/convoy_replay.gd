@@ -40,7 +40,7 @@ static func build(level: Dictionary, run: Dictionary) -> Dictionary:
 		for step in error.get("attempts", []):
 			if step.get("wait", false) and step.id in ids and step.to in result.cells:
 				result.title = "%s还在停靠，后车追上啦！" % _label(level, step.id)
-				result.detail = "让后车晚一点到这里。"
+				result.detail = "前车停一拍，后车错开"
 				break
 	elif code == "cycle":
 		result.title = "小车在这儿兜起圈子啦。"

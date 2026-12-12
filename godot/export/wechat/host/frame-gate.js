@@ -3,7 +3,7 @@
 const ACTIVE_TAIL_MS = 300;
 const IDLE_RATES = { ambient: 30, still: 0, breathing: 15, clock: 1 };
 
-function createFrameGate({ request, timeout = setTimeout, cancel = clearTimeout, now, sample }) {
+function createFrameGate({ request, timeout = setTimeout, cancel = clearTimeout, now, sample, onSleep }) {
   let pending = null;
   let timer = null;
   let requested = false;
@@ -14,9 +14,15 @@ function createFrameGate({ request, timeout = setTimeout, cancel = clearTimeout,
   let down = false;
   let hidden = false;
   let wakePending = true;
+  let sleeping = false;
 
   function rate(at) {
     return busy || down || at < awakeUntil ? 60 : IDLE_RATES[page];
+  }
+  function markSleeping() {
+    if (sleeping) return;
+    sleeping = true;
+    onSleep?.();
   }
   function schedule() {
     if (hidden || !pending || requested || timer !== null) return;
@@ -26,6 +32,7 @@ function createFrameGate({ request, timeout = setTimeout, cancel = clearTimeout,
       // Keep the outstanding engine callback, but do not poll a static page.
       // A wake flag guarantees the initial paint and one frame after each wake.
       if (wakePending) requestFrame();
+      else markSleeping();
       return;
     }
     // Drive >=24 Hz via native rAF skipping so OS setTimeout jitter never slips 30 fps to 20/12 fps.
@@ -51,7 +58,10 @@ function createFrameGate({ request, timeout = setTimeout, cancel = clearTimeout,
       if (hidden || !pending) return;
       const started = now();
       const hz = rate(started);
-      if (hz === 0 && !wakePending) return;
+      if (hz === 0 && !wakePending) {
+        markSleeping();
+        return;
+      }
       if (hz > 0 && started - last < 1000 / hz - 5) {
         schedule();
         return;
@@ -70,6 +80,7 @@ function createFrameGate({ request, timeout = setTimeout, cancel = clearTimeout,
     schedule();
   }
   function wake() {
+    sleeping = false;
     wakePending = true;
     reconsider();
   }

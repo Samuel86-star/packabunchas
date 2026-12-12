@@ -319,15 +319,74 @@ test('move snapshots are merged for 300 ms, and exit/background/checkpoint write
   assert.deepEqual(restored, { ['/userfs/packabunchas/' + name]: 50 });
 });
 
-function frameGateFixture() {
+test('chart gesture authorization and claim checkpoints bypass the 300 ms merge queue', () => {
+  const { wx, fs, files } = fixture();
+  const timers = new Map();
+  const events = [];
+  const mirror = saveMirror(wx, (event, value) => events.push([event, value]), {
+    schedule(callback, delay) { timers.set(delay, callback); return delay; },
+    cancel(id) { timers.delete(id); },
+  });
+  const key = 'star-chart-puzzle/j07.cfg';
+  const destination = '/wechat/packabunchas-godot/' + key;
+  const payload = encodeBase64(Uint8Array.of(7, 11, 19));
+  for (const phase of ['authorize', 'request', 'receipt', 'claim']) {
+    assert.equal(mirror.commit(key, payload, true), true, phase);
+    assert.deepEqual(new Uint8Array(files.get(destination)), Uint8Array.of(7, 11, 19), phase + ' commits synchronously');
+    assert.equal(timers.size, 0, phase + ' leaves no delayed write');
+  }
+  assert.equal(events.filter(([event]) => event === 'save_file_committed').length, 4);
+});
+
+test('failed merged saves retry 300/1000/3000 ms then sleep without dropping pending bytes', () => {
+  const { wx, fs, files } = fixture();
+  const timers = new Map();
+  const delays = [];
+  let nextId = 0;
+  const mirror = saveMirror(wx, silent, {
+    schedule(callback, delay) { delays.push(delay); timers.set(++nextId, callback); return nextId; },
+    cancel(id) { timers.delete(id); },
+  });
+  const key = 'packing-v2.cfg';
+  const destination = '/wechat/packabunchas-godot/' + key;
+  const rename = fs.renameSync;
+  fs.renameSync = () => { throw new Error('disk full'); };
+  mirror.commit(key, encodeBase64(Uint8Array.of(77)), false);
+  assert.deepEqual(delays, [300]);
+  for (const expected of [300, 1000, 3000]) {
+    const callbacks = [...timers.values()];
+    assert.equal(callbacks.length, 1);
+    timers.clear();
+    callbacks[0]();
+    assert.equal(delays.at(-1), expected);
+  }
+  const finalRetry = [...timers.values()];
+  assert.equal(finalRetry.length, 1);
+  timers.clear();
+  finalRetry[0]();
+  assert.equal(timers.size, 0, 'three failed retries must stop the timer');
+  assert.equal(files.has(destination), false);
+  assert.equal(mirror.flush(), false, 'an explicit flush still attempts the retained bytes');
+  assert.equal(timers.size, 0, 'exhausted retries must not spin');
+  fs.renameSync = rename;
+  assert.equal(mirror.flush(), true, 'a later explicit or lifecycle flush still retries pending bytes');
+  assert.equal(new Uint8Array(files.get(destination))[0], 77);
+});
+
+function frameGateFixture(onSleep, sample) {
   const { createFrameGate } = require('../host/frame-gate');
-  const state = { now: 0, native: null, rendered: 0, timer: null, active: false };
+  const state = { now: 0, native: null, rendered: 0, timer: null, active: false, sleeps: 0 };
   state.gate = createFrameGate({
     now: () => state.now,
     request(fn) { assert.equal(state.native, null); state.native = fn; },
     timeout(fn, delay) { state.timer = { fn, at: state.now + delay }; return 1; },
     cancel() { state.timer = null; },
-    sample(fn, timestamp, isActive) { state.active = isActive; fn(timestamp); },
+    sample(fn, timestamp, isActive) {
+      state.active = isActive;
+      if (sample) sample(fn, timestamp, isActive);
+      else fn(timestamp);
+    },
+    onSleep: onSleep ? () => { state.sleeps++; onSleep(); } : undefined,
   });
   state.tick = at => {
     state.now = at;
@@ -554,12 +613,14 @@ test('performance logs aggregate actual GL draws and uploads at five-second inte
   assert.equal(logs[0].avgVertices, 6);
   assert.equal(logs[0].bufferSubDataPerSec, 10);
   assert.equal(logs[0].maxFrameMs, 2);
+  assert.equal(logs[0].maxFrameAgeMs, 5000, 'the first longest callback started five seconds before this report');
   assert.equal(logs[0].videoBytes, 100);
   assert.equal(logs[0].textureBytes, 80);
   for (now = 5100; now <= 10000; now += 100) perf.frame(() => {}, now, false);
   assert.equal(logs.length, 2);
   assert.equal(logs[1].idleRatio, 1);
   assert.equal(logs[1].avgRenderFps, 0);
+  assert.equal(logs[1].maxFrameAgeMs, null, 'an empty-cost window inherits no earlier peak');
 });
 
 test('performance separates expensive draws from idle callbacks and measures active stalls', () => {
@@ -655,4 +716,107 @@ test('drag telemetry emits one semantic summary including release work, same-fra
   const quiet = createPerformance(() => now, () => assert.fail('quiet build logs no interactions'), false);
   quiet.interaction({ phase: 'start', name: 'drag' });
   quiet.interaction({ phase: 'end', name: 'drag' });
+});
+
+test('chart and signal drag samples stay separate and locate the gap outside the previous callback', () => {
+  const { createPerformance } = require('../host/performance');
+  const logs = [];
+  let now = 0;
+  const perf = createPerformance(() => now, (event, row) => logs.push({ event, ...row }), true);
+  const start = { phase: 'start', name: 'drag', level: 'J09' };
+  const end = { phase: 'end', name: 'drag' };
+  perf.frame(() => {
+    perf.interaction(start, 'chart_interaction');
+    now += 8;
+  }, now, true);
+  perf.interaction(end, 'signal_interaction');
+  assert.equal(logs.length, 0);
+  now = 85;
+  perf.frame(() => {
+    perf.interaction(end, 'chart_interaction');
+    now += 20;
+  }, now, true);
+  assert.equal(logs[0].event, 'chart_interaction_perf');
+  assert.equal(logs[0].level, 'J09');
+  assert.equal(logs[0].maxActiveFrameIntervalMs, 85);
+  assert.equal(logs[0].peakIntervalCpuMs, 8);
+  assert.equal(logs[0].peakIntervalWaitMs, 77);
+  assert.equal(logs[0].maxFrameMs, 20);
+  perf.interaction({ ...start, level: 'S08' }, 'signal_interaction');
+  perf.interaction({ ...end, reason: 'background' });
+  perf.interaction(end, 'signal_interaction');
+  assert.equal(logs.length, 2);
+  assert.equal(logs[1].event, 'signal_interaction_perf');
+  assert.equal(logs[1].reason, 'background');
+  assert.equal(logs[1].peakIntervalWaitMs, null);
+});
+
+test('skiff measures only visible callbacks including paced frames and splits trips on background', () => {
+  const { createPerformance } = require('../host/performance');
+  let now = 0;
+  const logs = [];
+  const perf = createPerformance(() => now, (event, row) => logs.push({ event, ...row }), true);
+  const gl = { drawElements() {}, drawArrays() {} };
+  perf.attach(gl);
+  perf.frame(() => {}, now, false);
+  now = 500;
+  perf.frame(() => { perf.skiff(true); gl.drawArrays(1, 0, 4); now += 7; }, now, false);
+  now = 566;
+  perf.frame(() => { perf.skiff(true); now += 18; }, now, false);
+  now = 600;
+  perf.frame(() => { gl.drawArrays(1, 0, 4); }, now, true);
+  perf.skiff(false, 'background');
+  perf.skiff(false);
+  assert.equal(logs.length, 1);
+  assert.equal(logs[0].event, 'home_skiff_perf');
+  assert.equal(logs[0].reason, 'background');
+  assert.equal(logs[0].frames, 3);
+  assert.equal(logs[0].renderedFrames, 2);
+  assert.equal(logs[0].callbackFps, 20);
+  assert.equal(logs[0].intervalsOver50Ms, 1);
+  assert.equal(logs[0].maxIntervalMs, 66);
+  assert.equal(logs[0].peakIntervalCpuMs, 7);
+  assert.equal(logs[0].peakIntervalWaitMs, 59);
+  assert.equal(logs[0].maxFrameMs, 18);
+  now += 60000;
+  perf.resetWindow();
+  perf.skiff(true);
+  perf.frame(() => {}, now, false);
+  now += 33;
+  perf.frame(() => perf.skiff(false), now, false);
+  assert.equal(logs[1].frames, 1);
+  assert.equal(logs[1].callbackFps, null);
+  assert.equal(logs[1].maxIntervalMs, 0);
+  const quiet = createPerformance(() => now, () => assert.fail('disabled skiff trace'), false);
+  quiet.skiff(true);
+  quiet.frame(() => {}, now, false);
+  quiet.skiff(false);
+});
+
+test('0 Hz onSleep closes active telemetry intervals without changing frame pacing', () => {
+  const { createPerformance } = require('../host/performance');
+  const logs = [];
+  let f;
+  const perf = createPerformance(() => f?.now ?? 0, (event, row) => logs.push({ event, ...row }), true);
+  f = frameGateFixture(() => perf.markIdle(), (fn, timestamp, active) => perf.frame(fn, timestamp, active));
+  perf.startProbe('sleep-boundary');
+  f.gate.request(f.frame);
+  f.tick(0);
+  f.tick(16);
+  f.gate.setActivity('still', false);
+  f.tick(32);
+  assert.equal(f.sleeps, 1, 'the retained still callback must emit one sleep notification');
+  f.gate.touch('touch_start', 1);
+  f.tick(11600);
+  f.gate.touch('touch_end', 0);
+  f.tick(11616);
+  perf.endProbe('sleep-boundary');
+  const result = logs.find(row => row.event === 'qa_perf_result');
+  assert(result);
+  assert.equal(result.maxActiveFrameIntervalMs, 16,
+    'an 11,568 ms still sleep must not become an active-frame stall: ' + JSON.stringify(result));
+  assert.equal(result.activeIntervalsOver50Ms, 0);
+  f.gate.wake();
+  f.tick(13000);
+  assert.equal(f.sleeps, 2, 'a later completed sleep emits one new notification');
 });

@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { readPack, partition } from './split-pck.mjs';
 import { owner, stationPacks } from './ownership.mjs';
 import { validateFontCoverage } from './font-coverage.mjs';
+import { verifyScriptCompilation } from './font-export.mjs';
 import { hintConfig } from './hint-config.mjs';
 import { prepareRuntime } from './engine/prepare-runtime.mjs';
 
@@ -20,6 +21,7 @@ if (sha256(readFileSync(wechatZip)) !== pinned) throw new Error('Expected pinned
 const godot = process.env.GODOT_BIN || 'godot';
 const project = prepared || mkdtempSync('/private/tmp/packabunchas-wechat-build.');
 const qa = process.env.WECHAT_QA_FLOW === '1';
+const perfTrace = process.env.WECHAT_PERF_TRACE === '1';
 const baseline = process.env.WECHAT_BENCH_BASELINE === '1';
 const hints = hintConfig(process.env);
 if (baseline && !qa) throw new Error('The baseline is available only for QA profiling');
@@ -48,6 +50,7 @@ const whole = path.join(out, 'whole.pck');
 // Finish editor imports before rendering/export visits the staged font resources.
 // On a cold project the combined export-and-import can race font notifications.
 run(godot, ['--headless', '--path', project, '--log-file', path.join(out, 'import-engine.log'), '--import'], 'import.log');
+console.log('Prepared GDScripts', verifyScriptCompilation(project, path.join(out, 'compile.log')));
 run(godot, ['--headless', '--path', project, '--log-file', path.join(out, 'engine.log'), '--export-pack', 'Web', whole], 'export.log');
 
 const providers = JSON.parse(readFileSync(path.join(project, 'owners.json')));
@@ -119,6 +122,9 @@ Godot.setSmokeNavigator=fallback=>{
   navigator=fallback();return 'wx.getDeviceInfo';
 };
 `);
+// Keep a main-package factory for iOS hosts that fail to register nested
+// subpackage JS modules. The runtime copy stays beside its WASM assets.
+cpSync(path.join(runtime, 'game.js'), path.join(hosted, 'godot-engine.js'));
 
 const cdn = process.env.WECHAT_CDN_MANIFEST ? JSON.parse(readFileSync(process.env.WECHAT_CDN_MANIFEST)) : {};
 const fontLicenses = ['OFL.txt', 'storybook-OFL.txt', 'runtime-symbols-OFL.txt'];
@@ -127,6 +133,8 @@ const buildId = sha256(Buffer.concat([
   ...packs.values(),
   Buffer.from(sha256(wasm)),
   readFileSync(path.join(hosted, 'runtime-adapter.js')),
+  readFileSync(path.join(hosted, 'entropy.js')),
+  readFileSync(path.join(hosted, 'godot-engine.js')),
   ...readdirSync(path.join(root, 'host')).sort().flatMap(name => [Buffer.from(name + '\0'), readFileSync(path.join(root, 'host', name))]),
   Buffer.from(JSON.stringify(hints)),
   // Host audio is intentionally absent from the PCKs, but is still part of
@@ -134,8 +142,8 @@ const buildId = sha256(Buffer.concat([
   ...audioFiles.map(name => Buffer.from(name + '\0' + sha256(readFileSync(path.join(project, name))))),
   ...fontLicenses.map(name => readFileSync(path.join(project, 'assets', name))), Buffer.from(JSON.stringify(cdn)),
 ])).slice(0, 12);
-const manifest = { buildId, qa, stations: {}, audio: {}, baseline,
-  hints, quietPreview: qa ? process.env.WECHAT_QUIET_PREVIEW === '1' : process.env.WECHAT_QUIET_PREVIEW !== '0' };
+const manifest = { buildId, qa, perfTrace, stations: {}, audio: {}, baseline,
+  hints, quietPreview: (qa || perfTrace) ? process.env.WECHAT_QUIET_PREVIEW === '1' : process.env.WECHAT_QUIET_PREVIEW !== '0' };
 for (const [group, bytes] of packs) {
   const folder = group === 'core' ? group : 'pack-' + group;
   if (group !== 'core') {

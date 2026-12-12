@@ -14,7 +14,7 @@ func check(ok: bool, message: String) -> void:
 		printerr(message)
 
 func _initialize() -> void:
-	for spec in [[Vector2(390,844), Rect2(16,220,358,358), Rect2(20,299,350,200), Rect2(16,598,358,56),702.0], [Vector2(320,568),Rect2(4,124,312,312),Rect2(6,192,308,176),Rect2(4,442,312,38),483.0]]:
+	for spec in [[Vector2(390,844), Rect2(16,220,358,358), Rect2(20,299,350,200), Rect2(16,598,358,56),702.0], [Vector2(320,568),Rect2(4,124,312,312),Rect2(6,192,308,176),Rect2(4,442,312,28),483.0]]:
 		var full := Layout.build(spec[0],34,7,7,44,64 if spec[0].x==320 else 100)
 		var short := Layout.build(spec[0],34,7,4)
 		check(full.well == spec[1] and short.well == full.well, "Full/short boards retain identical approved copper frame")
@@ -161,7 +161,7 @@ func _check_failure(level: Dictionary, run: Dictionary, data: Dictionary) -> voi
 			if not waiting.is_empty():
 				check(level.get("stops", {}).has("%d,%d" % waiting[0].to), "Rear-end diagnosis identifies a real occupied stop")
 				check(data.title == Replay._label(level,waiting[0].id)+"还在停靠，后车追上啦！"
-					and data.detail == "让后车晚一点到这里。", "Stop collision explains the occupied waiting beat")
+					and data.detail == "前车停一拍，后车错开", "Stop collision explains the occupied waiting beat")
 			else:
 				check(data.title == who+"迎头撞上啦！" if swap else data.title == who+"在"+where+"撞到一起啦！", "Collision text names the actual pair, location and head-on/same-cell kind")
 				check(data.detail == "点轨道就能直接改。", "Collision invites editing without removed route overlays")

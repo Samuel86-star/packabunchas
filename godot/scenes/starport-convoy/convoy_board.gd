@@ -7,8 +7,9 @@ signal progress_changed
 signal ui_click_requested
 signal cue_played(id: String, time: float)
 
+const EdgeGlint := preload("res://shared/edge_glint.gd")
 const CompletionAction := preload("res://shared/completion_action.gd")
-const ROUTE_CATALOG := preload("res://assets/stations/convoy.tres")
+var _route_catalog: JSON
 const Attempt := preload("res://scenes/starport-convoy/convoy_attempt.gd")
 const Model := preload("res://scenes/starport-convoy/convoy_model.gd")
 const Layout := preload("res://scenes/starport-convoy/convoy_layout.gd")
@@ -17,6 +18,11 @@ const Obstruction := preload("res://scenes/starport-convoy/convoy_obstruction.gd
 const Replay := preload("res://scenes/starport-convoy/convoy_replay.gd")
 const Paint := preload("res://scenes/starport-convoy/convoy_paint.gd")
 const Target := preload("res://shared/touch_target.gd")
+const HintTarget := preload("res://scenes/packing/packing_hint_target.gd")
+const GestureMark := preload("res://shared/gesture_paint.gd")
+const GesturePaint := preload("res://scenes/starport-convoy/convoy_gesture_paint.gd")
+const HintChannel := preload("res://scenes/packing/packing_hint_channel.gd")
+const Text := preload("res://shared/canvas_text.gd")
 const Nav := preload("res://shared/route_nav_keys.gd")
 const PLAY := "res://assets/convoy-play/"
 const INTRO_DURATION := 0.45
@@ -24,11 +30,20 @@ const DIZZY_IDLE_DURATION := 4.95
 const LEVEL_START_CUE := "convoy_level_start"
 const BEAT := 0.55
 const NO_POINTER := -2
+const GLINT_FADE := EdgeGlint.FADE
+const GLINT_PERIOD := EdgeGlint.PERIOD
 
 class Drawing extends Control:
 	var painter: Callable
 	func _draw() -> void:
 		painter.call(self)
+
+class ConvoyHintTarget extends HintTarget:
+	func set_paper(box: Rect2) -> void:
+		_paper = box
+		var bounds := _core.merge(_paper) if _paper.has_area() else _core
+		position = bounds.position
+		size = bounds.size
 
 var _continue_result := true
 var attempt: Attempt
@@ -37,6 +52,8 @@ var fail_fx := Obstruction.new()
 var _returned_on_press := false
 var art := Paint.new()
 var layout: Dictionary = {}
+var _rail_mask_key: Array = []
+var _rail_mask_cache: Dictionary = {}
 var phase := "edit"
 var erasing := false # Current gesture only; there is no persistent erase mode.
 var selected_cell := Vector2i(-1, -1)
@@ -66,10 +83,77 @@ var preview: Dictionary = {}
 var replay_data: Dictionary = {}
 var track_feedback := 0.0
 var track_before: Dictionary = {}
+var _changed_track_keys: Dictionary = {}
 var reject_flash := 0.0
 var _safe := Rect2()
 var _capsule := Rect2()
+var _fit_key: Array = []
 var _canvas: Drawing
+var _background: Drawing
+var _effects: Drawing
+var _underlay: ColorRect
+var _settled_backdrop_vp: SubViewport
+var _settled_backdrop_view: Drawing
+var _settled_underlay: ColorRect
+var _settled_ceremony: Drawing
+var _settled_backdrop_serial := 0
+var _settled_backdrop_key: Array = []
+var _board_stage: Control
+var _board_static_vp: SubViewport
+var _board_static_view: Drawing
+var _board_static_bake_rect := Rect2()
+var _board_static_bake_serial := 0
+var _board_static: Drawing
+var _dynamic_atlas_vp: SubViewport
+var _dynamic_atlas_layer: Drawing
+var _board_dynamic: Drawing
+var _ceremony_fg: Drawing
+var _hud: Drawing
+var _gesture_paint := GesturePaint.new()
+var _gesture_lamp_canvas: Drawing
+var _gesture_lamp := ""
+var _gesture_free := 0
+var _gesture_copy := ""
+var _hint_step: Dictionary = {}
+var _gesture_first_frame := ""
+var _gesture_mark_at := Vector2.ZERO
+var _gesture_focused := true
+var _gesture_paused := false
+var _replay_breath_started := -1
+var _gesture_played := false
+var _hint_channel: Variant = HintChannel.new()
+@onready var _channel_poll := HintChannel.ReceiptPoll.new()
+var _nav_layer: Drawing
+var _nav_vp: SubViewport
+var _nav_view: Drawing
+var _goal_vp: SubViewport
+var _goal_view: Drawing
+var _goal_fx: Drawing
+var _goal_layer: Drawing
+var _footer_vp: SubViewport
+var _footer_view: Drawing
+var _footer_fx: Drawing
+var _footer_layer: Drawing
+var _nav_bake_rect := Rect2()
+var _goal_bake_rect := Rect2()
+var _footer_bake_rect := Rect2()
+var _local_cache_serials := {"nav": 0, "goal": 0, "footer": 0}
+var _local_cache_pending: Dictionary = {}
+var _return_glint: Drawing
+var _glint_epoch_msec := -1
+var _glint_last_msec := -1
+var _glint_clock := 0.0
+var _glint_was_active := false
+var _glint_mesh := EdgeGlint.new()
+var _background_key: Array = []
+var _effects_key: Array = []
+var _board_static_key: Array = []
+var _ceremony_key: Array = []
+var _goal_key: Array = []
+var _goal_fx_key: Array = []
+var _footer_key: Array = []
+var _footer_fx_key: Array = []
+var _nav_key: Array = []
 var _controls: Dictionary = {}
 var _audio: Array[AudioStreamPlayer] = []
 var _sounds: Dictionary = {LEVEL_START_CUE: preload("res://assets/convoy-play/convoy_level_start.wav")}
@@ -86,18 +170,95 @@ var _touches: Dictionary = {}
 var _instant_error: Array = []
 var _feedback := ""
 var _trial: Dictionary = {}
+var _route_light_serial := 0
+var _prewarm_running := false
+var _prewarm_done := false
+var _prewarm_generation := 0
+var _prewarm_viewport: SubViewport
+var _prewarm_texture: Texture2D
 var _clock := 0.0
 var _paused := false
 var _returned := false
 var _minimum_hit := Vector2(44, 44)
 
 
+func _make_drawing(callback: Callable, parent: Node = null) -> Drawing:
+	var layer := Drawing.new()
+	layer.painter = callback
+	layer.mouse_filter = MOUSE_FILTER_IGNORE
+	(parent if parent != null else self).add_child(layer)
+	return layer
+
+
+func _make_local_viewport() -> SubViewport:
+	var viewport := SubViewport.new()
+	viewport.disable_3d = true
+	viewport.transparent_bg = true
+	viewport.gui_disable_input = true
+	viewport.msaa_2d = Viewport.MSAA_DISABLED
+	viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	viewport.size = Vector2i.ONE
+	add_child(viewport)
+	return viewport
+
+
 func _ready() -> void:
+	_route_catalog = load("res://assets/stations/convoy.tres") as JSON
 	mouse_filter = MOUSE_FILTER_IGNORE
-	_canvas = Drawing.new()
-	_canvas.painter = _paint
-	_canvas.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(_canvas)
+	_background = _make_drawing(_paint_background)
+	_effects = _make_drawing(_paint_background_effects)
+	_canvas = _make_drawing(_paint)
+	_underlay = ColorRect.new()
+	_underlay.mouse_filter = MOUSE_FILTER_IGNORE
+	_underlay.visible = false
+	_canvas.add_child(_underlay)
+	_settled_backdrop_vp = _make_local_viewport()
+	_settled_underlay = ColorRect.new()
+	_settled_underlay.mouse_filter = MOUSE_FILTER_IGNORE
+	_settled_backdrop_vp.add_child(_settled_underlay)
+	_settled_ceremony = _make_drawing(_paint_ceremony_foreground, _settled_backdrop_vp)
+	_settled_backdrop_view = _make_drawing(_paint_settled_backdrop_view, _canvas)
+	_settled_backdrop_view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_settled_backdrop_view.visible = false
+	_board_stage = Control.new()
+	_board_stage.mouse_filter = MOUSE_FILTER_IGNORE
+	_canvas.add_child(_board_stage)
+	_board_static_vp = SubViewport.new()
+	_board_static_vp.disable_3d = true
+	_board_static_vp.transparent_bg = true
+	_board_static_vp.gui_disable_input = true
+	_board_static_vp.msaa_2d = Viewport.MSAA_DISABLED
+	_board_static_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_board_static_vp.size = Vector2i.ONE
+	add_child(_board_static_vp)
+	_board_static_view = _make_drawing(_paint_board_static_view, _board_stage)
+	_board_static_view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_board_static = _make_drawing(_paint_board_static, _board_static_vp)
+	_dynamic_atlas_vp = _make_local_viewport()
+	_dynamic_atlas_layer = _make_drawing(_paint_dynamic_atlas, _dynamic_atlas_vp)
+	_board_dynamic = _make_drawing(_paint_board_dynamic, _board_stage)
+	_board_stage.add_child(_gesture_paint)
+	_gesture_paint.draw.connect(_gesture_drawing)
+	_gesture_paint.finished.connect(_gesture_finished)
+	_ceremony_fg = _make_drawing(_paint_ceremony_foreground, _canvas)
+	_hud = _make_drawing(_paint_hud, _canvas)
+	_goal_vp = _make_local_viewport()
+	_goal_view = _make_drawing(_paint_goal_view, _hud)
+	_goal_view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_goal_fx = _make_drawing(_paint_goal_fx, _hud)
+	_goal_layer = _make_drawing(_paint_goal, _goal_vp)
+	_footer_vp = _make_local_viewport()
+	_footer_view = _make_drawing(_paint_footer_view, _hud)
+	_footer_view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_footer_fx = _make_drawing(_paint_footer_fx, _hud)
+	_gesture_lamp_canvas = _make_drawing(_draw_gesture_lamp, _hud)
+	_footer_layer = _make_drawing(_paint_footer, _footer_vp)
+	_nav_vp = _make_local_viewport()
+	_nav_view = _make_drawing(_paint_navigation_view, _canvas)
+	_nav_view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_nav_layer = _make_drawing(_paint_navigation, _nav_vp)
+	_return_glint = _make_drawing(_paint_return_glint, _canvas)
+	_return_glint.visible = false
 	motion = Ceremony.new()
 	add_child(motion)
 	motion.changed.connect(_refresh)
@@ -112,22 +273,30 @@ func _ready() -> void:
 		_add_target("Review%d" % i, "", _review_action.bind(i))
 	_add_target("Skip", "跳过", _skip)
 	_add_target("Return", "返回航线", request_continue)
+	_channel_poll.timeout.connect(_sync_hint_channel)
+	add_child(_channel_poll)
 	for i in 8:
 		var voice := AudioStreamPlayer.new()
 		voice.bus = &"SFX"
 		add_child(voice)
 		_audio.append(voice)
 	resized.connect(func(): fit(_safe))
+	visibility_changed.connect(_on_visibility_changed)
 
 
 func _add_target(key: String, label: String, action: Callable) -> void:
-	var button := Target.new(label)
+	var button := ConvoyHintTarget.new(label) if key == "Hint" else Target.new(label)
 	button.name = key
 	button.pressed.connect(_activate_target.bind(key, action))
 	button.button_down.connect(_press_target.bind(key))
-	button.button_up.connect(_redraw)
+	button.button_up.connect(_release_target)
 	_canvas.add_child(button)
 	_controls[key] = button
+
+
+func _release_target() -> void:
+	_redraw()
+	_sync_process()
 
 
 func _press_target(key: String) -> void:
@@ -173,16 +342,22 @@ func begin(session: Attempt, announce: bool = true) -> void:
 	intro_elapsed = INTRO_DURATION
 	_intro_pending = announce and not session.completed
 	fail_fx.clear()
+	_stop_gesture()
+	_hint_step.clear()
+	_gesture_copy = ""
+	_gesture_lamp = ""
+	_gesture_played = false
 	_returned_on_press = false
 	cancel_gesture()
-	_touches.clear()
+	_reset_touch_state()
 	_stop_audio()
+	_channel_poll.reset()
 	attempt = session
+	_sync_channel_configuration()
 	_continue_result = true
 	_returned = false
 	erasing = false
 	selected_cell = Vector2i(-1, -1)
-	_touch_blocked = false
 	_feedback_time = 0.0
 	_hint_text = ""
 	_hint_close_next = false
@@ -195,14 +370,17 @@ func begin(session: Attempt, announce: bool = true) -> void:
 	_instant_error.clear()
 	track_feedback = 0.0
 	track_before.clear()
+	_changed_track_keys.clear()
 	phase = "edit"
 	trial_tick = 0
 	_trial = {}
+	_route_light_serial += 1
 	_clock = 0.0
 	_paused = false
 	motion.stop()
 	if attempt.completed:
 		_trial = attempt.last_trial.duplicate(true)
+		_route_light_serial += 1
 		trial_tick = int(_trial.get("ticks", 0))
 		_show_completion(true)
 	_update_invitation()
@@ -229,33 +407,44 @@ func _settle_intro() -> void:
 
 func fit(safe: Rect2) -> void:
 	_safe = safe
-	if not is_node_ready() or attempt == null or not safe.has_area():
+	if not is_node_ready() or attempt == null or not safe.has_area() or size.x <= 0.0 or size.y <= 0.0:
 		return
+	var fit_key := [safe, size, _capsule, attempt.level.id]
+	if _fit_key == fit_key and not layout.is_empty():
+		return
+	_fit_key = fit_key
+	_stop_gesture()
 	cancel_gesture()
 	var view := Layout.SMALL if size.y / maxf(1.0, safe.size.x) < 1.99 else Layout.LARGE
 	var factor := minf(safe.size.x / view.x, size.y / view.y)
 	var origin_y := 0.0
 	var bottom := ceilf(maxf(0.0, size.y - safe.end.y) / factor)
-	_canvas.position = Vector2(safe.get_center().x - view.x * factor / 2.0, origin_y)
-	_canvas.scale = Vector2.ONE * factor
-	_canvas.size = view
+	for layer in [_background, _effects, _canvas]:
+		layer.position = Vector2(safe.get_center().x - view.x * factor / 2.0, origin_y)
+		layer.scale = Vector2.ONE * factor
+		layer.size = view
+	_board_stage.size = view
+	for layer in [_board_static_view, _board_static, _board_dynamic, _gesture_paint, _ceremony_fg, _hud,
+			_goal_view, _goal_fx, _goal_layer, _footer_view, _footer_fx, _gesture_lamp_canvas, _footer_layer, _nav_view, _nav_layer, _return_glint,
+			_settled_backdrop_view, _settled_ceremony]:
+		layer.size = view
+	_underlay.size = view
+	_settled_underlay.size = view
 	var css_scale := WechatPlatform.logical_scale(get_viewport_rect().size)
 	_minimum_hit = Vector2(44, 44) * css_scale / _canvas.get_global_transform_with_canvas().get_scale().abs()
 	layout = Layout.build(view, bottom, int(attempt.level.w), int(attempt.level.h), _minimum_hit.y, safe.position.y / factor)
 	var nav: Vector2 = layout.nav
 	if _capsule.has_area():
 		nav.y = clampf(logical(_capsule.get_center()).y, 22.0, layout.goal.position.y - 22.0)
-	var nav_spacing := 52.0 if WechatPlatform.is_wechat() else maxf(52.0, _minimum_hit.x * 52.0 / 44.0)
-	Nav.place(_controls.Back, _controls.Settings, nav.x - 38.0, nav.y, 1.0, nav_spacing)
-	if not WechatPlatform.is_wechat():
-		for key in ["Back", "Settings"]:
-			_place_hit(key, target(key).get_rect())
+	var nav_unit := Nav.local_unit(_controls.Back, safe)
+	Nav.place(_controls.Back, _controls.Settings, nav.x - Nav.FIRST_CENTER_X * nav_unit, nav.y, nav_unit, _capsule)
 	_place_hit("Skip", layout.skip)
 	_place_hit("Return", layout.return)
 	for i in 3:
 		_place_hit(["Undo","Hint","Trial"][i], layout.actions[i])
 	for i in 3:
 		_place_hit("Review%d" % i, layout.actions[i])
+	_prepare_dynamic_atlas()
 	_refresh()
 
 
@@ -265,6 +454,8 @@ func _place_hit(key: String, visual: Rect2) -> void:
 
 
 func set_native_capsule(bounds: Rect2) -> void:
+	if _capsule == bounds:
+		return
 	_capsule = bounds
 	fit(_safe)
 
@@ -289,23 +480,108 @@ func _cell_at(point: Vector2) -> Vector2i:
 	return Vector2i(((point - layout.grid.position) / float(layout.cell)).floor())
 
 
+func _cap_cache_physical_scale(scale: Vector2) -> Vector2:
+	var result := Vector2(maxf(1.0, scale.x), maxf(1.0, scale.y))
+	if WechatPlatform.is_wechat():
+		result.x = minf(result.x, 2.0)
+		result.y = minf(result.y, 2.0)
+	return result
+
+
+func release_cache_viewports(release_textures := false) -> void:
+	_prewarm_generation += 1
+	_prewarm_running = false
+	if release_textures:
+		_prewarm_done = false
+	_prewarm_texture = null
+	if is_instance_valid(_prewarm_viewport):
+		_prewarm_viewport.queue_free()
+	_prewarm_viewport = null
+	_local_cache_pending.clear()
+	_sync_local_cache_disable_connection()
+	_reset_touch_state()
+	var regions := {
+		"board_static": [_board_static_vp, _board_static, _board_static_view],
+		"nav": [_nav_vp, _nav_layer, _nav_view],
+		"goal": [_goal_vp, _goal_layer, _goal_view],
+		"footer": [_footer_vp, _footer_layer, _footer_view],
+		"settled_backdrop": [_settled_backdrop_vp, _settled_ceremony, _settled_backdrop_view],
+		"dynamic_atlas": [_dynamic_atlas_vp, _dynamic_atlas_layer, null],
+	}
+	for entry: Array in regions.values():
+		for index in range(1, entry.size()):
+			var item: Variant = entry[index]
+			if is_instance_valid(item):
+				RenderingServer.canvas_item_clear(item.get_canvas_item())
+		var viewport := entry[0] as SubViewport
+		if is_instance_valid(viewport):
+			viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+			viewport.size = Vector2i.ONE
+	_board_static_bake_serial += 1
+	_settled_backdrop_serial += 1
+	for region: String in _local_cache_serials:
+		_local_cache_serials[region] = int(_local_cache_serials[region]) + 1
+	for layer in [_board_dynamic, _goal_fx, _footer_fx]:
+		if is_instance_valid(layer):
+			RenderingServer.canvas_item_clear(layer.get_canvas_item())
+	_board_static_key.clear()
+	_nav_key.clear()
+	_goal_key.clear()
+	_footer_key.clear()
+	_goal_fx_key.clear()
+	_footer_fx_key.clear()
+	_settled_backdrop_key.clear()
+	_board_static_bake_rect = Rect2()
+	_nav_bake_rect = Rect2()
+	_goal_bake_rect = Rect2()
+	_footer_bake_rect = Rect2()
+	_fit_key.clear()
+	if is_instance_valid(art):
+		art.invalidate_dynamic_atlas()
+		if release_textures:
+			art._textures.clear()
+			art._bounds.clear()
+	if release_textures:
+		_sounds.clear()
+		if is_instance_valid(motion):
+			motion._textures.clear()
+			motion._resources_ready = false
+			motion._spark = null
+			motion._glow = null
+			motion._steam = null
+
+
+func _exit_tree() -> void:
+	release_cache_viewports(true)
+
+
+func _on_visibility_changed() -> void:
+	if not is_visible_in_tree():
+		_stop_gesture()
+		_reset_touch_state()
+		cancel_gesture()
+		release_cache_viewports(false)
+
+
 func set_active(value: bool) -> void:
 	_active = value
 	if not is_node_ready():
 		return
 	if not value:
+		_stop_gesture()
 		intro_elapsed = INTRO_DURATION
 		fail_fx.settle()
 		_returned_on_press = false
 		cancel_gesture()
-		_touches.clear()
-		_touch_blocked = false
+		_reset_touch_state()
 		_stop_audio()
 		if phase == "run":
 			_paused = true
 			_clock = 0.0
 	else:
+		_sync_channel_configuration()
 		_start_pending_intro()
+		_sync_hint_channel()
 	motion.set_suspended(not value)
 	_refresh()
 	_sync_process()
@@ -315,6 +591,7 @@ func set_reduced_motion(value: bool) -> void:
 	reduced = value
 	fail_fx.reduced = value
 	if value:
+		_stop_gesture()
 		intro_elapsed = INTRO_DURATION
 		fail_fx.settle()
 	if is_instance_valid(motion):
@@ -354,18 +631,505 @@ func _stop_audio() -> void:
 		voice.stop()
 
 
-func _paint(canvas: CanvasItem) -> void:
-	if attempt == null or layout.is_empty():
+func _paint_ceremony_prewarm(canvas: CanvasItem) -> void:
+	if _prewarm_texture != null:
+		canvas.draw_texture_rect(_prewarm_texture, Rect2(Vector2.ZERO, Vector2.ONE * 2.0), false, Color(1, 1, 1, 0.004))
+
+
+func _prewarm_renderer_available() -> bool:
+	return DisplayServer.get_name() != "headless"
+
+
+func _prewarm_wait_post_draw() -> void:
+	await RenderingServer.frame_post_draw
+
+
+func _finish_prewarm(generation: int, viewport: SubViewport, completed: bool) -> void:
+	if is_instance_valid(viewport):
+		viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		viewport.queue_free()
+	if generation != _prewarm_generation:
 		return
+	_prewarm_running = false
+	_prewarm_done = completed
+	_prewarm_texture = null
+	if _prewarm_viewport == viewport:
+		_prewarm_viewport = null
+
+
+func _prewarm_ceremony_resources() -> void:
+	if _prewarm_running or _prewarm_done:
+		return
+	_prewarm_running = true
+	var generation := _prewarm_generation
+	if not _prewarm_renderer_available():
+		_prewarm_running = false
+		_prewarm_done = true
+		return
+	# A successful simulation makes the ceremony likely. Let its first trial paint
+	# finish, then compile once and upload at most one texture per rendered frame.
+	await get_tree().process_frame
+	if not is_inside_tree() or not is_instance_valid(motion) or not _active or not is_visible_in_tree() or generation != _prewarm_generation:
+		_finish_prewarm(generation, null, false)
+		return
+	var viewport := SubViewport.new()
+	_prewarm_viewport = viewport
+	viewport.disable_3d = true
+	viewport.transparent_bg = true
+	viewport.gui_disable_input = true
+	viewport.size = Vector2i(2, 2)
+	viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add_child(viewport)
+	var shader_rect := ColorRect.new()
+	shader_rect.size = Vector2.ONE * 2.0
+	shader_rect.mouse_filter = MOUSE_FILTER_IGNORE
+	var material := ShaderMaterial.new()
+	material.shader = Ceremony.THEATRE
+	material.set_shader_parameter("logical_size", Vector2.ONE * 2.0)
+	material.set_shader_parameter("dusk", 0.38)
+	material.set_shader_parameter("age", 0.25)
+	material.set_shader_parameter("sky", 1.0)
+	shader_rect.material = material
+	viewport.add_child(shader_rect)
+	var texture_layer := _make_drawing(_paint_ceremony_prewarm, viewport)
+	texture_layer.size = Vector2.ONE * 2.0
+	for step in range(Ceremony.TEXTURE_ORDER.size() + 1):
+		if not is_inside_tree() or not _active or not is_visible_in_tree() or generation != _prewarm_generation:
+			_finish_prewarm(generation, viewport, false)
+			return
+		shader_rect.visible = step == 0
+		texture_layer.visible = step > 0
+		if step > 0:
+			_prewarm_texture = motion.prepare_texture(Ceremony.TEXTURE_ORDER[step - 1])
+			texture_layer.queue_redraw()
+		viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+		await _prewarm_wait_post_draw()
+		if is_instance_valid(viewport):
+			viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		if generation != _prewarm_generation:
+			_finish_prewarm(generation, viewport, false)
+			return
+	_finish_prewarm(generation, viewport, true)
+
+
+func _paint_background(canvas: CanvasItem) -> void:
 	art.background(canvas, self)
-	motion.paint_underlay(canvas, layout.view)
-	art.board(canvas, self)
+
+
+func _paint_background_effects(canvas: CanvasItem) -> void:
+	art.background_effects(canvas, self)
+
+
+func _paint(_canvas: CanvasItem) -> void:
+	# `_canvas` remains the public coordinate frame and button parent. Its children
+	# own all pixels so an unchanged layer never rebuilds another layer's commands.
+	pass
+
+
+func _paint_board_static(canvas: CanvasItem) -> void:
+	art.board_static(canvas, self)
+
+
+func _prepare_dynamic_atlas() -> void:
+	var physical_scale := _cap_cache_physical_scale(Text.physical_transform(_canvas).get_scale().abs())
+	art.prepare_dynamic_atlas(self, _dynamic_atlas_vp, physical_scale)
+
+
+func _paint_dynamic_atlas(canvas: CanvasItem) -> void:
+	art.paint_dynamic_atlas(canvas, self)
+
+
+func _paint_board_static_view(canvas: CanvasItem) -> void:
+	if _board_static_bake_rect.has_area():
+		canvas.draw_texture_rect(_board_static_vp.get_texture(), _board_static_bake_rect, false)
+
+
+func _cache_serial(region: String) -> int:
+	match region:
+		"board_static":
+			return _board_static_bake_serial
+		"settled_backdrop":
+			return _settled_backdrop_serial
+		"dynamic_atlas":
+			return art.dynamic_atlas_serial()
+	return int(_local_cache_serials.get(region, -1))
+
+
+func _sync_local_cache_disable_connection() -> void:
+	var callback := _disable_local_caches_post_draw
+	if _local_cache_pending.is_empty():
+		if RenderingServer.frame_post_draw.is_connected(callback):
+			RenderingServer.frame_post_draw.disconnect(callback)
+	elif not RenderingServer.frame_post_draw.is_connected(callback):
+		RenderingServer.frame_post_draw.connect(callback)
+
+
+func _queue_local_cache_disable(region: String, serial: int, viewport: SubViewport, view: Drawing) -> void:
+	_local_cache_pending[region] = {"serial": serial, "viewport": viewport, "view": view}
+	_sync_local_cache_disable_connection()
+
+
+func _disable_local_caches_post_draw() -> void:
+	for region: String in _local_cache_pending.keys():
+		var pending: Dictionary = _local_cache_pending[region]
+		var viewport := pending.viewport as SubViewport
+		var view := pending.view as Drawing
+		if int(pending.serial) != _cache_serial(region) or not is_instance_valid(viewport) or not is_instance_valid(view):
+			_local_cache_pending.erase(region)
+			continue
+		# frame_post_draw proves this exact UPDATE_ONCE has reached the GPU.
+		# Hidden views stay pending; their next visible frame still owns the bake.
+		if view.is_visible_in_tree():
+			viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+			if region == "dynamic_atlas":
+				art.complete_dynamic_atlas()
+				_board_dynamic.queue_redraw()
+				if phase == "result" and not motion.playing:
+					_board_static_key.clear()
+					_redraw()
+			_local_cache_pending.erase(region)
+	_sync_local_cache_disable_connection()
+
+
+func _disable_static_cache_after_draw(serial: int) -> void:
+	_queue_local_cache_disable("board_static", serial, _board_static_vp, _board_static_view)
+
+
+func _paint_board_dynamic(canvas: CanvasItem) -> void:
+	art.board_dynamic(canvas, self)
+
+
+func _paint_ceremony_foreground(canvas: CanvasItem) -> void:
 	motion.paint_foreground(canvas, layout.view)
-	art.hud(canvas, self)
+
+
+func _paint_settled_backdrop_view(canvas: CanvasItem) -> void:
+	canvas.draw_texture_rect(_settled_backdrop_vp.get_texture(), Rect2(Vector2.ZERO, layout.view), false)
+
+
+func _paint_hud(_canvas: CanvasItem) -> void:
+	# Compatibility frame: its children draw the independently cached goal/footer.
+	pass
+
+
+func _paint_goal(canvas: CanvasItem) -> void:
+	# Only immutable card, counts and queue art enter the texture cache.
+	art.goal_base(canvas, self, 1.0)
+
+
+func _paint_goal_fx(canvas: CanvasItem) -> void:
+	# Intro text and foil retain their commands here without rebuilding the FBO.
+	art.goal_dynamic(canvas, self, 1.0)
+
+
+func _paint_goal_view(canvas: CanvasItem) -> void:
+	if _goal_bake_rect.has_area():
+		canvas.draw_texture_rect(_goal_vp.get_texture(), _goal_bake_rect, false)
+
+
+func _footer_view_transform_active() -> bool:
+	return motion.playing and not motion.result_visible and motion.skip_alpha() <= 0.001
+
+
+func _paint_footer(canvas: CanvasItem) -> void:
+	art.footer(canvas, self, 1.0 if _footer_view_transform_active() else -1.0, false)
+
+
+func _paint_footer_fx(canvas: CanvasItem) -> void:
+	art.footer_notes(canvas, self, 1.0 if _footer_view_transform_active() else -1.0)
+
+
+func _paint_footer_view(canvas: CanvasItem) -> void:
+	if _footer_bake_rect.has_area():
+		canvas.draw_texture_rect(_footer_vp.get_texture(), _footer_bake_rect, false)
+
+
+func _paint_navigation_view(canvas: CanvasItem) -> void:
+	if _nav_bake_rect.has_area():
+		canvas.draw_texture_rect(_nav_vp.get_texture(), _nav_bake_rect, false)
+
+
+func _paint_navigation(canvas: CanvasItem) -> void:
+	art.navigation(canvas, self)
+
+
+func _glint_now_msec() -> int:
+	return Time.get_ticks_msec()
+
+
+func return_glint_active() -> bool:
+	return (is_instance_valid(motion) and phase == "result" and motion.result_visible
+		and motion.return_enabled and not motion.playing and _active and not _returned
+		and not reduced and is_instance_valid(target("Return")) and not target("Return").is_pressed())
+
+
+func _glint_effective_clock() -> float:
+	if not _glint_was_active or _glint_last_msec < 0:
+		return _glint_clock
+	return _glint_clock + maxi(0, _glint_now_msec() - _glint_last_msec) / 1000.0
+
+
+func return_glint_sweeping() -> bool:
+	return return_glint_active()
+
+
+func return_glint_alpha() -> float:
+	return smoothstep(0.0, GLINT_FADE, _glint_effective_clock())
+
+
+func _rebuild_return_glint_path() -> void:
+	_glint_mesh.rebuild(layout.return)
+
+
+func _paint_return_glint(canvas: CanvasItem) -> void:
+	if return_glint_active():
+		_glint_mesh.paint(canvas, _glint_effective_clock())
+
+
+func _sync_return_glint() -> void:
+	if not is_instance_valid(_return_glint) or not is_instance_valid(motion):
+		return
+	var now := _glint_now_msec()
+	var active := return_glint_active()
+	if not active:
+		_glint_epoch_msec = -1
+		_glint_last_msec = now
+		_glint_clock = 0.0
+		_glint_was_active = false
+		_return_glint.visible = false
+		return
+	if not _glint_was_active or _glint_epoch_msec < 0:
+		_glint_epoch_msec = now
+		_glint_last_msec = now
+		_glint_clock = 0.0
+	else:
+		_glint_clock += maxi(0, now - _glint_last_msec) / 1000.0
+		_glint_last_msec = now
+	_glint_was_active = true
+	_return_glint.visible = true
+	_return_glint.queue_redraw()
+
+
+func _cache_vp_size(rect: Rect2, physical_scale: Vector2) -> Vector2i:
+	return Vector2i(maxi(1, ceili(rect.size.x * physical_scale.x)),
+		maxi(1, ceili(rect.size.y * physical_scale.y)))
+
+
+func _update_local_cache(region: String, rect: Rect2, vp_size: Vector2i) -> void:
+	var viewport: SubViewport
+	var painter: Drawing
+	var view: Drawing
+	match region:
+		"nav":
+			viewport = _nav_vp
+			painter = _nav_layer
+			view = _nav_view
+			_nav_bake_rect = rect
+		"goal":
+			viewport = _goal_vp
+			painter = _goal_layer
+			view = _goal_view
+			_goal_bake_rect = rect
+		"footer":
+			viewport = _footer_vp
+			painter = _footer_layer
+			view = _footer_view
+			_footer_bake_rect = rect
+	if viewport == null:
+		return
+	viewport.size = vp_size
+	var ratio := Vector2(vp_size) / rect.size
+	viewport.canvas_transform = Transform2D(0.0, ratio, 0.0, -rect.position * ratio)
+	painter.queue_redraw()
+	view.queue_redraw()
+	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_local_cache_serials[region] += 1
+	_disable_local_cache_after_draw(region, int(_local_cache_serials[region]))
+
+
+func _disable_local_cache_after_draw(region: String, serial: int) -> void:
+	var viewport := get("_" + region + "_vp") as SubViewport
+	var view := get("_" + region + "_view") as Drawing
+	_queue_local_cache_disable(region, serial, viewport, view)
+
+
+func _button_states() -> Array:
+	var states: Array = []
+	for key: String in _controls:
+		var button := target(key)
+		states.append([key, button.visible, button.disabled, button.is_pressed()])
+	return states
+
+
+func _hud_state_key() -> Array:
+	var stamp_time := -1.0
+	if motion.playing and motion.result_visible and motion.time < motion.seal_contact_at() + 0.16:
+		stamp_time = motion.time
+	var hud_alpha := 1.0 if _footer_view_transform_active() else motion.hud_alpha()
+	return [layout.view, layout.compact, attempt.level.id, phase, trial_tick, _paused,
+		arrivals().size(), attempt.tracks.size(), budget_shortfall(),
+		fail_fx.elapsed if phase == "failure" else 0.0,
+		ambient if phase == "failure" else 0.0,
+		reject_flash if reject_flash > 0.0 else 0.0,
+		_button_states(), _continue_result, _returned,
+		hud_alpha, motion.result_visible, motion.receipt_offset(),
+		motion.seal_visible(), motion.return_alpha(), motion.skip_alpha(),
+		motion.return_sheen_strength(), stamp_time]
+
+
+func _goal_state_key() -> Array:
+	return [layout.view, layout.compact, layout.goal, attempt.level.id, phase, arrivals(), reduced,
+		fail_fx.elapsed if phase == "failure" else 0.0,
+		ambient if phase == "failure" else 0.0,
+		reject_flash if reject_flash > 0.0 else 0.0]
+
+
+func _settled_backdrop_active() -> bool:
+	return phase == "result" and not motion.playing and not reduced and motion._dusk > 0.0001
+
+
+func _sync_settled_backdrop(active: bool, physical_scale: Vector2) -> void:
+	_settled_backdrop_view.visible = active
+	_ceremony_fg.visible = not active
+	_board_dynamic.visible = not active
+	if not active:
+		if _settled_backdrop_vp.size != Vector2i.ONE or not _settled_backdrop_key.is_empty():
+			_settled_backdrop_serial += 1
+			_settled_backdrop_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+			_settled_backdrop_vp.size = Vector2i.ONE
+			_settled_backdrop_key.clear()
+		return
+	_underlay.visible = false
+	motion.sync_underlay(_settled_underlay, layout.view)
+	var view: Vector2 = layout.view
+	var vp_size := Vector2i(maxi(1, ceili(view.x * physical_scale.x * 0.5)),
+		maxi(1, ceili(view.y * physical_scale.y * 0.5)))
+	var key := [view, vp_size, motion.tier, motion.time, motion._dusk]
+	if _settled_backdrop_key == key:
+		return
+	_settled_backdrop_key = key
+	_settled_backdrop_vp.size = vp_size
+	var ratio := Vector2(vp_size) / view
+	_settled_backdrop_vp.canvas_transform = Transform2D(0.0, ratio, 0.0, Vector2.ZERO)
+	_settled_underlay.size = view
+	_settled_ceremony.size = view
+	_settled_ceremony.queue_redraw()
+	_settled_backdrop_view.queue_redraw()
+	_settled_backdrop_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_settled_backdrop_serial += 1
+	_disable_settled_backdrop_after_draw(_settled_backdrop_serial)
+
+
+func _disable_settled_backdrop_after_draw(serial: int) -> void:
+	_queue_local_cache_disable("settled_backdrop", serial, _settled_backdrop_vp, _settled_backdrop_view)
 
 
 func _redraw() -> void:
-	_canvas.queue_redraw()
+	if attempt == null or layout.is_empty():
+		return
+	var tracks_hash := hash(attempt.tracks)
+	var rail_mask_key := [attempt.level.id, tracks_hash]
+	if _rail_mask_key != rail_mask_key:
+		_rail_mask_key = rail_mask_key
+		_rail_mask_cache.clear()
+	motion.sync_underlay(_underlay, layout.view)
+	var zoom := motion.board_scale()
+	var center: Vector2 = layout.well.get_center()
+	_board_stage.scale = Vector2.ONE * zoom
+	_board_stage.position = center * (1.0 - zoom) + Vector2(0, motion.board_lift()) + motion.shake_offset()
+	var background_key := [layout.view, layout.compact]
+	if _background_key != background_key:
+		_background_key = background_key
+		_background.queue_redraw()
+	var effects_key := [layout.view, layout.compact, ambient, motion.electrify()]
+	if _effects_key != effects_key:
+		_effects_key = effects_key
+		_effects.queue_redraw()
+	var bake_rect: Rect2 = layout.well.grow(4.0)
+	var physical_scale := _cap_cache_physical_scale(Text.physical_transform(_canvas).get_scale().abs())
+	var settled_backdrop := _settled_backdrop_active()
+	_sync_settled_backdrop(settled_backdrop, physical_scale)
+	var vp_size := Vector2i(maxi(1, ceili(bake_rect.size.x * physical_scale.x)),
+		maxi(1, ceili(bake_rect.size.y * physical_scale.y)))
+	var settled_static := phase == "result" and not motion.playing and motion.result_visible and motion.return_enabled
+	var static_key := [attempt.level.id, layout.view, layout.compact, tracks_hash,
+		track_feedback > 0.0, settled_static, bake_rect, vp_size,
+		art.dynamic_atlas_serial() if settled_static else 0]
+	if _board_static_key != static_key:
+		_board_static_key = static_key
+		_board_static_bake_rect = bake_rect
+		_board_static_vp.size = vp_size
+		var ratio := Vector2(vp_size) / bake_rect.size
+		_board_static_vp.canvas_transform = Transform2D(0.0, ratio, 0.0, -bake_rect.position * ratio)
+		_board_static.queue_redraw()
+		_board_static_view.queue_redraw()
+		_board_static_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+		_board_static_bake_serial += 1
+		_disable_static_cache_after_draw(_board_static_bake_serial)
+	if not settled_backdrop:
+		_board_dynamic.queue_redraw()
+	var ceremony_key := [layout.view, motion.playing, motion._natural_finish,
+		motion.time if motion.playing else 0.0,
+		motion._ambient if motion._natural_finish else 0.0,
+		motion._reduced, motion._suspended]
+	if not settled_backdrop and _ceremony_key != ceremony_key:
+		_ceremony_key = ceremony_key
+		_ceremony_fg.queue_redraw()
+	var hud_alpha := motion.hud_alpha()
+	var goal_rect: Rect2 = layout.goal.grow(6.0)
+	var goal_vp_size := _cache_vp_size(goal_rect, physical_scale)
+	var goal_key := _goal_state_key() + [goal_vp_size]
+	_goal_view.visible = hud_alpha > 0.001
+	_goal_view.modulate.a = hud_alpha
+	_goal_view.position = Vector2(0.0, -36.0 * (1.0 - hud_alpha))
+	_goal_fx.visible = _goal_view.visible
+	_goal_fx.modulate.a = hud_alpha
+	_goal_fx.position = _goal_view.position
+	var goal_fx_key := [layout.view, layout.compact, layout.goal, attempt.level.id,
+		attempt.level.title, attempt.level.get("trialLabel", ""), arrivals().size(), reduced,
+		attempt.tracks.size(), budget_shortfall(), reject_flash if budget_shortfall() > 0.0 else 0.0,
+		intro_elapsed if intro_active else INTRO_DURATION]
+	if _goal_fx_key != goal_fx_key:
+		_goal_fx_key = goal_fx_key
+		_goal_fx.queue_redraw()
+	if _goal_key != goal_key:
+		_goal_key = goal_key
+		_update_local_cache("goal", goal_rect, goal_vp_size)
+
+	var footer_rect: Rect2 = layout.tray
+	for rect: Rect2 in [layout.guide, layout.receipt, layout.return, layout.skip]:
+		footer_rect = footer_rect.merge(rect)
+	footer_rect.size.y += 24.0
+	footer_rect = footer_rect.grow(6.0)
+	var footer_vp_size := _cache_vp_size(footer_rect, physical_scale)
+	var footer_key := _hud_state_key() + [footer_rect, footer_vp_size]
+	var footer_gpu_transform := _footer_view_transform_active()
+	_footer_view.position = Vector2(0.0, 36.0 * (1.0 - hud_alpha)) if footer_gpu_transform else Vector2.ZERO
+	_footer_view.modulate.a = hud_alpha if footer_gpu_transform else 1.0
+	_footer_view.visible = not (hud_alpha <= 0.001 and not motion.result_visible
+		and phase != "pending_save" and motion.skip_alpha() <= 0.001)
+	_footer_fx.position = _footer_view.position
+	_footer_fx.modulate.a = _footer_view.modulate.a
+	_footer_fx.visible = _footer_view.visible and (phase in ["edit", "failure", "run"] or (motion.playing and motion.time < .24))
+	var footer_fx_key := [layout.view, layout.compact, layout.guide, phase, note_lines(), hint_layer,
+		reduced, fail_fx.elapsed if phase == "failure" else 0.0]
+	if _footer_fx_key != footer_fx_key:
+		_footer_fx_key = footer_fx_key
+		_footer_fx.queue_redraw()
+	if _footer_key != footer_key:
+		_footer_key = footer_key
+		_update_local_cache("footer", footer_rect, footer_vp_size)
+
+	var nav_rect := Nav.visual_rect(_controls.Back).merge(Nav.visual_rect(_controls.Settings))
+	nav_rect = nav_rect.merge(_controls.Back.get_rect()).merge(_controls.Settings.get_rect()).grow(4.0)
+	var nav_vp_size := _cache_vp_size(nav_rect, physical_scale)
+	var nav_key := [layout.view, layout.compact, nav_rect, nav_vp_size,
+		_controls.Back.is_pressed(), _controls.Settings.is_pressed()]
+	if _nav_key != nav_key:
+		_nav_key = nav_key
+		_update_local_cache("nav", nav_rect, nav_vp_size)
+	_rebuild_return_glint_path()
+	_sync_return_glint()
 
 
 func dispatch_paths() -> Dictionary:
@@ -382,7 +1146,7 @@ func dispatch_paths() -> Dictionary:
 
 
 func _sync_process() -> void:
-	set_process(_active and (wechat_has_motion() or dizzy_ambient_active()))
+	set_process(_active and is_visible_in_tree() and (_has_board_motion() or dizzy_ambient_active() or return_glint_active()))
 
 
 func _refresh() -> void:
@@ -395,7 +1159,7 @@ func _refresh() -> void:
 	for key in ["Undo", "Hint", "Trial"]:
 		target(key).visible = editing
 		target(key).disabled = not _active or (key == "Undo" and attempt.history.is_empty())
-	target("HintClose").visible = editing and hint_can_deepen()
+	target("HintClose").visible = editing and (_hint_note_visible() if attempt.gesture_enabled() else hint_can_deepen())
 	target("HintClose").disabled = not _active
 	_place_hit("Hint", hint_action_rect(false))
 	_place_hit("HintClose", hint_action_rect(true))
@@ -414,6 +1178,7 @@ func _refresh() -> void:
 	target("Return").visible = motion.return_enabled or phase == "pending_save"
 	target("Return").disabled = not _active or _returned
 	target("Return").accessibility_name = return_label()
+	_update_lamp()
 	_redraw()
 	_sync_process()
 
@@ -421,6 +1186,7 @@ func _refresh() -> void:
 func _process(delta: float) -> void:
 	if not _active or not is_visible_in_tree() or attempt == null:
 		return
+	_sync_return_glint()
 	var opening := intro_active
 	if opening:
 		intro_elapsed = minf(INTRO_DURATION, intro_elapsed + maxf(0.0, delta))
@@ -438,6 +1204,8 @@ func _process(delta: float) -> void:
 	if not reduced:
 		arrive_glow = maxf(0, arrive_glow - delta / 0.24)
 		track_feedback = maxf(0.0, track_feedback - delta / 0.18)
+	if track_feedback <= 0.0 and not _changed_track_keys.is_empty():
+		_changed_track_keys.clear()
 	reject_flash = maxf(0.0, reject_flash - delta / 0.36)
 	if _feedback_time > 0.0:
 		_feedback_time = maxf(0.0, _feedback_time - delta)
@@ -448,6 +1216,8 @@ func _process(delta: float) -> void:
 	advance_trial(delta)
 	if redraw:
 		_redraw()
+	if _replay_breathing():
+		_gesture_lamp_canvas.queue_redraw()
 	_sync_process()
 
 
@@ -456,11 +1226,22 @@ func _editable() -> bool:
 
 
 func _input(event: InputEvent) -> void:
+	# WebKit can run an emulated mouse release (and its GUI action) before this
+	# ScreenTouch release. Always forget the physical ID before any state guard.
+	if event is InputEventScreenTouch and (not event.pressed or event.canceled):
+		_touches.erase(event.index)
+		if _touches.is_empty():
+			_touch_blocked = false
 	if not is_visible_in_tree() or not _editable() or layout.is_empty():
 		return
 	# _input precedes GUI button signals. Preserve the return button's current
 	# visible positions until button_down; every other usable press settles now.
 	if (event is InputEventScreenTouch or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT)) and event.pressed:
+		if attempt.gesture_enabled():
+			# Stop only presentation. Normal grid/GUI dispatch below receives this same press.
+			_stop_gesture()
+			_hint_step.clear()
+			_gesture_copy = ""
 		var point := logical(event.position)
 		var return_press: bool = phase == "failure" and target("Trial").get_rect().has_point(point)
 		if not return_press:
@@ -475,18 +1256,19 @@ func _input(event: InputEvent) -> void:
 			if usable:
 				fail_fx.settle()
 	if event is InputEventScreenTouch:
-		if event.pressed:
-			_touches[event.index] = true
-			if _touches.size() > 1:
+		if event.pressed and not event.canceled:
+			var on_grid: bool = layout.grid.has_point(logical(event.position))
+			if (_pointer != NO_POINTER and event.index != _pointer) or _touch_blocked:
+				# Track every finger belonging to an interrupted multi-touch gesture,
+				# but never a standalone GUI press such as Trial.
+				_touches[event.index] = true
 				_touch_blocked = true
 				cancel_gesture()
-			elif not _touch_blocked and layout.grid.has_point(logical(event.position)):
+			elif on_grid:
+				_touches[event.index] = true
 				_start_stroke(event.index, logical(event.position))
 				get_viewport().set_input_as_handled()
 		else:
-			_touches.erase(event.index)
-			if _touches.is_empty():
-				_touch_blocked = false
 			if event.index == _pointer:
 				if event.canceled:
 					cancel_gesture()
@@ -689,6 +1471,11 @@ func _reject(result: Dictionary) -> void:
 	_refresh()
 
 
+func _reset_touch_state() -> void:
+	_touches.clear()
+	_touch_blocked = false
+
+
 func cancel_gesture() -> void:
 	_pointer = NO_POINTER
 	erasing = false
@@ -721,8 +1508,12 @@ func _undo() -> void:
 
 
 func _on_edit() -> void:
+	_reset_touch_state()
 	_settle_intro()
 	fail_fx.clear()
+	_stop_gesture()
+	_hint_step.clear()
+	_gesture_copy = ""
 	replay_data.clear()
 	phase = "edit"
 	trial_tick = 0
@@ -736,8 +1527,16 @@ func _on_edit() -> void:
 	_hint_retry_layer = 0
 	_feedback_time = 0.0
 	_trial = {}
+	_route_light_serial += 1
 	_feedback = ""
 	_instant_error.clear()
+	_changed_track_keys.clear()
+	for key: String in track_before:
+		if int(track_before[key]) != int(attempt.tracks.get(key, 0)):
+			_changed_track_keys[key] = true
+	for key: String in attempt.tracks:
+		if int(attempt.tracks[key]) != int(track_before.get(key, 0)):
+			_changed_track_keys[key] = true
 	track_feedback = 0.0 if reduced else 1.0
 	_update_invitation()
 	progress_changed.emit()
@@ -804,10 +1603,14 @@ func _frame_boats() -> Array:
 
 
 func _rail_for(cell: Vector2i) -> int:
+	if _rail_mask_cache.has(cell):
+		return int(_rail_mask_cache[cell])
 	var index := "%d,%d" % [cell.x, cell.y]
-	if attempt.level.junctions.has(index):
-		return 0
-	return int(attempt.level.get("stops", {}).get(index, attempt.level.fixed.get(index, attempt.tracks.get(index, 0))))
+	var mask := 0
+	if not attempt.level.junctions.has(index):
+		mask = int(attempt.level.get("stops", {}).get(index, attempt.level.fixed.get(index, attempt.tracks.get(index, 0))))
+	_rail_mask_cache[cell] = mask
+	return mask
 
 
 func stop_waiting(key: String) -> bool:
@@ -858,7 +1661,11 @@ func trial() -> void:
 		return
 	_settle_intro()
 	fail_fx.clear()
+	_stop_gesture()
+	_hint_step.clear()
+	_gesture_copy = ""
 	cancel_gesture()
+	_reset_touch_state()
 	hint_layer = 0
 	hint_cells.clear()
 	_hint_text = ""
@@ -869,13 +1676,21 @@ func trial() -> void:
 	_feedback = ""
 	_instant_error.clear()
 	replay_data.clear()
+	var started := Time.get_ticks_usec()
 	_trial = attempt.trial()
+	var resolved := Time.get_ticks_usec()
+	_route_light_serial += 1
 	phase = "run"
 	_ui_click()
 	trial_tick = 0
 	_clock = 0.0
 	_paused = false
 	_refresh()
+	if _trial.get("status") == "success":
+		if WechatPlatform.is_wechat():
+			WechatPlatform.report("station_action", {"action": "convoy_trial", "resolveMs": (resolved - started) / 1000.0,
+				"setupMs": (Time.get_ticks_usec() - resolved) / 1000.0})
+		_prewarm_ceremony_resources.call_deferred()
 
 
 func advance_trial(delta: float) -> void:
@@ -897,6 +1712,7 @@ func _advance_one() -> void:
 			_clock = 0.0
 			replay_data = Replay.build(attempt.level, _trial)
 			fail_fx.start(attempt.level, _trial, reduced)
+			art.prepare_failure(self)
 			if fail_fx.has_dizzy_stars():
 				ambient = 0.0
 			_stop_audio()
@@ -920,6 +1736,7 @@ func _advance_one() -> void:
 func _show_completion(restored := false) -> void:
 	# A legal solution is not a durable first clear. Keep the same attempt and
 	# completion identity available for retry, without starting any tier's theatre.
+	_reset_touch_state()
 	_stop_audio()
 	if attempt.completion_receipt().is_empty():
 		phase = "pending_save"
@@ -929,7 +1746,6 @@ func _show_completion(restored := false) -> void:
 		var tier := "C" if not attempt.first_clear else ("B" if attempt.level.ceremony_tier == "grand" else "A")
 		motion.start(tier, _trial.get("arrivals", attempt.level.order), reduced or restored)
 		progress_changed.emit()
-	_refresh()
 
 
 func _back_to_edit() -> void:
@@ -944,7 +1760,11 @@ func _back_to_edit() -> void:
 		fail_fx.clear()
 	else:
 		fail_fx.begin_return(origins, reduced)
+	_stop_gesture()
+	_hint_step.clear()
+	_gesture_copy = ""
 	cancel_gesture()
+	_reset_touch_state()
 	hint_layer = 0
 	hint_cells.clear()
 	_hint_text = ""
@@ -960,6 +1780,7 @@ func _back_to_edit() -> void:
 	phase = "edit"
 	replay_data.clear()
 	_trial = {}
+	_route_light_serial += 1
 	_clock = 0.0
 	trial_tick = 0
 	_paused = false
@@ -1003,11 +1824,18 @@ func _review_action(index: int) -> void:
 
 
 func hint_can_deepen() -> bool:
+	if attempt != null and attempt.gesture_enabled():
+		return false
 	return _hint_retry_layer > 0 or (hint_layer in [1, 2] and not _hint_close_next)
 
 
 func hint_action_rect(close: bool) -> Rect2:
 	var box: Rect2 = layout.actions[1]
+	if attempt != null and attempt.gesture_enabled():
+		if close:
+			var width := minf(56.0, box.size.x)
+			return Rect2(Vector2(layout.guide.end.x - width, layout.guide.get_center().y), Vector2(width, 0)).grow_individual(0, _minimum_hit.y * 0.5, 0, _minimum_hit.y * 0.5)
+		return box
 	if hint_can_deepen():
 		var gap := 8.0 * _minimum_hit.x / 44.0
 		box.size.x = (box.size.x - gap) * 0.5
@@ -1017,6 +1845,8 @@ func hint_action_rect(close: bool) -> Rect2:
 
 
 func hint_label() -> String:
+	if attempt != null and attempt.gesture_enabled():
+		return "提示"
 	if _hint_retry_layer > 0:
 		return "重试"
 	if _hint_close_next or hint_layer >= 3:
@@ -1033,13 +1863,25 @@ func _open_hint() -> void:
 	if phase not in ["edit", "failure"]:
 		return
 	cancel_gesture()
-	if _hint_close_next or hint_layer >= 3:
+	if attempt.gesture_enabled():
+		_ui_click()
+		_request_gesture_hint()
+	elif _hint_close_next or hint_layer >= 3:
 		_close_hint()
 	else:
 		_show_hint(_hint_retry_layer if _hint_retry_layer > 0 else hint_layer + 1)
 
 
 func _close_hint() -> void:
+	if attempt != null and attempt.gesture_enabled():
+		if not _hint_note_visible() and not _gesture_paint.visible:
+			return
+		_ui_click()
+		_stop_gesture()
+		_hint_step.clear()
+		_gesture_copy = ""
+		_refresh()
+		return
 	if (hint_layer == 0 and _hint_retry_layer == 0) or phase not in ["edit", "failure"]:
 		return
 	_ui_click()
@@ -1066,6 +1908,264 @@ func _show_hint(layer: int) -> void:
 	if hint_layer == 0:
 		_feedback = _hint_text
 		_feedback_time = 4.0
+	_refresh()
+
+
+func _hint_note_visible() -> bool:
+	return attempt != null and attempt.gesture_enabled() and not _gesture_copy.is_empty() and phase in ["edit", "failure"]
+
+
+func _gesture_state() -> String:
+	return _gesture_lamp
+
+
+func _hint_lamp_center() -> Vector2:
+	return art.hint_lamp_center(self)
+
+
+func _hint_lamp_rect() -> Rect2:
+	var extent := Vector2(13.5, 16.5) if layout.compact else Vector2(17, 20)
+	return Rect2(_hint_lamp_center() - extent * 0.5, extent)
+
+
+func _gesture_mark_anchor() -> Vector2:
+	var core: Rect2 = target("Hint")._core
+	return core.position + Vector2(core.size.x - 2, -6)
+
+
+func _gesture_bubble_rect() -> Rect2:
+	var core: Rect2 = target("Hint")._core
+	var box := GestureMark.bubble_rect(_gesture_lamp, _hint_lamp_center(), 1.0, core.end.x - 1)
+	if box.has_area():
+		box.position.x = core.end.x - 1 - box.size.x
+		box.position.y = core.position.y - 16
+	return box
+
+
+func _update_lamp() -> void:
+	if not is_instance_valid(_gesture_lamp_canvas) or attempt == null:
+		return
+	var hint := target("Hint") as HintTarget
+	var previous := _gesture_lamp
+	var state := attempt.gesture_status() if attempt.gesture_enabled() else {}
+	_gesture_lamp = str(state.get("state", ""))
+	_gesture_free = int(state.get("free_remaining", 0))
+	match _gesture_lamp:
+		"pending":
+			if state.get("phase", "") == "earned":
+				_gesture_lamp = "claim"
+			elif _hint_channel.enabled():
+				_gesture_lamp = "waiting"
+			else:
+				_gesture_lamp = "empty"
+		"exhausted": _gesture_lamp = "empty"
+		"share", "video":
+			if not _hint_channel.available(_gesture_lamp):
+				_gesture_lamp = "unavailable"
+	if _gesture_lamp == "replay" and (previous != "replay" or _replay_breath_started < 0):
+		_replay_breath_started = Time.get_ticks_msec()
+	_channel_poll.sync(str(state.get("request_id", "")), _gesture_lamp == "waiting" and _active and _gesture_focused and not _gesture_paused)
+	var names := {"free": "还可免费查看%d步" % _gesture_free, "replay": "免费再看一遍当前动作", "share": "可自愿分享解锁一步",
+		"video": "看完一段短片可得一次指引", "empty": "本关新指引已用完", "claim": "上次指引待领取",
+		"waiting": "正在等待返回", "unavailable": "暂时无法查看新指引"}
+	hint.accessibility_name = "提示，" + str(names[_gesture_lamp]) if names.has(_gesture_lamp) else hint_label()
+	hint.accessibility_description = _gesture_copy
+	hint.set_paper(_gesture_bubble_rect())
+	_gesture_lamp_canvas.visible = hint.visible and not _gesture_lamp.is_empty()
+	_gesture_lamp_canvas.queue_redraw()
+
+
+func _lamp_tint() -> Color:
+	match _gesture_lamp:
+		"empty", "unavailable": return Color("#655d51")
+		"share", "video", "waiting": return Color("#cbb698")
+		"claim": return Color("#dbbd8e")
+		"replay":
+			if not reduced:
+				var phase := minf(maxi(0, Time.get_ticks_msec() - _replay_breath_started) * 0.003, 6.0 * PI)
+				return Color.WHITE.lerp(Color("#e2c597"), 0.5 + 0.5 * sin(phase))
+	return Color.WHITE
+
+
+func _replay_breathing() -> bool:
+	return (not reduced and not _gesture_played and _gesture_lamp == "replay" and is_instance_valid(_gesture_lamp_canvas)
+		and _gesture_lamp_canvas.visible and Time.get_ticks_msec() - _replay_breath_started < 6300)
+
+
+func _draw_gesture_lamp(_canvas: CanvasItem) -> void:
+	if attempt == null or _gesture_lamp.is_empty() or not target("Hint").visible:
+		return
+	var lamp := _hint_lamp_center()
+	art.lantern(_gesture_lamp_canvas, lamp, _lamp_tint(), layout.compact)
+	var anchor := lamp
+	if _gesture_lamp in ["free", "video", "claim"]:
+		_gesture_mark_at = _gesture_mark_anchor()
+		anchor = _gesture_mark_at - Vector2(13, -7)
+	GestureMark.draw_toolbar_mark(_gesture_lamp_canvas, _gesture_lamp, anchor, _gesture_bubble_rect(), 1.0, _gesture_free)
+
+
+func _gesture_finished() -> void:
+	_gesture_played = true
+	_sync_process()
+
+
+func _gesture_drawing() -> void:
+	if _gesture_first_frame.is_empty() or not _gesture_paint.is_visible_in_tree():
+		return
+	var id := _gesture_first_frame
+	_gesture_first_frame = ""
+	if not attempt.gesture_mark_presented(id):
+		_gesture_feedback("上次指引待领取")
+		_refresh()
+
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_PAUSED: _gesture_paused = true
+		NOTIFICATION_APPLICATION_RESUMED: _gesture_paused = false
+		NOTIFICATION_APPLICATION_FOCUS_OUT: _gesture_focused = false
+		NOTIFICATION_APPLICATION_FOCUS_IN: _gesture_focused = true
+	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
+		if is_instance_valid(_channel_poll):
+			_channel_poll.stop()
+		_stop_gesture()
+	if what in [NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN] and is_node_ready():
+		_sync_hint_channel()
+		_refresh()
+
+
+func _gesture_spec(action: Dictionary) -> Dictionary:
+	var cells: Array = action.get("cells", [])
+	if cells.is_empty() or layout.is_empty():
+		return {}
+	var erase := bool(action.get("erase", false))
+	var change := Model.apply_stroke(attempt.level, attempt.tracks, cells, erase)
+	if not change.ok or not change.changed:
+		return {}
+	var centers: Array[Vector2] = []
+	var masks: Array[int] = []
+	for value in cells:
+		var cell := cell_of(value)
+		centers.append(cell_center(cell))
+		var key := Model._key(cell)
+		masks.append(int((attempt.tracks if erase else change.tracks).get(key, Model._fixed_mask(attempt.level, key))))
+	return {"kind": "erase" if erase else "draw", "cells": cells.duplicate(true), "centers": centers,
+		"masks": masks, "cell": float(layout.cell), "grid": layout.grid, "art": art,
+		"selected": erase and selected_cell == cell_of(cells[0])}
+
+
+func _gesture_can_present(action: Dictionary) -> bool:
+	return (_active and is_visible_in_tree() and _gesture_focused and not _gesture_paused
+		and phase in ["edit", "failure"] and GesturePaint.can_present(_gesture_spec(action)))
+
+
+func _start_gesture_paint() -> void:
+	if _hint_step.is_empty() or not _active or not _gesture_focused or _gesture_paused:
+		return
+	_gesture_played = false
+	var spec := _gesture_spec(_hint_step)
+	if not _gesture_paint.start(spec, reduced):
+		_gesture_feedback("稍后再点提示看这步")
+	_refresh()
+	_sync_process()
+
+
+func _stop_gesture() -> void:
+	_gesture_first_frame = ""
+	_gesture_played = true
+	if is_instance_valid(_gesture_paint):
+		_gesture_paint.stop()
+	if is_instance_valid(_channel_poll) and _gesture_lamp != "waiting":
+		_channel_poll.stop()
+	if is_node_ready() and attempt != null:
+		_sync_process()
+
+
+func _gesture_feedback(message: String) -> void:
+	_stop_gesture()
+	_hint_step.clear()
+	_gesture_copy = message
+
+
+func _handle_gesture(result: Dictionary) -> void:
+	match str(result.get("state", "blocked")):
+		"authorized", "replay":
+			_stop_gesture()
+			_hint_step = result.get("action", {}).duplicate(true)
+			_gesture_copy = ""
+			_gesture_first_frame = str(result.get("request_id", "")) if result.get("state") == "authorized" or result.get("awaiting_first_frame", false) else ""
+			_start_gesture_paint()
+		"pending":
+			if result.get("phase", "") == "earned":
+				_gesture_feedback("上次指引待领取")
+		"confirm", "waiting":
+			_gesture_feedback("")
+		_:
+			match str(result.get("reason", "")):
+				"ready": _gesture_feedback("路线已排好，点试运行试试")
+				"finish": _gesture_feedback("只剩最后一段，自己试试")
+				"diverged": _gesture_feedback("当前路线分叉较大，可撤销或局部清空后重排")
+				"off_route": _gesture_feedback("暂时没有可验证的下一步")
+				"exhausted": _gesture_feedback("本关额度用完")
+				"save_failed": _gesture_feedback("暂时无法保存，请重试")
+				"ownership": _gesture_feedback("存档已变化，请重进本关")
+				"layout": _gesture_feedback("稍后再点提示看这步")
+				"attempt": _gesture_feedback("请重进本关再看指引")
+				_: _gesture_feedback("这次指引暂无法领取")
+	_refresh()
+
+
+func _sync_channel_configuration() -> void:
+	if attempt == null:
+		return
+	var commercial: bool = _hint_channel.enabled() and not attempt.playtest_hints_enabled()
+	attempt.share_hints_enabled = commercial and _hint_channel.configured("share")
+	attempt.video_hints_enabled = commercial and _hint_channel.configured("video")
+
+
+func _request_gesture_hint() -> void:
+	_sync_channel_configuration()
+	var pending: Dictionary = attempt.gesture.get("pending", {})
+	if not pending.is_empty() and pending.get("phase", "") != "earned":
+		if not _hint_channel.enabled():
+			_gesture_feedback("本关额度用完")
+			_refresh()
+			return
+		_sync_hint_channel()
+		if attempt.gesture.get("pending", {}).get("phase", "") != "earned":
+			return
+	var status := attempt.gesture_status()
+	if status.state in ["share", "video"]:
+		var channel: String = status.state
+		var order := attempt.confirm_gesture(channel, _gesture_can_present, _hint_channel.available(channel))
+		_handle_gesture(order)
+		if order.get("state") == "waiting":
+			_apply_hint_receipt(channel, order.request_id, _hint_channel.start(channel, order.request_id))
+		return
+	var step := attempt.request_gesture(_gesture_can_present)
+	HintChannel.acknowledge_claim(_hint_channel, status, step)
+	_handle_gesture(step)
+
+
+func _sync_hint_channel() -> void:
+	if attempt == null or not _active or not _gesture_focused or _gesture_paused or not _hint_channel.enabled():
+		return
+	var pending: Dictionary = attempt.gesture.get("pending", {})
+	if pending.is_empty() or pending.get("phase", "") != "waiting":
+		return
+	_apply_hint_receipt(str(pending.channel), str(pending.id), _hint_channel.result(str(pending.channel), str(pending.id)))
+
+
+func _apply_hint_receipt(channel: String, id: String, outcome: String) -> void:
+	var receipt := _channel_poll.resolve(attempt, _hint_channel, channel, id, outcome)
+	if receipt.is_empty():
+		return
+	if receipt.get("state") == "blocked" or receipt.has("reason"):
+		return
+	if receipt.get("state") == "pending" and receipt.get("phase", "") == "earned":
+		_gesture_feedback("上次指引待领取")
+	else:
+		_gesture_feedback("这次指引暂无法领取")
 	_refresh()
 
 
@@ -1140,6 +2240,8 @@ func note_lines() -> Array[String]:
 		if phase == "failure":
 			return [replay_data.get("title", "小车停在这儿了。"), reason]
 		return [reason, "往回划，就能少铺一段。" if _dragging else "拆一段轨道，就能收回来。"]
+	if attempt.gesture_enabled() and _hint_note_visible():
+		return [_gesture_copy, ""]
 	if hint_layer > 0 or _hint_retry_layer > 0:
 		var lines := _hint_text.split("\n", true, 1)
 		var second: String = lines[1] if lines.size() > 1 else ""
@@ -1205,6 +2307,7 @@ func request_back() -> void:
 		_returned = true
 		fail_fx.clear()
 		_ui_click()
+		_stop_gesture()
 		cancel_gesture()
 		_stop_audio()
 		back_requested.emit({})
@@ -1232,6 +2335,7 @@ func request_continue() -> void:
 	if not motion.return_enabled:
 		return
 	_returned = true
+	_sync_return_glint()
 	_ui_click()
 	_stop_audio()
 	if _continue_result:
@@ -1273,9 +2377,15 @@ func dizzy_ambient_active() -> bool:
 		and ambient < DIZZY_IDLE_DURATION)
 
 
+func _has_board_motion() -> bool:
+	return (intro_active or fail_fx.is_animating() or _pointer != NO_POINTER or (phase == "run" and not _paused)
+		or motion.playing or arrive_glow > 0 or reject_flash > 0 or track_feedback > 0 or _feedback_time > 0
+		or _gesture_paint.is_processing() or _replay_breathing())
+
+
 func wechat_has_motion() -> bool:
-	return intro_active or fail_fx.is_animating() or _pointer != NO_POINTER or (phase == "run" and not _paused) or motion.playing or arrive_glow > 0 or reject_flash > 0 or track_feedback > 0 or _feedback_time > 0
+	return _has_board_motion() or not _channel_poll.is_stopped()
 
 
 func next_level() -> int:
-	return CompletionAction.next_level(int(attempt.level.id), ROUTE_CATALOG.data.levels.size())
+	return CompletionAction.next_level(int(attempt.level.id), _route_catalog.data.levels.size())

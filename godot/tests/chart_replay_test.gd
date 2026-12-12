@@ -156,7 +156,7 @@ func _rejections(puzzle: Dictionary, audit: Dictionary) -> void:
 	check(a.release_piece(other, target.row, target.col).reason == "occupied", label + " occupied slot stays locked")
 	check(a.undo() and a._board() == before, label + " undo restores complete pre-placement snapshot")
 	check(not a.undo() and a.placed == puzzle.preset, label + " undo never removes presets")
-	_solve(a, a.candidates(), label + " error recovery")
+	_solve(a, a.candidates().duplicate(), label + " error recovery")
 	recoveries += 1
 
 

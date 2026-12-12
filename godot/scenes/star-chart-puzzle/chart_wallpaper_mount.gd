@@ -9,7 +9,7 @@ const CREAM := Color("#ffead0")
 static var _materials: Dictionary = {}
 
 
-static func desk_lamp(canvas: CanvasItem, art, shelf: Rect2, phase := 0.0) -> void:
+static func desk_lamp(canvas: CanvasItem, art, shelf: Rect2, phase := 0.0, compact_override := -1) -> void:
 	if not shelf.has_area():
 		return
 	# A capsule narrows the available shelf, never the authored lamp itself.
@@ -18,7 +18,7 @@ static func desk_lamp(canvas: CanvasItem, art, shelf: Rect2, phase := 0.0) -> vo
 		view = (canvas as Control).size
 	elif canvas.get_parent() is Control and (canvas.get_parent() as Control).size.x > 0:
 		view = (canvas.get_parent() as Control).size
-	var compact := view.y / maxf(view.x, 1.0) < 1.95
+	var compact := view.y / maxf(view.x, 1.0) < 1.95 if compact_override < 0 else compact_override == 1
 	var width := 66.0 if compact else 88.0
 	var top := 6.0 if compact else 8.0
 	var right := 9.0 if compact else 10.0
@@ -35,15 +35,34 @@ static func desk_lamp(canvas: CanvasItem, art, shelf: Rect2, phase := 0.0) -> vo
 	canvas.draw_texture_rect(art.texture("lamp_wick"), fixture, false, Color(1, 1, 1, 0.88 + 0.025 * sin(phase)))
 
 
+static func prepare_title_plaque(art) -> void:
+	if not _materials.has("plaque"):
+		_materials.plaque = _relief("plaque", art.texture("tray_plaque_brass"), Color("38291c"), Color("c89a5b"))
+	if _materials.has("wood"):
+		return
+	var source := (art.texture("observatory_desk_clean") as Texture2D).get_image()
+	if source == null or source.is_empty():
+		return
+	source.clear_mipmaps()
+	if source.is_compressed():
+		source.decompress()
+	var scale := Vector2(source.get_size()) / Vector2(1440.0, 3116.0)
+	var region := Rect2i(Vector2i((Vector2(315, 1080) * scale).round()),
+		Vector2i((Vector2(360, 850) * scale).round()))
+	region = region.intersection(Rect2i(Vector2i.ZERO, source.get_size()))
+	if not region.has_area():
+		return
+	# Decode the atlas once, then convert and recolour only the small plank crop.
+	var plank := source.get_region(region)
+	plank.convert(Image.FORMAT_RGBA8)
+	plank.rotate_90(CLOCKWISE)
+	_materials.wood = _relief("wood-grain", ImageTexture.create_from_image(plank), Color("523c2a"), Color("866641"), true)
+
+
 static func title_plaque(canvas: CanvasItem, art, box: Rect2, label: String, font_size := 19.0) -> void:
+	prepare_title_plaque(art)
 	art.shadow(canvas, box, 2, 0.52, 2)
-	NinePatch.paint(canvas, _relief("plaque", art.texture("tray_plaque_brass"), Color("38291c"), Color("c89a5b")),
-		box, Vector4(18, 8, 18, 8), Vector4(8, 3, 8, 3))
-	if not _materials.has("wood"):
-		var source := _read(art.texture("observatory_desk_clean"))
-		var plank := source.get_region(Rect2i(315, 1080, 360, 850))
-		plank.rotate_90(CLOCKWISE)
-		_materials.wood = _relief("wood-grain", ImageTexture.create_from_image(plank), Color("523c2a"), Color("866641"), true)
+	NinePatch.paint(canvas, _materials.plaque, box, Vector4(18, 8, 18, 8), Vector4(8, 3, 8, 3))
 	Paper.textured_round(canvas, box.grow_individual(-7.5, -3, -7.5, -3), _materials.wood, 1.5)
 	canvas.draw_line(box.position + Vector2(10, 4.3), Vector2(box.end.x - 10, box.position.y + 4.3), Color("b08d58"), 0.65, true)
 	canvas.draw_line(Vector2(box.position.x + 10, box.end.y - 4.3), box.end - Vector2(10, 4.3), Color("45311f"), 0.65, true)
@@ -138,6 +157,10 @@ static func share_seal(canvas: CanvasItem, art, box: Rect2, pressed := 0.0, redu
 	icon(canvas, art, "post", Rect2(center - Vector2.ONE * side / 2, Vector2.ONE * side))
 
 
+static func envelope_relief(art, part: String) -> Texture2D:
+	return _relief("envelope-" + part, art.texture("star_envelope_" + part, art.SIGNAL), Color("f6deab"), Color("64462d"))
+
+
 static func icon(canvas: CanvasItem, art, kind: String, box: Rect2, alpha := 1.0, muted := false) -> void:
 	var s := box.size.x
 	var tint := Color(1, 1, 1, alpha)
@@ -145,12 +168,11 @@ static func icon(canvas: CanvasItem, art, kind: String, box: Rect2, alpha := 1.0
 		"post":
 			var envelope := Rect2(box.position + Vector2(0, s * 0.14), Vector2(s, s * 0.72))
 			for part in ["back", "front", "flap"]:
-				var texture: Texture2D = art.texture("star_envelope_" + part, art.SIGNAL)
 				var target := envelope
 				if part == "flap":
 					target.size.y *= 0.64
 					target.position.y -= 0.25
-				canvas.draw_texture_rect(_relief("envelope-" + part, texture, Color("f6deab"), Color("64462d")), target, false, tint)
+				canvas.draw_texture_rect(envelope_relief(art, part), target, false, tint)
 			var seal := s * 0.29
 			canvas.draw_texture_rect(art.texture("observatory_wax_seal"), Rect2(envelope.get_center().x - seal / 2, envelope.position.y + envelope.size.y * 0.44, seal, seal), false, tint)
 		"frame":
@@ -191,11 +213,11 @@ static func _relief(key: String, texture: Texture2D, low: Color, high: Color, co
 	if region.has_area():
 		source = source.get_region(region)
 	# Small physical props do not need full source-resolution recolouring. Keep
-	# nine-patch skins at authored resolution so their cap coordinates stay exact.
-	var limit := 256 if key == "wood-grain" else (128 if key.begins_with("envelope-") or key.begins_with("impression") else 0)
+	# the nine-patch plaque at authored resolution so its cap coordinates stay exact.
+	var limit := 0 if key == "plaque" else (96 if key in ["album_photo_stock", "album_photo_corner"] else 128)
 	if limit > 0 and maxi(source.get_width(), source.get_height()) > limit:
 		var reduction := float(limit) / maxi(source.get_width(), source.get_height())
-		source.resize(maxi(1, roundi(source.get_width() * reduction)), maxi(1, roundi(source.get_height() * reduction)), Image.INTERPOLATE_LANCZOS)
+		source.resize(maxi(1, roundi(source.get_width() * reduction)), maxi(1, roundi(source.get_height() * reduction)), Image.INTERPOLATE_BILINEAR)
 	var minimum := 1.0 if contrast else 0.0
 	var maximum := 0.0 if contrast else 1.0
 	if contrast:
@@ -217,3 +239,7 @@ static func _relief(key: String, texture: Texture2D, low: Color, high: Color, co
 	var result := ImageTexture.create_from_image(source)
 	_materials[key] = result
 	return result
+
+
+static func release_wechat_cache() -> void:
+	_materials.clear()

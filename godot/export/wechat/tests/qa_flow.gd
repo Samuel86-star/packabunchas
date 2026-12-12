@@ -4,6 +4,24 @@ extends Node
 const HomeJourney := preload("res://app/home_journey.gd")
 const Nav := preload("res://shared/route_nav_keys.gd")
 var boot: Control
+signal _wait_finished
+var _wait_callback: JavaScriptObject
+
+
+func _next_frame() -> void:
+	if OS.has_feature("web"):
+		WechatPlatform.host().wakeQA()
+	await get_tree().process_frame
+
+
+func _wait(seconds: float) -> void:
+	if not OS.has_feature("web"):
+		await get_tree().create_timer(seconds).timeout
+		return
+	if _wait_callback == null:
+		_wait_callback = JavaScriptBridge.create_callback(func(_args): _wait_finished.emit())
+	WechatPlatform.host().waitQA(seconds * 1000.0, _wait_callback)
+	await _wait_finished
 
 
 func _ready() -> void:
@@ -18,10 +36,13 @@ func _check(ok: bool, detail: String) -> bool:
 
 
 func _run() -> void:
-	await get_tree().process_frame
+	# Script-only export checks install the same autoload without creating a main scene.
+	while get_tree().current_scene == null:
+		await _next_frame()
+	await _next_frame()
 	boot = get_tree().current_scene
 	while boot.phase_name() != "home":
-		await get_tree().process_frame
+		await _next_frame()
 	# Cancel while Home is still loading its dynamic layers.
 	boot._open_station(&"packing")
 	boot.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
@@ -29,14 +50,17 @@ func _run() -> void:
 	while boot._wechat_is_travelling() or not is_instance_valid(boot._home.motion):
 		if not _check(Time.get_ticks_msec() < restore_deadline, "cancelled cold entry did not restore lobby motion"):
 			return
-		await get_tree().process_frame
+		await _next_frame()
 	if not _check(not boot._modal_open and boot._stage.visible and not boot._on_packing, "cancelled entry left an overlay or route"):
 		return
 	WechatPlatform.report("qa_user_path", {"path": OS.get_user_data_dir()})
 	if FileAccess.file_exists("user://packing-v2.cfg"):
+		while boot._journey_summaries.size() < HomeJourney.STATIONS.size():
+			if not _check(Time.get_ticks_msec() < restore_deadline, "cold Home did not finish scanning the five stations"):
+				return
+			await _next_frame()
 		var summaries := {}
 		for station: StringName in HomeJourney.STATIONS:
-			boot._refresh_journey_station(station)
 			summaries[str(station)] = boot._journey_summaries[station]
 		for pair in [[&"packing", boot.packing_save_path], [&"signal", boot.signal_save_path], [&"chart", boot.chart_save_dir], [&"bridge", boot.bridge_save_path], [&"convoy", boot.convoy_save_path]]:
 			if not _check(HomeJourney.scan_station(pair[0], pair[1]).cleared_count == 1, "cold restart lost " + str(pair[0])):
@@ -44,6 +68,39 @@ func _run() -> void:
 		if not _check(summaries.packing.active == 2, "P02 rotation history did not resume"):
 			return
 		WechatPlatform.report("qa_restored", summaries)
+		# Re-open an acknowledged painting through the real route after a cold launch.
+		boot._open_station(&"chart")
+		while boot._wechat_is_travelling():
+			await _next_frame()
+		boot._open_chart_album()
+		while boot._wechat_is_travelling():
+			await _next_frame()
+		var gallery = boot._chart_album
+		if not _check(is_instance_valid(gallery) and gallery.visible, "J01 album did not open"):
+			return
+		# Leaving before draw must not attribute the next preview to this visit.
+		gallery._open_card(1, true)
+		gallery.request_back()
+		gallery._open_card(1, true)
+		await _next_frame()
+		await _next_frame()
+		if not _check(gallery._selected_picture != null and gallery._selected_picture.resource_path.ends_with("/chart-play/j01.png")
+				and gallery._textures.is_empty(), "J01 did not switch from thumbnails to the original"):
+			return
+		gallery.request_back()
+		gallery.request_back()
+		boot._show_station_level(1)
+		while boot._wechat_is_travelling():
+			await _next_frame()
+		var replay = boot._chart_board.attempt
+		if not _check(replay.receipt_consumed and not replay.completed and replay.persisted_clear, "J01 did not reopen for replay"):
+			return
+		WechatPlatform.report("qa_chart_replay_start")
+		if not _check(replay.select(replay.page_pieces()[0]) and replay.rotate() and replay.save_ok, "Replay edit failed"):
+			return
+		if not _check(WechatPlatform.flush_saves(), "Pending replay edit failed to flush"):
+			return
+		WechatPlatform.report("qa_chart_replay_saved", {"revision": replay._revision})
 		return
 	await _snapshot("home-actors")
 	boot._open_settings()
@@ -60,7 +117,7 @@ func _run() -> void:
 		while (not boot._on_packing and boot._station_route == null) or boot._route_transition != null or boot._wechat_is_travelling():
 			if not _check(Time.get_ticks_msec() < deadline, "station timed out: " + station):
 				return
-			await get_tree().process_frame
+			await _next_frame()
 		if not _check(not is_instance_valid(boot._home.motion), "lobby animation retained inside " + station):
 			return
 		var route: Control = boot._packing_route if station == &"packing" else boot._station_route
@@ -80,7 +137,7 @@ func _run() -> void:
 		else:
 			boot._show_station_level(1)
 		while boot._wechat_is_travelling():
-			await get_tree().process_frame
+			await _next_frame()
 		var board: Control = boot.get("_" + station + "_board")
 		var back: Button = null
 		var gear: Button = null
@@ -99,6 +156,14 @@ func _run() -> void:
 		if station in [&"packing", &"bridge", &"convoy"] and not _touch_bounds(board, str(station) + "-opening"):
 			return
 		await _snapshot(str(station) + "-board")
+		if station == &"signal":
+			# Switching to the late sample cancels the current session's read report.
+			# Keep S01 active until its first prewarm has finished.
+			var prewarm_deadline := Time.get_ticks_msec() + 5000
+			while board._read_prewarm_running:
+				if not _check(Time.get_ticks_msec() < prewarm_deadline, "S01 read prewarm did not finish"):
+					return
+				await _next_frame()
 		if station != &"chart" and not await _late_board(station, board):
 			return
 		if station == &"signal" and not await _exercise_signal_hints(board):
@@ -110,7 +175,7 @@ func _run() -> void:
 		if station != &"packing" and str(WechatPlatform.host().qaBench).split(",").has(str(station)):
 			if not await _profile_drag(str(station), board):
 				return
-		await get_tree().create_timer(2.0).timeout
+		await _wait(2.0)
 		var solved := await _solve(station)
 		if not _check(solved, "failed to complete and continue from " + station):
 			return
@@ -121,19 +186,22 @@ func _run() -> void:
 					and board.attempt == boot.get("_" + station + "_attempts").get(2),
 					"result must open level 2 directly: " + station):
 				return
+			if station == &"chart":
+				# Let the first frame of J02 paint before this driver leaves the board.
+				await RenderingServer.frame_post_draw
 			board.request_back()
 			if not _check(boot._station_route.visible, "explicit Back must open the route: " + station):
 				return
 		boot._leave_packing() if station == &"packing" else boot._leave_station_route()
 		while boot._route_transition != null or boot._wechat_is_travelling():
-			await get_tree().process_frame
-		await get_tree().process_frame
-		await get_tree().process_frame
+			await _next_frame()
+		await _next_frame()
+		await _next_frame()
 		if not _check(not is_instance_valid(boot.get("_" + station + "_board")), "station board retained: " + station):
 			return
 		if not _check(is_instance_valid(boot._home.motion), "lobby animation did not restore after " + station):
 			return
-		await get_tree().create_timer(0.25).timeout
+		await _wait(0.25)
 		var retained: Array[Dictionary] = []
 		for folder: String in ["packing-play", "packing-route", "signal-play", "chart-play", "bridge-play", "convoy-play"]:
 			for entry in DirAccess.get_files_at("res://assets/" + folder):
@@ -158,19 +226,18 @@ func _late_board(station: StringName, board: Control) -> bool:
 	if station == &"convoy":
 		for preview: int in [7, 19]:
 			board.begin(original.get_script().open("", preview))
-			await get_tree().process_frame
+			await _next_frame()
 			await _snapshot("convoy-late-%02d" % preview)
 	await _begin_sample(station, board, sample)
-	await get_tree().process_frame
+	await _next_frame()
 	if station == &"convoy":
 		var cell: Vector2 = board._canvas.get_global_transform_with_canvas().get_scale().abs() * float(board.layout.cell)
 		var css := cell / WechatPlatform.logical_scale(boot.get_viewport_rect().size)
 		if not _check(sample.level.budget == 16 and css.x >= 43.99 and css.y >= 43.99, "C27 budget and CSS grid " + str(css)):
 			return false
 	elif station == &"signal":
-		board._targets.Hint.pressed.emit()
-		board._targets.NextHint.pressed.emit()
-		if not _check(board._hint_level == 2 and not board._help.intersects(board._paper_window.get_rect()), "S20 note overlays active paper"):
+		if not _check(board._targets.Hint.is_visible_in_tree() and not board._targets.Hint.disabled
+				and not board.footer.intersects(board._paper_window.get_rect()), "S20 lamp must be accessible outside the active paper"):
 			return false
 	elif station == &"packing":
 		board._toggle_lock(1)
@@ -190,7 +257,7 @@ func _begin_sample(station: StringName, board: Control, attempt: RefCounted) -> 
 		board.hide()
 		board.wechat_begin_fabric(attempt)
 		while not board.wechat_step_fabric():
-			await get_tree().process_frame
+			await _next_frame()
 	board.begin(attempt)
 	if station == &"packing":
 		board.fit(board._safe, board._unit)
@@ -199,42 +266,46 @@ func _begin_sample(station: StringName, board: Control, attempt: RefCounted) -> 
 
 func _snapshot(name: String) -> void:
 	WechatPlatform.report("qa_snapshot", {"name": name})
-	await get_tree().create_timer(0.35).timeout
+	await _wait(0.35)
 
 
 func _exercise_signal_hints(board: Control) -> bool:
 	var window: Rect2 = board._paper_window.get_rect()
 	var paper: Rect2 = board.paper
-	var camera: Dictionary = board.attempt.state.camera.duplicate(true)
-	var opening: Dictionary = board.attempt.state.poses.duplicate(true)
-	board._targets.Hint.pressed.emit()
-	for layer in range(1, 4):
-		var visible_paper: Rect2 = board._paper_window.get_rect()
-		if not _check(board._hint_level == layer and board.paper == paper and board.attempt.state.poses == opening,
-				"S01 hint changed the board at tier %d" % layer):
+	var initial: Dictionary = board.attempt.state.duplicate(true)
+	var step := {}
+	for play in 2:
+		var lamp: Button = board._targets.Hint
+		_tap_signal(board, lamp.get_global_transform_with_canvas() * (lamp.size * .5))
+		if not board._gesture_page_pause.is_stopped():
+			await board._gesture_page_pause.timeout
+		await _next_frame()
+		if not _check(board._gesture_paint.visible and not board._hint_step.is_empty()
+				and board.attempt.gesture.total_used == 1, "S01 gesture and replay share one charge"):
 			return false
-		if not _check(window.grow(0.01).encloses(visible_paper) and not board._help.intersects(visible_paper),
-				"S01 hint %d covers a landing: %s / %s / %s" % [layer, window, visible_paper, board._help]):
+		if play == 0:
+			step = board._hint_step.duplicate(true)
+			await _snapshot("signal-hint-gesture")
+		if not _check(board._hint_step == step and board.paper == paper and board.attempt.state == initial
+				and board._paper_window.get_rect() == window, "S01 gesture changed the board or paper"):
 			return false
-		if layer < 3 and not _check(board.attempt.state.camera == camera, "Observation and relation preserve the saved camera"):
+		_tap_signal(board, board._layer.get_global_transform_with_canvas() * (paper.position + Vector2(8, 8)))
+		if not _check(not board._gesture_paint.visible, "Touching the board must stop S01 playback"):
 			return false
-		if layer == 3 and not _check(visible_paper.is_equal_approx(window) and is_zero_approx(board._hint_paper_offset), "S01 concrete step restores the full paper"):
-			return false
-		if layer == 1:
-			await _snapshot("signal-hint-observe")
-		if layer < 3:
-			if not _check(board._targets.NextHint.is_visible_in_tree() and not board._targets.NextHint.disabled,
-					"signal note has no progression button"):
-				return false
-			board._targets.NextHint.pressed.emit()
-	board._targets.CloseHint.pressed.emit()
-	return _check(board._hint_level == 0 and board._paper_window.get_rect() == window, "signal note did not close in place")
+	return true
+
+
+func _tap_signal(board: Control, point: Vector2) -> void:
+	for pressed in [true, false]:
+		var event := InputEventScreenTouch.new()
+		event.position = point
+		event.pressed = pressed
+		board.get_viewport().push_input(event, true)
 
 
 func _exercise_signal_tray(board: Control) -> bool:
 	var original = board.attempt
 	board.begin(original.get_script().open("", 2))
-	board._targets.Hint.pressed.emit()
 	var first: Rect2 = board.tray_slots.B
 	var margin: float = first.position.x - board.tray.position.x
 	await _snapshot("signal-tray-first")
@@ -243,7 +314,7 @@ func _exercise_signal_tray(board: Control) -> bool:
 		board._press_pointer(from, 0)
 		board._move_pointer(from - Vector2(80, 0))
 		board._release_pointer(from - Vector2(80, 0))
-		await get_tree().create_timer(0.2).timeout
+		await _wait(0.2)
 	if not _check(board.tray_slots.has("I") and is_equal_approx(board.tray.end.x - board.tray_slots.I.end.x, margin),
 			"signal tray last card must align with the opening margin"):
 		return false
@@ -266,7 +337,10 @@ func _exercise_signal_s06_auto_read(board: Control) -> bool:
 	var target: Vector2 = board._origin() + (Vector2(landing.x, landing.y) + Vector2(1.5, 1)) * board._cell()
 	board._press_pointer(card, 0)
 	board._move_pointer(card - Vector2(0, 18))
+	await _next_frame()
+	await _next_frame()
 	board._move_pointer(target)
+	await _next_frame()
 	board._release_pointer(target)
 	if not _check(a.inspect().ok and not a.letter_pending, "S06 last drop did not make the seven-card solution"):
 		return false
@@ -275,7 +349,7 @@ func _exercise_signal_s06_auto_read(board: Control) -> bool:
 	board._release_pointer(blank)
 	var until := Time.get_ticks_msec() + 3500
 	while not a.letter_pending and Time.get_ticks_msec() < until:
-		await get_tree().process_frame
+		await _next_frame()
 	if not _check(a.letter_pending and a.persisted_clear and not a.completion_id.is_empty(),
 			"S06 did not auto-read after the final drop and tap"):
 		return false
@@ -338,17 +412,17 @@ func _touch_bounds(board: Control, state_name: String, required: Array = []) -> 
 func _profile_packing_rotation() -> void:
 	boot._show_packing_level(2)
 	while boot._wechat_is_travelling():
-		await get_tree().process_frame
+		await _next_frame()
 	var board: Control = boot._packing_board
 	await _snapshot("packing-p02")
 	var paints := [0]
 	board.draw.connect(func(): paints[0] += 1)
-	await get_tree().create_timer(1.0).timeout
+	await _wait(1.0)
 	WechatPlatform.report("qa_packing_idle", {"boardDrawsPerSecond": paints[0]})
 	var input_ms: Array[float] = []
 	var presented_ms: Array[float] = []
 	for step in 4:
-		await get_tree().process_frame
+		await _next_frame()
 		# Select a pocket partner and exercise its local rotation control.
 		var selected := -1
 		for index in board.attempt.poses.size():
@@ -370,7 +444,7 @@ func _profile_packing_rotation() -> void:
 			return
 		await RenderingServer.frame_post_draw
 		presented_ms.append((Time.get_ticks_usec() - started) / 1000.0)
-		await get_tree().create_timer(0.35).timeout
+		await _wait(0.35)
 	WechatPlatform.report("qa_packing_rotation", {"inputMs": input_ms, "presentedMs": presented_ms})
 	await boot._return_to_packing_route()
 
@@ -393,13 +467,13 @@ func _solve(station: StringName) -> bool:
 				return false
 			boot._update_packing_progress()
 			boot._packing_board._start_takeoff(true)
-			await get_tree().create_timer(0.3).timeout
+			await _wait(0.3)
 			await _snapshot("packing-all-aboard")
 			var handoff_deadline := Time.get_ticks_msec() + 15000
 			while boot._packing_board._taking_off or boot._wechat_is_travelling():
 				if not _check(Time.get_ticks_msec() < handoff_deadline, "packing automatic continuation timed out"):
 					return false
-				await get_tree().process_frame
+				await _next_frame()
 			if not _check(boot._packing_board.visible and not boot._packing_route.visible
 					and int(boot._packing_board.attempt.level.id) == 2,
 					"packing takeoff must automatically enter P02 without a second result click"):
@@ -414,7 +488,7 @@ func _solve(station: StringName) -> bool:
 					return false
 			_reject_next_save(a)
 			board._read()
-			await get_tree().create_timer(0.3).timeout
+			await _wait(0.3)
 			if _faults() != null:
 				board._skip_read()
 				if not _check(not a.persisted_clear and not a.save_ok and a.letter_pending and not a.restart(), "unconfirmed signal clear allows restart"):
@@ -431,10 +505,19 @@ func _solve(station: StringName) -> bool:
 				if not _check(board._letter.is_visible_in_tree() and not board._letter.disabled, "signal result is actionable"):
 					return false
 				board._letter.pressed.emit()
+				if not await _wait_for_signal_handoff(board):
+					return false
 			return a.cleared and a.receipt_consumed and a.save_ok
 		&"chart":
 			var board: Control = boot._chart_board
 			var a = board.attempt
+			var origin: Vector2 = board.slot_point(a.page_pieces()[0])
+			board._pointer_down(origin, 0)
+			board._pointer_move(origin - Vector2(0, 18))
+			await _next_frame()
+			await _next_frame()
+			board._cancel_gesture()
+			await _next_frame()
 			while not a.candidates().is_empty():
 				a.change_page(1)
 				var id: String = a.page_pieces()[0]
@@ -463,7 +546,7 @@ func _solve(station: StringName) -> bool:
 			var piece: String = board.tray_ids(0)[0]
 			board._select(piece)
 			board.rotate_selected(Vector3i.RIGHT)
-			await get_tree().create_timer(0.25).timeout
+			await _wait(0.25)
 			board._refresh()
 			if not _touch_bounds(board, "bridge-turned", ["Undo", "Rotate", "Straighten"]):
 				return false
@@ -543,6 +626,15 @@ func _solve(station: StringName) -> bool:
 	return false
 
 
+func _wait_for_signal_handoff(board: Control) -> bool:
+	var deadline := Time.get_ticks_msec() + 15000
+	while board.is_level_handoff_active():
+		if not _check(Time.get_ticks_msec() < deadline, "signal handoff did not release its input gate"):
+			return false
+		await _next_frame()
+	return true
+
+
 func _exercise_receipt_retry(station: StringName, board: Control, button: Button, identity: String) -> bool:
 	var a = board.attempt
 	if not _check(button.is_visible_in_tree() and not button.disabled, str(station) + " has no enabled result button"):
@@ -559,6 +651,8 @@ func _exercise_receipt_retry(station: StringName, board: Control, button: Button
 	if not _check(button.is_visible_in_tree() and not button.disabled, str(station) + " has no enabled signature retry"):
 		return false
 	button.pressed.emit()
+	if station == &"signal" and not await _wait_for_signal_handoff(board):
+		return false
 	if not _check(board.visible and board.attempt != a and not boot._station_route.visible and a.save_ok and a.receipt_consumed
 			and a.completion_id == identity and a._revision == revision + 1, str(station) + " retry must commit the original signature exactly once"):
 		return false
@@ -576,7 +670,7 @@ func _wait_for_return(board: Control) -> bool:
 			return false
 		if board.motion.skip_enabled:
 			board.motion.skip()
-		await get_tree().process_frame
+		await _next_frame()
 	return true
 
 
@@ -593,7 +687,7 @@ func _reject_next_save(attempt: RefCounted) -> void:
 
 func _profile_drag(station: String, board: Control) -> bool:
 	WechatPlatform.report("qa_bench_start", {"phase": station + "-idle"})
-	await get_tree().create_timer(10.5).timeout
+	await _wait(10.5)
 	var from: Vector2
 	var to: Vector2
 	match station:
@@ -618,10 +712,10 @@ func _profile_drag(station: String, board: Control) -> bool:
 	var scale := WechatPlatform.logical_scale(boot.get_viewport_rect().size)
 	WechatPlatform.report("qa_bench_start", {"phase": station + "-drag", "x": from.x / scale.x,
 		"y": from.y / scale.y, "dx": to.x / scale.x, "dy": to.y / scale.y})
-	await get_tree().create_timer(3.0).timeout
+	await _wait(3.0)
 	if not _check(board._pointer != -2, "no live touch reached %s (%s)" % [station, board._pointer]):
 		return false
-	await get_tree().create_timer(8.2).timeout
+	await _wait(8.2)
 	return _check(board._pointer < 0, "touch did not cancel in " + station)
 
 
@@ -644,6 +738,6 @@ func _profile_board_gesture(station: String, board: Control, from: Vector2, to: 
 			board._pointer_move(cursor)
 		else:
 			board._trace_to(cursor)
-		await get_tree().process_frame
+		await _next_frame()
 	board.cancel_gesture()
 	return true

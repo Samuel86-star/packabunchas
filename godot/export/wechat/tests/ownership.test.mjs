@@ -6,6 +6,17 @@ import path from 'node:path';
 import { owner, stations, stationPacks } from '../ownership.mjs';
 import { readPack } from '../split-pck.mjs';
 
+test('Signal and Convoy share rim geometry from core without mounting each other', () => {
+  for (const name of ['shared/edge_glint.gd', 'shared/edge_glint.gdc', 'shared/edge_glint.gd.remap']) {
+    assert.equal(owner(name), 'core', name);
+  }
+  for (const name of ['assets/chart-play/return_teal_idle.png', 'assets/chart-play/return_teal_pressed.png']) {
+    assert.equal(owner(name), 'core', name);
+  }
+  assert.equal(owner('scenes/star-letter-weaving/signal_board.gd'), 'signal');
+  assert.equal(owner('scenes/starport-convoy/convoy_board.gd'), 'convoy');
+});
+
 test('Chart can draw its receipt envelope before the Signal station has mounted', () => {
   const root = path.resolve(process.env.TEST_PACKAGE || 'godot/export/wechat/generated/project');
   const core = readPack(readFileSync(path.join(root, 'core/game.zip'))).entries;
@@ -14,6 +25,22 @@ test('Chart can draw its receipt envelope before the Signal station has mounted'
     assert.equal(owner(name), 'core');
     const imported = core.get(name)?.data.toString().match(/path="res:\/\/([^"]+)"/);
     assert(imported && core.has(imported[1]), name);
+  }
+});
+
+test('all thirty small previews are imported and shipped only in the Chart pack', () => {
+  const root = path.resolve(process.env.TEST_PACKAGE || 'godot/export/wechat/generated/project');
+  const manifest = createRequire(import.meta.url)(path.join(root, 'production-manifest.js'));
+  for (const [station, pack] of Object.entries({ core: { path: 'core/game.zip' }, ...manifest.stations })) {
+    const file = pack.url ? path.join(path.dirname(root), pack.subpackage + '.pck') : path.join(root, pack.path);
+    const entries = readPack(readFileSync(file)).entries;
+    const previews = [...entries.keys()].filter(name => name.startsWith('assets/chart-play/previews/'));
+    assert.equal(previews.length, station === 'chart' ? 30 : 0, station);
+    for (const name of previews) {
+      assert.match(name, /\/j(0[1-9]|[12]\d|30)\.png\.import$/);
+      const texture = entries.get(name).data.toString().match(/path="res:\/\/([^"]+)"/);
+      assert(texture && entries.has(texture[1]), name);
+    }
   }
 });
 

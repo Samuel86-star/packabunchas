@@ -37,8 +37,10 @@ func _run() -> void:
 		_replay(isolated.level, isolated.fixture)
 	_geometry()
 	_progress()
+	_close_write_retries()
 	_legacy_unsigned_restart()
 	_corruption()
+	_external_writes()
 	_hint_continuations()
 	for failure in failures:
 		print("FAIL: ", failure)
@@ -64,6 +66,15 @@ func _replay(level: Dictionary, audit: Dictionary) -> void:
 	_actions(a, audit.witness)
 	check(a.inspect().ok and a.persisted_clear, "%s witness is durable" % level.localId)
 	check(Attempt.new(path, level).persisted_clear, "%s completed save restores" % level.localId)
+	if level.localId == "S01":
+		var saved := ConfigFile.new()
+		saved.load(path)
+		var record: Dictionary = saved.get_value(Attempt.SECTION, "attempt")
+		for field in ["state", "victory"]:
+			var altered: Dictionary = record.duplicate(true)
+			altered[field].report.edges.clear()
+			check(not Attempt.new("", level)._restore(altered),
+				"An ok flag cannot authenticate a forged %s seam report" % field)
 	_check_pending_restart(a, path, "%s durable unsigned clear" % level.localId)
 	for replay in audit.get("extraReplays", []):
 		var extra := Attempt.new("", level)
@@ -100,6 +111,13 @@ func _geometry() -> void:
 	check(a.act({"type": "return", "id": "E"}) and a.state.turns.E == 1, "Return preserves rotation")
 	check(a.undo() and a.state.poses.E.r == 1, "Undo restores complete card state")
 	check(a._valid_state(a.state), "Geometry actions preserve state contract")
+	var overlapping: Dictionary = a.state.duplicate(true)
+	overlapping.poses.E.x = 0
+	overlapping.poses.E.y = 0
+	check(not a._valid_state(overlapping), "Reject overlapping undo positions without a report")
+	overlapping.report = a.inspect(overlapping)
+	check(not overlapping.report.geometry and not a._valid_state(overlapping),
+		"An accurate diagnostic does not make overlapping geometry restorable")
 	check(a.shape("E", 1) == [{"x": 2, "y": 0, "v": 1}, {"x": 2, "y": 1, "v": 2}, {"x": 1, "y": 0, "v": 4}, {"x": 1, "y": 1, "v": 0}, {"x": 0, "y": 0, "v": 0}, {"x": 0, "y": 1, "v": 4}], "Clockwise rotation moves all six authored symbols")
 
 
@@ -114,6 +132,16 @@ func _progress() -> void:
 	var confirmed_file: ConfigFile = a._disk_file
 	check(a._save() and a._disk_file == confirmed_file and a._confirmed_previous._revision == a._revision,
 		"Unchanged signal bytes reuse the parsed file and detached confirmed previous state")
+	check(a._confirmed_previous is Dictionary, "A saved board snapshot does not construct another playable attempt")
+	var confirmed_x: int = a.state.poses.E.x
+	a.state.poses.E.x += 1
+	check(a._confirmed_previous.state.poses.E.x == confirmed_x, "Editing the live board leaves confirmed poses intact")
+	var committed: Dictionary = confirmed_file.get_value(Attempt.SECTION, "attempt")
+	check(committed.state.poses.E.x == confirmed_x, "Verified ConfigFile owns its board after readback")
+	a.history[0].turns.A += 1
+	check(committed.history[0].turns.A != a.history[0].turns.A, "Undo mutations cannot rewrite the confirmed history")
+	a.history[0].turns.A -= 1
+	a.state.poses.E.x = confirmed_x
 	var resumed = Attempt.open(base, 1)
 	check(resumed.state == a.state and resumed.tutorial_step == 2 and resumed.assisted, "Resume geometry, camera and help")
 	check(resumed.undo() and resumed.state.camera == {"x": -3, "y": 7}, "Undo preserves camera")
@@ -121,7 +149,10 @@ func _progress() -> void:
 	check(resumed.solved and not resumed.cleared and not resumed.persisted_clear, "Valid geometry alone does not unlock")
 	var bytes := FileAccess.get_file_as_bytes(path)
 	DirAccess.make_dir_absolute(path + ".tmp")
-	var result: Dictionary = resumed.read()
+	var failed_timings := {}
+	var result: Dictionary = resumed.read(failed_timings)
+	check(failed_timings.has("saveSerializeMs") and failed_timings.get("saveCommitMs", -1) == 0.0
+		and failed_timings.get("saveVerifyMs", -1) == 0.0, "Failed temporary write skips commit and verification")
 	var identity: String = resumed.completion_id
 	check(resumed.cleared and not resumed.persisted_clear and not result.firstClear and not result.saved, "Failed first-clear write leaves only a local solved result")
 	_check_pending_restart(resumed, path, "failed first-clear save")
@@ -148,7 +179,13 @@ func _progress() -> void:
 	check(recovery.restart(), "Signed receipt permits normal replay")
 	check(recovery.return_receipt().is_empty(), "Editing a signed replay cannot submit the old result receipt")
 	_actions(recovery, catalog[0].hintActions)
-	check(not recovery.read().firstClear and recovery.completion_id == identity and recovery.persisted_clear, "Replay retains durable first clear")
+	var timings := {}
+	check(not recovery.read(timings).firstClear and recovery.completion_id == identity and recovery.persisted_clear, "Replay retains durable first clear")
+	var measured := 0.0
+	for part in ["savePrepareMs", "saveSerializeMs", "saveCommitMs", "saveVerifyMs", "saveFinishMs"]:
+		check(timings.get(part, -1) >= 0, "Reading records " + part)
+		measured += timings.get(part, 0.0)
+	check(measured <= timings.saveMs + 0.001, "Save timings do not double count the synchronous checkpoint")
 	var stale = Attempt.open(base, 1)
 	var replay: Dictionary = recovery.close_letter()
 	check(not replay.firstClear and replay.completionId == identity and replay == recovery.return_receipt(),
@@ -162,6 +199,51 @@ func _progress() -> void:
 		cap.act({"type": "rotate", "id": "A"})
 	var cap_resume := Attempt.new(cap._path, catalog[0])
 	check(cap_resume.history.size() == 100 and cap_resume.undo(), "Capped undo history restores")
+
+
+func _close_write_retries() -> void:
+	for replay in [false, true]:
+		var label := "replay" if replay else "first clear"
+		var base := fixture_dir.path_join("close-retry-" + label.replace(" ", "-"))
+		var a = Attempt.open(base, 1)
+		_actions(a, catalog[0].hintActions)
+		var result: Dictionary = a.read()
+		if replay:
+			var first: Dictionary = a.close_letter()
+			check(result.firstClear and first.firstClear and a.consume_receipt(a.completion_id) and a.restart(),
+				"Replay close retry starts from one consumed first-clear receipt")
+			_actions(a, catalog[0].hintActions)
+			result = a.read()
+		check(a.persisted_clear and a.letter_pending and result.saved and result.firstClear == not replay,
+			label + " has a durable solved letter before close")
+		check(a._confirmed_previous.letter_pending,
+			label + " confirmed snapshot retains the pending letter for an immediate close checkpoint")
+		var saved: Dictionary = a._disk_file.get_value(Attempt.SECTION, "attempt")
+		check(not is_same(saved.victory.report.edges, a._victory.report.edges)
+				and not is_same(saved.state.report, a.state.report) and not is_same(saved.receipt, a._receipt),
+			label + " keeps readback evidence separate from the live result")
+		var identity: String = a.completion_id
+		var revision: int = a._revision
+		var bytes := FileAccess.get_file_as_bytes(a._path)
+		DirAccess.make_dir_absolute(a._path + ".tmp")
+		check(a.close_letter().is_empty() and a.letter_pending and a.return_receipt().is_empty()
+			and a._revision == revision and a.completion_id == identity
+			and FileAccess.get_file_as_bytes(a._path) == bytes,
+			label + " rejected close keeps the letter retryable without advancing persisted state")
+		DirAccess.remove_absolute(a._path + ".tmp")
+		var receipt: Dictionary = a.close_letter()
+		check(not receipt.is_empty() and receipt.completionId == identity and receipt.firstClear == not replay
+			and not a.letter_pending and a._revision == revision + 1,
+			label + " close retry commits once with the original completion identity")
+		var cold = Attempt.open(base, 1)
+		check(cold.persisted_clear and not cold.letter_pending and cold.completion_id == identity
+			and cold.return_receipt() == receipt,
+			label + " closed letter stays closed after a cold restart")
+		if not replay:
+			check(cold.consume_receipt(identity), label + " consumes its receipt after restart")
+		check(not cold.consume_receipt(identity), label + " never consumes the same receipt twice")
+		check(cold.restart() and not cold.letter_pending and cold.return_receipt().is_empty(),
+			label + " signed replay cannot resurrect the closed letter")
 
 
 func _check_pending_restart(attempt, path: String, phase: String) -> void:
@@ -204,12 +286,48 @@ func _legacy_unsigned_restart() -> void:
 		"Recovered legacy receipt remains valid after cold start and permits replay")
 
 
+func _external_writes() -> void:
+	for contents in ["", "[unrelated]\nvalue=1\n"]:
+		var path := fixture_dir.path_join("external-%d.cfg" % contents.length())
+		var a := Attempt.new(path, catalog[0])
+		var output := FileAccess.open(path, FileAccess.WRITE)
+		output.store_string(contents)
+		output.close()
+		check(a.request_gesture().get("reason") == "ownership", "A newly created file blocks hint authorization")
+		a.set_tutorial_step(1)
+		check(not a.save_ok and FileAccess.file_exists(path) and FileAccess.get_file_as_string(path) == contents,
+			"Ordinary progress preserves an external file even when it is empty")
+	var path := fixture_dir.path_join("changed-same-revision.cfg")
+	var a := Attempt.new(path, catalog[0])
+	a.set_tutorial_step(1)
+	var file := ConfigFile.new()
+	file.load(path)
+	var data: Dictionary = file.get_value(Attempt.SECTION, "attempt")
+	data.tutorial_step = 2
+	file.set_value(Attempt.SECTION, "attempt", data)
+	file.save(path)
+	var changed := FileAccess.get_file_as_bytes(path)
+	a.set_tutorial_step(3)
+	check(not a.save_ok and FileAccess.get_file_as_bytes(path) == changed, "Same revision does not prove ownership")
+
+	var owner := Attempt.new(path, catalog[0])
+	check(owner._matches_checkpoint(file, true), "An intact snapshot confirms progress and gesture")
+	for key in ["gesture", "attempt_id"]:
+		file.load(path)
+		file.erase_section_key(Attempt.SECTION, key)
+		check(not owner._matches_checkpoint(file, true), "Missing " + key + " prevents checkpoint confirmation")
+	file.load(path)
+	file.set_value(Attempt.SECTION, "attempt_id", 123)
+	file.save(path)
+	check(not Attempt.new(path, catalog[0]).save_ok, "Malformed attempt ID is read-only")
+
+
 func _corruption() -> void:
 	var path := fixture_dir.path_join("corruption.cfg")
 	var a := Attempt.new(path, catalog[0])
 	a.act({"type": "rotate", "id": "A"})
 	var original := FileAccess.get_file_as_bytes(path)
-	for kind in ["pose", "history", "camera", "report", "victory", "signature", "legacy"]:
+	for kind in ["pose", "history", "camera", "report", "report_type", "victory", "signature", "legacy"]:
 		var file := ConfigFile.new()
 		file.load(path)
 		var data: Dictionary = file.get_value(Attempt.SECTION, "attempt")
@@ -218,6 +336,7 @@ func _corruption() -> void:
 			"history": data.history[0].turns.A = 3
 			"camera": data.state.camera.x = "invalid"
 			"report": data.state.report = {"ok": true}
+			"report_type": data.state.report = "invalid"
 			"victory": data.cleared = true
 			"signature": data.signature = "wrong"
 			"legacy": data.version = 1

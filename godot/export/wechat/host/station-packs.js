@@ -2,7 +2,7 @@
 const { loadSubpackage } = require('./bootstrap');
 const { sha256 } = require('./sha256');
 
-function stationPackLoader(wx, catalog, report) {
+function stationPackLoader(wx, catalog, report, { timeoutMs = 30000, schedule = setTimeout, cancel = clearTimeout } = {}) {
   const mounted = new Set();
   const loading = new Map();
   const downloads = new Map();
@@ -19,11 +19,28 @@ function stationPackLoader(wx, catalog, report) {
       const cached = fs.readFileSync(path);
       if (verify(cached)) return path;
     } catch (_) {}
-    const result = await new Promise((resolve, reject) => wx.downloadFile({
-      url: entry.url,
-      success: result => result.statusCode === 200 ? resolve(result) : reject(new Error('CDN HTTP ' + result.statusCode)),
-      fail: reject,
-    }));
+    const result = await new Promise((resolve, reject) => {
+      let settled = false;
+      let timer = null;
+      let task = null;
+      const settle = (callback, value) => {
+        if (settled) return;
+        settled = true;
+        if (timer !== null) cancel(timer);
+        callback(value);
+      };
+      timer = schedule(() => {
+        settle(reject, new Error('CDN download timed out'));
+        try { task?.abort?.(); } catch (_) {}
+      }, timeoutMs);
+      try {
+        task = wx.downloadFile({
+          url: entry.url,
+          success: result => result.statusCode === 200 ? settle(resolve, result) : settle(reject, new Error('CDN HTTP ' + result.statusCode)),
+          fail: error => settle(reject, error),
+        });
+      } catch (error) { settle(reject, error); }
+    });
     const data = fs.readFileSync(result.tempFilePath);
     if (!verify(data)) throw new Error('CDN pack SHA-256 or length mismatch');
     fs.writeFileSync(path + '.tmp', data);

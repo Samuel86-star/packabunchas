@@ -58,7 +58,21 @@ var _skip_remaining := 0.0
 var _voices: Array[AudioStreamPlayer] = []
 var _streams: Dictionary = {}
 var _textures: Dictionary = {}
-var _comet_mesh := ArrayMesh.new()
+var _particle_vertices := PackedVector2Array()
+var _particle_colors := PackedColorArray()
+var _particle_indices := PackedInt32Array()
+var _particle_uvs := PackedVector2Array()
+var _particle_atlas: ImageTexture
+var _particle_regions: Dictionary = {}
+var _particle_atlas_size := Vector2.ONE
+var _particle_white_uv := Vector2.ZERO
+var _particle_empty_indices := PackedInt32Array()
+var _particle_empty_weights := PackedFloat32Array()
+var _beam_indices := PackedInt32Array([0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5])
+var _ribbon_vertices := PackedVector2Array()
+var _ribbon_colors := PackedColorArray()
+var _ribbon_indices := PackedInt32Array()
+var _particle_batch_active := false
 var _voice_index := 0
 var _spin_voice: AudioStreamPlayer
 
@@ -84,6 +98,7 @@ func _ready() -> void:
 		var path := "res://assets/chart-play/%s.png" % id
 		if ResourceLoader.exists(path):
 			_textures[id] = load(path)
+	_build_particle_atlas()
 
 
 func _player(label: String) -> AnimationPlayer:
@@ -92,6 +107,41 @@ func _player(label: String) -> AnimationPlayer:
 	add_child(player)
 	player.add_animation_library("", MOTION)
 	return player
+
+
+func _build_particle_atlas() -> void:
+	var width := 16
+	var height := 16
+	var images: Dictionary = {}
+	for key in ["chart_star_glow", "chart_sparkle"]:
+		if not _textures.has(key):
+			continue
+		var image := (_textures[key] as Texture2D).get_image().duplicate() as Image
+		image.clear_mipmaps()
+		if image.is_compressed():
+			image.decompress()
+		image.convert(Image.FORMAT_RGBA8)
+		images[key] = image
+		width = maxi(width, image.get_width() + 8)
+		height += image.get_height() + 8
+	if images.is_empty():
+		return
+	var atlas := Image.create(width, height, false, Image.FORMAT_RGBA8)
+	atlas.fill(Color.TRANSPARENT)
+	atlas.fill_rect(Rect2i(0, 0, 16, 16), Color.WHITE)
+	var y := 16
+	for key in ["chart_star_glow", "chart_sparkle"]:
+		if not images.has(key):
+			continue
+		var image: Image = images[key]
+		var origin := Vector2i(8, y + 8)
+		atlas.blit_rect(image, Rect2i(Vector2i.ZERO, image.get_size()), origin)
+		_particle_regions[key] = Rect2(Vector2(origin), image.get_size())
+		y += image.get_height() + 8
+	atlas.generate_mipmaps()
+	_particle_atlas = ImageTexture.create_from_image(atlas)
+	_particle_atlas_size = Vector2(atlas.get_size())
+	_particle_white_uv = Vector2(8, 8) / _particle_atlas_size
 
 
 func _process(delta: float) -> void:
@@ -541,11 +591,9 @@ func _lighthouse_beam(canvas: CanvasItem, clip: Rect2, origin: Vector2, angle: f
 		tip - wing, stem - wing * 0.40])
 	for i in points.size():
 		points[i] = points[i].clamp(clip.position, clip.end)
-	if Geometry2D.triangulate_polygon(points).is_empty():
-		return
 	var colors := PackedColorArray([Color("#ffd78c", strength * 0.46), Color(GOLD, strength * 0.13),
 		Color(GOLD, 0), Color("#ffd080", strength * 0.30), Color(GOLD, 0), Color(GOLD, strength * 0.13)])
-	canvas.draw_polygon(points, colors)
+	RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(), _beam_indices, points, colors)
 
 
 func _wave(stage: Rect2, age: float, inner: bool) -> Vector2:
@@ -603,11 +651,13 @@ func paint_trim(canvas: CanvasItem, frame: Rect2, stage: Rect2) -> void:
 
 
 func paint_front(canvas: CanvasItem, frame: Rect2, board: Rect2, stage: Rect2, marks: Dictionary) -> void:
+	_begin_particle_batch()
 	if _live() and _front > 0.002:
 		_paint_orbits(canvas, frame, stage)
 	if _live() and tier == "B" and not marks.is_empty():
 		_paint_comet(canvas, board, stage, marks)
 	_paint_dust(canvas, frame, stage)
+	_flush_particle_batch(canvas)
 
 
 func _paint_orbits(canvas: CanvasItem, frame: Rect2, stage: Rect2) -> void:
@@ -666,7 +716,7 @@ func _paint_dust(canvas: CanvasItem, frame: Rect2, stage: Rect2) -> void:
 				_clipped_line(canvas, stage, trail, point, Color("#efa84e", light * 0.58), 2.1)
 				_glow(canvas, stage, point, lerpf(8.0, 15.0, variety), light * 0.88)
 				if stage.grow(-2.0).has_point(point):
-					canvas.draw_circle(point, 1.1 + variety, Color("#ffe5a9", light), true, -1, true)
+					_queue_particle_disc(point, 1.1 + variety, Color("#ffe5a9", light))
 	if has_afterglow() or (_live() and tier != "C" and finish_time >= (1.80 if tier == "A" else 2.25)):
 		var begin := 1.80 if tier == "A" else 2.25
 		var fade := 1.0 if has_afterglow() else smoothstep(begin, float(CARD_START[tier]), finish_time)
@@ -680,20 +730,88 @@ func _paint_dust(canvas: CanvasItem, frame: Rect2, stage: Rect2) -> void:
 			_star(canvas, stage, at, 6.0 + float(i % 3) * 1.7, sin(PI * p) * 0.42 * fade)
 
 
-static func _burst_star(canvas: CanvasItem, at: Vector2, radius: float, angle: float, alpha: float) -> void:
-	var corners := PackedVector2Array()
-	for i in 8:
-		var distance := (radius if i % 2 == 0 else radius * 0.195)
-		corners.append(at + Vector2.from_angle(i * PI * 0.25 + angle) * distance)
-	canvas.draw_colored_polygon(corners, Color("#ffedb9", alpha * 0.89))
+func _begin_particle_batch() -> void:
+	_particle_vertices.clear()
+	_particle_colors.clear()
+	_particle_indices.clear()
+	_particle_uvs.clear()
+	_particle_batch_active = true
 
 
-static func _foil(canvas: CanvasItem, at: Vector2, size: float, phase: float, alpha: float) -> void:
+func _append_particle_triangle(a: Vector2, b: Vector2, c: Vector2, ink_a: Color, ink_b: Color, ink_c: Color) -> void:
+	var base := _particle_vertices.size()
+	_particle_vertices.append(a)
+	_particle_vertices.append(b)
+	_particle_vertices.append(c)
+	_particle_colors.append(ink_a)
+	_particle_colors.append(ink_b)
+	_particle_colors.append(ink_c)
+	_particle_indices.append(base)
+	_particle_indices.append(base + 1)
+	_particle_indices.append(base + 2)
+	_particle_uvs.append(_particle_white_uv)
+	_particle_uvs.append(_particle_white_uv)
+	_particle_uvs.append(_particle_white_uv)
+
+
+func _particle_triangle(a: Vector2, b: Vector2, c: Vector2, ink: Color) -> void:
+	_append_particle_triangle(a, b, c, ink, ink, ink)
+
+
+func _queue_particle_disc(at: Vector2, radius: float, ink: Color) -> void:
+	var clear := Color(ink, 0.0)
+	for i in 10:
+		var a := at + Vector2.from_angle(TAU * i / 10.0) * radius
+		var b := at + Vector2.from_angle(TAU * (i + 1) / 10.0) * radius
+		var outer_a := at + Vector2.from_angle(TAU * i / 10.0) * (radius + 0.45)
+		var outer_b := at + Vector2.from_angle(TAU * (i + 1) / 10.0) * (radius + 0.45)
+		_particle_triangle(at, a, b, ink)
+		_append_particle_triangle(a, outer_a, outer_b, ink, clear, clear)
+		_append_particle_triangle(a, outer_b, b, ink, clear, ink)
+
+
+func _queue_particle_texture(key: String, visible: Rect2, source: Rect2, tint: Color) -> void:
+	var region: Rect2 = _particle_regions[key]
+	var uv0 := (region.position + source.position) / _particle_atlas_size
+	var uv1 := (region.position + source.end) / _particle_atlas_size
+	var a := visible.position
+	var b := Vector2(visible.end.x, visible.position.y)
+	var c := visible.end
+	var d := Vector2(visible.position.x, visible.end.y)
+	var base := _particle_vertices.size()
+	_particle_triangle(a, b, c, tint)
+	_particle_triangle(a, c, d, tint)
+	var quad_uvs := [uv0, Vector2(uv1.x, uv0.y), uv1, Vector2(uv0.x, uv1.y)]
+	for i in 3:
+		_particle_uvs[base + i] = quad_uvs[i]
+		_particle_uvs[base + 3 + i] = quad_uvs[[0, 2, 3][i]]
+
+
+func _flush_particle_batch(canvas: CanvasItem) -> void:
+	if not _particle_indices.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(), _particle_indices,
+			_particle_vertices, _particle_colors, _particle_uvs, _particle_empty_indices, _particle_empty_weights,
+			_particle_atlas.get_rid() if _particle_atlas != null else RID())
+	_particle_batch_active = false
+
+
+func _burst_star(canvas: CanvasItem, at: Vector2, radius: float, angle: float, alpha: float) -> void:
+	var ink := Color("#ffedb9", alpha * 0.89)
+	var previous := at + Vector2.from_angle(angle) * radius
+	for i in range(1, 9):
+		var distance := radius if i % 2 == 0 else radius * 0.195
+		var next := at + Vector2.from_angle(i * PI * 0.25 + angle) * distance
+		_particle_triangle(at, previous, next, ink)
+		previous = next
+
+
+func _foil(canvas: CanvasItem, at: Vector2, size: float, phase: float, alpha: float) -> void:
 	var turn := absf(cos(phase))
 	var across := Vector2.from_angle(phase * 0.36) * size * (0.14 + turn * 0.40)
 	var along := across.orthogonal().normalized() * size * 0.50
 	var tint := Color(Color("#c07a30").lerp(Color("#ffda88"), turn), alpha)
-	canvas.draw_colored_polygon(PackedVector2Array([at - along, at + across, at + along, at - across]), tint)
+	_particle_triangle(at - along, at + across, at + along, tint)
+	_particle_triangle(at - along, at + along, at - across, tint)
 
 
 func paint_seal(canvas: CanvasItem, card: Rect2, button: Rect2, stage: Rect2, size: float) -> void:
@@ -763,13 +881,13 @@ func _paint_comet(canvas: CanvasItem, board: Rect2, stage: Rect2, marks: Diction
 		var spark := fade * (0.94 - i * 0.068)
 		_star(canvas, stage, point, 12.0 + float(i % 3) * 2.0, spark)
 		if stage.grow(-2.0).has_point(point):
-			canvas.draw_circle(point, 0.85 + float(i % 3) * 0.20, Color("#ffe1a0", spark), true, -1, true)
+			_queue_particle_disc(point, 0.85 + float(i % 3) * 0.20, Color("#ffe1a0", spark))
 	var head := path.sample_baked(front, true)
 	_glow(canvas, stage, head, 61.0, fade * 0.95)
 	_star(canvas, stage, head, 46.0, fade)
 	_star(canvas, stage, head, 46.0, fade * 0.83)
 	if stage.grow(-2.0).has_point(head):
-		canvas.draw_circle(head, 1.7, Color("#fff2cf", fade), true, -1, true)
+		_queue_particle_disc(head, 1.7, Color("#fff2cf", fade))
 
 
 func _paint_comet_ribbon(canvas: CanvasItem, path: Curve2D, tail: float, front: float, fade: float) -> void:
@@ -777,9 +895,9 @@ func _paint_comet_ribbon(canvas: CanvasItem, path: Curve2D, tail: float, front: 
 	if span < 0.25:
 		return
 	var segments := maxi(2, ceili(span / 3.0))
-	var vertices := PackedVector2Array()
-	var colors := PackedColorArray()
-	var indices := PackedInt32Array()
+	_ribbon_vertices.clear()
+	_ribbon_colors.clear()
+	_ribbon_indices.clear()
 	var rails := [-1.0, -0.28, 0.0, 0.28, 1.0]
 	# Adjacent cross sections share vertices. The first collapses to the dim tail tip.
 	for row in segments + 1:
@@ -794,22 +912,26 @@ func _paint_comet_ribbon(canvas: CanvasItem, path: Curve2D, tail: float, front: 
 		var cream := Color("#ffedba", light * 0.93)
 		var rail_colors := [Color(amber, 0.0), amber, cream, amber, Color(amber, 0.0)]
 		for band in rails.size():
-			vertices.append(point + normal * width * float(rails[band]))
-			colors.append(rail_colors[band])
+			_ribbon_vertices.append(point + normal * width * float(rails[band]))
+			_ribbon_colors.append(rail_colors[band])
 		if row == 0:
 			continue
 		for band in rails.size() - 1:
 			var a := (row - 1) * rails.size() + band
 			var b := a + rails.size()
-			indices.append_array([a, b, a + 1, a + 1, b, b + 1])
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = vertices
-	arrays[Mesh.ARRAY_COLOR] = colors
-	arrays[Mesh.ARRAY_INDEX] = indices
-	_comet_mesh.clear_surfaces()
-	_comet_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, Mesh.ARRAY_FLAG_USE_2D_VERTICES)
-	canvas.draw_mesh(_comet_mesh, null)
+			_ribbon_indices.append_array(PackedInt32Array([a, b, a + 1, a + 1, b, b + 1]))
+	var owns_batch := not _particle_batch_active
+	if owns_batch:
+		_begin_particle_batch()
+	var base := _particle_vertices.size()
+	for i in _ribbon_vertices.size():
+		_particle_vertices.append(_ribbon_vertices[i])
+		_particle_colors.append(_ribbon_colors[i])
+		_particle_uvs.append(_particle_white_uv)
+	for index in _ribbon_indices:
+		_particle_indices.append(base + index)
+	if owns_batch:
+		_flush_particle_batch(canvas)
 
 
 func _light_landmarks(canvas: CanvasItem, board: Rect2, marks: Dictionary) -> void:
@@ -846,7 +968,26 @@ func _texture(canvas: CanvasItem, clip: Rect2, key: String, box: Rect2, alpha: f
 	var texture: Texture2D = _textures[key]
 	var visible := box.intersection(clip)
 	var source := Rect2((visible.position - box.position) / box.size * texture.get_size(), visible.size / box.size * texture.get_size())
-	canvas.draw_texture_rect_region(texture, visible, source, Color(1, 1, 1, minf(alpha, 1.0)))
+	var tint := Color(1, 1, 1, minf(alpha, 1.0))
+	if _particle_batch_active and _particle_regions.has(key):
+		_queue_particle_texture(key, visible, source, tint)
+		return
+	canvas.draw_texture_rect_region(texture, visible, source, tint)
+
+
+func _queue_particle_line(a: Vector2, b: Vector2, tint: Color, width: float) -> void:
+	var direction := (b - a).normalized()
+	if direction == Vector2.ZERO:
+		return
+	var edge := direction.orthogonal() * width * 0.5
+	var feather := direction.orthogonal() * minf(0.65, width * 0.5)
+	var clear := Color(tint, 0.0)
+	_particle_triangle(a + edge, b + edge, b - edge, tint)
+	_particle_triangle(a + edge, b - edge, a - edge, tint)
+	_append_particle_triangle(a + edge, b + edge, b + edge + feather, tint, tint, clear)
+	_append_particle_triangle(a + edge, b + edge + feather, a + edge + feather, tint, clear, clear)
+	_append_particle_triangle(a - edge, b - edge - feather, b - edge, tint, clear, tint)
+	_append_particle_triangle(a - edge, a - edge - feather, b - edge - feather, tint, clear, clear)
 
 
 func _clipped_line(canvas: CanvasItem, clip: Rect2, a: Vector2, b: Vector2, tint: Color, width: float) -> void:
@@ -868,4 +1009,9 @@ func _clipped_line(canvas: CanvasItem, clip: Rect2, a: Vector2, b: Vector2, tint
 			high = minf(high, ratio)
 		if low > high:
 			return
-	canvas.draw_line(a + delta * low, a + delta * high, tint, width, true)
+	var start := a + delta * low
+	var end := a + delta * high
+	if _particle_batch_active:
+		_queue_particle_line(start, end, tint, width)
+	else:
+		canvas.draw_multiline(PackedVector2Array([start, end]), tint, width, true)

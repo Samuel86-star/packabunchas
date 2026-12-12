@@ -8,6 +8,7 @@ static var POCKET: Texture2D
 static var CLOTH: Texture2D
 const FONT := preload("res://assets/star-journal.ttf")
 const CanvasText := preload("res://shared/canvas_text.gd")
+const GesturePaint := preload("res://shared/gesture_paint.gd")
 const PIGMENTS := {"A": "#a1d28d", "B": "#f4cc66", "C": "#c8a2d7", "D": "#ed9984",
 	"E": "#92bbdf", "F": "#d99bbb", "G": "#a4be78"}
 const STITCH_INSET := 0.087
@@ -84,8 +85,7 @@ static func begin_wechat_fabric_warm(attempt: RefCounted, keep_current := false,
 		if _fabrics.has(name):
 			reused += 1
 		else:
-			var tile: Array = _partner_manifest[name].tile
-			var bytes := int(tile[0]) * int(tile[1]) * 16
+			var bytes := _atlas_bytes(name)
 			if extra_byte_limit >= 0 and queued_bytes + bytes > extra_byte_limit:
 				continue
 			_partner_queue.append(name)
@@ -94,6 +94,43 @@ static func begin_wechat_fabric_warm(attempt: RefCounted, keep_current := false,
 		_partner_queue.append("face-0.png")
 		_partner_queue.append("face-1.png")
 	return reused + _partner_faces.size()
+
+
+static func begin_wechat_takeoff_warm(next_id: int) -> int:
+	# The export already enumerates every pose. Do not construct a speculative
+	# attempt, consume an attempt ID or read a save before the handoff.
+	_partner_queue.clear()
+	_partner_cursor = 0
+	for name: String in _partner_manifest:
+		if not _fabrics.has(name) and float(next_id) in _partner_manifest[name].levels:
+			_partner_queue.append(name)
+	# A slow decode lengthens every subsequent ignition interval. Start small.
+	_partner_queue.sort_custom(func(a: String, b: String) -> bool:
+		return _atlas_bytes(a) < _atlas_bytes(b))
+	return _partner_queue.size()
+
+
+static func _atlas_bytes(name: String) -> int:
+	var tile: Array = _partner_manifest[name].tile
+	return int(tile[0]) * int(tile[1]) * 16 # Four RGBA8 states, no mipmaps.
+
+
+static func commit_wechat_fabric(id: int, next_id: int) -> int:
+	# At commit both boards are resident. Reuse only already decoded poses
+	# needed again immediately after this board. Never load a future texture here.
+	_partner_queue.clear()
+	_partner_cursor = 0
+	var kept := 0
+	for name: String in _fabrics.keys():
+		var levels: Array = _partner_manifest[name].levels
+		if float(id) in levels:
+			continue
+		var bytes := _atlas_bytes(name)
+		if next_id > 0 and float(next_id) in levels and kept + bytes <= RETURN_CACHE_BYTES:
+			kept += bytes
+		else:
+			_fabrics.erase(name)
+	return kept
 
 
 static func step_wechat_fabric_warm(max_textures: int = 1) -> bool:
@@ -118,12 +155,6 @@ static func step_wechat_fabric_warm(max_textures: int = 1) -> bool:
 			_fabrics[name] = states
 		_partner_cursor += 1
 	return _partner_cursor >= _partner_queue.size()
-
-
-static func warm_wechat_fabric(attempt: RefCounted) -> void:
-	begin_wechat_fabric_warm(attempt)
-	while not step_wechat_fabric_warm(1):
-		pass
 
 
 static func park_wechat_fabric() -> int:
@@ -361,7 +392,7 @@ static func draw_partner(canvas: CanvasItem, origin: Vector2, cells: Array[Vecto
 			dash = minf(dash, 5.0)
 			gap = minf(gap, 3.25)
 		for outline in geometry.outlines:
-			_dashes(canvas, _positioned(outline, origin, cell), Color("#ffe1a0", alpha), width, dash, gap)
+			GesturePaint.draw_dashes(canvas, _positioned(outline, origin, cell), Color("#ffe1a0", alpha), width, dash, gap)
 
 
 static func draw_hint_contour(canvas: CanvasItem, origin: Vector2, cells: Array[Vector2i], cell: float, unit: float) -> void:
@@ -371,7 +402,7 @@ static func draw_hint_contour(canvas: CanvasItem, origin: Vector2, cells: Array[
 		var path := _positioned(_rounded(corners, inset), origin, cell)
 		path.append(path[0])
 		canvas.draw_polyline(path, Color("#275e58"), 4.2 * unit, true)
-		_dashes(canvas, path, Color("#ffedb3"), 1.8 * unit, 4.8 * unit, 3.0 * unit)
+		GesturePaint.draw_dashes(canvas, path, Color("#ffedb3"), 1.8 * unit, 4.8 * unit, 3.0 * unit)
 
 
 
@@ -390,9 +421,9 @@ static func _draw_fabric(canvas: CanvasItem, origin: Vector2, cell: float, geome
 		var offset := Vector2(0, maxf(0.4, cell * 0.014))
 		var dash := maxf(1.0, cell * 0.081)
 		var gap := maxf(0.8, cell * 0.061)
-		_dashes(canvas, _positioned(seam, offset, 1.0), Color("#413325", 0.42 * alpha),
+		GesturePaint.draw_dashes(canvas, _positioned(seam, offset, 1.0), Color("#413325", 0.42 * alpha),
 			maxf(0.9, cell * 0.040), dash, gap)
-		_dashes(canvas, seam, Color("#fff2cf", 0.64 * alpha), maxf(0.55, cell * 0.021), dash, gap)
+		GesturePaint.draw_dashes(canvas, seam, Color("#fff2cf", 0.64 * alpha), maxf(0.55, cell * 0.021), dash, gap)
 	canvas.draw_multiline(_positioned(geometry.fibers_dark, origin, cell), Color("#483c23", 0.10 * alpha), 0.35, true)
 	canvas.draw_multiline(_positioned(geometry.fibers_light, origin, cell), Color("#fffadb", 0.19 * alpha), 0.45, true)
 
@@ -668,27 +699,3 @@ static func _positioned(points: PackedVector2Array, origin: Vector2, cell: float
 	for point in points:
 		result.append(origin + point * cell)
 	return result
-
-
-static func _dashes(canvas: CanvasItem, points: PackedVector2Array, color: Color, width: float,
-		dash: float, gap: float) -> void:
-	var segments := PackedVector2Array()
-	var traveled := 0.0
-	for i in points.size():
-		var a := points[i]
-		var b := points[(i + 1) % points.size()]
-		var length := a.distance_to(b)
-		var at := 0.0
-		while at < length:
-			var phase := fposmod(traveled, dash + gap)
-			var drawing := phase < dash
-			var step := minf(length - at, (dash if drawing else dash + gap) - phase)
-			if step < 0.0001:
-				step = minf(0.0001, length - at)
-			if drawing and length > 0:
-				segments.append(a.lerp(b, at / length))
-				segments.append(a.lerp(b, (at + step) / length))
-			at += step
-			traveled += step
-	if not segments.is_empty():
-		canvas.draw_multiline(segments, color, width, true)

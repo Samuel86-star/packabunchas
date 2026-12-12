@@ -10,6 +10,7 @@ var output := ""
 var failures := []
 var measurements := {}
 var fixed_shell := {}
+var atlas_pixel_checked := false
 var cohort := "正式关卡"
 var host_safe := false
 var safe_bottom := 34.0
@@ -212,6 +213,7 @@ func _budget_feedback() -> void:
 		board._release_stroke(dock)
 		for frame in range(1,7):
 			board._process(.06)
+			board.set_process(false)
 			if reduced_motion and frame != 3:
 				continue
 			await _shot("c05-budget-still" if reduced_motion else "c05-budget-%d" % frame)
@@ -219,6 +221,7 @@ func _budget_feedback() -> void:
 				var center_y: float = board.art.measurements().budget.target.y
 				check(is_equal_approx(resting_y - center_y, 0.0 if reduced_motion else 3.0), "Budget stamp at peak or stationary in reduced motion")
 		board._process(1.45)
+		board.set_process(false)
 		check(board.budget_shortfall() == 0,"Budget stamp clears after the reading interval")
 		if not reduced_motion:
 			await _shot("c05-budget-cleared")
@@ -312,6 +315,25 @@ func _save_failure(label: String) -> void:
 	check(board.get("_returned") and board.attempt.persisted_clear and board.attempt.completion_id == identity,"Return retries same completion")
 
 
+func _check_atlas_pixels() -> void:
+	if atlas_pixel_checked or DisplayServer.get_name() == "headless" or not board.art.dynamic_atlas_ready():
+		return
+	atlas_pixel_checked = true
+	var atlas := board.get("_dynamic_atlas_vp") as SubViewport
+	var image := atlas.get_texture().get_image()
+	check(image != null, "Dynamic atlas exposes rendered pixels")
+	if image == null:
+		return
+	for key in ["cart:a:normal", "gate"]:
+		var region: Rect2 = board.art._dynamic_atlas_regions[key]
+		var opaque := 0
+		for y in range(int(region.position.y), int(region.end.y)):
+			for x in range(int(region.position.x), int(region.end.x)):
+				if image.get_pixel(x, y).a > 0.01:
+					opaque += 1
+		check(opaque > 100, "Dynamic atlas contains rendered %s pixels" % key)
+
+
 func _write_report() -> void:
 	var report := FileAccess.open(output.path_join("measurements.json"),FileAccess.WRITE)
 	report.store_string(JSON.stringify({"host":"Godot 4.7.2 native","logical":[logical.x,logical.y],"hostSafe":host_safe,"safeBottom":safe_bottom,"states":measurements,"failures":failures},"  "))
@@ -320,12 +342,15 @@ func _write_report() -> void:
 	print("Convoy native capture ",logical,": ",failures.size()," failures")
 
 func _shot(label: String) -> void:
+	var was_processing := board.is_processing()
 	board._refresh()
+	board.set_process(was_processing)
 	await process_frame
 	RenderingServer.force_draw(false)
 	RenderingServer.force_sync()
 	var picture := view.get_texture().get_image()
 	check(picture != null and picture.get_size() == logical*2 and picture.save_png(output.path_join(label+".png")) == OK,"Native image "+label)
+	_check_atlas_pixels()
 	var active := []
 	for key in ["Back","Settings","Undo","Hint","Trial","Review0","Review1","Review2","Return","Skip"]:
 		var button: Button = board.target(key)

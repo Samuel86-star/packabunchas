@@ -28,6 +28,7 @@ const SHARED := {
 	"leather": SIGNAL + "leather-base.png",
 	"key": SIGNAL + "leather-tool-disabled.png",
 	"undo": SIGNAL + "tool-undo.png", "hint": SIGNAL + "tool-hint.png",
+	"lantern": "res://assets/packing-play/leather.png",
 	"steam": "res://assets/bridge-play/bridge_steam_puff.png",
 }
 const SIDES := [Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT]
@@ -41,12 +42,49 @@ var _marks: Dictionary = {}
 var _headline: Font
 var _font: FontVariation
 var _placement := Transform2D.IDENTITY
+var _physical_override := Transform2D.IDENTITY
+var _has_physical_override := false
+var _route_light_key: Array = []
+var _route_light_cache: Array = []
+var _cart_rail_paths: Dictionary = {}
+var _rail_geometry_cache: Dictionary = {}
+var _ghost_batch_active := false
+var _ghost_batch_alpha := 0.0
+var _ghost_batch_segments := PackedVector2Array()
+var _ghost_batch_ports := PackedVector2Array()
+var _solid_batch_active := false
+var _solid_batch_alpha := 0.0
+var _solid_batch_power := 0.0
+var _solid_wood_edge := PackedVector2Array()
+var _solid_wood := PackedVector2Array()
+var _solid_highlight := PackedVector2Array()
+var _solid_dark := PackedVector2Array()
+var _solid_flank := PackedVector2Array()
+var _solid_metal := PackedVector2Array()
+var _cell_point_key: Array = []
+var _cell_point_cache: Dictionary = {}
+var _failure_geometry_key: Array = []
+var _failure_cycles: Array = []
+var _failure_barriers: Array = []
+var _dynamic_atlas_viewport: SubViewport
+var _dynamic_atlas_key: Array = []
+var _dynamic_atlas_tiles: Array = []
+var _dynamic_atlas_regions: Dictionary = {}
+var _dynamic_atlas_tile := 0.0
+var _dynamic_atlas_columns := 4
+var _dynamic_atlas_scale := Vector2.ONE
+var _dynamic_atlas_cart_diameter := 0.0
+var _dynamic_atlas_serial := 0
+var _dynamic_atlas_ready := false
+var _pill_style := StyleBoxFlat.new()
 var _foil := GradientTexture1D.new()
 
 
 func _init() -> void:
-	var body := preload("res://assets/star-journal.ttf").duplicate() as FontFile
-	var display := preload("res://assets/storybook-display.ttf").duplicate() as FontFile
+	var body_source := preload("res://assets/star-journal.ttf") as FontFile
+	var display_source := preload("res://assets/storybook-display.ttf") as FontFile
+	var body := body_source if WechatPlatform.is_wechat() else body_source.duplicate() as FontFile
+	var display := display_source if WechatPlatform.is_wechat() else display_source.duplicate() as FontFile
 	for face in [body, display]:
 		face.generate_mipmaps = false
 		face.oversampling = 1.0
@@ -85,10 +123,131 @@ func image(c: CanvasItem, key: String, box: Rect2, alpha := 1.0, color := Color.
 			c.draw_texture_rect_region(tex, box, region, color)
 
 
+func _dynamic_atlas_fixture_key(fixture: Dictionary) -> String:
+	var inputs: Array = fixture.inputs.duplicate()
+	inputs.sort()
+	return "+".join(PackedStringArray(inputs)) + ">" + str(fixture.output)
+
+
+func dynamic_atlas_serial() -> int:
+	return _dynamic_atlas_serial
+
+
+func dynamic_atlas_ready() -> bool:
+	return _dynamic_atlas_ready
+
+
+func complete_dynamic_atlas() -> void:
+	if _dynamic_atlas_viewport != null:
+		_dynamic_atlas_ready = true
+
+
+func invalidate_dynamic_atlas() -> void:
+	_dynamic_atlas_ready = false
+	_dynamic_atlas_viewport = null
+	_dynamic_atlas_key.clear()
+	_dynamic_atlas_tiles.clear()
+	_dynamic_atlas_regions.clear()
+	_rail_geometry_cache.clear()
+	_ghost_batch_active = false
+	_ghost_batch_segments.clear()
+	_ghost_batch_ports.clear()
+	_solid_batch_active = false
+	_solid_wood_edge.clear()
+	_solid_wood.clear()
+	_solid_highlight.clear()
+	_solid_dark.clear()
+	_solid_flank.clear()
+	_solid_metal.clear()
+	_dynamic_atlas_serial += 1
+
+
+func prepare_dynamic_atlas(b: Control, viewport: SubViewport, physical_scale: Vector2) -> void:
+	var cell := float(b.layout.cell)
+	var fixtures: Dictionary = {}
+	for fixture: Dictionary in b.attempt.level.junctions.values():
+		fixtures[_dynamic_atlas_fixture_key(fixture)] = fixture
+	var fixture_keys := fixtures.keys()
+	fixture_keys.sort()
+	var cart_ids: Array = []
+	for ship: Dictionary in b.attempt.level.ships:
+		if str(ship.id) not in cart_ids:
+			cart_ids.append(str(ship.id))
+	cart_ids.sort()
+	var key := ["minimal-v1", cell, physical_scale, fixture_keys, cart_ids]
+	if _dynamic_atlas_viewport == viewport and _dynamic_atlas_key == key:
+		return
+	_dynamic_atlas_viewport = viewport
+	_dynamic_atlas_key = key
+	_dynamic_atlas_ready = false
+	_dynamic_atlas_tiles.clear()
+	_dynamic_atlas_regions.clear()
+	_dynamic_atlas_tile = cell + 8.0
+	_dynamic_atlas_cart_diameter = cell * 0.93
+	for id in cart_ids:
+		_dynamic_atlas_tiles.append({"kind": "cart", "key": "cart:%s:normal" % id, "id": id, "state": "normal"})
+	for fixture_key: String in fixtures:
+		for part in ["base", "icon"]:
+			_dynamic_atlas_tiles.append({"kind": "junction_" + part,
+				"key": "junction:%s:%s" % [fixture_key, part], "fixture": fixtures[fixture_key]})
+	_dynamic_atlas_tiles.append({"kind": "gate", "key": "gate"})
+	var columns := mini(4, maxi(1, _dynamic_atlas_tiles.size()))
+	_dynamic_atlas_columns = columns
+	var rows := maxi(1, ceili(_dynamic_atlas_tiles.size() / float(columns)))
+	var tile_pixels := Vector2i(maxi(1, ceili(_dynamic_atlas_tile * physical_scale.x)),
+		maxi(1, ceili(_dynamic_atlas_tile * physical_scale.y)))
+	for index in _dynamic_atlas_tiles.size():
+		var column := index % columns
+		var row := index / columns
+		_dynamic_atlas_regions[_dynamic_atlas_tiles[index].key] = Rect2(
+			Vector2(column * tile_pixels.x, row * tile_pixels.y), Vector2(tile_pixels))
+	viewport.size = Vector2i(columns * tile_pixels.x, rows * tile_pixels.y)
+	_dynamic_atlas_scale = Vector2(tile_pixels) / _dynamic_atlas_tile
+	viewport.canvas_transform = Transform2D(0.0, _dynamic_atlas_scale, 0.0, Vector2.ZERO)
+	b._dynamic_atlas_layer.size = Vector2(columns * _dynamic_atlas_tile, rows * _dynamic_atlas_tile)
+	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	b._dynamic_atlas_layer.queue_redraw()
+	_dynamic_atlas_serial += 1
+	b._queue_local_cache_disable("dynamic_atlas", _dynamic_atlas_serial, viewport, b._board_static_view)
+
+
+func paint_dynamic_atlas(c: CanvasItem, b: Control) -> void:
+	_placement = Transform2D.IDENTITY
+	_physical_override = Transform2D(0.0, _dynamic_atlas_scale, 0.0, Vector2.ZERO)
+	_has_physical_override = true
+	var cell := _dynamic_atlas_cart_diameter / 0.93
+	for index in _dynamic_atlas_tiles.size():
+		var tile: Dictionary = _dynamic_atlas_tiles[index]
+		var at := Vector2(index % _dynamic_atlas_columns, index / _dynamic_atlas_columns) * _dynamic_atlas_tile + Vector2.ONE * _dynamic_atlas_tile * 0.5
+		_placement = Transform2D.IDENTITY
+		c.draw_set_transform_matrix(_placement)
+		match tile.kind:
+			"cart":
+				_cart_direct(c, tile.id, at, _dynamic_atlas_cart_diameter,
+					tile.state == "happy", 1.0, 6.0, 1.0 if tile.state == "oops" else 0.0)
+			"junction_base":
+				_junction_rails(c, at, tile.fixture, cell, 0.0)
+			"junction_icon":
+				_junction_icon(c, at, tile.fixture, cell)
+			"gate":
+				_gate_direct(c, at, cell, false, 0.0, 0.0, true)
+	_placement = Transform2D.IDENTITY
+	_has_physical_override = false
+	c.draw_set_transform_matrix(_placement)
+
+
+func _dynamic_atlas_draw(c: CanvasItem, key: String, at: Vector2, alpha := 1.0, icon_scale := 1.0) -> void:
+	if not _dynamic_atlas_ready or not _dynamic_atlas_regions.has(key) or alpha <= 0.0:
+		return
+	var side := _dynamic_atlas_tile * icon_scale
+	c.draw_texture_rect_region(_dynamic_atlas_viewport.get_texture(), _box(at, side, side),
+		_dynamic_atlas_regions[key], Color(1.0, 1.0, 1.0, alpha))
+
+
 func measure(c: CanvasItem, copy: String, point_size: float, center: Vector2, face: Font = null) -> Dictionary:
 	if face == null:
 		face = _font
-	var device := Text.physical_transform(c)
+	var device := _physical_override if _has_physical_override else Text.physical_transform(c)
 	var sampling := maxf(1.0, 2.0 / device.get_scale().abs().x)
 	var raster := Transform2D.IDENTITY.scaled(Vector2.ONE * sampling) * device
 	var physical := raster * _placement
@@ -161,12 +320,11 @@ func _tone(color: Color, alpha: float) -> Color:
 
 
 func _pill(c: CanvasItem, rect: Rect2, fill: Color, edge: Color, radius: int, width := 1) -> void:
-	var skin := StyleBoxFlat.new()
-	skin.bg_color = fill
-	skin.border_color = edge
-	skin.set_border_width_all(width)
-	skin.set_corner_radius_all(radius)
-	c.draw_style_box(skin, rect)
+	_pill_style.bg_color = fill
+	_pill_style.border_color = edge
+	_pill_style.set_border_width_all(width)
+	_pill_style.set_corner_radius_all(radius)
+	c.draw_style_box(_pill_style, rect)
 
 
 func _paper_face(c: CanvasItem, card: Rect2, alpha: float) -> void:
@@ -203,6 +361,30 @@ func _tool_skin(c: CanvasItem, box: Rect2, muted: bool, down: bool, alpha: float
 		_pill(c, box.grow(-4), _tone(Color("#777166"), alpha * .48), Color.TRANSPARENT, 8, 0)
 
 
+func hint_lamp_center(b: Control) -> Vector2:
+	var core: Rect2 = b.target("Hint")._core
+	var size := 15.0 if b.layout.compact else 16.0
+	var width := _text_width(b._footer_layer, "提示", size)
+	return core.get_center() - Vector2((width + 4.0) * 0.5, 0)
+
+
+func hint_label_rect(b: Control) -> Rect2:
+	var core: Rect2 = b.target("Hint")._core
+	var size := 15.0 if b.layout.compact else 16.0
+	var symbol := 15.0 if b.layout.compact else 17.0
+	var center := core.get_center() + Vector2((symbol + 4.0) * 0.5, 0)
+	var run := measure(b._footer_layer, "提示", size, center)
+	var logical: Vector2 = run.ink.size / run.physical.get_scale().abs()
+	return Rect2(center + run.delta - logical * 0.5, logical)
+
+
+func lantern(c: CanvasItem, at: Vector2, tint: Color, compact: bool) -> void:
+	var extent := Vector2(13.5, 16.5) if compact else Vector2(17, 20)
+	var tex := texture("lantern")
+	if tex != null:
+		c.draw_texture_rect_region(tex, Rect2(at - extent * 0.5, extent), Rect2(224, 240, 64, 91), tint)
+
+
 func background(c: CanvasItem, b: Control) -> void:
 	var rect := Rect2(Vector2.ZERO, b.layout.view)
 	var tex := texture("convoy_yard_workshop")
@@ -211,6 +393,14 @@ func background(c: CanvasItem, b: Control) -> void:
 		return
 	var source := Rect2(0, 278, 1440, 2560) if b.layout.compact else Rect2(0, 0, 1440, 3116)
 	c.draw_texture_rect_region(tex, rect, Backdrop.region(source, tex))
+
+
+func background_effects(c: CanvasItem, b: Control) -> void:
+	var rect := Rect2(Vector2.ZERO, b.layout.view)
+	var tex := texture("convoy_yard_workshop")
+	if tex == null:
+		return
+	var source := Rect2(0, 278, 1440, 2560) if b.layout.compact else Rect2(0, 0, 1440, 3116)
 	var energy: float = b.motion.electrify()
 	var water := texture("convoy_water_shimmer")
 	var lamp := texture("convoy_lantern_glow")
@@ -263,8 +453,14 @@ func _well(c: CanvasItem, b: Control) -> void:
 
 
 func _screen_point(b: Control, key: String) -> Vector2:
-	var pair := key.split(",")
-	return b.cell_center(Vector2i(pair[0].to_int(), pair[1].to_int()))
+	var layout_key := [b.layout.grid, b.layout.cell]
+	if _cell_point_key != layout_key:
+		_cell_point_key = layout_key
+		_cell_point_cache.clear()
+	if not _cell_point_cache.has(key):
+		var pair := key.split(",", true, 2)
+		_cell_point_cache[key] = b.cell_center(Vector2i(pair[0].to_int(), pair[1].to_int()))
+	return _cell_point_cache[key]
 
 
 func _rail_path(center: Vector2, dirs: Array[Vector2], extent: float, offset: float) -> PackedVector2Array:
@@ -285,56 +481,179 @@ func _rail_path(center: Vector2, dirs: Array[Vector2], extent: float, offset: fl
 
 func _rails(c: CanvasItem, at: Vector2, dirs: Array[Vector2], cell: float, fixed: bool,
 		ghost: bool, power: float, alpha := 1.0) -> void:
+	var mask := 0
+	for dir in dirs:
+		mask |= 1 << SIDES.find(dir)
+	_rails_mask(c, at, mask, cell, fixed, ghost, power, alpha)
+
+
+func _rail_geometry(cell: float, mask: int) -> Dictionary:
+	if not _rail_geometry_cache.has(cell):
+		_rail_geometry_cache[cell] = {}
+	var by_mask: Dictionary = _rail_geometry_cache[cell]
+	if by_mask.has(mask):
+		return by_mask[mask]
+	var dirs := _sides(mask)
 	if dirs.is_empty():
-		return
+		return {}
 	var half := cell / 2.0
 	var gauge := cell * 0.082
-	var path := _rail_path(at, dirs, half, 0.0)
+	var center := _rail_path(Vector2.ZERO, dirs, half, 0.0)
+	var rails: Array = [_rail_path(Vector2.ZERO, dirs, half, -gauge),
+		_rail_path(Vector2.ZERO, dirs, half, gauge)]
+	var wood_edge := PackedVector2Array()
+	var wood := PackedVector2Array()
+	var highlight := PackedVector2Array()
+	var dots := PackedVector2Array()
+	var length := center[0].distance_to(center[-1]) if center.size() == 2 else PI * half / 2.0
+	var count := maxi(1, roundi(length / (cell * 0.25)))
+	for i in count:
+		var fraction := (float(i) + 0.5) / count
+		var p: Vector2
+		var tangent: Vector2
+		if dirs.size() == 2 and dirs[0] != -dirs[1]:
+			var angle := fraction * PI / 2.0
+			var radial := dirs[1] * cos(angle) + dirs[0] * sin(angle)
+			p = (dirs[0] + dirs[1] - radial) * half
+			tangent = dirs[1] * sin(angle) - dirs[0] * cos(angle)
+		else:
+			p = center[0].lerp(center[-1], fraction)
+			tangent = (center[-1] - center[0]).normalized()
+		var normal := tangent.orthogonal()
+		var left := p - normal * gauge * 1.28
+		var right := p + normal * gauge * 1.28
+		wood_edge.append(left + tangent * 0.55)
+		wood_edge.append(right + tangent * 0.55)
+		wood.append(left)
+		wood.append(right)
+		highlight.append(left - tangent * 0.63)
+		highlight.append(right - tangent * 0.63)
+		dots.append(p + normal * gauge * 1.17)
+		dots.append(p - normal * gauge * 1.17)
+	var dashes := PackedVector2Array()
+	for rail: PackedVector2Array in rails:
+		dashes.append_array(_dashed_segments(rail))
+	var ports := PackedVector2Array()
+	for dir in dirs:
+		ports.append(dir * (half - 1.0))
+	var result := {"center": center, "rails": rails, "wood_edge": wood_edge,
+		"wood": wood, "highlight": highlight, "dots": dots, "dashes": dashes, "ports": ports}
+	by_mask[mask] = result
+	return result
+
+
+func _begin_ghost_batch(alpha: float) -> void:
+	_ghost_batch_active = true
+	_ghost_batch_alpha = alpha
+	_ghost_batch_segments.clear()
+	_ghost_batch_ports.clear()
+
+
+func _flush_ghost_batch(c: CanvasItem) -> void:
+	_ghost_batch_active = false
+	if not _ghost_batch_segments.is_empty():
+		c.draw_multiline(_ghost_batch_segments, _tone(Color("#c8edf1"), _ghost_batch_alpha * 0.88), 1.5, true)
+	for port: Vector2 in _ghost_batch_ports:
+		c.draw_circle(port, 1.35, _tone(CREAM, _ghost_batch_alpha), true, -1, true)
+
+
+func _append_translated(target: PackedVector2Array, source: PackedVector2Array, at: Vector2) -> void:
+	for point in source:
+		target.append(point + at)
+
+
+func _append_polyline(target: PackedVector2Array, source: PackedVector2Array, at: Vector2) -> void:
+	for index in range(source.size() - 1):
+		target.append(source[index] + at)
+		target.append(source[index + 1] + at)
+
+
+func _begin_solid_batch(alpha: float, power: float) -> void:
+	_solid_batch_active = true
+	_solid_batch_alpha = alpha
+	_solid_batch_power = power
+	_solid_wood_edge.clear()
+	_solid_wood.clear()
+	_solid_highlight.clear()
+	_solid_dark.clear()
+	_solid_flank.clear()
+	_solid_metal.clear()
+
+
+func _flush_solid_batch(c: CanvasItem) -> void:
+	_solid_batch_active = false
+	var alpha := _solid_batch_alpha
+	var wood := Color("#829ea2")
+	if not _solid_wood_edge.is_empty():
+		c.draw_multiline(_solid_wood_edge, _tone(Color("#405a60"), alpha), 3.5, true)
+	if not _solid_wood.is_empty():
+		c.draw_multiline(_solid_wood, _tone(wood, alpha), 2.6, true)
+	if not _solid_highlight.is_empty():
+		c.draw_multiline(_solid_highlight, _tone(wood.lightened(0.22), alpha), 0.58, true)
+	var flank := Color("#5e817f")
+	if not _solid_dark.is_empty():
+		c.draw_multiline(_solid_dark, _tone(flank.darkened(0.3), alpha), 3.8, true)
+	if not _solid_flank.is_empty():
+		c.draw_multiline(_solid_flank, _tone(flank, alpha), 2.65, true)
+	if not _solid_metal.is_empty():
+		c.draw_multiline(_solid_metal, _tone(Color("#deebe7").lerp(Color("#f2c578"), _solid_batch_power), alpha), 1.25, true)
+
+
+func _rails_mask(c: CanvasItem, at: Vector2, mask: int, cell: float, fixed: bool,
+		ghost: bool, power: float, alpha := 1.0) -> void:
+	if mask == 0 or alpha <= 0.0:
+		return
+	var geometry := _rail_geometry(cell, mask)
+	if geometry.is_empty():
+		return
+	if not ghost and not fixed and _solid_batch_active:
+		_append_translated(_solid_wood_edge, geometry.wood_edge, at)
+		_append_translated(_solid_wood, geometry.wood, at)
+		_append_translated(_solid_highlight, geometry.highlight, at)
+		for rail: PackedVector2Array in geometry.rails:
+			_append_polyline(_solid_dark, rail, at)
+			_append_polyline(_solid_flank, rail, at)
+			_append_polyline(_solid_metal, rail, at)
+		return
+	if ghost and _ghost_batch_active:
+		for point: Vector2 in geometry.dashes:
+			_ghost_batch_segments.append(point + at)
+		for port: Vector2 in geometry.ports:
+			_ghost_batch_ports.append(port + at)
+		return
+	var parent_placement := _placement
+	_placement *= Transform2D(0.0, at)
+	c.draw_set_transform_matrix(_placement)
 	var wood := Color("#aa8054") if fixed else Color("#829ea2")
 	var wood_edge := Color("#573d30") if fixed else Color("#405a60")
 	var metal := Color("#dba064") if fixed else Color("#deebe7")
 	var flank := Color("#7b4d2c") if fixed else Color("#5e817f")
 	if not ghost:
-		var length := (path[0].distance_to(path[-1]) if path.size() == 2 else PI * half / 2.0)
-		var count := maxi(1, roundi(length / (cell * 0.25)))
-		for i in count:
-			var fraction := (float(i) + 0.5) / count
-			var p: Vector2
-			var tangent: Vector2
-			if dirs.size() == 2 and dirs[0] != -dirs[1]:
-				var angle := fraction * PI / 2.0
-				var radial := dirs[1] * cos(angle) + dirs[0] * sin(angle)
-				p = at + (dirs[0] + dirs[1] - radial) * half
-				tangent = dirs[1] * sin(angle) - dirs[0] * cos(angle)
-			else:
-				p = path[0].lerp(path[-1], fraction)
-				tangent = (path[-1] - path[0]).normalized()
-			var normal := tangent.orthogonal()
-			var left := p - normal * gauge * 1.28
-			var right := p + normal * gauge * 1.28
-			c.draw_line(left + tangent * 0.55, right + tangent * 0.55, _tone(wood_edge, alpha), 3.5, true)
-			c.draw_line(left, right, _tone(wood, alpha), 2.6, true)
-			c.draw_line(left - tangent * 0.63, right - tangent * 0.63, _tone(wood.lightened(0.22), alpha), 0.58, true)
-			if fixed:
-				for dot in [p + normal * gauge * 1.17, p - normal * gauge * 1.17]:
-					c.draw_circle(dot, 0.55, _tone(metal, alpha), true, -1, true)
-	for side in [-1.0, 1.0]:
-		var rail := _rail_path(at, dirs, half, gauge * side)
-		if ghost:
-			_dashed_rail(c, rail, _tone(Color("#c8edf1"), alpha * 0.88))
-		else:
+		c.draw_multiline(geometry.wood_edge, _tone(wood_edge, alpha), 3.5, true)
+		c.draw_multiline(geometry.wood, _tone(wood, alpha), 2.6, true)
+		c.draw_multiline(geometry.highlight, _tone(wood.lightened(0.22), alpha), 0.58, true)
+		if fixed:
+			for dot: Vector2 in geometry.dots:
+				c.draw_circle(dot, 0.55, _tone(metal, alpha), true, -1, true)
+	if ghost:
+		c.draw_multiline(geometry.dashes, _tone(Color("#c8edf1"), alpha * 0.88), 1.5, true)
+	else:
+		for rail: PackedVector2Array in geometry.rails:
 			c.draw_polyline(rail, _tone(flank.darkened(0.3), alpha), 3.8, true)
 			c.draw_polyline(rail, _tone(flank, alpha), 2.65, true)
 			c.draw_polyline(rail, _tone(metal.lerp(Color("#f2c578"), power), alpha), 1.25, true)
 	if ghost:
-		for dir in dirs:
-			c.draw_circle(at + dir * (half - 1.0), 1.35, _tone(CREAM, alpha), true, -1, true)
+		for port: Vector2 in geometry.ports:
+			c.draw_circle(port, 1.35, _tone(CREAM, alpha), true, -1, true)
+	_placement = parent_placement
+	c.draw_set_transform_matrix(_placement)
 
 
-func _dashed_rail(c: CanvasItem, points: PackedVector2Array, color: Color) -> void:
+func _dashed_segments(points: PackedVector2Array) -> PackedVector2Array:
 	const INK_LENGTH := 3.3
 	const PERIOD := 5.8
 	var distance := 0.0
+	var segments := PackedVector2Array()
 	for i in range(points.size() - 1):
 		var length := points[i].distance_to(points[i+1])
 		var consumed := 0.0
@@ -345,10 +664,17 @@ func _dashed_rail(c: CanvasItem, points: PackedVector2Array, color: Color) -> vo
 			if step < .001:
 				step = minf(.001, length - consumed)
 			if visible:
-				c.draw_line(points[i].lerp(points[i+1], consumed / length),
-					points[i].lerp(points[i+1], (consumed + step) / length), color, 1.5, true)
+				segments.append(points[i].lerp(points[i+1], consumed / length))
+				segments.append(points[i].lerp(points[i+1], (consumed + step) / length))
 			consumed += step
 		distance += length
+	return segments
+
+
+func _dashed_rail(c: CanvasItem, points: PackedVector2Array, color: Color) -> void:
+	var segments := _dashed_segments(points)
+	if not segments.is_empty():
+		c.draw_multiline(segments, color, 1.5, true)
 
 
 func _sides(mask: int) -> Array[Vector2]:
@@ -360,16 +686,23 @@ func _sides(mask: int) -> Array[Vector2]:
 
 
 func cart_on_rail(at: Vector2, cell: float, mask: int, edge := Vector2.ZERO, toward := 0.0) -> Vector2:
-	var directions := _sides(mask)
-	if directions.size() < 2:
+	if not _cart_rail_paths.has(mask):
+		var directions := _sides(mask)
+		if directions.size() < 2:
+			_cart_rail_paths[mask] = {"first": Vector2.ZERO, "path": PackedVector2Array()}
+		else:
+			_cart_rail_paths[mask] = {"first": directions[0],
+				"path": _rail_path(Vector2.ZERO, directions, 0.5, 0.0)}
+	var cached: Dictionary = _cart_rail_paths[mask]
+	var rail: PackedVector2Array = cached.path
+	if rail.is_empty():
 		return at + edge * cell * 0.5 * toward
-	var rail := _rail_path(at, directions, cell * 0.5, 0.0)
 	var timeline := 0.5
 	if edge != Vector2.ZERO:
-		timeline = lerpf(0.5, 0.0 if directions[0] == edge else 1.0, toward)
+		timeline = lerpf(0.5, 0.0 if cached.first == edge else 1.0, toward)
 	var sample := (rail.size() - 1) * timeline
 	var index := mini(floori(sample), rail.size() - 2)
-	return rail[index].lerp(rail[index+1], sample - index)
+	return at + rail[index].lerp(rail[index+1], sample - index) * cell
 
 
 func _arrow(c: CanvasItem, from: Vector2, to: Vector2, color: Color, width := 1.7) -> void:
@@ -380,11 +713,27 @@ func _arrow(c: CanvasItem, from: Vector2, to: Vector2, color: Color, width := 1.
 
 
 func _junction(c: CanvasItem, at: Vector2, fixture: Dictionary, cell: float, power: float, icon_scale := 1.0) -> void:
+	if _dynamic_atlas_ready:
+		var key := _dynamic_atlas_fixture_key(fixture)
+		# Base and icon share one atlas and retain the original rail/icon order.
+		# Only the icon takes the intro scale; full needs no duplicate tile.
+		_dynamic_atlas_draw(c, "junction:%s:base" % key, at)
+		_dynamic_atlas_draw(c, "junction:%s:icon" % key, at, 1.0, icon_scale)
+		return
+	_junction_direct(c, at, fixture, cell, power, icon_scale)
+
+
+func _junction_direct(c: CanvasItem, at: Vector2, fixture: Dictionary, cell: float, power: float, icon_scale := 1.0) -> void:
+	_junction_rails(c, at, fixture, cell, power)
+	_junction_icon(c, at, fixture, cell * icon_scale)
+
+
+func _junction_rails(c: CanvasItem, at: Vector2, fixture: Dictionary, cell: float, power: float) -> void:
 	for port in fixture.inputs + [fixture.output]:
-		var dirs: Array[Vector2] = [PORTS[port]]
-		_rails(c, at, dirs, cell, true, false, power)
-	# Rails retain their exact endpoints while the junction symbol settles in place.
-	cell *= icon_scale
+		_rails_mask(c, at, 1 << SIDES.find(PORTS[port]), cell, true, false, power)
+
+
+func _junction_icon(c: CanvasItem, at: Vector2, fixture: Dictionary, cell: float) -> void:
 	c.draw_circle(at,cell*.148,Color("#755331"),true,-1,true)
 	c.draw_circle(at,cell*.113,Color("#d1ac74"),true,-1,true)
 	c.draw_circle(at,cell*.045,Color("#88673d"),true,-1,true)
@@ -401,7 +750,7 @@ func _junction(c: CanvasItem, at: Vector2, fixture: Dictionary, cell: float, pow
 		c.draw_polyline(points, Color("#dfbc79") if outgoing else Color("#573e2a"),cell*.042,true)
 
 
-func _stop(c: CanvasItem, at: Vector2, mask: int, cell: float, pulse: float, badge_only := false) -> void:
+func _stop(c: CanvasItem, at: Vector2, mask: int, cell: float, pulse: float, badge_only := false, base_only := false) -> void:
 	# A small wooden platform bench beside the existing warm copper straight rail.
 	# Geometry stays readable in a 44px cell, without covering either rail port.
 	var along := Vector2.RIGHT if mask == 10 else Vector2.DOWN
@@ -415,6 +764,8 @@ func _stop(c: CanvasItem, at: Vector2, mask: int, cell: float, pulse: float, bad
 			var center: Vector2 = seat + side * cell * slat
 			c.draw_line(center - along * cell * .22, center + along * cell * .22, Color("#553a29"), cell * .075, true)
 			c.draw_line(center - along * cell * .21, center + along * cell * .21, Color("#b78651"), cell * .045, true)
+	if base_only:
+		return
 	var plaque := at + side * cell * .32 + along * cell * .30
 	c.draw_circle(plaque + Vector2(0, .7), cell * .123, Color("#513b2a"), true, -1, true)
 	c.draw_circle(plaque, cell * .105, Color("#b78047").lerp(Color("#e3c38c"), pulse), true, -1, true)
@@ -428,6 +779,29 @@ func _box(at: Vector2, width: float, height: float) -> Rect2:
 
 
 func _cart(c: CanvasItem, id: String, at: Vector2, diameter: float, happy := false, opacity := 1.0, min_number_size := 6.0, oops := 0.0, tilt := 0.0) -> void:
+	var base_key := "cart:%s:%s" % [id, "happy" if happy else "normal"]
+	var oops_key := "cart:%s:oops" % id
+	var use_atlas := _dynamic_atlas_ready and is_equal_approx(diameter, _dynamic_atlas_cart_diameter) and is_equal_approx(min_number_size, 6.0)
+	if use_atlas:
+		use_atlas = (oops >= 1.0 or _dynamic_atlas_regions.has(base_key)) and (oops <= 0.0 or _dynamic_atlas_regions.has(oops_key))
+	if use_atlas:
+		var parent_placement := _placement
+		if not is_zero_approx(tilt):
+			_placement = _placement * Transform2D(tilt, at) * Transform2D(0.0, -at)
+			c.draw_set_transform_matrix(_placement)
+		if oops < 1.0:
+			_dynamic_atlas_draw(c, base_key, at, opacity)
+		if oops > 0.0:
+			_dynamic_atlas_draw(c, oops_key, at, opacity * oops)
+		_placement = parent_placement
+		c.draw_set_transform_matrix(_placement)
+		return
+	# Happy/oops are intentionally absent from the entry atlas. Their first real
+	# state uses the unchanged sprite and glyph path, so no blank tile can appear.
+	_cart_direct(c, id, at, diameter, happy, opacity, min_number_size, oops, tilt)
+
+
+func _cart_direct(c: CanvasItem, id: String, at: Vector2, diameter: float, happy := false, opacity := 1.0, min_number_size := 6.0, oops := 0.0, tilt := 0.0) -> void:
 	var parent_placement := _placement
 	# Sprite and its live number share one body pivot, including the return journey.
 	if not is_zero_approx(tilt):
@@ -453,57 +827,113 @@ func _cart(c: CanvasItem, id: String, at: Vector2, diameter: float, happy := fal
 	c.draw_set_transform_matrix(_placement)
 
 
+func _begin_board_paint(c: CanvasItem, b: Control) -> void:
+	# The stage transform scales cached glyphs without changing their raster size.
+	# Measuring against the public frame excludes that transform from FontFile pixels.
+	_physical_override = Text.physical_transform(b._canvas)
+	_has_physical_override = true
+	_placement = Transform2D.IDENTITY
+	c.draw_set_transform_matrix(_placement)
+
+
+func _end_board_paint(c: CanvasItem) -> void:
+	_placement = Transform2D.IDENTITY
+	_has_physical_override = false
+	c.draw_set_transform_matrix(_placement)
+
+
 func board(c: CanvasItem, b: Control) -> void:
+	board_static(c, b)
+	board_dynamic(c, b)
+
+
+func board_static(c: CanvasItem, b: Control) -> void:
+	_begin_board_paint(c, b)
+	_well(c, b)
+	var cell: float = b.layout.cell
+	var tracks: Dictionary = b.view_tracks()
+	# Ceremony power is zero for every fixed/stable rail: early ceremony explicitly
+	# clears it, and electrify() has returned to zero when the later zoom starts.
+	for k in b.attempt.level.fixed:
+		if b.attempt.level.get("stops", {}).has(k):
+			continue
+		_rails_mask(c, _screen_point(b, k), int(b.attempt.level.fixed[k]), cell, true, false, 0.0)
+	for k in b.attempt.level.get("stops", {}):
+		var mask: int = b.attempt.level.stops[k]
+		var at := _screen_point(b, k)
+		_rails_mask(c, at, mask, cell, true, false, 0.0)
+		_stop(c, at, mask, cell, 0.0, false, true)
+	if b.track_feedback <= 0.0:
+		for k in tracks:
+			_rails_mask(c, _screen_point(b, k), int(tracks[k]), cell, false, false, 0.0)
+		_join_rail_ends(c, b, tracks, cell)
+	else:
+		for k in tracks:
+			if not b._changed_track_keys.has(k):
+				_rails_mask(c, _screen_point(b, k), int(tracks[k]), cell, false, false, 0.0)
+		_join_rail_ends(c, b, tracks, cell, b._changed_track_keys, {}, 1.0, true)
+	for v in b.attempt.level.blocks:
+		var at: Vector2 = b.cell_center(Vector2i(int(v[0]), int(v[1])))
+		image(c, "convoy_crate", _box(at, cell * 0.87, cell * 0.87))
+	var settled_fixtures: bool = b.phase == "result" and not b.motion.playing
+	if settled_fixtures:
+		if not _marks.has("intro-fixtures"):
+			_marks["intro-fixtures"] = {"scale": 1.0, "junctions": {}}
+		for k in b.attempt.level.junctions:
+			var at := _screen_point(b, k)
+			_marks["intro-fixtures"].junctions[k] = at
+			_junction(c, at, b.attempt.level.junctions[k], cell, 0.0)
+	var exit: Vector2 = b.cell_center(Vector2i(int(b.attempt.level.exit.x), int(b.attempt.level.exit.y)))
+	var gate_center := exit - Vector2(0, cell * 0.045)
+	if not _marks.has("intro-fixtures"):
+		_marks["intro-fixtures"] = {"scale": 1.0, "junctions": {}}
+	_marks["intro-fixtures"].exit = gate_center
+	if settled_fixtures:
+		_gate(c, exit, cell, b.attempt.completed, 0.0, 0.0, true)
+		_start_flags(c, b)
+	_end_board_paint(c)
+
+
+func board_dynamic(c: CanvasItem, b: Control) -> void:
+	_begin_board_paint(c, b)
 	_marks.erase("dizzy-stars")
 	var opening := intro_pose(b.intro_elapsed)
 	var fixture_scale: float = opening.fixture_scale
 	_marks["intro-fixtures"] = {"scale":fixture_scale,"junctions":{}}
 	_marks["intro-carts"] = {}
 	_marks["stops"] = {}
-	var scale: float = b.motion.board_scale()
-	var center: Vector2 = b.layout.well.get_center()
-	_placement = Transform2D(0.0, Vector2.ONE * scale, 0.0, center * (1.0 - scale) + Vector2(0, b.motion.board_lift()) + b.motion.shake_offset())
-	c.draw_set_transform_matrix(_placement)
-	_well(c, b)
 	var cell: float = b.layout.cell
 	var tracks: Dictionary = b.view_tracks()
-	var energy: float = b.motion.electrify()
-	var power: float = energy
-	if b.motion.playing and b.motion.time < 0.65:
-		power = 0.0
-	for k in b.attempt.level.fixed:
-		if b.attempt.level.get("stops", {}).has(k):
-			continue
-		_rails(c, _screen_point(b, k), _sides(int(b.attempt.level.fixed[k])), cell, true, false, power)
-	for k in b.attempt.level.get("stops", {}):
-		var mask: int = b.attempt.level.stops[k]
-		var at := _screen_point(b, k)
-		_rails(c, at, _sides(mask), cell, true, false, power)
-		_stop(c, at, mask, cell, b.stop_pulse(k))
-		_marks["stops"][k] = {"at": at, "mask": mask, "cell": cell, "waiting": b.stop_waiting(k), "pulse": b.stop_pulse(k)}
-	var transition: float = (1.0 - b.track_feedback) * 0.18
-	for k in tracks:
-		var changed: bool = b.track_feedback > 0.0 and int(tracks[k]) != int(b.track_before.get(k, 0))
-		var solid := 1.0
-		if changed:
-			solid = 1.0 - pow(1.0 - clampf(transition / 0.13, 0.0, 1.0), 3)
-			_rails(c, _screen_point(b, k), _sides(int(tracks[k])), cell, false, true, 0.0, (1.0-solid)*0.55)
-		_rails(c, _screen_point(b, k), _sides(int(tracks[k])), cell, false, false,
-			maxf(power, 0.36 * b.track_feedback if changed else 0.0), solid)
 	if b.track_feedback > 0.0:
+		var transition: float = (1.0 - b.track_feedback) * 0.18
+		var solid := 1.0 - pow(1.0 - clampf(transition / 0.13, 0.0, 1.0), 3)
+		_begin_ghost_batch((1.0-solid)*0.55)
+		for k in tracks:
+			if b._changed_track_keys.has(k):
+				_rails_mask(c, _screen_point(b, k), int(tracks[k]), cell, false, true, 0.0, (1.0-solid)*0.55)
+		_flush_ghost_batch(c)
+		_begin_solid_batch(solid, 0.36 * b.track_feedback)
+		for k in tracks:
+			if b._changed_track_keys.has(k):
+				_rails_mask(c, _screen_point(b, k), int(tracks[k]), cell, false, false,
+					0.36 * b.track_feedback, solid)
+		_flush_solid_batch(c)
+		_begin_solid_batch(1.0 - smoothstep(0.0, 0.12, transition), 0.0)
 		for k in b.track_before:
-			if not tracks.has(k):
-				_rails(c, _screen_point(b, k), _sides(int(b.track_before[k])), cell, false, false,
+			if b._changed_track_keys.has(k) and not tracks.has(k):
+				_rails_mask(c, _screen_point(b, k), int(b.track_before[k]), cell, false, false,
 					0.0, 1.0 - smoothstep(0.0, 0.12, transition))
-	_join_rail_ends(c, b, tracks, cell)
+		_flush_solid_batch(c)
+		_join_rail_ends(c, b, tracks, cell, b._changed_track_keys, {}, solid)
+		_join_rail_ends(c, b, tracks, cell, b._changed_track_keys, b.track_before,
+			1.0 - smoothstep(0.0, 0.12, transition), false, true)
 	if b.motion.playing:
 		_route_light(c, b, cell)
-	for v in b.attempt.level.blocks:
-		var at: Vector2 = b.cell_center(Vector2i(int(v[0]), int(v[1])))
-		image(c, "convoy_crate", _box(at, cell * 0.87, cell * 0.87))
+	_begin_ghost_batch(0.86)
 	for k in b.preview_tracks():
 		if not tracks.has(k) or int(tracks[k]) != int(b.preview[k]):
-			_rails(c, _screen_point(b, k), _sides(int(b.preview[k])), cell, false, true, 0.0, 0.86)
+			_rails_mask(c, _screen_point(b, k), int(b.preview[k]), cell, false, true, 0.0, 0.86)
+	_flush_ghost_batch(c)
 	if b.phase == "failure" and b.hint_layer == 0:
 		# Mark the attempted tile underneath its arrows, so the actual vehicles remain legible.
 		for mark in b.diagnosis_marks():
@@ -524,10 +954,11 @@ func board(c: CanvasItem, b: Control) -> void:
 		c.draw_line(at-slash,at+slash,Color("#9a5037"),1.55,true)
 	for position in b.hint_cells:
 		_pill(c, _box(b.cell_center(b.cell_of(position)), cell - 4, cell - 4), Color("#e6b25a28"), Color("#f0c77e"), 4, 1)
-	for k in b.attempt.level.junctions:
-		var at := _screen_point(b,k)
-		_junction(c, at, b.attempt.level.junctions[k],cell,power,fixture_scale)
-		_marks["intro-fixtures"].junctions[k] = at
+	if b.phase != "result" or b.motion.playing:
+		for k in b.attempt.level.junctions:
+			var at := _screen_point(b,k)
+			_marks["intro-fixtures"].junctions[k] = at
+			_junction(c, at, b.attempt.level.junctions[k], cell, 0.0, fixture_scale)
 	if b.selected_cell != Vector2i(-1,-1):
 		_pill(c,_box(b.cell_center(b.selected_cell),cell-4,cell-4),Color("#dcc29719"),Color("#e2c184"),4,2)
 	var seams: Dictionary = b.erase_ports()
@@ -539,7 +970,7 @@ func board(c: CanvasItem, b: Control) -> void:
 			var across: Vector2 = direction.orthogonal()*cell*.16
 			c.draw_line(point-across,point+across,CREAM,cell*.14,true)
 			c.draw_line(point-across,point+across,Color("#884831"),cell*.077,true)
-	if b.phase in ["run","failure","result","pending_save"]:
+	if b.phase in ["run","failure","result","pending_save"] and not (b.phase == "result" and not b.motion.playing):
 		_start_flags(c,b)
 	var boats: Array = b.visible_boats()
 	for boat in boats:
@@ -552,16 +983,21 @@ func board(c: CanvasItem, b: Control) -> void:
 			_marks["intro-carts"][boat.id] = pose
 		_cart(c, boat.id, at, cell * 0.93, boat.happy, opacity, 6.0, float(boat.get("oops",0.0)), float(boat.get("tilt",0.0)))
 	for key: String in b.attempt.level.get("stops", {}):
-		_stop(c, _screen_point(b, key), int(b.attempt.level.stops[key]), cell, b.stop_pulse(key), true)
+		var at := _screen_point(b, key)
+		var mask := int(b.attempt.level.stops[key])
+		var pulse: float = b.stop_pulse(key)
+		_stop(c, at, mask, cell, pulse, true)
+		_marks["stops"][key] = {"at": at, "mask": mask, "cell": cell, "waiting": b.stop_waiting(key), "pulse": pulse}
 	var exit: Vector2 = b.cell_center(Vector2i(int(b.attempt.level.exit.x), int(b.attempt.level.exit.y)))
 	var gate_center := exit-Vector2(0,cell*.045)
 	_marks["intro-fixtures"].exit = gate_center
-	var board_placement := _placement
-	_placement *= Transform2D(0.0,Vector2.ONE*fixture_scale,0.0,gate_center*(1.0-fixture_scale))
-	c.draw_set_transform_matrix(_placement)
-	_gate(c, exit, cell, b.attempt.completed, b.arrive_glow, energy)
-	_placement = board_placement
-	c.draw_set_transform_matrix(_placement)
+	if b.phase != "result" or b.motion.playing:
+		var board_placement := _placement
+		_placement *= Transform2D(0.0,Vector2.ONE*fixture_scale,0.0,gate_center*(1.0-fixture_scale))
+		c.draw_set_transform_matrix(_placement)
+		_gate(c, exit, cell, b.attempt.completed, b.arrive_glow, b.motion.electrify())
+		_placement = board_placement
+		c.draw_set_transform_matrix(_placement)
 	if b.phase == "failure":
 		_failure(c,b,exit,cell)
 		var dizzy: float = b.fail_fx.dizzy_alpha()
@@ -578,13 +1014,16 @@ func board(c: CanvasItem, b: Control) -> void:
 			var position: Vector2 = b.cell_center(b.cell_of(point))
 			if b.layout.grid.has_point(position):
 				_pill(c,_box(position,cell-4,cell-4),Color("#b463452a"),ERROR,4,2)
-	_placement = Transform2D.IDENTITY
-	c.draw_set_transform_matrix(_placement)
+	_end_board_paint(c)
 
 
-func _join_rail_ends(c: CanvasItem, b: Control, tracks: Dictionary, cell: float) -> void:
+func _join_rail_ends(c: CanvasItem, b: Control, tracks: Dictionary, cell: float,
+		changed: Dictionary = {}, previous: Dictionary = {}, alpha := 1.0, stable := false, use_previous := false) -> void:
+	if alpha <= 0.0:
+		return
 	var level: Dictionary = b.attempt.level
 	var masks: Dictionary = tracks.duplicate()
+	var ownership: Dictionary = tracks.duplicate()
 	masks.merge(level.fixed)
 	masks.merge(level.get("stops", {}))
 	for key: String in level.junctions:
@@ -593,6 +1032,14 @@ func _join_rail_ends(c: CanvasItem, b: Control, tracks: Dictionary, cell: float)
 		for port in fixture.inputs + [fixture.output]:
 			mask |= 1 << SIDES.find(PORTS[port])
 		masks[key] = mask
+	if use_previous:
+		for key: String in changed:
+			var old_mask := int(previous.get(key, 0))
+			masks[key] = old_mask
+			if old_mask > 0:
+				ownership[key] = old_mask
+			else:
+				ownership.erase(key)
 	for key: String in masks:
 		var coords := key.split(",")
 		var here := Vector2i(int(coords[0]), int(coords[1]))
@@ -600,22 +1047,21 @@ func _join_rail_ends(c: CanvasItem, b: Control, tracks: Dictionary, cell: float)
 			var dir: Vector2 = SIDES[index]
 			var neighbor := here + Vector2i(dir)
 			var neighbor_key := "%d,%d" % [neighbor.x, neighbor.y]
+			var touches_changed := changed.has(key) or changed.has(neighbor_key)
+			if not changed.is_empty() and ((stable and touches_changed) or (not stable and not touches_changed)):
+				continue
 			if not (int(masks[key]) & (1 << index)) or not (int(masks.get(neighbor_key, 0)) & (1 << ((index + 2) % 4))):
 				continue
 			var at: Vector2 = b.cell_center(here) + dir * cell * 0.5
 			for signum: float in [-1.0, 1.0]:
 				var join := at + dir.orthogonal() * cell * 0.082 * signum
-				var tint := Color("#dba064") if not tracks.has(key) else Color("#deebe7")
+				var tint := Color("#dba064") if not ownership.has(key) else Color("#deebe7")
+				tint.a *= alpha
 				c.draw_line(join - dir * 1.1, join + dir * 1.1, tint, 1.25, true)
 
 
-func _route_light(c: CanvasItem, b: Control, cell: float) -> void:
-	var duration := 0.34 if b.motion.tier == "C" else 0.80
-	var time: float = b.motion.time
-	if time > duration + 0.25:
-		return
-	var fade := 1.0 - smoothstep(duration, duration + 0.25, time)
-	var progress := clampf(time / duration, 0, 1)
+func _bake_route_light(b: Control, cell: float) -> void:
+	_route_light_cache.clear()
 	for cells: Array in b.dispatch_paths().values():
 		var path := PackedVector2Array()
 		for i in cells.size():
@@ -636,23 +1082,76 @@ func _route_light(c: CanvasItem, b: Control, cell: float) -> void:
 			for point in portion:
 				if path.is_empty() or path[-1].distance_squared_to(point) > 0.0001:
 					path.append(point)
-		var curve := Curve2D.new()
-		curve.bake_interval = 3.0
-		for point in path:
-			curve.add_point(point)
-		var length := curve.get_baked_length()
+		var segments := PackedFloat32Array()
+		var length := 0.0
+		for i in range(1, path.size()):
+			var segment_length := path[i - 1].distance_to(path[i])
+			segments.append(segment_length)
+			length += segment_length
 		if length < 1.0:
 			continue
+		var points := PackedVector2Array()
+		var distances := PackedFloat32Array()
+		var segment := 0
+		var segment_start := 0.0
+		for d in range(0, ceili(length), 3):
+			while segment < segments.size() - 1 and d > segment_start + segments[segment]:
+				segment_start += segments[segment]
+				segment += 1
+			var fraction := (d - segment_start) / maxf(0.000001, segments[segment])
+			points.append(path[segment].lerp(path[segment + 1], fraction))
+			distances.append(d)
+		var grid_size := points.size()
+		points.append(path[path.size() - 1])
+		distances.append(length)
+		_route_light_cache.append({"points":points, "distances":distances, "grid_size":grid_size, "length":length})
+
+
+func _route_point(route: Dictionary, distance: float) -> Vector2:
+	var points: PackedVector2Array = route.points
+	var distances: PackedFloat32Array = route.distances
+	var low := 0
+	var high := distances.size() - 1
+	while low < high:
+		var middle := (low + high) / 2
+		if distances[middle] < distance:
+			low = middle + 1
+		else:
+			high = middle
+	if low == 0 or distances[low] == distance:
+		return points[low]
+	var span := distances[low] - distances[low-1]
+	return points[low-1].lerp(points[low], (distance - distances[low-1]) / span if span > 0.0 else 0.0)
+
+
+func _route_light(c: CanvasItem, b: Control, cell: float) -> void:
+	var duration := 0.34 if b.motion.tier == "C" else 0.80
+	var time: float = b.motion.time
+	if time > duration + 0.25:
+		return
+	var fade := 1.0 - smoothstep(duration, duration + 0.25, time)
+	var progress := clampf(time / duration, 0, 1)
+	var cache_key := [b._route_light_serial, cell, b.layout.grid]
+	if _route_light_key != cache_key:
+		_route_light_key = cache_key
+		_bake_route_light(b, cell)
+	for route: Dictionary in _route_light_cache:
+		var length: float = route.length
 		var head := progress * length
 		var tail := maxf(0.0, head - cell * 1.35)
 		var pulse := PackedVector2Array()
 		var spine := PackedVector2Array()
-		for d in range(0, ceili(head), 3):
-			var point := curve.sample_baked(d)
-			spine.append(point)
+		var points: PackedVector2Array = route.points
+		var distances: PackedFloat32Array = route.distances
+		var limit := ceili(head)
+		for i in int(route.grid_size):
+			var d := distances[i]
+			if d >= limit:
+				break
+			spine.append(points[i])
 			if d >= tail:
-				pulse.append(point)
-		var lead := curve.sample_baked(head)
+				pulse.append(points[i])
+		var lead := _route_point(route, head)
 		spine.append(lead)
 		pulse.append(lead)
 		if spine.size() > 1:
@@ -665,16 +1164,55 @@ func _route_light(c: CanvasItem, b: Control, cell: float) -> void:
 		c.draw_circle(lead, 2.6, _tone(Color("#ffe3a0"), fade), true, -1, true)
 
 
-func _gate(c: CanvasItem, at: Vector2, cell: float, dispatched := false, arrived := 0.0, energy := 0.0) -> void:
+func _light_disc(c: CanvasItem, at: Vector2, radius: float, color: Color) -> void:
+	var points := PackedVector2Array()
+	for i in 12:
+		points.append(at + Vector2.from_angle(TAU * float(i) / 12.0) * radius)
+	c.draw_colored_polygon(points, color)
+
+
+func _gate(c: CanvasItem, at: Vector2, cell: float, dispatched := false, arrived := 0.0, energy := 0.0, low_poly := false) -> void:
+	if _dynamic_atlas_ready:
+		_dynamic_atlas_draw(c, "gate", at)
+		if dispatched or arrived > 0.0:
+			_gate_dynamic(c, at, cell, dispatched, arrived, energy, low_poly)
+		return
+	_gate_direct(c, at, cell, dispatched, arrived, energy, low_poly)
+
+
+func _gate_dynamic(c: CanvasItem, at: Vector2, cell: float, dispatched: bool, arrived: float, energy: float, low_poly: bool) -> void:
+	var box := _box(at - Vector2(0, cell * 0.045), cell * 0.90, cell * 0.86)
+	var lamp := box.get_center() - Vector2(0, box.size.y * 0.085)
+	if dispatched:
+		var radius := cell * (0.22 + 0.045 * energy)
+		image(c, "glow", _box(lamp, radius * 2.0, radius * 2.0), 0.46 + energy * 0.064, Color(0.34, 0.92, 0.57))
+		if low_poly:
+			_light_disc(c, lamp, cell * 0.085, Color("#5eba83"))
+			_light_disc(c, lamp - Vector2(0.4,0.7), cell * 0.049, Color("#beefb1"))
+		else:
+			c.draw_circle(lamp, cell * 0.085, Color("#5eba83"), true, -1, true)
+			c.draw_circle(lamp - Vector2(0.4,0.7), cell * 0.049, Color("#beefb1"), true, -1, true)
+		image(c, "convoy_signal_post", _box(at + Vector2(cell * 0.32, -cell * 0.19), cell * 0.38, cell * 0.38))
+	elif arrived > 0.0:
+		image(c, "glow", _box(lamp, cell * 0.65, cell * 0.65), arrived, Color("#f3bd69"))
+		for i in 4:
+			var star := lamp + Vector2.from_angle(i * TAU / 4.0 + 0.3) * (1 - arrived) * cell * 0.42
+			image(c, "sparkle", _box(star, 7, 7), arrived, Color("#ffd28a"))
+
+
+func _gate_direct(c: CanvasItem, at: Vector2, cell: float, dispatched := false, arrived := 0.0, energy := 0.0, low_poly := false) -> void:
 	var box := _box(at - Vector2(0, cell * 0.045), cell * 0.90, cell * 0.86)
 	image(c, "convoy_exit_gate", box)
 	var lamp := box.get_center() - Vector2(0, box.size.y * 0.085)
 	if dispatched:
 		var radius := cell * (0.22 + 0.045 * energy)
-		for ring in range(9, 0, -1):
-			c.draw_circle(lamp, radius * ring / 9.0, Color(0.34, 0.92, 0.57, 0.066 + energy * 0.013), true, -1, true)
-		c.draw_circle(lamp, cell * 0.085, Color("#5eba83"), true, -1, true)
-		c.draw_circle(lamp - Vector2(0.4,0.7), cell * 0.049, Color("#beefb1"), true, -1, true)
+		image(c, "glow", _box(lamp, radius * 2.0, radius * 2.0), 0.46 + energy * 0.064, Color(0.34, 0.92, 0.57))
+		if low_poly:
+			_light_disc(c, lamp, cell * 0.085, Color("#5eba83"))
+			_light_disc(c, lamp - Vector2(0.4,0.7), cell * 0.049, Color("#beefb1"))
+		else:
+			c.draw_circle(lamp, cell * 0.085, Color("#5eba83"), true, -1, true)
+			c.draw_circle(lamp - Vector2(0.4,0.7), cell * 0.049, Color("#beefb1"), true, -1, true)
 		image(c, "convoy_signal_post", _box(at + Vector2(cell * 0.32, -cell * 0.19), cell * 0.38, cell * 0.38))
 	elif arrived > 0.0:
 		image(c, "glow", _box(lamp, cell * 0.65, cell * 0.65), arrived, Color("#f3bd69"))
@@ -710,6 +1248,23 @@ func _start_flags(c: CanvasItem, b: Control) -> void:
 func _text_width(c: CanvasItem, copy: String, size: float, face: Font = null) -> float:
 	var run := measure(c,copy,size,Vector2.ZERO,face)
 	return run.ink.size.x / run.physical.get_scale().x
+
+
+func _fit_size(start: float, minimum: float, max_width: float, width_at: Callable) -> float:
+	# Font widths are monotonic enough at the existing half-pixel stops. Search
+	# those exact stops, preserving the old first-fitting size and final minimum.
+	if float(width_at.call(start)) <= max_width:
+		return start
+	var steps := maxi(0, floori((start - minimum) / 0.5))
+	var low := 1
+	var high := steps
+	while low < high:
+		var middle := (low + high) / 2
+		if float(width_at.call(start - middle * 0.5)) <= max_width:
+			high = middle
+		else:
+			low = middle + 1
+	return maxf(minimum, start - low * 0.5)
 
 
 func _queue_badge(c: CanvasItem, at: Vector2, alpha: float) -> void:
@@ -753,11 +1308,6 @@ func _goal(c: CanvasItem, b: Control, alpha: float) -> void:
 	var top := mid-card.size.y*.25
 	var bottom := mid+card.size.y*.25
 	_station_sign(c,card,alpha)
-	var opening := intro_pose(b.intro_elapsed)
-	# Both rows catch the light underneath their lettering and cart numbers.
-	var sheen_face := card.grow(-1.0)
-	_queue_sheen(c,sheen_face,opening.sheen,.76*alpha)
-	_marks["intro-sheen"] = {"progress":opening.sheen,"bounds":sheen_face}
 	var radius := 9.0 if small else 12.5
 	var crest := Vector2(x+radius,top)
 	c.draw_circle(crest,radius,_tone(Color("#43665a"),alpha),true,-1,true)
@@ -783,16 +1333,6 @@ func _goal(c: CanvasItem, b: Control, alpha: float) -> void:
 	words(c,"已归队",Vector2(stat_right-width*.5,top),stat_size,SIGN_WHITE,alpha,"progress")
 	var divider := stat_right-width-7
 	c.draw_line(Vector2(divider,top-8),Vector2(divider,top+8),_tone(Color("#c6b28a88"),alpha),.8,true)
-	var level_label: String = b.attempt.level.get("trialLabel", "第%d关" % b.attempt.level.id)
-	var title := "%s · %s" % [level_label, b.attempt.level.title]
-	var title_start := crest.x+radius+6
-	var title_size := 15.5 if small else 19.0
-	while _text_width(c,title,title_size,_headline) > divider-title_start-5 and title_size > 6:
-		title_size -= .5
-	var title_width := _text_width(c,title,title_size,_headline)
-	var title_center := Vector2(title_start+title_width*.5,top+opening.title_offset)
-	_marks["intro-title"] = {"alpha":opening.title_alpha,"offset":opening.title_offset,"target":title_center}
-	words(c,title,title_center,title_size,SIGN_WHITE,alpha*opening.title_alpha,"title",_headline)
 	var label_size := 11.0 if small else 12.0
 	var label := "归队次序"
 	width = _text_width(c,label,label_size)
@@ -822,6 +1362,48 @@ func _goal(c: CanvasItem, b: Control, alpha: float) -> void:
 		if i+1 < order.size():
 			_arrow(c,Vector2(x,bottom),Vector2(x+8,bottom),_tone(INK,alpha),.8)
 			x += 10
+	_marks["order-end"] = x
+
+
+func goal_base(c: CanvasItem, b: Control, alpha := 1.0) -> void:
+	_goal(c, b, alpha)
+
+
+func goal_dynamic(c: CanvasItem, b: Control, alpha: float) -> void:
+	var card: Rect2 = b.layout.goal
+	card.position.y -= 36.0*(1.0-alpha)
+	var opening := intro_pose(b.intro_elapsed)
+	# This direct drawing sits above the cached paper; its text and foil never
+	# invalidate the cached card, queue or counters.
+	var sheen_face := card.grow(-1.0)
+	_queue_sheen(c,sheen_face,opening.sheen,.76*alpha)
+	_marks["intro-sheen"] = {"progress":opening.sheen,"bounds":sheen_face}
+	var small: bool = b.layout.compact
+	var pad := 9.0 if small else 13.0
+	var x := card.position.x+pad
+	var right := card.end.x-pad
+	var top := card.get_center().y-card.size.y*.25
+	var radius := 9.0 if small else 12.5
+	var crest := Vector2(x+radius,top)
+	var arrivals: Array = b.arrivals()
+	var count := "%d/%d" % [arrivals.size(), b.attempt.level.order.size()]
+	var count_size := 16.0 if small else 19.0
+	var stat_size := 12.0 if small else 13.0
+	var count_width := _text_width(c,count,count_size)
+	var width := _text_width(c,"已归队",stat_size)
+	var stat_right := right-count_width-4
+	var divider := stat_right-width-7
+	var level_label: String = b.attempt.level.get("trialLabel", "第%d关" % b.attempt.level.id)
+	var title := "%s · %s" % [level_label, b.attempt.level.title]
+	var title_start := crest.x+radius+6
+	var title_size := _fit_size(15.5 if small else 19.0, 6.0, divider-title_start-5,
+		func(candidate): return _text_width(c,title,candidate,_headline))
+	var title_width := _text_width(c,title,title_size,_headline)
+	var title_center := Vector2(title_start+title_width*.5,top+opening.title_offset)
+	_marks["intro-title"] = {"alpha":opening.title_alpha,"offset":opening.title_offset,"target":title_center}
+	words(c,title,title_center,title_size,SIGN_WHITE,alpha*opening.title_alpha,"title",_headline)
+	var bottom := card.get_center().y+card.size.y*.25
+	var label_size := 11.0 if small else 12.0
 	var budget: Variant = b.attempt.level.budget
 	var remain := "剩余轨道 不限" if budget == null else "剩余轨道 %d 条" % (int(budget)-b.attempt.tracks.size())
 	width = _text_width(c,remain,label_size)
@@ -836,7 +1418,6 @@ func _goal(c: CanvasItem, b: Control, alpha: float) -> void:
 		_pill(c, Rect2(center - stamp_size * .5, stamp_size), _tone(BRICK_INK,alpha), Color.TRANSPARENT, 3, 0)
 		ink = SIGN_WHITE
 	words(c,remain,center,label_size,ink,alpha,"budget")
-	_marks["order-end"] = x
 	_marks["budget-left"] = right-width-padding
 
 
@@ -857,17 +1438,18 @@ func _rich_line(c: CanvasItem, copy: String, center: Vector2, size: float, max_w
 	var widths: Array[float] = []
 	var total := 0.0
 	var cart_diameter := 0.0
-	while true:
-		widths.clear()
-		total = 0.0
-		cart_diameter = size * 1.5
+	size = _fit_size(size, 7.0, max_width, func(candidate):
+		var candidate_total := 0.0
 		for token in runs:
-			var w := cart_diameter + 2.0 if token in ["①","②","③"] else _text_width(c,token,size)
-			widths.append(w)
-			total += w
-		if total <= max_width or size <= 7.0:
-			break
-		size -= .5
+			candidate_total += candidate * 1.5 + 2.0 if token in ["①","②","③"] else _text_width(c,token,candidate)
+		return candidate_total)
+	widths.clear()
+	total = 0.0
+	cart_diameter = size * 1.5
+	for token in runs:
+		var w := cart_diameter + 2.0 if token in ["①","②","③"] else _text_width(c,token,size)
+		widths.append(w)
+		total += w
 	var x := center.x-total*.5
 	for i in runs.size():
 		var index := ["①","②","③"].find(runs[i])
@@ -880,21 +1462,26 @@ func _rich_line(c: CanvasItem, copy: String, center: Vector2, size: float, max_w
 	_marks[mark] = {"copy":copy,"width":total,"available":max_width,"target":center}
 
 
-func _note(c: CanvasItem,b: Control,card: Rect2,alpha: float,receipt := false) -> void:
-	_paper_face(c,card,alpha)
+func _note(c: CanvasItem,b: Control,card: Rect2,alpha: float,receipt := false,draw_face := true) -> void:
+	if draw_face:
+		_paper_face(c,card,alpha)
 	if b.phase == "failure" and b.hint_layer == 0:
 		_pill(c,card.grow(-.7),Color.TRANSPARENT,_tone(ERROR,alpha*b.fail_fx.edge_glow()),4,1)
 	var compact: bool = b.layout.compact
 	var lines: Array = b.note_lines()
 	var headline := GREEN if receipt else Color("#7a3824") if b.phase == "failure" and b.hint_layer == 0 else INK
 	var center := card.get_center()
-	var gap := (8.0 if compact else 9.0) if not lines[1].is_empty() else 0.0
-	var available := card.size.x-18
-	_rich_line(c,lines[0],center-Vector2(0,gap),13.5 if compact else 15,available,headline,alpha,"note-first")
+	var gap := (6.5 if compact else 9.0) if not lines[1].is_empty() else 0.0
+	var closing: bool = b.attempt.gesture_enabled() and b.target("HintClose").visible
+	var available := card.size.x-18-(52.0 if closing else 0.0)
+	var text_center := center-Vector2(26.0 if closing else 0.0,0)
+	_rich_line(c,lines[0],text_center-Vector2(0,gap),13.5 if compact else 15,available,headline,alpha,"note-first")
+	if closing:
+		words(c,"收起",b.hint_action_rect(true).get_center(),11.0 if compact else 13.0,INK,alpha,"hint-close")
 	if lines[1].is_empty():
 		_marks.erase("note-second")
 		return
-	_rich_line(c,lines[1],center+Vector2(0,gap),12 if compact else 13,available-(36 if receipt else 0),INK,alpha,"note-second")
+	_rich_line(c,lines[1],text_center+Vector2(0,gap),12 if compact else 13,available-(36 if receipt else 0),INK,alpha,"note-second")
 
 
 func _key(c: CanvasItem,b: Control,id: String,box: Rect2,copy: String,icon: String,primary: bool,alpha: float,content_alpha := 1.0,draw_skin := true) -> void:
@@ -919,8 +1506,9 @@ func _key(c: CanvasItem,b: Control,id: String,box: Rect2,copy: String,icon: Stri
 		symbol = 11.5
 	var spacing := 4.0 if symbol else 0.0
 	# Four Chinese glyphs plus the turn icon fit both unchanged action targets.
-	while (icon == "return_track" or (id in ["Hint", "HintClose"] and b.hint_can_deepen())) and w+symbol+spacing > box.size.x-16.0 and size > 10.0:
-		size -= .5
+	if icon == "return_track" or (id in ["Hint", "HintClose"] and b.hint_can_deepen()):
+		size = _fit_size(size, 10.0, box.size.x-16.0,
+			func(candidate): return _text_width(c,copy,candidate)+symbol+spacing)
 		w = _text_width(c,copy,size)
 	var center := box.get_center()
 	var glyph := center-Vector2((w+spacing)*.5,0)
@@ -947,17 +1535,20 @@ func _key(c: CanvasItem,b: Control,id: String,box: Rect2,copy: String,icon: Stri
 	_marks["key-group-"+id] = {"copy":copy,"width":w+symbol+spacing,"available":box.size.x-16.0,"center":center}
 
 
-func _controls(c: CanvasItem,b: Control,alpha: float) -> void:
+func _controls(c: CanvasItem,b: Control,alpha: float,draw_note := true) -> void:
 	var shift := Vector2(0,36*(1-alpha))
 	var tray: Rect2 = b.layout.tray
 	var note: Rect2 = b.layout.guide
 	tray.position += shift
 	note.position += shift
 	image(c,"leather",tray,alpha,Color("#7c8983"))
-	_note(c,b,note,alpha)
+	if draw_note:
+		_note(c,b,note,alpha)
+	else:
+		_paper_face(c,note,alpha)
 	var ids := ["Undo","Hint","Trial"]
 	var labels := ["撤销",b.hint_label(),"试运行"]
-	var icons := ["undo","hint","play"]
+	var icons := ["undo","hint_lamp" if b.attempt.gesture_enabled() else "hint","play"]
 	if b.phase == "run":
 		ids = ["Review0","Review1","Review2"]
 		labels = ["回编辑","下一拍","继续" if b._paused else "暂停"]
@@ -977,7 +1568,7 @@ func _controls(c: CanvasItem,b: Control,alpha: float) -> void:
 			else:
 				_key(c,b,ids[i],box,labels[i],"" if ids[i] == "Hint" and b.hint_can_deepen() else icons[i],i==2,alpha)
 
-	if b.target("HintClose").visible:
+	if b.target("HintClose").visible and not b.attempt.gesture_enabled():
 		var close: Rect2 = b.hint_action_rect(true)
 		close.position += shift
 		_key(c,b,"HintClose",close,"收起","",false,alpha)
@@ -1000,28 +1591,17 @@ func _result(c: CanvasItem,b: Control) -> void:
 	b.motion.paint_return_sheen(c,box)
 
 
-func _nav(c: CanvasItem,button: Button,tex: Texture2D) -> void:
-	var center := Nav.visual_center(button)
-	c.draw_circle(center,21.8,Color("#94734d"),true,-1,true)
-	c.draw_circle(center,20.6,Color("#273f3b"),true,-1,true)
-	var uv := PackedVector2Array()
-	var pts := PackedVector2Array()
-	for i in 48:
-		var dir := Vector2.from_angle(TAU*i/48.0)
-		pts.append(center+dir*19.4)
-		uv.append(Vector2.ONE*.5+dir*.5)
-	var tint := Color("#d6c9b5") if button.is_pressed() else Color.WHITE
-	c.draw_polygon(pts,PackedColorArray([tint]),uv,tex)
-	for i in 24:
-		c.draw_arc(center,17.6,TAU*i/24.0,TAU*(i+.52)/24.0,3,Color("#d5bb8d"),.8,true)
+func goal(c: CanvasItem, b: Control, alpha_override := -1.0) -> void:
+	var alpha: float = b.motion.hud_alpha() if alpha_override < 0.0 else alpha_override
+	if alpha > 0.0:
+		_goal(c, b, alpha)
+		goal_dynamic(c, b, alpha)
 
 
-func hud(c: CanvasItem,b: Control) -> void:
-	var alpha: float = b.motion.hud_alpha()
-	if alpha > 0:
-		_goal(c,b,alpha)
-		if b.phase in ["edit","failure","run"] or (b.motion.playing and b.motion.time < .24):
-			_controls(c,b,alpha)
+func footer(c: CanvasItem, b: Control, alpha_override := -1.0, draw_note := true) -> void:
+	var alpha: float = b.motion.hud_alpha() if alpha_override < 0.0 else alpha_override
+	if alpha > 0.0 and (b.phase in ["edit","failure","run"] or (b.motion.playing and b.motion.time < .24)):
+		_controls(c,b,alpha,draw_note)
 	if b.motion.result_visible or b.phase == "pending_save":
 		_result(c,b)
 	var skip: float = b.motion.skip_alpha()
@@ -1036,8 +1616,23 @@ func hud(c: CanvasItem,b: Control) -> void:
 		var face := _box(center, 104 if compact else 112, 34 if compact else 36)
 		_pill(c, face, _tone(fill, skip), _tone(PAPER_EDGE, skip), roundi(face.size.y * .5))
 		words(c, "跳过", center, 14, SIGN_WHITE, skip)
-	_nav(c,b.target("Back"),Nav.BACK_ART)
-	_nav(c,b.target("Settings"),Nav.SETTINGS_ART)
+
+
+func footer_notes(c: CanvasItem, b: Control, alpha_override := -1.0) -> void:
+	var alpha: float = b.motion.hud_alpha() if alpha_override < 0.0 else alpha_override
+	if alpha > 0.0 and (b.phase in ["edit","failure","run"] or (b.motion.playing and b.motion.time < .24)):
+		var note: Rect2 = b.layout.guide
+		note.position += Vector2(0,36*(1-alpha))
+		_note(c,b,note,alpha,false,false)
+
+
+func hud(c: CanvasItem,b: Control) -> void:
+	goal(c, b)
+	footer(c, b)
+
+
+func navigation(c: CanvasItem, b: Control) -> void:
+	Nav.paint(c, b.target("Back"), b.target("Settings"))
 
 
 static func dizzy_orbit(canvas: Rect2, id: String, at: Vector2, cell: float, neighbors: Array = []) -> Rect2:
@@ -1077,6 +1672,67 @@ func _dizzy_stars(c: CanvasItem, orbit: Rect2, cell: float, angle: float, alpha:
 		c.draw_colored_polygon(points, _tone(ink,alpha*lerpf(.62,1.0,depth)))
 
 
+func prepare_failure(b: Control) -> void:
+	var cell := float(b.layout.cell)
+	var exit: Vector2 = b.cell_center(Vector2i(int(b.attempt.level.exit.x), int(b.attempt.level.exit.y)))
+	_prepare_failure(b, exit, cell)
+
+
+func _prepare_failure(b: Control, exit: Vector2, cell: float) -> void:
+	var fx: RefCounted = b.fail_fx
+	var key := [fx.generation, exit, cell]
+	if _failure_geometry_key == key:
+		return
+	_failure_geometry_key = key
+	_failure_cycles.clear()
+	_failure_barriers.clear()
+	if fx.kind == "order":
+		for attempt: Dictionary in fx.attempts:
+			if str(attempt.id) not in fx.ids:
+				continue
+			var direction := (Vector2(attempt.to[0],attempt.to[1])-Vector2(attempt.from[0],attempt.from[1])).normalized()
+			var middle: Vector2 = exit-direction*cell*.43
+			var side := direction.orthogonal()
+			var start := middle-side*cell*.30
+			var end := middle+side*cell*.30
+			var length := start.distance_to(end)
+			var boundary := PackedVector2Array([start-direction*2.4,end-direction*2.4,end+direction*2.4,start+direction*2.4])
+			var stripes: Array = []
+			for i in range(-1,6):
+				var u := float(i)*length/5.0
+				var stripe := PackedVector2Array([
+					start+side*u-direction*2.4,start+side*(u+length*.09)-direction*2.4,
+					start+side*(u+length*.09+3.6)+direction*2.4,start+side*(u+3.6)+direction*2.4])
+				for clipped in Geometry2D.intersect_polygons(stripe,boundary):
+					stripes.append(clipped)
+			_failure_barriers.append({"start":start,"end":end,"direction":direction,"stripes":stripes})
+	if fx.kind == "cycle":
+		for loop: Array in fx.cycle_paths.values():
+			if loop.size() < 3:
+				continue
+			var curve := Curve2D.new()
+			curve.bake_interval = 2.0
+			var count := loop.size()-1
+			for i in count:
+				var at: Vector2 = b.cell_center(loop[i])
+				var dirs: Array[Vector2] = [Vector2(loop[(i+count-1)%count]-loop[i]),Vector2(loop[i+1]-loop[i])]
+				for point in _rail_path(at,dirs,cell*.5,0.0):
+					if curve.point_count == 0 or curve.get_point_position(curve.point_count-1).distance_squared_to(point) > .001:
+						curve.add_point(point)
+			if curve.point_count < 2:
+				continue
+			curve.add_point(curve.get_point_position(0))
+			var length := curve.get_baked_length()
+			var points := PackedVector2Array()
+			var distances := PackedFloat32Array()
+			for d in range(0,ceili(length),2):
+				points.append(curve.sample_baked(d))
+				distances.append(d)
+			points.append(curve.sample_baked(length))
+			distances.append(length)
+			_failure_cycles.append({"points":points,"distances":distances,"grid_size":points.size()-1,"length":length})
+
+
 func _failure(c: CanvasItem, b: Control, exit: Vector2, cell: float) -> void:
 	var fx: RefCounted = b.fail_fx
 	if not fx.active:
@@ -1091,27 +1747,21 @@ func _failure(c: CanvasItem, b: Control, exit: Vector2, cell: float) -> void:
 		var blink := 0.0 if fx.reduced else sin(PI*clampf(time/.16,0.0,1.0))
 		c.draw_circle(lamp,cell*.075,_tone(Color("#a74632").lerp(Color("#e88e6c"),blink*.72),alpha),true,-1,true)
 		c.draw_circle(lamp-Vector2(.5,.6),cell*.036,_tone(Color("#f3a47c"),alpha),true,-1,true)
-		for attempt: Dictionary in fx.attempts:
-			if str(attempt.id) not in fx.ids:
-				continue
-			var direction := (Vector2(attempt.to[0],attempt.to[1])-Vector2(attempt.from[0],attempt.from[1])).normalized()
-			var middle: Vector2 = exit-direction*cell*.43 + Vector2.RIGHT * fx.barrier_shake()
-			var side := direction.orthogonal()
-			var start := middle-side*cell*.30
-			var end := middle+side*cell*.30
+		_prepare_failure(b, exit, cell)
+		var board_placement := _placement
+		_placement *= Transform2D(0.0, Vector2.RIGHT * fx.barrier_shake())
+		c.draw_set_transform_matrix(_placement)
+		for barrier: Dictionary in _failure_barriers:
+			var start: Vector2 = barrier.start
+			var end: Vector2 = barrier.end
+			var direction: Vector2 = barrier.direction
 			c.draw_line(start,end,_tone(Color("#f4e2ca"),alpha*.9),4.8,true)
-			var length := start.distance_to(end)
-			var boundary := PackedVector2Array([start-direction*2.4,end-direction*2.4,end+direction*2.4,start+direction*2.4])
-			# Slanted red bands are clipped to the narrow white barrier face.
-			for i in range(-1,6):
-				var u := float(i)*length/5.0
-				var stripe := PackedVector2Array([
-					start+side*u-direction*2.4,start+side*(u+length*.09)-direction*2.4,
-					start+side*(u+length*.09+3.6)+direction*2.4,start+side*(u+3.6)+direction*2.4])
-				for clipped in Geometry2D.intersect_polygons(stripe,boundary):
-					c.draw_colored_polygon(clipped,_tone(Color("#ac503b"),alpha*.9))
+			for stripe: PackedVector2Array in barrier.stripes:
+				c.draw_colored_polygon(stripe,_tone(Color("#ac503b"),alpha*.9))
 			for at: Vector2 in [start,end]:
 				c.draw_line(at-direction*3,at+direction*3,_tone(Color("#b8a082"),alpha),1.5,true)
+		_placement = board_placement
+		c.draw_set_transform_matrix(_placement)
 	if fx.kind in ["collision","swap"] and not fx.reduced and time < .34:
 		var puff := smoothstep(.04,.16,time)*(1.0-smoothstep(.16,.34,time))
 		for contact: Vector2 in fx.contacts:
@@ -1158,35 +1808,27 @@ func _failure(c: CanvasItem, b: Control, exit: Vector2, cell: float) -> void:
 
 
 func _failure_cycle(c: CanvasItem,b: Control,cell: float) -> void:
+	_prepare_failure(b, b.cell_center(Vector2i(int(b.attempt.level.exit.x), int(b.attempt.level.exit.y))), cell)
 	var progress: float = b.fail_fx.cycle_progress()
 	var fade := 1.0-smoothstep(.16,.34,float(b.fail_fx.elapsed))
-	for loop: Array in b.fail_fx.cycle_paths.values():
-		if loop.size() < 3:
-			continue
-		# Follow the actual curved rails around every repeated edge, including closure.
-		var curve := Curve2D.new()
-		curve.bake_interval = 2.0
-		var count := loop.size()-1
-		for i in count:
-			var at: Vector2 = b.cell_center(loop[i])
-			var dirs: Array[Vector2] = [Vector2(loop[(i+count-1)%count]-loop[i]),Vector2(loop[i+1]-loop[i])]
-			for point in _rail_path(at,dirs,cell*.5,0.0):
-				if curve.point_count == 0 or curve.get_point_position(curve.point_count-1).distance_squared_to(point) > .001:
-					curve.add_point(point)
-		if curve.point_count < 2:
-			continue
-		curve.add_point(curve.get_point_position(0))
-		var head := curve.get_baked_length()*progress
+	for route: Dictionary in _failure_cycles:
+		var head: float = route.length*progress
 		var tail := maxf(0.0,head-cell*.85)
 		var spine := PackedVector2Array()
 		var pulse := PackedVector2Array()
-		for d in range(0,ceili(head),2):
-			var point := curve.sample_baked(d)
-			spine.append(point)
+		var points: PackedVector2Array = route.points
+		var distances: PackedFloat32Array = route.distances
+		var limit := ceili(head)
+		for i in int(route.grid_size):
+			var d := distances[i]
+			if d >= limit:
+				break
+			spine.append(points[i])
 			if d >= tail:
-				pulse.append(point)
-		spine.append(curve.sample_baked(head))
-		pulse.append(curve.sample_baked(head))
+				pulse.append(points[i])
+		var lead := _route_point(route, head)
+		spine.append(lead)
+		pulse.append(lead)
 		if spine.size() > 1:
 			c.draw_polyline(spine,_tone(ERROR,fade*.32),2.0,true)
 		if pulse.size() > 1:

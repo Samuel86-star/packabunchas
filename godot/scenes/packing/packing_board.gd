@@ -8,6 +8,7 @@ signal ui_click_requested
 
 const TouchTarget := preload("res://shared/touch_target.gd")
 const HintTarget := preload("res://scenes/packing/packing_hint_target.gd")
+const HintChannel := preload("res://scenes/packing/packing_hint_channel.gd")
 const GesturePaint := preload("res://scenes/packing/packing_gesture_paint.gd")
 const DrawCache := preload("res://scenes/packing/packing_draw_cache.gd")
 const NavKeys := preload("res://shared/route_nav_keys.gd")
@@ -25,6 +26,8 @@ const DISPLAY := preload("res://assets/storybook-display.ttf")
 const SETTLE: AudioStream = preload("res://assets/packing-play/cloth.wav")
 const FULL: AudioStream = preload("res://assets/packing-play/level-complete.mp3")
 const TAKEOFF_SCORE: AudioStream = preload("res://assets/packing-play/takeoff.wav")
+const SWEEP_PEAK := 1.91
+const SWEEP_END := 2.0
 const INK := Color("#463324")
 const CREAM := Color("#fff0d0")
 # pk-leather-button crops from demo/assets/packing/manifest.json.
@@ -54,8 +57,8 @@ var _hint_save_blocked := false
 var _gesture_paint := GesturePaint.new()
 var _grid_cache := DrawCache.new()
 var _turn_caches := [DrawCache.new(), DrawCache.new()]
-var _hint_channel = preload("res://scenes/packing/packing_hint_channel.gd").new()
-var _channel_poll := Timer.new()
+var _hint_channel = HintChannel.new()
+@onready var _channel_poll := HintChannel.ReceiptPoll.new()
 var _gesture_lamp := ""
 var _replay_breath_started := -1
 var _gesture_free := 0
@@ -70,6 +73,7 @@ var _active := false
 var _sound_enabled := true
 var _targets: Dictionary[StringName, TouchTarget] = {}
 var _safe := Rect2()
+var _native_capsule := Rect2()
 var _shell := Rect2()
 var _opening := Rect2()
 var _goal := Rect2()
@@ -99,6 +103,10 @@ var _reduced := false
 var _taking_off := false
 var _completion_handoff := false
 var _grand_takeoff := false
+var _takeoff_warm_frame := 0
+var _takeoff_warmed := 0
+var _takeoff_tail_reads := 0
+var _takeoff_max_read_ms := 0
 var _boarding_order: Array[int] = []
 var _feedback := Feedback.NONE
 var _feedback_piece := -1
@@ -136,6 +144,14 @@ var takeoff_time := 0.0:
 	set(value):
 		takeoff_time = value
 		_sync_takeoff_doors()
+		if _taking_off and value >= TakeoffArt.SEAL_AT:
+			if value < TakeoffArt.LIFT_AT:
+				_warm_during_takeoff()
+			elif not _grand_takeoff and value >= SWEEP_PEAK and _takeoff_warmed > 0:
+				# The ship has left. Budget the slowest observed decode plus a
+				# frame for the fading sweep. Never delay a skip to finish a read.
+				if SWEEP_END - value > _takeoff_max_read_ms / 1000.0 + 1.0 / 60.0:
+					_warm_during_takeoff()
 		queue_redraw()
 var ambient_left := 0.0:
 	set(value):
@@ -228,8 +244,6 @@ func _ready() -> void:
 	_gesture_paint.draw.connect(_gesture_drawing)
 	_gesture_paint.visibility_changed.connect(_sync_gesture_playback)
 	_gesture_paint.finished.connect(_sync_ambient)
-	_channel_poll.one_shot = true
-	_channel_poll.wait_time = 0.5
 	_channel_poll.timeout.connect(_sync_hint_channel)
 	add_child(_channel_poll)
 	set_active(false)
@@ -311,6 +325,9 @@ func _hold_takeoff_for_handoff() -> void:
 	_takeoff_audio.stop()
 	# Keep the departed/faded terminal frame under asynchronous host transitions.
 	takeoff_time = terminal_time
+	if _takeoff_warmed > 0:
+		WechatPlatform.report("packing_takeoff_warm", {"level": int(attempt.level.id),
+			"atlases": _takeoff_warmed, "tailAtlases": _takeoff_tail_reads, "maxStepMs": _takeoff_max_read_ms})
 	_update_tools()
 
 
@@ -333,6 +350,7 @@ func begin(state: Attempt) -> void:
 	_cancel_page_motion()
 	_clear_feedback()
 	_clear_notice()
+	_channel_poll.reset()
 	attempt = state
 	attempt.share_hints_enabled = _hint_channel.configured("share")
 	attempt.video_hints_enabled = _hint_channel.configured("video")
@@ -370,7 +388,7 @@ func fit(safe: Rect2, unit: float) -> void:
 	var top := safe.position.y + 11 * unit
 	if _uses_cabin_layout() and not compact:
 		top = safe.position.y + 24 * unit
-	NavKeys.place(_targets[&"Back"], _targets[&"Menu"], safe.position.x, top + 22.0 * unit, unit)
+	NavKeys.place(_targets[&"Back"], _targets[&"Menu"], safe.position.x, top + 22.0 * unit, unit, _native_capsule)
 	var goal_height := (44 if compact else 58) if _uses_cabin_layout() else (45 if compact else 56)
 	_goal = Rect2(left, top + (49 if _uses_cabin_layout() and compact else 50) * unit, panel_w, goal_height * unit)
 	var toast_left := _targets[&"Menu"].get_rect().end.x + 10.0 * unit
@@ -432,6 +450,14 @@ func fit(safe: Rect2, unit: float) -> void:
 	_sync_takeoff_doors()
 	_update_tools()
 	queue_redraw()
+
+
+func set_native_capsule(bounds: Rect2) -> void:
+	if _native_capsule == bounds:
+		return
+	_native_capsule = bounds
+	if attempt != null and _safe.has_area():
+		fit(_safe, _unit)
 
 
 func _uses_cabin_layout() -> bool:
@@ -545,7 +571,10 @@ func set_active(enabled: bool) -> void:
 			_takeoff_motion.play(_takeoff_motion.assigned_animation)
 		elif not enabled:
 			_takeoff_motion.pause()
+	var resuming := enabled and not _active
 	_active = enabled
+	if resuming:
+		_sync_hint_channel()
 	if not enabled:
 		_grid_cache.release()
 		for cache in _turn_caches:
@@ -640,8 +669,37 @@ func _play_takeoff() -> void:
 		_takeoff_motion.pause()
 
 
+func _warm_during_takeoff() -> void:
+	# Leave a clean frame between reads. A skip or slow device leaves the rest for handoff.
+	if not WechatPlatform.is_wechat() or _reduced or _completion_handoff or not _active \
+			or _gesture_paused or not _gesture_focused or not is_visible_in_tree():
+		return
+	var frame := Engine.get_process_frames()
+	if _takeoff_warm_frame < 0 or frame < _takeoff_warm_frame:
+		return
+	if _takeoff_warm_frame == 0:
+		var next := next_level()
+		if next == 0 or Art.begin_wechat_takeoff_warm(next) == 0:
+			_takeoff_warm_frame = -1
+			return
+	var started := Time.get_ticks_msec()
+	var done := Art.step_wechat_fabric_warm()
+	_takeoff_max_read_ms = maxi(_takeoff_max_read_ms, Time.get_ticks_msec() - started)
+	_takeoff_warmed += 1
+	if takeoff_time >= SWEEP_PEAK:
+		_takeoff_tail_reads += 1
+	# At the host's 60 Hz active rate a 45 ms read costs three frames. Give
+	# that many frames back to the animation before attempting another one.
+	var clean_frames := maxi(1, ceili(_takeoff_max_read_ms * 60.0 / 1000.0))
+	_takeoff_warm_frame = -1 if done else frame + 1 + clean_frames
+
+
 func cancel_takeoff() -> void:
 	_completion_handoff = false
+	_takeoff_warm_frame = 0
+	_takeoff_warmed = 0
+	_takeoff_tail_reads = 0
+	_takeoff_max_read_ms = 0
 	if _taking_off:
 		_taking_off = false
 		_takeoff_motion.stop()
@@ -982,11 +1040,7 @@ func _update_lamp() -> void:
 				_gesture_lamp = "unavailable"
 	if _gesture_lamp == "replay" and (previous_lamp != "replay" or _replay_breath_started < 0):
 		_replay_breath_started = Time.get_ticks_msec()
-	if _gesture_lamp == "waiting" and _active and _gesture_focused and not _gesture_paused:
-		if _channel_poll.is_stopped():
-			_channel_poll.start()
-	else:
-		_channel_poll.stop()
+	_channel_poll.sync(str(state.get("request_id", "")), _gesture_lamp == "waiting" and _active and _gesture_focused and not _gesture_paused)
 	var names := {"free": "还可免费查看一步", "replay": "免费再看一遍当前动作", "share": "可自愿分享解锁一步",
 		"video": "看完一段短片可得一次指引", "empty": "本关新指引已用完", "claim": "已有一次指引，点提示查看", "waiting": "正在等待返回",
 		"unavailable": "暂时无法查看新指引"}
@@ -1074,7 +1128,10 @@ func _notification(what: int) -> void:
 		_: return
 	if is_node_ready():
 		if _gesture_paused or not _gesture_focused:
+			_channel_poll.stop()
 			_stop_gesture()
+		else:
+			_sync_hint_channel()
 		_update_tools()
 
 
@@ -1272,11 +1329,7 @@ func _request_gesture_hint() -> void:
 		_apply_hint_receipt(channel, order.request_id, _hint_channel.start(channel, order.request_id))
 		return
 	var step := attempt.request_gesture(_gesture_can_present)
-	# Recover a missed acknowledgement after a cold start. Only an owning,
-	# durable claim may retire the leftover receipt.
-	if step.state == "authorized" and status.phase == "earned" and status.channel in ["share", "video"]:
-		if _hint_channel.result(status.channel, status.request_id) in ["share_return", "video_complete"]:
-			_hint_channel.ack(status.channel, status.request_id)
+	HintChannel.acknowledge_claim(_hint_channel, status, step)
 	_handle_gesture(step)
 
 
@@ -1290,18 +1343,13 @@ func _sync_hint_channel() -> void:
 
 
 func _apply_hint_receipt(channel: String, id: String, outcome: String) -> void:
-	if outcome == "waiting":
-		if _channel_poll.is_stopped() and _active and _gesture_focused and not _gesture_paused:
-			_channel_poll.start()
+	var receipt := _channel_poll.resolve(attempt, _hint_channel, channel, id, outcome)
+	if receipt.is_empty():
 		return
-	var earned := (channel == "video" and outcome == "video_complete") or (channel == "share" and outcome == "share_return")
-	var receipt := attempt.resolve_gesture_request(id, outcome if earned else "failure", true)
-	if receipt.state == "blocked" or receipt.has("reason"):
+	if receipt.get("state") == "blocked" or receipt.has("reason"):
 		_handle_gesture(receipt)
-		_channel_poll.stop() # Retry on a tap or resume if disk ownership or writing failed.
 		return
-	_hint_channel.ack(channel, id)
-	if earned:
+	if receipt.get("phase") == "earned":
 		_handle_gesture(receipt)
 	else:
 		_gesture_feedback("短片未看完。" if channel == "video" and outcome == "cancel" else "这次指引暂时无法领取。")
@@ -1939,7 +1987,7 @@ func _paint_takeoff(background: Rect2) -> void:
 	elif _grand_takeoff:
 		_takeoff_art.paint_breakout(self, size, elapsed, not attempt.cabins.is_empty(), _unit)
 	else:
-		var sweep := smoothstep(1.85, 1.91, elapsed) * (1.0 - smoothstep(1.91, 2.0, elapsed))
+		var sweep := smoothstep(TakeoffArt.EXIT_AT, SWEEP_PEAK, elapsed) * (1.0 - smoothstep(SWEEP_PEAK, SWEEP_END, elapsed))
 		_draw_light(Vector2(size.x * 0.5, _goal.end.y + 20.0 * _unit),
 			Vector2(size.x * 0.83, 37 * _unit), Color("#f7c478", 0.24 * sweep))
 	var pocket_exit := smoothstep(TakeoffArt.CLOSE_AT, 0.62, elapsed)
@@ -2434,7 +2482,7 @@ func _make_contact_shadow() -> GradientTexture2D:
 
 
 func _paint_nav() -> void:
-	NavKeys.paint(self, _targets[&"Back"], _targets[&"Menu"], _unit)
+	NavKeys.paint(self, _targets[&"Back"], _targets[&"Menu"])
 
 
 func _paint_grid(show_preview: bool = false) -> void:
@@ -2900,7 +2948,7 @@ func _exit_tree() -> void:
 func wechat_has_motion() -> bool:
 	return _taking_off or _drag >= 0 or _page_track or _turn_press >= 0 or _feedback_motion.is_playing() \
 		or (_page_animation != null and _page_animation.is_running()) or (_gesture_paint.visible and _gesture_paint.is_processing()) \
-		or (not _reduced and not _gesture_page_pause.is_stopped())
+		or not _gesture_page_pause.is_stopped() or not _channel_poll.is_stopped() or _replay_breathing()
 
 
 func wechat_begin_fabric(value: RefCounted, keep_current := false) -> int:
@@ -2911,7 +2959,16 @@ func wechat_step_fabric() -> bool:
 	return Art.step_wechat_fabric_warm()
 
 
+func wechat_pending_fabric() -> int:
+	return Art._partner_queue.size() - Art._partner_cursor
+
+
+func wechat_commit_fabric() -> int:
+	return Art.commit_wechat_fabric(int(attempt.level.id), next_level())
+
+
 func wechat_park_fabric() -> int:
+	Art.commit_wechat_fabric(int(attempt.level.id), 0)
 	return Art.park_wechat_fabric()
 
 

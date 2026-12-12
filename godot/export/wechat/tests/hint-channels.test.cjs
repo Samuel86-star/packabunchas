@@ -194,6 +194,60 @@ test('late callbacks and rejected old promises cannot settle the next request', 
   assert.equal(f.host.hintChannelResult('video', 'second'), 'video_complete');
 });
 
+test('one startup deadline covers both load and show, releases the slot and isolates late callbacks', async () => {
+  for (const stage of ['load', 'show']) {
+    const f = fixture();
+    const create = f.wx.createRewardedVideoAd;
+    let resume;
+    f.wx.createRewardedVideoAd = args => {
+      const ad = create(args);
+      ad[stage] = () => new Promise(resolve => { resume = resolve; });
+      return ad;
+    };
+    assert.equal(f.host.startHintChannel('video', stage), 'waiting');
+    const { close, error } = f.ads[0].callbacks;
+    f.tick(8000);
+    await drained();
+    f.tick(6999);
+    assert.equal(f.host.hintChannelResult('video', stage), 'waiting');
+    f.tick(1);
+    assert.equal(f.host.hintChannelResult('video', stage), 'failed');
+    assert.equal(fixture(f.store).host.hintChannelResult('video', stage), 'failed');
+    assert.deepEqual(f.ads[0].callbacks, {});
+    assert.equal(f.host.hintChannelAvailable('share'), true);
+    f.wx.createRewardedVideoAd = create;
+    assert.equal(f.host.startHintChannel('video', 'next'), 'waiting');
+    resume();
+    close({ isEnded: true });
+    error(Error('stale'));
+    await drained();
+    if (stage === 'load') assert.equal(f.ads[0].shows, 0);
+    assert.equal(f.host.hintChannelResult('video', stage), 'failed');
+    assert.equal(f.host.hintChannelResult('video', 'next'), 'waiting');
+    f.ads[1].callbacks.close({ isEnded: true });
+    assert.equal(f.host.hintChannelResult('video', 'next'), 'video_complete');
+  }
+});
+
+test('show resolution ends the startup deadline and a long viewing still requires a completed close', async () => {
+  const f = fixture();
+  const host = createHintChannels(f.wx, f.config, () => {}, { ...f.options, videoStartTimeoutMs: 100 });
+  host.startHintChannel('video', 'slow');
+  f.tick(100);
+  assert.equal(host.hintChannelResult('video', 'slow'), 'failed');
+  host.startHintChannel('video', 'long');
+  f.tick(99);
+  await drained();
+  f.emit('hide');
+  f.tick(120000);
+  f.emit('show');
+  assert.equal(host.hintChannelResult('video', 'long'), 'waiting');
+  const close = f.ads[1].callbacks.close;
+  close({ isEnded: true });
+  close({ isEnded: false });
+  assert.equal(host.hintChannelResult('video', 'long'), 'video_complete');
+});
+
 test('SDK errors, rejected load/show and synchronous failure never grant a receipt', async () => {
   for (const mode of ['create', 'load', 'show', 'event']) {
     const f = fixture();

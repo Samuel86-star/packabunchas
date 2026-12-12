@@ -1,11 +1,10 @@
 extends SceneTree
-## Check visual hint regions, short status and explicit samples at both phone geometries.
+## Chart lantern states, core-only footer art and short-note geometry.
 
 const Scene := preload("res://scenes/star-chart-puzzle/chart_board.tscn")
 const Attempt := preload("res://scenes/star-chart-puzzle/chart_attempt.gd")
-
+const FONT := preload("res://assets/star-journal.ttf")
 var failures: Array[String] = []
-var min_size := 100.0
 
 
 func _initialize() -> void:
@@ -13,26 +12,25 @@ func _initialize() -> void:
 
 
 func check(ok: bool, detail: String) -> void:
-	if not ok and failures.size() < 20:
+	if not ok:
 		failures.append(detail)
+		printerr("FAIL: ", detail)
 
 
 func _run() -> void:
-	var puzzles: Array = preload("res://assets/chart-play/catalog.tres").data.puzzles.values()
-	check(puzzles.size() == 30, "requires all production boards")
+	var puzzles: Dictionary = preload("res://assets/chart-play/catalog.tres").data.puzzles
 	for logical in [Vector2i(320, 568), Vector2i(390, 844)]:
 		for density in [1, 2]:
 			for inset in [0, 34]:
-				_measure(puzzles, logical, density, inset)
-	_downsampled_window()
-	for failure in failures:
-		print("FAIL: ", failure)
+				_measure(puzzles.J07, logical, density, inset)
+	_short_note(puzzles.J04)
+	_font_coverage()
 	if failures.is_empty():
-		print("PASS: 30 boards, recommendations and 656 region/step states at 1x and 2x on 320x568 and 390x844 with 0/34 safe insets; smallest %.1f px" % min_size)
-	quit(int(not failures.is_empty()))
+		print("PASS: chart six lantern states, core-only footer, badges, bubbles and final-piece short note at 320/390 safe0/34")
+	quit(0 if failures.is_empty() else 1)
 
 
-func _measure(puzzles: Array, logical: Vector2i, density: int, inset: int) -> void:
+func _board(level: Dictionary, logical: Vector2i, density: int, inset: int, save_path := "") -> Array:
 	var view := SubViewport.new()
 	view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	view.size = logical * density
@@ -43,149 +41,89 @@ func _measure(puzzles: Array, logical: Vector2i, density: int, inset: int) -> vo
 	view.add_child(board)
 	board.set_sound_enabled(false)
 	board.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var count := 0
-	for level: Dictionary in puzzles:
-		var a := Attempt.new("", level, level.key)
-		board.attempt = a
-		board.fit(Rect2(Vector2.ZERO, Vector2(logical) - Vector2(0, inset)))
-		board.set_active(true)
-		board.set_reduced_motion(true)
-		board.teaching = false
-		check(board.paint.level_title(level) == "第%d关 · %s" % [int(level.number), level.title], level.id + " title")
-		check(board.layout.cell >= 44 and board.layout.goal.end.y < board.layout.board_outer.position.y, level.id + " frame clearance")
-		check(board.layout.goal.size.y == (44 if board.layout.compact else 60), level.id + " short status never expands the paper")
-		check(board.layout.board_outer.end.y < board.layout.plaque.position.y, level.id + " board clears the tray plaque")
-		check(board.layout.teach_hide.size.x >= 44 and board.layout.teach_hide.size.y >= 44
-			and board.layout.goal.encloses(board.layout.teach_hide), level.id + " explicit-step touch area remains inside paper")
-		var before := a._board()
-		board.toggle_reference()
-		check(board.overlays == 1.0, level.id + " free reference opens")
-		board.toggle_reference()
-		check(board.overlays == 0.0 and a._board() == before and not a.assisted and a.hint_reveal_count == 0, level.id + " free reference closes")
-		board._hint()
-		var recommended: String = a.hint_recommended()
-		check(not recommended.is_empty() and recommended in a.page_pieces() and a.selected.is_empty(), level.id + " recommendation is visible without selecting")
-		check(not board.paint.hint_region_box().has_area() and a.hint_answer().is_empty(), level.id + " recommendation gives no board slot")
-		_check_card(board, board.paint.hint_copy({}), level.id + " recommendation")
-		board._hint()
-		for id: String in level.trayOrder:
-			var index: int = a.candidates().find(id)
-			a.change_page(floori(index / 3.0) + 1)
-			check(a.select(id), id + " selection")
-			var reveal_count: int = a.hint_reveal_count
-			board._hint()
-			check(a.hint_answer().is_empty() and not a.hint.get("revealed", false)
-				and board.hint_action_visible() and a.hint_reveal_count == reveal_count, id + " first visual hint offers free explicit step")
-			_check_hits(board, id)
-			var clue: String = board.paint.hint_copy({})
-			check(clue == "看看亮起的地方", id + " short visual status")
-			_check_card(board, clue, id + " region")
-			var region: Rect2i = a.hint_region()
-			var pool: Rect2 = board.paint.hint_region_box()
-			var target_cell := Vector2i(int(a.piece(id).col), int(a.piece(id).row))
-			check(region.has_point(target_cell) and region.size.x > 0 and region.size.y > 0
-				and region.size.x <= 2 and region.size.y <= 2, id + " bounded region contains the target")
-			check(board.layout.board.encloses(pool) and pool.size == Vector2(region.size) * board.layout.cell, id + " light pool stays within frame")
-			check(a.rotate() and a.hint_region() == region, id + " rotating selected piece keeps the same broad region")
-			count += 1
-			board._hint_action()
-			check(a.hint_visible() and not board.hint_action_visible(), id + " explicit reveal")
-			var copy: String = board.paint.hint_copy(a.hint_answer())
-			var expected: String = "朝向已正确" if a.turns[id] == 0 else "顺转 %d 次" % posmod(-int(a.turns[id]), 4)
-			check(copy == expected, id + " explicit live turn count")
-			check(not board.paint.hint_region_box().has_area() and a.hint_recommended().is_empty(), id + " explicit step replaces coarse cues")
-			_check_card(board, copy, id + " step")
-			var sample: Rect2 = board.layout.teach_hide
-			var sample_size := 22 if board.layout.compact else 24
-			var sample_center := sample.get_center() - Vector2(0, 5)
-			check(board.layout.goal.encloses(Rect2(sample_center - Vector2.ONE * sample_size * .75,
-				Vector2.ONE * sample_size * 1.5)), id + " zero-degree sample clears paper edges")
-			count += 1
-	# Press the outermost part of the real compensated surface, above the
-	# original 42.23-unit hit on 390/34. Verify dispatch through the viewport.
-	var a := Attempt.new("", puzzles[21], puzzles[21].key)
+	var a := Attempt.new(save_path, level, level.key)
 	board.begin(a)
 	board.fit(Rect2(Vector2.ZERO, Vector2(logical) - Vector2(0, inset)))
 	board.set_active(true)
 	board.set_reduced_motion(true)
-	board._hide_teaching()
-	var id: String = a.page_pieces()[0]
-	board._select(id)
-	board._hint()
-	var turn: int = a.turns[id]
-	_touch_top_edge(view, board.target("Rotate"))
-	check(a.turns[id] == (turn + 1) % 4, "viewport rotation edge hit")
-	_touch_top_edge(view, board.target("HintAction"))
-	check(a.hint_visible(), "viewport explicit-step edge hit")
-	_touch_top_edge(view, board.target("HideNote"))
-	check(not board.hint_expanded(), "viewport collapse edge hit")
-	check(count == 656, "656 measured region and step states per geometry/density/inset")
+	board.teaching = false
+	board._refresh()
+	return [view, board, a]
+
+
+func _measure(level: Dictionary, logical: Vector2i, density: int, inset: int) -> void:
+	var fixture := _board(level, logical, density, inset)
+	var view: SubViewport = fixture[0]
+	var board: Control = fixture[1]
+	var a = fixture[2]
+	a.advance_hint()
+	board._refresh()
+	check(board.target("Hint").visible and not board._targets.has("HintAction"), "Hint remains in place without Show Step")
+	check(board._gesture_copy.is_empty() and not board._gesture_paint.visible, "Legacy actions cannot start a gesture or open a note")
+	check(not board.paint.hint_region_box().has_area(), "Legacy 2x2 region never returns")
+	for state in ["free", "replay", "share", "video", "claim", "empty"]:
+		board._gesture_lamp = state
+		board._gesture_free = 2
+		var hint: Button = board.target("Hint")
+		hint.set_paper(board._gesture_bubble_rect())
+		var core: Rect2 = hint._core
+		check(board._footer_button_rect(hint) == core, state + " footer art uses original core")
+		var lamp_size := Vector2(13.5, 16.5) if board.layout.compact else Vector2(17, 20)
+		var lamp := Rect2(board._hint_lamp_center() - lamp_size * 0.5, lamp_size)
+		var label: Rect2 = board._hint_label_rect()
+		var reference: Rect2 = board.target("ToolReference").visual_bounds
+		if state in ["free", "video", "claim"]:
+			var at: Vector2 = board._gesture_mark_anchor()
+			var badge := Rect2(at - Vector2.ONE * 9.5, Vector2.ONE * 19)
+			check(core.encloses(badge), state + " badge stays inside the clean core edge")
+			check(not badge.intersects(lamp) and not badge.intersects(label), state + " badge clears lantern and label")
+			check(not badge.intersects(reference) and not badge.intersects(board.layout.tray), state + " badge clears neighbor and tray")
+			check(Rect2(Vector2.ZERO, board.layout.view).encloses(badge), state + " badge clears screen edges")
+		else:
+			var bubble: Rect2 = board._gesture_bubble_rect()
+			check(bubble.has_area() and core.encloses(bubble), state + " bubble stays inside Hint core")
+			check(not bubble.intersects(lamp) and not bubble.intersects(label), state + " bubble clears lantern and label")
+			check(not bubble.intersects(reference) and not bubble.intersects(board.layout.tray), state + " bubble clears neighbor and tray")
+			check(Rect2(Vector2.ZERO, board.layout.view).encloses(bubble), state + " bubble clears screen edges")
+		var expected_hit := core
+		if board._gesture_bubble_rect().has_area():
+			expected_hit = expected_hit.merge(board._gesture_bubble_rect())
+		check(hint.get_rect().encloses(expected_hit), state + " paper shares the single Hint hit target")
+		var hit: Rect2 = view.get_stretch_transform() * hint.get_global_rect()
+		check(hit.size.x >= 43.9999 and hit.size.y >= 43.9999, state + " keeps a 44px hit area")
 	view.free()
 
 
-func _check_card(board: Control, copy: String, id: String) -> void:
-	var l: Dictionary = board.layout
-	var box: Rect2 = board.paint.author_note_box(l)
-	var body: Rect2 = board.paint.hint_body_box(box)
-	var size_px := 12.0 if l.compact else 13.0
-	var extent: Vector2 = board.art.ink_extent(board._canvas, copy, size_px)
-	var ink := Rect2(Vector2(body.position.x, body.get_center().y - extent.y * .5), extent)
-	var card: Rect2 = l.goal
-	check(extent.y > 0 and card.encloses(ink.grow(0.5)) and ink.size.x <= body.size.x
-		and ink.size.y <= body.size.y, id + " unabridged status fits paper without type shrinking")
-	check(not ink.intersects(l.thumb), id + " thumbnail clearance")
-	for key in ["HideNote", "HintAction"]:
-		var target: Button = board.target(key)
-		check(not target.visible or not ink.intersects(Rect2(target.position, target.size)),
-			id + " " + key + " control clearance")
-	check(size_px >= 9.0, id + " legible type size: " + str(size_px))
-	min_size = minf(min_size, size_px)
-
-
-func _check_hits(board: Control, id: String) -> void:
-	var safe: Rect2 = board._effective
-	var rotation: Button = board.target("Rotate")
-	var hits := []
-	for key in ["HintAction", "HideNote", "Rotate", "ToolReference", "Reference", "Back", "Settings"]:
-		var button: Button = board.target(key)
-		var hit := button.get_global_rect()
-		check(hit.size.x >= 43.9999 and hit.size.y >= 43.9999 and safe.grow(0.001).encloses(hit),
-			id + " viewport touch area for " + key + " " + str(hit))
-		for other: Rect2 in hits:
-			check(not hit.intersects(other), id + " disjoint viewport touch targets " + key)
-		hits.append(hit)
-	for index in board.attempt.page_pieces().size():
-		check(not rotation.get_rect().intersects(board.slot_rect(index)), id + " rotate clears every piece grab")
-
-
-func _downsampled_window() -> void:
-	var view := SubViewport.new()
-	view.size = Vector2i(390, 844)
-	view.size_2d_override = Vector2i(780, 1688)
-	view.size_2d_override_stretch = true
-	root.add_child(view)
-	var board := Scene.instantiate()
-	view.add_child(board)
-	board.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	board.set_sound_enabled(false)
-	var level: Dictionary = preload("res://assets/chart-play/catalog.tres").data.puzzles.J22
-	board.begin(Attempt.new("", level, level.key))
-	board.fit(Rect2(0, 0, 780, 1620))
-	board.set_active(true)
-	board.set_reduced_motion(true)
-	board._hide_teaching()
-	board._select(board.attempt.page_pieces()[0])
+func _short_note(level: Dictionary) -> void:
+	var fixture := _board(level, Vector2i(320, 568), 1, 34, "/tmp/chart-hint-layout-%d.cfg" % OS.get_process_id())
+	var view: SubViewport = fixture[0]
+	var board: Control = fixture[1]
+	var a = fixture[2]
+	while a.candidates().size() > 1:
+		var id: String = a.page_pieces()[0]
+		a.select(id)
+		while a.turns[id] != 0:
+			a.rotate()
+		var target: Dictionary = a.piece(id)
+		a.release_piece(id, int(target.row), int(target.col))
+	board._refresh()
+	var bytes := FileAccess.get_file_as_bytes(a._path)
 	board._hint()
-	for key in ["HintAction", "HideNote", "Rotate"]:
-		var hit: Rect2 = view.get_stretch_transform() * board.target(key).get_global_rect()
-		check(hit.size.x >= 43.9999 and hit.size.y >= 43.9999, "A downsampled project canvas still covers 44 real pixels: " + key)
+	check(board._gesture_copy == "只剩最后一片，试试看", "Final piece gets the exact free short note")
+	check(board._gesture_copy.length() <= 14 and board.target("HideNote").visible and board.target("Hint").visible,
+		"Short note owns close while replay entrance stays in place")
+	check(a.gesture.total_used == 0 and not a.assisted and FileAccess.get_file_as_bytes(a._path) == bytes,
+		"Final-piece guard performs no accounting or write")
+	var extent: Vector2 = board.art.ink_extent(board._canvas, board._gesture_copy, 11)
+	var left: float = board.layout.thumb.end.x + 8
+	var width: float = board.layout.teach_hide.position.x - 5 - left
+	check(extent.x <= width, "Short note fits the goal paper without shrinking")
+	board._hide_note()
+	check(board._gesture_copy.is_empty() and board.target("Hint").visible, "Closing note preserves Hint")
 	view.free()
 
 
-func _touch_top_edge(view: Viewport, button: Button) -> void:
-	var rect := button.get_global_rect()
-	for pressed in [true, false]:
-		var event := InputEventScreenTouch.new()
-		event.position = Vector2(rect.get_center().x, rect.position.y + 0.25)
-		event.pressed = pressed
-		view.push_input(event, true)
+func _font_coverage() -> void:
+	var copy := "×123再看一遍分享可看本关额度用完只剩最后一片，试试看上次指引待领取暂时无法保存，请重试存档已变化，请重进本关稍后再点提示收起"
+	for character in copy:
+		check(FONT.has_char(character.unicode_at(0)), "Missing glyph: " + character)

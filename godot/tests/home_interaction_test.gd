@@ -18,13 +18,23 @@ func _expect(ok: bool, message: String) -> void:
 		failures.append(message)
 
 
-func _wait_for_home(boot: Control) -> bool:
+func _wait_for_navigation(boot: Control) -> bool:
 	var deadline := Time.get_ticks_msec() + 6000
-	while boot.phase_name() != "home":
+	while boot.phase_name() != "home" or boot._route_transition != null:
 		if Time.get_ticks_msec() >= deadline:
 			return false
 		await process_frame
 	return true
+
+
+func _open_from_home(view: Viewport, boot: Control, at: Vector2, station: StringName) -> void:
+	mouse(view, at, false)
+	# Convoy slices its save reads even with reduced motion. Back is deliberately
+	# locked until the incoming map has taken over input.
+	if station == &"convoy":
+		_expect(await _wait_for_navigation(boot) and is_instance_valid(boot._station_route)
+			and boot._station_route.station_key == station and boot._station_route.is_visible_in_tree(),
+			"Convoy finishes sliced entry before testing Back")
 
 
 static func mouse(view: Viewport, at: Vector2, pressed: bool) -> void:
@@ -57,7 +67,7 @@ func _run() -> void:
 		boot.bridge_save_path = ""
 		boot.convoy_save_path = ""
 		view.add_child(boot)
-		if not await _wait_for_home(boot):
+		if not await _wait_for_navigation(boot):
 			_expect(false, "Boot must reach Home")
 			view.queue_free()
 			continue
@@ -104,7 +114,7 @@ func _run() -> void:
 				var count := routes.size()
 				mouse(view, canvas * at, true)
 				_expect(routes.size() == count, "Press should wait for release")
-				mouse(view, canvas * at, false)
+				await _open_from_home(view, boot, canvas * at, ROUTES[index])
 				if ROUTES[index] == &"packing":
 					var route_page := boot.get_node_or_null("PackingRoute") as Control
 					_expect(route_page != null and route_page.visible and not panel.visible,
@@ -151,7 +161,7 @@ func _run() -> void:
 					_expect(not home.PLOT_BOUNDS[neighbor].intersects(tag), "Tag must not invade another entrance")
 			var previous_count := routes.size()
 			mouse(view, canvas * tag.get_center(), true)
-			mouse(view, canvas * tag.get_center(), false)
+			await _open_from_home(view, boot, canvas * tag.get_center(), ROUTES[index])
 			_expect(routes.size() == previous_count + 1 and routes.back() == ROUTES[index], "Every visible tag must open its own existing station entrance")
 			back(view)
 		for index in OPEN_SLOTS:
@@ -162,7 +172,7 @@ func _run() -> void:
 				_expect(home.badge_lettering.has_char(character.unicode_at(0)), "Badge font contains " + character)
 			var previous_count := routes.size()
 			mouse(view, canvas * tag.get_center(), true)
-			mouse(view, canvas * tag.get_center(), false)
+			await _open_from_home(view, boot, canvas * tag.get_center(), ROUTES[index])
 			_expect(routes.size() == previous_count + 1 and routes.back() == ROUTES[index], "Completed badge opens its own station for replay")
 			back(view)
 		home.set_journey({}, false)

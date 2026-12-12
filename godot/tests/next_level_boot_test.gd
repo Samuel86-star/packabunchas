@@ -111,6 +111,9 @@ func check_continuation(station: String, last: int) -> void:
 			click(button)
 		# A delayed second activation of the same native control must not skip.
 		button.pressed.emit()
+		if station == "signal" and number < catalog_last:
+			check(await until(func(): return not board.is_level_handoff_active(), 2500),
+				"Signal continuation finishes its bounded input gate")
 		if number < catalog_last:
 			check(board.visible and not route.visible and not boot._modal_open and level_number(board, station) == number + 1,
 				"%s %d result click directly opens %d with no route/modal" % [station, number, number + 1])
@@ -138,6 +141,9 @@ func check_continuation(station: String, last: int) -> void:
 	else:
 		check(primary(board, station).accessibility_name == "继续第2关", station + " replay label uses current + 1 despite later unlocks")
 		click(primary(board, station))
+		if station == "signal":
+			check(await until(func(): return not board.is_level_handoff_active(), 2500),
+				"Signal replay continuation finishes its bounded input gate")
 	check(board.visible and not route.visible and level_number(board, station) == 2, station + " replay continues to the already cleared second level")
 	check(not board.attempt.is_full() if station == "packing" else (not board.attempt.solved if station == "signal" else not board.attempt.completed),
 		station + " already cleared successor opens as an editable replay")

@@ -11,15 +11,16 @@ vm.runInNewContext(readFileSync(require.resolve('../../wechat-smoke/host/bootstr
   + '\nmodule.exports.loadSubpackage = loadSubpackage;', { module: bootstrap, setTimeout, clearTimeout });
 const moduleFixture = { exports: {} };
 vm.runInNewContext(readFileSync(require.resolve('../host/station-packs'), 'utf8'), {
-  module: moduleFixture, Date,
+  module: moduleFixture, Date, setTimeout, clearTimeout,
   require: name => name === './bootstrap' ? bootstrap.exports : { sha256 },
 });
 const { stationPackLoader } = moduleFixture.exports;
 
-function fixture(remote = false) {
+function fixture(remote = false, options = {}) {
   const bytes = Uint8Array.of(1, 2, 3).buffer;
   const files = new Map([['pack-packing-board/game.zip', bytes]]);
   const downloads = [], packages = [], copies = [], reads = [], reports = [];
+  let aborts = 0;
   const catalog = { 'packing-board': {
     subpackage: 'pack-packing-board', path: 'pack-packing-board/game.zip',
     bytes: bytes.byteLength, sha256: sha256(bytes),
@@ -33,12 +34,13 @@ function fixture(remote = false) {
   const wx = {
     env: { USER_DATA_PATH: '/user' }, getFileSystemManager: () => fs,
     loadSubpackage(options) { packages.push(options); },
-    downloadFile(options) { downloads.push(options); },
+    downloadFile(options) { downloads.push(options); return { abort() { aborts++; } }; },
   };
   const engine = { copyToFS: (...args) => copies.push(args) };
   const report = (event, payload) => reports.push({ event, payload });
-  const loader = stationPackLoader(wx, catalog, report);
-  return { bytes, files, downloads, packages, copies, reads, reports, catalog, wx, engine, loader, report };
+  const loader = stationPackLoader(wx, catalog, report, options);
+  return { bytes, files, downloads, packages, copies, reads, reports, catalog, wx, engine, loader, report,
+    get aborts() { return aborts; } };
 }
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
@@ -148,4 +150,40 @@ test('legacy CDN-only entries do not require a local subpackage', async () => {
   f.files.set('download', f.bytes);
   f.downloads[0].success({ statusCode: 200, tempFilePath: 'download' });
   assert.equal(await selected, '/wechat-packs/packing-board.pck');
+});
+
+test('CDN timeout aborts, ignores late success and permits a clean retry', async () => {
+  const timers = new Map();
+  let nextTimer = 0;
+  const f = fixture(true, {
+    timeoutMs: 25,
+    schedule(callback, delay) { assert.equal(delay, 25); timers.set(++nextTimer, callback); return nextTimer; },
+    cancel(id) { timers.delete(id); },
+  });
+  const first = f.loader.request('packing-board', f.engine);
+  f.packages[0].success();
+  await flush();
+  assert.equal(f.downloads.length, 1);
+  assert.equal(timers.size, 1, 'old code must expose a missing download timeout');
+  timers.get(1)();
+  timers.delete(1);
+  assert.equal(await first, '');
+  assert.equal(f.aborts, 1);
+  assert.equal(f.copies.length, 0);
+
+  f.files.set('late-download', f.bytes);
+  f.downloads[0].success({ statusCode: 200, tempFilePath: 'late-download' });
+  await flush();
+  assert.equal(f.copies.length, 0, 'late success must not stage the cancelled pack');
+  assert.equal([...f.files.keys()].some(name => name.startsWith('/user/station-')), false,
+    'late success must not write the persistent pack cache');
+
+  const retry = f.loader.request('packing-board', f.engine);
+  f.packages[1].success();
+  await flush();
+  assert.equal(f.downloads.length, 2, 'timed-out request must not poison the loading map');
+  f.files.set('retry-download', f.bytes);
+  f.downloads[1].success({ statusCode: 200, tempFilePath: 'retry-download' });
+  assert.equal(await retry, '/wechat-packs/packing-board.pck');
+  assert.equal(f.copies.length, 1);
 });

@@ -34,6 +34,7 @@ func _run() -> void:
 		check(attempt.persisted_clear and attempt.cleared and not attempt.is_full() and attempt.completion_id == receipt, "Replay preserves first clear receipt")
 	check(Attempt.read_progress(fixture).cleared == PackedInt32Array(range(1, 31)), "All and only the open levels are confirmed")
 	_counterexamples(cases)
+	_handoff()
 	_damage()
 	_failed_first_clear(cases[0])
 	_stale_writer(cases[0])
@@ -48,6 +49,33 @@ func _run() -> void:
 	if failures.is_empty():
 		print("PASS: P01–P30 native witnesses, durable clear/retry/replay, content signature, corruption protection and isolated heavy/geared/clutch rules")
 	quit(0 if failures.is_empty() else 1)
+
+
+func _handoff() -> void:
+	var source := Attempt.new(fixture, 9)
+	var next := Attempt.new(fixture, 10, null, source)
+	var cold := Attempt.new(fixture, 10)
+	check(next.started and next._validated_current != null and next._section_snapshot == cold._section_snapshot
+		and next.poses == cold.poses and next.completion_id == cold.completion_id and next.gesture == cold.gesture,
+		"Direct handoff restores the same current section, receipt and ledger as a cold open")
+	check(next._disk_file != source._disk_file and next._validated_current != source._validated_current,
+		"Handoff owns independent parsed data and current attempt")
+	next._validated_sections.clear()
+	check(source._validated_sections.size() == 30, "Destination cannot mutate the departure validation cache")
+	var original := FileAccess.get_file_as_string(fixture)
+	var signature := Attempt.new("", 1)._signature()
+	var changed := original.replace(signature, ("1" if signature[0] == "0" else "0") + signature.substr(1))
+	check(changed != original and changed.length() == original.length(), "Change a neighbouring section without resizing")
+	var file := FileAccess.open(fixture, FileAccess.WRITE)
+	file.store_string(changed)
+	file.close()
+	var damaged := Attempt.new(fixture, 10, null, source)
+	damaged.restart()
+	check(damaged._read_only and not damaged.save_ok and FileAccess.get_file_as_string(fixture) == changed,
+		"A changed neighbour during flight still blocks writes and preserves the external bytes")
+	file = FileAccess.open(fixture, FileAccess.WRITE)
+	file.store_string(original)
+	file.close()
 
 
 func _damage() -> void:

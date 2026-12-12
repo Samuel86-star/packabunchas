@@ -11,6 +11,8 @@ test('packing bake exposes Godot stderr even when the process exits zero', () =>
   try {
     const source = path.resolve(import.meta.dirname, '../../..');
     mkdirSync(path.join(project, 'scenes/packing'), { recursive: true });
+    mkdirSync(path.join(project, 'shared'));
+    copyFileSync(path.join(source, 'shared/gesture_paint.gd'), path.join(project, 'shared/gesture_paint.gd'));
     for (const name of ['packing_board_art.gd', 'packing_attempt.gd']) {
       copyFileSync(path.join(source, 'scenes/packing', name), path.join(project, 'scenes/packing', name));
     }

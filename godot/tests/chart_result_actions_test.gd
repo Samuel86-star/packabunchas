@@ -64,8 +64,6 @@ func _run() -> void:
 			check(board.result_export_ready() and attempt.persisted_clear, "A durable completed painting opens export")
 			check(board.next_level() == 8 and board.next_picture() == Catalog.data.puzzles.J08,
 				"Numeric production session ID resolves the real J08 title and image")
-			check(board._next_picture != null, "Result start prepares the next painting before its first draw")
-			check(board.next_picture_texture().resource_path.ends_with("j08.png"), "Preview uses J08's shipped painting")
 			check(board.return_label() == "继续第8关", "Continue label uses catalog ordinal")
 			var result: Dictionary = board.result_layout()
 			check(result.receipt.position.y > result.frame.end.y, "Receipt clears the full settled picture")
@@ -79,6 +77,21 @@ func _run() -> void:
 			check(is_equal_approx(result.picture.size.x / result.picture.size.y, .75), "Settled painting keeps its complete 3:4 aspect")
 			check(board.result_subtitle() == "%d/%d 完整拼合 · 已入画册" % [puzzle.pieces.size(), puzzle.pieces.size()], "Ordinary result uses actual complete piece count")
 			check(board.result_reveal() == 0 and board.target("Return").visible, "Entrance never locks input")
+			for frame in 3:
+				check(board.result_reveal(true) == 0 or board.next_picture_preview() != null,
+					"The first visible continue button already has its real painting")
+				await process_frame
+			var preview: Texture2D = board.next_picture_preview()
+			check(preview != null and preview.resource_path.ends_with("j08.png"), "Preview uses J08's shipped painting")
+			if dimensions.x == 320 and inset == 0:
+				await create_timer(.4).timeout
+				var settled: float = board.result_idle
+				check(board.result_reveal(true) == 1 and not board.is_processing(),
+					"Natural result playback settles without a manually advanced clock")
+				await create_timer(4.5).timeout
+				check(board.result_idle == settled and board.result_arrow_offset() == 0 and board.result_sheen() == 0,
+					"The settled result stays still past both decorative animation thresholds")
+			# Sample the curves independently of natural playback.
 			board.result_elapsed = .08
 			check(board.result_reveal() == 0, "Paper tags begin after 80 ms")
 			board.result_elapsed = .24

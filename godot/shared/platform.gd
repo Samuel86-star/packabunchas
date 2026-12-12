@@ -32,7 +32,7 @@ static func raw_top(_view: Vector2) -> float:
 	return 0.0
 
 
-static func mount(_station: StringName) -> bool:
+static func mount(_station: StringName, _cancel_source: Object = null) -> bool:
 	return true
 
 
@@ -41,6 +41,10 @@ static func prefetch(_station: StringName) -> void:
 
 
 static func rename(source: String, destination: String, _checkpoint := true) -> Error:
+	return DirAccess.rename_absolute(source, destination)
+
+
+static func rename_encoded(source: String, destination: String, _checkpoint := true, _encoded := "") -> Error:
 	return DirAccess.rename_absolute(source, destination)
 
 
@@ -62,6 +66,10 @@ static func set_audio_preference(_bus: String, _enabled: bool) -> void:
 
 static func ready() -> void:
 	pass
+
+
+static func can_save_wallpaper() -> bool:
+	return true
 
 
 static func save_wallpaper_jpg(jpg_bytes: PackedByteArray, filename: String) -> Dictionary:

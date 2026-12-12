@@ -20,13 +20,30 @@ func run() -> void:
 	c.start("A", {"passed":true}, 0.0)
 	c.sample(0.0)
 	check(not c._burst.visible, "zero-strength burst is hidden before the effect window")
+	var rendered: Array[String] = []
 	var paint_trail := func():
-		for step in 2:
-			c.paint_vehicle_trail(fx_canvas, Vector2(180, 300), Vector2.RIGHT, "truck", Rect2(0, 0, 390, 844))
-		check(c._trail_meshes.truck.get_surface_count() == 1, "Vehicle trail updates one retained mesh surface")
+		var stage := Rect2(0, 0, 390, 844)
+		for kind in ["truck", "skiff", "escort"]:
+			var mesh: ArrayMesh = c._trail_meshes[kind]
+			c.paint_vehicle_trail(fx_canvas, Vector2(180, 300), Vector2.RIGHT, kind, stage)
+			var before: PackedColorArray = mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+			c.paint_vehicle_trail(fx_canvas, Vector2(184, 300), Vector2.RIGHT, kind, stage, 0.0)
+			check(mesh.get_surface_count() == 1, kind + " updates one retained mesh surface")
+			var after: PackedColorArray = mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+			check(not before.is_empty() and before.size() == mesh.surface_get_array_len(0)
+				and after.size() == before.size(), kind + " keeps one color per vertex")
+			# The headless dummy renderer exposes the initial arrays even after a region update.
+			if DisplayServer.get_name() != "headless" and not before.is_empty() and after.size() == before.size():
+				var center := floori(before.size() * .5)
+				check(before[center].a > 0.0 and after[center].a == 0.0, kind + " fades the retained trail")
+				check(after[center] == Color(before[center], 0.0), kind + " keeps the original RGB channel order")
+			rendered.append(kind)
 	fx_canvas.draw.connect(paint_trail, CONNECT_ONE_SHOT)
 	fx_canvas.queue_redraw()
 	await process_frame
+	RenderingServer.force_draw(false)
+	RenderingServer.force_sync()
+	check(rendered.size() == 3, "All three vehicles updated their retained mesh during drawing")
 	# This samples the cue contract, not the audio device; no audio clock elapses here.
 	c.set_sound_enabled(false)
 	for tier in ["A", "B", "C"]:
@@ -181,7 +198,8 @@ func _check_entrance_board() -> void:
 	b.set_sound_enabled(false)
 	b.begin(attempts.open("", 4))
 	b.fit(Rect2(0,0,390,844))
-	check(not b.motion.entrance_playing, "headless begin skips entrance by default")
+	check(b.motion.entrance_playing == (DisplayServer.get_name() != "headless"),
+		"Entry plays by default only with a graphical renderer")
 	b.entrance_in_headless = true
 	b.begin(attempts.open("", 4))
 	check(b.motion.entrance_playing and b.editable(), "new unfinished board starts interruptible entrance")

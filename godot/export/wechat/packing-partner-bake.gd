@@ -71,6 +71,8 @@ func _initialize() -> void:
 				var cells := shape(piece, turn)
 				var name := _fabric_path(cells, pigment)
 				if manifest.has(name):
+					if level.id not in manifest[name].levels:
+						manifest[name].levels.append(level.id)
 					continue
 				var geometry := _shape_geometry(cells)
 				var pixels := Vector2i(Vector2(geometry.extent) * DENSITY) + Vector2i.ONE * PAD * 2
@@ -90,7 +92,8 @@ func _initialize() -> void:
 					push_error("Could not write packing partner " + name)
 					quit(1)
 					return
-				manifest[name] = {"tile": [pixels.x, pixels.y], "face": [geometry.face.x, geometry.face.y], "face_width": geometry.face_width}
+				manifest[name] = {"tile": [pixels.x, pixels.y], "face": [geometry.face.x, geometry.face.y],
+					"face_width": geometry.face_width, "levels": [level.id]}
 	for happy in 2:
 		var face := RasterCanvas.new(Vector2i(128, 128), 128.0 / CELL)
 		_draw_face(face, Vector2.ONE * CELL * 0.5, CELL, 1.0, happy == 1)

@@ -4,7 +4,7 @@ signal sampled(seconds: float, reduced: bool)
 
 @export var motion_art: Dictionary[String, Texture2D]
 
-const WECHAT_STEP_SECONDS := 1.0 / 15.0
+const WECHAT_SCENERY_HZ := 15
 
 @onready var _sky = get_node_or_null("Sky")
 @onready var _water = get_node_or_null("Water")
@@ -17,7 +17,6 @@ var elapsed := 0.0
 var _reduced := false
 var _started := false
 var _suspended := false
-var _clock_remainder := 0.0
 
 
 func _ready() -> void:
@@ -43,7 +42,6 @@ func configure(dock: Texture2D, reduced: bool, seed_override: int = 0) -> void:
 
 func start() -> void:
 	_started = true
-	_clock_remainder = 0.0
 	set_process(not _reduced and not _suspended)
 
 
@@ -99,9 +97,19 @@ func _process(delta: float) -> void:
 	if not WechatPlatform.is_wechat():
 		seek(elapsed + delta)
 		return
-	_clock_remainder += delta
-	if _clock_remainder + 0.000001 < WECHAT_STEP_SECONDS:
-		return
-	var advance := _clock_remainder
-	_clock_remainder = 0.0
-	seek(elapsed + advance)
+	_advance_wechat(delta)
+
+
+func skiff_in_motion() -> bool:
+	return is_processing() and _skiff != null and _skiff.is_visible_in_tree()
+
+
+func _advance_wechat(delta: float) -> void:
+	# The host already paces visible trips. Keep one clock and sample slower
+	# layers on its boundaries so frame jitter cannot discard elapsed time.
+	var previous := floori(elapsed * WECHAT_SCENERY_HZ + 0.000001)
+	elapsed += delta
+	if floori(elapsed * WECHAT_SCENERY_HZ + 0.000001) != previous:
+		seek(elapsed)
+	elif _skiff != null and _skiff.visible:
+		_skiff.seek(elapsed, _reduced)

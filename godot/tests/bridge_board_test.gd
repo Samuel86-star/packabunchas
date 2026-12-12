@@ -1,5 +1,6 @@
 extends SceneTree
 
+const AudioTest := preload("res://tests/audio_test_support.gd")
 const Boot := preload("res://app/boot.tscn")
 const Fixtures := preload("res://tests/ch1_fixtures.gd")
 const Attempt := preload("res://scenes/bridge-workshop/bridge_attempt.gd")
@@ -35,8 +36,11 @@ func _run() -> void:
 
 
 func _check_live_hint_states() -> void:
+	var host := SubViewport.new()
+	host.size = Vector2i(390, 844)
+	root.add_child(host)
 	var board := preload("res://scenes/bridge-workshop/bridge_board.gd").new()
-	root.add_child(board)
+	host.add_child(board)
 	board.size = Vector2(390,844)
 	board.fit(Rect2(0,0,390,844))
 	board.set_reduced_motion(true)
@@ -88,12 +92,16 @@ func _check_live_hint_states() -> void:
 			and is_equal_approx(size.x-net.end.x,net.position.x),
 			"Both pin endcaps and text padding use the same proportional scale")
 	board.queue_free()
+	host.queue_free()
 	await process_frame
 
 
 func _check_trial_handoff() -> void:
+	var host := SubViewport.new()
+	host.size = Vector2i(320, 568)
+	root.add_child(host)
 	var board := preload("res://scenes/bridge-workshop/bridge_board.gd").new()
-	root.add_child(board)
+	host.add_child(board)
 	board.size = Vector2(320,568)
 	board.fit(Rect2(0,0,320,534))
 	board.set_process(false)
@@ -149,6 +157,7 @@ func _check_trial_handoff() -> void:
 	board._process(1.0)
 	_expect(saved.report == null and board.assembly_time < 0.0, "Opening a full saved board cannot implicitly start a trial")
 	board.queue_free()
+	host.queue_free()
 	await process_frame
 
 
@@ -368,8 +377,7 @@ func _check_phone(pixels: Vector2i) -> void:
 	_expect(board.art.tray_caption(board) == "- 把构件拖到工作台上，横滑翻页 -","The last page retains its swipe instruction")
 	_check_tray_rotation_contract(view,board,safe)
 	_check_catalog_tray_shapes(board,safe)
-	view.queue_free()
-	await process_frame
+	_expect(await AudioTest.free_and_wait(view), "Bridge audio drains after leaving the board")
 	for n in range(1,7):
 		DirAccess.remove_absolute(id + ".slice.b%02d.cfg" % n)
 	DirAccess.remove_absolute(id + ".prefs")
@@ -732,8 +740,7 @@ func _check_click_feedback() -> void:
 	_tap_target(view,board,"Return")
 	_expect(clicks.size() == 11,"Refused receipt return remains retryable with one click")
 	DirAccess.remove_absolute(a._path)
-	view.queue_free()
-	await process_frame
+	_expect(await AudioTest.free_and_wait(view), "Bridge audio drains after leaving the board")
 
 
 func _piece_edge(board: Control, on_tray: bool, id: String) -> Array[Vector2]:

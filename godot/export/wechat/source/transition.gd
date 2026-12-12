@@ -16,6 +16,7 @@ var _label := ""
 var _font: FontFile
 var _back: Button
 var _settings: Button
+var _native_capsule := Rect2()
 var _plate: WechatBootPlate
 var _loading: Tween
 
@@ -92,10 +93,17 @@ func finish(reduced: bool) -> void:
 
 func _fit() -> void:
 	var safe := WechatPlatform.safe_area(size)
-	var unit := safe.size.x / 390.0
+	var unit := Nav.route_unit(self, safe)
 	_plate.fit_to_boot(self, Rect2(Vector2.ZERO, size))
-	Nav.place(_back, _settings, safe.position.x, safe.position.y + 28.0 * unit, unit)
+	Nav.place(_back, _settings, safe.position.x, safe.position.y + 28.0 * unit, unit, _native_capsule)
 	queue_redraw()
+
+
+func set_native_capsule(bounds: Rect2) -> void:
+	if _native_capsule == bounds:
+		return
+	_native_capsule = bounds
+	_fit()
 
 
 func _draw() -> void:
@@ -104,9 +112,16 @@ func _draw() -> void:
 
 func _paint_nav(chrome: Node2D) -> void:
 	var unit := WechatPlatform.logical_scale(size).x
-	Nav.paint(chrome, _back, _settings, unit)
-	var y := Nav.visual_center(_back).y
-	var title := Rect2(Vector2(size.x * 0.5 - 77.0 * unit, y - 13.0 * unit), Vector2(154, 26) * unit)
+	Nav.paint(chrome, _back, _settings)
+	var title := _title_rect(unit)
 	Dialog.rounded(chrome, title, Color("#233b3bec"), Color("#b98e56"), roundi(7.0 * unit), true)
-	CanvasText.draw(chrome, _font, _label, Vector2(size.x * 0.5, y), 16.0 * unit,
+	CanvasText.draw(chrome, _font, _label, title.get_center(), 16.0 * unit,
 		Color("#fff0d1"), HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _title_rect(unit: float) -> Rect2:
+	var center := Nav.visual_center(_back)
+	# At 320px the centered plaque would overlap the Settings icon. Move only
+	# that compact title below the 44px navigation hit band.
+	var title_y := center.y + (36.0 * unit if size.x <= 320.0 else 0.0)
+	return Rect2(Vector2(size.x * 0.5 - 77.0 * unit, title_y - 13.0 * unit), Vector2(154, 26) * unit)

@@ -1,6 +1,8 @@
 extends RefCounted
 ## The two authored phone layouts from tools/star_chart_board_draft.py.
 
+const NavKeys := preload("res://shared/route_nav_keys.gd")
+
 const SMALL := Vector2(320, 568)
 const LARGE := Vector2(390, 844)
 const TURN_SCALE := 0.88
@@ -86,6 +88,9 @@ static func result(layout: Dictionary) -> Dictionary:
 	# result uniformly, preserving the painting and lettering aspect ratios.
 	var compact: bool = layout.compact
 	var k := (SMALL.y - float(layout.safe_bottom)) / SMALL.y if compact else 1.0
+	var back_center := Vector2(32.5, 28.5) if compact else Vector2(37.0, 39.0)
+	var menu_center := Vector2(76.5, 28.5) if compact else Vector2(86.0, 39.0)
+	var nav_hit := Vector2.ONE * NavKeys.HIT_SIZE
 	var result := {
 		"title": Rect2(47.5, 55, 225, 25) if compact else Rect2(58.5, 78, 273, 32),
 		"picture": Rect2(59.5, 93, 201, 268) if compact else Rect2(39, 137, 312, 416),
@@ -95,8 +100,8 @@ static func result(layout: Dictionary) -> Dictionary:
 		"postcard": Rect2(320 * .683 - 40, 430.5, 80, 23) if compact else Rect2(390 * .683 - 45, 655.5, 90, 29),
 		"next": Rect2(31, 468, 258, 44) if compact else Rect2(35.5, 711, 319, 57),
 		"exit": Rect2(108, 530, 104, 26) if compact else Rect2(135.5, 796, 119, 31),
-		"back": Rect2(16, 12, 33, 33) if compact else Rect2(18, 20, 38, 38),
-		"menu": Rect2(60, 12, 33, 33) if compact else Rect2(67, 20, 38, 38),
+		"back": Rect2(back_center - nav_hit * 0.5, nav_hit),
+		"menu": Rect2(menu_center - nav_hit * 0.5, nav_hit),
 	}
 	for key in result:
 		var box: Rect2 = result[key]

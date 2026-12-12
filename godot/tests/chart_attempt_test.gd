@@ -629,6 +629,7 @@ func _signatures() -> void:
 				and not opened.completed and opened.completion_receipt().is_empty()
 				and FileAccess.get_file_as_bytes(path) == bytes and not FileAccess.file_exists(path + ".recovery"),
 				id + " promoted art opens a clean recovery without touching old coordinates or bytes")
+			check(opened.gesture_status().state == "free", id + " known legacy painting starts with its own allowance")
 			var target: Dictionary = opened.piece(opened.page_pieces()[0])
 			opened.select(target.id)
 			while opened.turns[target.id] != 0:
@@ -640,6 +641,17 @@ func _signatures() -> void:
 			check(cold.recovered and cold._path == path + ".recovery" and cold._board() == opened._board()
 				and cold.history == opened.history and FileAccess.get_file_as_bytes(path) == bytes,
 				id + " cold launch resumes the new recovery and preserves legacy bytes")
+
+	# A released signature from another level cannot reset a damaged ledger.
+	var mixed_path := fixture.path_join("mixed-legacy.cfg")
+	var mixed := ConfigFile.new()
+	mixed.parse(legacy.J01.active)
+	var wrong: Dictionary = mixed.get_value("chart", "attempt")
+	wrong.levelId = shipped.J07.key
+	mixed.set_value("chart", "attempt", wrong)
+	mixed.save(mixed_path)
+	var mixed_attempt = Attempt.new(mixed_path, shipped.J07, shipped.J07.key)
+	check(mixed_attempt.recovered and mixed_attempt.gesture_status().state == "exhausted", "A mismatched legacy identity never refills hints")
 
 	var puzzle: Dictionary = shipped.J03
 	var identity := Attempt.rules_signature(puzzle)

@@ -1,5 +1,6 @@
 extends SceneTree
 
+const AudioTest := preload("res://tests/audio_test_support.gd")
 const Scene := preload("res://scenes/bridge-workshop/bridge_board.tscn")
 const Attempt := preload("res://scenes/bridge-workshop/bridge_attempt.gd")
 const Fixtures := preload("res://tests/ch1_fixtures.gd")
@@ -42,16 +43,40 @@ func _run() -> void:
 					board.rotate_id(id,Vector3i(1,0,0))
 					board._refresh()
 					_touch_targets(board,pixels,"selected-"+str(number)+id)
+		_check_navigation_density(view,board,pixels)
 		if pixels.x == 390:
 			for number in range(1,31):
 				_completion(board,number)
-		view.queue_free()
-		await process_frame
+		check(await AudioTest.free_and_wait(view), "Bridge ceremony audio drains on exit")
 	for message in errors:
 		printerr("FAIL: ",message)
 	if errors.is_empty():
 		print("PASS: bridge B01–B30 save-gated ceremonies, pending replay guards, receipt retry/cold restore; 320/390/430 active 44px targets and no overlaps")
 	quit(0 if errors.is_empty() else 1)
+
+
+func _check_navigation_density(view: SubViewport, board: Control, pixels: Vector2i) -> void:
+	# The same logical viewport must keep its navigation when the raster changes.
+	view.size_2d_override = pixels
+	view.size_2d_override_stretch = true
+	board.begin(Attempt.open("",1))
+	for density in [1,2,3]:
+		view.size = pixels * density
+		for top in [0,100]:
+			var safe := Rect2(0,top,pixels.x,pixels.y-top-34)
+			board.fit(safe)
+			var label := "%s @%dx top=%d" % [pixels,density,top]
+			_touch_targets(board,pixels,label)
+			var back: Rect2 = board.target("Back").get_global_rect()
+			var settings: Rect2 = board.target("Settings").get_global_rect()
+			check(safe.encloses(back) and safe.encloses(settings),label+" navigation stays inside safe area")
+			check(settings.position.x - back.end.x >= 5.99,label+" separate navigation targets")
+			if pixels.x <= 390:
+				var spacing := settings.get_center().x - back.get_center().x
+				check(absf(spacing - 50.0) < 0.01,label+" navigation centers stay 50 logical pixels apart")
+	view.size = pixels
+	view.size_2d_override = Vector2i.ZERO
+	view.size_2d_override_stretch = false
 
 
 func _touch_targets(board: Control, pixels: Vector2i, state: String) -> void:

@@ -37,7 +37,7 @@ test('The startup JPEG paints independently of the subpackage and releases GL ob
   const wasm = { instantiate: async () => ({ instance: { exports: { answer: () => 42 } } }) };
   const probe = probeLocalWasm(host, wasm, event => events.push(event), 500, startup.update);
   assert.equal(image.src, 'startup.jpg');
-  assert.deepEqual([canvas.width, canvas.height], [860, 1864]);
+  assert.deepEqual([canvas.width, canvas.height], [645, 1398]);
   assert.equal(plateViewport(info)[2], 430);
   image.onload();
   assert.equal(draws, 1);

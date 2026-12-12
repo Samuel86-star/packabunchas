@@ -3,6 +3,7 @@ extends RefCounted
 const Model := preload("res://scenes/starport-convoy/convoy_model.gd")
 
 var active := false
+var generation := 0
 var returning := false
 var reduced := false
 var elapsed := 0.0
@@ -19,6 +20,7 @@ var return_from: Dictionary = {}
 
 
 func clear() -> void:
+	generation += 1
 	active = false
 	returning = false
 	elapsed = 0.0

@@ -17,6 +17,7 @@ var _boot: Control
 var _recorded_safe0 := false
 var _receipts: Array[Dictionary] = []
 var _cues: Array[Dictionary] = []
+var _fixture_serial := 0
 var _fixture := "/tmp/chart-board-%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()]
 const LobbyTest := preload("res://tests/lobby_navigation_test.gd")
 
@@ -113,9 +114,47 @@ func _verify_entry_experience() -> void:
 		board.queue_free()
 		view.queue_free()
 		await process_frame
+	await _verify_drag_redraw_budget()
+
+
+func _verify_drag_redraw_budget() -> void:
+	dimensions = Vector2i(390, 844)
+	var view := SubViewport.new()
+	view.size = dimensions
+	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(view)
+	var board = _entry_fixture(view, "", true)
+	var id: String = board.attempt.page_pieces()[0]
+	var start: Vector2 = board.slot_point(id)
+	board._pointer_down(start, 0)
+	board._pointer_move(start - Vector2(0, 20))
+	board._flush_refresh()
+	await process_frame
+	await process_frame
+	var draws := {}
+	for key in ["canvas", "edit_tray", "edit_tools", "lamp", "picture", "curtain", "instruments", "burst_light",
+		"frame_shadow", "welding", "dust", "ceremony_goal", "ceremony_nav", "drag_layer"]:
+		draws[key] = 0
+		var canvas := board.get("_" + key) as Control
+		canvas.draw.connect(func(): draws[key] += 1)
+	board._pointer_move(start - Vector2(0, 24))
+	board._flush_refresh()
+	await process_frame
+	await process_frame
+	for key in ["canvas", "edit_tray", "edit_tools", "lamp", "picture", "curtain", "instruments", "burst_light", "frame_shadow", "welding",
+		"dust", "ceremony_goal", "ceremony_nav"]:
+		check(draws[key] == 0, "Pure Chart drag leaves unchanged layer untouched: " + key)
+	check(draws.drag_layer > 0, "Pure Chart drag redraws only its independent held-piece layer")
+	board._cancel_gesture()
+	view.queue_free()
+	await process_frame
 
 
 func _entry_fixture(view: SubViewport, path := "", reduced := false):
+	if path.is_empty():
+		_fixture_serial += 1
+		path = _fixture.path_join("entry-memory-%d.cfg" % _fixture_serial)
+		DirAccess.make_dir_recursive_absolute(_fixture)
 	var board = preload("res://scenes/star-chart-puzzle/chart_board.tscn").instantiate()
 	view.add_child(board)
 	board.set_anchors_preset(Control.PRESET_TOP_LEFT)
@@ -164,7 +203,7 @@ func _entry_handoff(view: SubViewport, board, touch: bool, action: String, momen
 		"page": check(board.attempt.page == 2, label + " first horizontal swipe changes page")
 		"board": check(board.note == "已固定", label + " first board click reaches its fixed piece")
 		"reference": check(board._modal, label + " first footer click opens reference")
-		"hint": check(not board.attempt.hint.is_empty(), label + " first footer click opens guidance")
+		"hint": check(not board._hint_step.is_empty() and board.attempt.assisted, label + " first footer click authorizes a gesture")
 		"peek":
 			await create_timer(0.16).timeout
 			check(not board._modal and not board.attempt.obscured, label + " releasing that initial hold closes peek")
@@ -304,6 +343,18 @@ func _verify() -> void:
 
 
 func _dispose(view: Viewport) -> void:
+	if is_instance_valid(_boot):
+		_boot._voyage.stop()
+		_boot._orbit.stop()
+		_boot._home_click.stop()
+		_boot._voyage.stream = null
+		_boot._orbit.stream = null
+		_boot._home_click.stream = null
+		if is_instance_valid(_boot._chart_board):
+			_boot._chart_board.motion.stop_audio()
+			for voice: AudioStreamPlayer in _boot._chart_board.motion._voices:
+				voice.stream = null
+			_boot._chart_board.motion._streams.clear()
 	if view == root:
 		_boot.queue_free()
 	else:
@@ -413,7 +464,10 @@ func _check_layout(board, reserved: float) -> void:
 	check(third.y - board.layout.piece_unit * 0.7 - dot_floor >= 2.0,
 		"Even a fully raised third-slot tab clears the seven-dot group")
 	check(board.layout["return"].position.y >= board.layout.skip.end.y + 8, "Skip and return hit targets cannot overlap")
-	check(board.target("Back").size == Vector2(44, 44) and board.target("Settings").size == Vector2(44, 44), "Shared navigation has 44 px hit targets")
+	var nav_to_physical: Transform2D = board.get_viewport().get_stretch_transform()
+	for key in ["Back", "Settings"]:
+		var hit: Rect2 = nav_to_physical * board.target(key).get_global_rect()
+		check(hit.size.x >= 43.9999 and hit.size.y >= 43.9999, "Shared navigation has at least 44 physical px hit targets: " + key)
 	check(not board._targets.has("Undo") and board.target("ToolReference").visible,
 		"Footer exposes reference instead of a general undo action")
 	if int(board.attempt.puzzle.number) > 2:
@@ -442,22 +496,20 @@ func _j01(view: Viewport, route: Control, board) -> void:
 	await process_frame
 	check(board.tray_note_alpha == 1, "Selecting a piece retains the persistent action line")
 	_button(view, board, "Hint")
-	check(board.attempt.hint_region().has_point(board.piece_cell(board.attempt.selected)) and board.attempt.hint_answer().is_empty()
-		and not board.attempt.assisted and board.target("HintAction").visible,
-		"First hint highlights the selected piece's region and offers the explicit step")
-	var first_clue: Dictionary = board.attempt.hint.duplicate(true)
-	_button(view, board, "HideNote")
+	check(board._hint_step.get("id") == board.attempt.selected and board.hint_selected == board.attempt.selected
+		and board.attempt.assisted and board.attempt.gesture.total_used == 1 and not board._targets.has("HintAction"),
+		"First Hint authorizes a real gesture for the selected piece")
+	var grant: Dictionary = board._hint_step.duplicate(true)
+	var writes: int = board.attempt.gesture_write_count
 	_button(view, board, "Hint")
-	check(board.attempt.hint == first_clue and board.attempt.hint_reveal_count == 0,
-		"Repeated footer hint neither advances a tier nor reveals an answer")
-	_button(view, board, "HintAction")
-	check(board.attempt.assisted and board.attempt.hint_visible() and not board.attempt.selected.is_empty(), "Only explicit show-step reveals the unique hint")
+	check(board._hint_step == grant and board.attempt.gesture.total_used == 1 and board.attempt.gesture_write_count == writes,
+		"Repeated footer Hint replays the same piece without another charge or write")
 	await _settle_knob(board)
 	await create_timer(0.09).timeout
-	check(board.tray_note_alpha == 1, "Explicit hint selection retains the persistent action line clear of the rotate knob")
+	check(board.tray_note_alpha == 1, "Gesture display selection retains the persistent action line clear of the rotate knob")
 	await _shot(view, "j01-hint-revealed")
-	_button(view, board, "HideNote")
-	check(not board.hint_expanded() and board.attempt.hint_visible(), "Collapsing paper keeps the light hint marks")
+	check(board._gesture_copy.is_empty() and board.target("Hint").visible and board.attempt.hint_answer().is_empty(),
+		"Pure gesture leaves no text drawer or legacy answer")
 	var bounds: Rect2 = board.layout.board
 	await _solve(view, board)
 	check(board.motion.tier == "A" and board.motion.duration == 2.45 and board.attempt.first_clear, "J01 actual last release starts A")
@@ -511,6 +563,7 @@ func _j04(view: Viewport, route: Control, board) -> void:
 	_touch(view, board.viewport_point(board.slot_point(board.attempt.page_pieces()[0])))
 	await create_timer(0.15).timeout
 	await _reference_context(view, board, "j04-reference")
+	await _hint_save_retry(view, board)
 	await _solve(view, board)
 	check(board.motion.tier == "A" and board.motion.duration == 2.45 and board.finish_marks.is_empty(), "New J04 uses picture-safe A without old painting coordinates")
 	await _observe_finish(view, board, "j04-a")
@@ -538,6 +591,15 @@ func _j04(view: Viewport, route: Control, board) -> void:
 	_return(view, route, board, false)
 
 
+func _wait_overlay(board, expected: float) -> void:
+	var deadline := Time.get_ticks_msec() + 1500
+	while Time.get_ticks_msec() < deadline:
+		if is_equal_approx(board.overlays, expected) and board._modal == (expected > 0.0) and board.attempt.obscured == (expected > 0.0 or not board._active):
+			return
+		await process_frame
+	check(false, "Reference overlay reaches expected state %.2f; actual %.4f modal=%s" % [expected, board.overlays, board._modal])
+
+
 func _reference_context(view: Viewport, board, label: String) -> void:
 	var before: Dictionary = board.attempt._board()
 	var hint: Dictionary = board.attempt.hint.duplicate(true)
@@ -546,7 +608,7 @@ func _reference_context(view: Viewport, board, label: String) -> void:
 	var revision: int = board.attempt._revision
 	var geometry: Rect2 = board.layout.board
 	_button(view, board, "Reference")
-	await create_timer(0.2).timeout
+	await _wait_overlay(board, 1.0)
 	check(board.get("_modal") and board.attempt.obscured and board.target("ToolReference").visible
 		and not board.target("Hint").visible and not board.target("Rotate").visible,
 		"Reference keeps the footer return reachable while blocking puzzle and hint actions")
@@ -562,25 +624,25 @@ func _reference_context(view: Viewport, board, label: String) -> void:
 	_touch_event(view, board.viewport_point(board.layout.tray.get_center()), false)
 	check(board.get("_modal"), "Dragging away from the close press does not activate either surface")
 	_button(view, board, "CloseReference")
-	await create_timer(0.16).timeout
+	await _wait_overlay(board, 0.0)
 	check(not board.get("_modal") and not board.attempt.obscured and board.attempt._board() == before
 		and board.attempt.hint == hint, "Original thumbnail restores exact context without click-through")
 	# Every authorized close surface consumes its own gesture, including the dim hint button.
 	for surface in ["piece", "hint", "picture", "footer"]:
 		_button(view, board, "ToolReference")
-		await create_timer(0.2).timeout
+		await _wait_overlay(board, 1.0)
 		match surface:
 			"piece": _touch(view, board.viewport_point(board.slot_point(board.attempt.page_pieces().back())))
 			"hint": _click(view, board.viewport_point(board.layout.hint.get_center()))
 			"picture": _touch(view, board.viewport_point(geometry.get_center()))
 			"footer": _button(view, board, "ToolReference")
-		await create_timer(0.16).timeout
+		await _wait_overlay(board, 0.0)
 		check(not board.get("_modal") and not board.attempt.obscured and board.attempt._board() == before
 			and board.attempt.hint == hint, surface + " closes reference without selection, rotation, paging or hint click-through")
 	for key in ["Reference", "ToolReference"]:
 		await _reference_peek(view, board, key, before, hint)
 	_button(view, board, "Reference")
-	await create_timer(0.2).timeout
+	await _wait_overlay(board, 1.0)
 	var was_reduced: bool = board._reduced
 	board.set_reduced_motion(false)
 	_touch(view, board.viewport_point(geometry.get_center()))
@@ -602,13 +664,13 @@ func _reference_peek(view: Viewport, board, key: String, before: Dictionary, hin
 			HomeInput.mouse(view, point, true)
 		await create_timer(0.18).timeout
 		check(not board.get("_modal"), key + " does not enter peek before the 250 ms hold threshold")
-		await create_timer(0.11).timeout
+		await _wait_overlay(board, 1.0)
 		check(board.get("_modal") and board.attempt.obscured, key + " real held button enters peek after 250 ms")
 		if touch:
 			_touch_event(view, point, false)
 		else:
 			HomeInput.mouse(view, point, false)
-		await create_timer(0.17).timeout
+		await _wait_overlay(board, 0.0)
 		check(not board.get("_modal") and not board.attempt.obscured and board.attempt._board() == before
 			and board.attempt.hint == hint, key + " peek release closes without a second toggle or gameplay mutation")
 		# A quick tap must toggle once and its expired hold timer must stay canceled.
@@ -616,7 +678,7 @@ func _reference_peek(view: Viewport, board, key: String, before: Dictionary, hin
 			_touch(view, point)
 		else:
 			_click(view, point)
-		await create_timer(0.30).timeout
+		await _wait_overlay(board, 1.0)
 		check(board.get("_modal"), key + " quick release remains toggled after the old hold deadline")
 		_button(view, board, "ToolReference")
 		await create_timer(0.17).timeout
@@ -627,11 +689,11 @@ func _reference_peek(view: Viewport, board, key: String, before: Dictionary, hin
 		canceled.index = 0
 		canceled.canceled = true
 		view.push_input(canceled, true)
-		await create_timer(0.30).timeout
+		await _wait_overlay(board, 0.0)
 		check(not board.get("_modal") and not board.attempt.obscured, key + " canceled hold never opens a delayed reference")
 	# A system cancellation after peek has opened must also release the overlay lock.
 	_touch_event(view, point, true)
-	await create_timer(0.29).timeout
+	await _wait_overlay(board, 1.0)
 	var canceled := InputEventScreenTouch.new()
 	canceled.position = point
 	canceled.index = 0
@@ -683,28 +745,27 @@ func _j07(view: Viewport, route: Control, board) -> void:
 	check(board.attempt.placed.size() == 2 and board.attempt.selected == shell,
 		"J07 2/9 selects the now-visible shell")
 	_button(view, board, "Hint")
-	var region: Rect2i = board.attempt.hint_region()
-	check(board.attempt.hint.target == shell and board.attempt.hint_answer().is_empty()
-		and region.size == Vector2i(2, 2) and region.has_point(board.piece_cell(shell))
-		and board.attempt.hint_recommended().is_empty(),
-		"Selected shell gets a four-cell region without a target mark or tray recommendation")
+	check(board._hint_step.get("id") == shell and board.hint_selected == shell
+		and board.attempt.gesture.total_used == 1 and board.attempt.hint_answer().is_empty()
+		and not board.paint.hint_region_box().has_area(),
+		"Selected shell receives a complete gesture without a region or legacy answer")
 	await _shot(view, "j07-shell-region")
-	var clue: Dictionary = board.attempt.hint.duplicate(true)
+	var grant: Dictionary = board._hint_step.duplicate(true)
+	await _settle_knob(board)
 	for turn in 4:
 		_button(view, board, "Rotate")
-	check(board.attempt.hint == clue and board.attempt.hint_answer().is_empty()
-		and board.attempt.hint_region() == region and board.attempt.hint_reveal_count == 0,
-		"Same-piece rotation preserves the region without revealing the answer")
+	check(board._hint_step == grant and board.attempt.gesture_write_count >= 1
+		and board.attempt.hint_reveal_count == 1 and board.attempt.gesture.total_used == 1,
+		"Same-piece rotation preserves its authorization and reveal count")
 	await _reference_context(view, board, "j07-shell-reference")
-	await _hint_save_retry(view, board)
 	await _shot(view, "j07-shell-revealed")
 	await _reference_context(view, board, "j07-revealed-reference")
 	var revealed_count: int = board.attempt.hint_reveal_count
 	_button(view, board, "Rotate")
-	check(board.attempt.hint.target == shell and board.attempt.hint_visible()
-		and board.attempt.hint_answer().remainingTurns == 0
+	check(board._hint_step.get("id") == shell and board.attempt.gesture.total_used == 1
+		and board.attempt.gesture.authorization.completed == false
 		and board.attempt.hint_reveal_count == revealed_count,
-		"Rotating the same shell retains the free reveal and updates the live turn count")
+		"Rotating the same shell retains free replay until actual landing")
 	# Restore the shell's opening orientation before the existing undo scenario.
 	for turn in 3:
 		_button(view, board, "Rotate")
@@ -786,21 +847,21 @@ func _menu_restart(view: Viewport, board) -> void:
 
 func _hint_save_retry(view: Viewport, board) -> void:
 	var path: String = board.attempt._path
+	board._select(board.attempt.page_pieces()[0])
 	var original := FileAccess.get_file_as_bytes(path)
 	var count: int = board.attempt.hint_reveal_count
 	var assisted: bool = board.attempt.assisted
-	check(DirAccess.make_dir_absolute(path + ".tmp") == OK, "Inject explicit-hint save failure")
-	_button(view, board, "HintAction")
-	check(board.attempt.hint_answer().is_empty() and not board.attempt.save_ok
-		and board.attempt.assisted == assisted and board.attempt.hint_reveal_count == count
-		and board.target("HintAction").visible and FileAccess.get_file_as_bytes(path) == original,
-		"Failed hint save exposes no answer or assistance fact and keeps explicit retry reachable")
-	check(DirAccess.remove_absolute(path + ".tmp") == OK, "Remove explicit-hint save blocker")
-	check(board.attempt.save() and board.attempt.hint_answer().is_empty(),
-		"Recovered storage alone never reveals the answer")
-	_button(view, board, "HintAction")
-	check(board.attempt.hint_visible() and board.attempt.assisted and board.attempt.hint_reveal_count == count + 1,
-		"Explicit free retry saves assistance once before displaying the answer")
+	check(DirAccess.make_dir_absolute(path + ".tmp") == OK, "Inject gesture save failure")
+	_button(view, board, "Hint")
+	check(board._hint_step.is_empty() and board._gesture_copy == "暂时无法保存，请重试"
+		and not board.attempt.save_ok and board.attempt.assisted == assisted
+		and board.attempt.hint_reveal_count == count and board.attempt.gesture.total_used == 0
+		and board.target("Hint").visible and FileAccess.get_file_as_bytes(path) == original,
+		"Failed gesture save exposes no action or assistance and keeps explicit retry reachable")
+	check(DirAccess.remove_absolute(path + ".tmp") == OK, "Remove gesture save blocker")
+	_button(view, board, "Hint")
+	check(not board._hint_step.is_empty() and board.attempt.assisted and board.attempt.hint_reveal_count == count + 1
+		and board.attempt.gesture.total_used == 1, "Explicit free retry saves assistance once before displaying the gesture")
 	await _settle_knob(board)
 
 
@@ -830,19 +891,18 @@ func _j21_search(view: Viewport, board) -> void:
 		_swipe(view, board, -65)
 	check(board.attempt.page == 6 and board.attempt.selected.is_empty(), "J21 starts the search on the last of six pages")
 	_button(view, board, "Hint")
-	var recommended: String = board.attempt.hint_recommended()
-	check(recommended == "J21-r3c3" and board.slot(recommended) >= 0 and board.attempt.page == 1
-		and board.attempt.selected.is_empty() and not board.attempt.hint_region().has_area()
-		and board.attempt.hint_answer().is_empty() and not board.attempt.assisted,
-		"J21 finds a loose neighbour of the preset, shows only that tray piece and keeps the search free")
+	var recommended: String = board._hint_step.get("id", "")
+	check(recommended == "J21-r3c3" and board.slot(recommended) >= 0 and board._display_page() == 1
+		and board.attempt.page == 6 and board.attempt.selected.is_empty() and board.hint_selected == recommended
+		and board.attempt.assisted and board.attempt.gesture.total_used == 1,
+		"J21 locates the recommended piece in display state without writing page or selection")
 	_button(view, board, "ToolReference")
-	check(not board.target("HintAction").visible and not board.attempt.reveal_hint(),
-		"A preview cannot record assistance or expose the next step")
+	check(not board._targets.has("HintAction") and not board.attempt.reveal_hint(),
+		"A preview cannot record another assist or expose a legacy answer")
 	board.request_back()
 	await create_timer(0.2).timeout
-	check(board.attempt.hint_recommended() == recommended and board.target("HintAction").visible,
-		"Closing the clean reference restores the tray recommendation and the explicit-step action")
-	_button(view, board, "HideNote")
+	check(board.attempt.page == 6 and board._hint_step.get("id") == recommended and board.target("Hint").visible
+		and not board._targets.has("HintAction"), "Closing reference preserves replay authorization without autoplay")
 
 
 func _j29(view: Viewport, route: Control, board) -> void:
@@ -852,12 +912,11 @@ func _j29(view: Viewport, route: Control, board) -> void:
 		check(board.attempt.page == expected and board.attempt.selected.is_empty(), "Horizontal swipe advances exactly one page")
 	await create_timer(0.2).timeout
 	_button(view, board, "Hint")
-	check(board.attempt.hint_recommended() == board.attempt.puzzle.hintOrder[0]
-		and board.attempt.hint_recommended() in board.attempt.page_pieces() and board.attempt.page == 1
-		and board.attempt.selected.is_empty() and not board.attempt.hint_region().has_area()
-		and board.target("HintAction").visible and board.attempt.hint_answer().is_empty() and not board.attempt.assisted,
-		"From page seven the free hint locates the first authored loose piece without selecting it")
-	_button(view, board, "HideNote")
+	check(board._hint_step.get("id") == board.attempt.puzzle.hintOrder[0]
+		and board.hint_selected == board.attempt.puzzle.hintOrder[0] and board._display_page() == 1
+		and board.attempt.page == 7 and board.attempt.selected.is_empty()
+		and not board._targets.has("HintAction") and board.attempt.assisted,
+		"From page seven Hint locates the first authored piece through display-only paging")
 	for expected in range(2, 8):
 		_swipe(view, board, -65)
 	await create_timer(0.2).timeout
@@ -948,6 +1007,7 @@ func _finish_keyframes(view: Viewport, board, name: String) -> void:
 		if time == 1.12:
 			check(board.motion.flash_alpha() > 0, name + " ignition burst is visible at the exact 1.12 s inspection point")
 		check(not board.motion.seal_visible(), name + " seal stays hidden before its authored landing")
+		await process_frame
 		await _shot(view, "%s-%03d" % [name, roundi(time * 100)])
 	var contact: float = {"A": 2.23, "B": 2.73}[board.motion.tier]
 	board.motion.sample_finish(contact)
@@ -1070,6 +1130,7 @@ func _shot(view: Viewport, state: String) -> void:
 	await process_frame
 	_focus()
 	RenderingServer.force_draw(false)
+	RenderingServer.force_sync()
 	var image := view.get_texture().get_image()
 	var expected := dimensions if dimensions == DESKTOP else Vector2i(Vector2(dimensions) * CONTENT_SCALE_FACTOR)
 	check(image != null and image.get_size() == expected, "%s physical framebuffer %s (got %s)" % [state, expected, image.get_size()])
@@ -1205,7 +1266,7 @@ func _verify_click_audio() -> void:
 	var puzzle: Dictionary = preload("res://assets/chart-play/catalog.tres").data.puzzles.J01
 	_verify_piece_audio(view, board, puzzle, clicks, cues)
 	for reduced in [false, true]:
-		var attempt := preload("res://scenes/star-chart-puzzle/chart_attempt.gd").new("", puzzle, puzzle.key)
+		var attempt = _isolated_attempt(puzzle)
 		board.begin(attempt)
 		board.set_active(true)
 		board.set_sound_enabled(true)
@@ -1234,50 +1295,49 @@ func _verify_click_audio() -> void:
 		_button(view, board, "SkipTeaching")
 		check(clicks.size() == 1, "Skip teaching clicks once")
 		_button(view, board, "Hint")
-		check(clicks.size() == 2, "First single-clue activation clicks once")
-		_button(view, board, "HintAction")
-		check(clicks.size() == 3 and cues.is_empty(), "Show step has one generic click and no action double sound")
-		_button(view, board, "HideNote")
-		check(clicks.size() == 4, "Hide note clicks once")
+		check(clicks.size() == 2, "First gesture activation clicks once")
+		_button(view, board, "Hint")
+		check(clicks.size() == 3 and cues.is_empty(), "Replay clicks once without an action double sound")
 		_button(view, board, "Settings")
-		check(clicks.size() == 4, "Chart settings does not duplicate the host click")
+		check(clicks.size() == 3, "Chart settings does not duplicate the host click")
 		await _settle_knob(board)
 		_button(view, board, "Rotate")
-		check(clicks.size() == 4 and cues == ["chart_rotate"], "Chart Rotate retains only its action cue, including reduced motion")
+		check(clicks.size() == 3 and cues == ["chart_rotate"], "Chart Rotate retains only its action cue, including reduced motion")
 		_button(view, board, "Reference")
 		_check_page_voice(board.motion, 1.0, -2.0, "Opening reference")
 		await create_timer(0.20).timeout
-		check(clicks.size() == 4 and cues == ["chart_rotate", "chart_page"], "Reference uses its page cue alone")
+		check(clicks.size() == 3 and cues == ["chart_rotate", "chart_page"], "Reference uses its page cue alone")
 		board.target("Hint").pressed.emit()
-		check(clicks.size() == 4, "Reference-obscured chart target cannot click")
+		check(clicks.size() == 3, "Reference-obscured chart target cannot click")
 		board.request_back()
 		_check_page_voice(board.motion, 0.88, -5.5, "Closing reference")
 		await create_timer(0.16).timeout
-		check(clicks.size() == 4 and cues.back() == "chart_page" and cues.size() == 3, "Soft close of reference keeps page cue alone")
+		check(clicks.size() == 3 and cues.back() == "chart_page" and cues.size() == 3, "Soft close of reference keeps page cue alone")
 		board.set_sound_enabled(false)
 		_button(view, board, "Hint")
+		await _settle_knob(board)
 		_button(view, board, "Rotate")
-		check(clicks.size() == 4 and cues.size() == 3, "Chart local sound off suppresses generic and dedicated cues")
+		check(clicks.size() == 3 and cues.size() == 3, "Chart local sound off suppresses generic and dedicated cues")
 		board.set_sound_enabled(true)
 		board.set_active(false)
 		board.target("Hint").pressed.emit()
 		board.request_back()
 		board.set_active(true)
 		board.restart()
-		check(clicks.size() == 4 and cues.size() == 3, "Chart suspend, resume and restart are silent")
+		check(clicks.size() == 3 and cues.size() == 3, "Chart suspend, resume and restart are silent")
 		_button(view, board, "CancelRestart")
-		check(clicks.size() == 5, "Chart replay recovery clicks once")
+		check(clicks.size() == 4, "Chart replay recovery clicks once")
 		var other: String = state_unused_id(board)
 		_touch(view, board.viewport_point(board.slot_point(other)))
-		check(clicks.size() == 5 and cues.size() == 4 and cues.back() == "chart_select",
+		check(clicks.size() == 4 and cues.size() == 4 and cues.back() == "chart_select",
 			"Chart new selection retains only its dedicated cue in reduced motion")
 		var voice: AudioStreamPlayer = board.motion._voices[(board.motion._voice_index - 1) % board.motion._voices.size()]
 		check(is_equal_approx(voice.volume_db, -3.0), "Chart selection uses -3dB")
 		_button(view, board, "Back")
 		board.request_back()
-		check(clicks.size() == 6, "Chart return clicks once and duplicate return stays silent")
+		check(clicks.size() == 5, "Chart return clicks once and duplicate return stays silent")
 	var paged: Dictionary = preload("res://assets/chart-play/catalog.tres").data.puzzles.J07
-	board.begin(preload("res://scenes/star-chart-puzzle/chart_attempt.gd").new("", paged, paged.key))
+	board.begin(_isolated_attempt(paged))
 	board.set_reduced_motion(true)
 	board.set_active(true)
 	cues.clear()
@@ -1293,7 +1353,7 @@ func _verify_click_audio() -> void:
 	check(board.attempt.page == 2 and clicks.is_empty() and cues == ["chart_page", "chart_page", "chart_page"],
 		"Peek open, release and tray turn each report their single shared cue")
 	# Result guard, user skip, natural settlement, return and duplicates.
-	board.begin(preload("res://scenes/star-chart-puzzle/chart_attempt.gd").new("", puzzle, puzzle.key))
+	board.begin(_isolated_attempt(puzzle))
 	board.set_reduced_motion(false)
 	board.set_active(true)
 	var state = board.attempt
@@ -1327,6 +1387,12 @@ func _check_page_voice(motion, pitch: float, gain_db: float, action: String) -> 
 		and is_equal_approx(voice.volume_db, gain_db), action + " uses the intended paper sound, pitch and gain")
 
 
+func _isolated_attempt(puzzle: Dictionary):
+	_fixture_serial += 1
+	DirAccess.make_dir_recursive_absolute(_fixture)
+	return preload("res://scenes/star-chart-puzzle/chart_attempt.gd").new(_fixture.path_join("audio-%d.cfg" % _fixture_serial), puzzle, puzzle.key)
+
+
 func state_unused_id(board: Control) -> String:
 	for id: String in board.attempt.page_pieces():
 		if id != board.attempt.selected:
@@ -1337,7 +1403,7 @@ func state_unused_id(board: Control) -> String:
 func _verify_piece_audio(view: SubViewport, board: Control, puzzle: Dictionary,
 		clicks: Array[String], cues: Array[String]) -> void:
 	for reduced in [false, true]:
-		var attempt := preload("res://scenes/star-chart-puzzle/chart_attempt.gd").new("", puzzle, puzzle.key)
+		var attempt = _isolated_attempt(puzzle)
 		board.begin(attempt)
 		board.set_active(true)
 		board.set_sound_enabled(true)

@@ -12,9 +12,10 @@ function createPerformance(now, report, enabled) {
   let totals = reset();
   let probe = null;
   let interaction = null;
+  let skiff = null;
   let inFrame = false;
   function reset() {
-    return { renders: 0, frames: 0, cpu: 0, max: 0, idle: 0, draws: 0, vertices: 0, uploads: 0,
+    return { renders: 0, frames: 0, cpu: 0, max: 0, peakStart: null, idle: 0, draws: 0, vertices: 0, uploads: 0,
       renderCpu: 0, activeFrames: 0, activeRenders: 0, activeCpu: 0,
       activeIntervals: 0, activeElapsed: 0, maxActiveInterval: 0, longActiveIntervals: 0 };
   }
@@ -90,6 +91,23 @@ function createPerformance(now, report, enabled) {
     };
   }
 
+  function startSample() {
+    return { started: now(), totals: reset(), lastFrame: null, previousCpu: 0,
+      peakIntervalCpuMs: null, peakIntervalWaitMs: null };
+  }
+
+  function sampleFrame(sample, at, duration, idle, active) {
+    const interval = sample.lastFrame !== null ? at - sample.lastFrame : null;
+    // The work inside a start-to-start gap belongs to the preceding callback.
+    if (interval !== null && interval > sample.totals.maxActiveInterval) {
+      sample.peakIntervalCpuMs = sample.previousCpu;
+      sample.peakIntervalWaitMs = Math.max(0, interval - sample.previousCpu);
+    }
+    record(sample.totals, duration, idle, active, interval);
+    sample.lastFrame = at;
+    sample.previousCpu = duration;
+  }
+
   function frame(callback, timestamp, active) {
     if (!enabled) return callback(timestamp);
     const at = now();
@@ -103,18 +121,20 @@ function createPerformance(now, report, enabled) {
     inFrame = true;
     try { callback(timestamp); } finally { inFrame = false; }
     const duration = now() - at;
+    if (duration > totals.max) totals.peakStart = at;
     record(totals, duration, idle, active, interval);
     if (currentProbe && probe === currentProbe) {
       record(probe.totals, duration, idle, active, probeInterval);
     }
+    if (skiff) sampleFrame(skiff, at, duration, idle, active);
     if (interaction) {
-      const dragInterval = interaction.lastFrame !== null ? at - interaction.lastFrame : null;
-      record(interaction.totals, duration, idle, active, dragInterval);
-      interaction.lastFrame = at;
+      sampleFrame(interaction, at, duration, idle, active);
       if (interaction.ended) finishInteraction();
     }
     if (at - started < 5000) return;
-    report('perf_window', summarize(totals, at - started));
+    // Offset from report time works across both the performance and wall clocks.
+    report('perf_window', { ...summarize(totals, at - started),
+      maxFrameAgeMs: totals.peakStart === null ? null : now() - totals.peakStart });
     started = at;
     totals = reset();
   }
@@ -122,18 +142,37 @@ function createPerformance(now, report, enabled) {
   function finishInteraction() {
     const completed = interaction;
     interaction = null;
-    report('packing_interaction_perf', { name: completed.name, level: completed.level,
+    report(completed.source + '_perf', { name: completed.name, level: completed.level,
+      peakIntervalCpuMs: completed.peakIntervalCpuMs, peakIntervalWaitMs: completed.peakIntervalWaitMs,
       reason: completed.reason, ...summarize(completed.totals, now() - completed.started) });
   }
 
   return {
     attach, frame,
-    interaction({ phase, name, level, reason = 'ended' }) {
+    markIdle() { activelyRendering = false; },
+    skiff(visible, reason = 'hidden') {
+      if (!enabled || !!skiff === !!visible) return;
+      if (visible) {
+        skiff = startSample();
+        return;
+      }
+      const trip = skiff;
+      skiff = null;
+      if (!trip.totals.frames) return;
+      // Include paced 30 Hz callbacks. The global active counters are 60 Hz only.
+      const stats = summarize(trip.totals, now() - trip.started);
+      report('home_skiff_perf', { reason, seconds: stats.seconds, frames: trip.totals.frames,
+        renderedFrames: stats.renderedFrames, activeFrames: stats.activeFrames, callbackFps: stats.activeCallbackFps,
+        intervalsOver50Ms: stats.activeIntervalsOver50Ms, maxIntervalMs: stats.maxActiveFrameIntervalMs,
+        peakIntervalCpuMs: trip.peakIntervalCpuMs, peakIntervalWaitMs: trip.peakIntervalWaitMs,
+        maxFrameMs: stats.maxFrameMs, avgFrameCpuMs: stats.avgFrameCpuMs });
+    },
+    interaction({ phase, name, level, reason = 'ended' }, source) {
       if (!enabled || name !== 'drag') return;
       if (phase === 'start') {
         if (interaction) return;
-        interaction = { name, level, started: now(), totals: reset(), lastFrame: null, ended: false };
-      } else if (phase === 'end' && interaction) {
+        interaction = { name, level, source: source || 'packing_interaction', ...startSample(), ended: false };
+      } else if (phase === 'end' && interaction && (!source || source === interaction.source)) {
         interaction.reason = reason;
         interaction.ended = true;
         // Godot may release/cancel while processing this very callback. Include

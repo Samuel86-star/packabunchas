@@ -42,7 +42,7 @@ func run() -> void:
 	var queue: Dictionary = cases[2]
 	var crash := Model.simulate(queue.level, queue.tracks)
 	var note := Replay.build(queue.level, crash)
-	check(note.title == "①还在停靠，后车追上啦！" and note.detail == "让后车晚一点到这里。", "Rear-end note names the waiting car and its cause")
+	check(note.title == "①还在停靠，后车追上啦！" and note.detail == "前车停一拍，后车错开", "Rear-end note names the waiting car and its short cause")
 	var fx := Obstruction.new()
 	fx.start(queue.level, crash, false)
 	check(fx.has_dizzy_stars() and fx.ids.size() == 2, "Rear-end retains both cars' existing stars")

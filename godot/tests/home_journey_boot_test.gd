@@ -3,6 +3,8 @@ extends SceneTree
 const BOOT := preload("res://app/boot.tscn")
 const SignalAttempt := preload("res://scenes/star-letter-weaving/signal_attempt.gd")
 const JourneyTest := preload("res://tests/home_journey_test.gd")
+const Fixtures := preload("res://tests/ch1_fixtures.gd")
+const PackingSupport := preload("res://tests/packing_test_support.gd")
 const STATIONS := [&"packing", &"chart", &"bridge", &"convoy", &"signal"]
 const BOARDS := {&"packing": "PackingBoard", &"chart": "ChartBoard", &"bridge": "BridgeBoard",
 	&"convoy": "ConvoyBoard", &"signal": "SignalBoard"}
@@ -86,6 +88,8 @@ func _run() -> void:
 	var boot := await _open(view, folder)
 	if boot != null:
 		await _verify_journey(view, boot, folder)
+	for station: StringName in [&"packing", &"signal"]:
+		await _verify_two_level_return(view, folder.path_join("two-level-" + str(station)), station)
 	await _verify_legacy_bridge_index(view, folder.path_join("legacy-bridge-index"))
 	await _verify_retired_saves(view, folder.path_join("retired"))
 	await _verify_pending_signal(view, folder.path_join("pending"))
@@ -95,11 +99,106 @@ func _run() -> void:
 		await _verify_final_packing_return(view, folder.path_join("final-%d" % dimensions.x))
 	view.queue_free()
 	await process_frame
+	await create_timer(1.0).timeout
 	for failure in _failures:
 		print("FAIL: ", failure)
 	if _failures.is_empty():
 		print("PASS: five board saves, independent relaunch, damaged recovery and pending first-clear continuation")
 	quit(0 if _failures.is_empty() else 1)
+
+
+func _verify_two_level_return(view: Viewport, folder: String, station: StringName) -> void:
+	DirAccess.make_dir_recursive_absolute(folder)
+	var boot := await _open(view, folder)
+	if boot == null:
+		return
+	var home := boot.get_node("Stage/Home") as Control
+	enter_station_fixture(boot, view, station)
+	if station == &"packing":
+		boot._show_packing_level(1)
+	else:
+		boot._show_station_level(1)
+	var board := boot.get_node(BOARDS[station]) as Control
+	_check(board.visible, str(station) + " opens its real first board")
+	if station == &"packing":
+		for step: Dictionary in Fixtures.audit(station, 1).witness:
+			_check(PackingSupport.apply(board.attempt, step, board), "P01 witness applies during two-level navigation")
+		_check(board.attempt.persisted_clear, "P01 first clear is durable")
+		board._takeoff_motion.advance(20.0)
+		_check(await _until(func(): return int(board.attempt.level.id) == 2 and not boot._packing_continuing),
+			"P01 takeoff continues directly to P02")
+	else:
+		for step: Dictionary in JourneyTest.signal_witness():
+			if step.type == "read":
+				board._read()
+			else:
+				_check(board.attempt.act(step), "S01 witness applies during two-level navigation")
+				board._update_after_move(str(step.get("id", "")))
+		_check(board.attempt.persisted_clear and board._letter.is_visible_in_tree() and not board._letter.disabled,
+			"S01 first clear presents its real result control")
+		var first = board.attempt
+		board._letter.pressed.emit()
+		_check(await _until(func(): return board.attempt != first and int(board.attempt.level.number) == 2 and not board.is_level_handoff_active()),
+			"S01 result continues directly to S02")
+		_check(first.receipt_consumed, "S01 continuation consumes its first-clear receipt")
+	var second_step: Dictionary = {}
+	for step: Dictionary in Fixtures.audit(station, 2).witness:
+		if step.type != "read":
+			second_step = step
+			break
+	_check(not second_step.is_empty(), str(station) + " has an authored second-level edit")
+	var apply_second := func() -> bool:
+		if station == &"packing":
+			return PackingSupport.apply(board.attempt, second_step, board)
+		var changed: bool = board.attempt.act(second_step)
+		if changed:
+			board._update_after_move(str(second_step.get("id", "")))
+		return changed
+	_check(apply_second.call(), str(station) + " accepts a genuine second-level edit")
+	_check(boot._journey_dirty.get(station, false),
+		str(station) + " marks earlier pending progress for a read-only rescan")
+	_check(board.attempt.undo(), str(station) + " second-level Undo remains available")
+	_check(apply_second.call(), str(station) + " reapplies the second-level edit after Undo")
+	_check(boot._journey_dirty.get(station, false), str(station) + " later saves retain the dirty marker")
+	var watched_paths: Array = [boot.packing_save_path] if station == &"packing" else [
+		boot.signal_save_path + ".s01.cfg", boot.signal_save_path + ".s02.cfg"]
+	var original_bytes := {}
+	for path: String in watched_paths:
+		original_bytes[path] = FileAccess.get_file_as_bytes(path)
+	boot.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	var route: Control = boot.get_node("PackingRoute") if station == &"packing" else boot.get("_station_route")
+	var route_states := [route.level_state(1), route.level_state(2)]
+	_check(route.is_visible_in_tree() and route_states == [&"complete", &"current"],
+		str(station) + " route records one clear and the second current level")
+	boot.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	_check(home.is_visible_in_tree(), str(station) + " returns through the real route to Home")
+	_check(await _until(func(): return boot._journey_summaries[station].cleared_count == 1 and boot._journey_summaries[station].next == 2), str(station) + " sliced return scan finishes")
+	var actual: Dictionary = boot._journey_summaries[station].duplicate(true)
+	var actual_tag: String = home.station_tag_text(station)
+	var actual_recommended: bool = home.packing_recommended
+	for path: String in watched_paths:
+		_check(FileAccess.get_file_as_bytes(path) == original_bytes[path], str(station) + " Home rescan preserves save bytes")
+	boot.queue_free()
+	await process_frame
+
+	boot = await _open(view, folder)
+	if boot == null:
+		return
+	home = boot.get_node("Stage/Home") as Control
+	var expected: Dictionary = boot._journey_summaries[station]
+	_check(actual == expected, str(station) + " warm return matches cold-start next level, first-clear count and damage state")
+	_check(actual_tag == home.station_tag_text(station) and actual_tag == "续玩第 2 关",
+		str(station) + " warm return matches the cold-start continuation badge")
+	_check(actual_recommended == home.packing_recommended and expected.cleared_count == 1,
+		str(station) + " warm and cold Home retain one first clear and the same recommendation")
+	for path: String in watched_paths:
+		_check(FileAccess.get_file_as_bytes(path) == original_bytes[path], str(station) + " cold scan preserves save bytes")
+	enter_station_fixture(boot, view, station)
+	route = boot.get_node("PackingRoute") if station == &"packing" else boot.get("_station_route")
+	_check([route.level_state(1), route.level_state(2)] == route_states,
+		str(station) + " cold route matches warm completion states")
+	boot.queue_free()
+	await process_frame
 
 
 func _verify_legacy_bridge_index(view: Viewport, folder: String) -> void:
@@ -227,6 +326,8 @@ func _verify_journey(view: Viewport, boot: Control, folder: String) -> void:
 	for i in STATIONS.size():
 		var station: StringName = STATIONS[i]
 		enter_station_fixture(boot, view, station)
+		if station == &"convoy":
+			_check(await _until(func(): return boot._route_transition == null and boot._station_route != null), "Native convoy entry completes before board interaction")
 		if station == &"packing":
 			boot._show_packing_level(1)
 		else:
@@ -246,6 +347,8 @@ func _verify_journey(view: Viewport, boot: Control, folder: String) -> void:
 	for station: StringName in STATIONS:
 		_check(home.station_tag_text(station) == ("" if station == &"bridge" else "续玩第 1 关"), "Four public continuation tags coexist while the hidden station retains its save")
 		enter_station_fixture(boot, view, station)
+		if station == &"convoy":
+			_check(await _until(func(): return boot._route_transition == null and boot._station_route != null), "Native convoy entry completes before board interaction")
 		var route: Control = boot.get_node("PackingRoute") if station == &"packing" else boot.get("_station_route")
 		_check(route.is_visible_in_tree() and route.level_state(1) == &"current", "Each station opens its own playable target")
 		boot.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)

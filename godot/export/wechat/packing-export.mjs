@@ -43,9 +43,18 @@ export function bakePackingFabric(project) {
   mkdirSync(output);
   const tool = mkdtempSync('/private/tmp/wechat-packing-partner.');
   try {
-    const geometry = art.slice(art.indexOf('static func _shape_geometry'));
+    const paint = readFileSync(path.join(project, 'shared/gesture_paint.gd'), 'utf8');
+    const geometry = art.slice(art.indexOf('static func _shape_geometry')) + '\n' +
+      section(paint, 'static func draw_dashes', 'static func bubble_text');
+    // Only the extracted painter is stateless. Never edit the staged attempt
+    // or require callers to strip the live board's shape cache first.
     const shape = section(attempt, 'func shape', 'func _valid_layout')
-      .replace('index: int', 'piece: Dictionary').replace('level.pieces[index].cells', 'piece.cells');
+      .replace('index: int', 'piece: Dictionary').replace('level.pieces[index].cells', 'piece.cells')
+      .replace('\tvar key := index * 4 + posmod(rotation, 4)\n', '')
+      .replace('\tif _shape_cache.has(key):\n\t\treturn _shape_cache[key]\n', '')
+      .replace('\t_shape_cache[key] = result\n', '');
+    assert(!/\b(?:index|_shape_cache)\b/.test(shape) && shape.includes('piece.cells'),
+      'Packing bake shape must be independent of attempt state');
     const drawing = section(art, 'static func _draw_fabric', 'static func _draw_marker')
       .replaceAll('canvas: CanvasItem', 'canvas: RefCounted')
       .replace('if alpha >= 0.99:', 'if canvas.shadows:')
@@ -59,7 +68,8 @@ export function bakePackingFabric(project) {
     const native = declarations + '\nstatic var _geometry: Dictionary = {}\nstatic var _cloth_image: Image\n\n' +
       imageName + '\n' + shape + '\n' + drawing + '\n' + geometry.replaceAll('canvas: CanvasItem', 'canvas: RefCounted') +
       '\nstatic func _draw_selection(canvas: RefCounted, origin: Vector2, cell: float, geometry: Dictionary, first_level: bool) -> void:\n' + selection;
-    const script = readFileSync(new URL('./packing-partner-bake.gd', import.meta.url), 'utf8').replace('@@NATIVE@@', native);
+    const script = readFileSync(new URL('./packing-partner-bake.gd', import.meta.url), 'utf8')
+      .replace('@@NATIVE@@', native.replaceAll('GesturePaint.draw_dashes(', 'draw_dashes('));
     writeFileSync(path.join(tool, 'project.godot'), '[application]\nconfig/name="Packing partner atlas bake"\n');
     writeFileSync(path.join(tool, 'levels.json'), JSON.stringify(JSON.parse(catalog.split('data = ')[1]).boards));
     writeFileSync(path.join(tool, 'bake.gd'), script);
