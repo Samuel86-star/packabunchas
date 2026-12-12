@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 465" width="940" height="465" role="img" aria-labelledby="title desc">
+  <title id="title">从守望台来信进入下一关</title>
+  <desc id="desc">同一张木桌。上一封信收起，第 2 关任务签在阅读位置出现，最后移入顶栏，下面显示真实开局。</desc>
+  <style>
+    text{font-family:"PingFang SC",sans-serif;text-anchor:middle;fill:#453d33;font-size:14px}
+    .desk{fill:#dedcd4;stroke:#a9a296}.paper{fill:#faf3e4;stroke:#9c8f7b}
+    .hint{font-size:12px}.heading{font-size:16px;font-weight:600}.caption{font-size:13px}
+  </style>
+  <defs>
+    <g id="table">
+      <rect class="desk" x="1" y="1" width="214" height="377" rx="8"/>
+      <path stroke="#c8c5bb" d="M1 80h214M1 154h214M1 228h214M1 302h214"/>
+      <text x="17" y="24">‹</text>
+    </g>
+    <g id="slip"><rect class="paper" width="174" height="54" rx="4"/><text x="87" y="20">第 2 关</text><text class="heading" x="87" y="42">转过来，顺序才对</text></g>
+    <g id="final-tag"><rect class="paper" width="194" height="38" rx="4"/><text class="hint" x="97" y="23">S02 · 转过来，顺序才对　3/7</text></g>
+  </defs>
+  <g transform="translate(9 22)">
+    <use href="#table"/><rect class="paper" x="14" y="47" width="188" height="250" rx="3"/>
+    <text x="108" y="87">译读完成</text><text class="heading" x="108" y="109">守望台来信</text>
+    <rect class="paper" x="84" y="132" width="48" height="147" rx="2"/>
+    <path fill="none" stroke="#aa9a80" d="M101 137h14v133h-14z M101 156h14m-14 19h14m-14 19h14m-14 19h14m-14 19h14m-14 19h14"/>
+    <rect x="41" y="312" width="134" height="34" rx="17" fill="#345c57"/><text x="108" y="334" style="fill:#fff4de">▷ 继续第2关</text>
+    <text x="108" y="407">0.00 秒 · 点击续关</text>
+  </g>
+  <g transform="translate(243 22)">
+    <use href="#table"/><g opacity=".46"><rect class="paper" x="14" y="55" width="188" height="250" rx="3"/><text x="108" y="122">守望台来信</text></g>
+    <path d="M108 165v24m-5-5 5 6 5-6" fill="none" stroke="#776c58" stroke-width="2"/>
+    <text x="108" y="407">0.18 秒 · 收信</text>
+  </g>
+  <g transform="translate(477 22)">
+    <use href="#table"/><use href="#slip" x="21" y="142"/>
+    <text x="108" y="407">0.44 秒 · 读到新关名</text>
+  </g>
+  <g transform="translate(711 22)">
+    <use href="#table"/><use href="#final-tag" x="11" y="40"/>
+    <rect class="paper" x="11" y="83" width="194" height="164" rx="5"/>
+    <path fill="#deceb4" stroke="#ac9b85" d="M97 90h22v32H97z M97 123h22v32H97z M97 156h22v32H97z"/>
+    <text class="hint" x="108" y="110">A</text><text class="hint" x="108" y="143">C</text><text class="hint" x="108" y="176">D</text>
+    <rect class="paper" x="11" y="252" width="194" height="74" rx="5"/><text x="108" y="292">待选纸卡 · 6 张</text>
+    <rect class="paper" x="11" y="332" width="194" height="32" rx="5"/><text class="hint" x="108" y="352">撤销　　 提示　　 译读</text>
+    <text x="108" y="407">0.95 秒 · 可操作</text>
+  </g>
+</svg>

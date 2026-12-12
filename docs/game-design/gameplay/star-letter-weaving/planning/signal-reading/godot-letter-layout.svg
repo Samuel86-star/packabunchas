@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="890" viewBox="0 0 750 890">
+  <title>守望台来信双尺寸布局</title>
+  <g font-family="PingFang SC, sans-serif">
+    <text x="167" y="22" fill="#493e31" font-size="14" text-anchor="middle">320 × 568</text>
+    <text x="545" y="22" fill="#493e31" font-size="14" text-anchor="middle">390 × 844</text>
+    <g transform="translate(5 36)">
+      <rect x="0" y="0" width="320" height="568" rx="10" fill="#e6e2d9" stroke="#ac9b85" />
+      <rect x="20" y="47" width="280" height="45" rx="6" fill="#f4eee1" stroke="#ac9b85" />
+      <text x="160" y="73" fill="#493e31" font-size="13" text-anchor="middle">S01 · 两对图案，一道缝　　7 / 7</text>
+      <rect x="20" y="98" width="280" height="373" rx="6" fill="#fff9ee" stroke="#ac9b85" />
+      <text x="160" y="140" fill="#493e31" font-size="14" text-anchor="middle">印</text>
+      <text x="160" y="163" fill="#493e31" font-size="12" text-anchor="middle">译读完成</text>
+      <text x="160" y="191" fill="#493e31" font-size="21" text-anchor="middle">守望台来信</text>
+      <text x="160" y="222" fill="#493e31" font-size="12" text-anchor="middle">两枚相同的印记在纸边相遇。</text>
+      <text x="160" y="243" fill="#493e31" font-size="12" text-anchor="middle">失散的讯号已接上，守望台亮起灯。</text>
+      <rect x="101" y="256" width="118" height="195" rx="6" fill="#f4ead8" stroke="#ac9b85" />
+      <rect x="151.47619047619048" y="264" width="17.047619047619047" height="25.57142857142857" rx="1" fill="#ddcbb1" stroke="#ac9b85" />
+      <text x="160" y="279.34285714285716" fill="#493e31" font-size="9" text-anchor="middle">H</text>
+      <rect x="151.47619047619048" y="289.57142857142856" width="17.047619047619047" height="25.57142857142857" rx="1" fill="#ddcbb1" stroke="#ac9b85" />
+      <text x="160" y="304.9142857142857" fill="#493e31" font-size="9" text-anchor="middle">I</text>
+      <rect x="151.47619047619048" y="315.1428571428571" width="17.047619047619047" height="25.57142857142857" rx="1" fill="#ddcbb1" stroke="#ac9b85" />
+      <text x="160" y="330.48571428571427" fill="#493e31" font-size="9" text-anchor="middle">B</text>
+      <rect x="151.47619047619048" y="340.7142857142857" width="17.047619047619047" height="25.57142857142857" rx="1" fill="#ddcbb1" stroke="#ac9b85" />
+      <text x="160" y="356.0571428571429" fill="#493e31" font-size="9" text-anchor="middle">C</text>
+      <rect x="151.47619047619048" y="366.2857142857143" width="17.047619047619047" height="25.57142857142857" rx="1" fill="#ddcbb1" stroke="#ac9b85" />
+      <text x="160" y="381.62857142857143" fill="#493e31" font-size="9" text-anchor="middle">E</text>
+      <rect x="151.47619047619048" y="391.8571428571429" width="17.047619047619047" height="25.57142857142857" rx="1" fill="#ddcbb1" stroke="#ac9b85" />
+      <text x="160" y="407.19999999999993" fill="#493e31" font-size="9" text-anchor="middle">F</text>
+      <rect x="151.47619047619048" y="417.42857142857144" width="17.047619047619047" height="25.57142857142857" rx="1" fill="#ddcbb1" stroke="#ac9b85" />
+      <text x="160" y="432.77142857142854" fill="#493e31" font-size="9" text-anchor="middle">G</text>
+      <rect x="57" y="486" width="206" height="44" rx="22" fill="#2b5853" stroke="#ac9b85" />
+      <text x="160" y="514" fill="#fff5dd" font-size="16" text-anchor="middle">▷ 继续第2关</text>
+      <path d="M0 534H320" stroke="#a29787" stroke-dasharray="3 4" />
+      <text x="160" y="556" fill="#493e31" font-size="10" text-anchor="middle">底部安全区　34 px</text>
+    </g>
+    <g transform="translate(345 36)">
+      <rect x="0" y="0" width="390" height="844" rx="10" fill="#e6e2d9" stroke="#ac9b85" />
+      <rect x="22" y="64" width="346" height="70" rx="6" fill="#f4eee1" stroke="#ac9b85" />
+      <text x="195" y="101" fill="#493e31" font-size="13" text-anchor="middle">S01 · 两对图案，一道缝　　7 / 7</text>
+      <rect x="22" y="215" width="346" height="444" rx="6" fill="#fff9ee" stroke="#ac9b85" />
+      <text x="195" y="257" fill="#493e31" font-size="14" text-anchor="middle">印</text>
+      <text x="195" y="280" fill="#493e31" font-size="12" text-anchor="middle">译读完成</text>
+      <text x="195" y="308" fill="#493e31" font-size="21" text-anchor="middle">守望台来信</text>
+      <text x="195" y="339" fill="#493e31" font-size="12" text-anchor="middle">两枚相同的印记在纸边相遇。</text>
+      <text x="195" y="360" fill="#493e31" font-size="12" text-anchor="middle">失散的讯号已接上，守望台亮起灯。</text>
+      <rect x="136" y="373" width="118" height="266" rx="6" fill="#f4ead8" stroke="#ac9b85" />
+      <rect x="183.0952380952381" y="381" width="23.80952380952381" height="35.714285714285715" rx="1" fill="#ddcbb1" stroke="#ac9b85" />
+      <text x="195" y="402.42857142857144" fill="#493e31" font-size="9" text-anchor="middle">H</text>
+      <rect x="183.0952380952381" y="416.7142857142857" width="23.80952380952381" height="35.714285714285715" rx="1" fill="#ddcbb1" stroke="#ac9b85" />
+      <text x="195" y="438.14285714285717" fill="#493e31" font-size="9" text-anchor="middle">I</text>
+      <rect x="183.0952380952381" y="452.42857142857144" width="23.80952380952381" height="35.714285714285715" rx="1" fill="#ddcbb1" stroke="#ac9b85" />
+      <text x="195" y="473.8571428571429" fill="#493e31" font-size="9" text-anchor="middle">B</text>
+      <rect x="183.0952380952381" y="488.1428571428571" width="23.80952380952381" height="35.714285714285715" rx="1" fill="#ddcbb1" stroke="#ac9b85" />
+      <text x="195" y="509.57142857142856" fill="#493e31" font-size="9" text-anchor="middle">C</text>
+      <rect x="183.0952380952381" y="523.8571428571429" width="23.80952380952381" height="35.714285714285715" rx="1" fill="#ddcbb1" stroke="#ac9b85" />
+      <text x="195" y="545.2857142857142" fill="#493e31" font-size="9" text-anchor="middle">E</text>
+      <rect x="183.0952380952381" y="559.5714285714286" width="23.80952380952381" height="35.714285714285715" rx="1" fill="#ddcbb1" stroke="#ac9b85" />
+      <text x="195" y="581" fill="#493e31" font-size="9" text-anchor="middle">F</text>
+      <rect x="183.0952380952381" y="595.2857142857142" width="23.80952380952381" height="35.714285714285715" rx="1" fill="#ddcbb1" stroke="#ac9b85" />
+      <text x="195" y="616.7142857142857" fill="#493e31" font-size="9" text-anchor="middle">G</text>
+      <rect x="78" y="677" width="234" height="46" rx="22" fill="#2b5853" stroke="#ac9b85" />
+      <text x="195" y="705" fill="#fff5dd" font-size="16" text-anchor="middle">▷ 继续第2关</text>
+    </g>
+  </g>
+</svg>
