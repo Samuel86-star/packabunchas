@@ -5,6 +5,9 @@ import path from 'node:path';
 import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { DATA_VERSION, puzzles, states as designStates } from '../../art/source/star-chart-puzzle/design-data.mjs';
+import { validateDesign } from '../../art/source/star-chart-puzzle/design-validation.mjs';
+import { PANELS } from '../tools/star-chart-puzzle-planning/planning-panels.mjs';
 
 const planning = 'docs/game-design/gameplay/star-chart-puzzle/planning';
 const manifestPath = path.join(planning, 'lowfi-manifest.json');
@@ -23,25 +26,26 @@ function markdownFiles(directory) {
   });
 }
 
-test('planning has a state atlas linking every generated panel and the reproducible generator', () => {
-  const atlas = fs.readFileSync(path.join(planning, 'ui-states.md'), 'utf8');
-  for (const file of expectedFiles) assert.ok(atlas.includes(`(${file})`), file);
-  assert.ok(atlas.includes('j04-initial'));
-  assert.ok(atlas.includes('hint-turn-3'));
-  assert.ok(atlas.includes('commercial-host-unavailable'));
-  assert.ok(atlas.includes('completion-exit-unknown'));
-  const index = fs.readFileSync(path.join(planning, 'README.md'), 'utf8');
-  assert.ok(index.includes('(ui-states.md)'));
-  assert.ok(index.includes('demo/tools/star-chart-puzzle-planning/README.md'));
+test('planning has a state atlas linking every generated panel and its provenance', () => {
+  const guide = fs.readFileSync(path.join(planning, '../README.md'), 'utf8');
+  for (const file of expectedFiles) assert.ok(guide.includes(`(planning/${file})`), file);
+  assert.ok(guide.includes('(planning/lowfi-manifest.json)'));
+  const states = new Set(JSON.parse(fs.readFileSync(manifestPath, 'utf8')).files
+    .flatMap(file => file.frames.flatMap(frame => [frame.id, frame.stateId, frame.transactionId])));
+  for (const id of ['j04-initial', 'hint-turn-3', 'commercial-host-unavailable', 'completion-exit-unknown']) {
+    assert.ok(states.has(id), id);
+  }
+  assert.ok(guide.includes('demo/README.md#星图原型'));
+  assert.ok(fs.readFileSync('demo/README.md', 'utf8').includes('(tools/star-chart-puzzle-planning/export-data.mjs)'));
 });
 
 test('current planning and entry documents contain no broken local Markdown links', () => {
   const files = [
     ...markdownFiles(planning),
     'docs/game-design/gameplay/star-chart-puzzle/README.md',
-    'docs/dev/gameplay/star-chart-puzzle/README.md',
-    'assets/art/journal-source/play/star-chart-puzzle/README.md',
-    'demo/tools/star-chart-puzzle-planning/README.md',
+    'docs/review/README.md',
+    'art/README.md',
+    'demo/README.md',
   ];
   const broken = [];
   for (const file of files) {
@@ -77,14 +81,56 @@ test('formal manifest matches all ten PNGs and retains static evidence boundarie
   }
 });
 
-test('a planning export preserves existing art, runtime and historical worktree files', () => {
+test('the archived frames match the migrated design and the original five puzzle cuts', () => {
+  // 1dddbce is the last storyboard revision. Its paintings and receipt font were retired.
+  const bytes = fs.readFileSync(manifestPath);
+  assert.equal(sha(bytes), 'ecceb8d9ae80eda60760d579ebf5142ccb5c3caa25e98d15fcc09d8925684b62');
+  const manifest = JSON.parse(bytes);
+  assert.equal(manifest.version, DATA_VERSION);
+  const { puzzles: cuts } = JSON.parse(fs.readFileSync('godot/tests/fixtures/legacy/chart-five-rules.json'));
+  for (const contract of manifest.sourceContracts) {
+    if (contract.file.endsWith('/cut-config.json')) {
+      // The migration fixture retains only the puzzles object from f715bc2's cut-config.json.
+      assert.equal(sha(JSON.stringify(cuts)), 'f4c6b215c85efc5b3963e59cd9f63d2a86754b265f2135be689f7c329191547f');
+    } else {
+      const file = contract.file.replace('assets/art/journal-source/play/', 'art/source/');
+      assert.equal(sha(fs.readFileSync(file)), contract.sha256, file);
+    }
+  }
+  const validation = validateDesign(puzzles, designStates);
+  assert.ok(validation.passed, validation.failures.join('\n'));
+  const pieces = puzzle => puzzle.pieces.map(({ id, initialTurn, edges }) => [id, initialTurn, edges]);
+  for (const [id, puzzle] of Object.entries(puzzles)) {
+    for (const key of ['version', 'cols', 'rows', 'preset', 'trayOrder']) {
+      assert.deepEqual(cuts[id][key], puzzle[key], `${id}: ${key}`);
+    }
+    assert.deepEqual(pieces(cuts[id]), pieces(puzzle), id);
+  }
+  const statePuzzle = new Map(designStates.map(state => [state.id, state.puzzle]));
+  for (const panel of PANELS) {
+    const { frames } = manifest.files.find(file => file.file === panel.file);
+    assert.equal(frames.length, panel.frames.length, panel.file);
+    for (const [i, frame] of frames.entries()) {
+      const planned = panel.frames[i];
+      assert.equal(frame.id, planned.id);
+      assert.deepEqual(frame.viewport, planned.viewport, frame.id);
+      assert.equal(frame.transactionId, planned.transactionId, frame.id);
+      if (planned.stateId) assert.equal(frame.stateId, planned.stateId, frame.id);
+      assert.equal(frame.sourceSha256, cuts[statePuzzle.get(frame.stateId)].sourceSha256, frame.id);
+      assert.deepEqual(frame.actions, [...frame.stateActions, ...frame.transactionActions], frame.id);
+    }
+  }
+});
+
+test('publishing the archived panels rolls back on failure and preserves protected worktree files', () => {
   const protectedPaths = [
-    'docs/game-design/gameplay/star-chart-puzzle/ui-art',
+    planning, 'docs/game-design/gameplay/star-chart-puzzle/ui-art',
     'demo/phase-one', 'docs/review', 'docs/game-design/gameplay/bridge-workshop',
     'spikes/wechat-minigame', '.playwright-mcp',
   ];
   function gitOutput(args) {
-    const result = spawnSync('git', args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+    const result = spawnSync('git', args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, timeout: 15000 });
+    assert.ifError(result.error);
     assert.equal(result.status, 0, result.stderr);
     return result.stdout;
   }
@@ -100,12 +146,51 @@ test('a planning export preserves existing art, runtime and historical worktree 
   }
 
   const before = snapshot();
-  const output = fs.mkdtempSync(path.join(os.tmpdir(), 'sc-planning-protected-'));
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'sc-planning-protected-'));
+  const staging = path.join(temp, 'staging');
+  const output = path.join(temp, 'output');
+  const artifacts = [...expectedFiles, 'lowfi-manifest.json'];
+  const python = process.env.PYTHON ?? (process.platform === 'win32' ? 'python' : 'python3');
+  function publish() {
+    const result = spawnSync(python, ['-B', '-c', `
+import runpy, sys
+from pathlib import Path
+renderer = runpy.run_path('demo/tools/star-chart-puzzle-planning/render.py')
+try:
+    renderer['validate_output'](renderer['PLANNING_OUTPUT'].parent / 'ui-art')
+except ValueError:
+    pass
+else:
+    raise AssertionError('ui-art must be protected')
+output = renderer['validate_output'](Path(sys.argv[2]))
+renderer['publish'](Path(sys.argv[1]), output, sys.argv[3:])
+`, staging, output, ...artifacts], { encoding: 'utf8', timeout: 15000 });
+    assert.ifError(result.error);
+    return result;
+  }
   try {
-    const result = spawnSync(process.env.PYTHON ?? 'python', ['-B', 'demo/tools/star-chart-puzzle-planning/render.py', '--output', output], { encoding: 'utf8' });
+    // Missing the final manifest forces rollback after all ten PNGs have been replaced.
+    for (const file of artifacts) {
+      const previous = path.join(output, file);
+      fs.mkdirSync(path.dirname(previous), { recursive: true });
+      fs.writeFileSync(previous, 'previous ' + file);
+    }
+    for (const file of expectedFiles) fs.cpSync(path.join(planning, file), path.join(staging, file));
+    const failed = publish();
+    assert.notEqual(failed.status, 0);
+    assert.match(failed.stderr, /FileNotFoundError: .*lowfi-manifest\.json/);
+    for (const file of artifacts) assert.equal(fs.readFileSync(path.join(output, file), 'utf8'), 'previous ' + file);
+
+    for (const file of artifacts) fs.cpSync(path.join(planning, file), path.join(staging, file));
+    const result = publish();
     assert.equal(result.status, 0, result.stdout + result.stderr);
-    assert.deepEqual(snapshot(), before);
+    const published = fs.readFileSync(path.join(output, 'lowfi-manifest.json'));
+    assert.equal(sha(published), sha(fs.readFileSync(manifestPath)));
+    for (const file of JSON.parse(published).files) {
+      assert.equal(sha(fs.readFileSync(path.join(output, file.file))), file.sha256, file.file);
+    }
   } finally {
-    fs.rmSync(output, { recursive: true, force: true });
+    fs.rmSync(temp, { recursive: true, force: true });
+    assert.deepEqual(snapshot(), before);
   }
 });
