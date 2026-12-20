@@ -52,7 +52,10 @@ renderer/rendering_method.mobile="gl_compatibility"
   for (const file of ['route_nav_keys.gd', 'touch_target.gd', 'canvas_text.gd', 'paper_dialog.gd', 'portrait_layout.gd']) {
     copy(`shared/${file}`);
   }
-  copy('export/wechat/source/platform.gd', 'shared/platform.gd');
+  const platform = readFileSync(path.join(exportRoot, 'source/platform.gd'), 'utf8');
+  writeFileSync(path.join(fixture, 'shared/platform.gd'), platform.replace(
+    'static func window_data() -> Dictionary:',
+    'static var fixture_window := {}\n\nstatic func window_data() -> Dictionary:\n\tif not fixture_window.is_empty():\n\t\treturn fixture_window'));
   for (const file of ['transition.gd', 'boot_plate.gd']) {
     copy(`export/wechat/source/${file}`, `wechat/${file}`);
   }

@@ -78,10 +78,17 @@ static func _place_on_capsule_axis(back: TouchTarget, settings: TouchTarget, nat
 	var safe := WechatPlatform.safe_area(view)
 	var parent := back.get_parent() as CanvasItem
 	var to_local := parent.get_global_transform_with_canvas().affine_inverse()
-	var hit_top := maxf(WechatPlatform.raw_top(view), capsule.get_center().y - HIT_SIZE * css.y * 0.5)
+	var raw_top := WechatPlatform.raw_top(view)
+	var half_hit := HIT_SIZE * css.y * 0.5
+	var center_y := capsule.get_center().y
+	# DevTools can put the system capsule inside the status bar. Move our
+	# icons with their hit boxes instead of painting above the tappable row.
+	if capsule.position.y < raw_top:
+		center_y = raw_top + half_hit
+	var hit_top := maxf(raw_top, center_y - half_hit)
 	for index in targets.size():
 		var target := targets[index]
-		var center := Vector2(safe.position.x + (FIRST_CENTER_X + index * CENTER_SPACING) * css.x, capsule.get_center().y)
+		var center := Vector2(safe.position.x + (FIRST_CENTER_X + index * CENTER_SPACING) * css.x, center_y)
 		var origin := to_local * Vector2(center.x - HIT_SIZE * css.x * 0.5, hit_top)
 		target.place(Rect2(origin, to_local.basis_xform(Vector2.ONE * HIT_SIZE * css).abs()))
 		var local_center := to_local * center

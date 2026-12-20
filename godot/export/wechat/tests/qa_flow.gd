@@ -469,7 +469,9 @@ func _exercise_signal_s06_auto_read(board: Control) -> bool:
 func _nav_axis(back: Button, gear: Button, surface: String) -> bool:
 	var view := boot.get_viewport_rect().size
 	var scale := WechatPlatform.logical_scale(view)
-	var axis := WechatPlatform.capsule(view).get_center().y
+	var capsule := WechatPlatform.capsule(view)
+	var top := WechatPlatform.raw_top(view)
+	var axis := top + 22.0 * scale.y if capsule.position.y < top else capsule.get_center().y
 	var centers: Array[float] = []
 	for key in [back, gear]:
 		var parent := key.get_parent() as CanvasItem
@@ -479,9 +481,9 @@ func _nav_axis(back: Button, gear: Button, surface: String) -> bool:
 		var extent: Vector2 = to_view.basis_xform(key.size) / scale
 		centers.append(center.y / scale.y)
 		if not _check(absf(center.y - axis) / scale.y < 0.05 and extent.distance_to(Vector2(44, 44)) < 0.1
-				and hit.y >= WechatPlatform.raw_top(view) - 0.05, "navigation hit geometry " + surface):
+				and hit.y >= top - 0.05 and key.get_rect().has_point(Nav.visual_center(key)), "navigation hit geometry " + surface):
 			return false
-	WechatPlatform.report("qa_nav_axis", {"surface": surface, "capsuleY": axis / scale.y, "centers": centers})
+	WechatPlatform.report("qa_nav_axis", {"surface": surface, "capsuleY": capsule.get_center().y / scale.y, "centers": centers})
 	return true
 
 

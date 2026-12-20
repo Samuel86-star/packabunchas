@@ -69,10 +69,43 @@ func _run() -> void:
 				check(image != null and image.save_png(directory.path_join("wechat-transition.png")) == OK, "Capture transition")
 			host.queue_free()
 			await process_frame
+	await _check_status_bar_capsule()
 	await create_timer(0.2).timeout
 	if failures.is_empty():
 		print("PASS: WeChat transition navigation at 320/390 with and without capsule")
 	quit(int(not failures.is_empty()))
+
+
+func _check_status_bar_capsule() -> void:
+	# DevTools 402×874 reports a capsule centered at y=26 above safeArea.top=54.
+	WechatPlatform.fixture_window = {
+		"windowWidth": 402, "windowHeight": 874, "safeArea": {"top": 54},
+		"adjustedSafeArea": {"left": 0, "top": 54, "width": 402, "height": 786},
+		"menuButtonRect": {"left": 304, "top": 10, "right": 392, "bottom": 42},
+	}
+	var host := SubViewport.new()
+	host.size = Vector2i(402, 874)
+	root.add_child(host)
+	var transition := Transition.new()
+	host.add_child(transition)
+	transition.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	transition.begin("正在前往 · 船舱拼装", true)
+	await process_frame
+	var actions: Array[String] = []
+	transition.settings_requested.connect(func(): actions.append("settings"))
+	transition.cancel_accepted.connect(func(): actions.append("back"))
+	for key in [transition._settings, transition._back]:
+		var icon := Nav.visual_rect(key)
+		check(key.get_rect().position.y >= 54 and key.get_rect().encloses(icon), "Visible key fits its safe touch target")
+		for pressed in [true, false]:
+			var touch := InputEventScreenTouch.new()
+			touch.position = icon.get_center()
+			touch.pressed = pressed
+			host.push_input(touch, true)
+	check(actions == ["settings", "back"], "Tapping each painted icon triggers its own action once")
+	host.queue_free()
+	WechatPlatform.fixture_window = {}
+	await process_frame
 
 
 func _near(actual: Vector2, expected: Vector2) -> bool:

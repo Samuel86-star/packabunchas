@@ -155,12 +155,12 @@ func fit(safe: Rect2, unit: float) -> void:
 	_prepare_layout()
 	var capsule := _native_capsule if _native_capsule.has_area() else WechatPlatform.capsule(size)
 	_capsule_present = capsule.has_area()
-	_nav_y = capsule.get_center().y if _capsule_present else safe.position.y + 49.0 * unit
+	NavKeys.place(_back, _menu, safe.position.x, safe.position.y + 49.0 * unit, unit, capsule)
+	_nav_y = NavKeys.visual_center(_back).y
 	_nav_bottom = maxf(safe.position.y + 38.0 * unit, _nav_y + 63.0 * unit)
 	_min_offset = _world_y(_levels.size()) - (_nav_bottom + 36.0 * unit)
 	# The lowest badge's action tag extends 50 units below its center.
 	_max_offset = maxf(_min_offset, _world_y(1) - (safe.end.y - 64.0 * unit))
-	NavKeys.place(_back, _menu, safe.position.x, _nav_y, unit, _native_capsule)
 	var anchor := _world_y(_levels.size())
 	if old_pitch > 0.0:
 		anchor += (focus - old_top) * _pitch / old_pitch
