@@ -9,6 +9,7 @@ signal wallpaper_requested
 signal postcard_requested
 
 const CompletionAction := preload("res://shared/completion_action.gd")
+const EdgeGlint := preload("res://shared/edge_glint.gd")
 const PICTURE_CATALOG := preload("res://assets/chart-play/catalog.tres")
 var _route_catalog: JSON
 const Attempt := preload("res://scenes/star-chart-puzzle/chart_attempt.gd")
@@ -42,7 +43,9 @@ enum Gesture { IDLE, PRESS, PAGE, LIFT }
 @onready var motion: Ceremony = $Ceremony
 
 var result_elapsed := 0.0
-var result_idle := 0.0
+var _return_glint: Control
+var _glint_mesh := EdgeGlint.new()
+var _glint_elapsed := 0.0
 var _album_origin := false
 var _next_picture: Texture2D
 var _next_picture_id := ""
@@ -162,6 +165,8 @@ var _returned := false
 var _modal := false
 var _pointer := NO_POINTER
 var _gesture := Gesture.IDLE
+var _trace_drag := false
+var _lift_profile := {}
 var _blocked_touches: Dictionary = {}
 var _press := Vector2.ZERO
 var _latest := Vector2.ZERO
@@ -208,6 +213,9 @@ var _hint_page := -1
 
 
 func _ready() -> void:
+	if WechatPlatform.is_wechat():
+		var host: Variant = WechatPlatform.host()
+		_trace_drag = host == null or host.traceInteractions == true
 	_route_catalog = load("res://assets/stations/chart.tres") as JSON
 	visibility_changed.connect(_sync_next_prewarm)
 	hide()
@@ -274,6 +282,8 @@ func _ready() -> void:
 	_edit_tools.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_canvas = _painter("ChartArt", paint.draw)
 	_canvas.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_return_glint = _painter("ContinueGlint", _paint_return_glint)
+	_return_glint.hide()
 	_goal_vp = _make_cache_viewport()
 	_goal_view = _painter("GoalStaticView", _paint_cache_view.bind("goal"))
 	_goal_layer = _painter("GoalStatic", paint.goal_cache, null, _goal_vp)
@@ -308,13 +318,13 @@ func _ready() -> void:
 	_target("ToolReference", "原图", toggle_reference)
 	_target("CancelRestart", "回上局", _cancel_restart)
 	_target("Hint", "提示", _hint)
-	_target("SkipTeaching", "跳过教学", _hide_teaching)
+	_target("SkipTeaching", "知道了", _hide_teaching)
 	_target("HideNote", "收起", _hide_note)
 	_target("Skip", "跳过演出", _skip)
 	_target("Return", "返回航线", request_continue)
-	_target("Wallpaper", "保存锁屏壁纸", request_wallpaper)
+	_target("Wallpaper", "保存壁纸" if WechatPlatform.can_save_wallpaper() else "预览壁纸", request_wallpaper)
 	_target("Postcard", "分享这幅画", request_postcard)
-	_target("RouteReturn", "返回航线", _return_complete)
+	visibility_changed.connect(_sync_process)
 	motion.changed.connect(_motion_changed)
 	motion.finished.connect(_start_result)
 	resized.connect(func():
@@ -370,8 +380,14 @@ func _update_local_cache(region: String, rect: Rect2, physical_size: Vector2i) -
 	if viewport.size != physical_size:
 		viewport.size = physical_size
 	var ratio := Vector2(physical_size) / rect.size
-	viewport.canvas_transform = Transform2D(0.0, ratio, 0.0, -rect.position * ratio)
-	painter.size = rect.end
+	if region == "nav":
+		# The capsule can be entirely to the left of the centered board.
+		# Keep the painter inside the viewport and translate only the ink.
+		viewport.canvas_transform = Transform2D(0.0, ratio, 0.0, Vector2.ZERO)
+		painter.size = rect.size
+	else:
+		viewport.canvas_transform = Transform2D(0.0, ratio, 0.0, -rect.position * ratio)
+		painter.size = rect.end
 	painter.queue_redraw()
 	view.queue_redraw()
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
@@ -496,7 +512,7 @@ func _target(key: String, label: String, callback: Callable) -> void:
 	if key in ["Reference", "ToolReference", "CloseReference"]:
 		node.button_down.connect(_reference_down.bind(key))
 		node.button_up.connect(_reference_up.bind(key))
-	if key in ["Rotate", "ToolReference", "Hint", "Wallpaper", "Postcard", "Return", "RouteReturn", "Back", "Settings"]:
+	if key in ["Rotate", "ToolReference", "Hint", "Wallpaper", "Postcard", "Return", "Back", "Settings"]:
 		node.button_down.connect(_press_skin.bind(key, true))
 		node.button_up.connect(_press_skin.bind(key, false))
 	else:
@@ -511,8 +527,9 @@ func target(key: String) -> Button:
 
 
 func _press_skin(key: String, down: bool) -> void:
-	result_idle = 0.0
-	var release := 0.09 if key in ["Rotate", "Wallpaper", "Postcard", "Return", "RouteReturn", "Back", "Settings"] else 0.10
+	if key == "Return":
+		_sync_process()
+	var release := 0.09 if key in ["Rotate", "Wallpaper", "Postcard", "Return", "Back", "Settings"] else 0.10
 	_animate(key, pressed_depth.get(key, 0.0), float(down), 0.06 if down else release,
 		func(value: float): pressed_depth[key] = value)
 
@@ -527,7 +544,6 @@ func begin(session: Attempt, marks: Dictionary = {}, _introductory_levels_cleare
 	attempt.share_hints_enabled = _hint_channel.configured("share")
 	attempt.video_hints_enabled = _hint_channel.configured("video")
 	result_elapsed = 0.0
-	result_idle = 0.0
 	_menu_restart = false
 	_continue_result = true
 	_album_origin = false
@@ -616,7 +632,7 @@ func fit(safe: Rect2) -> void:
 		_desk.texture = _desk_crop
 		_desk.material = null
 	var fixed_targets := {"Reference": "thumb", "ToolReference": "reference_tool", "CancelRestart": "replay_restore", "Hint": "hint",
-		"SkipTeaching": "teach_skip", "CloseReference": "thumb",
+		"SkipTeaching": "teach_hide", "HideNote": "teach_hide", "CloseReference": "thumb",
 		"Skip": "skip", "Return": "return"}
 	for key in fixed_targets:
 		_place_target(key, layout[fixed_targets[key]])
@@ -777,7 +793,11 @@ func _result_running() -> bool:
 
 
 func _sync_process() -> void:
-	set_process(_active and (_entry_running() or _result_running() or _replay_breathing()))
+	var glint := return_glint_active()
+	if _return_glint.visible != glint:
+		_glint_elapsed = 0.0
+		_return_glint.visible = glint
+	set_process(_active and is_visible_in_tree() and (_entry_running() or _result_running() or _replay_breathing() or glint))
 
 
 func _process(delta: float) -> void:
@@ -786,15 +806,16 @@ func _process(delta: float) -> void:
 		_gesture_lamp_canvas.queue_redraw()
 	if _result_running():
 		result_elapsed += delta
-		result_idle += delta
 		_canvas.queue_redraw()
+	elif _return_glint.visible:
+		_glint_elapsed += delta
+		_return_glint.queue_redraw()
 	_sync_process()
 
 
 func _start_result() -> void:
 	var started := Time.get_ticks_usec()
 	result_elapsed = 0.0
-	result_idle = 0.0
 	_prewarm_next_picture()
 	_refresh()
 	_sync_process()
@@ -821,23 +842,23 @@ func result_offset(primary := false) -> float:
 	return 0.0 if _reduced else 6.0 * (1.0 - result_reveal(primary))
 
 
-func result_arrow_offset() -> float:
-	if _reduced or result_idle < 1.5:
-		return 0.0
-	var phase := fposmod((result_idle - 1.5) / 2.8, 1.0)
-	var leg := phase * 2.0 if phase <= .5 else (1.0 - phase) * 2.0
-	return 2.0 * smoothstep(0.0, 1.0, leg)
+func return_glint_active() -> bool:
+	return (_active and not _reduced and not _returned and _continue_result and is_visible_in_tree()
+		and attempt != null and attempt.completed and motion.settled and result_reveal(true) >= 1.0
+		and _targets.Return.visible and not _targets.Return.is_pressed() and next_level() > 0)
 
 
-func result_sheen() -> float:
-	if _reduced or result_idle < 4.5:
-		return 0.0
-	var phase := fmod(result_idle - 4.5, 4.5)
-	return phase / .26 if phase < .26 else -1.0
+func _paint_return_glint(canvas: CanvasItem) -> void:
+	if return_glint_active():
+		var box: Rect2 = _targets.Return.visual_bounds
+		_glint_mesh.rebuild(box, box.size.y * 0.22)
+		_glint_mesh.paint(canvas, _glint_elapsed)
 
 
 func result_subtitle() -> String:
 	if not attempt.save_ok or completion_pending_save():
+		if not has_result_primary() or next_level() == 0:
+			return "保存未成功，请点返回重试"
 		return "保存未成功，请点继续或返回重试"
 	var count := "%d/%d" % [attempt.placed.size(), attempt.puzzle.pieces.size()]
 	var number := int(attempt.puzzle.number)
@@ -1166,21 +1187,17 @@ func _actions() -> void:
 	_targets.Hint.visible = editing
 	var rotate_ready := slot(_display_selected()) >= 0 and motion.rotation_alpha() > 0.02
 	_targets.Rotate.visible = editing and rotate_ready and travel.get("id", "") != _display_selected() and absf(tray_shift) < 0.05
-	_targets.SkipTeaching.visible = editing and teaching
-	_place_target("HideNote", layout.teach_hide)
-	_targets.HideNote.accessibility_name = "收起"
-	_targets.HideNote.visible = editing and (teaching or not _gesture_copy.is_empty())
+	_targets.SkipTeaching.visible = editing and teaching and _gesture_copy.is_empty()
+	_targets.HideNote.visible = editing and not _gesture_copy.is_empty()
 	_targets.Skip.visible = unlocked and attempt.completed and motion.can_skip()
-	_targets.Return.visible = unlocked and attempt.completed and motion.can_return()
+	_targets.Return.visible = _targets.Back.visible and attempt.completed and has_result_primary()
 	_targets.Return.accessibility_name = return_label()
 	_targets.Back.accessibility_name = exit_label()
-	_targets.RouteReturn.accessibility_name = exit_label()
 	var settled := unlocked and attempt.completed and motion.settled
 	_targets.Wallpaper.visible = settled
 	_targets.Postcard.visible = settled
 	_targets.Wallpaper.disabled = not result_export_ready()
 	_targets.Postcard.disabled = not result_export_ready()
-	_targets.RouteReturn.visible = settled
 	var result := result_layout()
 	if motion.settled:
 		_place_navigation(result.back, result.menu, true)
@@ -1190,10 +1207,10 @@ func _actions() -> void:
 	_place_target("Return", result.next if motion.settled else layout["return"])
 	_place_target("Wallpaper", result.wallpaper)
 	_place_target("Postcard", result.postcard)
-	_place_target("RouteReturn", result.exit)
 	if motion.settled:
-		for key in ["Wallpaper", "Postcard", "Return", "RouteReturn"]:
+		for key in ["Wallpaper", "Postcard", "Return"]:
 			_targets[key].place(_targets[key].visual_bounds, _minimum_hit.max(Vector2(44, 44)))
+	_sync_process()
 
 
 func _notification(what: int) -> void:
@@ -1218,8 +1235,6 @@ func _input(event: InputEvent) -> void:
 	if (event is InputEventScreenTouch or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT)) and event.pressed:
 		_stop_gesture()
 		_interrupt_entry()
-		if attempt != null and attempt.completed and motion.settled:
-			result_idle = 0.0
 	if not event is InputEventScreenTouch:
 		return
 	if event.pressed and _pointer >= 0 and event.index != _pointer:
@@ -1320,9 +1335,21 @@ func _pointer_move(point: Vector2) -> void:
 		var limited := (delta.x > 0 and attempt.page == 1) or (delta.x < 0 and attempt.page == attempt.page_count())
 		tray_shift = clampf(delta.x * (0.35 if limited else 1.0), -float(layout.tray.size.x), float(layout.tray.size.x))
 	if previous != _gesture:
-		_refresh()
+		if _trace_drag and _gesture == Gesture.LIFT:
+			_trace_refresh(_lift_profile)
+		else:
+			_refresh()
 	else:
 		_queue_refresh()
+
+
+func _trace_refresh(profile: Dictionary) -> void:
+	var before := int(_cache_serials.get("tray", 0))
+	var started := Time.get_ticks_usec()
+	_refresh()
+	profile.refreshMs = (Time.get_ticks_usec() - started) / 1000.0
+	# A cache request is synchronous. Its subsequent painting is part of the host frame.
+	profile.trayBakes = int(_cache_serials.get("tray", 0)) - before
 
 
 func _pointer_up(point: Vector2, index: int) -> void:
@@ -1337,6 +1364,7 @@ func _pointer_up(point: Vector2, index: int) -> void:
 	_latest = point
 	var delta := point - _press
 	var stage := _gesture
+	var release: Dictionary
 	_pointer = NO_POINTER
 	_gesture = Gesture.IDLE
 	if not _fixed_press.is_empty():
@@ -1346,9 +1374,7 @@ func _pointer_up(point: Vector2, index: int) -> void:
 			_ui_click()
 			_show_fixed(id)
 	elif stage == Gesture.LIFT:
-		_commit_release()
-		if WechatPlatform.is_wechat():
-			WechatPlatform.report("chart_interaction", {"phase": "end", "name": "drag"})
+		release = _commit_release()
 	elif stage == Gesture.PAGE:
 		var page_delta := -signi(int(delta.x)) if absf(delta.x) >= 28 and absf(delta.x) > absf(delta.y) else 0
 		_turn_page(attempt.page + page_delta)
@@ -1357,8 +1383,16 @@ func _pointer_up(point: Vector2, index: int) -> void:
 			_rotate()
 		else:
 			_select(_grabbed)
+	if stage != Gesture.LIFT:
+		attempt.end_tray_gesture()
 	_grabbed = ""
-	_refresh()
+	if stage == Gesture.LIFT and _trace_drag:
+		_trace_refresh(release)
+		WechatPlatform.report("chart_interaction", {"phase": "end", "name": "drag",
+			"lift": _lift_profile, "release": release})
+		_lift_profile = {}
+	else:
+		_refresh()
 
 
 func _select(id: String, play_sound := true) -> void:
@@ -1376,13 +1410,18 @@ func _select(id: String, play_sound := true) -> void:
 		motion.reveal_rotate()
 		if play_sound:
 			motion.play_sfx("chart_select")
-		progress_changed.emit()
 
 
 func _start_lift() -> void:
-	if WechatPlatform.is_wechat():
+	if _trace_drag:
 		WechatPlatform.report("chart_interaction", {"phase": "start", "name": "drag", "level": attempt.puzzle.id})
+		_lift_profile = {"selection": "same" if attempt.selected == _grabbed else (
+			"first" if attempt.selected.is_empty() else "switch")}
+	var started := Time.get_ticks_usec() if _trace_drag else 0
+	_gesture = Gesture.LIFT
 	_select(_grabbed, false)
+	if _trace_drag:
+		_lift_profile.selectMs = (Time.get_ticks_usec() - started) / 1000.0
 	_stop_motion("reject")
 	rejected_alpha = 0.0
 	rejected_cell = INVALID_CELL
@@ -1394,8 +1433,7 @@ func _start_lift() -> void:
 	travel.clear()
 	moved_tray.clear()
 	tray_shift = 0
-	_gesture = Gesture.LIFT
-	attempt.drag_active = true
+	attempt.begin_drag()
 	drag_id = _grabbed
 	preview = INVALID_CELL
 	preview_alpha = 0.0
@@ -1406,6 +1444,8 @@ func _start_lift() -> void:
 			_lift_amount = value
 			_update_drag(), Tween.TRANS_QUAD)
 	_update_drag()
+	if _trace_drag:
+		_lift_profile.setupMs = (Time.get_ticks_usec() - started) / 1000.0 - _lift_profile.selectMs
 
 
 func _update_drag() -> void:
@@ -1421,7 +1461,7 @@ func _update_drag() -> void:
 		_animate("preview", preview_alpha, 1, 0.08, func(value: float): preview_alpha = value)
 
 
-func _commit_release() -> void:
+func _commit_release() -> Dictionary:
 	_stop_motion("lift")
 	var id := drag_id
 	var start := drag_center
@@ -1436,11 +1476,13 @@ func _commit_release() -> void:
 	var angle := float(attempt.turns[id]) * PI * 0.5
 	var started := Time.get_ticks_usec()
 	var result := attempt.release_piece(id, cell.y, cell.x)
+	var placed := Time.get_ticks_usec() if _trace_drag else 0
+	attempt.end_tray_gesture()
 	var resolved := Time.get_ticks_usec()
+	var progress_usec := 0
 	_record_drop_feedback(id, str(result.reason))
 	drag_id = ""
 	preview = INVALID_CELL
-	attempt.drag_active = false
 	if result.ok:
 		_menu_restart = false
 		_stop_motion("tray_note")
@@ -1463,7 +1505,11 @@ func _commit_release() -> void:
 			_reorder(previous, previous_page)
 			if WechatPlatform.is_wechat() and attempt.candidates().size() == 1:
 				_warm_last_piece_preview()
-		progress_changed.emit()
+		if attempt.completed and not completion_pending_save():
+			var progress_started := Time.get_ticks_usec() if _trace_drag else 0
+			progress_changed.emit()
+			if _trace_drag:
+				progress_usec = Time.get_ticks_usec() - progress_started
 		if WechatPlatform.is_wechat() and attempt.completed:
 			WechatPlatform.report("station_action", {"action": "chart_finish", "resolveMs": (resolved - started) / 1000.0,
 				"setupMs": (Time.get_ticks_usec() - resolved) / 1000.0})
@@ -1483,6 +1529,12 @@ func _commit_release() -> void:
 		if not _reduced:
 			_flight(id, start, origin, unit, layout.piece_unit, angle, 0.19, str(result.reason))
 		motion.reveal_rotate()
+	if not _trace_drag:
+		return {}
+	return {"result": str(result.reason), "saveOk": attempt.save_ok,
+		"resolveMs": (placed - started) / 1000.0, "endTrayMs": (resolved - placed) / 1000.0,
+		"progressMs": progress_usec / 1000.0,
+		"feedbackMs": (Time.get_ticks_usec() - resolved - progress_usec) / 1000.0}
 
 
 func _record_drop_feedback(id: String, reason: String) -> void:
@@ -1540,7 +1592,6 @@ func _turn_page(to_page: int) -> void:
 		note = ""
 		tray_shift += (to_page - before) * float(layout.tray.size.x)
 		motion.play_sfx("chart_page")
-		progress_changed.emit()
 	_animate("page", tray_shift, 0, 0.15 if before == attempt.page else 0.18, func(value: float): tray_shift = value)
 	_refresh()
 
@@ -1566,7 +1617,6 @@ func _rotate() -> void:
 		spin_scale = lerpf(from_scale, Layout.TURN_SCALE, f * 4) if f < 0.25 else lerpf(Layout.TURN_SCALE, 1.0, clampf((f - 0.75) * 4, 0, 1))
 		if f >= 1:
 			spin_id = "", Tween.TRANS_LINEAR)
-	progress_changed.emit()
 	_refresh()
 
 
@@ -1590,7 +1640,6 @@ func _cancel_restart() -> void:
 			motion.settle()
 		elif not attempt.selected.is_empty():
 			motion.reveal_rotate()
-		progress_changed.emit()
 		_refresh()
 
 
@@ -1630,7 +1679,7 @@ func _request_gesture_hint() -> void:
 	var pending: Dictionary = attempt.gesture.get("pending", {})
 	if not pending.is_empty() and pending.get("phase", "") != "earned":
 		if not _hint_channel.enabled():
-			_gesture_feedback("本关额度用完")
+			_gesture_feedback("上次指引暂时无法领取")
 			return
 		_sync_hint_channel()
 		if attempt.gesture.get("pending", {}).get("phase", "") != "earned":
@@ -1662,9 +1711,14 @@ func _apply_hint_receipt(channel: String, id: String, outcome: String) -> void:
 	if receipt.is_empty():
 		return
 	if receipt.get("state") == "blocked" or receipt.has("reason"):
+		if receipt.get("reason") == "save_failed":
+			_gesture_feedback("暂未保存，稍后再点「提示」查看。")
+			_refresh()
+		else:
+			_handle_gesture(receipt)
 		return
 	if receipt.get("state") == "pending" and receipt.get("phase") == "earned":
-		_gesture_feedback("上次指引待领取")
+		_gesture_feedback("已得一次指引，点「提示」查看。")
 	else:
 		_gesture_feedback("这次指引暂无法领取")
 	_refresh()
@@ -1684,7 +1738,7 @@ func _handle_gesture(result: Dictionary) -> void:
 		_:
 			match str(result.get("reason", "")):
 				"finish": _gesture_feedback("只剩最后一片，试试看")
-				"exhausted": _gesture_feedback("本关额度用完")
+				"exhausted": _gesture_feedback("本局提示已用完")
 				"save_failed": _gesture_feedback("暂时无法保存，请重试")
 				"ownership": _gesture_feedback("存档已变化，请重进本关")
 				"layout": _gesture_feedback("稍后再点提示")
@@ -1839,43 +1893,26 @@ func _footer_button_rect(button: Button) -> Rect2:
 
 func _gesture_bubble_rect() -> Rect2:
 	var core: Rect2 = _targets.Hint._core
-	var box := GesturePaint.bubble_rect(_gesture_lamp, _hint_lamp_center(), 1.0, core.end.x - 1)
-	if box.has_area():
-		box.position.x = core.end.x - 1 - box.size.x
-		box.position.y = core.get_center().y - box.size.y * 0.5
-	return box
+	return GesturePaint.inline_bubble_rect(_gesture_lamp, core)
 
 
 func _hint_font_size() -> int:
-	return 13 if layout.compact and not GesturePaint.bubble_text(_gesture_lamp).is_empty() else (14 if layout.compact else 16)
+	return 14 if layout.compact else 16
 
 
 func _hint_lamp_center() -> Vector2:
 	var core: Rect2 = _targets.Hint._core
-	var bubble := not GesturePaint.bubble_text(_gesture_lamp).is_empty()
-	var font_size := _hint_font_size()
-	var extent := Vector2(13.5, 16.5) if layout.compact else Vector2(17, 20)
-	var label_width := art.ink_width(_edit_tools, "提示", font_size)
-	var left := core.get_center().x - (extent.x + 5 + label_width) * 0.5
-	if bubble:
-		left = core.position.x + 1
-	if _targets.Hint.is_pressed():
-		left += 0.0
-	return Vector2(left + extent.x * 0.5, core.get_center().y + float(pressed_depth.get("Hint", 0.0)))
+	var label_width := art.ink_width(_edit_tools, "提示", _hint_font_size())
+	return core.get_center() - Vector2((label_width + GesturePaint.INLINE_GAP) * 0.5, 0) + GesturePaint.INLINE_OFFSET
 
 
 func _hint_label_rect() -> Rect2:
-	var core: Rect2 = _targets.Hint._core
 	var font_size := _hint_font_size()
 	var extent := Vector2(13.5, 16.5) if layout.compact else Vector2(17, 20)
 	var lamp := _hint_lamp_center()
-	var width := art.ink_width(_edit_tools, "提示", font_size)
-	return Rect2(lamp.x + extent.x * 0.5 + 5, core.position.y + float(pressed_depth.get("Hint", 0.0)), width + 1, core.size.y)
-
-
-func _gesture_mark_anchor() -> Vector2:
-	var core: Rect2 = _targets.Hint._core
-	return Vector2(core.end.x - 9.5, core.position.y + 9.5 + float(pressed_depth.get("Hint", 0.0)))
+	lamp.y += float(pressed_depth.get("Hint", 0.0))
+	var size := art.ink_extent(_edit_tools, "提示", font_size)
+	return Rect2(lamp.x + extent.x * 0.5 + GesturePaint.INLINE_GAP, lamp.y - size.y * 0.5, size.x + 1, size.y)
 
 
 func _update_lamp() -> void:
@@ -1892,7 +1929,7 @@ func _update_lamp() -> void:
 			elif _hint_channel.enabled():
 				_gesture_lamp = "waiting"
 			else:
-				_gesture_lamp = "empty"
+				_gesture_lamp = "unavailable"
 		"exhausted": _gesture_lamp = "empty"
 		"share", "video":
 			if not _hint_channel.available(_gesture_lamp):
@@ -1900,9 +1937,14 @@ func _update_lamp() -> void:
 	if _gesture_lamp == "replay" and (previous != "replay" or _replay_breath_started < 0):
 		_replay_breath_started = Time.get_ticks_msec()
 	_channel_poll.sync(str(state.get("request_id", "")), _gesture_lamp == "waiting" and _active and _gesture_focused and not _gesture_paused)
-	var names := {"free": "还可免费查看一步", "replay": "免费再看一遍当前动作", "share": "可自愿分享解锁一步",
-		"video": "看完一段短片可得一次指引", "empty": "本关新指引已用完", "claim": "上次指引待领取",
+	var names := {"free": "还可免费查看一步", "replay": "免费再看一遍当前动作", "share": "自愿分享，返回后可查看一步",
+		"video": "看完一段短片可得一次指引", "empty": "本局提示已用完", "claim": "已有一次指引，点提示查看",
 		"waiting": "正在等待返回", "unavailable": "暂时无法查看新指引"}
+	if state.state == "pending" and _gesture_lamp == "unavailable":
+		names.unavailable = "上次指引暂时无法领取"
+	if state.state in ["free", "share", "video"] and not attempt.three_free_hints() and attempt.candidates().size() == 1:
+		_gesture_lamp = "unavailable"
+		names.unavailable = "只剩最后一片，试试看"
 	var hint = _targets.Hint
 	hint.accessibility_name = "提示，" + str(names[_gesture_lamp]) if names.has(_gesture_lamp) else "提示"
 	hint.accessibility_description = _gesture_copy
@@ -1927,12 +1969,10 @@ func _draw_gesture_lamp() -> void:
 	if attempt == null or _gesture_lamp.is_empty() or not _targets.Hint.visible:
 		return
 	var lamp := _hint_lamp_center()
+	lamp.y += float(pressed_depth.get("Hint", 0.0))
 	var extent := Vector2(13.5, 16.5) if layout.compact else Vector2(17, 20)
 	_gesture_lamp_canvas.draw_texture_rect_region(LEATHER, Rect2(lamp - extent * 0.5, extent), LEATHER_LANTERN, _lamp_tint())
-	var anchor := lamp
-	if _gesture_lamp in ["free", "video", "claim"]:
-		anchor = _gesture_mark_anchor() - Vector2(13, -7)
-	GesturePaint.draw_toolbar_mark(_gesture_lamp_canvas, _gesture_lamp, anchor, _gesture_bubble_rect(), 1.0, _gesture_free)
+	GesturePaint.draw_toolbar_mark(_gesture_lamp_canvas, _gesture_lamp, lamp, _gesture_bubble_rect(), 1.0, _gesture_free, _hint_label_rect())
 
 
 func _replay_breathing() -> bool:
@@ -1960,13 +2000,10 @@ func _hide_teaching() -> void:
 
 
 func _hide_note() -> void:
-	if teaching:
-		_hide_teaching()
-	else:
-		_stop_gesture()
-		_gesture_copy = ""
-		_note_motion()
-		_refresh()
+	_stop_gesture()
+	_gesture_copy = ""
+	_note_motion()
+	_refresh()
 
 
 func show_rules() -> void:
@@ -2059,7 +2096,6 @@ func restart() -> void:
 	_menu_restart = attempt.restart()
 	teaching = false
 	last_cell = INVALID_CELL
-	progress_changed.emit()
 	_refresh()
 
 
@@ -2146,7 +2182,7 @@ func _cancel_gesture() -> void:
 	_refresh_pending = false
 	tray_shift = 0.0
 	if attempt != null:
-		attempt.drag_active = false
+		attempt.end_tray_gesture()
 	_refresh()
 
 
@@ -2195,7 +2231,7 @@ func _redraw_animation(key: String) -> void:
 func _animate(key: String, from: float, to: float, time: float, setter: Callable,
 		trans := Tween.TRANS_CUBIC, direction := Tween.EASE_OUT, delay := 0.0) -> void:
 	_stop_motion(key)
-	var result_press := key in ["Wallpaper", "Postcard", "Return", "RouteReturn", "Back", "Settings"] and attempt.completed and motion.settled
+	var result_press := key in ["Wallpaper", "Postcard", "Return", "Back", "Settings"] and attempt.completed and motion.settled
 	if _reduced and result_press:
 		time = .08
 	if _reduced and key != "reject" and not result_press:
@@ -2209,7 +2245,12 @@ func _animate(key: String, from: float, to: float, time: float, setter: Callable
 		if key in ["page", "travel", "reorder"]:
 			_actions()
 		_redraw_animation(key), from, to, time).set_delay(delay)
-	tween.finished.connect(func(): _tweens.erase(key))
+	tween.finished.connect(func():
+		_tweens.erase(key)
+		# The last setter queued a dynamic draw, but that draw runs after
+		# the tween is gone. Restore the cached layer before it runs.
+		if key in ["Back", "Settings", "ToolReference", "Hint", "note"]:
+			_redraw())
 
 
 func wechat_has_motion() -> bool:
@@ -2221,6 +2262,11 @@ func wechat_has_motion() -> bool:
 
 func next_level() -> int:
 	return CompletionAction.next_level(int(attempt.puzzle.number), _route_catalog.data.levels.size())
+
+
+func has_result_primary() -> bool:
+	# Only an album-origin finale has two different destinations.
+	return _continue_result and (next_level() > 0 or _album_origin)
 
 
 func return_label() -> String:
@@ -2237,7 +2283,12 @@ func exit_label() -> String:
 
 
 func result_layout() -> Dictionary:
-	return Layout.result(layout)
+	var result := Layout.result(layout, maxf(44.0, _minimum_hit.y))
+	if attempt != null and attempt.completed and not has_result_primary():
+		var center := lerpf(result.wallpaper.get_center().y, result.next.get_center().y, 0.5)
+		for key in ["wallpaper", "postcard"]:
+			result[key].position.y = center - result[key].size.y * 0.5
+	return result
 
 
 func _sync_next_prewarm() -> void:
@@ -2295,6 +2346,7 @@ func _prewarm_next_picture() -> void:
 	if is_inside_tree() and is_visible_in_tree() and attempt == session:
 		# Only the continue badge changed. Layout and edit caches are unchanged.
 		_canvas.queue_redraw()
+		_sync_process()
 
 
 func next_picture() -> Dictionary:
@@ -2361,8 +2413,10 @@ func restore_picture() -> void:
 
 
 func _cancel_drag_sample() -> void:
-	if _gesture == Gesture.LIFT and WechatPlatform.is_wechat():
-		WechatPlatform.report("chart_interaction", {"phase": "end", "name": "drag", "reason": "cancelled"})
+	if _gesture == Gesture.LIFT and _trace_drag:
+		WechatPlatform.report("chart_interaction", {"phase": "end", "name": "drag",
+			"reason": "cancelled", "lift": _lift_profile})
+		_lift_profile = {}
 
 
 func _exit_tree() -> void:

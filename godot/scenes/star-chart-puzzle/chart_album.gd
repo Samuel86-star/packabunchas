@@ -17,6 +17,7 @@ const INK := Color("#49382b")
 const MUTED := Color("#78634c")
 const RULE := Color("#bba588")
 const ALBUM_LAMP_MS := 6800
+const TABLET_HEIGHT := 680.0
 
 var page: StringName = &"album"
 var selected_id := 0
@@ -33,6 +34,7 @@ var _source: StringName = &"album"
 var _modal: StringName = &""
 var _message := ""
 var _saving := false
+var _sharing := false
 var _share_session := 0
 var _retry_save := false
 var _art := Art.new()
@@ -40,9 +42,11 @@ var _layer: Control
 var _scroll: ScrollContainer
 var _content: Control
 var _overlay: Control
+var _shade := ColorRect.new()
 var _targets: Dictionary = {}
 var _cards: Array[Dictionary] = []
 var _sections: Array[Dictionary] = []
+var _empty_copy_y := 0.0
 var _textures: Dictionary = {}
 var _texture_queue: Array[int] = []
 var _texture_generation := 0
@@ -59,6 +63,8 @@ var _paper := Rect2()
 var _wall := Rect2()
 var _preview_bay := Rect2()
 var _sheet := Rect2()
+var _receipt := Rect2()
+var _postcard_header := 0.0
 var _view := PortraitLayout.DESIGN
 var _receipt_title := ""
 var reduced_motion := false
@@ -88,6 +94,8 @@ var _title_box := Rect2()
 var _scroll_home := Vector2.ZERO
 var _last_scroll_msec := -1000
 var _compact := false
+var _column := false
+var _tablet := false
 var _elapsed := 0.28
 var _ink_clock := 1.0
 var _ink_caption := 1.0
@@ -166,21 +174,22 @@ func _ready() -> void:
 	_keys_painter = _cache_painters["keys"]
 	_target("Back", "返回", request_back)
 	_target("Settings", "设置", func(): menu_requested.emit())
-	_target("AlbumReturn", "返回航线", request_back)
 	_target("ToggleClock", "隐藏或显示锁屏时间示意", _toggle_clock)
 	_target("ToggleCaption", "隐藏或显示画名落款", _toggle_caption)
-	_target("SaveWallpaper", "带走这幅画，保存到手机相册", save_wallpaper)
-	_target("SharePostcard", "分享这幅画", show_postcard)
-	_target("PreviewReturn", "返回", request_back)
+	if WechatPlatform.can_save_wallpaper():
+		_target("SaveWallpaper", "带走这幅画，保存到本地", save_wallpaper)
+	_target("SharePostcard", "分享明信片", show_postcard)
 	_overlay = Control.new()
 	_overlay.name = "PostcardOrReceipt"
 	_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
-	_overlay.draw.connect(func(): _overlay.draw_rect(Rect2(Vector2.ZERO, _view), Color("#18181092")))
 	_layer.add_child(_overlay)
+	_shade.color = Color("#18181092")
+	_overlay.add_child(_shade)
 	_slip = _paint_layer(_overlay, "Stationery", _paint_modal)
 	_target("ConfirmShare", "分享明信片", _share, _overlay)
 	_target("CancelShare", "取消分享", request_back, _overlay)
-	_target("RetrySave", "重试保存", _retry_wallpaper, _overlay)
+	if WechatPlatform.can_save_wallpaper():
+		_target("RetrySave", "重试保存", _retry_wallpaper, _overlay)
 	_target("DismissReceipt", "返回预览", request_back, _overlay)
 	hide()
 
@@ -300,7 +309,7 @@ func show_postcard() -> void:
 	_save_confirmed = false
 	_modal = &"postcard"
 	_message = "把旅途里的一幅画，送给朋友。"
-	_refresh()
+	_refresh(_tablet)
 	_targets.ConfirmShare.grab_focus()
 
 
@@ -331,11 +340,23 @@ func fit(safe: Rect2) -> void:
 	_safe = safe
 	if _layer == null or not safe.has_area():
 		return
-	_compact = size.y / maxf(safe.size.x, 1.0) < 1.99
+	var screen_unit := WechatPlatform.logical_scale(get_viewport_rect().size)
+	_column = PortraitLayout.needs_column(size, safe, screen_unit)
+	_compact = _column or size.y / maxf(safe.size.x, 1.0) < 1.99
 	# Keep the small-screen controls at full logical size when system bars
 	# reduce height. The print and scrolling viewport absorb that difference.
 	var ref := Vector2(320, 568) if _compact else Vector2(390, 844)
 	var unit := safe.size.x / ref.x if _compact else minf(safe.size.x / ref.x, safe.size.y / ref.y)
+	if not WechatPlatform.is_wechat():
+		screen_unit /= get_viewport().get_stretch_transform().get_scale().abs().min(Vector2.ONE)
+	# Wide portrait keepsakes need room for the tall print above the actions.
+	# Keep the gallery's authored two-column scale and phone layouts unchanged.
+	_tablet = page != &"album" and (_column or (PortraitLayout.is_wide_portrait(size)
+		and safe.size.y >= TABLET_HEIGHT * screen_unit.y))
+	if _column:
+		unit = minf(unit, safe.size.y / ref.y)
+	elif _tablet:
+		unit = minf(unit, safe.size.y / TABLET_HEIGHT)
 	_view = safe.size / unit
 	_layer.position = safe.position
 	_layer.scale = Vector2.ONE * unit
@@ -347,42 +368,50 @@ func fit(safe: Rect2) -> void:
 	_place_navigation()
 	var paper_width := 282.0 if _compact else 342.0
 	var tray_y := 89.0 if _compact else 126.0
-	_paper = Rect2(cx - paper_width / 2, tray_y, paper_width, high - tray_y - (54 if _compact else 81))
+	var bottom := high - (12.0 if _compact else 22.0)
+	_paper = Rect2(cx - paper_width / 2, tray_y, paper_width, bottom - tray_y)
 	var clip := _paper.grow_individual(-15, -10, -15, -14) if _compact else _paper.grow_individual(-22, -16, -22, -18)
 	_scroll_home = clip.position
 	_scroll.size = clip.size
-	var exit_size := Vector2(104,26) if _compact else Vector2(119,31)
-	var exit_face := Rect2(cx - exit_size.x / 2, high - (38 if _compact else 48), exit_size.x, exit_size.y)
-	_place("AlbumReturn", exit_face)
-	_place("PreviewReturn", exit_face)
 	# Hit areas are distinct from the shallow paper faces. Reserve them before
 	# sizing the print; even at 320px its bottom cannot spill into the clock key.
+	var hit := (44.0 * screen_unit / _layer.get_global_transform_with_canvas().get_scale().abs()).max(Vector2.ONE * 44)
+	var gap := hit * (8.0 / 44.0)
 	var tag_size := Vector2(102,23) if _compact else Vector2(124,28)
-	var tag_y := high - (120 if _compact else 168)
-	_place("ToggleClock", Rect2(cx - 5 - tag_size.x, tag_y - tag_size.y / 2, tag_size.x, tag_size.y))
-	_place("ToggleCaption", Rect2(cx + 5, tag_y - tag_size.y / 2, tag_size.x, tag_size.y))
+	var side := 40.0 if _compact else 51.0
+	var row_height := maxf(side, hit.y)
+	var row_y := bottom - (row_height + side) * 0.5
+	var tag_y := bottom - row_height - hit.y * 0.5 - maxf(gap.y, 8.0 if _compact else 17.0)
+	var inset := maxf(5.0, gap.x * 0.5)
+	_targets.ToggleClock.place(Rect2(cx - inset - tag_size.x, tag_y - tag_size.y / 2, tag_size.x, tag_size.y), hit)
+	_targets.ToggleCaption.place(Rect2(cx + inset, tag_y - tag_size.y / 2, tag_size.x, tag_size.y), hit)
 	var top := 88.0 if _compact else 127.0
 	_preview_bay = Rect2(_paper.position.x, top, paper_width, target("ToggleClock").position.y - top)
 	var print_height := minf(_preview_bay.size.y - (1 if _compact else 7), paper_width * 2.1666667)
 	var extent := Vector2(print_height * Wallpaper.SIZE.x / Wallpaper.SIZE.y, print_height)
 	_wall = Rect2(Vector2(cx - extent.x / 2, top), extent)
 	var group := 245.0 if _compact else 287.0
-	var side := 40.0 if _compact else 51.0
-	var row_y := high - (96 if _compact else 129)
-	_place("SaveWallpaper", Rect2(cx - group / 2, row_y, group - side - (10 if _compact else 12), side))
-	_place("SharePostcard", Rect2(cx + group / 2 - side, row_y, side, side))
+	var main_width := group - side - (10 if _compact else 12)
+	if WechatPlatform.can_save_wallpaper():
+		_targets.SaveWallpaper.place(Rect2(cx - group / 2, row_y, main_width, side), hit)
+		_targets.SharePostcard.place(Rect2(cx + group / 2 - side, row_y, side, side), hit)
+	else:
+		_targets.SharePostcard.place(Rect2(cx - main_width / 2, row_y, main_width, side), hit)
 	_print_clip.size = Vector2(_view.x, target("ToggleClock").position.y) if page == &"preview" else _view
+	_print_clip.pivot_offset = Vector2(cx, top)
 	_overlay.size = _view
+	_shade.position = -safe.position / unit
+	_shade.size = size / unit
+	_postcard_header = maxf(52.0, ceilf(hit.y) + 4)
 	var sheet_w := paper_width - 4
-	var sheet_h := 259.0 if _compact else 301.0
+	var sheet_h := _postcard_header + (166.0 if _compact else 208.0)
 	_sheet = Rect2(cx - sheet_w / 2, high - sheet_h - (20 if _compact else 31), sheet_w, sheet_h)
-	var action := Rect2(cx - sheet_w * .34, _sheet.end.y - 100, sheet_w * .68, 40)
-	_place("ConfirmShare", action)
-	_place("RetrySave", action)
-	action.position.y += 48
-	action = Rect2(cx - 62, action.position.y + 4, 124, 32)
-	_place("CancelShare", action)
-	_place("DismissReceipt", action)
+	if _tablet:
+		_sheet.position.y = (high - sheet_h) / 2 if page == &"result_share" else high - sheet_h - 44
+	var action := Rect2(cx - sheet_w * .34, _sheet.end.y - 56, sheet_w * .68, 40)
+	_targets.ConfirmShare.place(action, hit)
+	var cross := Vector2(_sheet.end.x - hit.x / 2 - 4, _sheet.position.y + _postcard_header / 2)
+	_targets.CancelShare.place(Rect2(cross - Vector2(15, 15), Vector2(30, 30)), hit)
 	_desk.size = size
 	_desk_material.set_shader_parameter("view_size", size)
 	_desk_material.set_shader_parameter("compact", size.y / maxf(size.x, 1) < 1.95)
@@ -424,8 +453,20 @@ func target(key: String) -> Button:
 	return _targets.get(key)
 
 
-func _place(key: String, rect: Rect2) -> void:
-	_targets[key].place(rect, Vector2(44, 44))
+func _place_receipt() -> void:
+	_receipt = _sheet
+	_receipt.size.y = 206 if _retry_save else 174
+	if _tablet:
+		if not _retry_save and not _save_confirmed:
+			_receipt.size.y = 136
+		_receipt.position.y = _sheet.get_center().y - _receipt.size.y / 2
+	else:
+		_receipt.position.y = _sheet.end.y - _receipt.size.y
+	var cx := _receipt.get_center().x
+	if _retry_save:
+		var width := _receipt.size.x * .68
+		_targets.RetrySave.place(Rect2(cx - width / 2, _receipt.end.y - 100, width, 40), Vector2(44, 44))
+	_targets.DismissReceipt.place(Rect2(cx - 62, _receipt.end.y - 48, 124, 32), Vector2(44, 44))
 
 
 func _place_navigation() -> void:
@@ -433,6 +474,8 @@ func _place_navigation() -> void:
 	var safe_left := (16.0 if _compact else 18.0) + NavKeys.VISUAL_SIZE * 0.5 - NavKeys.FIRST_CENTER_X
 	var capsule := _native_capsule if _native_capsule.has_area() else WechatPlatform.capsule(size)
 	var unit := NavKeys.local_unit(_targets.Back, _safe)
+	if _column:
+		unit = minf(unit, 1.0)
 	NavKeys.place(_targets.Back, _targets.Settings, safe_left, center_y, unit, capsule)
 
 
@@ -491,37 +534,53 @@ func _exit_tree() -> void:
 	release_cache_viewports()
 
 
-func _refresh() -> void:
+func _refresh(reuse_preview := false) -> void:
 	if _layer == null:
 		return
-	_desk.visible = page != &"result_share"
 	_scroll.visible = page == &"album"
 	for key in _targets:
 		_targets[key].hide()
 	_targets.Back.visible = page != &"result_share"
 	_targets.Settings.visible = page != &"result_share"
-	_targets.AlbumReturn.visible = page == &"album"
-	for key in ["ToggleClock", "ToggleCaption", "SaveWallpaper", "SharePostcard", "PreviewReturn"]:
+	_targets.Back.accessibility_name = "返回航线"
+	if page == &"preview":
+		_targets.Back.accessibility_name = "返回画册" if _source == &"album" else "返回成果"
+	for key in ["ToggleClock", "ToggleCaption", "SharePostcard"]:
 		_targets[key].visible = page == &"preview"
+	if WechatPlatform.can_save_wallpaper():
+		_targets.SaveWallpaper.visible = page == &"preview"
+		_targets.RetrySave.visible = _modal == &"receipt" and _retry_save
 	_overlay.visible = _modal != &""
 	_targets.ConfirmShare.visible = _modal == &"postcard"
 	_targets.CancelShare.visible = _modal == &"postcard"
 	_targets.ToggleClock.accessibility_name = ("隐藏" if clock_visible else "显示") + "锁屏时间示意"
 	_targets.ToggleCaption.accessibility_name = ("隐藏" if caption_visible else "显示") + "画名落款"
-	_targets.RetrySave.visible = _modal == &"receipt" and _retry_save
 	_targets.DismissReceipt.visible = _modal == &"receipt"
+	if _modal == &"receipt":
+		_place_receipt()
 	var modal_keys := ["ConfirmShare", "CancelShare", "DismissReceipt", "RetrySave"]
 	for key in _targets:
 		_targets[key].disabled = _saving or (_modal != &"" and not key in modal_keys)
+	if _sharing:
+		_targets.ConfirmShare.disabled = true
 	for card_button in _content.get_children():
 		card_button.disabled = _saving or _modal != &"" or page != &"album"
 	_chrome_art.visible = page != &"result_share"
 	_page_art.visible = page != &"result_share"
-	_keys_art.visible = page != &"result_share"
+	var stack_preview := _tablet and page == &"preview" and _overlay.visible
+	_keys_art.visible = page == &"preview" and not stack_preview
+	# Scale the existing cached print about its top edge, including its clock
+	# and caption. Closing the dialog restores the original at full resolution.
+	_print_clip.scale = Vector2.ONE
+	if stack_preview:
+		_print_clip.scale *= minf(1.0, (_sheet.position.y - 16 - _wall.position.y) / _wall.size.y)
 	_edge_art.visible = page == &"album"
 	_sync_clock(true)
 	_sync_lamp()
-	_redraw()
+	if reuse_preview:
+		_slip.queue_redraw()
+	else:
+		_redraw()
 
 
 func _redraw() -> void:
@@ -560,19 +619,20 @@ func _rebuild_cards() -> void:
 	var small := _gallery_small()
 	var available_width := _scroll.size.x
 	var width := 115.0 if small else 139.0
-	var y := 30.0 if small else 39.0
+	var y := 12.0 if small else 16.0
 	var groups := collection_sections()
-	_sections.append({"title": "已点亮", "y": 12.0 if small else 16.0, "count": "%d 幅" % _cleared.size()})
+	if groups.next > 0:
+		_sections.append({"title": "下一幅主线", "y": y, "count": ""})
+		y += 19.5 if small else 23.0
+		y = _append_grid(PackedInt32Array([groups.next]), y, width, false) + 21.0
+	_sections.append({"title": "已点亮", "y": y, "count": "%d 幅" % _cleared.size()})
+	y += 18.0 if small else 23.0
 	if _cleared.is_empty():
+		_empty_copy_y = y + (35.0 if small else 56.0)
 		y += 142.0 if small else 224.0
 	else:
 		y = _append_grid(_cleared, y, width, true)
-	if groups.next > 0:
-		y += 21.0 if small else 37.0
-		_sections.append({"title": "下一幅主线", "y": y, "count": ""})
-		y += 19.5 if small else 23.0
-		y = _append_grid(PackedInt32Array([groups.next]), y, width, false)
-	else:
+	if groups.next == 0:
 		y += 35.0 if small else 45.0
 		_sections.append({"title": "航线已全部点亮", "y": y, "count": ""})
 		y += 22.0
@@ -742,8 +802,6 @@ func save_wallpaper() -> void:
 	if _saving or _modal != &"" or page != &"preview" or not selected_id in _cleared:
 		return
 	if not WechatPlatform.can_save_wallpaper():
-		last_save_result = {"ok": false, "status": "failed", "retryable": false, "path": "", "error": "微信相册保存尚未接入，请返回预览。"}
-		show_save_receipt(last_save_result)
 		return
 	var request_id := selected_id
 	var request_caption := caption_visible
@@ -770,6 +828,8 @@ func _retry_wallpaper() -> void:
 
 
 func show_save_receipt(result: Dictionary) -> void:
+	if not WechatPlatform.can_save_wallpaper():
+		return
 	last_save_result = result
 	var status: String = result.get("status", "failed")
 	_retry_save = status == "failed" and result.get("retryable", true)
@@ -778,11 +838,11 @@ func show_save_receipt(result: Dictionary) -> void:
 	if _save_confirmed:
 		_sound("chart_stamp_settle", -10)
 	if result.get("ok", false):
-		_receipt_title = "壁纸已保存" if not WechatPlatform.is_wechat() else "已存入手机相册"
-		_message = "保存位置：\n" + str(result.get("path", "")) if not WechatPlatform.is_wechat() else "可在系统相册中将这幅画设为锁屏。"
+		_receipt_title = "壁纸已保存"
+		_message = "保存位置：\n" + str(result.get("path", ""))
 	elif status == "denied":
-		_receipt_title = "尚未获得相册权限"
-		_message = "允许相册访问后，可回到这里重新保存。"
+		_receipt_title = "无法保存到本地"
+		_message = "请检查保存目录的写入权限后重试。"
 	elif status in ["cancelled", "canceled"]:
 		_receipt_title = "本次保存已取消"
 		_message = "画作和落款选择都还在，可随时再保存。"
@@ -796,21 +856,28 @@ func show_save_receipt(result: Dictionary) -> void:
 
 
 func _share() -> void:
-	if _modal != &"postcard" or _targets.ConfirmShare.disabled:
+	if _modal != &"postcard" or _sharing or _targets.ConfirmShare.disabled:
 		return
+	_sharing = true
 	_targets.ConfirmShare.disabled = true
 	var session := _share_session
-	var result: Dictionary = await WechatPlatform.share_postcard({"station": "chart", "id": "J%02d" % selected_id,
-		"title": _puzzle(selected_id).title, "image": "res://assets/chart-play/" + str(_puzzle(selected_id).image)})
+	# The postcard layout stays in the dialog. WeChat receives just the painting.
+	var compose := Wallpaper.artwork_jpg.bind(_selected_picture)
+	var result: Dictionary = await WechatPlatform.share_postcard(compose)
+	_sharing = false
 	if not is_visible_in_tree() or _modal != &"postcard" or session != _share_session:
+		if _modal == &"postcard":
+			_targets.ConfirmShare.disabled = false
 		return
 	_retry_save = false
 	_message = str(result.get("message", "当前平台暂不支持分享。"))
 	if not result.get("ok", false):
 		_message = str(result.get("error", _message))
 	_receipt_title = "明信片已备好" if result.get("ok", false) else "暂时无法分享"
+	if result.get("status") == "cancelled":
+		_receipt_title = "本次分享已取消"
 	_modal = &"receipt"
-	_refresh()
+	_refresh(_tablet)
 	_targets.DismissReceipt.grab_focus()
 
 
@@ -879,9 +946,9 @@ func _update_static_caches() -> void:
 	chrome_rect = chrome_rect.grow(8.0)
 	var page_rect := (_paper if page == &"album" else _wall).grow(8.0)
 	var keys_rect := Rect2()
-	for key in ["AlbumReturn", "PreviewReturn", "ToggleClock", "ToggleCaption", "SaveWallpaper", "SharePostcard"]:
-		var button := _targets[key] as Button
-		if button.visible:
+	for key in ["ToggleClock", "ToggleCaption", "SaveWallpaper", "SharePostcard"]:
+		var button := target(key)
+		if button != null and button.visible:
 			keys_rect = keys_rect.merge(button.visual_bounds) if keys_rect.has_area() else button.visual_bounds
 	keys_rect = keys_rect.grow(8.0) if keys_rect.has_area() else Rect2()
 	var edge_rect := Rect2(_scroll_home + Vector2(0, _scroll.size.y - 24.0), Vector2(_scroll.size.x, 24.0)).grow(2.0)
@@ -1103,8 +1170,6 @@ func _animate_ink(kind: StringName, visible_ink: bool) -> void:
 
 
 func _paint_lamp() -> void:
-	if page == &"result_share":
-		return
 	var shelf := Rect2(0, 0, _view.x, _title_box.position.y)
 	var capsule := _native_capsule if _native_capsule.has_area() else WechatPlatform.capsule(size)
 	if capsule.has_area():
@@ -1185,16 +1250,15 @@ func _paint_edge() -> void:
 
 
 func _paint_actions() -> void:
-	if page == &"result_share":
+	if page != &"preview":
 		return
-	var exit_key := "AlbumReturn" if page == &"album" else "PreviewReturn"
-	var label := "返回航线" if page == &"album" else ("返回画册" if _source == &"album" else "返回成果")
-	Mount.exit_button(_keys_painter, _art, _targets[exit_key].visual_bounds, label, _press_levels.get(exit_key, 0.0))
-	if page == &"preview":
-		Mount.paper_tag(_keys_painter, _art, _targets.ToggleClock.visual_bounds, "时间预览", "watch", _press_levels.get("ToggleClock", 0.0), clock_visible, true, 12 if _compact else 14)
-		Mount.paper_tag(_keys_painter, _art, _targets.ToggleCaption.visual_bounds, "画名落款", "seal", _press_levels.get("ToggleCaption", 0.0), caption_visible, true, 12 if _compact else 14)
+	Mount.paper_tag(_keys_painter, _art, _targets.ToggleClock.visual_bounds, "时间预览", "watch", _press_levels.get("ToggleClock", 0.0), clock_visible, true, 12 if _compact else 14)
+	Mount.paper_tag(_keys_painter, _art, _targets.ToggleCaption.visual_bounds, "画名落款", "seal", _press_levels.get("ToggleCaption", 0.0), caption_visible, true, 12 if _compact else 14)
+	if WechatPlatform.can_save_wallpaper():
 		_leather(_keys_painter, "SaveWallpaper", "正在保存…" if _saving else "带走这幅画")
 		Mount.share_seal(_keys_painter, _art, _targets.SharePostcard.visual_bounds, _press_levels.get("SharePostcard", 0.0))
+	else:
+		_leather(_keys_painter, "SharePostcard", "分享明信片")
 
 
 func _leather(canvas: CanvasItem, key: String, copy: String) -> void:
@@ -1210,7 +1274,7 @@ func _paint_cards() -> void:
 	for section in _sections:
 		_gallery_heading(section)
 	if _cleared.is_empty():
-		var y := 65.0 if small else 95.0
+		var y := _empty_copy_y
 		_gallery_ink("拼完第一幅星图后", Rect2(4, y, _content.size.x - 8, 25), 14 if small else 17, INK)
 		_gallery_ink("画作会收入这里", Rect2(4, y + 30, _content.size.x - 8, 25), 13 if small else 16, MUTED)
 	var viewport := Rect2(0, _scroll.scroll_vertical, _scroll.size.x, _scroll.size.y)
@@ -1246,19 +1310,21 @@ func _contain(canvas: CanvasItem, texture: Texture2D, box: Rect2) -> void:
 func _paint_modal() -> void:
 	if _modal == &"":
 		return
-	var rect := _sheet
 	var postcard := _modal == &"postcard"
+	var rect := _sheet if postcard else _receipt
 	if not postcard:
-		var height := 206.0 if _retry_save else 174.0
-		rect = Rect2(rect.position.x, rect.end.y - height, rect.size.x, height)
 		_art.shadow(_slip, rect, 5, .4, 3)
 		_art.plate(_slip, "complete_card", rect, .28, Color("#fff4de"))
 	else:
 		_paper_surface(_slip, rect)
-	var heading := Rect2(rect.position.x + 15, rect.position.y + 9, rect.size.x - 30, 34)
+	var margin: float = _targets.CancelShare.size.x + 4 if postcard else 15.0
+	var header := _postcard_header if postcard else 52.0
+	var heading := Rect2(rect.position.x + margin, rect.position.y + header / 2 - 17, rect.size.x - 2 * margin, 34)
 	_art.ink(_slip, "分享这幅画" if postcard else _receipt_title, heading, 19 if _compact else 23, INK, false, true)
 	if postcard:
-		var card := Rect2(rect.position + Vector2(17, 49), Vector2(rect.size.x - 34, rect.size.y - 161))
+		var close: Button = _targets.CancelShare
+		Paper.close_button(_slip, close.get_rect().get_center(), close.visual_bounds.size.x, close.is_pressed())
+		var card := Rect2(rect.position + Vector2(17, header), Vector2(rect.size.x - 34, rect.size.y - header - 68))
 		Paper.rounded(_slip, card, Color("#fff5df"), Color("#c8ad88"), 2, true)
 		var section := Rect2(card.position + Vector2(6,6), Vector2(card.size.x * .47, card.size.y - 12))
 		if _selected_picture != null:
@@ -1268,7 +1334,6 @@ func _paint_modal() -> void:
 			{"copy": "J%02d · 航线来信" % selected_id, "size": 12, "color": MUTED, "count": true},
 			{"copy": _puzzle(selected_id).title, "size": 15, "color": INK, "count": true}], 9)
 		_leather(_slip, "ConfirmShare", "分享明信片")
-		Mount.exit_button(_slip, _art, _targets.CancelShare.visual_bounds, "取消分享", _press_levels.get("CancelShare", 0.0))
 	else:
 		_draw_wrapped_message(rect)
 		if _retry_save:
@@ -1282,6 +1347,11 @@ func _paint_modal() -> void:
 func _draw_wrapped_message(rect: Rect2) -> void:
 	var rows := PackedStringArray()
 	for paragraph in _message.split("\n"):
+		# A fractional tablet scale can push only the final punctuation onto
+		# another line. Let ink() fit short messages to the whole text box.
+		if _tablet and _art.ink_width(_slip, paragraph, 11) <= rect.size.x - 32:
+			rows.append(paragraph)
+			continue
 		var copy := ""
 		for character in paragraph:
 			if _art.ink_width(_slip, copy + character, 12) > rect.size.x - 32:

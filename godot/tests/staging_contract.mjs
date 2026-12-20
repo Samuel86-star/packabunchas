@@ -3,7 +3,8 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {resolve, join} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {newAttempt, move, rotate, turnCabin, holdCabin, undo, complete} from '../../demo/core.js';
+import {newAttempt, move, rotate, turnCabin, holdCabin, undo, complete, occupied} from '../../demo/core.js';
+import {lockedAtPhase, staticSearch} from '../../docs/review/level-design-staging/packing/verify/packing-search.mjs';
 import {createBridge} from '../../demo/phase-one/bridge.js';
 import {createSignalRules} from '../../demo/fusion-lab/signal-rules.js';
 import {createPuzzle, create, reduce, status, candidatePage} from '../../demo/phase-one/jigsaw.js';
@@ -46,6 +47,9 @@ function packing(level, fixture) {
     return state;
   }
   assert(complete(level,run(fixture.witness).placements));
+  for (const path of level.hintAlternatives ?? []) {
+    assert(complete(level,run(path).placements), level.localId + ' alternate route must finish');
+  }
   for (const e of fixture.counterexamples) {
     const state = run(e.actions);
     assert(!complete(level,state.placements));
@@ -61,17 +65,39 @@ for (const [index, level] of packingLevels.entries()) {
   assert.equal(p.levels[index].id, level.id);
   assert.equal(p.levels[index].saveId, level.saveId);
   const raw = JSON.parse(readFileSync(new URL(`../../docs/review/level-design-staging/packing/levels/ch${level.chapterId}-p${String(level.saveId).padStart(2, '0')}.json`, import.meta.url)));
-  for (const key of ['board', 'pieces', 'initialPlacements']) assert.deepEqual(level[key], raw[key]);
+  for (const key of ['board', 'pieces', 'initialPlacements', 'cabin']) assert.deepEqual(level[key], raw[key]);
   assert.deepEqual(p.levels[index].witness, raw.witness);
   assert.deepEqual(p.levels[index].counterexamples, raw.counterexamples);
   for (const key of ['title', 'instruction']) assert.equal(level[key], raw[key].replace(/\s+/gu, ''));
   if (![24, 27].includes(level.saveId) && !/[A-Z]/u.test(raw.hints.L1)) assert.equal(level.hints.L1, raw.hints.L1.replace(/\s+/gu, ''));
   assert.doesNotMatch(level.hints.L1, /[A-Za-z]/u, level.localId + ': reference a visible feature or location');
   assert.deepEqual(level.hintActions, raw.witness.map(({accepted, ...step}) => step));
+  assert.deepEqual(level.hintAlternatives, raw.alternateWitnesses?.map(path => path.map(({accepted, ...step}) => step)));
   assert.deepEqual(level.hintStep, level.hintActions[0]);
   assert(level.hints.L2.length <= 40, level.localId + ': next-step note must stay concise');
   assert.doesNotMatch(level.hints.L2, /[A-Z]|turnCabin|holdCabin|r[0-3]|[（(]\d+[,，]/, level.localId);
   packing(level, p.levels[index]);
+}
+// A fixed opening alone cannot prove that H has to turn. Try all four
+// phases of the locked piece, allowing every orientation for the other pieces.
+const p05 = packingLevels[4];
+assert.deepEqual(p05.cabin, {x:0, y:0, size:3});
+assert.deepEqual(p05.initialPlacements.A, {x:0, y:1, r:3});
+assert.deepEqual(p05.pieces.map(p => p.initialRotation), [3, 2, 0, 0]);
+assert.equal(p05.hintActions.length, 6);
+const earlyTurn = newAttempt(p05);
+assert(turnCabin(p05, earlyTurn, 0));
+assert(!move(p05, earlyTurn, 'H', {x:1,y:1,r:2}), 'Old five-action bypass now fails on its first placement');
+assert(move(p05, earlyTurn, 'H', {x:1,y:0,r:2}), 'One early turn must leave H an entry');
+const relaxed = {...p05, pieces:p05.pieces.map(piece => ({...piece, heavy:false}))};
+const heavy = p05.pieces.find(piece => piece.id === 'H');
+assert(heavy.heavy);
+for (let phase = 0; phase < 4; phase++) {
+  const fixed = lockedAtPhase(p05, [phase]);
+  assert.equal(staticSearch(p05, {fixed}).solutions.length, 0, 'H cannot stay in its initial orientation');
+  const result = staticSearch(relaxed, {fixed, limit:2});
+  assert(result.exhausted && result.solutions.length === 1, 'One geometric finish per phase');
+  assert(occupied(heavy, result.solutions[0].H).every(([x,y]) => x < 3 && y < 3), 'H stays inside until P06');
 }
 assert.deepEqual([p1.width,p1.height,p1.pieces.length], [4,3,3]);
 packing(p1,p.levels[0]);

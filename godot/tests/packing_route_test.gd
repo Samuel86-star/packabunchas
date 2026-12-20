@@ -138,7 +138,8 @@ func _verify_route(view: SubViewport, boot: Control) -> void:
 	var berth := route.get_node_or_null("BerthMotion") as AnimationPlayer
 	_expect(hint != null and berth != null, "The route must have independent editable focus and berth timelines")
 	if hint != null and berth != null:
-		_expect(hint.is_playing() and berth.is_playing(), "The active route must begin its animations")
+		_expect(hint.is_playing() and berth.is_playing() and route.is_processing() and not route.wechat_has_motion(),
+			"The idle route runs its animations without requesting interaction pacing")
 		hint.seek(0.75, true)
 		berth.seek(1.8, true)
 		_expect(route.get("_focus_gain") > 0.5 and route.get("_berth_gain") > route.get("_window_gain"),
@@ -165,7 +166,7 @@ func _verify_route(view: SubViewport, boot: Control) -> void:
 	_expect(requested.is_empty(), "A locked badge must not emit a level request")
 	_tap(view, current + Vector2(24, -24))
 	var entry := route.get_node("EntryMotion") as AnimationPlayer
-	_expect(entry.is_playing() and is_equal_approx(entry.current_animation_length, 0.22)
+	_expect(entry.is_playing() and route.wechat_has_motion() and is_equal_approx(entry.current_animation_length, 0.22)
 		and requested.is_empty(), "A hit inside the 52 px core must start the 0.22-second entry")
 	_tap(view, current)
 	_expect(requested.is_empty(), "Repeated input must not emit an extra level request")
@@ -218,12 +219,14 @@ func _verify_route(view: SubViewport, boot: Control) -> void:
 		motion.velocity = Vector2(0, 220)
 		view.push_input(motion, true)
 		HomeTest.mouse(view, motion.position, false)
-		_expect((route._coast == null or not hint.is_playing()) and berth.is_playing(), "The hint stays quiet while scrolling can coast")
+		_expect(route._coast != null and not hint.is_playing() and berth.is_playing() and route.wechat_has_motion(),
+			"Coasting keeps interaction pacing and suppresses the guide")
 		await create_timer(0.30).timeout
 		_focus_test_application()
-		_expect(hint.is_playing(), "Once coasting ends, a fully visible current badge should resume its hint")
+		_expect(hint.is_playing() and not route.wechat_has_motion(), "After coasting, the visible badge resumes its idle hint")
 		boot.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
-		_expect(not hint.is_playing() and not berth.is_playing() and route.get("_window_gain") == 0.0,
+		_expect(not hint.is_playing() and not berth.is_playing() and not route.is_processing()
+			and route._detail_time == 0.0 and route.get("_window_gain") == 0.0,
 			"Backgrounding must settle both light tracks")
 		boot.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
 		_expect(hint.is_playing() and berth.is_playing(), "Returning to the active route must restore both light tracks")

@@ -859,7 +859,7 @@ export const PACKING_CAMPAIGN = {
               1
             ]
           ],
-          "initialRotation": 0,
+          "initialRotation": 3,
           "color": [
             "#f4dfb5",
             "#9b6b43"
@@ -887,7 +887,7 @@ export const PACKING_CAMPAIGN = {
               2
             ]
           ],
-          "initialRotation": 3,
+          "initialRotation": 2,
           "color": [
             "#f4dfb5",
             "#9b6b43"
@@ -948,15 +948,15 @@ export const PACKING_CAMPAIGN = {
         }
       ],
       "cabin": {
-        "x": 1,
+        "x": 0,
         "y": 0,
         "size": 3
       },
       "initialPlacements": {
         "A": {
-          "x": 1,
-          "y": 0,
-          "r": 0
+          "x": 0,
+          "y": 1,
+          "r": 3
         }
       },
       "initialHeldCabin": null,
@@ -968,27 +968,23 @@ export const PACKING_CAMPAIGN = {
         "type": "place",
         "id": "H",
         "x": 1,
-        "y": 1
+        "y": 0
       },
       "hintActions": [
         {
           "type": "place",
           "id": "H",
           "x": 1,
-          "y": 1
+          "y": 0
         },
         {
           "type": "turnCabin",
           "index": 0
         },
         {
-          "type": "rotate",
-          "id": "C"
-        },
-        {
           "type": "place",
           "id": "C",
-          "x": 0,
+          "x": 1,
           "y": 0
         },
         {
@@ -1005,6 +1001,48 @@ export const PACKING_CAMPAIGN = {
           "x": 3,
           "y": 0
         }
+      ],
+      "hintAlternatives": [
+        [
+          {
+            "type": "turnCabin",
+            "index": 0
+          },
+          {
+            "type": "place",
+            "id": "H",
+            "x": 1,
+            "y": 0
+          },
+          {
+            "type": "turnCabin",
+            "index": 0
+          },
+          {
+            "type": "turnCabin",
+            "index": 0
+          },
+          {
+            "type": "place",
+            "id": "C",
+            "x": 1,
+            "y": 0
+          },
+          {
+            "type": "rotate",
+            "id": "D"
+          },
+          {
+            "type": "rotate",
+            "id": "D"
+          },
+          {
+            "type": "place",
+            "id": "D",
+            "x": 3,
+            "y": 0
+          }
+        ]
       ],
       "saveId": 5
     },

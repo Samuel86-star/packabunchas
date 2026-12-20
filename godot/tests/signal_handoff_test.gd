@@ -7,6 +7,13 @@ const Board := preload("res://scenes/star-letter-weaving/signal_board.tscn")
 
 
 func _run() -> void:
+	var titles := ["第一封来信", "风里的来信", "两岸的灯", "一路灯火", "相似的邮戳", "一张白纸"]
+	var board := Board.instantiate()
+	for number in range(1, 31):
+		var level: Dictionary = Attempt.open("", number).level
+		var expected: String = titles[number - 1] if number <= titles.size() else level.title
+		check(board._display_title(level) == expected, "Board and handoff display the intended title for " + level.localId)
+	board.free()
 	view = SubViewport.new()
 	root.add_child(view)
 	for dimensions in [Vector2i(320, 568), Vector2i(390, 844)]:
@@ -15,6 +22,7 @@ func _run() -> void:
 			await _real_continuation(reduced)
 		for after_swap in [false, true]:
 			await _background_continuation(after_swap)
+		await _session_boundaries()
 		await _write_retry(false)
 		await _write_retry(true)
 		await _cold_pending()
@@ -29,7 +37,7 @@ func _run() -> void:
 	for failure in failures:
 		print("FAIL: ", failure)
 	if failures.is_empty():
-		print("PASS: Signal real S01 letter to S02 3/7, 0.95/0.12s input gates, duplicate input, lifecycle, pending receipt/write retry, successor progress/letter restoration and final return at 320/390")
+		print("PASS: Signal real S01 letter to S02 3/7, 0.95/0.12s input gates, duplicate input, lifecycle, session reset, pending receipt/write retry, successor opening/letter recovery and final return at 320/390")
 	quit(int(not failures.is_empty()))
 
 
@@ -110,6 +118,8 @@ func _real_continuation(reduced: bool) -> void:
 		"Swap opens the catalog's genuine S02 with its three starter cards, never a solved preview")
 	check(board.is_level_handoff_active() and board._reading == &"" and not route.visible,
 		"The new board exists under the remaining input gate")
+	check(is_equal_approx(board._gesture_lamp_canvas.modulate.a, board._footer_view.modulate.a),
+		"No hint counter floats below the destination title before the footer is revealed")
 	var before: Dictionary = target.state.duplicate(true)
 	_tap(_screen(board, board.tray_slots.values()[0].get_center()))
 	board._targets.Hint.pressed.emit()
@@ -135,6 +145,8 @@ func _real_continuation(reduced: bool) -> void:
 	_advance(board, 0.002)
 	check(not board.is_level_handoff_active() and board._active and not board._targets.Hint.disabled
 		and not board._back.disabled and not board._menu.disabled, "The authored duration restores board and navigation input")
+	check(board._gesture_lamp_canvas.modulate == Color.WHITE and board._gesture_lamp_canvas.position == Vector2.ZERO,
+		"Handoff restores the hint lamp along with the destination controls")
 	check(events.size() == 1 and board.attempt == target and routes.is_empty()
 		and route.level_state(1) == &"complete" and route.level_state(2) == &"current",
 		"Exactly one signed S01 continuation opens exactly S02 without a route flash")
@@ -145,8 +157,29 @@ func _real_continuation(reduced: bool) -> void:
 			board._paper_static_view, board._paper_paint, board._tray_static_view, board._tray_paint, board._footer_view]:
 		check(canvas.modulate == Color.WHITE and canvas.position == Vector2.ZERO,
 			"Finished handoff restores alpha and offset for " + str(canvas.name))
+	_check_rotated_tray_hint(board, reduced)
 	boot.queue_free()
 	await process_frame
+
+
+func _check_rotated_tray_hint(board: Control, reduced: bool) -> void:
+	# Recreate the S02 playtest tray through the live controls after signing S01.
+	for pair in [["B", 2], ["E", 2], ["F", 2], ["G", 3]]:
+		_tap(_screen(board, board.tray_slots[pair[0]].get_center()))
+		check(board.selected == pair[0], "Select S02 tray card " + pair[0])
+		if not reduced:
+			board._tab_fx.advance(0.3)
+		for turn in pair[1]:
+			_tap(_screen(board, board.turn_tab.get_center()))
+			_advance(board, 0.25)
+	var a = board.attempt
+	var before: Dictionary = a.state.duplicate(true)
+	check(before.turns.B == 2 and before.turns.E == 2 and before.turns.F == 2 and before.turns.G == 0
+		and before.poses == a.level.initialPoses, "S02 has the observed tray and original A/C/D column")
+	click(board._targets.Hint)
+	check(board._hint_step.get("id") == "F" and board._hint_step.get("turns") == 3
+		and board._gesture_paint.visible and board._gesture_copy.is_empty() and board._gesture_suspects.is_empty()
+		and a.state == before and a.gesture.total_used == 1, "S02 shows one three-turn gesture without advising a retreat")
 
 
 func _background_continuation(after_swap: bool) -> void:
@@ -170,6 +203,42 @@ func _background_continuation(after_swap: bool) -> void:
 	var id: String = board.tray_slots.keys()[0]
 	_tap(_screen(board, board.tray_slots[id].get_center()))
 	check(board.selected == id, "Resumed S02 accepts native pointer input")
+	boot.queue_free()
+	await process_frame
+
+
+func _session_boundaries() -> void:
+	var boot := await _new_boot("session")
+	if boot == null:
+		return
+	var board: Control = boot._signal_board
+	var a = board.attempt
+	var updates: Array = []
+	board.progress_changed.connect(func(): updates.append(true))
+	board._dismiss_hint()
+	board._select("A")
+	board._rotate()
+	board._refresh()
+	board._read(true)
+	check(a.history.size() == 1 and not a.state.report.ok and not FileAccess.file_exists(a._path)
+		and updates.is_empty(), "A real edit and failed reading do not write or notify the map")
+	var live: Dictionary = a.state.duplicate(true)
+	boot.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	boot.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	boot.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	check(board.attempt == a and a.state == live and not board._targets.Undo.disabled,
+		"Suspending the running process preserves the edit and undo")
+	board._undo()
+	check(a.state == a._initial() and updates.is_empty(), "Undo after resume leaves the map untouched")
+	board._select("A")
+	board._rotate()
+	board._refresh()
+	board.request_back()
+	check(boot._station_route.visible and not FileAccess.file_exists(a._path), "Back does not flush the edit")
+	boot._station_route.level_requested.emit(1)
+	check(board.visible and board.attempt.state == a._initial() and board.attempt.history.is_empty()
+		and board._targets.Undo.disabled and not FileAccess.file_exists(a._path),
+		"Re-entering the board opens the authored puzzle with no undo")
 	boot.queue_free()
 	await process_frame
 
@@ -236,16 +305,15 @@ func _successor_restore(pending_letter: bool) -> void:
 		check(saved.act(saved._native_action(step)), "Successor fixture applies an authored S02 move")
 		if not pending_letter and saved.state.poses != saved.level.initialPoses:
 			break
-	check(saved.act({"type": "pan", "dx": 2, "dy": -3}), "Successor fixture stores a nondefault camera")
+	check(saved.act({"type": "pan", "dx": 2, "dy": -3}), "Successor fixture uses a nondefault camera")
 	if pending_letter:
 		check(saved.read().firstClear and saved.letter_pending and not saved.receipt_consumed,
 			"Successor fixture has a durable unread S02 result")
 	else:
-		check(not saved.inspect().ok, "Successor edit fixture remains genuinely unfinished")
+		check(not saved.inspect().ok and saved.mark_assisted(), "Successor has help but remains genuinely unfinished")
 	check(saved.state.poses != saved.level.initialPoses and saved.save_ok,
 		"Successor fixture genuinely differs from the initial layout")
-	var expected: Dictionary = saved.state.duplicate(true)
-	var expected_history: Array = saved.history.duplicate(true)
+	var expected: Dictionary = saved.state.duplicate(true) if pending_letter else saved._initial()
 	var identity: String = saved.completion_id
 	var bytes := FileAccess.get_file_as_bytes(saved._path)
 	var boot := await open_boot(folder)
@@ -258,8 +326,8 @@ func _successor_restore(pending_letter: bool) -> void:
 	_advance(board, 0.121)
 	var restored = board.attempt
 	check(restored.level.localId == "S02" and restored.state == expected
-		and restored.history == expected_history and board._camera == Vector2(expected.camera.x, expected.camera.y),
-		"Continuation preserves the saved successor layout, history and actual camera")
+		and restored.history.is_empty() and board._camera == Vector2(expected.camera.x, expected.camera.y),
+		"Continuation opens the successor's initial layout or pending letter without prior undo")
 	check(FileAccess.get_file_as_bytes(saved._path) == bytes,
 		"Opening the saved successor does not rewrite its progress")
 	if pending_letter:
@@ -279,8 +347,8 @@ func _successor_restore(pending_letter: bool) -> void:
 		check(board.attempt.level.localId == "S03" and Attempt.open(boot.signal_save_path, 2).receipt_consumed,
 			"Explicit successor signature durably advances to S03")
 	else:
-		check(board._reading == &"" and not board.is_level_handoff_active() and not board._targets.Undo.disabled,
-			"A saved unfinished successor remains editable with its existing undo history")
+		check(board._reading == &"" and not board.is_level_handoff_active() and board._targets.Undo.disabled and restored.assisted,
+			"A fresh unfinished successor keeps its durable help and cannot undo a previous session")
 	boot.queue_free()
 	await process_frame
 

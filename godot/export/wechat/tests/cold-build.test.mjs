@@ -6,6 +6,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import os from 'node:os';
 import path from 'node:path';
 import { readPack, writePack } from '../split-pck.mjs';
+import { runWithSingleThreadedImport } from '../build-support.mjs';
 
 const source = path.resolve(import.meta.dirname, '../../..');
 const engine = process.env.GODOT_BIN || '/Applications/Godot.app/Contents/MacOS/Godot';
@@ -69,8 +70,13 @@ function prepare(variant) {
 }
 
 function importProject(project) {
-  const output = run(engine, ['--headless', '--path', project, '--import']);
-  assert(!/SCRIPT ERROR:|^ERROR:/m.test(output), output.slice(-16000));
+  const file = path.join(project, 'project.godot');
+  const original = readFileSync(file, 'utf8');
+  runWithSingleThreadedImport(project, () => {
+    const output = run(engine, ['--headless', '--path', project, '--import']);
+    assert(!/SCRIPT ERROR:|^ERROR:/m.test(output), output.slice(-16000));
+  });
+  assert.equal(readFileSync(file, 'utf8'), original, 'Import must restore the staged project settings');
 }
 
 function parameter(project, relative, key) {
@@ -141,6 +147,21 @@ function comparePrepared(cold, hot, afterImport = false) {
   assert(readFileSync(path.join(cold, 'owners.json')).equals(readFileSync(path.join(hot, 'owners.json'))));
   const owners = JSON.parse(readFileSync(path.join(cold, 'owners.json'), 'utf8'));
   assert.equal(owners['shared/gesture_paint.gd'], 'core');
+  for (const name of ['scenes/bridge-workshop/bridge_attempt.gd', 'assets/bridge-play/levels.tres',
+    'scenes/star-chart-puzzle/chart_art.gd',
+    'assets/bridge-play/bridge_steam_puff.png', 'assets/bridge-play/trial_triangle.png',
+    'scenes/home/baked/bridge.png', 'scenes/home/baked/bridge-face.png']) {
+    assert.equal(owners[name], 'core', name);
+    for (const project of [cold, hot]) assert(existsSync(path.join(project, name)), name);
+  }
+  assert(!Object.values(owners).includes('bridge'));
+  for (const project of [cold, hot]) {
+    for (const name of ['wechat/ad_bridge.gd', 'scenes/bridge-workshop/bridge_board.gd',
+      'scenes/bridge-workshop/bridge_board.gd.uid', 'assets/stations/bridge-tile.png.import',
+      'assets/bridge-play/bridge_layer.mp3', 'assets/guides/bridge.tres']) {
+      assert(!existsSync(path.join(project, name)), name);
+    }
+  }
   for (const file of ['packing_board_art.gd', 'packing_gesture_paint.gd']) {
     assert.equal(owners['scenes/packing/' + file], 'packing-board', file + ' must not leak into other stations');
   }

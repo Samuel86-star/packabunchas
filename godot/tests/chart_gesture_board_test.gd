@@ -71,6 +71,7 @@ func _run() -> void:
 			await _j21_cross_page_interrupt(view, board)
 			await _first_touch_rotation(view, board)
 			await _first_touch_drag(view, board)
+			await _cross_page_lift(view, board)
 			await _reference_focus_and_reduced(view, board)
 			view.queue_free()
 			await process_frame
@@ -149,7 +150,8 @@ func _j07_two_stage_and_replay(view: SubViewport, board: Control) -> void:
 	a.change_page(floori(a.candidates().find(target) / 3.0) + 1)
 	board._select(target)
 	var before: Dictionary = a._board()
-	_button(view, board, "Hint")
+	var badge: Vector2 = board.GesturePaint.toolbar_badge_center(board._hint_lamp_center(), 1.0, board._hint_label_rect())
+	_tap(view, board.viewport_point(badge))
 	await _wait_gesture(board)
 	await _present()
 	check(board._hint_step.get("id") == target and board._hint_step.get("turns") == 2, "J07 starts one two-turn authorization")
@@ -173,7 +175,9 @@ func _j07_two_stage_and_replay(view: SubViewport, board: Control) -> void:
 	var bytes := FileAccess.get_file_as_bytes(a._path)
 	var writes: int = a.gesture_write_count
 	var reveals: int = a.hint_reveal_count
-	_button(view, board, "Hint")
+	var paper: Rect2 = board._gesture_bubble_rect()
+	check(paper.has_area(), "Partial turn keeps the replay paper visible")
+	_tap(view, board.viewport_point(Vector2(paper.get_center().x, paper.position.y + 1)))
 	await _wait_gesture(board)
 	await _present()
 	check(board._hint_step.get("turns") == 1 and board.hint_selected == target, "Replay restores target and remaining turn")
@@ -252,7 +256,7 @@ func _first_touch_rotation(view: SubViewport, board: Control) -> void:
 	var revision: int = a._revision
 	_button(view, board, "Rotate")
 	check(a.turns[target] == 0 and not board._gesture_paint.visible, "First real press interrupts and rotates")
-	check(a._revision == revision + 1, "First touch commits exactly one real rotation")
+	check(a._revision == revision, "First touch rotates without writing")
 
 
 func _first_touch_drag(view: SubViewport, board: Control) -> void:
@@ -277,6 +281,48 @@ func _first_touch_drag(view: SubViewport, board: Control) -> void:
 	check(target in a.placed, "The same first touch can complete its real drop")
 
 
+func _cross_page_lift(view: SubViewport, board: Control) -> void:
+	var a = _begin(view, board, "J10")
+	var target := "J10-r2c2"
+	board._select(target)
+	for turn in posmod(-int(a.turns[target]), 4):
+		board._rotate()
+	_button(view, board, "Hint")
+	await _wait_gesture(board)
+	for action in ["cancel", "tap", "place"]:
+		board._turn_page(2)
+		board._select(a.page_pieces()[0])
+		_button(view, board, "Hint")
+		await _wait_gesture(board)
+		check(a.page == 2 and board._display_page() == 1 and board.hint_selected == target,
+			"Replaying the hint shows the original piece on another page")
+		var revision: int = a._revision
+		var bytes := FileAccess.get_file_as_bytes(a._path)
+		var start: Vector2 = board.viewport_point(board.slot_point(target))
+		_touch(view, start, true)
+		if action == "place":
+			_drag(view, start - Vector2(0, 20))
+			check(board.drag_id == target, "The first drag lifts the replayed piece")
+		check(a._revision == revision and FileAccess.get_file_as_bytes(a._path) == bytes,
+			action + ": pressing or lifting across hint pages leaves the save untouched")
+		if action == "cancel":
+			board._cancel_gesture()
+		elif action == "tap":
+			_touch(view, start, false)
+		else:
+			var end: Vector2 = board.viewport_point(board.cell_center(board.piece_cell(target)) + Vector2(0, board.drag_lift()))
+			_drag(view, end)
+			_touch(view, end, false)
+		var cold = Attempt.new(a._path, a.puzzle, a.level_id)
+		check(a._revision == revision and FileAccess.get_file_as_bytes(a._path) == bytes
+			and cold._board() == a._initial_board() and cold.history.is_empty(),
+			action + ": completion of the gesture never writes the activated page or placement")
+		check(cold.assisted and cold.gesture.grants == a.gesture.grants and cold.gesture.total_used == 1,
+			action + ": first touch preserves the original hint entitlement")
+		check(a.page == 1 and (action != "place" or target in a.placed) and (action != "tap" or a.selected == target),
+			action + ": the action takes effect on the visible page")
+
+
 func _reference_focus_and_reduced(view: SubViewport, board: Control) -> void:
 	var a = _begin(view, board, "J07")
 	_button(view, board, "Hint")
@@ -297,6 +343,6 @@ func _reference_focus_and_reduced(view: SubViewport, board: Control) -> void:
 
 
 func _font_coverage() -> void:
-	var copy := "×123再看一遍分享可看本关额度用完只剩最后一片，试试看上次指引待领取暂时无法保存指引请重进本关再看收起提示原图"
+	var copy := "×123再看一遍自愿分享本局提示已用完只剩最后一片，试试看上次指引待领取已得一次指引，点「提示」查看。暂未保存，稍后再点「提示」查看。暂时无法保存指引请重进本关再看收起提示原图"
 	for character in copy:
 		check(FONT.has_char(character.unicode_at(0)), "Missing glyph: " + character)

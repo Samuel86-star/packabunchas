@@ -56,5 +56,6 @@ func _compare(index: Dictionary, code: String, attempt, station: StringName) -> 
 	if station == &"bridge":
 		if card.budget != null:
 			failures.append(code + " has no commercial hint budget")
-	elif card.steps != attempt.gesture.steps or card.budget.limit != attempt.gesture.limit:
+	elif (card.steps != attempt.gesture.steps or card.budget.free != attempt.gesture_status().free_remaining
+			or card.budget.sharePerEntry != 1 or card.budget.video != 0):
 		failures.append(code + " gesture ledger")

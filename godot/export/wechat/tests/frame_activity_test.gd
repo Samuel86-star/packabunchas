@@ -52,6 +52,23 @@ func _expect(boot: Control, page: String, busy: bool, label: String, skiff := fa
 	_check(state == [page, busy, skiff], label + " expected [%s, %s, %s], got %s" % [page, busy, skiff, state])
 
 
+func _check_route_activity(boot: Control, route: Control, label: String) -> void:
+	_expect(boot, "breathing", false, label + " idle lighting uses 15 Hz")
+	_check(route._focus_motion.is_playing() and route._berth_motion.is_playing(), label + " runs both light tracks")
+	route.hide()
+	_expect(boot, "still", false, label + " hidden route sleeps")
+	route.show()
+	_expect(boot, "breathing", false, label + " visible route resumes")
+	boot.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	_expect(boot, "still", false, label + " paused route sleeps")
+	boot.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	_expect(boot, "breathing", false, label + " foreground route resumes")
+	route.set_reduced_motion(true)
+	_expect(boot, "still", false, label + " reduced route sleeps")
+	route.set_reduced_motion(false)
+	_expect(boot, "breathing", false, label + " regular lighting resumes")
+
+
 func _check_hint_motion(boot: Control, board: Control, label: String, reduced: bool) -> void:
 	# Isolate each source of motion on an otherwise stationary board.
 	board._channel_poll.start()
@@ -83,6 +100,8 @@ func _check_hint_motion(boot: Control, board: Control, label: String, reduced: b
 
 
 func _run() -> void:
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	root.size = Vector2i(390, 844)
 	var boot := BootScene.instantiate() as Control
 	for key in ["preferences_path", "journey_save_path", "packing_save_path", "signal_save_path", "chart_save_dir", "bridge_save_path", "convoy_save_path"]:
 		boot.set(key, "")
@@ -124,6 +143,10 @@ func _run() -> void:
 	for station in Journey.STATIONS:
 		boot._journey_summaries[station] = {}
 	_expect(boot, "still", false, "Completed reduced cold scan sleeps")
+	boot._return_active = true
+	_check(_state(boot)[1], "First return lighting keeps an otherwise quiet Home awake")
+	boot._return_active = false
+	_expect(boot, "still", false, "Finishing the reveal releases its frame request")
 	boot._journey_summaries.clear()
 	boot._open_station(&"chart")
 	_check(await _until(func(): return boot._station_route != null), "Journey fixture opens a static route before scan completion")
@@ -155,6 +178,16 @@ func _run() -> void:
 	boot._open_station(&"chart")
 	_check(await _until(func(): return boot._station_route != null), "Reduced chart route opens")
 	_expect(boot, "still", false, "Reduced stationary station route uses zero Hz")
+	boot.reduced_motion = false
+	boot._station_route.set_reduced_motion(false)
+	_check_route_activity(boot, boot._station_route, "Chart")
+	boot._open_chart_album()
+	_check(not boot._station_route._berth_motion.is_playing() and not boot._station_route._focus_motion.is_playing(),
+		"Chart gallery stops both hidden route tracks")
+	boot._back_from_route()
+	_expect(boot, "breathing", false, "Closing the album resumes the chart route")
+	boot.reduced_motion = true
+	boot._station_route.set_reduced_motion(true)
 	boot._enter_station_level(1)
 	var chart: Control = boot._chart_board
 	_check(chart != null and chart.is_visible_in_tree(), "Chart board opens for activity pacing")
@@ -176,7 +209,13 @@ func _run() -> void:
 		chart.result_elapsed = 1.0
 		chart._sync_process()
 		_check(await _until(func(): return not chart.wechat_has_motion()), "Chart stable result finishes its short reveal")
-		_expect(boot, "still", false, "Stable chart result uses zero Hz")
+		_expect(boot, "still", false, "Reduced chart result uses zero Hz")
+		chart.set_reduced_motion(false)
+		_expect(boot, "ambient", false, "Chart result glint uses 30 Hz after reveal")
+		chart.set_active(false)
+		_expect(boot, "still", false, "Inactive chart result stops the glint")
+		chart.set_active(true)
+		_expect(boot, "ambient", false, "Chart result glint resumes without a second reveal")
 		chart._return_complete()
 		_check(await _until(func(): return boot._station_route.visible), "Chart result returns to the route")
 	boot._leave_station_route()
@@ -184,7 +223,7 @@ func _run() -> void:
 	boot.reduced_motion = false
 	boot._open_station(&"signal")
 	_check(await _until(func(): return boot._station_route != null and boot._route_transition == null and not boot._wechat_is_travelling()), "Normal Signal route opens and settles")
-	_expect(boot, "still", false, "Normal stationary WeChat station route uses zero Hz")
+	_check_route_activity(boot, boot._station_route, "Signal")
 	boot._leave_station_route()
 	_check(await _until(func(): return boot._station_route == null and boot._route_transition == null), "Normal Signal route closes")
 
@@ -208,6 +247,7 @@ func _run() -> void:
 
 	boot._open_station(&"convoy")
 	_check(await _until(func(): return boot._station_route != null and boot._route_transition == null and not boot._wechat_is_travelling()), "Convoy route opens")
+	_check_route_activity(boot, boot._station_route, "Convoy")
 	boot._enter_station_level(1)
 	var convoy: Control = boot._convoy_board
 	_check(convoy != null and convoy.is_visible_in_tree(), "Convoy board is visible for result pacing")
@@ -244,6 +284,7 @@ func _run() -> void:
 		boot._convoy_board = null
 
 	boot._open_packing()
+	_check_route_activity(boot, boot._packing_route, "Packing")
 	boot._show_packing_board(1, false)
 	var packing: Control = boot._packing_board
 	_check(packing != null and packing.is_visible_in_tree(), "Packing board opens for timer activity pacing")

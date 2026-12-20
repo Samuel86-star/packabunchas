@@ -3,6 +3,7 @@ extends SceneTree
 ## With a capture directory this also records rendered screenshots on both sizes.
 
 const Boot := preload("res://app/boot.tscn")
+const AudioTest := preload("res://tests/audio_test_support.gd")
 const HomeInput := preload("res://tests/home_interaction_test.gd")
 const ChartLayout := preload("res://scenes/star-chart-puzzle/chart_layout.gd")
 const CanvasText := preload("res://shared/canvas_text.gd")
@@ -97,15 +98,15 @@ func _verify_entry_experience() -> void:
 		var path := _fixture.path_join("entry-%d.cfg" % logical_size.x)
 		DirAccess.make_dir_recursive_absolute(_fixture)
 		board = _entry_fixture(view, path)
-		check(board.attempt.save_ok and FileAccess.file_exists(path), "First entry durably records that the chart was seen")
+		check(board.attempt.started and board.attempt.save_ok and not FileAccess.file_exists(path), "First entry is session-only")
 		board.set_active(false)
 		board.set_active(true)
 		check(board.entry_time >= 1.05 and board.entry_picture_alpha == 0, "Returning from settings or suspension skips entry")
 		board.queue_free()
 		await process_frame
 		board = _entry_fixture(view, path)
-		check(board.entry_time >= 1.05 and board.entry_picture_alpha == 0,
-			"Cold recovery of an entered but unplaced chart skips entry")
+		check(board.entry_time == 0 and board.entry_picture_alpha > 0.8 and not FileAccess.file_exists(path),
+			"A new visit without any durable checkpoint starts at the opening")
 		board.queue_free()
 		await process_frame
 		board = _entry_fixture(view, "", true)
@@ -287,25 +288,41 @@ func _verify() -> void:
 	_receipts.clear()
 	_boot.chart_returned.connect(func(receipt: Dictionary): _receipts.append(receipt.duplicate(true)))
 	view.add_child(_boot)
-	var deadline := Time.get_ticks_msec() + 15000
+	await _verify_route(view)
+	check(await AudioTest.free_and_wait(_boot if desktop else view), "Chart teardown releases music and effects")
+	_boot = null
+
+
+func _verify_route(view: Viewport) -> void:
+	var started := Time.get_ticks_msec()
+	var deadline := started + 15000
 	while _boot.phase_name() != "home" and Time.get_ticks_msec() < deadline:
+		if _boot.phase_name() == "failed" and _boot._in_flight.is_empty():
+			break
 		await process_frame
-	check(_boot.phase_name() == "home", "Cold boot reaches Home")
+		# --fixed-fps advances Boot's timeout faster than threaded loads can run.
+		# Pace only the outstanding loads, leaving arrival and capture at native delta.
+		if not _boot._in_flight.is_empty():
+			var ahead := roundi(_boot._elapsed * 1000.0) - (Time.get_ticks_msec() - started)
+			if ahead > 0:
+				OS.delay_msec(ahead)
+	if _boot.phase_name() != "home":
+		check(false, "Cold boot reaches Home (phase=%s, pending=%s)" % [_boot.phase_name(), _boot._in_flight.keys()])
+		return
 	_focus()
 	await process_frame
-	var home := _boot.get_node("Stage/Home") as Control
+	var home := _boot.get_node_or_null("Stage/Home") as Control
+	if home == null:
+		check(false, "Home phase exposes Stage/Home")
+		return
 	_click(view, home.get_global_transform() * Vector2(556, 345))
 	await LobbyTest.wait_for_route(_boot)
 	var route := _boot.get("_station_route") as Control
-	check(route != null and route.visible and route.station_key == &"chart", "Home chart plaque opens actual route")
-	if route == null:
-		_dispose(view)
-		await process_frame
+	if route == null or not route.visible or route.station_key != &"chart":
+		check(false, "Home chart plaque opens actual route")
 		return
 	var board = await _open_with_settings_check(view, route)
 	if board == null:
-		_dispose(view)
-		await process_frame
 		return
 	await _j01(view, route, board)
 	# Unlock every production node by actual placement and acknowledged return.
@@ -338,28 +355,6 @@ func _verify() -> void:
 	check(route.level_count() == 30 and route.level_state(30) == &"complete"
 		and route.level_state(31) == &"unavailable" and route._current == 0,
 		"All thirty acknowledged clears finish the route without a phantom J31")
-	_dispose(view)
-	await create_timer(0.1).timeout
-
-
-func _dispose(view: Viewport) -> void:
-	if is_instance_valid(_boot):
-		_boot._voyage.stop()
-		_boot._orbit.stop()
-		_boot._home_click.stop()
-		_boot._voyage.stream = null
-		_boot._orbit.stream = null
-		_boot._home_click.stream = null
-		if is_instance_valid(_boot._chart_board):
-			_boot._chart_board.motion.stop_audio()
-			for voice: AudioStreamPlayer in _boot._chart_board.motion._voices:
-				voice.stream = null
-			_boot._chart_board.motion._streams.clear()
-	if view == root:
-		_boot.queue_free()
-	else:
-		view.queue_free()
-	_boot = null
 
 
 func _open_with_settings_check(view: Viewport, route: Control):
@@ -477,6 +472,8 @@ func _check_layout(board, reserved: float) -> void:
 
 func _j01(view: Viewport, route: Control, board) -> void:
 	check(board.teaching and board.target("SkipTeaching").visible and board.attempt.placed.size() == 2, "J01 opens with first teaching and two fixed pieces")
+	check(not board.target("HideNote").visible and board.target("SkipTeaching").accessibility_name == "知道了",
+		"J01 acknowledges the instructions without offering to skip the level")
 	await _shot(view, "j01-teaching")
 	var capsule := Rect2(board.size.x - 82, 6, 72, 32)
 	_boot.set_native_capsule(capsule)
@@ -485,8 +482,16 @@ func _j01(view: Viewport, route: Control, board) -> void:
 	check(is_equal_approx(local_capsule.position.x - lamp.end.x, 7.0), "Host capsule shifts lamp and wick left by exactly the specified clearance")
 	await _shot(view, "j01-native-capsule")
 	_boot.set_native_capsule(Rect2())
+	board._gesture_feedback("上次指引待领取")
+	board._refresh()
+	check(board.target("HideNote").visible and not board.target("SkipTeaching").visible, "A hint note replaces the teaching action")
+	_button(view, board, "HideNote")
+	check(board.teaching and board.target("SkipTeaching").visible and not board.target("HideNote").visible,
+		"Closing a note restores the teaching without skipping it")
+	var initial_pieces: Array = board.attempt.placed.duplicate()
 	_button(view, board, "SkipTeaching")
-	check(not board.teaching and board.attempt.placed.size() == 2, "Skip teaching changes no puzzle state")
+	check(not board.teaching and not board.target("SkipTeaching").visible and not board.attempt.completed
+		and board.attempt.placed == initial_pieces, "Acknowledging teaching keeps the same two pieces and level")
 	var fixed_id: String = board.attempt.placed[0]
 	_touch(view, board.viewport_point(board.cell_center(board.piece_cell(fixed_id))))
 	check(board.note == "已固定" and board.attempt.selected.is_empty() and not board.target("Rotate").visible, "Fixed piece only emits the fixed-piece hint")
@@ -521,7 +526,8 @@ func _j01(view: Viewport, route: Control, board) -> void:
 	await _retry_failed_return(view, route, board)
 	var first_id: String = _receipts.back().completionId
 	board = await _open(view, route, 1)
-	check(not board.attempt.completed and board.attempt.cleared, "Consumed completion reopens as replay")
+	check(not board.attempt.completed and board.attempt.cleared and board.attempt.history.is_empty()
+		and not board.attempt.undo(), "Consumed completion reopens as replay without an undo into the result")
 	await _solve(view, board)
 	check(board.motion.tier == "C" and board.motion.duration == 1.30 and not board.attempt.first_clear and board.attempt.completion_id != first_id, "Replay starts C with its own completion identity")
 	await _observe_finish(view, board, "j01-c")
@@ -941,7 +947,9 @@ func _j29(view: Viewport, route: Control, board) -> void:
 	check(route.visible and not board.visible, "Mid-puzzle return restores route without completion payload")
 	var count := _receipts.size()
 	board = await _open(view, route, 29)
-	check(board.attempt.page == 7 and _receipts.size() == count, "Reopen preserves unfinished page and produces no receipt")
+	check(board.attempt.page == 1 and board.attempt.placed.is_empty() and board.attempt.selected.is_empty()
+		and board.attempt.history.is_empty() and board.attempt.assisted and board.attempt.gesture.total_used == 1
+		and _receipts.size() == count, "Reopen resets the unfinished page but preserves assistance and produces no receipt")
 	board.set_reduced_motion(true)
 	await _solve(view, board)
 	check(board.attempt.completed and board.attempt.placed.size() == 20 and board.motion.settled, "J29 all twenty pieces solve using actual controls")
@@ -1369,6 +1377,8 @@ func _verify_click_audio() -> void:
 	board._skip()
 	board._return_complete()
 	check(clicks.is_empty(), "Chart early skip and return guard stay silent")
+	# sample_finish stops the final voices before teardown can inspect them.
+	var playing := AudioTest.playbacks(view)
 	board.motion.sample_finish(0.20)
 	_button(view, board, "Skip")
 	check(clicks.size() == 1, "Chart valid skip clicks once")
@@ -1377,8 +1387,7 @@ func _verify_click_audio() -> void:
 	_button(view, board, "Return")
 	board._return_complete()
 	check(clicks.size() == 2, "Chart result return clicks once and duplicate remains silent")
-	view.queue_free()
-	await process_frame
+	check(await AudioTest.free_and_wait(view, playing), "Mixer releases chart click and placement audio")
 
 
 func _check_page_voice(motion, pitch: float, gain_db: float, action: String) -> void:

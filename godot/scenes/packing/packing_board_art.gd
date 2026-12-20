@@ -6,8 +6,6 @@ static var HULL: Texture2D
 static var WIDE: Texture2D
 static var POCKET: Texture2D
 static var CLOTH: Texture2D
-const FONT := preload("res://assets/star-journal.ttf")
-const CanvasText := preload("res://shared/canvas_text.gd")
 const GesturePaint := preload("res://shared/gesture_paint.gd")
 const PIGMENTS := {"A": "#a1d28d", "B": "#f4cc66", "C": "#c8a2d7", "D": "#ed9984",
 	"E": "#92bbdf", "F": "#d99bbb", "G": "#a4be78"}
@@ -16,8 +14,12 @@ const HULL_SOURCE := Vector2(1337.0, 1176.0)
 const DOOR_PLATE := Rect2(432, 189, 124, 51)
 const PARTNER_DENSITY := 80.0
 const PARTNER_PAD := 13.0
+const FACE_LARGE := 64
+const FACE_SMALL := 20
+const SMALL_FACE_LIMIT := 30.0
 const RETURN_CACHE_BYTES := 4 * 1024 * 1024
 static var _geometry: Dictionary = {}
+static var _pickup_shadow: GradientTexture2D
 static var _cloth_image: Image
 static var _fabrics: Dictionary[String, Array] = {}
 static var _partner_manifest: Dictionary = {}
@@ -43,6 +45,7 @@ static func release_wechat_textures() -> void:
 	POCKET = null
 	CLOTH = null
 	_geometry.clear()
+	_pickup_shadow = null
 	_cloth_image = null
 
 
@@ -355,34 +358,66 @@ static func draw_pocket(canvas: CanvasItem, box: Rect2, tint := Color.WHITE) -> 
 
 static func draw_partner(canvas: CanvasItem, origin: Vector2, cells: Array[Vector2i], cell: float,
 		piece: Dictionary, selected: bool, alpha: float = 1.0, first_level: bool = false,
-		placement := Transform2D.IDENTITY, happy := false) -> void:
+		placement := Transform2D.IDENTITY, happy := false, pickup := 0.0, lift := 0.0,
+		turn := 0, pocket := false) -> void:
 	if cells.is_empty() or cell <= 0:
 		return
+	var locked := bool(piece.get("locked", false))
+	var special := locked or bool(piece.get("heavy", false))
+	# The pocket's pale paper needs a darker backing than the baked gold
+	# dashes. Draw this one selection live on either rendering path.
+	var pocket_focus := pocket and special and selected and not locked
+	if pocket_focus:
+		selected = false
+	var rotation := posmod(turn - int(piece.get("initialRotation", 0)), 4)
+	pickup = 0.0 if locked else clampf(pickup, 0.0, 1.0)
+	# `lift` is the final displacement computed by the board. Progress belongs
+	# to contact shading only and must not scale the body a second time.
+	var body_origin := origin if locked else origin - Vector2(0.0, lift)
 	if not _fabrics.is_empty():
+		if pickup > 0.0:
+			_draw_pickup_contact(canvas, origin, cell, _contact_geometry(cells), pickup, alpha)
 		var name := _fabric_path(cells, _pigment(piece, first_level))
 		assert(_fabrics.has(name) and _partner_faces.size() == 2, "Packing partner was not prewarmed")
 		var metadata: Dictionary = _partner_manifest[name]
 		var tile := Vector2(metadata.tile[0], metadata.tile[1]) / PARTNER_DENSITY * cell
-		var state := int(selected) + (2 if alpha < 0.99 else 0)
-		canvas.draw_texture_rect(_fabrics[name][state], Rect2(origin - Vector2.ONE * PARTNER_PAD / PARTNER_DENSITY * cell, tile),
+		# The atlas already includes a no-shadow state. Use it while lifted so
+		# the separate contact shadow can stay on the supporting surface.
+		var state := int(selected) + (2 if locked or alpha < 0.99 or pickup > 0.0 else 0)
+		canvas.draw_texture_rect(_fabrics[name][state], Rect2(body_origin - Vector2.ONE * PARTNER_PAD / PARTNER_DENSITY * cell, tile),
 			false, Color(1, 1, 1, alpha))
 		var face := Vector2(metadata.face[0], metadata.face[1])
-		var face_size := minf(minf(cell, 43.0), float(metadata.face_width) * cell)
-		canvas.draw_texture_rect(_partner_faces[int(happy)], Rect2(origin + face * cell - Vector2.ONE * face_size * 0.5,
-			Vector2.ONE * face_size), false, Color(1, 1, 1, alpha))
-		_draw_marker(canvas, origin, cells, cell, face, piece, alpha, placement)
+		var face_size := _ordinary_face_size(cell, metadata.face_width)
+		if special:
+			var marker := _marker_layout(_contact_geometry(cells), cells, locked, rotation)
+			_draw_marker(canvas, body_origin, marker, cell, alpha, placement, pocket, pocket_focus)
+			face = marker.face
+			face_size = minf(43.0, marker.face_width * cell)
+		# Sample the small raster directly instead of skipping mouth pixels
+		# when a full-size face is reduced to a single narrow cell.
+		var source := Rect2(0, 0, FACE_LARGE, FACE_LARGE)
+		if face_size < SMALL_FACE_LIMIT:
+			source = Rect2(FACE_LARGE, 0, FACE_SMALL, FACE_SMALL)
+		canvas.draw_texture_rect_region(_partner_faces[int(happy)], Rect2(body_origin + face * cell - Vector2.ONE * face_size * 0.5,
+			Vector2.ONE * face_size), source, Color(1, 1, 1, alpha))
 		return
 	load_wechat_textures()
-	var id := str(piece.get("id", ""))
 	var geometry := _shape_geometry(cells)
-	var pigments: Array = piece.get("color", ["#a1d28d"])
-	var pigment := Color(PIGMENTS.get(id, pigments[0]))
-	if first_level:
-		pigment = Color(pigments[0]).lerp(Color("#cabba0"), 0.12)
-	var face_size := minf(minf(cell, 43.0), float(geometry.face_width) * cell)
-	_draw_fabric(canvas, origin, cell, geometry, pigment, alpha)
-	_draw_face(canvas, origin + Vector2(geometry.face) * cell, face_size, alpha, happy)
-	_draw_marker(canvas, origin, cells, cell, geometry.face, piece, alpha, placement)
+	if pickup > 0.0:
+		_draw_pickup_contact(canvas, origin, cell, geometry, pickup, alpha)
+	# Keep the extracted selection fragment dependent on its generated `origin`
+	# parameter alone. Native drawing moves that origin with the complete body.
+	origin = body_origin
+	var face: Vector2 = geometry.face
+	var face_size := _ordinary_face_size(cell, geometry.face_width)
+	_draw_fabric(canvas, origin, cell, geometry, _pigment(piece, first_level), alpha,
+		0.0 if locked or pickup > 0.0 else 1.0)
+	if special:
+		var marker := _marker_layout(geometry, cells, locked, rotation)
+		_draw_marker(canvas, origin, marker, cell, alpha, placement, pocket, pocket_focus)
+		face = marker.face
+		face_size = minf(43.0, marker.face_width * cell)
+	_draw_face(canvas, origin + face * cell, face_size, alpha, happy)
 	if selected:
 		var width := maxf(1.0, cell * 0.035)
 		var dash := maxf(2.0, cell * 0.10)
@@ -393,6 +428,55 @@ static func draw_partner(canvas: CanvasItem, origin: Vector2, cells: Array[Vecto
 			gap = minf(gap, 3.25)
 		for outline in geometry.outlines:
 			GesturePaint.draw_dashes(canvas, _positioned(outline, origin, cell), Color("#ffe1a0", alpha), width, dash, gap)
+
+
+static func _ordinary_face_size(cell: float, available: float) -> float:
+	# Width describes a square, but the cheeks only span 74% of it. Recover
+	# some of that padding for narrow faces without moving the face anchor.
+	var small := 1.0 - smoothstep(22.0, 36.0, cell)
+	return minf(43.0, cell * minf(1.0, available * (1.0 + 0.30 * small)))
+
+
+static func _contact_geometry(cells: Array[Vector2i]) -> Dictionary:
+	var ordered := cells.duplicate()
+	ordered.sort()
+	var full_key := str(ordered)
+	if _geometry.has(full_key):
+		return _geometry[full_key]
+	return _shape_geometry(cells, false)
+
+
+static func _draw_pickup_contact(canvas: CanvasItem, origin: Vector2, cell: float, geometry: Dictionary,
+		pickup: float, alpha: float) -> void:
+	# The contact remains at the true resting bounds. Crossfade the original
+	# sewn shadow into a soft surface shadow rather than moving a grey block.
+	for corners in geometry.corners:
+		_draw_rest_shadow(canvas, corners, origin, cell, alpha * (1.0 - pickup))
+		var minimum: Vector2 = corners[0]
+		var maximum: Vector2 = corners[0]
+		for point in corners:
+			minimum = minimum.min(point)
+			maximum = maximum.max(point)
+		var surface := origin + Vector2(0.024, 0.065) * cell
+		var contact := Rect2(surface + minimum * cell, (maximum - minimum) * cell)
+		contact = contact.grow((0.04 + pickup * 0.04) * cell)
+		canvas.draw_texture_rect(_pickup_contact_texture(), contact, false, Color("#4b2c14", 0.24 * alpha * pickup))
+
+
+static func _pickup_contact_texture() -> GradientTexture2D:
+	if _pickup_shadow != null:
+		return _pickup_shadow
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.48, 1.0])
+	gradient.colors = PackedColorArray([Color(1, 1, 1, 0.85), Color(1, 1, 1, 0.32), Color(1, 1, 1, 0)])
+	_pickup_shadow = GradientTexture2D.new()
+	_pickup_shadow.width = 96
+	_pickup_shadow.height = 96
+	_pickup_shadow.gradient = gradient
+	_pickup_shadow.fill = GradientTexture2D.FILL_RADIAL
+	_pickup_shadow.fill_from = Vector2(0.5, 0.5)
+	_pickup_shadow.fill_to = Vector2(1.0, 0.5)
+	return _pickup_shadow
 
 
 static func draw_hint_contour(canvas: CanvasItem, origin: Vector2, cells: Array[Vector2i], cell: float, unit: float) -> void:
@@ -407,25 +491,34 @@ static func draw_hint_contour(canvas: CanvasItem, origin: Vector2, cells: Array[
 
 
 static func _draw_fabric(canvas: CanvasItem, origin: Vector2, cell: float, geometry: Dictionary,
-		pigment: Color, alpha: float) -> void:
+		pigment: Color, alpha: float, shadow_strength := 1.0) -> void:
 	for corners in geometry.corners:
 		if alpha >= 0.99:
-			for i in range(3, 0, -1):
-				var shadow := _positioned(_rounded(corners, -i * 0.016), origin + Vector2(0.024, 0.065) * cell, cell)
-				canvas.draw_colored_polygon(shadow, Color("#4b2c14", 0.11))
+			if shadow_strength > 0.0:
+				_draw_rest_shadow(canvas, corners, origin, cell, shadow_strength)
 	# One composited body keeps the same translucency across the whole preview.
 	var body := _fabric_texture(geometry, pigment)
 	canvas.draw_texture_rect(body, Rect2(origin, Vector2(geometry.extent) * cell), false, Color(1, 1, 1, alpha))
 	for corners in geometry.corners:
 		var seam := _positioned(_rounded(corners, STITCH_INSET), origin, cell)
-		var offset := Vector2(0, maxf(0.4, cell * 0.014))
-		var dash := maxf(1.0, cell * 0.081)
-		var gap := maxf(0.8, cell * 0.061)
-		GesturePaint.draw_dashes(canvas, _positioned(seam, offset, 1.0), Color("#413325", 0.42 * alpha),
-			maxf(0.9, cell * 0.040), dash, gap)
-		GesturePaint.draw_dashes(canvas, seam, Color("#fff2cf", 0.64 * alpha), maxf(0.55, cell * 0.021), dash, gap)
-	canvas.draw_multiline(_positioned(geometry.fibers_dark, origin, cell), Color("#483c23", 0.10 * alpha), 0.35, true)
-	canvas.draw_multiline(_positioned(geometry.fibers_light, origin, cell), Color("#fffadb", 0.19 * alpha), 0.45, true)
+		var offset := Vector2(0, maxf(0.45, cell * 0.014))
+		var dash := maxf(2.8, cell * 0.116)
+		var gap := maxf(1.9, cell * 0.078)
+		GesturePaint.draw_dashes(canvas, _positioned(seam, offset, 1.0), Color("#733f26", 0.29 * alpha),
+			maxf(0.9, cell * 0.035), dash, gap)
+		GesturePaint.draw_dashes(canvas, seam, Color("#fff2cf", 0.87 * alpha), maxf(0.84, cell * 0.025), dash, gap)
+	var fibers := alpha * smoothstep(12.0, 36.0, cell)
+	canvas.draw_multiline(_positioned(geometry.fibers_dark, origin, cell), Color("#483c23", 0.10 * fibers), 0.35, true)
+	canvas.draw_multiline(_positioned(geometry.fibers_light, origin, cell), Color("#fffadb", 0.19 * fibers), 0.45, true)
+
+
+static func _draw_rest_shadow(canvas: CanvasItem, corners: PackedVector2Array, origin: Vector2,
+		cell: float, alpha: float) -> void:
+	# The outer fade fits inside the atlas pad (13 / 80 cells). Share the
+	# resting layers with pickup so the silhouette doesn't pop on press.
+	for i in range(4, 0, -1):
+		var shadow := _positioned(_rounded(corners, -i * 0.017), origin + Vector2(0.018, 0.074) * cell, cell)
+		canvas.draw_colored_polygon(shadow, Color("#692f12", (0.20 - i * 0.035) * alpha))
 
 
 static func _fabric_texture(geometry: Dictionary, pigment: Color) -> ImageTexture:
@@ -479,7 +572,8 @@ static func _fabric_texture(geometry: Dictionary, pigment: Color) -> ImageTextur
 	var pixels := PackedByteArray()
 	pixels.resize(width * height * 4)
 	var warm_thread := Color("#fff0cf")
-	var shadow_thread := Color("#594332")
+	var shadow_thread := Color("#69351e")
+	var binding := pigment.darkened(0.28).lerp(Color("#76391e"), 0.27)
 	var weave_width := _cloth_image.get_width()
 	var weave_height := _cloth_image.get_height()
 	for y in height:
@@ -499,6 +593,11 @@ static func _fabric_texture(geometry: Dictionary, pigment: Color) -> ImageTextur
 			var shade := low_shadow + rim * (0.16 - facing_light * 0.13)
 			var fiber := _cloth_image.get_pixel(x % weave_width, y % weave_height).r - 0.5
 			var tint := pigment.lerp(warm_thread, light).lerp(shadow_thread, shade)
+			# A narrow dyed binding follows the actual distance field, including
+			# concave corners. The inner lip picks up light from the upper left.
+			var edge := distance / DENSITY
+			tint = tint.lerp(binding, 0.88 * (1.0 - smoothstep(0.018, 0.055, edge)))
+			tint = tint.lerp(warm_thread, maxf(facing_light, 0.0) * 0.24 * (1.0 - smoothstep(0.0, 0.035, absf(edge - 0.062))))
 			tint = tint.lightened(maxf(0.0, fiber) * 0.15).darkened(maxf(0.0, -fiber) * 0.18)
 			pixels[at * 4] = roundi(tint.r * 255)
 			pixels[at * 4 + 1] = roundi(tint.g * 255)
@@ -513,16 +612,21 @@ static func _fabric_texture(geometry: Dictionary, pigment: Color) -> ImageTextur
 
 static func _draw_face(canvas: CanvasItem, at: Vector2, size: float, alpha: float, happy: bool) -> void:
 	var ink := Color("#352921", alpha)
+	var small := 1.0 - smoothstep(16.0, 30.0, size)
 	for side in [-1, 1]:
-		var eye := at + Vector2(side * 0.18, -0.045) * size
+		var eye := at + Vector2(side * (0.19 + small * 0.012), -0.065 - small * 0.022) * size
 		if happy:
 			canvas.draw_arc(eye, size * 0.068, PI + 0.1, TAU - 0.1, 10,
 				ink, maxf(1.0, size * 0.044), true)
 		else:
-			_ellipse(canvas, eye - Vector2(0, 0.026 * size), Vector2(0.055, 0.079) * size, ink)
-		_ellipse(canvas, at + Vector2(side * 0.29, 0.095) * size,
-			Vector2(0.080, 0.047) * size, Color("#e9927f", alpha))
-	var mouth := at + Vector2(0, 0.055) * size
+			var center := eye - Vector2(0, 0.026 * size)
+			if size < SMALL_FACE_LIMIT:
+				canvas.draw_circle(center, maxf(0.78, size * 0.059), ink, true, -1.0, true)
+			else:
+				_ellipse(canvas, center, Vector2(0.055, 0.074) * size, ink)
+		_ellipse(canvas, at + Vector2(side * 0.29, 0.083) * size,
+			Vector2(0.080, 0.049 + 0.008 * small) * size, Color("#ed836e", alpha))
+	var mouth := at + Vector2(0, 0.065 + 0.022 * small) * size
 	if happy:
 		var smile := PackedVector2Array([mouth + Vector2(-0.11, -0.006) * size])
 		for step in 11:
@@ -532,7 +636,7 @@ static func _draw_face(canvas: CanvasItem, at: Vector2, size: float, alpha: floa
 		canvas.draw_colored_polygon(smile, ink)
 		_ellipse(canvas, mouth + Vector2(0, 0.091) * size, Vector2(0.044, 0.020) * size, Color("#d88f80", alpha))
 	else:
-		canvas.draw_arc(mouth, size * 0.102, 0.13, PI - 0.13, 14, ink, maxf(1, size * 0.047), true)
+		canvas.draw_arc(mouth, size * 0.108, 0.13, PI - 0.13, 14, ink, maxf(0.76, size * 0.047), true)
 
 
 static func _ellipse(canvas: CanvasItem, at: Vector2, radii: Vector2, color: Color) -> void:
@@ -542,43 +646,141 @@ static func _ellipse(canvas: CanvasItem, at: Vector2, radii: Vector2, color: Col
 	canvas.draw_colored_polygon(points, color)
 
 
-static func _draw_marker(canvas: CanvasItem, origin: Vector2, cells: Array[Vector2i], cell: float,
-		face: Vector2, piece: Dictionary, alpha: float, placement: Transform2D) -> void:
-	var tag := str(piece.get("tag", ""))
-	if tag.is_empty():
-		tag = "固" if piece.get("locked", false) else ("重" if piece.get("heavy", false) else "")
-	if tag.is_empty():
+static func _draw_marker(canvas: CanvasItem, origin: Vector2, marker: Dictionary,
+		cell: float, alpha: float, placement: Transform2D, pocket: bool, pocket_focus: bool) -> void:
+	# Multiple thread and brass passes overlap the already translucent cloth.
+	# Attenuate each pass so a drag ghost doesn't leave an opaque disk.
+	alpha *= alpha
+	if marker.has("bars"):
+		var bars := _positioned(marker.bars, origin, cell)
+		var across: Vector2 = marker.across
+		canvas.draw_multiline(_positioned(bars, across * cell * 0.023, 1.0),
+			Color("#6c3c19", alpha * 0.40), cell * 0.063, true)
+		canvas.draw_multiline(bars, Color("#81512a", alpha), cell * 0.057, true)
+		canvas.draw_multiline(bars, Color("#d29b51", alpha), cell * 0.036, true)
+		canvas.draw_multiline(_positioned(bars, -across * cell * 0.009, 1.0),
+			Color("#ffdf99", alpha), cell * 0.016, true)
+		for outline in marker.rims:
+			var rim := _positioned(outline, origin, cell)
+			canvas.draw_polyline(rim, Color("#79451f", alpha), cell * 0.084, true)
+			canvas.draw_polyline(rim, Color("#c48943", alpha), cell * 0.059, true)
+			canvas.draw_polyline(_positioned(rim, -Vector2.ONE * cell * 0.010, 1.0),
+				Color("#f5ce81", alpha), cell * 0.025, true)
 		return
-	var farthest := Vector2(cells[0]) + Vector2(0.35, 0.64)
+	var width := cell * (0.059 if pocket else 0.078)
+	if pocket_focus:
+		for outline in marker.outlines:
+			var path := _positioned(outline, origin, cell)
+			GesturePaint.draw_dashes(canvas, path, Color("#874511", alpha), 2.6, 3.0, 2.0)
+			GesturePaint.draw_dashes(canvas, path, Color("#ffe1a0", alpha), 1.3, 3.0, 2.0)
+	for pair in marker.rims:
+		var outer := _positioned(pair[0], origin, cell)
+		var inner := _positioned(pair[1], origin, cell)
+		canvas.draw_polyline(outer, Color("#914620", alpha), width, true)
+		canvas.draw_polyline(outer, Color("#c57a38", alpha), width * 0.56, true)
+		GesturePaint.draw_dashes(canvas, outer, Color("#ffda91", alpha), width * 0.34, cell * 0.084, cell * 0.055)
+		GesturePaint.draw_dashes(canvas, inner, Color("#a45622", alpha), width * 0.46, cell * 0.079, cell * 0.051)
+	# The centre follows the fabric, including a partially completed turn.
+	# Keep only the uniform scale so the embroidered arrow stays upright.
+	var center: Vector2 = placement * (origin + marker.badge * cell)
+	var radius := minf(cell * 0.44, maxf(7.0, cell * 0.32)) if pocket else cell * 0.30
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+	draw_no_rotate(canvas, center, radius * placement.x.length(), alpha)
+	canvas.draw_set_transform_matrix(placement)
+
+
+# Cache only unit-space contours and anchors with the existing shape. The
+# same atlas pose can be a plain piece, a fixed piece or a heavy one.
+static func _marker_layout(geometry: Dictionary, cells: Array[Vector2i], locked: bool, rotation: int) -> Dictionary:
+	var key := ("bars" if locked else "badge") + str(rotation)
+	if geometry.has(key):
+		return geometry[key]
+	var across: Vector2i = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP][rotation]
+	var along := Vector2i(-across.y, across.x)
+	# Sort in the initial pose to break distance ties independently of the
+	# source cell order. Translation drops out of this orthogonal projection.
+	var local: Array[Vector2i] = []
+	var sum := Vector2i.ZERO
 	for point in cells:
-		for x in [0.35, 0.65]:
-			var candidate := Vector2(point) + Vector2(x, 0.64)
-			if candidate.distance_squared_to(face) > farthest.distance_squared_to(face):
-				farthest = candidate
-	var at := origin + farthest * cell
-	var size := Vector2(minf(21.0, cell * 0.46), minf(16.0, cell * 0.42))
-	var box := Rect2(at - size * 0.5, size)
-	var tab := StyleBoxFlat.new()
-	tab.bg_color = Color("#3e5a56" if tag == "固" else "#7b4e41", alpha)
-	tab.border_color = Color("#e7c99a", 0.56 * alpha)
-	tab.set_border_width_all(1)
-	tab.set_corner_radius_all(roundi(size.y * 0.24))
-	tab.shadow_color = Color("#4b3326", 0.22 * alpha)
-	tab.shadow_size = 1
-	tab.shadow_offset = Vector2(0, 1)
-	canvas.draw_style_box(tab, box)
-	for x in [box.position.x + 2.5, box.end.x - 2.5]:
-		canvas.draw_dashed_line(Vector2(x, box.position.y + 3.0), Vector2(x, box.end.y - 3.0),
-			Color("#f4ddbb", 0.63 * alpha), 0.8, 1.2, true, true)
-	var font_size := maxi(8, roundi(size.y * 0.72))
-	CanvasText.draw(canvas, FONT, tag, at, font_size, Color("#fff1d1", alpha),
-		HORIZONTAL_ALIGNMENT_CENTER, placement)
+		var p := Vector2i(point.x * across.x + point.y * across.y, point.x * along.x + point.y * along.y)
+		local.append(p)
+		sum += p
+	local.sort()
+	var face := local[0]
+	for p in local:
+		if (p * local.size() - sum).length_squared() < (face * local.size() - sum).length_squared():
+			face = p
+	var marker := {"face": Vector2(across * face.x + along * face.y) + Vector2.ONE * 0.5,
+		"face_width": 0.50 if locked else 0.72, "rims": []}
+	if locked and cells.size() == int(geometry.extent.x * geometry.extent.y):
+		marker.face = geometry.extent * 0.5
+	for corners in geometry.corners:
+		var rim := _rounded(corners, STITCH_INSET)
+		rim.append(rim[0])
+		if locked:
+			marker.rims.append(rim)
+		else:
+			marker.rims.append([rim, _rounded(corners, 0.16)])
+	if locked:
+		marker.across = Vector2(across)
+		marker.bars = _cage_bars(cells, along)
+	else:
+		marker.outlines = geometry.outlines
+		var badge := local[0]
+		for p in local:
+			if p.distance_squared_to(face) > badge.distance_squared_to(face):
+				badge = p
+		marker.badge = Vector2(across * badge.x + along * badge.y) + Vector2.ONE * 0.5
+	geometry[key] = marker
+	return marker
 
 
-static func _shape_geometry(cells: Array[Vector2i]) -> Dictionary:
+static func _cage_bars(cells: Array[Vector2i], along: Vector2i) -> PackedVector2Array:
+	var bars := PackedVector2Array()
+	var inset := Vector2(along) * (0.5 - STITCH_INSET)
+	for start in cells:
+		if cells.has(start - along):
+			continue
+		var end := start
+		while cells.has(end + along):
+			end += along
+		for offset in [-0.25, 0.25]:
+			var center := Vector2.ONE * 0.5 + Vector2(along.y, -along.x) * float(offset)
+			bars.append(Vector2(start) + center - inset)
+			bars.append(Vector2(end) + center + inset)
+	return bars
+
+
+static func draw_no_rotate(canvas: CanvasItem, at: Vector2, radius: float, alpha: float) -> void:
+	var thread := Color("#ffefc9", alpha)
+	var dark := Color("#511e12", alpha)
+	var small := radius < 10.0
+	canvas.draw_circle(at, radius, Color("#782815", alpha), true, -1.0, true)
+	if not small:
+		canvas.draw_arc(at, radius * 0.95, 0, TAU, 36, dark, radius * 0.11, true)
+	canvas.draw_arc(at, radius * (0.95 if small else 0.88), 0, TAU, 36,
+		Color("#f6d08c" if small else "#bf7138", alpha), radius * 0.10, true)
+	if not small:
+		var stitches := PackedVector2Array()
+		for i in 20:
+			stitches.append(at + Vector2.from_angle(i * TAU / 20) * radius * 0.87)
+			stitches.append(at + Vector2.from_angle((i + 0.68) * TAU / 20) * radius * 0.89)
+		canvas.draw_multiline(stitches, Color("#ffe2a7", alpha), radius * 0.073, true)
+	# A clockwise open ring and a separately outlined diagonal retain their
+	# negative space even in a three-cell pocket thumbnail.
+	canvas.draw_arc(at, radius * 0.54, PI * 0.31, TAU - 0.19, 30, thread, radius * (0.19 if small else 0.16), true)
+	canvas.draw_colored_polygon(PackedVector2Array([
+		at + Vector2(0.25, -0.20) * radius, at + Vector2(0.78, -0.24) * radius,
+		at + Vector2(0.57, 0.17) * radius]), thread)
+	var slash := Vector2.ONE * (radius * 0.56)
+	canvas.draw_line(at - slash, at + slash, dark, radius * 0.36, true)
+	canvas.draw_line(at - slash, at + slash, thread, radius * (0.21 if small else 0.18), true)
+
+
+static func _shape_geometry(cells: Array[Vector2i], detailed := true) -> Dictionary:
 	var ordered := cells.duplicate()
 	ordered.sort()
-	var key := str(ordered)
+	var key := str(ordered) if detailed else str(ordered) + ":contact"
 	if _geometry.has(key):
 		return _geometry[key]
 	var edges: Array = []
@@ -620,22 +822,23 @@ static func _shape_geometry(cells: Array[Vector2i]) -> Dictionary:
 				loop.append(Vector2(vertices[i]))
 		corners.append(loop)
 		outlines.append(_rounded(loop, 0))
-	var dark := PackedVector2Array()
-	var light := PackedVector2Array()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 1729
-	for destination in [dark, light]:
-		for i in mini(1800, cells.size() * 150):
-			var start := Vector2(rng.randf() * extent.x, rng.randf() * extent.y)
-			var finish := start + Vector2((rng.randf() - 0.5) * 0.035, -0.035 * (0.45 + rng.randf() * 0.55))
-			for outline in outlines:
-				if Geometry2D.is_point_in_polygon(start, outline) and Geometry2D.is_point_in_polygon(finish, outline):
-					destination.append(start)
-					destination.append(finish)
-					break
-	var face := _face_position(cells, occupied)
-	var result := {"corners": corners, "outlines": outlines, "extent": Vector2(extent),
-		"face": face, "face_width": _face_width(face, occupied), "fibers_dark": dark, "fibers_light": light}
+	var result := {"corners": corners, "outlines": outlines, "extent": Vector2(extent)}
+	if detailed:
+		var dark := PackedVector2Array()
+		var light := PackedVector2Array()
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 1729
+		for destination in [dark, light]:
+			for i in mini(1800, cells.size() * 150):
+				var start := Vector2(rng.randf() * extent.x, rng.randf() * extent.y)
+				var finish := start + Vector2((rng.randf() - 0.5) * 0.035, -0.035 * (0.45 + rng.randf() * 0.55))
+				for outline in outlines:
+					if Geometry2D.is_point_in_polygon(start, outline) and Geometry2D.is_point_in_polygon(finish, outline):
+						destination.append(start)
+						destination.append(finish)
+						break
+		var face := _face_position(cells, occupied)
+		result.merge({"face": face, "face_width": _face_width(face, occupied), "fibers_dark": dark, "fibers_light": light})
 	# Rotation creates a few variants, never one cache entry per board position.
 	if _geometry.size() >= 64:
 		_geometry.erase(_geometry.keys()[0])

@@ -15,6 +15,7 @@ const { stationPackLoader } = require('./station-packs');
 const { createFrameGate } = require('./frame-gate');
 const { createPerformance } = require('./performance');
 const { createHintChannels } = require('./hint-channels');
+const { createChartImages } = require('./chart-images');
 const manifest = require('./production-manifest');
 const root = typeof GameGlobal === 'undefined' ? globalThis : GameGlobal;
 const log = row => {
@@ -35,6 +36,12 @@ let engine;
 const hints = createHintChannels(wxHost, manifest.hints, (event, value) => {
   gate.wake();
   bridge.report(event, value);
+}, {
+  externalBusy: () => images.chartImageBusy(),
+  onMissingShow() {
+    bridge.resumeAfterShare();
+    resumeGame();
+  },
 });
 const bridge = createBridge(wxHost, { elapsedMs, onTouch: (name, count) => gate.touch(name, count),
   onWindowResize: () => gate.wake(),
@@ -50,13 +57,15 @@ const bridge = createBridge(wxHost, { elapsedMs, onTouch: (name, count) => gate.
   if (manifest.qa && row.event === 'qa_perf_start') perf.startProbe(row.payload.name);
   if (manifest.qa && row.event === 'qa_perf_end') perf.endProbe(row.payload.name);
 } });
-const perf = createPerformance(clock, bridge.report, Boolean(manifest.qa || manifest.perfTrace));
+const traceInteractions = Boolean(manifest.qa || manifest.perfTrace);
+const perf = createPerformance(clock, bridge.report, traceInteractions);
 let skiffVisible = false;
 const gate = createFrameGate({ request: nativeFrame, now: clock,
   sample: (callback, timestamp, active) => perf.frame(callback, timestamp, active),
   onSleep: () => perf.markIdle() });
 const audio = hostAudio(wxHost, manifest.audio, bridge.report);
 const saves = saveMirror(wxHost, bridge.report);
+const images = createChartImages(wxHost, bridge.report, { externalBusy: () => hints.hintChannelBusy() });
 const stations = stationPackLoader(wxHost, manifest.stations, bridge.report);
 
 function hostAudioProxy() {
@@ -68,8 +77,22 @@ function hostAudioProxy() {
 
 Object.assign(bridge, {
   ...hints,
+  traceInteractions,
+  chartImageAvailable: images.chartImageAvailable,
+  requestChartImage(data, callback) {
+    images.requestChartImage(data, status => {
+      gate.wake();
+      callback(status);
+    });
+  },
   commitSave: saves.commit,
   flushSaves: saves.flush,
+  scheduleSaveRetry(milliseconds, callback) {
+    setTimeout(() => {
+      gate.wake();
+      callback('ready');
+    }, milliseconds);
+  },
   setFrameActivity(page, busy, skiff) {
     skiffVisible = skiff;
     perf.skiff(skiff);
@@ -101,25 +124,26 @@ if (manifest.qa) {
 }
 root.WechatSmoke = bridge;
 globalThis.WechatSmoke = bridge;
-wxHost.onTouchStart(audio.unlock);
-wxHost.onHide(() => {
+wxHost.onTouchStart?.(audio.unlock);
+wxHost.onHide?.(() => {
   perf.skiff(false, 'background');
   perf.interaction({ phase: 'end', name: 'drag', reason: 'background' });
   saves.flush();
   gate.setHidden(true);
 });
-wxHost.onShow(() => {
+function resumeGame() {
   perf.resetWindow();
   perf.skiff(skiffVisible);
   gate.setHidden(false);
-});
+}
+wxHost.onShow?.(resumeGame);
 
 if (manifest.quietPreview && typeof wxHost.setEnableDebug === 'function') {
   try { wxHost.setEnableDebug({ enableDebug: false }); } catch (_) {}
 }
 
 async function start() {
-  bridge.report("preview_build", { id: manifest.buildId });
+  bridge.report("preview_build", { id: manifest.buildId, source: manifest.source || null });
   try { wxHost.setPreferredFramesPerSecond?.(60); } catch (_) {}
   const progress = { core: 0, engine: 0 };
   const update = key => row => {

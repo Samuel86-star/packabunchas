@@ -70,7 +70,13 @@ func _author_route() -> Array:
 		return []
 	_goal = probe.state.duplicate(true)
 	if _start.poses.is_empty():
-		var opening := _opening_route()
+		# Respect an already-started authored turn prefix (e.g. S23 after rotating D) before showing an opening pair.
+		for index in range(_atomic.size() - 1, 0, -1):
+			if anchors[index].poses.is_empty():
+				var verified := _verify(_attempt.merged_actions(_atomic.slice(index)))
+				if not verified.is_empty():
+					return verified
+		var opening := _opening_route(anchors)
 		if not opening.is_empty():
 			return opening
 	var matches: Array = []
@@ -84,10 +90,65 @@ func _author_route() -> Array:
 		var verified := _verify(suffix)
 		if not verified.is_empty():
 			return verified
+	for info in matches:
+		var adapted := _adapted_suffix(anchors, info.index, info.offset)
+		var verified := _verify(adapted)
+		if not verified.is_empty():
+			return verified
 	return []
 
 
-func _opening_route() -> Array:
+func _adapted_suffix(anchors: Array, start_index: int, offset: Dictionary,
+		initial_turns: Dictionary = {}, initial_poses: Dictionary = {}) -> Array:
+	var live_turns: Dictionary = _start.turns.duplicate() if initial_turns.is_empty() else initial_turns.duplicate()
+	var live_poses: Dictionary = _start.poses.duplicate(true) if initial_poses.is_empty() else initial_poses.duplicate(true)
+	var result: Array = []
+	for index in range(start_index, _atomic.size()):
+		var raw: Dictionary = _atomic[index]
+		var id := str(raw.id)
+		match str(raw.type):
+			"rotate":
+				# Tray turns are recomputed right before placement; only in-place turns stay ordered here.
+				if live_poses.has(id):
+					var target_r := int(anchors[index + 1].turns[id])
+					var turns := posmod(target_r - int(live_turns[id]), 4)
+					if turns > 0:
+						_append_rotation(result, id, turns, target_r)
+						live_turns[id] = target_r
+						live_poses[id].r = target_r
+			"return":
+				result.append({"type": "return", "id": id})
+				live_poses.erase(id)
+			"place":
+				var target_r := int(anchors[index + 1].poses[id].r)
+				if not live_poses.has(id):
+					var turns := posmod(target_r - int(live_turns[id]), 4)
+					if turns > 0:
+						_append_rotation(result, id, turns, target_r)
+						live_turns[id] = target_r
+				var x := int(raw.x) + int(offset.x)
+				var y := int(raw.y) + int(offset.y)
+				result.append({"type": "place", "id": id, "x": x, "y": y})
+				live_poses[id] = {"x": x, "y": y, "r": int(live_turns[id])}
+	return result
+
+
+func _append_rotation(actions: Array, id: String, turns: int, target_r: int) -> void:
+	if not actions.is_empty():
+		var previous: Dictionary = actions.back()
+		if previous.get("type") == "rotate" and previous.get("id") == id:
+			var merged := posmod(int(previous.get("turns", 1)) + turns, 4)
+			if merged == 0:
+				actions.pop_back()
+			else:
+				previous.turns = merged
+				previous.target_turn = target_r
+				actions[actions.size() - 1] = previous
+			return
+	actions.append({"type": "rotate", "id": id, "turns": turns, "target_turn": target_r})
+
+
+func _opening_route(anchors: Array) -> Array:
 	var places := 0
 	var second := -1
 	for index in _atomic.size():
@@ -98,22 +159,28 @@ func _opening_route() -> Array:
 				break
 	if second < 0:
 		return []
-	var turns: Dictionary = _attempt._initial().turns.duplicate()
-	var pending: Dictionary = {}
+	var live_turns: Dictionary = _start.turns.duplicate()
+	var live_poses: Dictionary = {}
 	var placements: Array = []
-	for action in _attempt.merged_actions(_atomic.slice(0, second + 1)):
-		if action.type == "rotate":
-			turns[action.id] = posmod(int(turns[action.id]) + int(action.turns), 4)
-			pending[action.id] = int(pending.get(action.id, 0)) + int(action.turns)
-		elif action.type == "place":
-			placements.append({"type": "place", "id": action.id, "x": action.x, "y": action.y,
-				"r": int(turns[action.id]), "turns": int(pending.get(action.id, 0))})
-			pending.erase(action.id)
+	for index in range(second + 1):
+		var raw: Dictionary = _atomic[index]
+		if raw.get("type") != "place":
+			continue
+		var id := str(raw.id)
+		var target_r := int(anchors[index + 1].poses[id].r)
+		var turns := posmod(target_r - int(live_turns[id]), 4)
+		var x := int(raw.x)
+		var y := int(raw.y)
+		placements.append({"type": "place", "id": id, "x": x, "y": y, "r": target_r, "turns": turns})
+		live_turns[id] = target_r
+		live_poses[id] = {"x": x, "y": y, "r": target_r}
 	if placements.size() != 2:
 		return []
 	var pair := {"type": "opening_pair", "placements": placements}
-	var remainder: Array = _attempt.merged_actions(_atomic.slice(second + 1))
-	return _verify([pair] + remainder)
+	var exact := _verify([pair] + _attempt.merged_actions(_atomic.slice(second + 1)))
+	if not exact.is_empty():
+		return exact
+	return _verify([pair] + _adapted_suffix(anchors, second + 1, {"x": 0, "y": 0}, live_turns, live_poses))
 
 
 func _verify(path: Array) -> Array:

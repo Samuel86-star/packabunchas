@@ -2,6 +2,8 @@ extends RefCounted
 ## One frame for every state and level: only the editable grid can be shorter.
 const SMALL := Vector2(320, 568)
 const LARGE := Vector2(390, 844)
+const COMPACT_GOAL_Y := 62.0
+const BOTTOM_MARGIN := 34.0
 
 
 static func build(view: Vector2, safe_bottom: float, columns: int, rows: int, touch_height := 44.0, _safe_top := 0.0) -> Dictionary:
@@ -12,7 +14,7 @@ static func build(view: Vector2, safe_bottom: float, columns: int, rows: int, to
 	var left := (view.x - side) * .5
 	# The compact capsule-axis 44px hit ends at y=62. Keep the card below it
 	# without moving its lower edge, the board, tray or footer.
-	var goal_y := 62.0 if compact else 100.0
+	var goal_y := COMPACT_GOAL_Y if compact else 100.0
 	var goal_height := 56.0 if compact else 90.0
 	var well_y := 124.0 if compact else 220.0
 	# The host top inset includes its right-hand capsule; only navigation follows
@@ -24,7 +26,7 @@ static func build(view: Vector2, safe_bottom: float, columns: int, rows: int, to
 	var guide := Rect2(left, well.end.y + (6.0 if compact else 20.0), side, 28.0 if compact else 56.0)
 	var tray_height := maxf(50.0 if compact else 64.0, touch_height + 6.0)
 	var tray_y := guide.end.y + (13.0 if compact else 48.0)
-	var safe_end := view.y - maxf(34.0, safe_bottom)
+	var safe_end := view.y - maxf(BOTTOM_MARGIN, safe_bottom)
 	# The flexible large-screen footer margin absorbs larger OS bottom insets.
 	tray_y = maxf(guide.end.y + (13.0 if compact else 3.0), minf(tray_y, safe_end - tray_height - 1.0))
 	var tray := Rect2(left, tray_y, side, tray_height)

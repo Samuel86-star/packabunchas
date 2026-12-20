@@ -3,6 +3,7 @@ extends SceneTree
 const Board := preload("res://scenes/packing/packing_board.tscn")
 const Attempt := preload("res://scenes/packing/packing_attempt.gd")
 const Support := preload("res://tests/packing_test_support.gd")
+const AudioTest := preload("res://tests/audio_test_support.gd")
 const InputTest := preload("res://tests/home_interaction_test.gd")
 const TakeoffArt := preload("res://scenes/packing/packing_takeoff_art.gd")
 const Catalog := preload("res://assets/packing-route/catalog.tres")
@@ -321,14 +322,20 @@ func _p39(view: SubViewport, board: Control) -> void:
 	_finish_clip(board)
 	var laid_out: Array = state.poses.duplicate()
 	var steps: int = state.history.size()
-	_expect(state.poses[piece] == Vector3i(5, 1, 3) and state.placed_count() == 4, "P39 accepts legal cross-line movement")
+	_expect(state.poses[piece] == Vector3i(5, 1, 3) and state.placed_count() == 4
+		and board._notice.is_empty() and board.get("_notice_edges").is_empty(),
+		"P39 accepts legal cross-line movement without a premature notice banner")
 	_tap(view, right.get_global_rect().get_center())
-	_expect(state.poses == laid_out and state.history.size() == steps and board.get("_notice_edges") == edge,
-		"Attempted right turn must preserve the board and show the same edge")
+	_expect(state.poses == laid_out and state.history.size() == steps and board.get("_notice_edges") == edge
+		and board._notice.is_empty() and board.get("_rule_tip_control") == &"TurnRight"
+		and board.get("_rule_tip_copy") == board.TURN_BLOCK_CROSS_COPY,
+		"Attempted right turn must preserve the board and show the blocked edge and near-button bubble")
 	await _shot(view, "p39-cross-blocked")
 	board.set_reduced_motion(true)
 	_tap(view, right.get_global_rect().get_center())
-	_expect(not motion.is_playing() and board.get("_notice_edges") == edge, "Reduced motion keeps the static crossing feedback")
+	_expect(not motion.is_playing() and board.get("_notice_edges") == edge
+		and board.get("_rule_tip_control") == &"TurnRight",
+		"Reduced motion keeps the static crossing feedback and near-button bubble")
 	await _shot(view, "p39-reduced")
 	board.set_reduced_motion(false)
 	_button(view, board, &"Back")
@@ -427,8 +434,7 @@ func _run() -> void:
 				39: await _p39(view, board)
 				51: await _p51(view, board)
 				12: await _p12(view, board)
-		view.queue_free()
-		await create_timer(0.15).timeout
+		_expect(await AudioTest.free_and_wait(view), "Mixer releases board audio at " + str(dimensions))
 		DirAccess.remove_absolute(path)
 	for message in failures:
 		print("FAIL: ", message)
@@ -519,9 +525,14 @@ func _verify_stage_board(view: SubViewport, board: Control, record: Dictionary) 
 		_select(view, board, index)
 		_expect(board.selected == index, "Every opening partner is independently selectable")
 		var rotate := board.get_node("Rotate") as Button
-		var ordinary: bool = not state.level.pieces[index].get("heavy", false)
-		_expect(rotate.visible == ordinary and rotate.disabled != ordinary, "Only a selected ordinary partner offers a turn")
-		if ordinary and state.poses[index].x < 0:
+		var pose: Vector3i = state.poses[index]
+		var can_turn: bool = state.can_move(index, Vector3i(pose.x, pose.y, (pose.z + 1) % 4))
+		var p01_exception: bool = int(record.id) == 1
+		var ordinary: bool = not p01_exception and not state.level.pieces[index].get("heavy", false)
+		_expect(rotate.visible == ordinary and rotate.disabled != ordinary
+			and board._rotate_layout(index).get("enabled", false) == (ordinary and can_turn),
+			"P%02d partner %d keeps ordinary knobs tappable and only legal turns green" % [int(record.id), index])
+		if can_turn and not p01_exception and pose.x < 0:
 			var hit := rotate.get_rect()
 			var body: Rect2 = board.piece_bounds(index)
 			_expect(hit.end.y <= body.position.y and is_equal_approx(hit.get_center().x, body.get_center().x) and not hit.intersects(board._edit_tools)
@@ -750,8 +761,11 @@ func _verify_click_audio() -> void:
 		_select(view, board, 0)
 		_expect(clicks.size() == 3, "Unchanged partner selection stays silent")
 		_button(view, board, &"Rotate")
+		_expect(clicks.size() == 3 and not board._sfx.playing,
+			"P01 hidden rotation stays silent and does not create an undo record")
+		_drag_to(view, board, 0, Vector2i(0, 0))
 		_expect(clicks.size() == 3 and board._sfx.playing and board._sfx.stream == board.SETTLE,
-			"Packing rotation uses cloth alone, including reduced motion")
+			"Packing placement uses cloth alone, including reduced motion")
 		_button(view, board, &"Undo")
 		_expect(clicks.size() == 4, "Packing real undo clicks once")
 		board.set_sound_enabled(false)
@@ -768,6 +782,20 @@ func _verify_click_audio() -> void:
 		_expect(clicks.size() == 5, "Packing button return clicks once")
 		board.request_back()
 		_expect(clicks.size() == 6, "Packing soft return clicks once")
+		board.begin(Attempt.new("", 2))
+		board.fit(Rect2(Vector2.ZERO, view.size), 1.0)
+		board.set_active(true)
+		board.set_sound_enabled(true)
+		board.set_reduced_motion(reduced)
+		var rotating: int = 2
+		_select(view, board, rotating)
+		var orientation: int = board.attempt.poses[rotating].z
+		clicks.clear()
+		_button(view, board, &"Rotate")
+		_expect(clicks.is_empty() and board._sfx.playing and board._sfx.stream == board.SETTLE
+			and board.attempt.poses[rotating].z == (orientation + 1) % 4 and board.attempt.history.size() == 1,
+			"P02 legal rotation uses only SETTLE, turns once and records one move in normal and reduced motion")
+		board._sfx.stop()
 	board.begin(Support.legacy(39))
 	board.fit(Rect2(Vector2.ZERO, view.size), 1.0)
 	board.set_active(true)
@@ -800,5 +828,4 @@ func _verify_click_audio() -> void:
 	board.begin(board.attempt)
 	_button(view, board, &"Return")
 	_expect(clicks.size() == 1, "Packing restored-result continue fallback clicks once")
-	view.queue_free()
-	await create_timer(0.15).timeout
+	_expect(await AudioTest.free_and_wait(view), "Mixer releases packing click and takeoff audio")

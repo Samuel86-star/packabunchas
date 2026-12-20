@@ -107,15 +107,23 @@ func _shot(view: SubViewport, label: String, seek := -1.0) -> void:
 
 func _tutorial_and_lamp(view: SubViewport, board: Control) -> void:
 	var a = _begin(view, board, 1)
-	check(board._tutorial_target() and not a.assisted, "S01 automatic teaching does not mark assistance")
-	check(a.gesture.total_used == 0, "S01 automatic teaching spends no quota")
+	check(board._onboarding.eligible and not a.assisted, "S01 proactive coaching does not mark assistance")
+	check(a.gesture.total_used == 0, "S01 proactive coaching spends no quota")
+	check(not board._gesture_paint.visible, "S01 proactive coaching never reuses the lantern ghost")
 	check(not board._targets.has("NextHint") and board._gesture_copy.is_empty(), "No legacy hint drawer or long copy")
 	check(board._gesture_state() == "free", "Initial lamp is free")
+	_check_badge(board)
+	var lamp: Vector2 = board._hint_lamp_center()
 	check(board.has_method("_footer_button_rect"), "Footer drawing exposes its original core rect")
 	if board.has_method("_footer_button_rect"):
 		check(board._footer_button_rect(board._targets.Hint) == board._targets.Hint._core, "Bubble hit expansion cannot change footer art bounds")
-	board._dismiss_hint()
-	check(not a.assisted and a.tutorial_step == 1, "Dismissing automatic teaching stays free")
+	check(a.act(a._native_action(a.level.hintActions[0])), "Player independently connects the first S01 seam")
+	board._update_after_move("E")
+	check(board._onboarding.done and not a.assisted and a.tutorial_step == 0,
+		"First legal seam retires proactive coaching without writes or assistance")
+	board._undo()
+	check(board._onboarding.done and a.state.poses.size() == 4,
+		"Undo restores the opening without reviving coaching or consuming the hint route")
 	check(a.gesture_enabled(), "S01 remains formal catalog content")
 	if not a.gesture_enabled():
 		for key in a.level:
@@ -127,11 +135,13 @@ func _tutorial_and_lamp(view: SubViewport, board: Control) -> void:
 	check(board._hint_step.get("type") == "place" and board._gesture_paint.visible, "Explicit Hint starts a real placement ghost")
 	check(a.assistance == "assisted" and a.gesture.total_used == 1, "Only explicit gesture marks assistance")
 	check(board._gesture_state() == "replay" and board._gesture_copy.is_empty(), "Replay lamp has no top note")
+	_check_bubble(board, lamp)
 	await _shot(view, "free-replay", 0.85)
 	check(a._apply_gesture_action(board._hint_step), "Player performs S01 placement")
 	board._update_after_move("E")
 	board._refresh()
 	check(board._gesture_state() == "empty", "S01 reaches its one-hint cap")
+	_check_bubble(board, lamp)
 	await _shot(view, "empty")
 
 
@@ -288,16 +298,31 @@ func _off_route_note(view: SubViewport, board: Control) -> void:
 
 
 func _check_badge(board: Control) -> void:
-	var at: Variant = board._gesture_mark_anchor()
-	check(at is Vector2, "Badge has an explicit core-edge anchor")
-	if not at is Vector2:
-		return
-	var box := Rect2(at - Vector2.ONE * 9.5, Vector2.ONE * 19)
-	var core: Rect2 = board._targets.Hint._core
 	var lamp := _lamp_rect(board)
-	check(not box.intersects(lamp), "Badge clears the lantern")
-	check(box.end.x <= board._targets.Read.visual_bounds.position.x, "Badge clears the next toolbar button")
-	check(box.end.y <= core.position.y + 4, "Badge clears the Hint label")
+	var label: Rect2 = board._hint_label_rect()
+	var at: Vector2 = board.GesturePaint.toolbar_badge_center(lamp.get_center(), 1.0, label)
+	var box := Rect2(at - Vector2.ONE * 10, Vector2.ONE * 20)
+	var core: Rect2 = board._targets.Hint._core
+	check(core.encloses(box) and not box.intersects(lamp), "Badge sits inside Hint and clears the wick")
+	check(box.position.x >= label.end.x and at.y < label.position.y and not box.intersects(label),
+		"Badge hangs off the upper right of the final Hint glyph")
+
+
+func _check_bubble(board: Control, lamp: Vector2) -> void:
+	var box: Rect2 = board._gesture_bubble_rect()
+	var hint: Button = board._targets.Hint
+	check(board._hint_lamp_center().is_equal_approx(lamp), "Hint state does not shift the lamp")
+	var label: Rect2 = board._hint_label_rect()
+	var tip: Vector2 = board.GesturePaint.bubble_tip(lamp, box, 1.0, label)
+	check(box.has_area() and not box.intersects(label) and not box.intersects(_lamp_rect(board)),
+		"Paper clears the Hint label and lamp")
+	check(tip.x > label.end.x and tip.distance_to(Vector2(label.end.x, label.position.y)) <= 4
+		and tip.y > box.end.y and hint._core.has_point(tip), "Paper points to the last Hint glyph")
+	check(not box.intersects(board.tray) and not board._tray_caption().is_empty(), "Paper leaves the tray caption visible")
+	check(hint._paper == box and hint._has_point(box.position + Vector2(4, 0.5) - hint.position),
+		"Paper and touch area still match after releasing Hint")
+	check(hint.get_rect().encloses(box) and not box.intersects(board._targets.Read.get_rect())
+		and not box.intersects(board._targets.Undo.get_rect()), "Only Hint owns the paper")
 
 
 func _lamp_rect(board: Control) -> Rect2:
@@ -317,6 +342,7 @@ func _check_rotation_badge(spec: Dictionary, board: Control) -> void:
 
 
 func _font_coverage() -> void:
-	var copy := "×123再看一遍分享可看本关额度用完先撤销或取回外侧卡只剩最后几步自己试试暂时记不住一步稍后再收起上次指引待领取暂时无法保存指引点后看这请重进本关再看这次暂时无法领取"
+	var copy := "×123再看一遍自愿分享本局提示已用完先撤销或取回外侧卡只剩最后一步自己试试暂时记不住一步稍后再收起上次指引待领取已得一次指引，点「提示」查看。暂未保存，稍后再点「提示」查看。暂时无法保存指引点后看这请重进本关再看这次暂时无法领取正在待选再接已满查缝多放拖回点卡转向向上横滑翻页七张连成译读开信·，"
+	copy += "选卡后点旋钮剩下两张不用接把多放的卡拖回这里七张连成一组检查接缝"
 	for character in copy:
 		check(FONT.has_char(character.unicode_at(0)), "Missing glyph: " + character)

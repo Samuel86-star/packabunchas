@@ -10,6 +10,7 @@ const Attempt := preload("res://scenes/star-letter-weaving/signal_attempt.gd")
 const BoardCache := preload("res://scenes/star-letter-weaving/signal_board_cache.gd")
 const LevelHandoff := preload("res://scenes/star-letter-weaving/signal_level_handoff.gd")
 const Art := preload("res://scenes/star-letter-weaving/signal_board_art.gd")
+const Onboarding := preload("res://scenes/star-letter-weaving/signal_onboarding.gd")
 const Ceremony := preload("res://scenes/star-letter-weaving/signal_read_ceremony.gd")
 const Nav := preload("res://shared/route_nav_keys.gd")
 const GesturePaint := preload("res://shared/gesture_paint.gd")
@@ -22,7 +23,12 @@ const INK_SWEEP_ANGLE := PI / 6.0
 const INK_SWEEP_WIDTH := 32.0
 const GAP := 8.0
 const PEEK := 24.0
-const AUTO_READ_WAIT := 0.50
+const AUTO_READ_WAIT := 0.35
+const READ_READY_COPY := "七张已连成，点译读开信"
+const DISPLAY_TITLES := {
+	"S01": "第一封来信", "S02": "风里的来信", "S03": "两岸的灯",
+	"S04": "一路灯火", "S05": "相似的邮戳", "S06": "一张白纸",
+}
 const READ_SKIP_FADE_START := 2.30
 const READ_RETURN_FADE_START := 2.40
 const READ_FINISH := 2.60
@@ -49,6 +55,7 @@ var page_count := 1
 
 var _art := Art.new()
 var _ceremony := Ceremony.new(_art)
+var _onboarding := Onboarding.new()
 var _layer: Control
 var _background: Control
 var _base: Control
@@ -127,6 +134,9 @@ var _drop_valid := false
 var _edge_pan_active := false
 var _anchored_drop := false
 var _camera := Vector2.ZERO
+var _raised_title := false
+var _paper_top_inset: float:
+	get: return 8.0 if _raised_title else 12.0
 var _page_shift := 0.0
 var _page_offsets: Array[float] = [0.0]
 var _tray_card_rects: Dictionary[String, Rect2] = {}
@@ -136,13 +146,8 @@ var _edges: Array = []
 var _last_new_edges: Array = []
 var _pulse_elapsed := 1.0
 var _pickup_elapsed := 1.0
-var _side_id := ""
-var _side_copy := ""
-var _side_conflict := false
-var _status_copy := ""
 var _last_placed := ""
 var _diagnostic: Dictionary = {}
-var _tutorial_ready := true
 var _hint_step: Dictionary = {}
 @onready var _gesture_lamp_canvas := Node2D.new()
 var _gesture_lamp := ""
@@ -155,7 +160,6 @@ var _sweep: Dictionary = {}
 var _reading := &""
 var _result: Dictionary = {}
 var _auto_read_elapsed := -1.0
-var _read_reminder_flash := 0.0
 @export var lamp_phase := 0.0:
 	set(value):
 		if lamp_phase == value:
@@ -184,7 +188,7 @@ var _read_reminder_flash := 0.0
 class LetterReturnGlint extends Control:
 	var elapsed := 0.0
 	var eligibility: Callable
-	var edge := EdgeGlint.new()
+	var edge := EdgeGlint.new(EdgeGlint.Profile.FEATHERED)
 	var running := false
 
 	func _init() -> void:
@@ -223,7 +227,7 @@ class LetterReturnGlint extends Control:
 
 	func _draw() -> void:
 		if running:
-			edge.paint(self, elapsed, 0.70)
+			edge.paint(self, elapsed)
 
 
 func _painter(parent: Node, draw_content: Callable) -> Control:
@@ -353,9 +357,8 @@ func _sync_static_caches() -> void:
 		_paper_static_cache_key.clear()
 	elif not paper_dynamic:
 		var paper_key: Array = content_key + [_compact, reading, paper, _paper_window.get_rect(), _camera, _origin(),
-			paper_selection, hash(_diagnostic), _side_id, _side_conflict, hash(_report),
-			_hint_step.duplicate(true), _tutorial_ready, attempt.tutorial_step, _tutorial_target(),
-			_paper_dynamic_exclusion_ids(), paper_cache_rect, paper_vp_size]
+			paper_selection, hash(_diagnostic), hash(_report),
+			_hint_step.duplicate(true), _paper_dynamic_exclusion_ids(), paper_cache_rect, paper_vp_size]
 		if _paper_static_cache_key != paper_key:
 			_paper_static_cache_key = paper_key
 			_paper_static_bake_rect = paper_cache_rect
@@ -377,7 +380,7 @@ func _sync_static_caches() -> void:
 		var tray_key: Array = content_key + [_compact, _tray_content, _tray_window.get_rect(),
 			page, page_count, candidates, _page_offsets.duplicate(), hash(tray_slots), hash(tray_peeks),
 			tray_selection, turn_tab if not tray_selection.is_empty() else Rect2(),
-			_tray_dynamic_exclusion_ids(), tray_cache_rect, tray_vp_size]
+			_tray_card_tint(), _tray_dynamic_exclusion_ids(), tray_cache_rect, tray_vp_size]
 		if _tray_static_cache_key != tray_key:
 			# The tray stays invisible until .73s. Give its card bake a separate
 			# frame from the .30s board exchange; never commit an unpainted key.
@@ -394,6 +397,7 @@ func _sync_static_caches() -> void:
 		chrome_rect.size.y += PAGE_DOT_TILE
 	var chrome_vp_size := _cache_vp_size(chrome_rect, physical_scale)
 	var chrome_key: Array = [attempt, str(attempt.level.id), attempt.state.poses.size(),
+		_tray_label_text(), _tray_label_color(), _onboarding.dims_paper_caption(),
 		_compact, reading, _page_dots, page_count, _tray_caption(), chrome_rect, chrome_vp_size]
 	if _chrome_cache_key != chrome_key:
 		_chrome_cache_key = chrome_key
@@ -408,7 +412,8 @@ func _sync_static_caches() -> void:
 		header_rect = header_rect.merge(Nav.visual_rect(button).grow(CACHE_CLEARANCE))
 	var header_vp_size := _cache_vp_size(header_rect, physical_scale)
 	var header_key: Array = content_key + [_compact, reading, hash(_report), _last_placed,
-		_gesture_copy, _hint_step.duplicate(true), _tutorial_ready, attempt.tutorial_step, _tutorial_target(),
+		_header_subtitle(), _header_count_color(),
+		_gesture_copy, _hint_step.duplicate(true),
 		_cache_button_states(["Back", "Settings", "CloseHint"]),
 		header_rect, header_vp_size]
 	if _header_cache_key != header_key:
@@ -424,7 +429,7 @@ func _sync_static_caches() -> void:
 	var footer_vp_size := _cache_vp_size(footer_rect, physical_scale)
 	var footer_key: Array = content_key + [_compact, reading, _reduced, attempt.history.size(),
 		_auto_read_elapsed if not _reduced and _auto_read_elapsed >= 0.0 else -1.0,
-		_read_reminder_flash if _read_reminder_flash > 0.0 else 0.0,
+		bool(_report.get("ok", false)) and _auto_read_elapsed < 0.0, _onboarding.read_highlight(),
 		_cache_button_states(["Undo", "Hint", "Read"]), footer_rect, footer_vp_size]
 	if _footer_cache_key != footer_key:
 		_footer_cache_key = footer_key
@@ -706,7 +711,7 @@ func _cell() -> float:
 
 
 func _origin() -> Vector2:
-	return Vector2(paper.get_center().x - _cell(), paper.position.y + 12 + _turn_view_offset) - _camera * _cell()
+	return Vector2(paper.get_center().x - _cell(), paper.position.y + _paper_top_inset + _turn_view_offset) - _camera * _cell()
 
 
 func _pose_point(pose: Dictionary) -> Vector2:
@@ -885,6 +890,8 @@ func _refresh_tray_scroll() -> void:
 func _place_turn() -> void:
 	turn_hit = Rect2()
 	turn_tab = Rect2()
+	if attempt != null and attempt.level.id == "signal:01":
+		return
 	if selected.is_empty() or _gesture in [&"drag", &"page", &"pan"] or _reading != &"" or not _sweep.is_empty():
 		return
 	var button := Vector2(20.0, 11.0) if _compact else Vector2(25, 14)
@@ -991,11 +998,60 @@ func _paint_background() -> void:
 
 
 func _tray_caption() -> String:
-	if not GesturePaint.bubble_text(_gesture_lamp).is_empty():
-		return ""
-	if _ordered_candidates().is_empty():
-		return ""
-	return "- 向上拖卡，横滑翻页 -" if page_count > 1 else "- 向上拖卡 -"
+	var count: int = attempt.state.poses.size()
+	if count > 7:
+		return "把多放的卡拖回这里"
+	if count == 7:
+		if _report.ok:
+			return "剩下两张不用接"
+		return "把七张连成一组" if _report.bad.is_empty() else "点译读，看看接缝"
+	if attempt.level.id == "signal:01":
+		return "向上拖卡，对齐两格图案，横滑翻页" if page_count > 1 else "向上拖卡，对齐两格图案"
+	return "轻点选卡转向，向上拖卡，横滑翻页" if page_count > 1 else "轻点选卡转向，向上拖卡"
+
+
+func _tray_label_text() -> String:
+	var count: int = attempt.state.poses.size()
+	if count < 7:
+		return "待选 · 再接 %d 张" % (7 - count)
+	if count == 7:
+		if _report.ok:
+			return "已接满 7 张"
+		return "7 张已齐 · 还没连成一组" if _report.bad.is_empty() else "7 张已齐 · 看看接缝"
+	return "多放 %d 张 · 拖回" % (count - 7)
+
+
+func _tray_label_color() -> Color:
+	var count: int = attempt.state.poses.size()
+	if count < 7:
+		return Art.INK
+	return Art.TEAL if count == 7 and _report.get("ok", false) else Art.RUST
+
+
+func _tray_card_tint() -> Color:
+	var count: int = attempt.state.poses.size()
+	if count < 7:
+		return Color.WHITE
+	return Color(1, 1, 1, 0.45) if count == 7 and _report.get("ok", false) else Color(1, 1, 1, 0.70)
+
+
+func _display_title(level: Dictionary) -> String:
+	return DISPLAY_TITLES.get(level.localId, level.title)
+
+
+func _header_subtitle() -> String:
+	if _reading == &"letter":
+		return "七张已连成，译读完成"
+	if _report.get("ok", false):
+		return "七张已连成，正在译读" if _reading == &"success" or _auto_read_elapsed >= 0.0 else READ_READY_COPY
+	return "九选七，接成一份星讯"
+
+
+func _header_count_color() -> Color:
+	var count: int = attempt.state.poses.size()
+	if count < 7:
+		return Art.INK
+	return Art.TEAL if count == 7 and _report.get("ok", false) else Art.RUST
 
 
 func _paint_base() -> void:
@@ -1004,16 +1060,18 @@ func _paint_base() -> void:
 	_art.paper(_base, _title)
 	if _reading == &"letter":
 		return
+	var caption_size := 9 if _compact else 11
 	_art.paper(_base, paper, true)
 	_art.caption(_base, "拖空白处，移动纸面",
-		Vector2(paper.get_center().x, paper.end.y - (11.8 if _compact else 20.0)), 9 if _compact else 11)
+		Vector2(paper.get_center().x, paper.end.y - (11.8 if _compact else 20.0)), caption_size,
+		0.22 if _onboarding.dims_paper_caption() else 1.0)
 	_art.tray(_base, tray)
-	if not _ordered_candidates().is_empty():
-		_art.ink(_base, _tray_caption(), Vector2(tray.get_center().x, tray.position.y + (96 if _compact else 126)),
-			12, Art.HEADER_DETAIL)
+	var caption := _tray_caption()
+	if not caption.is_empty():
+		_art.caption(_base, caption, Vector2(tray.get_center().x, tray.end.y - (12 if _compact else 14)), caption_size)
 	if _reading not in [&"success", &"letter"]:
 		_art.patch(_base, "leather-base", footer, 28)
-	_art.tray_label(_base, "待选纸卡 · %d 张" % (9 - attempt.state.poses.size()), _tray_label, _compact)
+	_art.tray_label(_base, _tray_label_text(), _tray_label, _compact, _tray_label_color())
 	if page_count > 1:
 		var center := Vector2(_chrome_bake_rect.position.x + PAGE_DOT_TILE * 0.5,
 			_chrome_bake_rect.end.y - PAGE_DOT_TILE * 0.5)
@@ -1047,7 +1105,7 @@ func _paint_header() -> void:
 	var gap := 3.0 if _compact else 5.0
 	var title_y := center_y - (detail_size + gap) * 0.5
 	var detail_y := center_y + (title_size + gap) * 0.5
-	var title := "%s · %s" % [attempt.level.localId, attempt.level.title]
+	var title := "%s · %s" % [attempt.level.localId, _display_title(attempt.level)]
 	while title_size > 9 and _art.ink_width(title, title_size, raster, true) > split - left - 5:
 		title_size -= 1
 	_art.ink(canvas, title, Vector2(left, title_y), title_size, Art.INK, false, true, raster)
@@ -1055,7 +1113,12 @@ func _paint_header() -> void:
 	if showing_hint:
 		_paint_header_hint(canvas, left, detail_y, split, Vector2(close_hit.get_center().x, center_y), raster)
 	else:
-		_art.ink(canvas, "九选七，接成一份星讯", Vector2(left, detail_y), detail_size, Art.HEADER_DETAIL, false, false, raster)
+		var detail := _header_subtitle()
+		var detail_fit := detail_size
+		while detail_fit > 8 and _art.ink_width(detail, detail_fit, raster) > split - left - 5:
+			detail_fit -= 1
+		_art.ink(canvas, detail, Vector2(left, detail_y), detail_fit,
+			Art.TEAL if _report.get("ok", false) else Art.HEADER_DETAIL, false, false, raster)
 
 	var label_size := 10 if _compact else 12
 	var count_size := 19 if _compact else 25
@@ -1063,13 +1126,13 @@ func _paint_header() -> void:
 	_art.ink(canvas, "已接入", Vector2(count_x, center_y - (count_size + count_gap) * 0.5),
 		label_size, Art.HEADER_DETAIL, true, false, raster)
 	_art.ink(canvas, "%d / 7" % attempt.state.poses.size(),
-		Vector2(count_x, center_y + (label_size + count_gap) * 0.5), count_size, Art.INK, true, true, raster)
+		Vector2(count_x, center_y + (label_size + count_gap) * 0.5), count_size, _header_count_color(), true, true, raster)
 
 
 func _paint_header_hint(canvas: CanvasItem, left: float, message_y: float, split: float, close_center: Vector2, raster: float) -> void:
 	var line := _gesture_copy
 	var font_size := 11 if _compact else 14
-	while font_size > 9 and _art.ink_width(line, font_size, raster) > close_center.x - left - 24.0:
+	while font_size > 8 and _art.ink_width(line, font_size, raster) > split - left - 5.0:
 		font_size -= 1
 	_art.ink(canvas, line, Vector2(left, message_y), font_size, Art.INK, false, false, raster)
 	_art.ink(canvas, "收起", close_center, 10 if _compact else 12, Art.HEADER_DETAIL, true, false, raster)
@@ -1087,13 +1150,17 @@ func _paint_footer() -> void:
 		var button: Button = _targets[key]
 		var box := _footer_button_rect(button)
 		var glow := 0.0
-		if i == 2 and not _reduced:
-			if _auto_read_elapsed >= 0.0:
+		if i == 2:
+			if not _reduced and _auto_read_elapsed >= 0.0:
 				glow = 0.75 * sin(PI * clampf(_auto_read_elapsed / AUTO_READ_WAIT, 0, 1))
-			elif _read_reminder_flash > 0.0:
-				glow = 0.85 * sin(PI * _read_reminder_flash / 0.46)
+			elif _onboarding.read_highlight():
+				glow = 0.90
+			elif _report.get("ok", false) and _auto_read_elapsed < 0.0:
+				glow = 0.65
 		_art.tool(_footer_layer, "提示" if key == "Hint" else str(button.accessibility_name), i, box, button.is_pressed(),
 			i == 0 and attempt.history.is_empty(), glow, i != 1)
+		if i == 2 and _onboarding.read_highlight():
+			Dialog.rounded(_footer_layer, box.grow(-0.5), Color("#e7b96d", 0.10), Color("#f0c775", 0.96), 10, true)
 	_gesture_lamp_canvas.queue_redraw()
 
 
@@ -1160,6 +1227,7 @@ func _paint_paper() -> void:
 	for id in _gesture_suspects:
 		if attempt.state.poses.has(id):
 			_paint_preview(canvas, paper_rect(id).grow(1), false)
+	_onboarding.paint_marks(canvas, self)
 	canvas.draw_set_transform(Vector2.ZERO)
 
 
@@ -1279,12 +1347,6 @@ func _mark_contact(canvas: CanvasItem, at: Vector2, backed := true) -> void:
 func _paint_diag(canvas: CanvasItem, shift: Vector2) -> void:
 	for contact in _diagnostic.get("contacts", []):
 		_mark_contact(canvas, _point_on_contact(contact))
-	if _diagnostic.is_empty() and _side_conflict and not _side_id.is_empty():
-		for edge in _edges:
-			if _side_id in [edge.a, edge.b] and not edge.ok:
-				for contact in edge.contacts:
-					if edge.contacts.size() != 2 or not contact.match:
-						_mark_contact(canvas, _point_on_contact(contact))
 	if _diagnostic.get("kind") == &"groups":
 		var count := 0
 		for group in _diagnostic.report.groups:
@@ -1332,17 +1394,19 @@ func _paint_tray() -> void:
 func _paint_page_faces() -> void:
 	var cards := []
 	var label_band := 12.0 if _compact else 16.0
+	var card_tint := _tray_card_tint()
+	var ink_tint := Color(Art.INK, card_tint.a)
 	for id: String in _page_face_ids:
 		var box := _tray_card_rects[id]
 		var turn := int(attempt.state.turns[id])
 		cards.append({"center": box.get_center() - Vector2(0, _tray_content.position.y),
 			"extent": box.size, "cols": int(_shape_dimensions(turn).x),
-			"cells": attempt.shape(id, turn), "bottom_pad": label_band})
+			"cells": attempt.shape(id, turn), "bottom_pad": label_band, "tint": card_tint})
 	_art.card_group(_tray_page_faces, cards)
 	for id: String in _page_face_ids:
 		var box := _tray_card_rects[id]
 		var at := Vector2(box.get_center().x, box.end.y - _tray_content.position.y - (7.4 if _compact else 9.3))
-		_art.card_number(_tray_page_faces, id, at, 10 if _compact else 12)
+		_art.card_number(_tray_page_faces, id, at, 10 if _compact else 12, ink_tint)
 
 
 func _draw_tray_card(canvas: CanvasItem, id: String, box: Rect2, shift: Vector2, moving: bool) -> void:
@@ -1378,9 +1442,11 @@ func _draw_tray_card(canvas: CanvasItem, id: String, box: Rect2, shift: Vector2,
 			var cell := glyph_box.size / _shape_dimensions(pose)
 			var first_ink_top := glyph_box.position.y + (cell.y - _art.symbol_size(cell)) * 0.5
 			top_padding = maxf(0, turn_tab.end.y + 1.2 - first_ink_top) / (1.0 - 0.5 / rows)
+	var card_tint := Color.WHITE if moving or selected == id else _tray_card_tint()
 	_art.card(canvas, center, extent, int(_shape_dimensions(pose).x), attempt.shape(id, pose),
-		Color.WHITE, angle, scale, shift, 0.0 if moving else label_band, top_padding)
-	_art.card_number(canvas, id, Vector2(box.get_center().x, label_y), 10 if _compact else 12, Art.INK, shift)
+		card_tint, angle, scale, shift, 0.0 if moving else label_band, top_padding)
+	_art.card_number(canvas, id, Vector2(box.get_center().x, label_y), 10 if _compact else 12,
+		Color(Art.INK, card_tint.a), shift)
 	if selected == id and not moving:
 		Dialog.rounded(canvas, box.grow(0.5), Color.TRANSPARENT, Art.TEAL, 4)
 
@@ -1390,13 +1456,14 @@ func _draw_peek(canvas: CanvasItem, id: String, data: Dictionary, shift: Vector2
 	var visible: Rect2 = data.clip.intersection(_tray_content)
 	if not visible.has_area():
 		return
+	var card_tint := _tray_card_tint()
 	canvas.draw_set_transform(shift)
-	canvas.draw_rect(visible, Color("#ead5ad"))
+	canvas.draw_rect(visible, Color("#ead5ad", card_tint.a))
 	var texture := _art.image("signal_card_face")
 	if texture != null:
 		var tex_size := texture.get_size()
 		canvas.draw_texture_rect_region(texture, visible,
-			Rect2((visible.position - box.position) / box.size * tex_size, visible.size / box.size * tex_size))
+			Rect2((visible.position - box.position) / box.size * tex_size, visible.size / box.size * tex_size), card_tint)
 	var turns := int(attempt.state.turns[id])
 	var symbols := _art.symbol_area(box, 12.0 if _compact else 16.0)
 	var cell := symbols.size / _shape_dimensions(turns)
@@ -1410,7 +1477,7 @@ func _draw_peek(canvas: CanvasItem, id: String, data: Dictionary, shift: Vector2
 			var source := _art.symbol_source(int(shape.v), Vector2(48, 48))
 			var source_position := source.position + (painted.position - bounds.position) / bounds.size * source.size
 			var source_size := painted.size / bounds.size * source.size
-			canvas.draw_texture_rect_region(symbol, painted, Rect2(source_position, source_size))
+			canvas.draw_texture_rect_region(symbol, painted, Rect2(source_position, source_size), card_tint)
 
 
 func _paint_front() -> void:
@@ -1428,9 +1495,10 @@ func _paint_front() -> void:
 		plate.position.y += (1 - tab_reveal) * 3
 		_art.turn(_front, plate, _pressed_turn, tab_reveal)
 	_paint_local_feedback()
+	_onboarding.paint(_front, self)
 	if _locate.visible:
 		Dialog.title_plate(_front, _locate.get_rect().get_center(), Vector2(85, 25))
-		_art.ink(_front, "定位问题", _locate.get_rect().get_center(), 11, Art.CREAM)
+		_art.ink(_front, _locate.accessibility_name, _locate.get_rect().get_center(), 11, Art.CREAM)
 	if _gesture == &"drag":
 		var turn := int(attempt.state.turns[_grab_id])
 		var extent := _shape_dimensions(turn) * _cell()
@@ -1453,32 +1521,23 @@ func _paint_front() -> void:
 
 
 func _paint_local_feedback() -> void:
-	if not _status_copy.is_empty():
-		var gap := (46 if _compact else 58) if _status_copy == Attempt.HINT_SAVE_RETRY else 40
-		var box := Rect2(footer.get_center().x - 76, tray.position.y - gap, 152, 21)
-		_art.paper(_front, box)
-		_art.ink(_front, _status_copy, box.get_center(), 10)
-	elif not _side_id.is_empty() and attempt.state.poses.has(_side_id) and _gesture != &"drag":
-		var card := paper_rect(_side_id)
-		if not paper.intersects(card):
-			return
-		if not _side_conflict and _paper_window.get_rect().encloses(card.grow(1)):
-			_paint_preview(_front, card.grow(1), false)
-		var width := 145.0
-		var center := card.get_center()
-		var space := Rect2(paper.position + Vector2(3, 3), paper.size - Vector2(6, 22))
-		var anchors := [Vector2(card.end.x + 8, center.y - 11), Vector2(card.position.x - width - 8, center.y - 11),
-			Vector2(center.x - width * 0.5, card.position.y - 29), Vector2(center.x - width * 0.5, card.end.y + 7)]
-		for at in anchors:
-			var box := Rect2(at, Vector2(width, 22))
-			if space.encloses(box) and not _has_card_at(box):
-				_art.paper(_front, box)
-				_art.ink(_front, _side_copy, box.get_center(), 8.5 if _compact else 10)
-				return
-	elif not _diagnostic.is_empty() and _reading == &"" and _gesture != &"drag":
-		var box := Rect2(paper.get_center().x - 85, paper.position.y + 6, 170, 22)
+	if not _diagnostic.is_empty() and _reading == &"" and _gesture != &"drag":
+		var box := _diagnostic_rect(_diagnostic.message)
 		_art.paper(_front, box)
 		_art.ink(_front, str(_diagnostic.message), box.get_center(), 10)
+
+
+func _diagnostic_rect(message: String) -> Rect2:
+	var center := Rect2(paper.get_center().x - 85, paper.position.y + 6, 170, 22)
+	# Keep the first row and group numbers visible when checking seven cards.
+	if (_raised_title or _locate.visible) and _has_card_at(center.grow(6)):
+		var width := ceilf(_art.ink_width(message, 10, _art.text_raster(_front))) + 20
+		for y in [center.position.y, paper.end.y - 48]:
+			for x in [paper.end.x - width - 10, paper.position.x + 10]:
+				var side := Rect2(x, y, width, center.size.y)
+				if paper.encloses(side) and not _has_card_at(side.grow(6)):
+					return side
+	return center
 
 
 func _has_card_at(box: Rect2) -> bool:
@@ -1486,17 +1545,6 @@ func _has_card_at(box: Rect2) -> bool:
 		if box.intersects(paper_rect(id)):
 			return true
 	return false
-
-
-func _tutorial_action() -> Dictionary:
-	if attempt == null:
-		return {}
-	var actions: Array = attempt.level.get("hintActions", [])
-	return actions[0].duplicate(true) if not actions.is_empty() and actions[0].get("type") == "place" else {}
-
-
-func _tutorial_target() -> bool:
-	return _tutorial_ready and attempt != null and attempt.level.id == "signal:01" and attempt.tutorial_step == 0 and not attempt.started and attempt._same_board(attempt.state, attempt._initial()) and not _tutorial_action().is_empty()
 
 
 func _paint_read() -> void:
@@ -1803,7 +1851,7 @@ func _paint_handoff_tag() -> void:
 	var ink := smoothstep(0.20, 0.32, t) * (1.0 - smoothstep(0.70, 0.75, t))
 	var number := str(_handoff.target.level.id).get_slice(":", 1).to_int()
 	_art.ink(_handoff_tag, "第 %d 关" % number, box.get_center() + Vector2(0, -15), 15 if _compact else 17, Color(Art.TEAL, ink), true, true)
-	var title := str(_handoff.target.level.title)
+	var title := _display_title(_handoff.target.level)
 	var font_size := 17 if _compact else 20
 	while font_size > 10 and _art.ink_width(title, font_size, _art.text_raster(_handoff_tag), true) > box.size.x - 24:
 		font_size -= 1

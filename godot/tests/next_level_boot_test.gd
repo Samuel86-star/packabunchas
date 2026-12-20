@@ -28,6 +28,9 @@ func primary(board: Control, station: String) -> Button:
 		return board._targets[&"Return"]
 	if station == "signal":
 		return board._letter
+	if station == "chart" and board.next_level() == 0:
+		check(not board.target("Return").visible, "Route-origin J30 has no duplicate bottom exit")
+		return board.target("Back")
 	return board.target("Return")
 
 

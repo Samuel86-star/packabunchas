@@ -30,12 +30,14 @@ func _run() -> void:
 		view.add_child(route)
 		_check(route.load_route() and route._levels.size() == 30, "Render the full thirty-berth catalog")
 		route.fit(Rect2(Vector2.ZERO, dimensions), 1.0)
+		route.set_progress(PackedInt32Array(range(1, 11)), 11)
+		route.focus_current()
 		route.set_active(true)
 		if not baseline:
 			_check(route._rail_sprites != null and route._rail_sprites.get_size() == Vector2(332, 2192), "Load both rail states across eight baked rows")
-			_check(not route.is_processing(), "Steady route must not run ambient _process")
-			_check(not route.get_node("FocusMotion").is_playing() and not route.get_node("BerthMotion").is_playing(),
-				"Steady route must not schedule looping lighting redraws")
+		_check(route.is_processing() and route._focus_motion.is_playing() and route._berth_motion.is_playing()
+			and not route.wechat_has_motion(), "Idle dock details and lighting run without interaction pacing")
+		await _check_focus(view, route, output)
 		route.set_active(false)
 		route.set_progress(PackedInt32Array(range(1, route._levels.size() + 1)), 0)
 		for id in [1, 12, 15, 22, 30]:
@@ -84,6 +86,26 @@ func _run() -> void:
 		printerr("FAIL: ", failure)
 	print("PASS: Packing route render checks" if _failures.is_empty() else "FAIL: Packing route render checks")
 	quit(0 if _failures.is_empty() else 1)
+
+
+func _check_focus(view: SubViewport, route: Control, output: String) -> void:
+	# Freeze the dock so that only the guide can change the sampled pixels.
+	route.set_process(false)
+	route._berth_motion.pause()
+	route._focus_motion.pause()
+	route._focus_motion.seek(0.0, true)
+	await _capture(view, route, output, "p11-quiet")
+	var before := view.get_texture().get_image()
+	# 59% through the sweep puts the guide halfway along P11–P12.
+	route._focus_motion.seek(1.1644, true)
+	await _capture(view, route, output, "p11-focus")
+	var after := view.get_texture().get_image()
+	var badge: Vector2 = route.level_center(11)
+	var rail: Vector2 = badge.lerp(route.level_center(12), 0.5)
+	for center: Vector2 in [badge, badge + Vector2(0, 40), rail]:
+		var area := Rect2i(Vector2i(center) - Vector2i(6, 4), Vector2i(12, 8))
+		_check(before.get_region(area).get_data() != after.get_region(area).get_data(),
+			"Visible sweep missing at %s in %s" % [center, view.size])
 
 
 func _capture(view: SubViewport, route: Control, output: String, state: String) -> int:

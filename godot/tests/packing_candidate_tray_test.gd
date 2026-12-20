@@ -4,6 +4,7 @@ const Board = preload("res://scenes/packing/packing_board.tscn")
 const Attempt = preload("res://scenes/packing/packing_attempt.gd")
 const Art = preload("res://scenes/packing/packing_board_art.gd")
 const Support = preload("res://tests/packing_test_support.gd")
+const AudioTest = preload("res://tests/audio_test_support.gd")
 const InputTest = preload("res://tests/home_interaction_test.gd")
 var failures: Array[String] = []
 var records: Array = []
@@ -45,12 +46,20 @@ func audit(label: String) -> void:
 		check(not Art.pocket_plaque_bounds(board._pocket).grow(6*board._unit).intersects(ring),label+": page ring clears plaque")
 	var bodies := []
 	var slot_centers: Array[float] = []
+	var plaque := Art.pocket_plaque_bounds(board._pocket)
+	var row_center: float = (plaque.end.y + paper.end.y) * 0.5 + board._unit
 	for i in board._pocket_ids:
 		if board.attempt.poses[i].x >= 0: continue
 		var body: Rect2 = board.piece_bounds(i)
-		check(absf(body.get_center().y-paper.get_center().y)<0.01,label+": silhouette centered")
-		var silhouette_cap: float = (48.0 if compact else 56.0)*board._unit
-		check(maxf(body.size.x,body.size.y)<=silhouette_cap+0.01,label+": partner stays inside the scaled silhouette cap")
+		check(absf(body.get_center().y-row_center)<0.01,label+": common row between knob and instruction")
+		var extent: Vector2 = board._piece_extent(i)
+		var cell: float = body.size.x / extent.x
+		check(is_equal_approx(cell,body.size.y/extent.y),label+": square cells in every orientation")
+		check(body.size.x<=paper.size.x/3-16*board._unit+0.01,label+": three slots clear each other and page peeks")
+		if maxf(extent.x,extent.y) in [2.0,3.0,4.0]:
+			check(maxf(body.size.x,body.size.y)>=60*board._unit-0.01,label+": short and long partners use available paper")
+		if extent.x==3 and extent.y==1:
+			check(cell>=24*board._unit,label+": horizontal strips use the full slot width")
 		bodies.append({"piece":i,"rect":str(body),"size":body.size,"centerY":body.get_center().y})
 		if board._piece_visible(i):
 			slot_centers.append(body.get_center().x)
@@ -73,9 +82,15 @@ func audit(label: String) -> void:
 		var expected_gap: float = reference.gap*factor
 		check(absf(board._pocket.position.y-board._grid.end.y-expected_gap)<=maxf(2*board._unit,expected_gap*0.1),label+": ramp gap stays near the approved proportion")
 	var rotate: Button = board.get_node("Rotate")
-	if board._rotatable(board.selected) and board._piece_visible(board.selected):
-		check(rotate.visible,label+": selected ordinary partner has a rotation target")
+	if board._piece_visible(board.selected) and board.attempt.poses[board.selected].x < 0:
+		var ordinary: bool = not board.attempt.level.pieces[board.selected].get("heavy", false)
+		var formal_p01: bool = int(board.attempt.level.id) == 1 and board.attempt.level == Attempt.CATALOG.data.boards[0]
+		var rotation_expected: bool = ordinary and not formal_p01
+		check(rotate.visible == rotation_expected and rotate.disabled != rotation_expected,label+": ordinary waiting partners retain rotation except signed P01")
 		if rotate.visible:
+			check(rotate.visual_bounds.position.y>=plaque.end.y+3.9*board._unit,label+": disk leaves a gap below plaque")
+			for dot in board._pocket_dots():
+				check(not rotate.visual_bounds.grow(3.5*board._unit).has_point(dot),label+": knob clears page dots")
 			check(rotate.size.x>=44*board._unit-0.0001 and rotate.size.y>=44*board._unit-0.0001,label+": full scaled rotation target")
 			check(not footer.grow(maxf(8,8*board._unit)).intersects(rotate.get_rect()),label+": rotation clears full instruction")
 			check(not board._grid.intersects(rotate.get_rect()),label+": rotation clears board")
@@ -96,6 +111,33 @@ func shot(label: String) -> void:
 	if image:
 		var file := "%s-%d.png"%[label,logical.x] if logical.x<720 else "%s-%dx%d.png"%[label,logical.x,logical.y]
 		image.save_png(output.path_join(file))
+
+func check_strip_rotation() -> void:
+	open(Attempt.new("",5))
+	board.set_reduced_motion(false)
+	board.selected=2
+	board._update_tools()
+	var knob: Button=board.get_node("Rotate")
+	var plaque := Art.pocket_plaque_bounds(board._pocket)
+	for step in 4:
+		var old: Rect2=board.piece_bounds(2)
+		var at: Vector2=knob.visual_bounds.get_center()
+		InputTest.mouse(view,at,true)
+		InputTest.mouse(view,at,false)
+		check(board.attempt.history.size()==step+1,"each strip click commits one turn")
+		var next: Rect2=board.piece_bounds(2)
+		for progress in [0.0,0.25,0.5,0.75,0.95]:
+			board.feedback_progress=progress
+			var disk: Rect2=knob.visual_bounds
+			var extent: Vector2=board._pocket_turn_size(2)
+			var painted:=Transform2D(PI*progress/2,next.get_center())*Rect2(-extent*0.5,extent)
+			if progress==0.0:
+				check(absf(disk.end.y+2*board._unit-old.position.y)<0.01,"knob starts above the previous pose")
+			check(disk.position.y>plaque.end.y and knob.get_rect().encloses(disk),"rotating strip keeps a visible, reachable knob")
+			check(disk.end.y<painted.position.y and painted.end.y<board._pocket_footer().position.y,"turning strip clears knob and footer")
+		board.get_node("FeedbackMotion").advance(1.0)
+		check(absf(knob.visual_bounds.end.y+2*board._unit-next.position.y)<0.01,"knob settles above the new pose")
+
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if not args.is_empty():
@@ -105,6 +147,7 @@ func _run() -> void:
 		view=SubViewport.new();view.size=logical*2;view.size_2d_override=logical
 		view.size_2d_override_stretch=true;view.render_target_update_mode=SubViewport.UPDATE_ALWAYS
 		root.add_child(view);board=Board.instantiate();view.add_child(board)
+		check_strip_rotation()
 		for id in range(1,31):
 			open(Attempt.new("",id))
 			audit("p%02d-opening"%id)
@@ -117,7 +160,8 @@ func _run() -> void:
 		for id in [1,9]:
 			open(Attempt.new("",id));await shot("p%02d-opening"%id)
 			board.selected=board._pocket_ids[1];board._update_tools();await shot("p%02d-selected"%id)
-			board._rotate();board._clear_feedback();await shot("p%02d-rotated"%id)
+			if id != 1: board._rotate()
+			board._clear_feedback();await shot("p%02d-after-rotate-request"%id)
 			board._show_hint();await shot("p%02d-hint"%id)
 		open(Support.legacy(8));await shot("legacy-p08-opening")
 		board.selected=1;board._update_tools();await shot("legacy-p08-selected")
@@ -153,7 +197,7 @@ func _run() -> void:
 		check(board._page==1,"mouse drag turns the same dotted page")
 		await create_timer(0.24).timeout
 		await shot("p09-pointer-page2")
-		view.queue_free();await process_frame
+		check(await AudioTest.free_and_wait(view), "Mixer releases tray rotation audio at " + str(logical))
 	if not output.is_empty():
 		var f=FileAccess.open(output.path_join("measurements.json"),FileAccess.WRITE)
 		f.store_string(JSON.stringify({"host":"Godot 4.7.2 native","safeBottom":34,"states":records,"failures":failures},"  "))

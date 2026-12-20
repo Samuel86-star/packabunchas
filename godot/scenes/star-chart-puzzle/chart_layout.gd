@@ -42,7 +42,6 @@ static func build(view: Vector2, puzzle: Dictionary, safe_bottom := COMPACT_SAFE
 		"menu": Rect2(56, 0, 44, 44) if compact else Rect2(64, 19, 44, 44),
 		"goal": goal,
 		"thumb": Rect2(20, goal.get_center().y - 22, 44, 44) if compact else Rect2(28, goal.get_center().y - 24, 48, 48),
-		"teach_skip": Rect2(208, goal.get_center().y - 22, 44, 44) if compact else Rect2(246, goal.get_center().y - 22, 56, 44),
 		"teach_hide": Rect2(260, goal.get_center().y - 22, 44, 44) if compact else Rect2(310, goal.get_center().y - 22, 52, 44),
 		"replay_restore": Rect2(goal.end.x - 61, goal.get_center().y - 22, 54, 44) if compact else Rect2(goal.end.x - 66, goal.get_center().y - 22, 58, 44),
 		"board": board, "board_outer": board_outer,
@@ -82,7 +81,7 @@ static func dots(layout: Dictionary, count: int) -> PackedVector2Array:
 	return positions
 
 
-static func result(layout: Dictionary) -> Dictionary:
+static func result(layout: Dictionary, min_hit_height: float) -> Dictionary:
 	# Only the settled result uses the signed desk plate. Editing and ceremony
 	# retain their exact cell geometry. A real compact safe inset fits the whole
 	# result uniformly, preserving the painting and lettering aspect ratios.
@@ -99,12 +98,19 @@ static func result(layout: Dictionary) -> Dictionary:
 		"wallpaper": Rect2(320 * .336 - 45.5, 430.5, 91, 23) if compact else Rect2(390 * .336 - 55, 655.5, 110, 29),
 		"postcard": Rect2(320 * .683 - 40, 430.5, 80, 23) if compact else Rect2(390 * .683 - 45, 655.5, 90, 29),
 		"next": Rect2(31, 468, 258, 44) if compact else Rect2(35.5, 711, 319, 57),
-		"exit": Rect2(108, 530, 104, 26) if compact else Rect2(135.5, 796, 119, 31),
 		"back": Rect2(back_center - nav_hit * 0.5, nav_hit),
 		"menu": Rect2(menu_center - nav_hit * 0.5, nav_hit),
 	}
 	for key in result:
 		var box: Rect2 = result[key]
 		result[key] = Rect2(Vector2(layout.view.x * .5, 0) + (box.position - Vector2(layout.view.x * .5, 0)) * k, box.size * k)
+	# On a short safe area the 44px hit surfaces grow beyond their artwork.
+	# Leave a gap below both tags without shrinking the painting or the keys.
+	var primary: Rect2 = result.next
+	var tag: Rect2 = result.postcard
+	var tag_bottom := tag.get_center().y + maxf(tag.size.y, min_hit_height) * .5
+	var top := primary.get_center().y - maxf(primary.size.y, min_hit_height) * .5
+	primary.position.y += maxf(0.0, tag_bottom + 2.0 - top)
+	result.next = primary
 	result["scale"] = k
 	return result

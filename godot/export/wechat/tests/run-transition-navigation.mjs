@@ -23,7 +23,7 @@ function copy(relative, destination = relative) {
 }
 
 function run(args, log) {
-  const result = spawnSync(godotBin, args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+  const result = spawnSync(godotBin, args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, timeout: 90000 });
   const transcript = `${result.stdout || ''}${result.stderr || ''}`;
   writeFileSync(log, transcript);
   process.stdout.write(transcript);
@@ -49,7 +49,7 @@ window/stretch/aspect="expand"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 `);
-  for (const file of ['route_nav_keys.gd', 'touch_target.gd', 'canvas_text.gd', 'paper_dialog.gd']) {
+  for (const file of ['route_nav_keys.gd', 'touch_target.gd', 'canvas_text.gd', 'paper_dialog.gd', 'portrait_layout.gd']) {
     copy(`shared/${file}`);
   }
   copy('export/wechat/source/platform.gd', 'shared/platform.gd');

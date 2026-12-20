@@ -63,7 +63,7 @@ func _run() -> void:
 	check(route.load_route(), "Load current map")
 	var scenarios := [
 		{"name": "old3-clear", "clear": [1, 2, 3], "started": 0, "next": 3, "resume": 0},
-		{"name": "old4-started", "clear": [1, 2, 3], "started": 4, "next": 3, "resume": 3},
+		{"name": "old4-started", "clear": [1, 2, 3], "started": 4, "next": 3, "resume": 0},
 		{"name": "old3-started", "clear": [1, 2], "started": 3, "next": 3, "resume": 4},
 		{"name": "old4-clear", "clear": [1, 2, 4], "started": 0, "next": 4, "resume": 0},
 		{"name": "both-clear", "clear": [1, 2, 3, 4], "started": 0, "next": 5, "resume": 0},
@@ -76,7 +76,7 @@ func _run() -> void:
 		var bytes := FileAccess.get_file_as_bytes(path)
 		var progress := Attempt.read_progress(path)
 		var summary := Journey.scan_station(&"packing", path)
-		check(not summary.damaged and summary.next == scenario.next and summary.active == (scenario.next if scenario.resume == scenario.next else 0),
+		check(not summary.damaged and summary.next == scenario.next and summary.active == 0,
 			"Home scans mapped clear/active state: " + scenario.name)
 		check(progress.resume_id == scenario.resume and progress.cleared.size() == scenario.clear.size(), "Progress uses display IDs: " + scenario.name)
 		route.set_progress(progress.cleared, progress.resume_id)
@@ -90,17 +90,17 @@ func _run() -> void:
 			var a := Attempt.new(path, ORDER.find(identity) + 1)
 			check(a.persisted_clear and a.completion_id == "packing:%02d:legacy-receipt" % identity, "Old first-clear receipt follows source puzzle")
 		check(FileAccess.get_file_as_bytes(path) == bytes, "Reading reordered progress leaves old bytes untouched")
-		if scenario.resume > 0:
-			var state := Attempt.new(path, scenario.resume)
-			var expected := Attempt.new("", scenario.resume)
-			Support.apply(expected, Support.cases()[scenario.resume - 1].witness[0])
-			check(state.started and state.poses == expected.poses and state._cabin_turns == expected._cabin_turns and state.history == expected.history, "Old partial board and undo history follow source puzzle")
-			for step in Support.cases()[scenario.resume - 1].witness.slice(1):
-				check(Support.apply(state, step), "Resume same old puzzle to completion")
+		if scenario.started and scenario.name != "clear-gap":
+			var display := ORDER.find(scenario.started) + 1
+			var state := Attempt.new(path, display)
+			var expected := Attempt.new("", display)
+			check(not state.started and state.poses == expected.poses and state._cabin_turns == expected._cabin_turns and state.history.is_empty(), "Validate old partial board without resuming it")
+			for step in Support.cases()[display - 1].witness:
+				check(Support.apply(state, step), "Play the same old puzzle from the opening")
 			check(state.persisted_clear and state.completion_id.begins_with("packing:%02d:" % scenario.started), "New first-clear uses stable source identity")
 			var receipt := state.completion_id
 			state.restart()
-			check(Attempt.new(path, scenario.resume).completion_id == receipt, "Replay cannot duplicate or move receipt")
+			check(Attempt.new(path, display).completion_id == receipt, "Replay cannot duplicate or move receipt")
 		DirAccess.remove_absolute(path)
 	_undo_resume()
 	route.queue_free()
@@ -126,7 +126,7 @@ func _undo_resume() -> void:
 		var display := ORDER.find(identity) + 1
 		var summary := Journey.scan_station(&"packing", path)
 		var choice: Dictionary = journey.resolve({&"packing": summary}).stations.packing
-		check(choice.kind == ("resume" if display == summary.next else "next") and choice.level == summary.next, "Undo evidence resumes the same puzzle only when it is the map’s current node")
+		check(choice.kind == "next" and choice.level == summary.next, "Old journey evidence cannot resume a partial board")
 		var index_path := folder.path_join("journey-%d.cfg" % identity)
 		var fresh := Journey.new(index_path)
 		check(fresh.record_play(&"packing", display) and Journey.new(index_path).entries.packing.level == identity, "New journey writes stable identity")
@@ -134,7 +134,7 @@ func _undo_resume() -> void:
 		state.restart()
 		var file := ConfigFile.new()
 		file.load(path)
-		check(file.get_value("packing", "resume_id") == identity, "New writes keep stable resume identity")
+		check(file.get_value("packing", "resume_id") == identity, "Restart leaves legacy section bytes intact")
 		DirAccess.remove_absolute(path)
 		DirAccess.remove_absolute(index_path)
 

@@ -32,6 +32,9 @@ func _history_validation(folder: String) -> void:
 		for index in 100:
 			check(a.apply_stroke(stroke.cells, stroke.get("erase", false)).changed and a.restart(), "Valid history C%02d" % id)
 		var record: Dictionary = a._record()
+		record.version = 1
+		record.gesture.version = 1
+		record.history = a.history.duplicate(true)
 		_write(folder.path_join("convoy") + ".c%02d.cfg" % id, record)
 		check(record.history.size() == 200 and a._valid_record(record), "Every capped history still replays C%02d" % id)
 		for index in [0, 1, 198, 199]:
@@ -88,6 +91,24 @@ func _release_boundaries(folder: String) -> void:
 		"Released signed identity survives cold restore")
 	check(not original.is_empty(), "Baseline is a genuine serialized save")
 
+func _memory_only(folder: String) -> void:
+	var base := folder.path_join("unsaved")
+	var a = Attempt.open(base, 6)
+	var events := []
+	a.verified_play_saved.connect(func(): events.append(true))
+	check(a.apply_stroke([[3, 0]], true).changed and a.tracks != a.level.initial, "C06 removes a real starter track")
+	var edited: Dictionary = a.tracks.duplicate()
+	check(a.trial().status == "failure" and not a.finish_trial(), "A failed trial remains local")
+	check(a.restart() and a.undo() and a.tracks == edited, "In-session restart is still a single undoable edit")
+	check(a.undo() and a.tracks == a.level.initial and a.apply_stroke([[3, 0]], true).changed,
+		"Ordinary undo and erase remain available on a fresh level")
+	a.discard_session()
+	check(a.tracks == a.level.initial and not a.undo() and a.last_trial.is_empty()
+		and a.trial_tracks.is_empty() and a._revision == 0 and events.is_empty() and not a.started,
+		"Leaving discards geometry and trial snapshots without updating Home")
+	for suffix in ["", ".confirmed", ".tmp", ".confirmed.tmp"]:
+		check(not FileAccess.file_exists(a._path + suffix), "No save or temporary file for ordinary play: " + suffix)
+
 func _native_lifecycle(folder: String) -> void:
 	var base := folder.path_join("convoy")
 	var bytes := FileAccess.get_file_as_bytes(base + ".c01.cfg")
@@ -119,10 +140,26 @@ func _native_lifecycle(folder: String) -> void:
 		await process_frame
 	check(partial and boot._convoy_attempts.size() == 60 and boot._station_route != null,
 		"Native entry yields between records and publishes a full route")
-	check(boot._open_convoy_board(1), "Open the resumed board")
+	check(boot._open_convoy_board(1), "Open the validated board")
 	var first: RefCounted = boot._convoy_attempts[1]
 	var weak: WeakRef = weakref(first)
-	check(first.history.size() == 200, "Native long history restores intact")
+	check(first.history.is_empty() and not first.undo() and not first.recovered and first.can_release(),
+		"Native entry validates and drops the complete 200-step legacy history")
+	var stroke: Array = Fixtures.audit("convoy", 1).routes[0].cells
+	check(first.apply_stroke(stroke).changed and not first.can_release(), "A live edit stays owned until explicit exit")
+	var layout: Dictionary = first.tracks.duplicate()
+	boot.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	await process_frame
+	boot.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	boot._convoy_board.target("Settings").pressed.emit()
+	check(boot._modal_open, "Settings opens over the active attempt")
+	boot._settings._actions[&"resume"].pressed.emit()
+	check(not boot._modal_open and first.tracks == layout and first.history.size() == 1
+		and boot._convoy_board.attempt == first, "Background and settings preserve this session's edits and undo")
+	boot._return_to_convoy_route({})
+	check(boot._open_convoy_board(1) and boot._convoy_board.attempt.tracks == first.level.initial
+		and not boot._convoy_board.attempt.undo() and FileAccess.get_file_as_bytes(first._path) == bytes,
+		"Returning immediately through the map discards the board without changing the old save")
 	boot._return_to_convoy_route({})
 	first = null
 	boot._close_station_route()
@@ -162,9 +199,12 @@ func _native_lifecycle(folder: String) -> void:
 		check(boot._open_convoy_board(1), "Reopen released board")
 		check(boot._convoy_attempts.size() == 1, "Opening one board does not reconstruct the other 59 histories")
 		var attempt: RefCounted = boot._convoy_attempts[1]
-		check(attempt.history.size() == 200 and attempt.undo() and attempt.save_ok, "Undo survives release and reload")
-		check(attempt.restart() and attempt.save_ok, "Restart returns to capped history")
+		check(attempt.history.is_empty() and not attempt.undo() and attempt.save_ok, "Released boards cannot restore old edits")
+		check(attempt.apply_stroke(stroke).changed and attempt.restart() and attempt.undo()
+			and attempt.tracks == layout, "Fresh edits can restart and undo in this session")
 		boot._return_to_convoy_route({})
+		check(attempt.tracks == attempt.level.initial and attempt.history.is_empty()
+			and FileAccess.get_file_as_bytes(attempt._path) == bytes, "Repeated exit preserves every original byte")
 		boot._close_station_route()
 		check(await _until(func(): return not boot._convoy_release_pending), "Safe return cleanup finishes")
 		await process_frame
@@ -183,6 +223,7 @@ func _run() -> void:
 	var folder := "user://convoy-lifecycle-%d" % OS.get_process_id()
 	DirAccess.make_dir_recursive_absolute(folder)
 	_history_validation(folder)
+	_memory_only(folder)
 	_release_boundaries(folder)
 	await _native_lifecycle(folder)
 	for failure in failures:

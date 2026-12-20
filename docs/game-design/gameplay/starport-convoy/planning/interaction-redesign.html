@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>星港编队 · 交互试稿｜星际拼客</title>
+<title>星港编队 · 低保真交互原型｜星际拼客</title>
 <style>
 :root{--ink:#302e27;--muted:#68665b;--moss:#394e40;--brick:#9e533c;--line:#ccc6b7;--paper:#f9f5e9;--mono:"SFMono-Regular",Consolas,monospace;--serif:"Songti SC","STSong","Noto Serif CJK SC",serif;--sans:"PingFang SC","Microsoft Yahei",system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;background:#f4f1e9;color:var(--ink);font:15px/1.5 var(--sans)}button,select{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #995132;outline-offset:2px}button:disabled{cursor:default}.lab{max-width:1280px;margin:auto;padding:0 36px 48px}.mast{height:64px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #a8a596;gap:16px}.brand{display:flex;align-items:center;gap:12px;font-family:var(--serif);font-weight:bold;letter-spacing:2px}.brand small,.edition,.figmeta{font:11px var(--mono);letter-spacing:.08em;color:var(--muted)}.edition{display:flex;align-items:center;gap:8px}.edition i{width:8px;height:8px;background:var(--brick);border-radius:50%}.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:28px 0 23px}.intro h1{font:700 clamp(34px,4vw,53px)/1.16 var(--serif);letter-spacing:.07em;margin:0}.intro p{margin:7px 0 0;color:var(--muted);font-size:14px}.toggle,.switch button,.actions button,.size-select{border:1px solid #b3ad9c;background:#fcf9ef;border-radius:6px;min-height:44px;padding:7px 13px}.toggle[aria-pressed=true],.switch button[aria-pressed=true]{background:#e3e7da;border-color:#5b7058;color:#304434}.toggle{display:flex;align-items:center;gap:8px;white-space:nowrap}.toggle b{font:18px var(--mono)}.tabs{display:flex;gap:8px;overflow-x:auto;padding:3px 2px 12px;border-bottom:1px solid var(--line)}.tabs button{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:transparent;min-height:44px;min-width:110px;padding:0 14px;white-space:nowrap;border-radius:5px}.tabs button span{font:11px var(--mono);opacity:.72}.tabs button[aria-pressed=true]{background:var(--moss);border-color:var(--moss);color:#fff9e7}
-.spread{display:grid;grid-template-columns:390px 320px minmax(235px,1fr);gap:clamp(20px,3vw,46px);align-items:start;margin:24px 0 0}.sheet{margin:0}.sheet figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px;color:#56584c;font-size:13px}.sheet strong{font:600 17px var(--mono);color:var(--ink)}.phone{position:relative;isolation:isolate;overflow:hidden;width:390px;height:844px;background:#e9e5d6;outline:1px solid #928e80;box-shadow:0 5px 14px #28271b12;--inset:16px;--rim:4px;--cell:50px;--stage-size:calc(7 * var(--cell));--mid:399px;--navtop:22px;--goal:100px;--goalh:90px;--foot:78px;--note-gap:20px;--fbh:56px;--key:48px;--pad:7px;--navin:18px}
-.phone.s{width:320px;height:568px;--inset:4px;--rim:2px;--cell:44px;--mid:280px;--navtop:8px;--goal:56px;--goalh:62px;--foot:35px;--note-gap:6px;--fbh:38px;--key:44px;--pad:2px;--navin:9px}
+.spread{display:grid;grid-template-columns:390px 320px minmax(235px,1fr);gap:clamp(20px,3vw,46px);align-items:start;margin:24px 0 0}.sheet{margin:0}.sheet figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px;color:#56584c;font-size:13px}.sheet strong{font:600 17px var(--mono);color:var(--ink)}.phone{position:relative;isolation:isolate;overflow:hidden;width:390px;height:844px;background:#e9e5d6;outline:1px solid #928e80;box-shadow:0 5px 14px #28271b12;--inset:16px;--rim:4px;--cell:50px;--stage-size:calc(7 * var(--cell));--mid:399px;--navtop:22px;--goal:100px;--goalh:90px;--foot:78px;--note-gap:20px;--fbh:56px;--key:48px;--pad:7px;--navin:16px}
+.phone.s{width:320px;height:568px;--inset:4px;--rim:2px;--cell:44px;--mid:280px;--navtop:18px;--goal:62px;--goalh:56px;--foot:35px;--note-gap:6px;--fbh:28px;--key:44px;--pad:2px;--navin:9px}
 .land{position:absolute;inset:0;z-index:-1;width:inherit;height:inherit;color:#a7a18b;pointer-events:none}.navrow{position:absolute;left:var(--navin);top:var(--navtop);display:flex;gap:8px}.round{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:2px solid #485348;background:#596859;color:#fffae6;outline:1px dashed #ddd3ab;outline-offset:-5px}.round svg{width:22px;height:22px}.capsule{position:absolute;right:12px;top:calc(var(--navtop) + 5px);width:72px;height:31px;border:1px dashed #aca791;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:9px;color:#807d6e;white-space:nowrap;font:13px/1 var(--mono)}
 .goal,.frame,.note,.foot{position:absolute;left:var(--inset);right:var(--inset)}.goal{top:var(--goal);height:var(--goalh);display:grid;grid-template-rows:1fr 1fr;padding:0 12px;background:#f6f0de;border:1px solid #b8a783;border-radius:7px;box-shadow:0 2px 0 #cfc4ab}
 .goal-row{display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap}
@@ -15,48 +15,84 @@
 .frame{top:calc(var(--mid) - var(--stage-size)/2 - var(--rim));padding:var(--rim);border-radius:7px;background:#a18a62;box-shadow:0 2px 0 #8a7656}.order,.budget{display:flex;align-items:center;gap:5px}.order small,.budget small{font-size:12px}.order i{font:14px var(--sans);color:#6a6659}.order .arrival-check{position:absolute;top:-1px;right:0;width:11px;height:11px;border-radius:50%;background:#405943;box-shadow:0 0 0 1px #f6f0de;pointer-events:none}.order .arrival-check::after{content:"";position:absolute;left:2px;top:3px;width:6px;height:3px;border:solid #fff9e7;border-width:0 0 1.7px 1.7px;transform:rotate(-45deg)}.order{gap:2px}.order .partner{gap:0}.order .landed .number{align-self:flex-end}.budget{gap:4px;white-space:nowrap}.budget b{font:600 14px/1.1 var(--sans);font-variant-numeric:tabular-nums}.order small{margin-right:2px}
 .stage{height:var(--stage-size)}
 .grid{display:block;width:var(--stage-size);height:var(--stage-size);touch-action:none;user-select:none;background:#e8e0cc;cursor:crosshair}
-.note{top:calc(var(--mid) + var(--stage-size)/2 + var(--rim) + var(--note-gap));padding:0 8px;height:var(--fbh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#3b453a;text-align:center;pointer-events:none}.note{border:1px solid #bba782;border-radius:5px;background:#f6efdc}.note strong,.note small{display:flex;align-items:center;justify-content:center;font-family:var(--sans);white-space:nowrap}.note strong{font-weight:650;font-size:15px;line-height:1.2}.note small{font-size:13px;line-height:1.23}.s .note strong{font-size:13.5px}.s .note small{font-size:12px}.note.warn{color:#843f30}
-.partner{position:relative;display:inline-flex;align-items:center;gap:1px;flex:none;vertical-align:middle}
-.partner svg{display:block;width:29px;height:31px;flex:none}
-.partner .number{font:700 17px/1 var(--sans)}
-.s .order{gap:1.5px}.s .order small{margin-right:0}
-.s .order .partner svg{width:24px;height:26px}
-.s .order .number{font-size:15px}
-.note .partner{margin-inline:1px}
-.note .partner svg{width:19px;height:21px}
-.note .partner .number{font-size:15px}
-.s .note .partner{margin-inline:0;gap:0}
-.s .note .partner svg{width:16px;height:18px}
-.s .note small .partner svg{width:15px;height:16px}
-.s .note .partner .number{font-size:13px}
-.note.receipt{border-color:#af9d74;color:#3c573f;background:#f5ecda}
-.note.hint{border-color:#b4a071;background:#f6eed9}
-body.measure .note{outline:1px dashed #8a3950;outline-offset:-1px}
-.foot{bottom:var(--foot);height:calc(var(--key) + 2 * var(--pad) + 2px);align-items:center;background:#7c624c;border:1px solid #624c3d;padding:var(--pad);border-radius:8px;display:grid;grid-template-columns:1fr 1fr 1.16fr;gap:8px;box-shadow:0 2px 0 #685540}.key,.panel button{min-width:44px;height:var(--key);background:#f4ead4;border:1px solid #bdac8e;border-radius:5px;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px}.key svg{width:17px;height:17px;flex:none}.key.primary,.panel button.primary{background:#405744;color:#fff9ea;border-color:#425344}.key:disabled{background:#deceb8;color:#685e51;border-color:#bda991}.s .key{font-size:14px}.s .key svg{width:15px}.foot .key.primary{grid-column:3}.foot.single{display:flex;justify-content:center;background:none;border:0;box-shadow:none}.single .key{width:72%;border-radius:24px}.safe{position:absolute;bottom:0;left:0;right:0;height:34px;border-top:1px dashed #8b8d78;display:flex;align-items:center;justify-content:center;color:#616b5a;font:10px var(--mono);letter-spacing:.03em;pointer-events:none;background:#e0e2d444}.mask{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:#39342063}.panel{background:var(--paper);padding:18px;border:2px solid #a48a62;border-radius:9px;width:85%;display:grid;gap:8px}.panel h3,.panel p{margin:0}.panel p{font-size:14px}.panel button{height:44px}
 body.measure .phone button{outline:1px dashed #8a3950;outline-offset:-2px}body.measure .grid{outline:1px dashed #8a3950}.aside{border-top:3px solid var(--moss);padding-top:15px}.aside h2{font:700 26px/1.3 var(--serif);margin:5px 0 9px}.aside p{color:#55574b;line-height:1.75;font-size:14px;margin:0}.section{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.section h3{margin:0 0 9px;font:650 14px var(--sans)}.switch,.actions{display:flex;flex-wrap:wrap;gap:8px}.switch button,.actions button{font-size:13px;padding:6px 11px}.legend{display:grid;gap:7px}.legend div{display:flex;align-items:center;gap:12px;font-size:13px}.legend svg{width:29px;height:23px;overflow:visible}.spec{font:12px/1.8 var(--mono);color:var(--muted)}.size-select{display:none}.sheet .figmeta{font-size:10px}footer{margin-top:28px;border-top:1px solid var(--line);padding-top:12px;color:var(--muted);font-size:12px}
 @media(max-width:1090px){.spread{grid-template-columns:390px 320px;justify-content:center}.aside{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px 32px}.aside .section{margin:0}.lab{padding:0 20px 32px}}
 @media(max-width:770px){.lab{padding:0 12px 24px}.mast{height:48px}.intro{margin:16px 0;align-items:center}.intro h1{font-size:32px}.intro p{font-size:12px}.edition{font-size:10px}.spread{grid-template-columns:1fr;justify-items:center;margin-top:14px;gap:16px}.aside{display:block;justify-self:stretch}.aside .section{margin-top:15px}.size-select{display:block;margin:10px 0}.sheet:not(.mobile-show){display:none}.tabs button{min-width:92px}.figmeta{letter-spacing:0}.sheet{max-width:none}.lab{overflow-x:auto}.intro .toggle{font-size:12px}.brand small{display:none}}
 @media(max-width:410px){.lab{padding-inline:0}.mast,.intro,.aside,footer{margin-inline:10px}.tabs,.size-select{margin-inline:6px}.sheet figcaption{padding:0 4px}}
+.tabs{flex-wrap:wrap}.tabs button{min-width:auto}
+#variants,.tools{margin:12px 0}.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px}
+a{color:#3a604f}.tools label{cursor:pointer}.tools input{accent-color:var(--moss)}
+.phone{--tray:702px;--guide:598px;touch-action:none;user-select:none}
+.phone.s{--tray:483px;--guide:442px;--navin:16px}
+.navrow{gap:6px}.round{border:4px solid #e9e5d6;outline-offset:-7px}
+.goal{background:linear-gradient(#445c51 50%,#f6f0de 50%)}.goal-row:first-child,.goalname svg{color:#fffae8}
+.goal h2{letter-spacing:0;font-size:18px}.s .goal h2{font-size:15px}.s .goalname svg{width:19px;height:19px}.s .counter b{font-size:15px}.goalname{gap:4px}
+.order svg{width:37px;height:37px}.s .order svg{width:25px;height:25px}.s .order .expected svg{width:23px;height:23px}.s .order small,.s .budget{font-size:11px}
+.order span{position:relative;display:flex}.expected{background:#efcc7a;border:1px solid #97672f;border-radius:5px}
+.frame{display:grid;place-items:center;background:#d6cdb7;border:var(--rim) solid #987d51;padding:0;height:calc(var(--stage-size) + 2 * var(--rim))}
+.grid{background:#f3eedc;overflow:visible}.grid:focus-visible{outline-offset:0}
+.note{top:var(--guide);height:var(--fbh);background:#fcf4df;border:1px solid #af9871;border-radius:5px;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:15px;line-height:1.22;white-space:nowrap}
+.note small{font-size:13px}.s .note{font-size:13px;line-height:13px;border:none;box-shadow:inset 0 0 0 1px #af9871}.s .note small{font-size:11px;line-height:12px}.s .note span{line-height:13px}
+.note.warn{color:#903c29;border-color:#ac543a}.short{background:#963e30;color:#fff;padding:1px 4px}
+.note.closing{padding-right:52px}.note.closing button{position:absolute;right:0;width:56px;height:44px;border:none;background:none;font-size:12px;text-decoration:underline}
+.foot{top:var(--tray);height:64px;background:#604e41;outline:1px dashed #c6ad8d;outline-offset:-3px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:center;padding:0 8px;border-radius:8px}
+.s .foot{height:50px;padding:0 4px}
+.foot button{position:relative;border-radius:10px;height:var(--key);display:flex;align-items:center;justify-content:center;gap:4px;font-size:16px;padding:0;color:#fff9e6;background:#816953;border:1px dashed #d8c3a8;white-space:nowrap}
+.s .foot button{font-size:15px}.foot button:disabled{opacity:.52}
+.foot button:last-child{background:#34584f;border:2px solid #c59f61;border-radius:18px}
+.foot svg{width:17px;height:17px}.s .foot svg{width:15px;height:15px}
+.foot .lamp{display:flex;align-items:center;gap:5px;transform:translate(-8px,5px)}
+.lamp b,.lamp i{position:absolute;left:calc(100% + 1px);top:-10px;width:19px;height:19px;border:1px solid #a88343;border-radius:50%;background:#ebca85;font:700 13px/17px system-ui;color:#564326}
+.lamp .claim,.lamp i{background:#234645;color:#fff3cf;border:2px solid #e3bc72;line-height:15px}.lamp i svg{width:12px;height:13px}
+.lamp.dim svg{opacity:.48}.tag,.callout{position:absolute;border:1px solid #a88755;background:#fff0cb;color:#513e2f;border-radius:7px;font:12px/17px var(--sans);padding:0 4px;right:0;top:calc(50% - 25px)}
+.tag:after,.launch:after{content:"";position:absolute;bottom:-4px;right:21%;width:6px;height:6px;transform:rotate(45deg);border:solid #a88755;border-width:0 1px 1px 0;background:inherit}
+.foot .receipt{grid-column:1/-1;justify-self:center;width:244px}.s .foot .receipt{width:214px}
+.callout{pointer-events:none;right:auto;top:auto;display:grid;place-items:center;height:32px;font-size:15px;white-space:nowrap;box-shadow:0 2px 1px #52310e21}
+.s .callout{font-size:14px}.track{width:214px;left:calc(50% + var(--cell)/2 - 107px);top:calc(var(--mid) - 2.75 * var(--cell) - 16px)}
+.car{width:234px;top:calc(var(--mid) - 2 * var(--cell) - 42px);animation:explain 1.8s linear}
+.launch{width:166px;right:calc(var(--inset) + 3px);top:calc(var(--tray) - 41px)}.launch:after{right:34%}
+.foot .lit{outline:2px solid #ffe5a1}.hand{pointer-events:none;position:absolute;width:35px;height:40px;filter:drop-shadow(0 1px 1px #66412042)}
+.hand.press{right:8px;top:calc(var(--tray) + 41px);transform:scale(.8);animation:press 2.2s infinite}
+.s .hand.press{top:calc(var(--tray) + 31px);right:0;width:25px;height:30px}
+.coach{animation:appear .22s ease}.tracing{animation:trace 2s infinite}.cover{position:absolute;inset:0;background:#302b2459;display:grid;place-items:center}
+.dialog{width:268px;background:#fbf4e1;text-align:center;padding:18px;border:2px solid #a88356;border-radius:12px}
+.dialog p{font-size:14px}.dialog button{min-height:44px;margin:4px;border:1px solid #a9906f;background:#eee3cd;border-radius:7px}
+@keyframes appear{from{opacity:0}}@keyframes explain{80%{opacity:1}100%{opacity:0}}
+@keyframes trace{0%{opacity:0}8%,18%{opacity:1;transform:translateX(0)}65%{transform:translateX(-1px);opacity:1}81%,100%{transform:translateX(-1px);opacity:0}}
+@keyframes press{0%,60%,100%{opacity:0}15%,43%{opacity:1}}
+.reduced .coach,.reduced .press{animation:none}.reduced .tracing{animation:none;transform:translateX(-1px)}
+.phone button:not(:disabled):active{filter:brightness(.82)}
+.measure .phone:after{position:absolute;bottom:0;left:0;right:0;height:34px;content:'底部预留 ≥ 34 px';text-align:center;font:11px/34px var(--mono);border-top:1px dashed #aa8c73;pointer-events:none}
+@media(max-width:790px){.lab{padding:0 0 24px}.tools,#variants{padding:0 8px}.tabs{gap:4px}.tabs button{padding:0 7px;min-width:0;font-size:13px}.tabs button span{display:none}.spread{grid-template-columns:1fr;justify-items:center}.aside{grid-column:1;display:block;max-width:360px}.sheet:not(.mobile-show){display:none}.edition{letter-spacing:0}}
+@media(max-width:389px){#small{display:block}#large,.size-select{display:none}.intro h1{font-size:26px}.toggle{padding:5px}.intro{gap:4px}.aside{max-width:300px}}
+#leave{display:none}
+body.solo .lab>:not(.spread),body.solo figcaption,body.solo aside,body.solo .sheet:not(.mobile-show){display:none}
+body.solo .spread{position:relative;margin:0;display:flex;justify-content:center}
+body.solo .capsule{display:none}
+body.solo #leave{display:flex;position:absolute;top:22px;left:auto;right:calc(50% - 183px);transform:none;z-index:1;justify-content:center;width:72px;min-height:44px;padding:0;font-size:12px;background:transparent;border:1px dashed #aca791;border-radius:22px}
+body.solo .spread:has(#small.mobile-show) #leave{top:18px;right:calc(50% - 148px)}
 
-.phone button:active:not(:disabled){box-shadow:inset 0 2px 3px #3c302943;filter:brightness(.95)}
-.size-tools{display:none}
-@media(max-width:770px){.size-tools{display:flex;align-items:center;gap:8px;margin-inline:6px}.size-tools .size-select{margin-inline:0}}
-body.solo .lab{padding:0;max-width:none}
-body.solo .mast,body.solo .intro,body.solo .tabs,body.solo .size-tools,body.solo figcaption,body.solo aside,body.solo footer,body.solo .sheet:not(.mobile-show){display:none}
-body.solo .spread{display:grid;grid-template-columns:auto;justify-content:center;justify-items:center;margin:0}
-body.solo .sheet{display:block}
 </style></head><body><main class="lab">
-<header class="mast"><div class="brand"><svg width="34" height="31" viewBox="0 0 34 31" fill="none" stroke="#475944" stroke-width="1.7"><path d="M2 25h30M5 22V9l12-6 12 6v13M10 21v-7a7 7 0 0 1 14 0v7M12 26l-3 4m13-4 3 4M4 11h5m17 0h4"/><circle cx="17" cy="9" r="1" fill="#9a683b"/></svg>星际拼客 <small>／ 玩法设计</small></div><div class="edition"><i></i>交互低保真 · 离线试稿</div></header>
-<div class="intro"><div><h1>星港编队</h1><p>在盘面铺轨，在同一个汇口读懂先后。</p></div><button class="toggle" id="measure" aria-pressed="false"><b aria-hidden="true">⌗</b> 尺寸标注</button></div>
-<nav class="tabs" aria-label="选择设计状态"></nav><div class="size-tools"><select class="size-select" aria-label="预览尺寸"><option value="b">390 × 844 标准屏</option><option value="s">320 × 568 小屏</option></select><button class="toggle" id="solo">单屏试玩</button></div>
-<div class="spread"><figure class="sheet" id="large"><figcaption><strong>390 × 844</strong><span class="figmeta">标准屏 · 逻辑 px</span></figcaption><div class="phone"></div></figure><figure class="sheet" id="small"><figcaption><strong>320 × 568</strong><span class="figmeta">小屏 · 逻辑 px</span></figcaption><div class="phone s"></div></figure><aside class="aside">
+<header class="mast"><div class="brand"><svg width="34" height="31" viewBox="0 0 34 31" fill="none" stroke="#475944" stroke-width="1.7"><path d="M2 25h30M5 22V9l12-6 12 6v13M10 21v-7a7 7 0 0 1 14 0v7M12 26l-3 4m13-4 3 4M4 11h5m17 0h4"/><circle cx="17" cy="9" r="1" fill="#9a683b"/></svg>星际拼客 <small>／ 玩法设计</small></div><div class="edition"><i></i>低保真交互原型</div></header>
+<div class="intro"><div><h1>星港编队</h1><p>C01–C60 · 正式题选例，非运行截图</p></div><button class="toggle" id="measure" aria-pressed="false"><b aria-hidden="true">⌗</b> 尺寸标注</button></div>
+<nav class="tabs" aria-label="选择设计状态"></nav>
+<div class="switch" id="variants"></div>
+<div class="tools"><select class="size-select" aria-label="预览尺寸"><option value="b">390 × 844</option><option value="s">320 × 568</option></select><button class="toggle" id="restore">还原示例</button><button class="toggle" id="solo">单屏试玩</button><label><input type="checkbox" id="reduce"> 减少动态效果</label></div>
+<div class="spread"><button class="toggle" id="leave">退出单屏</button>
+<figure class="sheet" id="large"><figcaption><strong>390 × 844</strong>标准屏 · 50 px / 格</figcaption><div class="phone"></div></figure>
+<figure class="sheet" id="small"><figcaption><strong>320 × 568</strong>小屏 · 44 px / 格</figcaption><div class="phone s"></div></figure>
+<aside class="aside">
 <div><span class="figmeta" id="folio"></span><h2 id="name"></h2><p id="caption"></p></div>
-<div class="section" id="variants"></div>
-<div class="section"><h3>动手试一试</h3><p id="task"></p><div class="actions" style="margin-top:9px"><button id="restore">还原本页示例</button></div></div>
+<div class="section"><h3>动手试一试</h3><p id="task"></p></div>
 <div class="section"><h3>盘面图例</h3><div class="legend" id="legend"></div></div>
-<div class="section"><h3>尺寸与触区</h3><div class="spec">格尺　标准 50 px ／ 小屏 44 px<br>六态铜框　358 × 358 ／ 312 × 312 px<br>短题四行居中，上下留在框内<br>框下纸签　358 × 65 ／ 312 × 38 px<br>独立按键 ≥ 44 × 44 px，间隔 ≥ 8 px<br>小屏底部 34 px 为系统安全区</div></div>
-</aside></div><footer>题面取自《星港编队》24 题题册。两张图联动显示同一局面。此页使用内联矢量绘制，所有拍数、用轨与归队记录均由当前轨迹计算。</footer></main>
+<div class="section"><h3>手指与触区</h3><p>第二指会取消未提交的笔画和按钮按压，全部抬起才能再操作。点空白可收起提灯正文，按网格可直接划。键盘聚焦网格后用方向键移动，按住 Shift 划轨，回车提交或点格。</p></div>
+<div class="section"><h3>尺寸与避让 · 320 / 390</h3><p class="spec">铜框 312 / 358 px，题面居中。纸签高 28 / 56 px，底板高 50 / 64 px。三键触区高 44 / 48 px，间隔 8 px。底部至少预留 34 px，长屏可上移底板。虚线胶囊示意宿主位置，单屏试玩时可点此退出。左侧导航跟随胶囊中线，触区避开状态栏。短屏安全区不足时单独缩放、下移内容。</p></div>
+</aside></div>
+<footer>低保真交互原型 · 双屏联动，仅示意所选关卡。开场、手势与结算取关键状态，菜单和跨页只示意去向。切换示例会重置本页，不读写游戏存档，不调用分享或广告。<br>
+<a href="../README.md">星港编队现行说明</a>　<a href="../../level-book.html#C01">逐关图册</a>　<a href="../../../shared/onboarding.md#星港编队-c01晨雾里的信">首教时序</a>　<a href="../../../shared/planning/gesture-hints/README.md">提灯规则</a></footer></main>
 <script>
+'use strict';
+// 离线快照。规则取自 godot/source/starport-convoy/model.js，与原生逐拍对照。
 // Grid direction names describe ports on a cell, not the direction of arrival.
 const DIRS = Object.freeze({ N: 1, E: 2, S: 4, W: 8 });
 const directions = [
@@ -79,7 +115,7 @@ const validMask = m => Number.isInteger(m) && m > 0 && m <= 15;
 
 function inspectLevel(level) {
   if (!record(level) || !Number.isSafeInteger(level.w) || !Number.isSafeInteger(level.h) || level.w < 1 || level.h < 1 || !Array.isArray(level.ships) || !level.ships.length || !Array.isArray(level.order) || !record(level.exit) || !inside(level, level.exit.x, level.exit.y)) return failure('invalid', '题面格式无效');
-  if ((level.blocks != null && !Array.isArray(level.blocks)) || (level.fixed != null && !record(level.fixed)) || (level.junctions != null && !record(level.junctions)) || (level.initial != null && !record(level.initial)) || (level.budget != null && (!Number.isSafeInteger(level.budget) || level.budget < 0))) return failure('invalid', '题面格式无效');
+  if ((level.blocks != null && !Array.isArray(level.blocks)) || (level.fixed != null && !record(level.fixed)) || (level.junctions != null && !record(level.junctions)) || (own(level, 'stops') && !record(level.stops)) || (level.initial != null && !record(level.initial)) || (level.budget != null && (!Number.isSafeInteger(level.budget) || level.budget < 0))) return failure('invalid', '题面格式无效');
   const blocks = new Set();
   for (const p of level.blocks || []) {
     if (!Array.isArray(p) || p.length !== 2 || !inside(level, ...p) || blocks.has(cellKey(...p))) return failure('invalid', '障碍位置无效');
@@ -99,6 +135,11 @@ function inspectLevel(level) {
     if (!p || !inside(level, ...p) || blocks.has(k) || sources.has(k) || k === cellKey(level.exit.x, level.exit.y) || !record(j) || !Array.isArray(j.inputs) || j.inputs.length !== 2 || !j.inputs.every(d => own(DIRS, d)) || !own(DIRS, j.output) || new Set([...j.inputs, j.output]).size !== 3) return failure('invalid', '汇口格式无效');
     const mask = [...j.inputs, j.output].reduce((m, d) => m | DIRS[d], 0);
     if (own(fixed, k) && fixed[k] !== mask) return failure('invalid', '固定轨与汇口不一致');
+    Object.defineProperty(fixed, k, { value: mask, writable: true, enumerable: true, configurable: true });
+  }
+  for (const [k, mask] of Object.entries(level.stops || {})) {
+    const p = parseKey(k);
+    if (!p || !inside(level, ...p) || blocks.has(k) || sources.has(k) || k === cellKey(level.exit.x, level.exit.y) || own(level.junctions || {}, k) || ![5, 10].includes(mask) || (own(fixed, k) && fixed[k] !== mask)) return failure('invalid', '停靠台格式无效');
     Object.defineProperty(fixed, k, { value: mask, writable: true, enumerable: true, configurable: true });
   }
   for (const [k, mask] of Object.entries(fixed)) {
@@ -122,7 +163,7 @@ function validateTracks(level, tracks) {
     const max = info.sources.has(k) || k === info.exitKey ? 1 : 2;
     if (ports(mask).length > max) return failure('degree', '轨道端口过多');
   }
-  if (level.budget != null && Object.keys(tracks).length > level.budget) return failure('budget', '轨道条数超过预算');
+  if (level.budget != null && Object.keys(tracks).length > level.budget) return failure('budget', '轨道格数超过预算');
   return { ok: true };
 }
 
@@ -182,18 +223,23 @@ function simulate(level, tracks) {
     const junctions = level.junctions || {}, k = cellKey(x, y);
     return own(junctions, k) ? junctions[k] : null;
   };
-  let boats = level.ships.map(s => ({ id: s.id, x: s.x, y: s.y, arrived: false })).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  const hasStops = Object.keys(level.stops || {}).length > 0;
+  let boats = level.ships.map(s => ({ id: s.id, x: s.x, y: s.y, arrived: false, ...(hasStops ? { wait: 0 } : {}) })).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   let arrivals = [];
   const frames = [{ tick: 0, boats: boats.map(b => ({ ...b })), arrivals: [] }];
   const seen = new Set();
   const fail = (code, message, cells, tick, attempts) => ({ status: 'failure', frames, error: { code, message, cells, tick, ...(attempts ? { attempts } : {}) }, arrivals: [...arrivals], ticks: frames.length - 1 });
   for (let tick = 1; ; tick++) {
-    const state = JSON.stringify([boats.map(b => [b.id, b.x, b.y, b.dir || null, b.arrived]), arrivals]);
+    const state = JSON.stringify([boats.map(b => [b.id, b.x, b.y, b.dir || null, b.arrived, ...(hasStops ? [b.wait] : [])]), arrivals]);
     if (seen.has(state)) return fail('cycle', '当前路线会一直绕行', boats.filter(b => !b.arrived).map(b => [b.x, b.y]), tick);
     seen.add(state);
     const attempts = [], bad = [];
     for (const b of boats) {
       if (b.arrived) continue;
+      if (b.wait) {
+        attempts.push({ id: b.id, from: [b.x, b.y], to: [b.x, b.y], dir: b.dir, wait: true });
+        continue;
+      }
       const mask = maskAt(b.x, b.y), junction = junctionAt(b.x, b.y);
       let outgoing;
       if (!b.dir) outgoing = ports(mask)[0];
@@ -221,220 +267,39 @@ function simulate(level, tracks) {
       const cells = [...new Map([...bad, ...collisions].map(p => [cellKey(...p), p])).values()];
       return fail('broken', '轨道未接通或汇口方向不对', cells, tick, attempts);
     }
-    if (collisions.length) return fail('collision', '小艇在同一时刻相遇', collisions, tick, attempts);
+    if (collisions.length) {
+      const rearEnd = attempts.some(a => a.wait && collisions.some(p => p[0] === a.to[0] && p[1] === a.to[1]));
+      return fail('collision', rearEnd ? '前车停一拍，后车追上啦。' : '小艇在同一时刻相遇', collisions, tick, attempts);
+    }
     const arriving = attempts.filter(a => cellKey(...a.to) === info.exitKey);
     if (arriving.some((a, i) => level.order[arrivals.length + i] !== a.id)) return fail('order', '归队顺序不对', arriving.map(a => a.to), tick, attempts);
     const byId = new Map(attempts.map(a => [a.id, a]));
     boats = boats.map(b => {
       const a = byId.get(b.id);
-      return a ? { id: b.id, x: a.to[0], y: a.to[1], dir: a.dir, arrived: cellKey(...a.to) === info.exitKey } : { ...b };
+      return a ? { id: b.id, x: a.to[0], y: a.to[1], dir: a.dir, arrived: cellKey(...a.to) === info.exitKey, ...(hasStops ? { wait: !a.wait && own(level.stops, cellKey(...a.to)) ? 1 : 0 } : {}) } : { ...b };
     });
     arrivals = [...arrivals, ...arriving.map(a => a.id)];
     frames.push({ tick, boats: boats.map(b => ({ ...b })), arrivals: [...arrivals] });
     if (arrivals.length === boats.length) return { status: 'success', frames, error: null, arrivals, ticks: tick };
   }
 }
-const puzzles = {"2":{"id":2,"title":"让一步再出发","chapter":1,"chapterTitle":"晨光引航","lesson":"直达会抢先，一次小绕行会同拍，再拉开才安全。","brief":"左侧小艇要先归队。上方小艇可以绕一绕再来会合。","w":7,"h":4,"ships":[{"id":"a","color":"#b8d3ac","name":"薄荷弯弯","x":0,"y":2},{"id":"b","color":"#eba58d","name":"珊瑚条条","x":4,"y":0}],"order":["a","b"],"exit":{"x":6,"y":2},"blocks":[],"fixed":{"1,2":10,"2,2":10,"3,2":10,"5,2":10},"junctions":{"4,2":{"inputs":["N","W"],"output":"E"}},"initial":{},"budget":null,"hints":["汇口左边的轨已经定好了。","上方小艇直下会抢先，小弯仍可能同拍。","让上方小艇在顶部横走两格，再从右侧绕回汇口上方。"],"solution":[[[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[6,2]],[[4,0],[5,0],[6,0],[6,1],[5,1],[4,1],[4,2],[5,2],[6,2]]],"counterexamples":[{"name":"直下抢先进队","expect":"order","paths":[[[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[6,2]],[[4,0],[4,1],[4,2],[5,2],[6,2]]],"tick":4,"cell":[6,2]},{"name":"只绕一格仍同时进汇口","expect":"collision","paths":[[[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[6,2]],[[4,0],[5,0],[5,1],[4,1],[4,2],[5,2],[6,2]]],"tick":4,"cell":[4,2]}],"design":{"decision":"给近艇留两次绕行余量","arrivalTicks":[6,8]}},"24":{"id":24,"title":"同一趟星光","chapter":6,"chapterTitle":"星港合流","lesson":"先定共用路线和会合时刻，再检查每个额外弯道值不值得。","brief":"上艇领队，右艇插在中间，下艇收尾。把三艘艇带到下方队列。","w":7,"h":7,"ships":[{"id":"a","color":"#b8d3ac","name":"薄荷弯弯","x":1,"y":5},{"id":"b","color":"#eba58d","name":"珊瑚条条","x":1,"y":1},{"id":"c","color":"#b8a5d0","name":"星云卷卷","x":6,"y":1}],"order":["b","c","a"],"exit":{"x":4,"y":6},"blocks":[[5,1],[5,3],[2,4],[2,6]],"fixed":{"4,5":5},"junctions":{"1,3":{"inputs":["N","S"],"output":"E"},"4,4":{"inputs":["N","E"],"output":"S"}},"initial":{},"budget":17,"hints":["从出口倒着找，两座汇口之间只需要画一条线。","下艇必须比上艇晚，但多绕一层会用掉右艇需要的余量。","上艇直进第一座汇口，下艇只绕左边小弯，右艇绕到第二座汇口右侧。"],"solution":[[[1,5],[0,5],[0,4],[1,4],[1,3],[2,3],[3,3],[4,3],[4,4],[4,5],[4,6]],[[1,1],[1,2],[1,3],[2,3],[3,3],[4,3],[4,4],[4,5],[4,6]],[[6,1],[6,2],[6,3],[6,4],[6,5],[5,5],[5,4],[4,4],[4,5],[4,6]]],"counterexamples":[{"name":"右艇直取东口，没有排在两艇之间","expect":"order","paths":[[[1,5],[0,5],[0,4],[1,4],[1,3],[2,3],[3,3],[4,3],[4,4],[4,5],[4,6]],[[1,1],[1,2],[1,3],[2,3],[3,3],[4,3],[4,4],[4,5],[4,6]],[[6,1],[6,2],[6,3],[6,4],[5,4],[4,4],[4,5],[4,6]]],"tick":7,"cell":[4,6]},{"name":"下艇多绕一层，虽仍能按序却超额","expect":"budget","paths":[[[1,1],[1,2],[1,3],[2,3],[3,3],[4,3],[4,4],[4,5],[4,6]],[[6,1],[6,2],[6,3],[6,4],[6,5],[5,5],[5,4],[4,4],[4,5],[4,6]],[[1,5],[1,6],[0,6],[0,5],[0,4],[1,4],[1,3],[2,3],[3,3],[4,3],[4,4],[4,5],[4,6]]]}],"design":{"decision":"在预算内让第二汇口夹入一艇并保住整队间隔","arrivalTicks":[8,9,10]}}};
-/* Pure presentation helpers. The source model remains the only rules engine.
- * Coordinates in cells/marks are zero-based; human labels are one-based.
- * inferred=false may include a rejected attempt, never a committed extra frame.
- */
-function convoySame(a, b) { return !!a && !!b && a[0] === b[0] && a[1] === b[1]; }
-function convoyUnique(cells) { return [...new Map(cells.map(p => [p.join(','), [...p]])).values()]; }
-function convoyLabel(level, id) {
-  const index = level.ships.findIndex(s => s.id === id);
-  return ['①','②','③','④','⑤','⑥'][index] || id || '小艇';
-}
-function convoyLocation(level, p) {
-  if (convoySame(p, [level.exit.x, level.exit.y])) return '出口';
-  if (level.junctions?.[p.join(',')]) return '汇口';
-  return '这格';
-}
-function convoyRecorded(level, run, id) {
-  const source = level.ships.find(s => s.id === id);
-  const nodes = source ? [{cell:[source.x,source.y],tick:0}] : [];
-  for (const frame of run.frames || []) {
-    const boat = frame.boats.find(b => b.id === id);
-    if (boat && !convoySame(nodes.at(-1)?.cell, [boat.x,boat.y])) nodes.push({cell:[boat.x,boat.y],tick:frame.tick});
-  }
-  return nodes;
-}
-function convoyTrace(level, run, id, attempt) {
-  const nodes = convoyRecorded(level, run, id);
-  if (attempt && !convoySame(nodes.at(-1)?.cell, attempt.to)) nodes.push({cell:[...attempt.to],tick:run.error.tick});
-  return {id,cells:nodes.map(n=>n.cell),ticks:nodes.at(-1)?.tick ?? null,inferred:false};
-}
-function convoySolo(level, tracks, id) {
-  const ship = level.ships.find(s=>s.id === id);
-  if (!ship) return null;
-  // A one-boat replay can prove geometry and timing, but is never an actual
-  // multi-boat continuation: its inferred segment is labeled as such.
-  const run = simulate({...level, ships:[ship], order:[id]}, tracks);
-  return {run,nodes:convoyRecorded(level,run,id)};
-}
-function convoyCollisionPairs(attempts) {
-  const pairs=[];
-  for (let i=0;i<attempts.length;i++) for(let j=i+1;j<attempts.length;j++) {
-    const a=attempts[i], b=attempts[j];
-    if (convoySame(a.to,b.to)) pairs.push({a,b,swap:false});
-    else if (convoySame(a.to,b.from)&&convoySame(b.to,a.from)) pairs.push({a,b,swap:true});
-  }
-  return pairs;
-}
-function diagnose(level, tracks, run) {
-  run = run || simulate(level,tracks);
-  const e=run.error, attempts=e?.attempts || [];
-  const result={title:'大家都到站了。',detail:'每辆车都排对了顺序。',traces:[],marks:[],cells:[]};
-  if (!e) return result;
-  result.code=e.code;
-  result.cells=convoyUnique(e.cells || []);
-  const mark = a=>({id:a.id,from:[...a.from],to:[...a.to]});
-  const pairs=convoyCollisionPairs(attempts);
-  const involved=new Set(pairs.flatMap(p=>[p.a.id,p.b.id]));
-  if (e.code==='collision') {
-    const pair=pairs[0], location=result.cells[0];
-    const who=pair?convoyLabel(level,pair.a.id)+'和'+convoyLabel(level,pair.b.id):'两辆车';
-    const place=location?convoyLocation(level,location):'同一格';
-    result.title=pair?.swap?`第${e.tick}拍，${who}会迎头撞上。`:`第${e.tick}拍，${who}会在${place}撞上。`;
-    result.detail='虚线标出了来路，点轨道就能直接改。';
-    result.marks=attempts.filter(a=>involved.has(a.id)).map(mark);
-    result.traces=attempts.filter(a=>involved.has(a.id)).map(a=>convoyTrace(level,run,a.id,a));
-    return result;
-  }
-  if (e.code==='order') {
-    const expected=level.order[(run.arrivals || []).length];
-    const early=attempts.find(a=>convoySame(a.to,[level.exit.x,level.exit.y]) && a.id!==expected)?.id;
-    result.title=`第${e.tick}拍该${convoyLabel(level,expected)}进站，${convoyLabel(level,early)}却先到了门口。`;
-    const ids=[expected,early].filter(Boolean), solos=ids.map(id=>convoySolo(level,tracks,id));
-    let cut=null;
-    if (solos.length===2 && solos.every(s=>s?.run.status==='success')) {
-      const [a,b]=solos.map(s=>s.nodes); let common=0;
-      while(common<Math.min(a.length,b.length)&&convoySame(a[a.length-1-common].cell,b[b.length-1-common].cell)) common++;
-      if(common) cut=[a.length-common,b.length-common];
-    }
-    if(cut) {
-      result.traces=ids.map((id,i)=>{
-        const nodes=solos[i].nodes.slice(0,cut[i]+1), end=nodes.at(-1);
-        const actual=convoyRecorded(level,run,id).some(n=>n.tick===end.tick && convoySame(n.cell,end.cell));
-        return {id,cells:nodes.map(n=>n.cell),ticks:end.tick,inferred:!actual};
-      });
-      const [a,b]=result.traces;
-      const at=convoyLocation(level,a.cells.at(-1));
-      const arrival=t=>convoyLabel(level,t.id)+(t.inferred?'预计':'')+'第'+t.ticks+'拍到';
-      result.detail=`看${at}，${arrival(b)}，${arrival(a)}。`;
-      // The common suffix is omitted from comparison traces. Ghost attempts
-      // stay separately visible, including the rejected move into the exit.
-    } else {
-      result.traces=ids.map(id=>convoyTrace(level,run,id,attempts.find(a=>a.id===id)));
-      result.detail='沿虚线往回看，两辆车在哪儿走上了同一条路？';
-    }
-    result.marks=attempts.filter(a=>ids.includes(a.id)).map(mark);
-    return result;
-  }
-  if(e.code==='broken') {
-    const bits={N:1,E:2,S:4,W:8}, opposite={N:4,E:8,S:1,W:2};
-    const mask=p=>{
-      const k=p.join(','), j=level.junctions?.[k];
-      return j ? [...j.inputs,j.output].reduce((n,d)=>n|bits[d],0) : (level.fixed?.[k] ?? tracks[k] ?? 0);
-    };
-    const reasons=[];
-    for(const boat of run.frames?.at(-1)?.boats || []) {
-      if(boat.arrived) continue;
-      const a=attempts.find(a=>a.id===boat.id), here=[boat.x,boat.y];
-      if(!a) {
-        involved.add(boat.id);
-        const j=level.junctions?.[here.join(',')];
-        reasons.push(!mask(here)?'车底下还缺一段轨道':boat.dir && !(mask(here)&opposite[boat.dir])?'这段轨道没接上来路':j && boat.dir && !j.inputs.some(d=>bits[d]===opposite[boat.dir])?'这头只能出，换个入口':'前面的轨道到头了');
-        result.marks.push({id:boat.id,to:here});
-        continue;
-      }
-      const p=a.to, j=level.junctions?.[p.join(',')]; let reason='';
-      if(p[0]<0||p[1]<0||p[0]>=level.w||p[1]>=level.h) reason='这条路通到了棋盘外';
-      else if((level.blocks||[]).some(b=>convoySame(b,p))) reason='木箱挡住了去路';
-      else if(j && !j.inputs.some(d=>bits[d]===opposite[a.dir])) reason='这头只能出，换个入口';
-      else if(!mask(p)) reason='前面缺一条轨道';
-      else if(!(mask(p)&opposite[a.dir])) reason='这两格的开口没对上';
-      if(reason) { reasons.push(reason); involved.add(boat.id); }
-    }
-    if(pairs.length) reasons.push('还有两辆车会撞上');
-    result.marks.push(...attempts.filter(a=>involved.has(a.id)).map(mark));
-    result.traces=[...involved].map(id=>convoyTrace(level,run,id,attempts.find(a=>a.id===id)));
-    result.title=`第${e.tick}拍，我们走不过去了。`;
-    const causes=[...new Set(reasons)];
-    result.detail=causes.length?causes.slice(0,2).join('。')+'。':'看看标出来的地方，那里还缺一段轨道。';
-    return result;
-  }
-  if(e.code==='cycle') {
-    result.title=`第${e.tick}拍，我们又绕回来了。`;
-    result.detail='顺着虚线找找，哪段轨道把我们带回了原处？';
-    result.traces=level.ships.filter(s=>!run.frames?.at(-1)?.boats.find(b=>b.id===s.id)?.arrived).map(s=>convoyTrace(level,run,s.id));
-    result.marks=result.cells.map(to=>({to}));
-    return result;
-  }
-  result.title=e.code==='budget'?'要铺的格子比手里的轨道多了。':e.code==='degree'?'这格已经接了两头。':'我们还出发不了。';
-  result.detail=e.code==='budget'?'接一段现成的铜轨，可以省下几条轨道。':e.code==='degree'?'两条路要碰头，可以在铜环那里接上。':'点「撤销」退一笔，再看看轨道。';
-  return result;
-}
-function hintFor(level, tracks, depth, diag=null) {
-  function relationship(detail){
-    let title='看看已经铺好的路。', cells=[];
-    if(diag){
-      title='看看我们在哪儿停下了。';cells=diag.cells;
-      if(diag.code==='collision'){
-        const ids=diag.traces.map(t=>convoyLabel(level,t.id)).join('和');
-        detail=ids+'赶到了一块儿。让一辆多绕几格试试。';
-      }else if(diag.code==='order'){
-        detail=convoyLabel(level,diag.traces.at(-1)?.id)+'先到了。数数它到汇口前走了几格。';
-      }else if(diag.code==='cycle')detail='顺着虚线走一遍，看看哪儿能拐出去。';
-      else detail='看车前面那格，两段轨道的开口对上了吗？';
-    }
-    return {title,detail,cells,available:false};
-  }
-  const result={title:'我们会在哪儿碰头？',detail:'找找棋盘上的铜环，两边的箭头都指向它。',cells:[],available:true};
-  const merges=Object.keys(level.junctions || {}).map(k=>k.split(',').map(Number));
-  if(depth<=1) {
-    result.cells=merges.length?merges:level.ships.map(s=>[s.x,s.y]);
-    if(!merges.length) {result.title='从车底下的轨道看起。';result.detail='顺着开口找找，下一格能往哪儿接？';}
-    return result;
-  }
-  if(depth===2) {
-    result.title=level.order.map((id,i)=>convoyLabel(level,id)+(i===0?'先到':i===level.order.length-1?'最后到':'接着到')).join('，')+'。';
-    result.detail=level.ships.length===1?'看看下一格的开口，和这格对得上吗？':'汇口后面是同一条路。谁到汇口前走得更远？';
-    result.cells=merges;
-    return result;
-  }
-  if(simulate(level,tracks).status==='success') return {...result,title:'路接好了。',detail:'点「试运行」，看看大家能不能按顺序到站。',cells:[]};
-  // Prove an additive completion from this exact board, not from an empty
-  // board. Conflicting user tracks or exhausted budget cause a downgrade.
-  let witness={...tracks};
-  for(const path of level.solution || []) {
-    const edit=applyStroke(level,witness,path);
-    if(!edit.ok) return relationship('先试跑一次，看看我们会在哪儿停下。');
-    witness=edit.tracks;
-  }
-  if(simulate(level,witness).status!=='success') return relationship('数数两条来路，谁会先到汇口？');
-  const paths=level.order.map(id=>{
-    const ship=level.ships.find(s=>s.id===id);
-    return (level.solution || []).find(path=>convoySame(path[0],[ship.x,ship.y]));
-  }).filter(Boolean);
-  for(const path of paths) for(let i=1;i<path.length;i++) {
-    const edge=[path[i-1],path[i]], edit=applyStroke(level,tracks,edge);
-    if(!edit.ok) continue;
-    if(Object.keys(edit.tracks).every(k=>edit.tracks[k]===tracks[k])) continue;
-    // Recheck that the offered single action has the same valid completion.
-    let completion=edit.tracks, valid=true;
-    for(const full of level.solution || []) {
-      const next=applyStroke(level,completion,full);
-      if(!next.ok){valid=false;break;} completion=next.tracks;
-    }
-    if(!valid || simulate(level,completion).status!=='success') continue;
-    const dx=edge[1][0]-edge[0][0],dy=edge[1][1]-edge[0][1];
-    const direction=dx>0?'右':dx<0?'左':dy>0?'下':'上';
-    const ship=level.ships.find(s=>convoySame(edge[0],[s.x,s.y]));
-    return {...result,title:`从${ship?convoyLabel(level,ship.id)+'脚下':'标出的轨道'}往${direction}铺一格。`,detail:'顺着两个小框划过去，松手就好。',cells:edge.map(p=>[...p])};
-  }
-  return relationship('点「试运行」，看看这段轨道把我们带到哪儿。');
-}
+// godot/assets/convoy-play/levels.tres 选例与 godot/tests/fixtures/stage1-convoy.json 反例
+const levels = [
+{"id":1,"title":"晨雾里的信","w":5,"h":4,"ships":[{"id":"b","x":4,"y":0},{"id":"a","x":1,"y":0}],"order":["a","b"],"exit":{"x":4,"y":2},"blocks":[],"fixed":{},"junctions":{"2,2":{"inputs":["W","N"],"output":"E"}},"initial":{"1,0":4,"1,1":5,"1,2":3,"3,2":10,"4,2":8,"4,0":4,"4,1":1},"budget":null,"hintTracks":{"4,0":4,"4,1":9,"3,1":10,"2,1":6,"3,2":10,"4,2":8,"1,0":4,"1,1":5,"1,2":3}},
+{"id":2,"title":"芦苇小港","w":4,"h":5,"ships":[{"id":"a","x":0,"y":2},{"id":"b","x":3,"y":4}],"order":["a","b"],"exit":{"x":3,"y":3},"blocks":[],"fixed":{},"junctions":{"2,3":{"inputs":["W","N"],"output":"E"}},"initial":{"0,2":2,"1,2":8},"budget":null,"hintTracks":{"0,2":2,"1,2":10,"2,2":12,"3,3":8,"3,4":8,"2,4":10,"1,4":3,"1,3":6}},
+{"id":4,"title":"舷窗里的月牙","w":4,"h":4,"ships":[{"id":"a","x":2,"y":0},{"id":"b","x":0,"y":2}],"order":["a","b"],"exit":{"x":3,"y":2},"blocks":[],"fixed":{},"junctions":{"2,2":{"inputs":["W","N"],"output":"E"}},"initial":{},"budget":null,"hintTracks":{"2,0":4,"2,1":5,"3,2":8,"0,2":1,"0,1":6,"1,1":12,"1,2":3}},
+{"id":5,"title":"风里的铃","w":5,"h":4,"ships":[{"id":"a","x":1,"y":0},{"id":"b","x":1,"y":3}],"order":["a","b"],"exit":{"x":4,"y":2},"blocks":[],"fixed":{},"junctions":{"3,2":{"inputs":["W","N"],"output":"E"}},"initial":{},"budget":11,"hintTracks":{"1,0":2,"2,0":10,"3,0":12,"3,1":5,"4,2":8,"1,3":1,"1,2":5,"1,1":6,"2,1":12,"2,2":3}},
+{"id":24,"title":"雨后的铺子","w":6,"h":6,"ships":[{"id":"a","x":2,"y":3},{"id":"b","x":1,"y":4},{"id":"c","x":0,"y":1}],"order":["a","b","c"],"exit":{"x":5,"y":4},"blocks":[],"fixed":{},"junctions":{"3,2":{"inputs":["N","W"],"output":"S"},"3,4":{"inputs":["N","W"],"output":"E"}},"initial":{},"budget":15,"hintTracks":{"2,3":4,"2,4":3,"4,4":10,"5,4":8,"1,4":1,"1,3":5,"1,2":6,"2,2":10,"3,3":5,"0,1":1,"0,0":6,"1,0":10,"2,0":10,"3,0":12,"3,1":5}},
+{"id":43,"title":"雨声停了一下","w":6,"h":7,"ships":[{"id":"a","x":4,"y":5},{"id":"b","x":1,"y":5},{"id":"c","x":4,"y":2}],"order":["b","c","a"],"exit":{"x":2,"y":2},"blocks":[],"fixed":{"3,4":5},"junctions":{"3,3":{"inputs":["E","S"],"output":"W"},"1,2":{"inputs":["N","S"],"output":"E"}},"initial":{"4,5":4,"4,6":3,"5,6":9,"5,5":5,"5,4":4,"1,5":2,"2,5":10,"3,5":9,"4,2":8,"3,2":3,"3,0":4},"budget":19,"stops":{"3,1":5},"hintTracks":{"4,5":4,"4,6":3,"5,6":9,"5,5":5,"5,4":12,"4,4":3,"4,3":12,"2,3":10,"1,3":3,"2,2":8,"1,5":2,"2,5":10,"3,5":9,"4,2":8,"3,2":3,"3,0":12,"2,0":6,"2,1":9,"1,1":6}},
+{"id":49,"title":"榆树下的夜班","w":7,"h":6,"ships":[{"id":"a","x":4,"y":5},{"id":"b","x":1,"y":5},{"id":"c","x":4,"y":2}],"order":["a","b","c"],"exit":{"x":2,"y":2},"blocks":[],"fixed":{"3,4":5},"junctions":{"3,3":{"inputs":["E","S"],"output":"W"},"1,2":{"inputs":["N","S"],"output":"E"}},"initial":{},"budget":20,"stops":{"2,3":10},"hintTracks":{"4,5":8,"3,5":3,"1,3":3,"2,2":8,"1,5":1,"1,4":12,"0,4":3,"0,3":5,"0,2":5,"0,1":5,"0,0":6,"1,0":12,"1,1":5,"4,2":2,"5,2":10,"6,2":12,"6,3":9,"5,3":10,"4,3":10}},
+{"id":60,"title":"舷窗里的一桌饭","w":7,"h":7,"ships":[{"id":"a","x":3,"y":0},{"id":"b","x":0,"y":0},{"id":"c","x":4,"y":1}],"order":["a","c","b"],"exit":{"x":5,"y":5},"blocks":[],"fixed":{"3,3":10},"junctions":{"2,2":{"inputs":["N","W"],"output":"S"},"4,3":{"inputs":["E","W"],"output":"S"},"4,5":{"inputs":["N","W"],"output":"E"}},"initial":{},"budget":18,"stops":{"3,1":10},"hintTracks":{"3,0":2,"4,0":10,"5,0":12,"5,1":5,"5,2":5,"5,3":9,"4,4":5,"5,5":8,"0,0":2,"1,0":12,"1,1":9,"0,1":6,"0,2":3,"1,2":10,"2,3":3,"4,1":8,"2,1":6}}
+];
+const [collision,orderError,rearEnd,overBudget] = [
+[[[2,0],[2,1],[2,2],[3,2]],[[0,2],[1,2],[2,2],[3,2]]],
+[[[2,3],[2,2],[3,2],[3,3],[3,4],[4,4],[5,4]],[[1,4],[2,4],[3,4]],[[0,1],[1,1],[2,1],[3,1],[3,2]]],
+[[[4,5],[4,4],[4,3],[3,3],[2,3],[1,3],[1,2],[2,2]],[[1,5],[2,5],[3,5],[3,4],[3,3],[2,3],[1,3],[1,2],[2,2]],[[4,2],[4,1],[4,0],[3,0],[3,1],[2,1],[2,0],[1,0],[1,1],[1,2],[2,2]]],
+[[[1,0],[2,0],[3,0],[3,1],[3,2],[4,2]],[[1,3],[1,2],[0,2],[0,1],[1,1],[2,1],[2,2],[3,2],[4,2]]]
+];
 const numbers={a:'①',b:'②',c:'③'}, dyes={a:'#a8bc95',b:'#dca58c',c:'#b4a4c7'}, routeInk={a:'#3c6758',b:'#9d4e39',c:'#715781'};
 const svgNS='http://www.w3.org/2000/svg';
 const iconPaths={
@@ -443,12 +308,11 @@ const iconPaths={
  settings:'<path d="m10 3 .6-1h3l.6 2 2 .9 2-.5 1.5 2.5-1.3 1.6.3 2.3 1.6 1.5-1 2.8-2 .3-1.4 1.6v2.1l-2.9.8-1.4-1.6-2.1-.4-1.8 1.1-2.3-1.9.6-2-.9-2-1.9-.8.1-3 2-.6 1.2-1.8-.2-2.1 2.6-1.4 1.7 1Z"/><circle cx="12" cy="11.5" r="3.3"/>',
  station:'<path d="M2 19h20M4 18V8l8-5 8 5v10M8 17v-4a4 4 0 0 1 8 0v4M8 20l-2 2m10-2 2 2"/>',
  undo:'<path d="m9 5-6 5 6 5m-5-5h9a6 6 0 0 1 0 12" transform="translate(0 -2)"/>',
- hint:'<path d="M9 16c0-2-4-3-4-7a7 7 0 1 1 14 0c0 4-4 5-4 7Zm1 4h4"/>',
+ hint:'<path d="M8 6a4 4 0 0 1 8 0M5 6h14M5 19h14M7 6q-4 7 0 13h10q4-6 0-13zM12 19v4"/><path fill="#ebbf70" d="M12 9q-6 8 0 8t0-8"/>',
  play:'<path d="m7 4 12 8-12 8z"/>',pause:'<path d="M8 4v16m8-16v16" stroke-width="3.5"/>',
  step:'<path d="m4 5 10 7-10 7zM18 5v14"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>'
 };
 function icon(name){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+iconPaths[name]+'</svg>'}
-function typeAt(l,p){const k=p.join(',');return l.junctions[k]?'merge':l.fixed[k]?'fixed':l.blocks.some(b=>convoySame(p,b))?'block':'edit'}
 function routeShape(mask,colour){
  const v={N:[.5,0],E:[1,.5],S:[.5,1],W:[0,.5]}, ds=directions.filter(d=>d.bit&mask);
  if(!ds.length)return '';
@@ -475,592 +339,566 @@ function partnerFace(id){
  const ears={a:'M.24.35Q.12.04.27.1L.42.3 M.55.30Q.67.02.76.12L.70.38',b:'M.22.36Q.08.13.24.14Q.32.13.40.28 M.60.27Q.69.10.80.18Q.87.27.77.39',c:'M.27.28Q.27.06.43.17Q.51.02.6.18Q.77.09.77.31'};
  return '<g data-face="'+id+'" stroke="#554d42" stroke-width=".032" stroke-linejoin="round"><path d="'+ears[id]+'" fill="'+dyes[id]+'"/><path d="M.20.43Q.19.26.43.24Q.72.18.80.40Q.87.61.66.65H.32Q.13.61.20.43Z" fill="'+dyes[id]+'"/><g fill="#51463d" stroke="none"><circle cx=".39" cy=".42" r=".036"/><circle cx=".62" cy=".42" r=".036"/></g><path d="M.45.50q.05.055.11-.012" fill="none"/><path d="M.26.52h.065m.35 0h.065" stroke="#b67b6a" stroke-width=".04"/></g>';
 }
-// Small labels keep the number beside the wagon so the wheels and numeral stay legible.
-function boat(id,number=numbers[id]){
+
+function boat(id,number='abc'.indexOf(id)+1){
  const plate=number?'<text x=".5" y=".73" dominant-baseline="central" text-anchor="middle" fill="#332f27" stroke="none" font-size=".32" font-weight="700">'+number+'</text>':'';
  return '<g data-cart="'+id+'" stroke="#554d42" stroke-width=".032" stroke-linejoin="round">'+partnerFace(id)+
    '<circle cx=".31" cy=".82" r=".07" fill="#776d55"/><circle cx=".69" cy=".82" r=".07" fill="#776d55"/>'+
    '<path d="M.12.58Q.49.62.88.58L.80.83Q.50.9.20.83Z" fill="#ebe0bb"/>'+plate+'</g>';
 }
 
-function partnerBadge(level,id,landed=false){
- const ship=level.ships.find(ship=>ship.id===id), label=convoyLabel(level,id);
- const badge=document.createElement('span');
- badge.className=landed?'partner landed':'partner';
- badge.setAttribute('role','img');
- badge.setAttribute('aria-label',label+' '+ship.name+'的小车'+(landed?'，已到站':''));
- badge.style.color=routeInk[id];
- badge.innerHTML='<svg aria-hidden="true" focusable="false" viewBox=".09 .05 .82 .87">'+boat(id,null)+'</svg><span class="number" aria-hidden="true">'+label+'</span>';
- if(landed){
-   const check=document.createElement('span');
-   check.className='arrival-check';check.setAttribute('aria-hidden','true');badge.append(check);
- }
- return badge;
-}
-function renderOrder(container,level,arrivals){
- const key=level.id+'/'+arrivals.join(',');
- if(container.dataset.order===key)return;
- const label=document.createElement('small');label.textContent='归队次序';
- container.replaceChildren(label);
- level.order.forEach((id,index)=>{
-   if(index){const arrow=document.createElement('i');arrow.textContent='→';arrow.setAttribute('aria-hidden','true');container.append(arrow)}
-   container.append(partnerBadge(level,id,arrivals.includes(id)));
- });
- container.dataset.order=key;
-}
-function renderNoteLine(line,level,text){
- const key=level.id+'/'+text;
- if(line.dataset.line===key)return;
- const parts=text.split(/([①②③])/).map(part=>{
-   const ship=level.ships.find(ship=>convoyLabel(level,ship.id)===part);
-   return ship?partnerBadge(level,ship.id):document.createTextNode(part);
- });
- line.replaceChildren(...parts);
- line.dataset.line=key;
-}
 function points(cells){return cells.map(([x,y])=>(x+.5)+','+(y+.5)).join(' ')}
 function ring(p,colour,dash=''){return '<rect x="'+(p[0]+.07)+'" y="'+(p[1]+.07)+'" width=".86" height=".86" rx=".12" fill="none" stroke="'+colour+'" stroke-width=".043" '+(dash?'stroke-dasharray="'+dash+'"':'')+'/>'}
-// Diagnostics use grid coordinates. A leader terminates on a recorded route cell.
-function boxAt(x,y,w,h){return {x:x-w/2,y:y-h/2,w,h}}
-function intersects(a,b){
- return a.x < b.x+b.w && b.x < a.x+a.w && a.y < b.y+b.h && b.y < a.y+a.h;
-}
-function leaderHitsBox(x,y,anchor,box){
- // Test the two box axes, then the axis perpendicular to the leader segment.
- if(Math.max(x,anchor.x)<box.x || Math.min(x,anchor.x)>box.x+box.w ||
-    Math.max(y,anchor.y)<box.y || Math.min(y,anchor.y)>box.y+box.h)return false;
- const dx=anchor.x-x,dy=anchor.y-y;
- const cx=box.x+box.w/2-x,cy=box.y+box.h/2-y;
- return Math.abs(dx*cy-dy*cx)<=(Math.abs(dx)*box.h+Math.abs(dy)*box.w)/2;
-}
-function attemptBadges(l,marks,boats){
- const avoid=boats.filter(b=>!b.arrived).map(b=>boxAt(b.x+.5,b.y+.5,.84,.87));
- avoid.push(boxAt(l.exit.x+.5,l.exit.y+.5,.79,.8));
- for(const [k,j] of Object.entries(l.junctions)){
-   const [x,y]=k.split(',').map(Number);
-   avoid.push(boxAt(x+.5,y+.5,.32,.32));
-   for(const side of [...j.inputs,j.output]){
-     const {dx,dy}=directions.find(d=>d.name===side);
-     avoid.push(boxAt(x+.5+dx*.292,y+.5+dy*.292,.34,.34));
-   }
- }
- const placed=[];
- for(const m of marks){
-   if(!m.from)continue;
-   const dx=m.to[0]-m.from[0],dy=m.to[1]-m.from[1];
-   const tx=m.to[0]+.5,ty=m.to[1]+.5;
-   let best=null;
-   for(const side of [.32,-.32,.43,-.43,.61,-.61,.76,-.76]){
-     for(const back of [.40,.51,.60]){
-       const x=Math.max(.20,Math.min(l.w-.20,tx-back*dx-side*dy));
-       const y=Math.max(.20,Math.min(l.h-.20,ty-back*dy+side*dx));
-       const box=boxAt(x,y,.39,.39);
-       const score=avoid.filter(a=>intersects(box,a)).length*100+Math.abs(side)+Math.abs(back-.48)*.5;
-       if(!best||score<best.score)best={id:m.id,x,y,dx,dy,box,score,edge:[tx-.49*dx,ty-.49*dy]};
-     }
-   }
-   placed.push(best);avoid.push(best.box);
- }
- return placed;
-}
-function timingText(l,diag,t){
- const end=t.cells.at(-1),onExit=convoySame(end,[l.exit.x,l.exit.y]);
- const place=l.junctions[end.join(',')]?'汇口':onExit?'出口':'这格';
- if(diag.code==='collision')return '第'+t.ticks+'拍会进'+place;
- if(t.inferred)return '预计第'+t.ticks+'拍到'+place;
- const mark=diag.marks.find(m=>m.id===t.id);
- const attempted=t.ticks===S.run.error.tick && convoySame(mark?.to,end);
- return '第'+t.ticks+'拍'+(attempted?'会进':'到')+place;
-}
-function timingBubbles(l,diag,badges){
- if(!['order','collision'].includes(diag.code))return '';
- const occupied=[],rail=[];
- const fillCell=(x,y)=>occupied.push(boxAt(x+.5,y+.5,.96,.96));
- for(const [x,y] of l.blocks)fillCell(x,y);
- for(const key of Object.keys(l.junctions))fillCell(...key.split(',').map(Number));
- fillCell(l.exit.x,l.exit.y);
- for(const b of S.run.frames[S.tick].boats)if(!b.arrived)fillCell(b.x,b.y);
- for(const s of l.ships)occupied.push(boxAt(s.x+.325,s.y+.225,.71,.57));
- for(const b of badges)occupied.push(boxAt(b.x,b.y,.42,.42));
- for(const [key,mask] of Object.entries({...l.fixed,...S.tracks})){
-   const [x,y]=key.split(',').map(Number);
-   for(const d of directions)if(mask&d.bit){
-     const box=boxAt(x+.5+d.dx*.25,y+.5+d.dy*.25,.24+Math.abs(d.dx)*.50,.24+Math.abs(d.dy)*.50);
-     // Twice the shared edge midpoint is the same key in either direction of travel.
-     rail.push({...box,edge:[2*x+d.dx,2*y+d.dy].join(',')});
-   }
- }
- const labels=[];let leaders='',plates='';
- for(const t of diag.traces){
-   if(t.ticks==null || !t.cells.length)continue;
-   const routeEdges=new Set();
-   for(let i=1;i<t.cells.length;i++){
-     const [x,y]=t.cells[i],[prevX,prevY]=t.cells[i-1];
-     routeEdges.add([prevX+x,prevY+y].join(','));
-   }
-   const leaderObstacles=[...occupied,...labels,...rail.filter(segment=>!routeEdges.has(segment.edge))];
-   const top=convoyLabel(l,t.id)+' 停在第'+S.tick+'拍',bottom=timingText(l,diag,t);
-   const width=Math.max(1.83,[...bottom].reduce((n,c)=>n+(/[0-9·]/.test(c)?.17:.278),.26)),height=.82;
-   const anchors=t.cells.map(([x,y],i)=>{
-     const before=t.cells[i-1],after=t.cells[i+1];
-     // Prefer a bend on this approach over a shared endpoint or starting flag.
-     const bend=before && after && before[0]!==after[0] && before[1]!==after[1];
-     const endPenalty=t.cells.length>2 && (!before||!after)?4:0;
-     return {x:x+.5,y:y+.5,weight:endPenalty+(bend?0:.38)+Math.abs(i-(t.cells.length-1)/2)*.055};
-   }).filter(a=>inside(l,a.x-.5,a.y-.5));
-   if(!anchors.length)continue;
-   let best=null;
-   // A quarter-cell lattice also permits labels between two occupied track rows.
-   for(let y=height/2+.035;y<=l.h-height/2;y+=.25){
-     for(let x=width/2+.035;x<=l.w-width/2;x+=.25){
-       const box=boxAt(x,y,width+.035,height+.035);
-       const penalty=labels.filter(b=>intersects(box,b)).length*10000+
-          occupied.filter(b=>intersects(box,b)).length*1000+rail.filter(b=>intersects(box,b)).length*100;
-       if(best&&penalty>best.score)continue;
-       for(const a of anchors){
-         const px=Math.min(x+width/2,Math.max(x-width/2,a.x));
-         const py=Math.min(y+height/2,Math.max(y-height/2,a.y));
-         const crossings=leaderObstacles.filter(b=>leaderHitsBox(px,py,a,b)).length;
-         const score=penalty+crossings*80+Math.hypot(x-a.x,y-a.y)+a.weight;
-         if(!best || score<best.score)best={score,box,x,y,a,px,py};
-       }
-     }
-   }
-   const {x,y,box,a,px,py}=best;labels.push(box);
-   const color=routeInk[t.id];
-   leaders+='<path data-anchor="'+(a.x-.5)+','+(a.y-.5)+'" data-trace="'+t.id+'" d="M'+px+' '+py+'L'+a.x+' '+a.y+'" stroke="'+color+'" fill="none" stroke-width=".031"/><circle cx="'+a.x+'" cy="'+a.y+'" r=".056" fill="'+color+'"/>';
-   plates+='<g data-bubble="'+t.id+'" transform="translate('+x+' '+y+')"><rect x="'+(-width/2)+'" y="'+(-height/2)+'" width="'+width+'" height="'+height+'" rx=".11" fill="#fbf5e5" stroke="'+color+'" stroke-width=".027"/><g text-anchor="middle" dominant-baseline="central" fill="'+color+'"><text y="-.18" font-size=".268" font-weight="650">'+top+'</text><text y=".16" font-size=".263">'+bottom+'</text></g></g>';
- }
- return leaders+plates;
-}
-const reviewOverlay=new WeakMap();
-function overlayError(l,diag){
- if(reviewOverlay.has(diag))return reviewOverlay.get(diag);
- let ink='',marks='';
- for(const t of diag.traces)if(t.cells.length>1)ink+='<polyline points="'+points(t.cells)+'" fill="none" stroke="'+routeInk[t.id]+'" stroke-width=".065" stroke-dasharray="'+(t.id==='a'?'.15 .08':'.052 .065')+'" stroke-linecap="round"/>';
- for(const p of diag.cells){
-   const c=[Math.max(0,Math.min(l.w-1,p[0])),Math.max(0,Math.min(l.h-1,p[1]))];ink+=ring(c,'#9a4332','.14 .055');
- }
- const badges=attemptBadges(l,diag.marks,S.run.frames[S.tick].boats);
- for(const b of badges){
-   const color=routeInk[b.id],angle=Math.atan2(b.dy,b.dx)*180/Math.PI;
-   const [ex,ey]=b.edge;
-   marks+='<g transform="translate('+ex+' '+ey+') rotate('+angle+')"><path d="M-.31 0H-.035m-.105-.075L-.025 0l-.115 .075" fill="none" stroke="'+color+'" stroke-width=".051" stroke-linejoin="round"/></g>'+
-     '<path d="M'+ex+' '+ey+'L'+b.x+' '+b.y+'" stroke="'+color+'" stroke-width=".028" stroke-dasharray=".06 .035"/>'+
-     '<g data-attempt="'+b.id+'" transform="translate('+b.x+' '+b.y+')"><circle r=".168" fill="#fff2d9" stroke="'+color+'" stroke-width=".043" stroke-dasharray=".08 .027"/><text y=".005" text-anchor="middle" dominant-baseline="central" font-size=".275" font-weight="700" fill="'+color+'">'+(l.ships.findIndex(s=>s.id===b.id)+1)+'</text></g>';
- }
- const overlay={ink,front:marks+timingBubbles(l,diag,badges)};
- reviewOverlay.set(diag,overlay);
- return overlay;
-}
-function cutMarkers(p,mask,colour){
- let ink='';
- for(const d of directions)if(mask&d.bit){
-   const x=p[0]+.5+d.dx*.39,y=p[1]+.5+d.dy*.39;
-   const path='M'+(x-d.dy*.16)+' '+(y+d.dx*.16)+'l'+(d.dy*.32)+' '+(-d.dx*.32);
-   ink+='<g data-cut-port="'+p.join(',')+'-'+d.name+'"><path d="'+path+'" stroke="#fff5d8" stroke-width=".145" stroke-linecap="round"/><path d="'+path+'" stroke="'+colour+'" stroke-width=".083" stroke-linecap="round"/></g>';
- }
- return ink;
-}
-function boardArt(l){
- let junctions='';
- let ink='<rect width="'+l.w+'" height="'+l.h+'" fill="#f9f3e2"/>';
- for(let y=0;y<l.h;y++)for(let x=0;x<l.w;x++)if((x+y)%2===0)ink+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="#f0ead8"/>';
- for(let x=0;x<=l.w;x++)ink+='<path d="M'+x+' 0v'+l.h+'" stroke="#c5beab" stroke-width=".018"/>';
- for(let y=0;y<=l.h;y++)ink+='<path d="M0 '+y+'h'+l.w+'" stroke="#c5beab" stroke-width=".018"/>';
- for(let y=0;y<l.h;y++)for(let x=0;x<l.w;x++){
-   const k=[x,y].join(','),type=typeAt(l,[x,y]);let art='';
-   if(type==='block')art=crate();else if(type==='merge')art=mergeShape(l.junctions[k]);else if(type==='fixed')art=routeShape(l.fixed[k],'#947048');else if(S.tracks[k])art=routeShape(S.tracks[k],'#5a7888');
-   if(x===l.exit.x && y===l.exit.y)art+=gate();
-   const tile='<g data-tile="'+k+'" transform="translate('+x+' '+y+')">'+art+'</g>';
-   if(type==='merge')junctions+=tile;else ink+=tile;
- }
- if(S.hint){const hint=hintFor(l,S.tracks,S.hint,S.diag);for(const p of hint.cells)ink+=ring(p,'#64734a','.08 .07')}
- const overlay=S.phase==='failed'?overlayError(l,S.diag):null;
- if(overlay)ink+=overlay.ink;
- ink+=junctions;
- const frame=S.run?.frames[S.tick];
- const boats=frame?frame.boats:l.ships;
- if(frame)for(const start of l.ships){
-  if(boats.some(b=>!b.arrived && b.x===start.x && b.y===start.y))continue;
-  ink+='<g transform="translate('+start.x+' '+start.y+')"><path d="M.12.36V.09h.41l-.07.11.07.11H.12" fill="#f5ead1" stroke="'+routeInk[start.id]+'" stroke-width=".027"/><text x=".30" y=".197" text-anchor="middle" dominant-baseline="central" font-size=".18" fill="'+routeInk[start.id]+'">'+numbers[start.id]+'</text></g>';
- }
- for(const b of boats)if(!b.arrived)ink+='<g transform="translate('+b.x+' '+b.y+')">'+boat(b.id)+'</g>';
- if(overlay)ink+=overlay.front;
- const focus=finger && !finger.drag && newTrack(finger.cells[0])?finger.cells[0]:S.selected;
- if(focus&&!S.draft){
-   ink+=ring(focus,'#8b4d32');
-   const [x,y]=focus,mask=directions.filter(d=>joinedTrack(focus,[x+d.dx,y+d.dy])).reduce((bits,d)=>bits|d.bit,0);
-   ink+=cutMarkers(focus,mask,'#8b492f');
- }
- if(S.keyboard&&!S.modal)ink+=ring(S.keyboard,'#54445b','.05 .045');
- if(S.draft){
-   const d=S.draft,invalid=!d.result.ok, pen=invalid?'#a34932':d.kind==='cut'?'#955a45':'#496f82';
-   if(d.kind==='cut'&&d.result.ok){
-     for(const [key,mask] of Object.entries(S.tracks)){
-       const lost=mask&~(d.result.tracks[key]||0);
-       if(!lost)continue;
-       const p=key.split(',').map(Number);
-       if(!d.result.tracks[key])ink+='<g data-cut-cell="'+key+'">'+ring(p,pen,'.11 .045')+'<path d="M'+(p[0]+.27)+' '+(p[1]+.73)+'l.46-.46" stroke="'+pen+'" stroke-width=".075"/></g>';
-       ink+=cutMarkers(p,lost,pen);
-     }
-   }
-   if(d.cells.length>1)ink+='<polyline points="'+points(d.cells)+'" fill="none" stroke="'+pen+'" stroke-width=".12" stroke-dasharray=".13 .07" stroke-linecap="round"/>';
-   const end=d.cells.at(-1);ink+=ring(end,pen,'.08 .05');
-   if(invalid){const bad=d.bad || end;ink+='<path d="m'+(bad[0]+.37)+' '+(bad[1]+.34)+' .26 .32m0-.32-.26.32" fill="none" stroke="'+pen+'" stroke-width=".075"/>'}
- }
- if(document.body.classList.contains('measure')) ink+='<rect x=".015" y=".015" width=".97" height=".97" fill="none" stroke="#923e55" stroke-width=".027" stroke-dasharray=".1 .06"/>';
- return ink;
-}
-const landscape='<svg aria-hidden="true" class="land" viewBox="0 0 390 844" preserveAspectRatio="none"><rect width="390" height="844" fill="#e7dfcf"/><path d="M0 0h9v844H0z" fill="#a5b5aa"/><g fill="none" stroke="#988873" opacity=".28"><path d="M11 0v844M0 261h48l4-3h20m235 7h54l5 3h24M7 542h53l5-3h19m213 16h37l5 3h51M390 682q-28 1-36 25h36m-29-6 29-6m-34 14v15m26-17v12"/></g></svg>';
-const scenes=[
- {tab:'开局编辑',title:'把先后排进轨道',id:24,caption:'关名下方列出归队次序，艇号与棋盘一一对应。右侧写着手里还剩多少条轨道。可以放心铺、随时拆。',task:'从②向下划到第一座汇口，松手铺轨。点一下铺好的路会选中，再点同一格可拆除。',choices:[]},
- {tab:'铺轨预览',title:'松手前看清这一笔',id:24,caption:'实线是铺好的路，虚线是手里这一笔。两条路共用一格，只用一条轨道。',task:'试试三种走法。看看手里的轨道够不够，遇到木箱时能往哪儿绕。',choices:['可铺','超额度','遇货箱']},
- {tab:'逐拍试跑',title:'一起出发，每拍一格',id:2,caption:'两辆车同时出发，每拍各走一格。如果下一拍会撞上，大家就一起停在原地。',task:'已暂停在第 2 拍。点「下一拍」看两艘车各走一格，再点一次，看看谁会进入汇口。点「继续」即可自动行驶。',choices:[]},
- {tab:'失败复盘',title:'一座汇口，两条来路',id:2,caption:'实车停在最后合法格，虚线箭头和艇号标出下一拍的尝试。沿两条带艇号的线回看，拍数都数到同一座汇口。',task:'点「返回改轨」让车回起点，铺好的轨道和撤销记录都留着；也可直接选轨改动，首笔有效提交后回编辑。菜单里的「重玩本关」才清空轨道，清空后仍可撤销。',choices:['同拍进汇口','②抢先到出口','C02 左绕同拍','C24 东口抢先']},
- {tab:'分层提示',title:'每次只多看一层',id:24,caption:'这里已经打开了第一条提示。看看纸条上的话，再找找棋盘上圈出的地方。',task:'想再听一点，就点「看关系」或「看一步」。想自己试试，点「收起」回到棋盘。',choices:[]},
- {tab:'归队回执',title:'记下这一趟归队',id:2,caption:'看看谁先到站，再看看这一趟用了几条轨道。',task:'点「返回航线」离开本站。还想看看刚铺的路，可以点「回看本题」。',choices:[]}
+const $ = selector => document.querySelector(selector);
+const panels = [...document.querySelectorAll('.phone')];
+const count = t => Object.keys(t).length;
+const same = (a,b) => !!a && !!b && String(a)===String(b);
+const equal = (a,b) => count(a)===count(b) && Object.keys(a).every(k=>a[k]===b[k]);
+const num = id => numbers[id];
+const xy = b => [b.x,b.y];
+const scenes = [
+ ['C01 首教','给小车接上路','进入未通关的正式 C01，落稳后等 0.35 秒，手型只往左划一格。不扣次、不记辅助。可通关后等 0.4 秒提示发车，累计 4.5 秒补手型。','从②下方往左划两格，再向下接入汇口。也可轻点小车，在短泡消失前再次按下同车选轨。第三次点按拆轨。',['铺轨','误点小车','拒笔','发车','补手型','已通关重进']],
+ ['铺轨与拆轨','在松手前看清用量','顶签只扣已提交的银轨。固定铜轨、停靠台和汇口免费。选中银轨后，再点拆一格，沿相连轨道划可连拆。','C24 从①往下划一格，再向右接入汇口。C05 超额示例多用一格，整笔拒绝。',['C24 初盘','C24 预览','C05 超额','C02 初盘']],
+ ['逐拍试运行','同一拍，一起走','每 0.55 秒一拍。播放时中位留空，暂停才出现「下一拍」。进菜单或切后台会暂停，回来手动继续。','C02 暂停在第 2 拍。看两车如何依次经过同一个汇口。',['暂停','播放']],
+ ['失败改轨','保留最后合法拍','事故原因和改法写在纸签。选轨、拒笔和查看提示保留现场，首笔有效修改或撤销回编辑。','按下「返回改轨」立即切回编辑，车从当前位置滑回，已到站的从出口返回。松手不发车。轨道和历史都保留。',['C04 同拍','C24 错序','C02 断轨']],
+ ['提灯六态','提灯只演一步','中键始终是「提示」。示范最多铺两段或沿相连银轨拆两格。手型不改盘，复看当前动作不扣次。只有正文附「收起」。','点灯查看手势，再直接划轨。分享、视频和待领仅模拟微信渠道状态，桌面未配置时不提供这些档位。等待与暂不可用是附加状态。',['免费','复看','分享','视频','待领','用完','等待','暂不可用','拆轨示范']],
+ ['一拍停靠台','长椅上多占一拍','C43 起出现停靠台。前车离开当拍，后车可以进入。若前车还在等待，同拍就会追尾。','C43 点「下一拍」看③停留，再点一次看它离开。C49 第 5 拍追尾，三辆车都停在第 4 拍。',['C43 初盘','C43 等待','C49 追尾']],
+ ['归队回执','按到站拍签收','这里示意演出后的回执。首通、章末首通和重玩用不同仪式。确认写入后才庆祝，签收失败保留回执重试。','左上返回签收回地图。底键前往下一关，末关回航线。待保存时两个出口都只重试保存。',['C02 回执','C24 三车','C60 末关','保存失败','签收失败']]
 ];
-let S, scene=0, variant=0, timer=null, finger=null;
-const panels=[...document.querySelectorAll('.phone')], count=t=>Object.keys(t).length;
-function stopClock(){clearInterval(timer);timer=null}
-function base(id){return {l:puzzles[id],tracks:{},history:[],phase:'edit',run:null,tick:0,diag:null,selected:null,draft:null,feedback:null,hint:0,seenHint:0,seenStep:false,modal:null}}
-function addFixture(paths){for(const p of paths){const edit=applyStroke(S.l,S.tracks,p);if(!edit.ok)throw Error(edit.reason);if(changed(S.tracks,edit.tracks)){S.history.push(S.tracks);S.tracks=edit.tracks}}}
-function changed(a,b){return count(a)!==count(b)||Object.keys(a).some(k=>a[k]!==b[k])}
-function samplePath(choice){return S.l.counterexamples[choice].paths}
-function load(index,mode=0){
- stopClock();finger=null;scene=index;variant=mode;S=base(index===3&&mode===3?24:scenes[index].id);
- if(index===1){
-  if(mode===1)addFixture(S.l.solution);
-  if(mode===2)addFixture([[[1,1],[1,2],[1,3]]]);
-  const p=[[[1,1],[1,2],[1,3]],[[3,0],[4,0]],[[6,1],[5,1]]][mode];setDraft(p,'draw',true);
+let S, scene=0, variant=0, finger, pressed, blocked=false, clock, expiry, demoTimer, coachTimer;
+const contacts=new Set();
+const reduced=()=>$('#reduce').checked;
+function base(id){
+ const l=levels.find(l=>l.id===id);
+ return {l,tracks:initialTracks(l),history:[],phase:'edit',tick:0,free:id===1?1:2,teach:id===1,age:0,known:new Set(),lamp:'free'};
+}
+function remember(next){
+ if(equal(next,S.tracks))return;
+ S.history.push({tracks:S.tracks});
+ if(S.history.length>200)S.history.shift();
+ S.tracks=next;
+}
+function example(paths){
+ for(const cells of paths){
+  const result=applyStroke(S.l,S.tracks,cells);
+  if(!result.ok)throw Error(result.reason);
+  remember(result.tracks);
  }
- if(index===2||index===3||index===5){
-  let paths=index===5?S.l.solution:samplePath(index===3&&(mode===1||mode===3)?0:1);
-  if(index===3&&mode===2)paths=[paths[0],[[4,0],[3,0],[3,1],[4,1],[4,2],[5,2],[6,2]]];
-  addFixture(paths);
-  S.run=simulate(S.l,S.tracks);S.tick=index===2?2:S.run.frames.length-1;
-  S.phase=index===5?'done':index===2?'paused':'failed';if(index===3)S.diag=diagnose(S.l,S.tracks,S.run);
- }
- if(index===4){S.hint=1;S.seenHint=1}
- drawGuide();render();
 }
-function clearRuntime(){stopClock();S.run=null;S.diag=null;S.tick=0;S.phase='edit';S.selected=null;S.hint=0;S.feedback=null;S.draft=null}
-function commit(next){if(!changed(S.tracks,next))return false;S.history.push(S.tracks);S.tracks=next;clearRuntime();return true}
-function briefFeedback(title,detail,warn=false){
- const message=[title,detail,warn];S.feedback=message;
- setTimeout(()=>{if(S.feedback===message){S.feedback=null;render()}},1800);
-}
-function undo(){if(!S.history.length)return;S.tracks=S.history.pop();clearRuntime();briefFeedback('刚才那一笔撤回了。','从轨道尽头接着划，就能换个方向。');render()}
-function joinedTrack(a,b){
- const d=directions.find(v=>a[0]+v.dx===b[0] && a[1]+v.dy===b[1]);
- return d && newTrack(a) && newTrack(b) && (S.tracks[a.join(',')]&d.bit) && (S.tracks[b.join(',')]&d.opposite);
-}
-function cutEdge(cells){
- if(cells.length<2)return {ok:true,tracks:S.tracks};
- const bad=cells.find((p,i)=>i>0 && !joinedTrack(cells[i-1],p));
- if(bad)return {ok:false,code:'cut',reason:'这里没有相连的自铺轨道',bad};
- return applyStroke(S.l,S.tracks,cells,{erase:true});
-}
-function setDraft(cells,kind,sample=false){
- const l=S.l,r=kind==='cut'?cutEdge(cells):applyStroke(l,S.tracks,cells);
- let cost=count(S.tracks),bad=r.bad||null;
- if(r.ok)cost=count(r.tracks);
- else{
-   if(r.code==='budget'){
-    const free={...l,budget:null};cost=count(applyStroke(free,S.tracks,cells).tracks);
-    bad=cells.find(p=>!S.tracks[p.join(',')] && typeAt(l,p)==='edit' && count(S.tracks)===l.budget);
-   }
-   if(!bad){for(let i=1;i<=cells.length;i++)if(!(kind==='cut'?cutEdge(cells.slice(0,i)):applyStroke(l,S.tracks,cells.slice(0,i))).ok){bad=cells[i-1];break}}
- }
- S.draft={kind,cells:cells.map(p=>[...p]),result:r,cost,bad,sample};
-}
-function rejectedStrokeNote(d,released){
- let reason, retry;
- switch(d.result.code){
- case 'budget':
-  reason='这笔要用'+(d.cost-count(S.tracks))+'条轨道，还差'+(d.cost-S.l.budget)+'条。';
-  retry='沿原路往回划，把这段铺短一点。';
-  break;
- case 'cut':
-  reason='这两格没连上，拆时沿铺好的路划。';retry='沿原路退一格，就能收回这一步。';break;
- case 'blocked':
-  reason='前面有木箱，这条路得绕一下。';
-  retry='手别松，往回划一格，再从旁边绕。';
-  break;
- case 'fixed':
-  reason='铜轨这一侧没有开口。';
-  retry='退回去，从有开口的一侧接过来。';
-  break;
- case 'degree':
-  reason='这格的两头都接好了，再接就要分岔了。';
-  retry='退回去，试着从轨道尽头往外接。';
-  break;
- case 'stroke':
-  reason=d.result.reason==='笔画不能自交'?'这一笔绕回了走过的格子。':'轨道要从一格接到旁边一格。';
-  retry='沿原路往回划，再换个方向。';
-  break;
- default:
-  reason='这两格还接不上。';
-  retry='退回上一格，再从轨道开口往外划。';
- }
- return [reason,released?'原来的轨道都在，换条路再划吧。':retry,true];
-}
-function existingRailNote(cells){
- const tip=cells.some(newTrack)?'想拆这段？先点一下选中，再沿路划。':'这段铜轨是固定的，从开口往外接吧。';
- // During review the diagnostic keeps the headline and the feedback uses one line.
- return S.phase==='failed'?[tip,'']:['这段路已经铺好了。',tip];
-}
-function releaseDraft(){
- const d=S.draft;if(!d)return;
- if(!d.result.ok){
-  const message=rejectedStrokeNote(d,true);
-  S.draft=null;S.selected=null;S.hint=0;
-  if(S.phase==='failed')briefFeedback(...message);else S.feedback=message;
- }else{
-  const ok=commit(d.result.tracks);S.draft=null;
-  if(ok)briefFeedback(d.kind==='cut'?'划过的这段路拆好了。':'这段路铺好了。','从轨道尽头接着划，或点「撤销」改回来。');
-  else if(d.kind==='draw' && d.cells.length>1)briefFeedback(...existingRailNote(d.cells));
- }render();
-}
-function runStart(){
- stopClock();S.selected=null;S.hint=0;S.draft=null;S.feedback=null;S.run=simulate(S.l,S.tracks);S.tick=0;S.phase='playing';startClock();render();
+function prepared(){remember({...S.l.hintTracks})}
+function playback(phase,tick){
+ S.tried=true;S.run=simulate(S.l,S.tracks);
+ S.tick=tick??S.run.ticks;
+ S.phase=phase;
+ S.launched=true;
+ S.selected=S.preview=S.copy=S.feedback=S.demo=null;
+ clearTimeout(demoTimer);
+ clearInterval(clock);
+ if(phase==='playing')clock=setInterval(advance,550);
 }
 function advance(){
- if(!['playing','paused'].includes(S.phase))return;
- if(S.tick<S.run.frames.length-1)S.tick++;
- else if(S.run.error){S.diag=diagnose(S.l,S.tracks,S.run);S.phase='failed';stopClock()}
- if(!S.run.error&&S.tick===S.run.frames.length-1){S.phase='done';stopClock()}
+ if(!['paused','playing'].includes(S.phase))return;
+ if(S.tick<S.run.ticks)S.tick++;
+ else if(S.run.error)S.phase='failed';
+ if(!S.run.error && S.tick===S.run.ticks)S.phase='result';
+ if(S.phase!=='playing')clearInterval(clock);
  render();
 }
-function startClock(){stopClock();timer=setInterval(advance,850)}
-function pause(){if(S.phase==='playing'){stopClock();S.phase='paused';render()}}
-function openHint(){
- S.selected=null;S.draft=null;S.feedback=null;
- S.hint=(S.hint+1)%4;const hint=S.hint?hintFor(S.l,S.tracks,S.hint,S.diag):null;
- if(S.hint)S.seenHint=Math.max(S.seenHint,S.hint===3&&!hint.available?2:S.hint);
- if(S.hint===3&&hint.available&&hint.cells.length)S.seenStep=true;
+function edit(){
+ clearInterval(clock);clearTimeout(expiry);clearTimeout(demoTimer);
+ Object.assign(S,{phase:'edit',run:null,tick:0,selected:null,preview:null,copy:null,feedback:null,demo:null,car:null});
+ const ready=simulate(S.l,S.tracks).status==='success';
+ if(ready!==S.ready){S.age=0;S.since=null}
+ S.ready=ready;
+ if(S.auth)S.lamp=actionDone(S.auth)?(S.free?'free':'empty'):'replay';
+}
+function showFeedback(text,car=null,timed=true){
+ clearTimeout(expiry);S.feedback=text;S.car=car;
+ if(timed)expiry=setTimeout(()=>{S.car=S.feedback=null;render()},1800);
+}
+function load(index,mode=0){
+ clearInterval(clock);clearTimeout(expiry);clearTimeout(demoTimer);clearTimeout(coachTimer);
+ finger=pressed=null;
+ scene=index;variant=mode;
+ S=base([[1,1,1,1,1,1],[24,24,5,2],[2,2],[4,24,2],[24,24,24,24,24,24,24,24,4],[43,43,49],[2,24,60,2,2]][index][mode]);
+ if(index===0){
+  S.age=reduced()?0:-450;
+  if(mode===1)showFeedback('',[4,0]);
+  if(mode===2)showFeedback('这里接不下啦。');
+  if(mode===3||mode===4){prepared();S.laid=S.ready=true;S.age=mode===4?4500:400}
+  if(mode===5)S.teach=false;
+ }
+ if(index===1 && mode===1)preview([[2,3],[2,4],[3,4]],false);
+ if(index===1 && mode===2){example([overBudget[0]]);preview(overBudget[1],false)}
+ if(index===2){prepared();playback(mode?'playing':'paused',2)}
+ if(index===3){example([collision,orderError,[]][mode]);playback('failed')}
+ if(index===4){
+  S.lamp=['free','free','share','video','claim','empty','waiting','unavailable','free'][mode];
+  if(mode>1 && mode<8)S.free=0;
+  if(mode===4)S.copy='已得一次指引，点「提示」查看。';
+  if(mode===8)example(collision);
+  if(mode===1||mode===8)hint();
+ }
+ if(index===5 && mode===1){prepared();playback('paused',2)}
+ if(index===5 && mode===2){example(rearEnd);playback('failed')}
+ if(index===6){prepared();playback(mode===3?'pending':'result');S.retry=mode===4}
+ const [tab,title,caption,task,choices]=scenes[index];
+ $('#name').textContent=title;$('#caption').textContent=caption;$('#task').textContent=task;
+ $('#variants').innerHTML=choices.map((v,i)=>'<button aria-pressed="'+(i===mode)+'">'+v+'</button>').join('');
+ $('.tabs').innerHTML=scenes.map(([v],i)=>'<button aria-pressed="'+(i===scene)+'"><span>0'+(i+1)+'</span>'+v+'</button>').join('');
  render();
+}
+function diagnosis(){
+ const {code,cells,attempts=[]}=S.run.error;
+ const place=cells[0];
+ if(code==='order'){
+  const first=S.l.order[S.run.arrivals.length],early=attempts.find(a=>same(a.to,place)).id;
+  return ['该'+num(first)+'先进站，'+num(early)+'抢先到了门口。','点轨道就能改。',[early],first];
+ }
+ if(code==='collision'){
+  const waiting=attempts.find(a=>a.wait&&same(a.to,place));
+  const ids=attempts.filter(a=>cells.some(c=>same(a.to,c))).map(a=>a.id);
+  if(waiting)return [num(waiting.id)+'还在停靠，后车追上啦！','前车停一拍，后车错开',ids];
+  const where=S.l.junctions[place]?'汇口':same(place,xy(S.l.exit))?'出口':'这格';
+  return [ids.map(num).join('和')+(cells.length>1?'迎头撞上啦！':'在'+where+'撞到一起啦！'),'点轨道就能直接改。',ids];
+ }
+ if(code==='cycle')return ['小车在这儿兜起圈子啦。','拆开一处，往出口接。'];
+ if(cells.some(c=>!inside(S.l,...c)))return ['轨道伸到棋盘外啦。','往棋盘里接回来。'];
+ if(attempts.some(a=>S.l.junctions[a.to]?.output===port(a.to,a.from)))return ['小车走反了，汇口进不去。','换个入口接上。'];
+ return ['这段轨道还没接上。','补上一段，再试试。'];
+}
+function note(){
+ const {l,tracks,phase,tick,run,preview:p}=S;
+ if(phase==='pending')return ['伙伴都到啦，这趟还没存好。','点「重试保存」。'];
+ if(phase==='result'){
+  if(S.retry)return ['伙伴们都到啦。','这趟没存好，再点一次试试。'];
+  const three=l.order.length===3;
+  const visits=l.order.map((id,i)=>{
+   const t=run.frames.find(f=>f.arrivals.includes(id)).tick;
+   return num(id)+(three?t+'拍':'第'+t+'拍'+(i?'也到了':'到站'));
+  });
+  return [three?visits.join('→')+'，全员到站！':visits.join('，')+'。','一共铺了'+count(tracks)+'条，'+(S.assisted?'看过具体一步。':'全程没用提示。')];
+ }
+ if(phase==='playing')return [tick?'走到第'+tick+'拍啦。':'伙伴们出发啦！'];
+ if(phase==='paused')return [tick?'第'+tick+'拍，大家停在这儿。':'伙伴们还在起点。','点「下一拍」走一格。'];
+ if(S.copy)return [S.copy];
+ const first=p?.message||S.feedback;
+ if(phase==='failed')return [diagnosis()[0],first||diagnosis()[1]];
+ if(first)return [first,p?.detail];
+ if(S.selected)return ['再点一下拆这格，沿着轨道划可以连着拆。'];
+ if(l.id===43&&equal(tracks,l.initial))return ['有长椅的地方，小车会停一拍。','点「试运行」，看看谁会停下来。'];
+ return [S.teach?'沿格子划出轨道，让 ① 先到、② 后到。':'横竖划格子铺轨，点一下再划就能拆。'];
+}
+// 与原生预检同序，先拆多余端口，再按参考轨逐边补齐。只操作副本。
+function repair(board){
+ const goal=S.l.hintTracks, actions=[];
+ function tryChange(cells,erase){
+  const r=applyStroke(S.l,board,cells,{erase});
+  if(!r.ok)return false;
+  if(!equal(r.tracks,board)){board=r.tracks;actions.push({cells,erase})}
+  return true;
+ }
+ for(const k of Object.keys(board))if((board[k]&~goal[k])&&!tryChange([parseKey(k)],true))return [];
+ for(const k of Object.keys(goal)){
+  const [x,y]=parseKey(k);
+  for(const d of ports(goal[k]))if(!tryChange([[x,y],[x+d.dx,y+d.dy]],false))return [];
+ }
+ return simulate(S.l,board).status==='success'?actions:[];
+}
+function joined(a,b){
+ return directions.some(d=>a[0]+d.dx===b[0]&&a[1]+d.dy===b[1]&&(S.tracks[a]&d.bit)&&(S.tracks[b]&d.opposite));
+}
+function edgeDone(a,b){
+ const r=applyStroke(S.l,S.tracks,[a,b]);
+ return r.ok&&equal(r.tracks,S.tracks);
+}
+function actionDone({cells,erase}){
+ return erase?cells.every(c=>!S.tracks[c]):cells.slice(1).every((c,i)=>edgeDone(cells[i],c));
+}
+function hint(){
+ S.preview=S.car=S.feedback=S.copy=S.demo=null;clearTimeout(demoTimer);
+ if(S.lamp==='waiting')return;
+ if(simulate(S.l,S.tracks).status==='success'){S.copy='路线已排好，点试运行试试';return}
+ const list=repair(S.tracks);
+ let [a,b]=list;
+ if(!a){S.copy='暂时没有可验证的下一步';return}
+ const replay=S.lamp==='replay'&&S.auth;
+ if(replay&&!actionDone(replay)){
+  const cells=replay.cells;
+  let left=replay.erase?cells.filter(c=>S.tracks[c]):cells;
+  if(!replay.erase&&cells.length===3){
+   if(edgeDone(cells[0],cells[1]))left=cells.slice(1);
+   else if(edgeDone(cells[1],cells[2]))left=cells.slice(0,2);
+  }
+  const check=applyStroke(S.l,S.tracks,left,{erase:replay.erase});
+  if(check.ok&&!equal(check.tracks,S.tracks)&&(simulate(S.l,check.tracks).status==='success'||repair(check.tracks).length)){
+   demonstrate({cells:left,erase:replay.erase});return;
+  }
+ }
+ if(list.filter(e=>e.erase).length>4){
+  a=null;
+  search:for(const [k,mask] of Object.entries(S.l.hintTracks)){
+   const [x,y]=parseKey(k);
+   for(const d of ports(mask)){
+    const cells=[[x,y],[x+d.dx,y+d.dy]],r=applyStroke(S.l,S.tracks,cells);
+    if(r.ok&&!equal(r.tracks,S.tracks)&&repair(r.tracks).length){a={cells,erase:false};break search}
+   }
+  }
+  if(!a){S.copy='当前路线分叉较大，可撤销或局部清空后重排';return}
+ }else if(!b){S.copy='只剩最后一段，自己试试';return}
+ else if(list.length>2&&a.erase===b.erase){
+  const cells=a.cells.slice();
+  if(a.erase&&joined(a.cells[0],b.cells[0]))cells.push(b.cells[0]);
+  if(!a.erase&&b.cells.some(c=>same(c,a.cells[1])))cells.push(b.cells.find(c=>!same(c,a.cells[1])));
+  if(cells.length>a.cells.length){
+   const combined=applyStroke(S.l,S.tracks,cells,{erase:a.erase});
+   const first=applyStroke(S.l,S.tracks,a.cells,{erase:a.erase});
+   const both=applyStroke(S.l,first.tracks,b.cells,{erase:b.erase});
+   if(combined.ok&&both.ok&&equal(combined.tracks,both.tracks))a={cells,erase:a.erase};
+  }
+ }
+ const key=JSON.stringify(a);
+ if(!replay&&!S.known.has(key)){
+  if(S.lamp==='empty'){S.copy='本关额度用完';return}
+  if(S.lamp==='unavailable'){S.copy='这次指引暂无法领取';return}
+  if(['share','video'].includes(S.lamp)){S.modal=S.lamp;return}
+  if(S.free)S.free--;
+  S.known.add(key);
+ }
+ S.assisted=true;S.auth=a;S.lamp='replay';demonstrate(a);
+}
+function demonstrate(a){
+ S.demo=a;
+ if(!reduced())demoTimer=setTimeout(()=>{S.demo=null;render()},a.erase?(a.cells.length===1?1350:1650):2200);
+}
+const hand='<path d="M4 20V4Q7 0 10 4V14Q13 10 16 14Q19 11 22 16Q29 13 29 21V28L24 37H10L1 24Q0 19 4 20Z" stroke="#77543a" stroke-width="1.5" fill="#ffebba"/><path d="M10 14v4m6-4v5m6-3v5" stroke="#956b46"/>';
+const handAt=(x,y,cls='')=>'<g transform="translate('+x+' '+y+')"><g class="'+cls+'"><g transform="scale(.019) translate(-6 -3)">'+hand+'</g></g></g>';
+function bench(){
+ return '<g fill="#f7d893" stroke="#75512c" stroke-width=".035"><path d="M.21.27h.58v.17H.21zM.18.49h.64v.11H.18zM.27.60v.16M.73.60v.16"/></g>';
+}
+function art(frame,diag,coach){
+ const {l,preview:p}=S, rails=p?.ok?p.tracks:S.tracks;
+ let html='';
+ for(let y=0;y<l.h;y++)for(let x=0;x<l.w;x++){
+  const k=[x,y],j=l.junctions[k],stop=l.stops?.[k];
+  html+='<g transform="translate('+x+' '+y+')"><rect width="1" height="1" fill="'+((x+y)%2?'#f7f1df':'#efe7d3')+'" stroke="#b7ad97" stroke-width=".013"/>';
+  if(l.blocks.some(c=>same(k,c)))html+=crate();
+  if(j)html+=mergeShape(j);
+  else html+=routeShape(stop||l.fixed[k]||rails[k],stop||l.fixed[k]?'#947048':'#5a7888');
+  if(stop)html+=bench();
+  if(same(k,xy(l.exit)))html+=gate()+'<rect x=".18" y=".55" width=".64" height=".31" rx=".05" fill="#ffeac0"/><text x=".5" y=".80" font-size=".25" text-anchor="middle" fill="#4e3828">出口</text>';
+  html+='</g>';
+ }
+ if(p)html+='<polyline points="'+points(p.cells)+'" stroke="'+(!p.ok||p.erase?'#b35339':'#427867')+'" fill="none" stroke-width=".065" stroke-dasharray=".1 .07"/>';
+ if(S.selected||finger||S.cursor)html+=ring(finger?.cells[0]||S.cursor||S.selected,'#548061','.1 .045');
+ if(p?.junction)html+=ring(p.cells.at(-1),'#d69a30');
+ if(diag){
+  for(const c of S.run.error.cells)html+=ring(c,'#a84732');
+  if(diag[3])html+='<path d="M'+l.exit.x+' '+(l.exit.y+.43)+'h1" stroke="#b04c33" stroke-width=".12"/>';
+ }
+ for(const b of frame.boats){
+  if(b.arrived)continue;
+  const pose=S.origins?.find(o=>o.id===b.id);
+  html+='<g transform="translate('+b.x+' '+b.y+')">';
+  if(pose&&!reduced()){
+   const start=pose.arrived?l.exit:pose;
+   html+='<animateTransform attributeName="transform" type="translate" from="'+start.x+' '+start.y+'" to="'+b.x+' '+b.y+'" dur=".25s" begin="indefinite"/>';
+  }
+  html+=boat(b.id);
+  if(diag?.[2]?.includes(b.id))html+='<text x=".5" y=".13" font-size=".28" text-anchor="middle" fill="#a64225">✦ ✧</text>';
+  if(b.wait)html+='<rect x=".04" y=".04" width=".92" height=".92" rx=".15" fill="none" stroke="#cc8a25" stroke-width=".065"/><path d="M.82 .12v.21M.93 .12v.21" stroke="#87582c" stroke-width=".06"/>';
+  html+='</g>';
+ }
+ if(coach==='track')html+='<circle cx="2.5" cy="2.21" r=".22" fill="none" stroke="#cc9029" stroke-width=".05"/><path d="M4.5 1.5h-1" stroke="#bc8a2c" stroke-width=".07" stroke-dasharray=".05 .08"/>'+handAt(4.5,1.5,'tracing');
+ if(S.demo){
+  const {cells,erase}=S.demo, end=cells.at(-1), path='M'+points(cells).replaceAll(' ',' L');
+  html+='<path d="'+path+'" fill="none" stroke="'+(erase?'#a74332':'#43758c')+'" stroke-width=".2" opacity=".4"/>';
+  for(const c of [cells[0],end])html+=ring(c,erase?'#ab593f':'#4b827a','.12 .07');
+  if(erase)for(const [x,y] of cells)html+='<path d="M'+(x+.2)+' '+(y+.8)+'l.6-.6" stroke="#a84031" stroke-width=".08"/>';
+  html+=reduced()||cells.length===1?handAt(end[0]+.5,end[1]+.5):'<g><animateMotion begin="indefinite" dur="'+(erase?'1.15':'1.37')+'s" calcMode="linear" keyTimes="0;'+(erase?'.30':'.234')+';1" keyPoints="0;0;1" path="'+path+'" fill="freeze"/>'+handAt(0,0)+'</g>';
+ }
+ return html;
+}
+function key(action,text,symbol,attrs=''){
+ return '<button data-act="'+action+'" '+attrs+'>'+(symbol?icon(symbol):'')+text+'</button>';
+}
+function toolbar(launch){
+ if(['result','pending'].includes(S.phase)){
+  const label=S.phase==='pending'?'重试保存':S.l.id===60||S.map?'返回航线':'继续第'+(S.l.id+1)+'关';
+  return key('continue',label,null,'class="receipt"');
+ }
+ if(['playing','paused'].includes(S.phase)){
+  const paused=S.phase==='paused';
+  return key('edit','回编辑','back')+(paused?key('step','下一拍','step'):'<span></span>')+key('pause',paused?'继续':'暂停',paused?'play':'pause');
+ }
+ const tag={replay:'再看一遍',share:'分享可看',empty:'本关额度已用完'}[S.lamp];
+ const badge={free:'<b>'+S.free+'</b>',claim:'<b class="claim">1</b>',video:'<i>'+icon('play')+'</i>'}[S.lamp]||'';
+ const lamp='<span class="lamp '+(['empty','unavailable','waiting'].includes(S.lamp)?'dim':'')+'">'+icon('hint')+'提示'+badge+'</span>'+(tag?'<span class="tag">'+tag+'</span>':'');
+ return key('undo','撤销','undo',S.history.length?'':'disabled')+key('hint',lamp)+(S.phase==='failed'?key('return','返回改轨','returnEdit'):key('trial','试运行','play',launch?'class="lit"':''));
+}
+function modal(){
+ const restart=S.phase!=='result'&&S.phase!=='pending'&&(S.tried||S.assisted||!equal(S.tracks,S.l.initial));
+ const actions=key('close','返回游戏');
+ const pages={
+  menu:['菜单','偏好与玩法说明仅示意。开菜单后，试运行停在当前拍。',actions+(restart?key('restart','重玩本关'):'')],
+  map:['返回星港航线','选关地图不在本页。离关后未完成盘面重置，已确认成果和提示权益保留。',key('reset','还原本页示例')],
+  next:['继续第'+(S.l.id+1)+'关','签收后直达下一关。此处为跳转示意。',key('reset','还原本页示例')],
+  share:['自愿分享 · 模拟','模拟关联请求离开后返回，不实际发送。',key('earn','模拟返回')+key('close','取消')],
+  video:['激励视频 · 模拟','当前微信版本未开放视频，此处只展示状态。',key('earn','模拟完播')+key('close','中途关闭')]
+ };
+ const [title,desc,keys]=pages[S.modal];
+ return '<div class="cover"><section class="dialog"><strong>'+title+'</strong><p>'+desc+'</p>'+keys+'</section></div>';
+}
+function coaching(){
+ clearTimeout(coachTimer);
+ const now=performance.now();
+ if(S.since!=null)S.age+=now-S.since;
+ S.since=null;
+ if(!S.teach||S.phase!=='edit'||S.modal||S.demo||S.copy||S.feedback||S.selected||finger||blocked||pressed||document.hidden)return '';
+ if(S.car)return 'car';
+ const due=S.ready&&!S.launched?[400,4500]:!S.laid&&equal(S.tracks,S.l.initial)?[350]:[];
+ const next=due.find(t=>S.age<t);
+ if(next){S.since=now;coachTimer=setTimeout(render,next-S.age+1)}
+ return !due.length||S.age<due[0]?'':S.ready?'launch':'track';
+}
+function render(){
+ const {l,tick,phase}=S;
+ const frame=S.run?.frames[tick]||{boats:l.ships,arrivals:[]};
+ const diag=phase==='failed'?diagnosis():null;
+ const coach=coaching(),launch=coach==='launch';
+ const [line,detail]=note();
+ $('#folio').textContent='C'+String(l.id).padStart(2,'0')+'  /  '+l.w+' × '+l.h+'  ·  '+scenes[scene][4][variant];
+ for(const phone of panels){
+  const small=phone.classList.contains('s'),cell=small?44:50;
+  phone.classList.toggle('reduced',reduced());
+  const grid=phone.querySelector('.grid');
+  grid.setAttribute('viewBox','0 0 '+l.w+' '+l.h);
+  grid.style.width=l.w*cell+'px';grid.style.height=l.h*cell+'px';
+  grid.innerHTML=art(frame,diag,coach);
+  grid.querySelectorAll('animateMotion,animateTransform').forEach(a=>a.beginElement());
+  const order=l.order.map(id=>'<span class="'+(diag?.[3]===id?'expected':'')+'"><svg viewBox="0 0 1 1">'+boat(id)+'</svg>'+(frame.arrivals.includes(id)?'<i class="arrival-check"></i>':'')+'</span>').join('<i>→</i>');
+  const remaining=l.budget==null?'不限':(l.budget-count(S.tracks))+' 条';
+  phone.querySelector('.goal').innerHTML='<div class="goal-row"><div class="goalname">'+icon('station')+'<h2>第'+l.id+'关 · '+l.title+'</h2></div><div class="counter">已归队 <b>'+frame.arrivals.length+'/'+l.order.length+'</b></div></div><div class="goal-row"><div class="order"><small>归队次序</small>'+order+'</div><div class="budget '+(S.preview?.code==='budget'?'short':'')+'">剩余轨道 '+remaining+'</div></div>';
+  const paper=phone.querySelector('.note');
+  paper.className='note'+(diag||S.preview?.ok===false?' warn':'')+(S.copy?' closing':'');
+  paper.innerHTML=(small&&launch?'':'<span>'+line+'</span>'+(detail?'<small>'+detail+'</small>':''))+(S.copy?key('dismiss','收起'):'');
+  phone.querySelector('.foot').innerHTML=toolbar(launch);
+  let overlay='';
+  if(coach==='track')overlay='<div class="coach callout track">按住断轨往左划，接进汇口</div>';
+  if(coach==='car')overlay='<div class="callout car" style="'+(S.car[0]===1?'left':'right')+':calc(var(--inset) + 12px)">小车自己开，划格子给它铺路</div>';
+  if(launch)overlay='<div class="coach callout launch">轨通了，点这里发车</div>'+(S.age>=4500?'<svg class="hand press" viewBox="0 0 32 40">'+hand+'</svg>':'');
+  phone.querySelector('.overlay').innerHTML=S.modal?modal():overlay;
+ }
+ S.origins=null;
 }
 function dispatch(action){
- if(finger)return;
  switch(action){
- case 'back':pause();S.modal='leave';break;
- case 'settings':pause();S.modal='menu';break;
- case 'help':S.modal='help';break;
- case 'restart':
-  if(S.phase==='done')return;
-  if(!commit(initialTracks(S.l)))clearRuntime();
-  S.modal=null;briefFeedback('已重开 · 撤销可回上局','从小车脚下开始，再试一条路。');break;
- case 'sheets':document.body.classList.remove('solo');S.modal=null;break;
- case 'close':S.modal=null;break;
- case 'leave':stopClock();S.modal='route';break;
- case 'returnDemo':S.modal=null;break;
- case 'undo':undo();return;
- case 'hint':openHint();return;
- case 'run':runStart();return;
- case 'edit':clearRuntime();break;
- case 'pause':pause();return;
- case 'play':S.phase='playing';startClock();break;
- case 'step':if(S.phase==='paused')advance();return;
- case 'release':releaseDraft();return;
+  case 'reset':load(scene,variant);return;
+  case 'hint':hint();break;
+  case 'dismiss':S.copy=null;break;
+  case 'close':S.modal=null;break;
+  case 'earn':S.modal=null;S.lamp='claim';S.copy='已得一次指引，点「提示」查看。';break;
+  case 'menu':
+   if(S.phase==='playing')playback('paused',S.tick);
+   S.modal='menu';break;
+  case 'restart':
+   S.history.push({tracks:S.tracks,steps:{laid:S.laid,launched:S.launched,assisted:S.assisted,tried:S.tried}});
+   S.laid=S.launched=S.assisted=S.tried=false;S.auth=null;
+   if(S.lamp==='replay')S.lamp=S.free?'free':'empty';
+   S.modal=null;S.tracks=initialTracks(S.l);edit();S.age=reduced()?0:-450;break;
+  case 'undo':{
+   const last=S.history.pop();if(!last)return;
+   Object.assign(S,last.steps);S.tracks=last.tracks;edit();break;
+  }
+  case 'trial':playback('playing',0);break;
+  case 'step':advance();return;
+  case 'pause':playback(S.phase==='paused'?'playing':'paused',S.tick);break;
+  case 'return':S.origins=S.run.frames[S.tick].boats;edit();break;
+  case 'edit':edit();break;
+  case 'back':case 'continue':
+   clearInterval(clock);
+   if(S.phase==='pending'){S.map=action==='back';S.phase='result'}
+   else S.modal=action==='back'||S.l.id===60||S.map?'map':'next';
+   break;
  }
  render();
 }
-function noteInfo(){
- if(S.draft){
-  const d=S.draft;
-  if(!d.result.ok)return rejectedStrokeNote(d,false);
-  if(d.kind==='cut'){
-   if(d.cells.length<2)return ['这段已经划回来了，松手就能留着它。','想接着拆，就顺着轨道再划过去。'];
-   const recovered=count(S.tracks)-d.cost;
-   const after=S.l.budget==null?'。':'，手里就有'+(S.l.budget-d.cost)+'条。';
-   return ['松手收回'+recovered+'条轨道'+after,'沿原路退一格，就能少拆一格。'];
+function preview(cells,erase){
+ const l=S.l, end=cells.at(-1),p=applyStroke(l,S.tracks,cells,{erase});
+ S.preview=Object.assign(p,{cells,erase});
+ if(erase&&cells.some((c,i)=>i&&!joined(cells[i-1],c)))Object.assign(p,{ok:false,reason:'这两格没连上，沿着轨道拆。'});
+ const left=l.budget-count(S.tracks);
+ if(!p.ok){
+  if(p.code==='budget'){
+   const used=new Set(cells.filter(c=>!S.tracks[c]&&!l.junctions[c]&&!l.fixed[c]&&!l.stops?.[c]).map(String)).size;
+   p.message=left?'这笔要用'+used+'条轨道，还差'+(used-left)+'条。':'轨道用完了，还差'+used+'条。';
+   p.detail='往回划，就能少铺一段。';
+  }else{
+   p.message=({blocked:'这里不能铺轨。',degree:'这里接不下啦。',fixed:'从另一边接过来试试。',stroke:'这一笔已经划过这里啦。'})[p.code]||p.reason;
+   p.detail='往回划就能退回刚才那笔。';
   }
-  if(d.cells.length<2)return ['刚划的这一笔已经收回来了。','从这里往旁边划，就能重新铺。'];
-  if(!changed(S.tracks,d.result.tracks))return existingRailNote(d.cells);
-  const added=d.cost-count(S.tracks);
-  const preview=added===0?'松手接上这段路，不用多铺轨道。':S.l.budget==null?'松手就铺好这'+added+'条。':'这笔用'+added+'条，松手后还剩'+(S.l.budget-d.cost)+'条。';
-  return [preview,'划错一格？手别松，沿原路划回去。'];
+  return;
  }
- if(S.selected)return ['再点一下，就能拆掉这格。','想拆一段？沿相连的轨道划过去。'];
- if(S.hint){
-  const h=hintFor(S.l,S.tracks,S.hint,S.diag);
-  return [h.title,h.detail];
- }
- if(S.feedback)return S.feedback;
- if(S.phase==='failed')return [S.diag.title,S.diag.detail,true];
- if(S.phase==='done'){
-  const arrivals=S.run.arrivals.map((id,i)=>{
-   const tick=S.run.frames.find(f=>f.arrivals.includes(id)).tick;
-   if(S.run.arrivals.length===3)return numbers[id]+tick+'拍';
-   return numbers[id]+'第'+tick+'拍'+(i===0?'到站':'也到了');
-  });
-  const help=S.seenStep?'看过下一步该怎么铺':S.seenHint>=2?'看过谁先到的提示':S.seenHint?'看过找线索的提示':'这趟没用提示';
-  const order=arrivals.length===3?arrivals.join('→')+'，全员到站！':arrivals.join('，')+'。';
-  return [order,'一共铺了'+count(S.tracks)+'条，'+help+'。'];
- }
- if(S.phase==='paused')return [S.tick?'大家走了'+S.tick+'拍，先停在这儿。':'大家都在起点等着呢。','点「下一拍」，看我们各走一格。'];
- if(S.phase==='playing')return [S.tick?'大家一起走到了第'+S.tick+'拍。':'出发啦，一起走！','想看仔细些？点「暂停」。'];
- return ['沿格子横着或竖着划，松手就铺好。','点铺好的路选中：再点同格拆，沿路划连拆。'];
+ const n=count(p.tracks)-count(S.tracks);
+ const cost=l.budget==null?'':'这笔用'+n+'条，松手后还剩'+(left-n)+'条。';
+ if(cells.length===1)return;
+ if(erase)p.message='松手就能收回'+(-n)+'条轨道'+(l.budget==null?'。':'，还剩'+(left-n)+'条。');
+ else if(equal(p.tracks,S.tracks))p.message='这段已有轨道，可以接着划。';
+ else if(l.junctions[end]?.inputs.includes(port(end,cells.at(-2)))){
+  p.junction=true;p.message='接上汇口了，松手铺好。';p.detail=cost;
+ }else p.message=n===0?'松手就接好了，不用再铺一条。':cost||'松手就铺好这'+n+'条轨道。';
 }
-function dockKeys(){
- if(S.phase==='done')return [['leave','back','返回航线',true]];
- if(S.phase==='playing')return [['edit','back','回编辑'],['pause','pause','暂停',true]];
- if(S.phase==='paused')return [['edit','back','回编辑'],['step','step','下一拍'],['play','play','继续',true]];
- const primary=S.phase==='failed'?['edit','returnEdit','返回改轨',true]:['run','play','试运行',true];
- return [['undo','undo','撤销',false,!S.history.length],['hint',S.hint===3?'close':'hint',['提示','看关系','看一步','收起'][S.hint]],primary];
-}
-function dialogContents(){
- const close='<button data-act="close">回到盘面</button>';
- if(S.modal==='route')return '<h3>回到星港航线了</h3><p>《'+S.l.title+'》'+(S.phase==='done'?'的归队记录收好了。':'的轨道还在，随时可以回来接着铺。')+'</p><button data-act="returnDemo">回看本题</button>';
- if(S.modal==='leave')return '<h3>返回航线</h3><p>铺好的轨道会留在这儿，回来还能接着改。</p><button data-act="leave">返回航线</button>'+close;
- if(S.modal==='help')return '<h3>沿格子铺轨</h3><p>横着或竖着划，松手就铺好。手别松，往回划就能退一格。</p><p>想拆一格？点两下那格。想拆一段？先点一下，再按着轨道划，松手就拆好。铜轨可以接着铺，一直留在原处。</p><p>用键盘时，方向键选格，按住 Shift 再按方向键划轨。按回车落笔，按 Esc 收手。</p>'+close;
- return '<h3>航行菜单</h3><button data-act="help">操作说明</button><button data-act="restart" '+(S.phase==='done'?'disabled':'')+'>重玩本关</button>'+(document.body.classList.contains('solo')?'<button data-act="sheets">回设计稿</button>':'')+close;
-}
-function phoneUI(phone){
- const l=S.l;
- if(!phone.children.length){
-  phone.innerHTML=landscape+'<div class="navrow"><button class="round" data-act="back" aria-label="返回">'+icon('back')+'</button><button class="round" data-act="settings" aria-label="设置">'+icon('settings')+'</button></div><div class="capsule" aria-label="微信胶囊预留"><span>•••</span><span>│</span><span>⊙</span></div><section class="goal" aria-label="关卡任务"><div class="goal-row"><div class="goalname">'+icon('station')+'<h2></h2></div><div class="counter">已归队 <b></b></div></div><div class="goal-row"><div class="order"></div><div class="budget"><small>剩余轨道</small><b></b></div></div></section><div class="frame"><div class="stage"><svg class="grid" role="application" aria-label="轨道编辑棋盘" tabindex="0"></svg></div></div><div class="note" role="status" aria-atomic="true"><strong></strong><small></small></div><div class="foot"></div><div class="safe">系统安全区 · 34 px</div>';
-  const grid=phone.querySelector('.grid');grid.onkeydown=keyboardEdit;grid.onblur=()=>{if(S.keyboard){S.keyboard=null;S.draft=null;render()}};grid.onpointerdown=down;grid.onpointermove=move;grid.onpointerup=up;grid.onpointercancel=cancelInput;grid.onlostpointercapture=()=>{if(finger&&finger.grid===grid)cancelInput()};phone.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)dispatch(b.dataset.act)});
+const port=(a,b)=>directions.find(d=>a[0]+d.dx===b[0]&&a[1]+d.dy===b[1])?.name;
+function finish(f){
+ const p=S.preview,start=f.cells[0];S.preview=null;
+ const changed=p?.ok&&!equal(p.tracks,S.tracks);
+ if(S.teach&&S.phase==='edit'&&!S.selected&&S.l.ships.some(b=>same(xy(b),start))&&!changed&&(f.drag||!f.armed||!S.tracks[start])){
+  showFeedback('',start);
+ }else if(!f.drag&&!same(S.selected,start)){
+  if(!f.off)S.selected=S.tracks[start]?start:null;
+ }else{
+  if(!f.drag)preview([start],true);
+  const r=S.preview||p;
+  if(r&&!r.ok)showFeedback(r.message,null,S.teach||S.phase==='failed'||r.code==='budget');
+  else if(r&&!equal(r.tracks,S.tracks)){
+   remember(r.tracks);if(!r.erase)S.laid=true;edit();
+  }else if(f.cells.length>1)showFeedback('想拆这段？先点一下，再沿路划。');
+  S.preview=null;
  }
- const q=sel=>phone.querySelector(sel), f=S.run?.frames[S.tick],arr=f?.arrivals || [];
- q('.goal h2').textContent=l.title;q('.counter b').textContent=arr.length+'/'+l.order.length;
- renderOrder(q('.order'),l,arr);
- q('.budget b').textContent=l.budget==null?'不限':(l.budget-count(S.tracks))+' 条';
- // All six scenes share scene 01's square paper and copper rim. The SVG origin
- // moves the real puzzle into its center, keeping both drawing and input in puzzle coordinates.
- const grid=q('.grid'), side=7;
- grid.setAttribute('viewBox',[(l.w-side)/2,(l.h-side)/2,side,side].join(' '));
- grid.innerHTML=boardArt(l);
- let n=noteInfo();
- if(S.phase==='failed' && (S.draft||S.selected||S.feedback)){
-  const second=S.selected&&!S.draft?'再点一下拆这格，沿着轨道划就拆一段。':n[0];
-  n=[S.diag.title,second,true];
- }
- const note=q('.note');
- note.classList.toggle('warn',!!n?.[2]);
- note.classList.toggle('hint',!!S.hint&&!S.draft);
- note.classList.toggle('receipt',S.phase==='done');
- const [headline,detail]=note.children;
- renderNoteLine(headline,l,n[0]);
- renderNoteLine(detail,l,n[1]);
- const foot=q('.foot'),keys=dockKeys();foot.classList.toggle('single',keys.length===1);
- const buttons=keys.map(([act,ico,label,primary,disabled])=>'<button class="key'+(primary?' primary':'')+'" data-act="'+act+'" '+(disabled?'disabled':'')+'>'+icon(ico)+label+'</button>').join('');if(foot.dataset.paint!==buttons){foot.innerHTML=buttons;foot.dataset.paint=buttons}
- const mask=q('.mask');if(S.modal){if(!mask){const div=document.createElement('div');div.className='mask';phone.append(div)}q('.mask').innerHTML='<div class="panel" role="dialog" aria-label="航行菜单">'+dialogContents()+'</div>'}else mask?.remove();
+ render();
 }
-function render(){panels.forEach(phoneUI);for(const phone of panels){const small=phone.classList.contains('s');phone.parentElement.querySelector('.figmeta').textContent=document.body.classList.contains('measure')?(small?'格 44² · 键高 44 · 框距边 4':'格 50² · 键高 48 · 框距边 16'):(small?'小屏':'标准屏')+' · 逻辑 px'}const release=document.getElementById('releaseSample');if(release)release.disabled=!S.draft?.sample}
-function drawGuide(){
- document.querySelector('.tabs').innerHTML=scenes.map((s,i)=>'<button data-scene="'+i+'" aria-pressed="'+(i===scene)+'"><span>0'+(i+1)+'</span>'+s.tab+'</button>').join('');
- const c=scenes[scene];document.getElementById('folio').textContent='C'+String(S.l.id).padStart(2,'0')+'　／　'+S.l.w+' × '+S.l.h;document.getElementById('name').textContent=c.title;document.getElementById('caption').textContent=c.caption;document.getElementById('task').textContent=c.task;
- const variants=document.getElementById('variants');variants.hidden=!c.choices.length;variants.innerHTML=c.choices.length?'<h3>对照局面</h3><div class="switch">'+c.choices.map((v,i)=>'<button data-variant="'+i+'" aria-pressed="'+(i===variant)+'">'+v+'</button>').join('')+(scene===1?'<button id="releaseSample">松开这一笔</button>':'')+'</div>':'';
+function segment(f,c){
+ const cells=f.cells,last=cells.at(-1);
+ if(same(last,c))return;
+ if(cells.length===1)f.erase=same(S.selected,last)&&joined(last,c);
+ if(same(cells.at(-2),c))cells.pop();else cells.push(c);
+ preview(cells,f.erase);
 }
 function coords(grid,e){
- const r=grid.getBoundingClientRect(),view=grid.viewBox.baseVal,cell=r.width/view.width;
- return {x:view.x+(e.clientX-r.left)/cell,y:view.y+(e.clientY-r.top)/cell,cell};
-}
-function pos(q){return [Math.floor(q.x),Math.floor(q.y)]}
-function inBoard(p){return p[0]>=0&&p[0]<S.l.w&&p[1]>=0&&p[1]<S.l.h}
-function cancelInput(){
- const f=finger;finger=null;
- if(f?.grid.hasPointerCapture(f.id))f.grid.releasePointerCapture(f.id);
- if(f){S.draft=null;render()}
-}
-function newTrack(p){return typeAt(S.l,p)==='edit' && !!S.tracks[p.join(',')]}
-function tapCell(p){
- if(newTrack(p)){
-   if(convoySame(S.selected,p)){const r=applyStroke(S.l,S.tracks,[p],{erase:true});if(r.ok&&commit(r.tracks))briefFeedback('这格轨道拆下来了。','想把它放回去？点一下「撤销」。')}
-   else{S.selected=p;S.feedback=null;S.hint=0}
- }else{
-   S.selected=null;const type=typeAt(S.l,p);
-   if(S.phase!=='failed'){S.feedback=type==='merge'?['箭头朝铜环指的两头都能进。','跟着朝外的箭头，就能走出汇口。']:type==='fixed'?['这段铜轨已经铺好了。','从开口接着铺。这段现成的轨道免费用。']:type==='block'?['木箱占了这格，我们过不去。','从箱子旁边的空格绕过去吧。']:null}
- }
- render();
-}
-function down(e){
- if(S.modal||!['edit','failed'].includes(S.phase)||e.button!==0||!e.isPrimary||finger)return;
- e.preventDefault();const grid=e.currentTarget,q=coords(grid,e),p=pos(q);if(!inBoard(p))return;
- S.keyboard=null;S.draft=null;finger={id:e.pointerId,grid,start:q,last:q,cells:[p],drag:false,kind:'draw',cutOrigin:convoySame(S.selected,p),leftOrigin:false};
- grid.setPointerCapture(e.pointerId);render();
-}
-function through(f,q){
- const p=pos(q);if(!inBoard(p)){cancelInput();return}
- if(!convoySame(p,f.cells[0]))f.leftOrigin=true;
- if(!f.drag&&Math.hypot(q.x-f.start.x,q.y-f.start.y)*q.cell>=8)f.drag=true;
- if(!f.drag)return;
- const inset=4/q.cell,fx=q.x-Math.floor(q.x),fy=q.y-Math.floor(q.y);
- if(fx<inset||fx>1-inset||fy<inset||fy>1-inset)return;
- const last=f.cells.at(-1);if(convoySame(p,last))return;
- if(Math.abs(p[0]-last[0])+Math.abs(p[1]-last[1])!==1){
-  // Corner grazing never guesses a turn. Returning to an orthogonal neighbor resumes the stroke.
-  f.ambiguous=true;return;
- }
- f.ambiguous=false;
- if(f.cells.length>1 && convoySame(p,f.cells.at(-2))){
-   f.cells.pop();
- }else{
-   if(f.cells.length===1)f.kind=f.cutOrigin&&joinedTrack(last,p)?'cut':'draw';
-   f.cells.push(p);
- }
- setDraft(f.cells,f.kind);S.feedback=null;
-}
-function trackPointer(e){
- const f=finger;if(!f||f.id!==e.pointerId)return;
- const q=coords(f.grid,e),start=f.last;
- if(!inBoard(pos(q))){cancelInput();return}
- const steps=Math.ceil(Math.hypot(q.x-start.x,q.y-start.y)*q.cell/3);
- for(let i=1;i<=steps&&finger===f;i++)through(f,{x:start.x+(q.x-start.x)*i/steps,y:start.y+(q.y-start.y)*i/steps,cell:q.cell});
- if(finger===f){f.last=q;render()}
+ const r=grid.getBoundingClientRect(),size=r.width/S.l.w;
+ return [(e.clientX-r.left)/size,(e.clientY-r.top)/size];
 }
 function move(e){
- if(!finger||finger.id!==e.pointerId)return;
- const events=e.getCoalescedEvents?.()||[];for(const sample of events)trackPointer(sample);
- trackPointer(e);
+ const f=finger;if(!f||f.id!==e.pointerId)return;
+ const q=coords(f.grid,e),cell=f.grid.getBoundingClientRect().width/S.l.w;
+ const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+ if(!f.drag&&distance(q,f.start)*cell<8){f.off=!same(q.map(Math.floor),f.cells[0]);return}
+ f.drag=true;
+ const delta=q.map((v,i)=>v-f.last[i]);
+ const t=Math.min(1,...delta.map((d,i)=>d===0?1:((d<0?.0001:[S.l.w,S.l.h][i]-.0001)-f.last[i])/d));
+ const steps=Math.ceil(distance(q,f.last)*t*cell/2);
+ for(let n=1;n<=steps;n++){
+  const at=f.last.map((v,i)=>v+delta[i]*t*n/steps),c=at.map(Math.floor),last=f.cells.at(-1);
+  const rim=4/cell;
+  if(f.ambiguous){
+   if(same(c,last)&&at.every((v,i)=>Math.abs(v-c[i]-.5)<.5-rim))f.ambiguous=false;
+   continue;
+  }
+  if(same(c,last)||!inside(S.l,...c))continue;
+  if(!port(last,c)){f.ambiguous=true;continue}
+  if(at.some((v,i)=>last[i]!==c[i]&&Math.abs(v-c[i]-.5)>.5-rim))continue;
+  if(S.preview?.junction&&!(inspectLevel(S.l).fixed[last]&DIRS[port(last,c)])&&port(last,c)===port(f.cells.at(-2),last)){
+   if(at.every((v,i)=>Math.abs(v-last[i]-.5)<=.75))continue;
+   segment(f,c);S.preview.message='划过头了，退回金色圆心再松手。';S.preview.detail='';continue;
+  }
+  segment(f,c);
+ }
+ f.last=f.last.map((v,i)=>v+t*delta[i]);
+ if(f.ambiguous)S.preview={cells:f.cells,ok:false,message:'格子要横着或竖着连。',detail:'退到上一格中间，继续划。'};
+ else if(S.preview?.message==='格子要横着或竖着连。')preview(f.cells,f.erase);
+ render();
+}
+function cancel(){
+ finger=pressed=null;S.preview=S.cursor=S.demo=S.car=null;render();
+}
+function down(e){
+ const phone=e.target.closest('.phone');
+ if(!phone||e.button!==0)return;
+ contacts.add(e.pointerId);
+ if(contacts.size>1||blocked){blocked=true;cancel();return}
+ const button=e.target.closest('button');
+ if(S.modal&&!e.target.closest('.dialog'))return;
+ const grid=e.target.closest('.grid'), armed=S.car;
+ if(S.age<0&&(button||e.target.closest('.frame'))){S.age=0;S.since=null}
+ if(S.demo||S.copy||S.car){S.demo=S.copy=S.car=null;clearTimeout(demoTimer)}
+ if(button&&!button.disabled){
+  const action=button.dataset.act;
+  if(action==='return'){dispatch(action);return}
+  pressed={id:e.pointerId,action,phone};
+  if(action==='hint'||S.teach)render();
+ }else if(grid&&!S.modal&&['edit','failed'].includes(S.phase)){
+  e.preventDefault();grid.setPointerCapture(e.pointerId);
+  const q=coords(grid,e),c=q.map(Math.floor);
+  if(!inside(S.l,...c))return;
+  S.feedback=S.preview=S.cursor=null;clearTimeout(expiry);
+  finger={id:e.pointerId,grid,start:q,last:q,cells:[c],armed:same(armed,c),erase:false};
+  render();
+ }else render();
 }
 function up(e){
- if(!finger||finger.id!==e.pointerId)return;
- trackPointer(e);if(!finger)return;const f=finger;finger=null;
- if(f.grid.hasPointerCapture(f.id))f.grid.releasePointerCapture(f.id);
- if(f.ambiguous||(!f.drag && f.leftOrigin && !f.cutOrigin)){S.draft=null;render();return}
- if(!f.drag){tapCell(f.cells[0]);return}
- if(f.cells.length>1)releaseDraft();else{S.draft=null;render()}
+ if(!contacts.delete(e.pointerId))return;
+ if(blocked){if(!contacts.size){blocked=false;render()}return}
+ if(e.type==='pointercancel'){cancel();return}
+ if(pressed?.id===e.pointerId){
+  const {action,phone}=pressed;pressed=null;
+  const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('button');
+  if(target?.dataset.act===action&&phone.contains(target)&&!target.disabled)dispatch(action);
+  else render();
+ }else if(finger?.id===e.pointerId){
+  move(e);const f=finger;finger=null;finish(f);
+ }
 }
-const contacts=new Set();let multiBlocked=false;
-document.addEventListener('pointerdown',e=>{
- contacts.add(e.pointerId);
- if(contacts.size>1 && finger){multiBlocked=true;cancelInput()}
- if(multiBlocked){e.stopPropagation();e.preventDefault()}
-},true);
-for(const name of ['pointerup','pointercancel'])document.addEventListener(name,e=>{
- contacts.delete(e.pointerId);if(!contacts.size)multiBlocked=false;
-},true);
-function keyboardEdit(e){
- if(S.modal||!['edit','failed'].includes(S.phase))return;
- const key=e.key,start=S.keyboard||[0,0],offset={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[key];
- if(offset){e.preventDefault();const next=[start[0]+offset[0],start[1]+offset[1]];if(!inBoard(next))return;
-   if(e.shiftKey){
-     const cells=S.draft?.sample||!S.draft?[start]:S.draft.cells.slice();
-     if(convoySame(next,cells.at(-2)))cells.pop();else cells.push(next);
-     const kind=S.draft&&!S.draft.sample?S.draft.kind:(convoySame(start,S.selected)&&joinedTrack(start,next)?'cut':'draw');
-     setDraft(cells,kind);
-   }else S.draft=null;
-   S.keyboard=next;render();
- }else if(key==='Enter'||key===' '){e.preventDefault();if(S.draft&&!S.draft.sample)releaseDraft();else{S.keyboard=start;tapCell(start)}}
+function keyboard(e){
+ if(S.modal||blocked||contacts.size||!['edit','failed'].includes(S.phase))return;
+ const dir=directions[['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].indexOf(e.key)];
+ const c=S.cursor||[0,0];
+ if(dir){
+  e.preventDefault();
+  const next=[c[0]+dir.dx,c[1]+dir.dy];if(!inside(S.l,...next))return;
+  if(e.shiftKey)segment({cells:S.cursor&&S.preview?S.preview.cells:[c],erase:S.preview?.erase},next);
+  else S.preview=null;
+  S.cursor=next;render();
+ }else if(e.key==='Enter'||e.key===' '){
+  e.preventDefault();S.copy=S.demo=null;
+  const drag=!!S.preview&&!!S.cursor;
+  if(!drag)S.preview=null;
+  const armed=same(S.car,c);S.car=null;finish({cells:drag?S.preview.cells:[c],drag,armed});
+ }
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelInput();pause()}});
-window.addEventListener('blur',()=>{contacts.clear();multiBlocked=false;cancelInput();pause()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(finger)cancelInput();else{S.modal=null;S.hint=0;S.selected=null;S.draft=null;render()}}});
-document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)load(Number(b.dataset.scene))};
-document.getElementById('variants').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='releaseSample')dispatch('release');else load(scene,Number(b.dataset.variant))};
-document.getElementById('restore').onclick=()=>load(scene,variant);
-document.getElementById('measure').onclick=e=>{const value=document.body.classList.toggle('measure');e.currentTarget.setAttribute('aria-pressed',String(value));render()};
-function sizeMode(){document.getElementById('large').classList.toggle('mobile-show',sizeSelect.value==='b');document.getElementById('small').classList.toggle('mobile-show',sizeSelect.value==='s')}
-const sizeSelect=document.querySelector('.size-select');sizeSelect.value=innerWidth<390?'s':'b';sizeSelect.onchange=sizeMode;sizeMode();
-document.getElementById('solo').onclick=()=>{
- sizeSelect.value=innerWidth>=390&&innerHeight>=844?'b':'s';sizeMode();
- document.body.classList.add('solo');window.scrollTo(0,0);
-};
-const legend=[['已铺银蓝新轨',routeShape(10,'#5a7888')],['固定铜轨 · 免费接入',routeShape(10,'#947048')],['有向汇口 · 两入一出',mergeShape({inputs:['N','W'],output:'E'})],['木货箱 · 阻挡',crate()],['归队出口',gate()]];
-document.getElementById('legend').innerHTML=legend.map(([label,art])=>'<div><svg viewBox="0 0 1 1">'+art+'</svg>'+label+'</div>').join('');
+for(const phone of panels){
+ phone.innerHTML='<div class="navrow">'+key('back','','back','class="round" aria-label="返回"')+key('menu','','settings','class="round" aria-label="菜单"')+'</div><div class="capsule">••• │ ◉</div><div class="goal"></div><div class="frame"><svg tabindex="0" role="application" aria-label="铺轨网格" class="grid"></svg></div><div class="note"></div><div class="foot"></div><div class="overlay"></div>';
+ phone.querySelector('.grid').onkeydown=keyboard;
+ phone.onclick=e=>{const b=e.target.closest('button');if(e.detail===0&&b&&!blocked)dispatch(b.dataset.act)};
+}
+document.addEventListener('pointerdown',down);
+document.addEventListener('pointermove',move);
+document.addEventListener('pointerup',up);
+document.addEventListener('pointercancel',up);
+function suspend(){
+ contacts.clear();blocked=false;
+ if(S.phase==='playing')playback('paused',S.tick);
+ cancel();
+}
+window.onblur=suspend;
+document.onvisibilitychange=()=>document.hidden?suspend():render();
+const sizeSelect=$('.size-select');
+function sizeMode(){
+ const small=innerWidth<390||sizeSelect.value==='s';
+ $('#large').classList.toggle('mobile-show',!small);
+ $('#small').classList.toggle('mobile-show',small);
+}
+sizeSelect.value=innerWidth<390?'s':'b';
+sizeSelect.onchange=sizeMode;window.onresize=sizeMode;sizeMode();
+$('#leave').onclick=()=>document.body.classList.remove('solo');
+$('#solo').onclick=()=>{document.body.classList.add('solo');window.scrollTo(0,0)};
+document.onkeydown=e=>{if(e.key==='Escape'){document.body.classList.remove('solo');S.modal=S.copy=null;cancel()}};
+$('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)load([...b.parentElement.children].indexOf(b))};
+$('#variants').onclick=e=>{const b=e.target.closest('button');if(b)load(scene,[...b.parentElement.children].indexOf(b))};
+$('#restore').onclick=()=>load(scene,variant);
+$('#measure').onclick=e=>e.currentTarget.setAttribute('aria-pressed',document.body.classList.toggle('measure'));
+$('#reduce').onchange=()=>{S.demo=null;render()};
+const legend=[['银轨 · 可铺拆',routeShape(10,'#5a7888')],['固定铜轨 · 不计用量',routeShape(10,'#947048')],['有向汇口 · 两入一出',mergeShape({inputs:['N','W'],output:'E'})],['一拍停靠台',routeShape(10,'#947048')+bench()],['木货箱 · 阻挡',crate()],['归队出口',gate()]];
+$('#legend').innerHTML=legend.map(([name,svg])=>'<div><svg viewBox="0 0 1 1">'+svg+'</svg>'+name+'</div>').join('');
 load(0);
+
 </script></body></html>

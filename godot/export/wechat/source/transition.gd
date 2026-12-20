@@ -2,6 +2,7 @@ extends Control
 class_name WechatTransition
 
 const Nav := preload("res://shared/route_nav_keys.gd")
+const PortraitLayout := preload("res://shared/portrait_layout.gd")
 const TouchTarget := preload("res://shared/touch_target.gd")
 const CanvasText := preload("res://shared/canvas_text.gd")
 const Dialog := preload("res://shared/paper_dialog.gd")
@@ -91,6 +92,17 @@ func finish(reduced: bool) -> void:
 	transitioning = false
 
 
+# The first return shares the camera clock, including suspension.
+func reveal_home(fraction: float) -> void:
+	if not transitioning:
+		return
+	_plate.set_fraction(1.0)
+	modulate.a = 1.0 - fraction
+	if fraction >= 1.0:
+		hide()
+		transitioning = false
+
+
 func _fit() -> void:
 	var safe := WechatPlatform.safe_area(size)
 	var unit := Nav.route_unit(self, safe)
@@ -108,6 +120,7 @@ func set_native_capsule(bounds: Rect2) -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("#213739"))
+	PortraitLayout.draw_sides(self, _plate.get_rect(), _plate.plate_texture())
 
 
 func _paint_nav(chrome: Node2D) -> void:

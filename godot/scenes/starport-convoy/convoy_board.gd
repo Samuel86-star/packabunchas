@@ -12,7 +12,10 @@ const CompletionAction := preload("res://shared/completion_action.gd")
 var _route_catalog: JSON
 const Attempt := preload("res://scenes/starport-convoy/convoy_attempt.gd")
 const Model := preload("res://scenes/starport-convoy/convoy_model.gd")
+const Onboarding := preload("res://scenes/starport-convoy/convoy_onboarding.gd")
 const Layout := preload("res://scenes/starport-convoy/convoy_layout.gd")
+const PortraitLayout := preload("res://shared/portrait_layout.gd")
+const Backdrop := preload("res://shared/workshop_backdrop.gd")
 const Ceremony := preload("res://scenes/starport-convoy/convoy_ceremony.gd")
 const Obstruction := preload("res://scenes/starport-convoy/convoy_obstruction.gd")
 const Replay := preload("res://scenes/starport-convoy/convoy_replay.gd")
@@ -38,13 +41,6 @@ class Drawing extends Control:
 	func _draw() -> void:
 		painter.call(self)
 
-class ConvoyHintTarget extends HintTarget:
-	func set_paper(box: Rect2) -> void:
-		_paper = box
-		var bounds := _core.merge(_paper) if _paper.has_area() else _core
-		position = bounds.position
-		size = bounds.size
-
 var _continue_result := true
 var attempt: Attempt
 var motion: Ceremony
@@ -62,6 +58,8 @@ var _stroke_distance := 0.0
 var _dragging := false
 var _started_selected := false
 var _touch_blocked := false
+var _canceling_button_touch := false
+var _emulated_mouse_down := false
 var _feedback_time := 0.0
 var _rejected_shortfall := 0
 var _hint_text := ""
@@ -84,6 +82,7 @@ var replay_data: Dictionary = {}
 var track_feedback := 0.0
 var track_before: Dictionary = {}
 var _changed_track_keys: Dictionary = {}
+var _append_on_settle := false
 var reject_flash := 0.0
 var _safe := Rect2()
 var _capsule := Rect2()
@@ -109,6 +108,12 @@ var _dynamic_atlas_layer: Drawing
 var _board_dynamic: Drawing
 var _ceremony_fg: Drawing
 var _hud: Drawing
+var _onboarding: Onboarding
+var _guide_vp: SubViewport
+var _guide_sheet: Drawing
+var _guide_board: Drawing
+var _guide_hud: Drawing
+var _guide_restarts: Dictionary[String, Dictionary] = {}
 var _gesture_paint := GesturePaint.new()
 var _gesture_lamp_canvas: Drawing
 var _gesture_lamp := ""
@@ -116,7 +121,6 @@ var _gesture_free := 0
 var _gesture_copy := ""
 var _hint_step: Dictionary = {}
 var _gesture_first_frame := ""
-var _gesture_mark_at := Vector2.ZERO
 var _gesture_focused := true
 var _gesture_paused := false
 var _replay_breath_started := -1
@@ -137,7 +141,7 @@ var _footer_layer: Drawing
 var _nav_bake_rect := Rect2()
 var _goal_bake_rect := Rect2()
 var _footer_bake_rect := Rect2()
-var _local_cache_serials := {"nav": 0, "goal": 0, "footer": 0}
+var _local_cache_serials := {"nav": 0, "goal": 0, "footer": 0, "guide": 0}
 var _local_cache_pending: Dictionary = {}
 var _return_glint: Drawing
 var _glint_epoch_msec := -1
@@ -148,6 +152,7 @@ var _glint_mesh := EdgeGlint.new()
 var _background_key: Array = []
 var _effects_key: Array = []
 var _board_static_key: Array = []
+var _static_additions: Dictionary = {}
 var _ceremony_key: Array = []
 var _goal_key: Array = []
 var _goal_fx_key: Array = []
@@ -166,7 +171,7 @@ var _stroke_result: Dictionary = {}
 var _stroke_point := Vector2.ZERO
 var _ambiguous := false
 var _pointer := NO_POINTER
-var _touches: Dictionary = {}
+var _touches: Dictionary = {} # Physical ID -> captured GUI button, or null.
 var _instant_error: Array = []
 var _feedback := ""
 var _trial: Dictionary = {}
@@ -237,6 +242,8 @@ func _ready() -> void:
 	_dynamic_atlas_vp = _make_local_viewport()
 	_dynamic_atlas_layer = _make_drawing(_paint_dynamic_atlas, _dynamic_atlas_vp)
 	_board_dynamic = _make_drawing(_paint_board_dynamic, _board_stage)
+	_guide_board = _make_drawing(_paint_guide_board, _board_stage)
+	_guide_board.hide()
 	_board_stage.add_child(_gesture_paint)
 	_gesture_paint.draw.connect(_gesture_drawing)
 	_gesture_paint.finished.connect(_gesture_finished)
@@ -253,6 +260,8 @@ func _ready() -> void:
 	_footer_fx = _make_drawing(_paint_footer_fx, _hud)
 	_gesture_lamp_canvas = _make_drawing(_draw_gesture_lamp, _hud)
 	_footer_layer = _make_drawing(_paint_footer, _footer_vp)
+	_guide_hud = _make_drawing(_paint_guide_hud, _hud)
+	_guide_hud.hide()
 	_nav_vp = _make_local_viewport()
 	_nav_view = _make_drawing(_paint_navigation_view, _canvas)
 	_nav_view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -285,13 +294,21 @@ func _ready() -> void:
 
 
 func _add_target(key: String, label: String, action: Callable) -> void:
-	var button := ConvoyHintTarget.new(label) if key == "Hint" else Target.new(label)
+	var button := HintTarget.new(label) if key == "Hint" else Target.new(label)
 	button.name = key
+	button.gui_input.connect(_track_button_touch.bind(button))
 	button.pressed.connect(_activate_target.bind(key, action))
 	button.button_down.connect(_press_target.bind(key))
 	button.button_up.connect(_release_target)
 	_canvas.add_child(button)
 	_controls[key] = button
+
+
+func _track_button_touch(event: InputEvent, button: Button) -> void:
+	# Either half of the emulated pair can arrive first. The touch still
+	# captures the GUI target even when the mouse already pressed it.
+	if event is InputEventScreenTouch and event.pressed and _touches.has(event.index):
+		_touches[event.index] = button
 
 
 func _release_target() -> void:
@@ -300,6 +317,11 @@ func _release_target() -> void:
 
 
 func _press_target(key: String) -> void:
+	if not _interactive():
+		return
+	if _onboarding:
+		_onboarding.clear_car()
+		_sync_process()
 	_settle_intro()
 	_returned_on_press = false
 	if _active and not _returned and key == "Trial" and phase == "failure":
@@ -319,8 +341,11 @@ func _activate_target(key: String, action: Callable) -> void:
 		_returned_on_press = false
 		return
 	var button: Button = _controls[key]
-	if not _active or _returned or not is_visible_in_tree() or not button.visible or button.disabled:
+	if not _interactive() or _returned or not button.visible or button.disabled:
 		return
+	# An emulated click can hide or disable the target before touch-up.
+	if _touches.find_key(button) != null:
+		_cancel_button_presses()
 	_settle_intro()
 	if key != "Trial" or phase != "failure":
 		fail_fx.settle()
@@ -338,6 +363,11 @@ func target(key: String) -> Button:
 	return _controls.get(key)
 
 
+func _teaches_c01(session: Attempt) -> bool:
+	return (not session.completed and not session.route_cleared and session.level.id == 1
+		and session.level.get("localId") == "C01" and session.gesture_enabled())
+
+
 func begin(session: Attempt, announce: bool = true) -> void:
 	intro_elapsed = INTRO_DURATION
 	_intro_pending = announce and not session.completed
@@ -347,12 +377,26 @@ func begin(session: Attempt, announce: bool = true) -> void:
 	_gesture_copy = ""
 	_gesture_lamp = ""
 	_gesture_played = false
-	_returned_on_press = false
 	cancel_gesture()
 	_reset_touch_state()
 	_stop_audio()
 	_channel_poll.reset()
+	if session != attempt:
+		_guide_restarts.clear()
 	attempt = session
+	_onboarding = null
+	_guide_hud.hide()
+	_guide_board.hide()
+	_footer_fx.self_modulate.a = 1
+	if _teaches_c01(session):
+		_onboarding = Onboarding.new()
+		_onboarding.check_route(session, session.tracks != session.level.initial)
+		if not _guide_vp:
+			_guide_vp = _make_local_viewport()
+			_guide_sheet = _make_drawing(_paint_guide_sheet, _guide_vp)
+		_fit_key.clear()
+	elif _guide_vp:
+		_release_guide_sheet()
 	_sync_channel_configuration()
 	_continue_result = true
 	_returned = false
@@ -371,6 +415,7 @@ func begin(session: Attempt, announce: bool = true) -> void:
 	track_feedback = 0.0
 	track_before.clear()
 	_changed_track_keys.clear()
+	_append_on_settle = false
 	phase = "edit"
 	trial_tick = 0
 	_trial = {}
@@ -384,8 +429,8 @@ func begin(session: Attempt, announce: bool = true) -> void:
 		trial_tick = int(_trial.get("ticks", 0))
 		_show_completion(true)
 	_update_invitation()
-	show()
 	_start_pending_intro()
+	show()
 	fit(_safe)
 
 
@@ -407,30 +452,43 @@ func _settle_intro() -> void:
 
 func fit(safe: Rect2) -> void:
 	_safe = safe
-	if not is_node_ready() or attempt == null or not safe.has_area() or size.x <= 0.0 or size.y <= 0.0:
+	if not is_node_ready() or attempt == null or not is_visible_in_tree():
+		return
+	if not safe.has_area() or size.x <= 0.0 or size.y <= 0.0:
+		if _onboarding:
+			_fit_key.clear()
+			_sync_process()
 		return
 	var fit_key := [safe, size, _capsule, attempt.level.id]
 	if _fit_key == fit_key and not layout.is_empty():
 		return
+	if _onboarding and _onboarding.sheet:
+		_onboarding.resize()
 	_fit_key = fit_key
 	_stop_gesture()
 	cancel_gesture()
 	var view := Layout.SMALL if size.y / maxf(1.0, safe.size.x) < 1.99 else Layout.LARGE
 	var factor := minf(safe.size.x / view.x, size.y / view.y)
-	var origin_y := 0.0
-	var bottom := ceilf(maxf(0.0, size.y - safe.end.y) / factor)
-	for layer in [_background, _effects, _canvas]:
-		layer.position = Vector2(safe.get_center().x - view.x * factor / 2.0, origin_y)
-		layer.scale = Vector2.ONE * factor
-		layer.size = view
+	var css_scale := WechatPlatform.logical_scale(get_viewport_rect().size)
+	var top := 0.0
+	if view == Layout.SMALL and PortraitLayout.needs_column(size, safe, css_scale):
+		# A low capsule can reach the goal on a short outer screen.
+		var content_height := view.y - Layout.COMPACT_GOAL_Y - Layout.BOTTOM_MARGIN
+		factor = minf(factor, safe.size.y / content_height)
+		top = maxf(0.0, safe.position.y - Layout.COMPACT_GOAL_Y * factor)
+	var bottom := ceilf(maxf(0.0, top + size.y - safe.end.y) / factor)
+	_canvas.position = Vector2(safe.get_center().x - view.x * factor / 2.0, top)
+	_canvas.scale = Vector2.ONE * factor
+	_canvas.size = view
+	Backdrop.fit_layer(_background, size, _canvas)
+	Backdrop.fit_layer(_effects, size, _canvas)
 	_board_stage.size = view
-	for layer in [_board_static_view, _board_static, _board_dynamic, _gesture_paint, _ceremony_fg, _hud,
+	for layer in [_guide_board, _guide_hud, _board_static_view, _board_static, _board_dynamic, _gesture_paint, _ceremony_fg, _hud,
 			_goal_view, _goal_fx, _goal_layer, _footer_view, _footer_fx, _gesture_lamp_canvas, _footer_layer, _nav_view, _nav_layer, _return_glint,
 			_settled_backdrop_view, _settled_ceremony]:
 		layer.size = view
 	_underlay.size = view
 	_settled_underlay.size = view
-	var css_scale := WechatPlatform.logical_scale(get_viewport_rect().size)
 	_minimum_hit = Vector2(44, 44) * css_scale / _canvas.get_global_transform_with_canvas().get_scale().abs()
 	layout = Layout.build(view, bottom, int(attempt.level.w), int(attempt.level.h), _minimum_hit.y, safe.position.y / factor)
 	var nav: Vector2 = layout.nav
@@ -445,6 +503,13 @@ func fit(safe: Rect2) -> void:
 	for i in 3:
 		_place_hit("Review%d" % i, layout.actions[i])
 	_prepare_dynamic_atlas()
+	if _onboarding:
+		_onboarding.layout(self, _guide_vp)
+		_guide_sheet.size = Onboarding.SHEET
+		_guide_sheet.queue_redraw()
+		_local_cache_serials.guide += 1
+		_queue_local_cache_disable("guide", _local_cache_serials.guide, _guide_vp, _board_static_view)
+		_footer_fx_key.clear()
 	_refresh()
 
 
@@ -497,6 +562,7 @@ func release_cache_viewports(release_textures := false) -> void:
 	if is_instance_valid(_prewarm_viewport):
 		_prewarm_viewport.queue_free()
 	_prewarm_viewport = null
+	_release_guide_sheet()
 	_local_cache_pending.clear()
 	_sync_local_cache_disable_connection()
 	_reset_touch_state()
@@ -525,6 +591,7 @@ func release_cache_viewports(release_textures := false) -> void:
 		if is_instance_valid(layer):
 			RenderingServer.canvas_item_clear(layer.get_canvas_item())
 	_board_static_key.clear()
+	_static_additions.clear()
 	_nav_key.clear()
 	_goal_key.clear()
 	_footer_key.clear()
@@ -556,7 +623,10 @@ func _exit_tree() -> void:
 
 
 func _on_visibility_changed() -> void:
-	if not is_visible_in_tree():
+	motion.set_suspended(not _interactive())
+	if is_visible_in_tree():
+		fit(_safe)
+	else:
 		_stop_gesture()
 		_reset_touch_state()
 		cancel_gesture()
@@ -568,10 +638,10 @@ func set_active(value: bool) -> void:
 	if not is_node_ready():
 		return
 	if not value:
+		_cancel_button_presses()
 		_stop_gesture()
 		intro_elapsed = INTRO_DURATION
 		fail_fx.settle()
-		_returned_on_press = false
 		cancel_gesture()
 		_reset_touch_state()
 		_stop_audio()
@@ -582,15 +652,23 @@ func set_active(value: bool) -> void:
 		_sync_channel_configuration()
 		_start_pending_intro()
 		_sync_hint_channel()
-	motion.set_suspended(not value)
+	motion.set_suspended(not _interactive())
 	_refresh()
 	_sync_process()
 
 
 func set_reduced_motion(value: bool) -> void:
+	if reduced != value and _onboarding:
+		_guide_board.queue_redraw()
+		_guide_hud.queue_redraw()
 	reduced = value
 	fail_fx.reduced = value
 	if value:
+		# Reduced mode stops both board clocks, including on replays without a coach.
+		_append_on_settle = false
+		track_feedback = 0.0
+		arrive_glow = 0.0
+		_changed_track_keys.clear()
 		_stop_gesture()
 		intro_elapsed = INTRO_DURATION
 		fail_fx.settle()
@@ -669,7 +747,7 @@ func _prewarm_ceremony_resources() -> void:
 	# A successful simulation makes the ceremony likely. Let its first trial paint
 	# finish, then compile once and upload at most one texture per rendered frame.
 	await get_tree().process_frame
-	if not is_inside_tree() or not is_instance_valid(motion) or not _active or not is_visible_in_tree() or generation != _prewarm_generation:
+	if not is_instance_valid(motion) or not _interactive() or generation != _prewarm_generation:
 		_finish_prewarm(generation, null, false)
 		return
 	var viewport := SubViewport.new()
@@ -694,7 +772,7 @@ func _prewarm_ceremony_resources() -> void:
 	var texture_layer := _make_drawing(_paint_ceremony_prewarm, viewport)
 	texture_layer.size = Vector2.ONE * 2.0
 	for step in range(Ceremony.TEXTURE_ORDER.size() + 1):
-		if not is_inside_tree() or not _active or not is_visible_in_tree() or generation != _prewarm_generation:
+		if not _interactive() or generation != _prewarm_generation:
 			_finish_prewarm(generation, viewport, false)
 			return
 		shader_rect.visible = step == 0
@@ -727,7 +805,10 @@ func _paint(_canvas: CanvasItem) -> void:
 
 
 func _paint_board_static(canvas: CanvasItem) -> void:
-	art.board_static(canvas, self)
+	if _static_additions.is_empty():
+		art.board_static(canvas, self)
+	else:
+		art.paint_added_tracks(canvas, self, _static_additions, _board_static_key[3])
 
 
 func _prepare_dynamic_atlas() -> void:
@@ -781,6 +862,9 @@ func _disable_local_caches_post_draw() -> void:
 		# Hidden views stay pending; their next visible frame still owns the bake.
 		if view.is_visible_in_tree():
 			viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+			if region == "board_static":
+				viewport.render_target_clear_mode = SubViewport.CLEAR_MODE_ALWAYS
+				_static_additions.clear()
 			if region == "dynamic_atlas":
 				art.complete_dynamic_atlas()
 				_board_dynamic.queue_redraw()
@@ -835,7 +919,54 @@ func _paint_footer(canvas: CanvasItem) -> void:
 	art.footer(canvas, self, 1.0 if _footer_view_transform_active() else -1.0, false)
 
 
-func _paint_footer_fx(canvas: CanvasItem) -> void:
+func _release_guide_sheet() -> void:
+	if is_instance_valid(_guide_vp):
+		_local_cache_pending.erase("guide")
+		_sync_local_cache_disable_connection()
+		_guide_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		_guide_vp.size = Vector2i.ONE
+		RenderingServer.canvas_item_clear(_guide_sheet.get_canvas_item())
+
+
+func _paint_guide_sheet(canvas: Drawing) -> void:
+	if _onboarding:
+		_onboarding.bake(canvas, self)
+
+
+func _paint_guide_board(canvas: Drawing) -> void:
+	if _onboarding:
+		_onboarding.paint_board(canvas, self)
+
+
+func _paint_guide_hud(canvas: Drawing) -> void:
+	if _onboarding:
+		_onboarding.paint_hud(canvas, self)
+
+
+func _sync_onboarding(delta := 0.0) -> void:
+	if not _onboarding or not _onboarding.sheet:
+		return
+	var was_tapping := _onboarding.launch_hand
+	var was_launch := _onboarding.launch_alpha > 0
+	var was_drawing := _guide_board.visible
+	var was_visible := _guide_hud.visible
+	_onboarding.sync(self, delta)
+	_guide_board.visible = _onboarding.track_alpha > 0
+	_guide_hud.visible = _guide_board.visible or _onboarding.launch_alpha > 0 or _onboarding.car_left > 0
+	# Static reduced marks need no repeat draw while awaiting the next pose.
+	if _guide_board.visible and (not reduced or not was_drawing):
+		_guide_board.queue_redraw()
+	if _guide_hud.visible and (not reduced or not was_visible or was_drawing != _guide_board.visible
+			or _onboarding.car_left > 0 or was_launch != (_onboarding.launch_alpha > 0)
+			or was_tapping != _onboarding.launch_hand):
+		_guide_hud.queue_redraw()
+	_footer_fx.self_modulate.a = 1 - smoothstep(0, 0.35, _onboarding.launch_alpha) if _onboarding.dims_note else 1.0
+
+
+func _paint_footer_fx(canvas: Drawing) -> void:
+	if _onboarding and _onboarding.sheet and note_lines()[0] == Onboarding.NOTE:
+		_onboarding.stamp(canvas, Onboarding.NOTE_TILE, layout.guide.get_center())
+		return
 	art.footer_notes(canvas, self, 1.0 if _footer_view_transform_active() else -1.0)
 
 
@@ -850,6 +981,7 @@ func _paint_navigation_view(canvas: CanvasItem) -> void:
 
 
 func _paint_navigation(canvas: CanvasItem) -> void:
+	canvas.draw_set_transform(-_nav_bake_rect.position)
 	art.navigation(canvas, self)
 
 
@@ -859,7 +991,7 @@ func _glint_now_msec() -> int:
 
 func return_glint_active() -> bool:
 	return (is_instance_valid(motion) and phase == "result" and motion.result_visible
-		and motion.return_enabled and not motion.playing and _active and not _returned
+		and motion.return_enabled and not motion.playing and _interactive() and not _returned
 		and not reduced and is_instance_valid(target("Return")) and not target("Return").is_pressed())
 
 
@@ -939,7 +1071,9 @@ func _update_local_cache(region: String, rect: Rect2, vp_size: Vector2i) -> void
 		return
 	viewport.size = vp_size
 	var ratio := Vector2(vp_size) / rect.size
-	viewport.canvas_transform = Transform2D(0.0, ratio, 0.0, -rect.position * ratio)
+	# Keep the navigation painter visible when both keys sit left of the board.
+	var origin := Vector2.ZERO if region == "nav" else -rect.position * ratio
+	viewport.canvas_transform = Transform2D(0.0, ratio, 0.0, origin)
 	painter.queue_redraw()
 	view.queue_redraw()
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
@@ -966,8 +1100,12 @@ func _hud_state_key() -> Array:
 	if motion.playing and motion.result_visible and motion.time < motion.seal_contact_at() + 0.16:
 		stamp_time = motion.time
 	var hud_alpha := 1.0 if _footer_view_transform_active() else motion.hud_alpha()
+	# Edit counts belong to the goal and note layers. The footer still owns
+	# the hint label and button states, including the first and last undo.
+	var editing := phase == "edit"
 	return [layout.view, layout.compact, attempt.level.id, phase, trial_tick, _paused,
-		arrivals().size(), attempt.tracks.size(), budget_shortfall(),
+		arrivals().size(), 0 if editing else attempt.tracks.size(), budget_shortfall(),
+		hint_label() if editing else "",
 		fail_fx.elapsed if phase == "failure" else 0.0,
 		ambient if phase == "failure" else 0.0,
 		reject_flash if reject_flash > 0.0 else 0.0,
@@ -1024,8 +1162,42 @@ func _disable_settled_backdrop_after_draw(serial: int) -> void:
 	_queue_local_cache_disable("settled_backdrop", serial, _settled_backdrop_vp, _settled_backdrop_view)
 
 
+func _added_tracks(next_key: Array) -> Dictionary:
+	# Only a completed bake with the changed cells already absent can be reused.
+	if not _append_on_settle or track_feedback > 0.0 or _board_static_key.is_empty() \
+			or _local_cache_pending.has("board_static") or next_key[5]:
+		return {}
+	var previous: Dictionary = _board_static_key[3]
+	var unchanged := next_key.duplicate()
+	unchanged[3] = previous
+	# At natural settlement the replacement flag falls, but the backing
+	# surface, stable masks and all other key fields must still match.
+	unchanged[4] = _board_static_key[4]
+	if unchanged != _board_static_key:
+		return {}
+	var remaining := previous.duplicate()
+	var added := {}
+	var tracks: Dictionary = next_key[3]
+	for key: String in tracks:
+		if remaining.has(key):
+			if remaining[key] != tracks[key]:
+				return {}
+			remaining.erase(key)
+			continue
+		# AA ends overlap at a joint. Appending an endpoint that used to
+		# precede its stable neighbour would reverse their blend order (C35).
+		if not remaining.is_empty():
+			var xy := key.split(",")
+			var cell := Vector2i(int(xy[0]), int(xy[1]))
+			for d in 4:
+				if (int(tracks[key]) & (1 << d)) and remaining.has(Model._key(cell + Model.STEPS[d])):
+					return {}
+		added[key] = tracks[key]
+	return added if remaining.is_empty() else {}
+
+
 func _redraw() -> void:
-	if attempt == null or layout.is_empty():
+	if attempt == null or layout.is_empty() or not is_visible_in_tree():
 		return
 	var tracks_hash := hash(attempt.tracks)
 	var rail_mask_key := [attempt.level.id, tracks_hash]
@@ -1052,11 +1224,23 @@ func _redraw() -> void:
 	var vp_size := Vector2i(maxi(1, ceili(bake_rect.size.x * physical_scale.x)),
 		maxi(1, ceili(bake_rect.size.y * physical_scale.y)))
 	var settled_static := phase == "result" and not motion.playing and motion.result_visible and motion.return_enabled
-	var static_key := [attempt.level.id, layout.view, layout.compact, tracks_hash,
-		track_feedback > 0.0, settled_static, bake_rect, vp_size,
-		art.dynamic_atlas_serial() if settled_static else 0]
+	# During the fade the dynamic layer owns the changed cells. Pure additions
+	# therefore leave the static layer untouched until they settle.
+	var stable := attempt.tracks
+	var replacing := false
+	if track_feedback > 0.0:
+		stable = stable.duplicate()
+		for key in _changed_track_keys:
+			stable.erase(key)
+			replacing = replacing or track_before.has(key)
+	var static_key := [attempt.level.id, layout.grid, layout.cell, stable,
+		replacing, settled_static, bake_rect, vp_size, art.dynamic_atlas_serial() if settled_static else 0]
 	if _board_static_key != static_key:
+		_static_additions = _added_tracks(static_key)
+		_board_static_vp.render_target_clear_mode = (SubViewport.CLEAR_MODE_ALWAYS
+			if _static_additions.is_empty() else SubViewport.CLEAR_MODE_NEVER)
 		_board_static_key = static_key
+		_board_static_key[3] = stable.duplicate()
 		_board_static_bake_rect = bake_rect
 		_board_static_vp.size = vp_size
 		var ratio := Vector2(vp_size) / bake_rect.size
@@ -1145,22 +1329,29 @@ func dispatch_paths() -> Dictionary:
 	return paths
 
 
-func _sync_process() -> void:
-	set_process(_active and is_visible_in_tree() and (_has_board_motion() or dizzy_ambient_active() or return_glint_active()))
+func _interactive() -> bool:
+	# Boot owns _active. A standalone board also receives the two OS signals independently.
+	return _active and _gesture_focused and not _gesture_paused and is_visible_in_tree()
+
+
+func _sync_process(guide_delta := 0.0) -> void:
+	_sync_onboarding(guide_delta)
+	set_process(_interactive() and (_has_board_motion() or dizzy_ambient_active() or return_glint_active()))
 
 
 func _refresh() -> void:
 	if attempt == null or layout.is_empty():
 		return
 	var editing := phase in ["edit", "failure"]
+	var disabled := not _interactive()
 	for key in ["Back", "Settings"]:
 		target(key).visible = true
-		target(key).disabled = not _active or _returned or (phase == "result" and not motion.return_enabled)
+		target(key).disabled = disabled or _returned or (phase == "result" and not motion.return_enabled)
 	for key in ["Undo", "Hint", "Trial"]:
 		target(key).visible = editing
-		target(key).disabled = not _active or (key == "Undo" and attempt.history.is_empty())
+		target(key).disabled = disabled or (key == "Undo" and attempt.history.is_empty())
 	target("HintClose").visible = editing and (_hint_note_visible() if attempt.gesture_enabled() else hint_can_deepen())
-	target("HintClose").disabled = not _active
+	target("HintClose").disabled = disabled
 	_place_hit("Hint", hint_action_rect(false))
 	_place_hit("HintClose", hint_action_rect(true))
 	target("Hint").accessibility_name = hint_label()
@@ -1169,14 +1360,14 @@ func _refresh() -> void:
 	for i in 3:
 		var button := target("Review%d" % i)
 		button.visible = phase == "run" and (i != 1 or _paused)
-		button.disabled = not _active
+		button.disabled = disabled
 		if button.visible:
 			_place_hit("Review%d" % i, layout.actions[i])
 			button.accessibility_name = actions[i]
 	target("Skip").visible = motion.skip_enabled
-	target("Skip").disabled = not _active
+	target("Skip").disabled = disabled
 	target("Return").visible = motion.return_enabled or phase == "pending_save"
-	target("Return").disabled = not _active or _returned
+	target("Return").disabled = disabled or _returned
 	target("Return").accessibility_name = return_label()
 	_update_lamp()
 	_redraw()
@@ -1184,9 +1375,10 @@ func _refresh() -> void:
 
 
 func _process(delta: float) -> void:
-	if not _active or not is_visible_in_tree() or attempt == null:
+	if not _interactive() or attempt == null:
 		return
 	_sync_return_glint()
+	var guide_delta := maxf(0, delta - (INTRO_DURATION - intro_elapsed))
 	var opening := intro_active
 	if opening:
 		intro_elapsed = minf(INTRO_DURATION, intro_elapsed + maxf(0.0, delta))
@@ -1208,6 +1400,9 @@ func _process(delta: float) -> void:
 		_changed_track_keys.clear()
 	reject_flash = maxf(0.0, reject_flash - delta / 0.36)
 	if _feedback_time > 0.0:
+		# Only the part of the expiry frame after the message belongs to the coach.
+		if _onboarding and not _feedback.is_empty():
+			guide_delta = maxf(0, guide_delta - _feedback_time)
 		_feedback_time = maxf(0.0, _feedback_time - delta)
 		if _feedback_time == 0.0:
 			_feedback = ""
@@ -1216,32 +1411,75 @@ func _process(delta: float) -> void:
 	advance_trial(delta)
 	if redraw:
 		_redraw()
+	if track_feedback <= 0.0:
+		_append_on_settle = false
 	if _replay_breathing():
 		_gesture_lamp_canvas.queue_redraw()
-	_sync_process()
+	_sync_process(guide_delta)
 
 
 func _editable() -> bool:
-	return _active and phase in ["edit", "failure"] and not _returned
+	return _interactive() and phase in ["edit", "failure"] and not _returned
 
 
 func _input(event: InputEvent) -> void:
-	# WebKit can run an emulated mouse release (and its GUI action) before this
-	# ScreenTouch release. Always forget the physical ID before any state guard.
-	if event is InputEventScreenTouch and (not event.pressed or event.canceled):
-		_touches.erase(event.index)
-		if _touches.is_empty():
+	if _canceling_button_touch:
+		return
+	# Physical mouse and fingers share ownership, using the same IDs as _pointer.
+	# An emulated mouse click belongs to the touch already counted by WebKit.
+	var id := NO_POINTER
+	if event is InputEventScreenTouch:
+		id = event.index
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.device != InputEvent.DEVICE_ID_EMULATION:
+			id = -1
+		elif _interactive() and not _returned:
+			# After suspension an orphan mouse-up must not activate a new touch.
+			# WebKit can legitimately finish a paired click before the touch lifts.
+			if _touches.has(-1) or _touch_blocked or _pointer != NO_POINTER \
+					or (not event.pressed and not _emulated_mouse_down and not _touches.is_empty()):
+				get_viewport().set_input_as_handled()
+				return
+			_emulated_mouse_down = event.pressed and not event.canceled
+	# A GUI action can change phase before the physical release arrives.
+	if id != NO_POINTER and (not event.pressed or event.canceled):
+		# An old device can release after focus returns. It cannot finish a
+		# different physical press, even if both hit the same GUI button.
+		if not _touches.is_empty() and not _touches.has(id):
+			get_viewport().set_input_as_handled()
+			return
+		if _returned_on_press and _touches.has(id):
+			# The return already ran on down. A drag may end without pressed.
+			Target.cancel_press(target("Trial"))
+			_returned_on_press = false
+		_emulated_mouse_down = false
+		_touches.erase(id)
+		if _touch_blocked and _touches.is_empty():
 			_touch_blocked = false
-	if not is_visible_in_tree() or not _editable() or layout.is_empty():
+			_sync_process()
+	if layout.is_empty() or not _interactive() or _returned:
+		return
+	if id != NO_POINTER and event.pressed and not event.canceled:
+		_touches[id] = null
+		if _touch_blocked or _touches.size() > 1 or (_pointer != NO_POINTER and id != _pointer):
+			_touch_blocked = true
+			_cancel_button_presses()
+			cancel_gesture()
+			get_viewport().set_input_as_handled()
+			return
+	if not _editable():
 		return
 	# _input precedes GUI button signals. Preserve the return button's current
 	# visible positions until button_down; every other usable press settles now.
 	if (event is InputEventScreenTouch or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT)) and event.pressed:
 		if attempt.gesture_enabled():
 			# Stop only presentation. Normal grid/GUI dispatch below receives this same press.
-			_stop_gesture()
+			var had_hint := _gesture_paint.visible or not _gesture_copy.is_empty()
 			_hint_step.clear()
 			_gesture_copy = ""
+			_stop_gesture()
+			if had_hint:
+				_refresh()
 		var point := logical(event.position)
 		var return_press: bool = phase == "failure" and target("Trial").get_rect().has_point(point)
 		if not return_press:
@@ -1257,15 +1495,7 @@ func _input(event: InputEvent) -> void:
 				fail_fx.settle()
 	if event is InputEventScreenTouch:
 		if event.pressed and not event.canceled:
-			var on_grid: bool = layout.grid.has_point(logical(event.position))
-			if (_pointer != NO_POINTER and event.index != _pointer) or _touch_blocked:
-				# Track every finger belonging to an interrupted multi-touch gesture,
-				# but never a standalone GUI press such as Trial.
-				_touches[event.index] = true
-				_touch_blocked = true
-				cancel_gesture()
-			elif on_grid:
-				_touches[event.index] = true
+			if layout.grid.has_point(logical(event.position)):
 				_start_stroke(event.index, logical(event.position))
 				get_viewport().set_input_as_handled()
 		else:
@@ -1306,6 +1536,8 @@ func _start_stroke(pointer: int, point: Vector2) -> void:
 	_stroke_distance = 0.0
 	_dragging = false
 	_stroke.append(_cell_at(point))
+	if _onboarding:
+		_onboarding.press(_stroke[0])
 	_started_selected = _stroke[0] == selected_cell and _editable_rail(selected_cell)
 	_update_preview()
 
@@ -1319,28 +1551,66 @@ func _connected_rail(a: Vector2i, b: Vector2i) -> bool:
 	return d >= 0 and _editable_rail(a) and _editable_rail(b) and (int(attempt.tracks[Model._key(a)]) & (1 << d)) != 0 and (int(attempt.tracks[Model._key(b)]) & (1 << ((d + 2) % 4))) != 0
 
 
+func _clip_to_grid(point: Vector2) -> Vector2:
+	var grid: Rect2 = layout.grid
+	# Clip along the drag ray so overshoot into an edge cell still enters it,
+	# while lateral drift outside the grid never slides into a neighbour cell.
+	var min_p := grid.position + Vector2.ONE * 0.01
+	var max_p := grid.end - Vector2.ONE * 0.01
+	var delta := point - _stroke_point
+	var t := 1.0
+	if delta.x < 0.0:
+		t = minf(t, (min_p.x - _stroke_point.x) / delta.x)
+	elif delta.x > 0.0:
+		t = minf(t, (max_p.x - _stroke_point.x) / delta.x)
+	if delta.y < 0.0:
+		t = minf(t, (min_p.y - _stroke_point.y) / delta.y)
+	elif delta.y > 0.0:
+		t = minf(t, (max_p.y - _stroke_point.y) / delta.y)
+	return (_stroke_point + delta * clampf(t, 0.0, 1.0)).clamp(min_p, max_p)
+
+
 func _trace_to(point: Vector2) -> void:
 	if _pointer == NO_POINTER:
 		return
-	if not layout.grid.has_point(point):
-		cancel_gesture()
-		return
 	_stroke_distance = maxf(_stroke_distance, point.distance_to(_stroke_start))
-	if _ambiguous or _stroke_distance < 8.0 * _minimum_hit.x / 44.0:
+	if _stroke_distance < 8.0 * _minimum_hit.x / 44.0:
 		return
+	var outside: bool = not layout.grid.has_point(point)
+	if outside:
+		point = _clip_to_grid(point)
 	_dragging = true
 	var src: Vector2i = _stroke.back()
 	var dst := _cell_at(point)
+	var offset: Vector2 = layout.grid.position
+	var cell: float = layout.cell
+	var rim := 4.0 * _minimum_hit.x / 44.0
+	if _ambiguous:
+		# Only a return to the last confirmed cell can resume a corner crossing.
+		if Rect2(offset + Vector2(src) * cell, Vector2.ONE * cell).grow(-rim).has_point(point):
+			_ambiguous = false
+			_stroke_point = point
+			_update_preview()
+		return
 	if src == dst:
 		_stroke_point = point
 		return
-	# A neighbouring cell is entered only after passing its four-pixel rim.
-	var core := Rect2(layout.grid.position + Vector2(dst) * float(layout.cell), Vector2.ONE * float(layout.cell)).grow(-4.0 * _minimum_hit.x / 44.0)
-	if not core.has_point(point):
+	# On a straight drag only the crossed edge needs a margin. A sample just
+	# inside the next cell still completes every cell traversed before it.
+	var straight := src.x == dst.x or src.y == dst.y
+	if straight:
+		var inside := point - Vector2((dst - src).sign()) * rim
+		var entered := _cell_at(inside)
+		if entered == src:
+			return
+		if entered != dst:
+			dst = entered
+			point = inside
+	# A clipped endpoint always lies on the rim. Check the segment below
+	# before accepting any prefix of a diagonal stroke that left the grid.
+	elif not outside and not Rect2(offset + Vector2(dst) * cell, Vector2.ONE * cell).grow(-rim).has_point(point):
 		return
 	var movement := point - _stroke_point
-	var offset: Vector2 = layout.grid.position
-	var cell: float = layout.cell
 	var direction := Vector2i(signf(movement.x), signf(movement.y))
 	while src != dst:
 		var tx := INF
@@ -1354,25 +1624,35 @@ func _trace_to(point: Vector2) -> void:
 			_stroke_result = {"ok":false,"reason":"格子要横着或竖着连。","cell":src + direction}
 			preview.clear()
 			_refresh()
-			break
+			return
 		if tx < ty:
 			src.x += direction.x
 		else:
 			src.y += direction.y
-		if not _segment_reaches_core(_stroke_point, point, src):
+		if not straight and not _segment_reaches_core(_stroke_point, point, src):
 			_ambiguous = true
 			_stroke_result = {"ok": false, "reason": "划到格子中间试试。", "cell": src}
 			preview.clear()
 			_refresh()
-			break
+			return
+		# Treat a short follow-through into a closed port as ending at the
+		# junction. This also covers a release that crossed both cells at once.
+		if straight and src == dst and _overruns_junction(_stroke.size() - 1, src):
+			var step := Vector2(src - _stroke[-1])
+			var past := (point - cell_center(_stroke[-1])).dot(step) - cell * 0.5
+			var limit := cell * 0.25
+			if past < limit or is_equal_approx(past, limit):
+				# Keep the next segment's origin inside the confirmed grid cell.
+				point -= step * (past + rim)
+				break
 		if _stroke.size() == 1 and _started_selected:
 			erasing = _connected_rail(_stroke[0], src)
 		_add_cell(src)
 	_stroke_point = point
+	_update_preview()
 
 
-# Fast pointer events may cross several cells. Each crossed cell must actually
-# receive the stroke inside its four-pixel core, just like a slowly sampled drag.
+# A diagonal sample must pass through each intermediate cell, not cut its corner.
 func _segment_reaches_core(from: Vector2, to: Vector2, cell: Vector2i) -> bool:
 	var core := Rect2(layout.grid.position + Vector2(cell) * float(layout.cell), Vector2.ONE * float(layout.cell)).grow(-4.0 * _minimum_hit.x / 44.0)
 	var delta := to - from
@@ -1397,13 +1677,43 @@ func _add_cell(position: Vector2i) -> void:
 		_stroke.pop_back()
 	elif position != _stroke.back():
 		_stroke.append(position)
-	_update_preview()
+
+
+func _junction_input_key(index: int) -> String:
+	if erasing or index < 1:
+		return ""
+	var key := Model._key(_stroke[index])
+	if not attempt.level.junctions.has(key):
+		return ""
+	var port := Model.STEPS.find(_stroke[index - 1] - _stroke[index])
+	return key if Model.NAMES[port] in attempt.level.junctions[key].inputs else ""
+
+
+func _overruns_junction(index: int, next: Vector2i) -> bool:
+	var key := _junction_input_key(index)
+	if key.is_empty():
+		return false
+	var step := next - _stroke[index]
+	if step != _stroke[index] - _stroke[index - 1]:
+		return false
+	return (Model._fixed_mask(attempt.level, key) & (1 << Model.STEPS.find(step))) == 0
+
+
+func preview_junction() -> String:
+	if not _stroke_result.get("changed", false):
+		return ""
+	return _junction_input_key(_stroke.size() - 1)
 
 
 func _update_preview() -> void:
 	# A drag rewound to its origin changes no cells. A stationary second tap still cuts one.
 	var cut := erasing and (not _dragging or _stroke.size() > 1)
 	_stroke_result = attempt.preview_stroke(_stroke, cut)
+	if not erasing and _stroke_result.code == "fixed":
+		var index := _stroke.find(cell_of(_stroke_result.cell))
+		if index + 1 < _stroke.size() and _overruns_junction(index, _stroke[index + 1]):
+			_stroke_result.code = "junction_overrun"
+			_stroke_result.reason = "划过头了，下次在金色圆心松手。"
 	if erasing:
 		for i in range(1, _stroke.size()):
 			if not _connected_rail(_stroke[i - 1], _stroke[i]):
@@ -1416,13 +1726,21 @@ func _update_preview() -> void:
 func _release_stroke(point: Vector2) -> void:
 	if _pointer == NO_POINTER:
 		return
-	if not layout.grid.has_point(point):
-		cancel_gesture()
-		return
 	_trace_to(point)
 	if _pointer == NO_POINTER:
 		return
 	var start := _stroke[0]
+	# Repeated drags still explain the car. A tap begun during its bubble
+	# can select the silver rail underneath.
+	if _onboarding and phase == "edit" and start in Onboarding.CARS and not _editable_rail(selected_cell) \
+			and not _stroke_result.get("changed", false):
+		if _dragging or start != _onboarding.car or not _editable_rail(start):
+			_feedback = ""
+			_feedback_time = 0.0
+			_onboarding.explain(start)
+			cancel_gesture()
+			return
+		_onboarding.clear_car()
 	if not _dragging:
 		if _started_selected:
 			# Below the threshold, brushing a neighbouring cell still removes only
@@ -1430,7 +1748,7 @@ func _release_stroke(point: Vector2) -> void:
 			erasing = true
 			_stroke.assign([start])
 			_update_preview()
-		elif _cell_at(point) == start:
+		elif layout.grid.has_point(point) and _cell_at(point) == start:
 			selected_cell = start if _editable_rail(start) else Vector2i(-1, -1)
 			if phase == "edit":
 				_feedback = ""
@@ -1440,7 +1758,7 @@ func _release_stroke(point: Vector2) -> void:
 		else:
 			cancel_gesture()
 			return
-	elif _stroke.size() == 1:
+	elif _stroke.size() == 1 and not _ambiguous:
 		cancel_gesture()
 		return
 	if _stroke_result.get("ok", false):
@@ -1448,7 +1766,7 @@ func _release_stroke(point: Vector2) -> void:
 		var result := attempt.apply_stroke(_stroke, erasing)
 		if result.get("changed", false):
 			track_before = before
-			_on_edit()
+			_on_edit(not erasing)
 			_play_sound("convoy_erase" if erasing else "convoy_lay_rail")
 		elif not result.ok:
 			_reject(result)
@@ -1463,7 +1781,7 @@ func _release_stroke(point: Vector2) -> void:
 func _reject(result: Dictionary) -> void:
 	_rejected_shortfall = _shortfall(result)
 	_feedback = "" if _rejected_shortfall > 0 else result.get("reason", "这里改不了轨道。")
-	_feedback_time = 1.8 if phase == "failure" or _rejected_shortfall > 0 else 0.0
+	_feedback_time = 1.8 if phase == "failure" or _rejected_shortfall > 0 or _onboarding != null else 0.0
 	var point: Variant = result.get("cell")
 	_instant_error = [point] if point != null and (point is Vector2i or (point is Array and point.size() == 2)) else []
 	reject_flash = 1.0
@@ -1471,7 +1789,29 @@ func _reject(result: Dictionary) -> void:
 	_refresh()
 
 
+func _cancel_button_presses() -> void:
+	_emulated_mouse_down = false
+	_returned_on_press = false
+	for button: Button in _controls.values():
+		Target.cancel_press(button)
+	# A disabled button misses touch-up and keeps its internal touch index.
+	# Release GUI capture before disabling it, without lifting the real finger.
+	for id: int in _touches:
+		if _touches[id] == null:
+			continue
+		_touches[id] = null
+		var cancel := InputEventScreenTouch.new()
+		cancel.index = id
+		cancel.canceled = true
+		cancel.position = Vector2(-10000, -10000)
+		_canceling_button_touch = true
+		get_viewport().push_input(cancel, true)
+		_canceling_button_touch = false
+
+
 func _reset_touch_state() -> void:
+	_emulated_mouse_down = false
+	_returned_on_press = false
 	_touches.clear()
 	_touch_blocked = false
 
@@ -1493,12 +1833,15 @@ func _undo() -> void:
 	_settle_intro()
 	fail_fx.settle()
 	var old := attempt.tracks.duplicate()
+	var old_id := attempt.attempt_id
 	if attempt.undo():
 		if attempt.completed:
 			begin(attempt, false)
 			_play_sound("convoy_lay_rail")
-			progress_changed.emit()
 			return
+		if _onboarding and attempt.attempt_id != old_id and _guide_restarts.has(attempt.attempt_id):
+			_onboarding.restore_steps(_guide_restarts[attempt.attempt_id])
+			_guide_restarts.erase(attempt.attempt_id)
 		cancel_gesture()
 		phase = "edit"
 		track_before = old
@@ -1507,8 +1850,9 @@ func _undo() -> void:
 		_refresh()
 
 
-func _on_edit() -> void:
-	_reset_touch_state()
+func _on_edit(laid := false) -> void:
+	if _onboarding:
+		_onboarding.check_route(attempt, laid)
 	_settle_intro()
 	fail_fx.clear()
 	_stop_gesture()
@@ -1530,8 +1874,15 @@ func _on_edit() -> void:
 	_route_light_serial += 1
 	_feedback = ""
 	_instant_error.clear()
+	# An interrupted edit may have exactly the same stable cells as its
+	# predecessor. Invalidate even in that case, including undo followed by redo.
+	_append_on_settle = laid and track_feedback <= 0.0 and not _local_cache_pending.has("board_static")
+	if track_feedback > 0.0:
+		_board_static_key.clear()
 	_changed_track_keys.clear()
 	for key: String in track_before:
+		if not attempt.tracks.has(key):
+			_append_on_settle = false
 		if int(track_before[key]) != int(attempt.tracks.get(key, 0)):
 			_changed_track_keys[key] = true
 	for key: String in attempt.tracks:
@@ -1539,7 +1890,6 @@ func _on_edit() -> void:
 			_changed_track_keys[key] = true
 	track_feedback = 0.0 if reduced else 1.0
 	_update_invitation()
-	progress_changed.emit()
 	_refresh()
 
 
@@ -1572,15 +1922,15 @@ func erase_ports() -> Dictionary:
 
 func selection_seams() -> Dictionary:
 	var seams := {}
-	var selected := _stroke[0] if _pointer != NO_POINTER and not _stroke.is_empty() and _editable_rail(_stroke[0]) else selected_cell
-	if not _editable_rail(selected):
+	# Cutting marks belong to a tap selection, not to a new rail being drawn.
+	if not _editable_rail(selected_cell) or (_pointer != NO_POINTER and (not _started_selected or _dragging)):
 		return seams
 	var mask := 0
 	for d in 4:
-		if _connected_rail(selected, selected + Model.STEPS[d]):
+		if _connected_rail(selected_cell, selected_cell + Model.STEPS[d]):
 			mask |= 1 << d
 	if mask:
-		seams[Model._key(selected)] = mask
+		seams[Model._key(selected_cell)] = mask
 	return seams
 
 
@@ -1659,13 +2009,14 @@ func visible_boats() -> Array:
 func trial() -> void:
 	if not _active or _returned or attempt.completed:
 		return
+	if _onboarding:
+		_onboarding.launched = true
 	_settle_intro()
 	fail_fx.clear()
 	_stop_gesture()
 	_hint_step.clear()
 	_gesture_copy = ""
 	cancel_gesture()
-	_reset_touch_state()
 	hint_layer = 0
 	hint_cells.clear()
 	_hint_text = ""
@@ -1736,7 +2087,8 @@ func _advance_one() -> void:
 func _show_completion(restored := false) -> void:
 	# A legal solution is not a durable first clear. Keep the same attempt and
 	# completion identity available for retry, without starting any tier's theatre.
-	_reset_touch_state()
+	# Retire playback actions, but keep their physical owners until release.
+	_cancel_button_presses()
 	_stop_audio()
 	if attempt.completion_receipt().is_empty():
 		phase = "pending_save"
@@ -1764,7 +2116,6 @@ func _back_to_edit() -> void:
 	_hint_step.clear()
 	_gesture_copy = ""
 	cancel_gesture()
-	_reset_touch_state()
 	hint_layer = 0
 	hint_cells.clear()
 	_hint_text = ""
@@ -1792,7 +2143,7 @@ func diagnosis_marks() -> Array:
 		var cell: Variant = _stroke_result.get("cell")
 		if cell is Vector2i or (cell is Array and cell.size() == 2):
 			return [cell]
-	if phase == "edit" and reject_flash > 0.0:
+	if phase == "edit" and _pointer == NO_POINTER and reject_flash > 0.0:
 		return _instant_error
 	if phase == "failure" and fail_fx.kind == "order":
 		return [] # The barrier and the dizzy cart already mark the exit.
@@ -1857,6 +2208,8 @@ func hint_label() -> String:
 
 
 func _open_hint() -> void:
+	if _onboarding:
+		_onboarding.clear_car()
 	_settle_intro()
 	_rejected_shortfall = 0
 	fail_fx.settle()
@@ -1928,18 +2281,28 @@ func _hint_lamp_rect() -> Rect2:
 	return Rect2(_hint_lamp_center() - extent * 0.5, extent)
 
 
-func _gesture_mark_anchor() -> Vector2:
-	var core: Rect2 = target("Hint")._core
-	return core.position + Vector2(core.size.x - 2, -6)
-
-
 func _gesture_bubble_rect() -> Rect2:
-	var core: Rect2 = target("Hint")._core
-	var box := GestureMark.bubble_rect(_gesture_lamp, _hint_lamp_center(), 1.0, core.end.x - 1)
-	if box.has_area():
-		box.position.x = core.end.x - 1 - box.size.x
-		box.position.y = core.position.y - 16
-	return box
+	return GestureMark.inline_bubble_rect(_gesture_lamp, target("Hint")._core)
+
+
+# A single draw changes at most two masks, a single erasure at most
+# three. Only consult the repair path for boards that close to the witness.
+func _last_hint_segment() -> bool:
+	if attempt.playtest_hints_enabled():
+		return false
+	var goal: Dictionary = attempt.level.hintTracks
+	var differences := 0
+	for key in goal:
+		if goal[key] != attempt.tracks.get(key):
+			differences += 1
+			if differences > 3:
+				return false
+	for key in attempt.tracks:
+		if not goal.has(key):
+			differences += 1
+			if differences > 3:
+				return false
+	return differences > 0 and Attempt.HintSolver.repair(attempt.level, attempt.tracks).actions.size() == 1
 
 
 func _update_lamp() -> void:
@@ -1957,17 +2320,22 @@ func _update_lamp() -> void:
 			elif _hint_channel.enabled():
 				_gesture_lamp = "waiting"
 			else:
-				_gesture_lamp = "empty"
+				_gesture_lamp = "unavailable"
 		"exhausted": _gesture_lamp = "empty"
 		"share", "video":
 			if not _hint_channel.available(_gesture_lamp):
 				_gesture_lamp = "unavailable"
 	if _gesture_lamp == "replay" and (previous != "replay" or _replay_breath_started < 0):
 		_replay_breath_started = Time.get_ticks_msec()
-	_channel_poll.sync(str(state.get("request_id", "")), _gesture_lamp == "waiting" and _active and _gesture_focused and not _gesture_paused)
-	var names := {"free": "还可免费查看%d步" % _gesture_free, "replay": "免费再看一遍当前动作", "share": "可自愿分享解锁一步",
-		"video": "看完一段短片可得一次指引", "empty": "本关新指引已用完", "claim": "上次指引待领取",
+	_channel_poll.sync(str(state.get("request_id", "")), _gesture_lamp == "waiting" and _interactive())
+	var names := {"free": "还可免费查看%d步" % _gesture_free, "replay": "免费再看一遍当前动作", "share": "自愿分享，返回后可查看一步",
+		"video": "看完一段短片可得一次指引", "empty": "本局提示已用完", "claim": "已有一次指引，点提示查看",
 		"waiting": "正在等待返回", "unavailable": "暂时无法查看新指引"}
+	if state.get("state") == "pending" and _gesture_lamp == "unavailable":
+		names.unavailable = "上次指引暂时无法领取"
+	elif _gesture_lamp in ["free", "share", "video"] and _last_hint_segment():
+		_gesture_lamp = "unavailable"
+		names.unavailable = "只剩最后一段，自己试试"
 	hint.accessibility_name = "提示，" + str(names[_gesture_lamp]) if names.has(_gesture_lamp) else hint_label()
 	hint.accessibility_description = _gesture_copy
 	hint.set_paper(_gesture_bubble_rect())
@@ -1995,13 +2363,13 @@ func _replay_breathing() -> bool:
 func _draw_gesture_lamp(_canvas: CanvasItem) -> void:
 	if attempt == null or _gesture_lamp.is_empty() or not target("Hint").visible:
 		return
+	if _onboarding and _onboarding.sheet and _gesture_lamp == "free" and _gesture_free == 1:
+		_onboarding.stamp(_gesture_lamp_canvas, Onboarding.LAMP, target("Hint")._core.get_center())
+		return
 	var lamp := _hint_lamp_center()
 	art.lantern(_gesture_lamp_canvas, lamp, _lamp_tint(), layout.compact)
-	var anchor := lamp
-	if _gesture_lamp in ["free", "video", "claim"]:
-		_gesture_mark_at = _gesture_mark_anchor()
-		anchor = _gesture_mark_at - Vector2(13, -7)
-	GestureMark.draw_toolbar_mark(_gesture_lamp_canvas, _gesture_lamp, anchor, _gesture_bubble_rect(), 1.0, _gesture_free)
+	GestureMark.draw_toolbar_mark(_gesture_lamp_canvas, _gesture_lamp, lamp, _gesture_bubble_rect(), 1.0,
+		_gesture_free, art.hint_label_rect(self))
 
 
 func _gesture_finished() -> void:
@@ -2029,7 +2397,15 @@ func _notification(what: int) -> void:
 		if is_instance_valid(_channel_poll):
 			_channel_poll.stop()
 		_stop_gesture()
+		if is_node_ready():
+			_cancel_button_presses()
+			motion.set_suspended(true)
+			cancel_gesture()
+			_reset_touch_state()
+			_refresh()
+			_sync_process()
 	if what in [NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN] and is_node_ready():
+		motion.set_suspended(not _interactive())
 		_sync_hint_channel()
 		_refresh()
 
@@ -2055,12 +2431,12 @@ func _gesture_spec(action: Dictionary) -> Dictionary:
 
 
 func _gesture_can_present(action: Dictionary) -> bool:
-	return (_active and is_visible_in_tree() and _gesture_focused and not _gesture_paused
+	return (_interactive()
 		and phase in ["edit", "failure"] and GesturePaint.can_present(_gesture_spec(action)))
 
 
 func _start_gesture_paint() -> void:
-	if _hint_step.is_empty() or not _active or not _gesture_focused or _gesture_paused:
+	if _hint_step.is_empty() or not _interactive():
 		return
 	_gesture_played = false
 	var spec := _gesture_spec(_hint_step)
@@ -2106,7 +2482,7 @@ func _handle_gesture(result: Dictionary) -> void:
 				"finish": _gesture_feedback("只剩最后一段，自己试试")
 				"diverged": _gesture_feedback("当前路线分叉较大，可撤销或局部清空后重排")
 				"off_route": _gesture_feedback("暂时没有可验证的下一步")
-				"exhausted": _gesture_feedback("本关额度用完")
+				"exhausted": _gesture_feedback("本局提示已用完")
 				"save_failed": _gesture_feedback("暂时无法保存，请重试")
 				"ownership": _gesture_feedback("存档已变化，请重进本关")
 				"layout": _gesture_feedback("稍后再点提示看这步")
@@ -2128,7 +2504,7 @@ func _request_gesture_hint() -> void:
 	var pending: Dictionary = attempt.gesture.get("pending", {})
 	if not pending.is_empty() and pending.get("phase", "") != "earned":
 		if not _hint_channel.enabled():
-			_gesture_feedback("本关额度用完")
+			_gesture_feedback("上次指引暂时无法领取")
 			_refresh()
 			return
 		_sync_hint_channel()
@@ -2148,7 +2524,7 @@ func _request_gesture_hint() -> void:
 
 
 func _sync_hint_channel() -> void:
-	if attempt == null or not _active or not _gesture_focused or _gesture_paused or not _hint_channel.enabled():
+	if attempt == null or not _interactive() or not _hint_channel.enabled():
 		return
 	var pending: Dictionary = attempt.gesture.get("pending", {})
 	if pending.is_empty() or pending.get("phase", "") != "waiting":
@@ -2161,9 +2537,14 @@ func _apply_hint_receipt(channel: String, id: String, outcome: String) -> void:
 	if receipt.is_empty():
 		return
 	if receipt.get("state") == "blocked" or receipt.has("reason"):
+		if receipt.get("reason") == "save_failed":
+			_gesture_feedback("暂未保存，稍后再点「提示」查看。")
+			_refresh()
+		else:
+			_handle_gesture(receipt)
 		return
 	if receipt.get("state") == "pending" and receipt.get("phase", "") == "earned":
-		_gesture_feedback("上次指引待领取")
+		_gesture_feedback("已得一次指引，点「提示」查看。")
 	else:
 		_gesture_feedback("这次指引暂无法领取")
 	_refresh()
@@ -2190,15 +2571,20 @@ func budget_shortfall() -> int:
 
 func _gesture_note() -> Array[String]:
 	if not _stroke_result.get("ok", true):
-		return [_stroke_result.get("reason", "这里接不上啦。"), "松手，再划一次。" if _ambiguous else "往回划就能退回刚才那笔。"]
+		if _stroke_result.get("code") == "junction_overrun":
+			return ["划过头了，退回金色圆心再松手。", ""]
+		return [_stroke_result.get("reason", "这里接不上啦。"), "退到上一格中间，继续划。" if _ambiguous else "往回划就能退回刚才那笔。"]
 	var used := preview.size() - attempt.tracks.size()
 	if _stroke.size() < 2:
-		return ["刚才那笔退回来了。", ""]
+		return ["沿格子横着或竖着划。", ""]
 	if erasing:
 		var remaining := "。" if attempt.level.budget == null else "，还剩%d条。" % (int(attempt.level.budget) - preview.size())
 		return ["松手就能收回%d条轨道%s" % [-used, remaining], ""]
 	if not _stroke_result.get("changed", false):
-		return ["想拆这段？先点一下，再沿路划。", ""]
+		return ["这段已有轨道，可以接着划。", ""]
+	if not preview_junction().is_empty():
+		var cost := "" if attempt.level.budget == null else "这笔用%d条，松手后还剩%d条。" % [used, int(attempt.level.budget) - preview.size()]
+		return ["接上汇口了，松手铺好。", cost]
 	if used == 0:
 		return ["松手就接好了，不用再铺一条。", ""]
 	if attempt.level.budget != null:
@@ -2264,6 +2650,8 @@ func note_lines() -> Array[String]:
 		return ["再点一下拆这格，沿着轨道划可以连着拆。", ""]
 	if attempt != null and attempt.level.get("number") == 43 and attempt.tracks == attempt.level.initial:
 		return ["有长椅的地方，小车会停一拍。", "点「试运行」，看看谁会停下来。"]
+	if _onboarding:
+		return [Onboarding.NOTE, ""]
 	return ["横竖划格子铺轨，点一下再划就能拆。", ""]
 
 
@@ -2284,13 +2672,19 @@ func restart() -> void:
 	_settle_intro()
 	if phase == "pending_save":
 		return
+	var old_id := attempt.attempt_id
 	if attempt.restart():
-		begin(attempt, false)
-		progress_changed.emit()
+		# Restart itself is undoable. Keep only the retired steps in memory,
+		# never in the attempt's serialized history or in the viewport cache.
+		if _onboarding:
+			_guide_restarts[old_id] = _onboarding.retired_steps()
+			if _guide_restarts.size() > Attempt.HISTORY_LIMIT:
+				_guide_restarts.erase(_guide_restarts.keys()[0])
+		begin(attempt, _teaches_c01(attempt))
 
 
 func request_user_back() -> void:
-	if not _active or _returned or not is_visible_in_tree():
+	if not _interactive() or _returned:
 		return
 	_user_activation = true
 	request_back()
@@ -2302,8 +2696,6 @@ func request_back() -> void:
 	if phase in ["result", "pending_save"]:
 		request_return()
 	elif _active and not _returned:
-		if not attempt.save_ok:
-			attempt.save(true) # Retry pending light clues before leaving; never trap the player.
 		_returned = true
 		fail_fx.clear()
 		_ui_click()
@@ -2373,18 +2765,18 @@ func return_label() -> String:
 
 
 func dizzy_ambient_active() -> bool:
-	return (not reduced and phase == "failure" and fail_fx.has_dizzy_stars() and not fail_fx.is_animating()
+	return (_interactive() and not reduced and phase == "failure" and fail_fx.has_dizzy_stars() and not fail_fx.is_animating()
 		and ambient < DIZZY_IDLE_DURATION)
 
 
 func _has_board_motion() -> bool:
 	return (intro_active or fail_fx.is_animating() or _pointer != NO_POINTER or (phase == "run" and not _paused)
 		or motion.playing or arrive_glow > 0 or reject_flash > 0 or track_feedback > 0 or _feedback_time > 0
-		or _gesture_paint.is_processing() or _replay_breathing())
+		or _gesture_paint.is_processing() or _replay_breathing() or (_onboarding != null and _onboarding.moving))
 
 
 func wechat_has_motion() -> bool:
-	return _has_board_motion() or not _channel_poll.is_stopped()
+	return _interactive() and (_has_board_motion() or not _channel_poll.is_stopped())
 
 
 func next_level() -> int:

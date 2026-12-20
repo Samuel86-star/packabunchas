@@ -1,7 +1,7 @@
 extends RefCounted
 ## CPU-only local composition. Clock and interactive UI deliberately have no input here.
 ## No offscreen viewport, second painting asset, or system-font dependency is needed.
-## Peak memory and the WeChat photo-album bridge still require low-end iOS testing.
+## WeChat shares the painting alone. Only desktop wallpaper export uses the mount.
 
 const SIZE := Vector2i(1080, 2340)
 const BORDER := 32
@@ -16,7 +16,7 @@ const INK := Color("77634f")
 static var _blended_paper: Image
 
 
-static func compose(texture: Texture2D, id: String, title: String, caption: bool) -> Image:
+static func _painting_copy(texture: Texture2D) -> Image:
 	if texture == null:
 		return null
 	var painting := texture.get_image()
@@ -29,6 +29,13 @@ static func compose(texture: Texture2D, id: String, title: String, caption: bool
 	if painting.is_compressed() and painting.decompress() != OK:
 		return null
 	painting.convert(Image.FORMAT_RGB8)
+	return painting
+
+
+static func compose(texture: Texture2D, id: String, title: String, caption: bool) -> Image:
+	var painting := _painting_copy(texture)
+	if painting == null:
+		return null
 	var result := Image.create(SIZE.x, SIZE.y, false, Image.FORMAT_RGB8)
 	_paper(result)
 	var geometry := layout(painting.get_size())
@@ -43,6 +50,12 @@ static func compose(texture: Texture2D, id: String, title: String, caption: bool
 	if caption:
 		_caption(result, id + " · " + title, geometry.caption_center)
 	return result
+
+
+# Use the full game texture at its native resolution, including square works.
+static func artwork_jpg(texture: Texture2D) -> PackedByteArray:
+	var painting := _painting_copy(texture)
+	return PackedByteArray() if painting == null else painting.save_jpg_to_buffer(0.95)
 
 
 # One geometry contract serves the preview and the exported pixels. The mat is
@@ -109,7 +122,7 @@ static func _outline(result: Image, box: Rect2i, color: Color) -> void:
 	result.fill_rect(Rect2i(box.end.x - 1, box.position.y, 1, box.size.y), color)
 
 
-static func _caption(result: Image, copy: String, center: Vector2) -> void:
+static func _caption(result: Image, copy: String, center: Vector2, size := 30, ink := INK) -> void:
 	var font := CAPTION_FONT.duplicate() as FontFile
 	font.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
 	font.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
@@ -117,7 +130,7 @@ static func _caption(result: Image, copy: String, center: Vector2) -> void:
 	font.generate_mipmaps = false
 	font.allow_system_fallback = false
 	var line := TextLine.new()
-	line.add_string(copy, font, 30)
+	line.add_string(copy, font, size)
 	var server := TextServerManager.get_primary_interface()
 	var glyphs := server.shaped_text_get_glyphs(line.get_rid())
 	var caret := 0.0
@@ -152,5 +165,5 @@ static func _caption(result: Image, copy: String, center: Vector2) -> void:
 				var alpha := atlas.get_pixel(uv.position.x + x, uv.position.y + y).a
 				if alpha > 0:
 					var at := origin + Vector2i(x, y)
-					if Rect2i(Vector2i.ZERO, SIZE).has_point(at):
-						result.set_pixelv(at, result.get_pixelv(at).lerp(INK, alpha))
+					if Rect2i(Vector2i.ZERO, result.get_size()).has_point(at):
+						result.set_pixelv(at, result.get_pixelv(at).lerp(ink, alpha))

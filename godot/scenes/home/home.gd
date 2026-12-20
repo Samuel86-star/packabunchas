@@ -39,6 +39,14 @@ const PRESS_RETURN := 0.14
 # Tag centers share the plaque lettering axis. Convoy hangs below its plate.
 const TAG_TOPS := [298.0, 301.0, 512.0, 789.0, 965.0]
 const TAG_FASTENERS := [334.0, 335.0, 550.0, 827.0, 0.0]
+# In the introductory layout the plaque lifts one tag height. The building
+# and its hit area stay fixed. Each top follows the lower lip of its plaque.
+const SUBTITLES := {&"signal": "连卡读信", &"chart": "轻松拼画", &"packing": "巧思登船", &"convoy": "画轨发车"}
+const SUBTITLE_TOPS := [338.0, 331.0, 0.0, 837.0, 943.0]
+const SUBTITLE_SIZE := Vector2(120, 36)
+const SUBTITLE_FONT_SIZE := 24.0
+# Leave space between the plaque chevron and tag tip, inside the existing hit area.
+const START_BOUNDS := Rect2(318, 828, 102, 39)
 const RECOMMEND_BOUNDS := Rect2(334, 832, 61, 31)
 
 
@@ -62,6 +70,7 @@ var _press_amounts: Array[float] = []
 var _held: Array[bool] = []
 var _rebounds: Array[Tween] = []
 var _station_progress: Dictionary = {}
+var _unplayed: Array[StringName] = []
 var packing_recommended := true
 
 
@@ -113,9 +122,9 @@ func _place_plaque_surface(index: int) -> void:
 	var bounds: Rect2 = PLAQUES[index][1]
 	surface.texture = finished_plates[index]
 	surface.visible = ROUTES[index] not in HIDDEN_ROUTES
-	surface.position = bounds.position
+	surface.position = bounds.position + _plaque_offset(index)
 	surface.size = bounds.size
-	surface.pivot_offset = _plaque_center(index) - bounds.position
+	surface.pivot_offset = _plaque_center(index) - surface.position
 	_plaque_surfaces.append(surface)
 
 
@@ -127,17 +136,34 @@ func prepare_motion(stage: Control, backdrop: TextureRect, reduced: bool, meteor
 	motion.configure(backdrop.texture, reduced, meteor_seed)
 
 
-func set_journey(stations: Dictionary, recommended: bool) -> void:
+func set_journey(stations: Dictionary, recommended: bool, unplayed: Array[StringName] = []) -> void:
 	_station_progress = stations
+	_unplayed = unplayed
 	packing_recommended = recommended
+	for index in _plaque_surfaces.size():
+		_plaque_surfaces[index].position = PLAQUES[index][1].position + _plaque_offset(index)
 	_apply_recommendation()
 	queue_redraw()
 
 
+func recommendation_text() -> String:
+	return "推荐" if packing_recommended else ""
+
+
+func recommendation_bounds() -> Rect2:
+	return Rect2(RECOMMEND_BOUNDS.position + _plaque_offset(PACKING), RECOMMEND_BOUNDS.size) if packing_recommended else Rect2()
+
+
 func _apply_recommendation() -> void:
+	if _station_hits.size() > PACKING:
+		_station_hits[PACKING].accessibility_description = recommendation_text()
 	if is_instance_valid(_packing_finish) and finished_plates.size() == ROUTES.size():
 		_packing_plate.texture = packing_amber if packing_recommended else finished_plates[PACKING]
-		_packing_finish.set_shader_parameter(&"sweep", _sweep if packing_recommended else -1.0)
+		_apply_sweep()
+
+
+func _apply_sweep() -> void:
+	_packing_finish.set_shader_parameter(&"sweep", _sweep if packing_recommended else -1.0)
 
 
 func set_reduced_feedback(reduced: bool) -> void:
@@ -154,7 +180,7 @@ func _sample_focus_sweep(seconds: float, reduced: bool) -> void:
 	var next := smoothstep(0.0, 1.0, progress) if not reduced and progress >= 0.0 and progress < 1.0 else -1.0
 	if next != _sweep:
 		_sweep = next
-		_apply_recommendation()
+		_apply_sweep()
 
 
 func station_tag_text(station: StringName) -> String:
@@ -173,12 +199,32 @@ func station_tag_bounds(station: StringName) -> Rect2:
 	return Rect2(Vector2(_plaque_center(index).x - width * 0.5, TAG_TOPS[index]), Vector2(width, TAG_HEIGHT))
 
 
+func station_subtitle_text(station: StringName) -> String:
+	if station not in _unplayed or _station_progress.has(station):
+		return ""
+	return SUBTITLES.get(station, "")
+
+
+func station_subtitle_bounds(station: StringName) -> Rect2:
+	if station_subtitle_text(station).is_empty():
+		return Rect2()
+	var index := ROUTES.find(station)
+	return Rect2(Vector2(_plaque_center(index).x - SUBTITLE_SIZE.x * 0.5, SUBTITLE_TOPS[index]), SUBTITLE_SIZE)
+
+
 func place_menu(center: Vector2, _diameter: float, tap_size: float, native_capsule := Rect2()) -> void:
 	var unit := tap_size / NavKeys.HIT_SIZE
 	NavKeys.place_single(_settings_hit, center.x - NavKeys.FIRST_CENTER_X * unit, center.y, unit, native_capsule)
 	var visual := NavKeys.visual_rect(_settings_hit)
 	$Settings.position = visual.position
 	$Settings.size = visual.size
+
+
+func set_return_reveal(packing: float = 1.0, others: float = 1.0) -> void:
+	# The finish shader reads vertex alpha. Use the same alpha for every drawn detail.
+	for index in _plaque_surfaces.size():
+		_plaque_surfaces[index].modulate.a = clampf(packing if index == PACKING else others, 0.0, 1.0)
+	queue_redraw()
 
 
 func set_interaction(enabled: bool) -> void:
@@ -189,9 +235,13 @@ func set_interaction(enabled: bool) -> void:
 			_reset_station_press(index)
 
 
+func _plaque_offset(index: int) -> Vector2:
+	return Vector2.ZERO if station_subtitle_text(ROUTES[index]).is_empty() else Vector2.UP * TAG_HEIGHT
+
+
 func _plaque_center(index: int) -> Vector2:
 	var plaque: Array = PLAQUES[index]
-	return plaque[2] + Vector2(0, plaque[5]).rotated(plaque[4])
+	return plaque[2] + Vector2(0, plaque[5]).rotated(plaque[4]) + _plaque_offset(index)
 
 
 func _track_station_drag(event: InputEvent, index: int) -> void:
@@ -245,28 +295,57 @@ func _press_transform(index: int) -> Transform2D:
 func _draw() -> void:
 	for index in PLAQUES.size():
 		var station: StringName = ROUTES[index]
-		if station in HIDDEN_ROUTES:
+		var alpha := _plaque_surfaces[index].modulate.a
+		if station in HIDDEN_ROUTES or alpha <= 0.0:
 			continue
 		var ink := PACKING_INK if index == PACKING and packing_recommended else INK
-		_draw_plaque_lettering(index, ink)
+		_draw_plaque_lettering(index, Color(ink, alpha))
 		var bounds := station_tag_bounds(station)
 		if bounds.has_area():
-			_draw_progress_tag(index, bounds, station_tag_text(station))
+			_draw_progress_tag(index, bounds, station_tag_text(station), alpha)
+		else:
+			bounds = station_subtitle_bounds(station)
+			if bounds.has_area():
+				_draw_subtitle(index, bounds, station_subtitle_text(station), alpha)
 		if index == PACKING and packing_recommended:
-			_draw_recommendation()
+			_draw_recommendation(alpha)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
-func _draw_progress_tag(index: int, bounds: Rect2, copy: String) -> void:
+func _draw_subtitle(index: int, bounds: Rect2, copy: String, alpha: float) -> void:
+	var pressed := _press_transform(index)
+	draw_set_transform_matrix(pressed)
+	var face := StyleBoxFlat.new()
+	face.bg_color = Color("#4c3225", alpha).lightened(0.08 * _press_amounts[index])
+	face.border_color = Color("#c3985f", alpha)
+	face.set_border_width_all(2)
+	face.set_corner_radius_all(6)
+	face.corner_radius_bottom_left = 11
+	face.corner_radius_bottom_right = 11
+	face.shadow_color = Color("#130b09", 0.65 * alpha)
+	face.shadow_size = 3
+	face.shadow_offset = Vector2(0, 2)
+	draw_style_box(face, bounds)
+	# Raster at the final size. Downsampling a 48 px glyph to 11 px loses
+	# individual strokes on the 320-wide canvas.
+	var physical := CanvasText.physical_transform(self)
+	var center := pressed * bounds.get_center()
+	var pixels := maxi(1, roundi(SUBTITLE_FONT_SIZE * physical.get_scale().x))
+	var ink := CanvasText.ink_bounds(badge_lettering, copy, pixels)
+	var origin := physical.affine_inverse() * (physical * center - ink.get_center())
+	CanvasText.draw_pixel_aligned(self, badge_lettering, copy, origin, pixels, Color("#fff0ce", alpha), physical)
+
+
+func _draw_progress_tag(index: int, bounds: Rect2, copy: String, alpha: float) -> void:
 	var press_transform := _press_transform(index)
 	draw_set_transform_matrix(press_transform)
 	var pressure := _press_amounts[index]
 	var face := StyleBoxFlat.new()
-	face.bg_color = Color("#24473f").lerp(Color("#535945"), 0.16 * pressure)
-	face.border_color = Color("#b99558").lerp(Color("#e5b970"), 0.16 * pressure)
+	face.bg_color = Color("#24473f", alpha).lerp(Color("#535945", alpha), 0.16 * pressure)
+	face.border_color = Color("#b99558", alpha).lerp(Color("#e5b970", alpha), 0.16 * pressure)
 	face.set_border_width_all(1)
 	face.set_corner_radius_all(4)
-	face.shadow_color = Color(0.08, 0.05, 0.025, 0.30)
+	face.shadow_color = Color(0.08, 0.05, 0.025, 0.30 * alpha)
 	face.shadow_size = 1
 	face.shadow_offset = Vector2(0, 1)
 	# Above-mounted tags fasten to the plaque below instead of floating in
@@ -275,39 +354,40 @@ func _draw_progress_tag(index: int, bounds: Rect2, copy: String) -> void:
 	if fastening_y > 0.0:
 		for x in [bounds.get_center().x - 13, bounds.get_center().x + 13]:
 			draw_line(Vector2(x, bounds.end.y - 3), Vector2(x, fastening_y),
-				Color("#634728"), 3.0, true)
+				Color("#634728", alpha), 3.0, true)
 			draw_line(Vector2(x - 0.4, bounds.end.y - 3), Vector2(x - 0.4, fastening_y),
-				Color("#bc9354"), 1.2, true)
+				Color("#bc9354", alpha), 1.2, true)
 	draw_style_box(face, bounds)
 	# A restrained enamel lip, with two bronze fasteners on the tag ends.
 	draw_line(bounds.position + Vector2(5, 2), Vector2(bounds.end.x - 5, bounds.position.y + 2),
-		Color("#597064", 0.75), 0.7, true)
+		Color("#597064", 0.75 * alpha), 0.7, true)
 	for x in [bounds.position.x + 6, bounds.end.x - 6]:
 		var rivet := Vector2(x, bounds.get_center().y)
-		draw_circle(rivet, 2.2, Color("#513b24"), true, -1.0, true)
-		draw_circle(rivet - Vector2(0, 0.3), 1.5, Color("#b18a50"), true, -1.0, true)
-		draw_circle(rivet - Vector2(0.4, 0.7), 0.55, Color("#ddbc7d"), true, -1.0, true)
-	_draw_tag_text(press_transform, bounds.get_center(), copy, TAG_FONT_SIZE, Color("#fff0ce"))
+		draw_circle(rivet, 2.2, Color("#513b24", alpha), true, -1.0, true)
+		draw_circle(rivet - Vector2(0, 0.3), 1.5, Color("#b18a50", alpha), true, -1.0, true)
+		draw_circle(rivet - Vector2(0.4, 0.7), 0.55, Color("#ddbc7d", alpha), true, -1.0, true)
+	_draw_tag_text(press_transform, bounds.get_center(), copy, TAG_FONT_SIZE, Color("#fff0ce", alpha))
 
 
-func _draw_recommendation() -> void:
+func _draw_recommendation(alpha: float) -> void:
 	var pressed := _press_transform(PACKING)
-	var center := RECOMMEND_BOUNDS.get_center()
-	var tip := RECOMMEND_BOUNDS.position.x
-	var far := RECOMMEND_BOUNDS.end.x
+	var bounds := recommendation_bounds()
+	var center := bounds.get_center()
+	var tip := bounds.position.x
+	var far := bounds.end.x
 	var neck := tip + 8.0
-	var top := RECOMMEND_BOUNDS.position.y
-	var bottom := RECOMMEND_BOUNDS.end.y
+	var top := bounds.position.y
+	var bottom := bounds.end.y
 	var points := PackedVector2Array([Vector2(tip, center.y), Vector2(neck, top),
 		Vector2(far - 3, top), Vector2(far, top + 3), Vector2(far, bottom - 3),
 		Vector2(far - 3, bottom), Vector2(neck, bottom)])
 	draw_set_transform_matrix(pressed)
-	draw_colored_polygon(points, Color("#ecc181").darkened(0.1 * _press_amounts[PACKING]))
+	draw_colored_polygon(points, Color("#ecc181", alpha).darkened(0.1 * _press_amounts[PACKING]))
 	points.append(points[0])
-	draw_polyline(points, Color("#664427"), 1.8, true)
-	draw_line(Vector2(neck, top + 2.5), Vector2(far - 4, top + 2.5), Color("#fff0c8"), 1.0, true)
-	draw_circle(Vector2(tip + 5, center.y), 1.8, Color("#795331"), true, -1, true)
-	_draw_tag_text(pressed, center + Vector2(3, 0), "推荐", TAG_FONT_SIZE, INK)
+	draw_polyline(points, Color("#664427", alpha), 1.8, true)
+	draw_line(Vector2(neck, top + 2.5), Vector2(far - 4, top + 2.5), Color("#fff0c8", alpha), 1.0, true)
+	draw_circle(Vector2(tip + 5, center.y), 1.8, Color("#795331", alpha), true, -1, true)
+	_draw_tag_text(pressed, center + Vector2(3, 0), recommendation_text(), TAG_FONT_SIZE, Color(INK, alpha))
 
 
 func _draw_tag_text(pressed: Transform2D, center: Vector2, copy: String, font_size: float, color: Color) -> void:

@@ -52,6 +52,10 @@ static func flush_saves() -> bool:
 	return true
 
 
+static func wait_for_onboarding_retry(tree: SceneTree, seconds: float) -> void:
+	await tree.create_timer(seconds).timeout
+
+
 static func scene_memory(_stage: String) -> void:
 	pass
 
@@ -109,7 +113,7 @@ static func _wallpaper_failure(error: Error) -> Dictionary:
 		"path": "", "error": error_string(error)}
 
 
-static func share_postcard(_payload: Dictionary) -> Dictionary:
+static func share_postcard(_compose_jpg: Callable) -> Dictionary:
 	# The caller displays its own independent postcard. Never report delivery.
 	return {"ok": true, "status": "preview", "path": "", "error": "",
 		"message": "明信片已备好；此原生版本尚未接入系统分享。"}

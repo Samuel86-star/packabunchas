@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://app/boot.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/loading/loading.tscn" id="2"]
@@ -9,6 +9,16 @@
 [sub_resource type="CanvasItemMaterial" id="LobbyGrade"]
 blend_mode = 4
 
+[sub_resource type="Animation" id="FirstReturn"]
+resource_name = "first_return"
+length = 0.46
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:return_progress")
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.46), "transitions": PackedFloat32Array(1, 1), "update": 0, "values": [0.0, 1.0]}
+
+[sub_resource type="AnimationLibrary" id="ReturnLibrary"]
+_data = {&"first_return": SubResource("FirstReturn")}
+
 [node name="Boot" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -18,6 +28,9 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1")
+
+[node name="FirstReturn" type="AnimationPlayer" parent="."]
+libraries = {&"": SubResource("ReturnLibrary")}
 
 [node name="Stage" type="Control" parent="."]
 layout_mode = 0

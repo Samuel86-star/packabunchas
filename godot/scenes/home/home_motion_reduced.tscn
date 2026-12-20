@@ -11,10 +11,10 @@
 [node name="HomeMotion" type="Node2D"]
 scale = Vector2(0.76433121, 0.76646707)
 script = ExtResource("Controller")
-motion_art = Dictionary[String, Texture2D]({
+motion_art = {
 "water-mask": ExtResource("water-mask"),
 "warm-reflections": ExtResource("warm-reflections")
-})
+}
 
 [node name="Water" type="Node2D" parent="."]
 script = ExtResource("Water")

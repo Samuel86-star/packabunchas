@@ -15,6 +15,7 @@ function createFrameGate({ request, timeout = setTimeout, cancel = clearTimeout,
   let hidden = false;
   let wakePending = true;
   let sleeping = false;
+  let inFrame = false;
 
   function rate(at) {
     return busy || down || at < awakeUntil ? 60 : IDLE_RATES[page];
@@ -23,6 +24,12 @@ function createFrameGate({ request, timeout = setTimeout, cancel = clearTimeout,
     if (sleeping) return;
     sleeping = true;
     onSleep?.();
+  }
+  function timerDelay(at, hz) {
+    return last + 1000 / hz - at - 7;
+  }
+  function tooEarly(at, hz) {
+    return at - last < 1000 / hz - 5;
   }
   function schedule() {
     if (hidden || !pending || requested || timer !== null) return;
@@ -40,8 +47,9 @@ function createFrameGate({ request, timeout = setTimeout, cancel = clearTimeout,
       requestFrame();
       return;
     }
-    const delay = last + 1000 / hz - at - 7;
+    const delay = timerDelay(at, hz);
     if (delay > 0) {
+      if (!inFrame) markSleeping();
       timer = timeout(() => {
         timer = null;
         requestFrame();
@@ -62,7 +70,9 @@ function createFrameGate({ request, timeout = setTimeout, cancel = clearTimeout,
         markSleeping();
         return;
       }
-      if (hz > 0 && started - last < 1000 / hz - 5) {
+      if (hz > 0 && tooEarly(started, hz)) {
+        // A paced rAF skip ends the active interval only if 60 Hz would have run.
+        if (hz < 60 && !tooEarly(started, 60)) markSleeping();
         schedule();
         return;
       }
@@ -70,7 +80,10 @@ function createFrameGate({ request, timeout = setTimeout, cancel = clearTimeout,
       pending = null;
       wakePending = false;
       last = started;
-      sample(callback, timestamp, hz === 60);
+      inFrame = true;
+      try { sample(callback, timestamp, hz === 60); } finally { inFrame = false; }
+      // The callback can arm, cancel or outlast a timer before yielding.
+      if (hz === 60 && timer !== null && timerDelay(now(), IDLE_RATES[page]) > 0) markSleeping();
       schedule();
     });
   }

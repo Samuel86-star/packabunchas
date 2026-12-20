@@ -138,11 +138,17 @@ func _reentry(folder: String) -> void:
 	var changed = Attempt.open("", 2)
 	var stroke: Dictionary = Fixtures.audit("convoy", 2).routes[0]
 	check(changed.apply_stroke(stroke.cells, stroke.get("erase", false)).changed, "Create a newer valid external board")
-	_write(boot.convoy_save_path + ".c02.cfg", changed._record())
+	changed.hint(1)
+	var legacy: Dictionary = changed._record()
+	legacy.version = 1
+	legacy.gesture.version = 1
+	legacy.tracks = changed.tracks
+	legacy.history = changed.history
+	_write(boot.convoy_save_path + ".c02.cfg", legacy)
 	check(boot._open_convoy_board(2), "Selecting an externally changed current level remains possible")
-	check(boot._convoy_attempts.size() == 1 and boot._convoy_board.attempt.tracks == changed.tracks
-		and boot._convoy_board.attempt.history == changed.history,
-		"Selection reads the newest full record instead of map evidence")
+	check(boot._convoy_attempts.size() == 1 and boot._convoy_board.attempt.tracks == changed.level.initial
+		and boot._convoy_board.attempt.history.is_empty() and boot._convoy_board.attempt.hint_seen == 1
+		and not boot._convoy_board.attempt.recovered, "Selection validates the newest ledger and drops its old board")
 	check(not boot._convoy_released_progress.has(2), "A selected live attempt supersedes its old summary")
 	boot._return_to_convoy_route({})
 	await _leave(boot)
@@ -171,21 +177,21 @@ func _reentry(folder: String) -> void:
 
 func _edit_snapshot(folder: String) -> void:
 	_catalog(folder)
-	var changed = Attempt.open("", 2)
 	var stroke: Dictionary = Fixtures.audit("convoy", 2).routes[0]
-	changed.apply_stroke(stroke.cells, stroke.get("erase", false))
-	_write(folder.path_join("convoy.c02.cfg"), changed._record())
 	var boot := await _boot(folder)
 	check(boot._enter_station(&"convoy"), "Prime the editable snapshot")
 	await _leave(boot)
-	check(boot._enter_station(&"convoy") and boot._open_convoy_board(2), "Open one real resumed board")
+	check(boot._enter_station(&"convoy") and boot._open_convoy_board(2), "Open a fresh board beside the cached map")
+	var active: RefCounted = boot._convoy_board.attempt
+	var original := FileAccess.get_file_as_bytes(active._path)
+	check(active.apply_stroke(stroke.cells, stroke.get("erase", false)).changed, "Seed one undoable local edit")
 	var path: String = boot.convoy_save_path + ".c60.cfg"
 	var changed_bytes := FileAccess.get_file_as_bytes(path)
 	changed_bytes[0] = 123
 	_bytes(path, changed_bytes)
 	boot._convoy_board._undo()
-	check(boot._convoy_board.attempt.history.is_empty() and boot._convoy_board.attempt.save_ok,
-		"A real board Undo saves and emits progress_changed")
+	check(active.history.is_empty() and active.tracks == active.level.initial
+		and FileAccess.get_file_as_bytes(active._path) == original, "A real board Undo changes no save bytes")
 	check(boot._convoy_attempts.size() == 1 and boot._convoy_released_progress.has(60),
 		"Editing uses the current map snapshot without reopening unrelated changed files")
 	boot._return_to_convoy_route({})
@@ -221,8 +227,9 @@ func _external_change(folder: String, mode: String) -> void:
 		check(boot._convoy_attempts.is_empty() and boot._station_route.level_state(1) == &"complete",
 			"An identical replacement may reuse only its read-only progress")
 		check(boot._open_convoy_board(1) and boot._convoy_attempts.size() == 1
-			and boot._convoy_board.attempt.route_cleared and boot._convoy_board.attempt.save_ok,
-			"Actual replay of identical replacement still reconstructs and durably restarts its attempt")
+			and boot._convoy_board.attempt.route_cleared and not boot._convoy_board.attempt.completed
+			and boot._convoy_board.attempt.history.is_empty() and FileAccess.get_file_as_bytes(path) == before,
+			"Replay of an identical replacement opens a fresh attempt and leaves the signed clear intact")
 		boot._return_to_convoy_route({})
 	else:
 		check(boot._convoy_attempts.size() == 1 and not boot._convoy_released_progress.has(1)

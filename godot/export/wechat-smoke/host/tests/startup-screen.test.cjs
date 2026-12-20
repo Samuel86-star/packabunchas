@@ -4,6 +4,32 @@ const { test } = require('node:test');
 const { paintStartupScreen, plateViewport } = require('../startup-screen');
 const { probeLocalWasm } = require('../bootstrap');
 
+test('foldable covers keep station names and progress inside the safe area', () => {
+  for (const [windowWidth, windowHeight] of [[327,327], [460,672], [717,781], [940,665]]) {
+    const safe = { left: 0, top: 64, right: windowWidth, bottom: windowHeight - 16, width: windowWidth };
+    const [left, top, width, height] = plateViewport({ windowWidth, windowHeight, adjustedSafeArea: safe });
+    const zoom = width / 720;
+    assert(Math.abs(2 * left + width - windowWidth) < 0.01);
+    assert(Math.abs(height - 1656 * zoom) < 0.01);
+    assert(top + (176 + 298) * zoom >= safe.top);
+    assert(top + (176 + 1109) * zoom <= safe.bottom);
+  }
+});
+
+test('tablet startup and station cover fill the width without hiding the percentage or lobby plaques', () => {
+  for (const [windowWidth, windowHeight] of [[744, 1133], [768, 1024]]) {
+    const safe = { left: 0, top: 98, right: windowWidth, bottom: windowHeight - 24, width: windowWidth };
+    const [left, top, width, height] = plateViewport({ windowWidth, windowHeight, adjustedSafeArea: safe });
+    const scale = width / 720;
+    assert.equal(left, 0);
+    assert.equal(width, windowWidth);
+    assert.equal(height, 1656 * scale);
+    assert(top <= 0 && top + height >= windowHeight);
+    assert(top + (176 + 298) * scale >= safe.top);
+    assert(top + 1285 * scale <= safe.bottom);
+  }
+});
+
 test('The startup JPEG paints independently of the subpackage and releases GL objects at handoff', async () => {
   const info = { windowWidth: 430, windowHeight: 932, pixelRatio: 3,
     adjustedSafeArea: { left: 0, top: 100, right: 430, bottom: 898, width: 430 } };

@@ -188,9 +188,8 @@ func _verify(view: SubViewport, save: String, preferences: String) -> void:
 	_enter_level(view, route, 1)
 	board = boot.get_node("PackingBoard")
 	panel = boot.get_node("SettingsPanel")
-	_expect(board.attempt.placed_count() == 1 and board.attempt.history.size() == 1, "Cold boot restores partial P01 and undo")
-	_press(view, board, "Undo")
-	_expect(board.attempt.placed_count() == 0, "Restored undo changes real geometry")
+	_expect(board.attempt.placed_count() == 0 and board.attempt.history.is_empty(), "Cold boot starts P01 without old moves")
+	_expect(board.get_node("Undo").disabled and not board.attempt.undo(), "No previous session move is undoable")
 	for step in Support.cases()[0].witness:
 		_expect(Support.apply(board.attempt, step, board), "Complete actual P01")
 	_expect(board.attempt.persisted_clear and board._taking_off, "Confirmed first clear starts departure")
@@ -200,7 +199,7 @@ func _verify(view: SubViewport, save: String, preferences: String) -> void:
 		"Skipping takeoff directly enters P02 in one action without a static result page")
 	await _shot(view, "continued")
 	_expect(Support.apply(board.attempt, Support.cases()[1].witness[0], board), "Start P02 mainline")
-	var mainline: Array = board.attempt.poses.duplicate()
+	var mainline: Array = Attempt.new("", 2).poses.duplicate()
 	_press(view, board, "Back")
 	# The player scrolls back to P01 for a replay. P01 and P02 share the lowest
 	# scroll limit at phone sizes, so the return focus is asserted at P06/P07.
@@ -208,17 +207,17 @@ func _verify(view: SubViewport, save: String, preferences: String) -> void:
 	_enter_level(view, route, 1)
 	_expect(board.attempt.persisted_clear and not board.attempt.is_full() and board.attempt.history.is_empty(), "Completed badge starts editable replay")
 	_expect(not board.get_node("ReplayNotice").is_stopped(), "Replay notice visible without blocking input")
-	_expect(Attempt.read_progress(save).resume_id == 2, "Replay keeps P02 mainline pointer")
+	_expect(Attempt.read_progress(save).resume_id == 0 and route.level_state(2) == &"current", "Mainline follows confirmed clears without a partial resume")
 	_expect(Support.apply(board.attempt, first, board), "Replay first placement")
 	await _shot(view, "replay")
 	_press(view, board, "Back")
 	_enter_level(view, route, 1)
-	_expect(board.attempt.placed_count() == 1 and board.attempt.history.size() == 1, "Partial replay resumes in session")
-	for step in Support.cases()[0].witness.slice(1):
+	_expect(board.attempt.placed_count() == 0 and board.attempt.history.is_empty(), "Leaving a replay discards its moves")
+	for step in Support.cases()[0].witness:
 		_expect(Support.apply(board.attempt, step, board), "Finish replay before continuing")
 	board.get_node("TakeoffMotion").advance(10.0)
 	_expect(board.visible and not route.visible and int(board.attempt.level.id) == 2 and board.attempt.poses == mainline,
-		"Natural reduced takeoff directly opens P02 and preserves its saved geometry")
+		"Natural reduced takeoff directly opens P02 and starts P02 from its opening")
 	_press(view, board, "Back")
 	await _verify_completion_boundaries(view, boot, save)
 	_press(view, route, "Back")

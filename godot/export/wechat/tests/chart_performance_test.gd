@@ -27,6 +27,7 @@ func check(condition: bool, message: String) -> void:
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.is_empty() or "--lifecycle-only" in args:
+		await _verify_lift_session()
 		await _verify_lifecycle()
 		await _verify_idle_preview()
 	if args.is_empty() or "--cache-only" in args:
@@ -49,17 +50,76 @@ func _run() -> void:
 	quit(int(not failures.is_empty()))
 
 
-func _new_board(puzzle: Dictionary, parent: Node = null):
+func _new_board(puzzle: Dictionary, parent: Node = null, save_path := ""):
 	var board = Board.instantiate()
 	(root if parent == null else parent).add_child(board)
 	board.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	board.size = Vector2(390, 844)
 	board.set_sound_enabled(false)
 	board.set_reduced_motion(true)
-	board.begin(Attempt.new("", puzzle, puzzle.key))
+	board.begin(Attempt.new(save_path, puzzle, puzzle.key))
 	board.fit(Rect2(0, 0, 390, 844))
 	board.set_active(true)
 	return board
+
+
+func _verify_lift_session() -> void:
+	var path := OS.get_temp_dir().path_join("chart-lift-%d-%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()])
+	var puzzle: Dictionary = Catalog.data.puzzles.J10
+	var board = _new_board(puzzle, null, path)
+	var a = board.attempt
+	var ids: Array = a.page_pieces().duplicate()
+	var events := {"progress": 0, "play": 0}
+	board.progress_changed.connect(func(): events.progress += 1)
+	a.verified_play_saved.connect(func(): events.play += 1)
+	board._select(ids[0])
+	check(a.selected == ids[0] and not FileAccess.file_exists(path), "A tap selects only in the live session")
+	for action in ["same", "cancel", "outside", "place"]:
+		var id: String = ids[1] if action in ["cancel", "place"] else ids[0]
+		if action == "place":
+			# Rotate before selecting the other piece so the final drag really switches.
+			board._select(id)
+			for turn in posmod(-int(a.turns[id]), 4):
+				board._rotate()
+			board._select(ids[0])
+		var before: int = a._revision
+		events.progress = 0
+		events.play = 0
+		var start: Vector2 = board.slot_point(id)
+		board._pointer_down(start, 0)
+		board._pointer_move(start - Vector2(0, 18))
+		check(board.drag_id == id and a.drag_active and a.selected == id, action + ": the lifted piece is immediately active")
+		check(a._revision == before and not FileAccess.file_exists(path) and events.progress == 0,
+			action + ": lifting never writes a save or refreshes the hidden route")
+		if action == "place":
+			board._pointer_up(board.cell_center(board.piece_cell(id)) + Vector2(0, board.drag_lift()), 0)
+		elif action == "outside":
+			board._pointer_up(start, 0)
+		else:
+			board._cancel_gesture()
+		var cold = Attempt.new(path, puzzle, puzzle.key)
+		check(not a.drag_active and a.save_ok and cold._board() == a._initial_board() and cold.history.is_empty(),
+			action + ": a new session opens with no selection, placement or undo")
+		check(a._revision == before and not FileAccess.file_exists(path), action + ": zero saves for the entire drag")
+		check(events.play == 0 and events.progress == 0, action + ": ordinary edits do not refresh Home or the hidden route")
+		if action == "place":
+			check(id in a.placed and a.undo() and a.selected == id and not FileAccess.file_exists(path),
+				"The live session can undo to the selection without saving")
+			check(cold.request_gesture().state == "authorized", "A different owner saves a new entitlement")
+			var newer := FileAccess.get_file_as_bytes(path)
+			var point: Vector2 = board.slot_point(ids[0])
+			board._pointer_down(point, 0)
+			board._pointer_move(point - Vector2(0, 18))
+			check(a.drag_active and a.save_ok, "A lift does not probe or write the stale file")
+			board.set_active(false)
+			check(not a.drag_active and a.save_ok and a.selected == ids[0] and FileAccess.get_file_as_bytes(path) == newer,
+				"Suspending during a lift keeps selection without a storage operation")
+			board.set_active(true)
+			check(a.selected == ids[0] and a.request_gesture().get("reason") == "ownership"
+				and FileAccess.get_file_as_bytes(path) == newer, "Only a new hint probes ownership and rejects the stale session")
+	board.queue_free()
+	await process_frame
+	DirAccess.remove_absolute(path)
 
 
 func _verify_lifecycle() -> void:
@@ -67,8 +127,9 @@ func _verify_lifecycle() -> void:
 	var save_body := _between(album_source, "func save_wallpaper()", "func _retry_wallpaper()")
 	var capability_at := save_body.find("if not WechatPlatform.can_save_wallpaper()")
 	var compose_at := save_body.find("Wallpaper.compose(")
-	check(capability_at >= 0 and compose_at > capability_at and save_body.find("return", capability_at) < compose_at,
-		"Unsupported wallpaper hosts return the existing receipt before composition")
+	var exit_at := save_body.find("return", capability_at)
+	check(capability_at >= 0 and exit_at > capability_at and exit_at < compose_at,
+		"Unsupported wallpaper hosts exit before composing a wallpaper")
 	var boot_source := FileAccess.get_file_as_string("res://app/boot.gd")
 	var close_album := _between(boot_source, "func _close_chart_album(", "func _open_chart_board(")
 	var show_at := close_album.find("_chart_board.show()")
@@ -518,7 +579,18 @@ func _verify_prewarm() -> void:
 	await _settle_frames()
 	for layer in ["_curtain", "_burst_light", "_welding", "_instruments", "_dust"]:
 		check(not (board.get(layer) as Control).visible, "Settled result hides live effect " + layer)
-	check(not board.wechat_has_motion(), "Completed prewarm and stable result permit zero-Hz sleep")
+	check(not board.wechat_has_motion() and not board.return_glint_active(), "Reduced result permits zero-Hz sleep")
+	board.set_reduced_motion(false)
+	board.result_elapsed = 1.0
+	board._refresh()
+	await _settle_frames()
+	check(board.return_glint_active() and not board.wechat_has_motion(), "Continue rim requires only ambient frames")
+	var draws := {"page": 0, "rim": 0}
+	board._canvas.draw.connect(func(): draws.page += 1)
+	board._return_glint.draw.connect(func(): draws.rim += 1)
+	await _settle_frames()
+	check(draws.page == 0 and draws.rim > 0, "The moving rim does not redraw the result page")
+	board.set_reduced_motion(true)
 	var crop = board.get("_desk_crop")
 	check(board._desk.material == null and crop is AtlasTexture,
 		"Noncompact desk uses a plain UV crop without a custom shader")
@@ -681,6 +753,7 @@ func _verify_wechat_scaled_assets() -> void:
 		"Hidden album prewarm never decodes J01-J30 paintings")
 	var menu_hits := {"count": 0}
 	album.menu_requested.connect(func(): menu_hits.count += 1)
+	var idle_keys_size: Vector2i = album._cache_viewports["keys"].size
 	album.show_album()
 	for frame in 90:
 		if album._textures.has(1):
@@ -689,9 +762,11 @@ func _verify_wechat_scaled_assets() -> void:
 	var reused: Texture2D = album._textures.get(1)
 	check(reused == Art.thumbnail(Catalog.data.puzzles.J01), "Gallery loads the same derivative as the continue badge")
 	var album_serials: Dictionary = album._cache_serials.duplicate()
+	check(not album._keys_art.visible and not album._cache_rects.has("keys")
+			and album._cache_viewports["keys"].size == idle_keys_size, "Gallery does not allocate a footer texture")
 	album.show_preview(1)
 	for region: String in ["page", "chrome", "keys"]:
-		check(int(album._cache_serials[region]) == int(album_serials[region]) + 1,
+		check(int(album._cache_serials[region]) == int(album_serials.get(region, 0)) + 1,
 			"Opening the original prepares " + region + " exactly once, including the initial clock")
 	check(album._selected_picture.resource_path == Art.PLAY + "j01.png" and album._textures.is_empty(),
 		"Wallpaper always uses the full painting and releases list textures")
@@ -918,7 +993,6 @@ func _verify_rendered_cache_pixels() -> void:
 		board.set_reduced_motion(true)
 		board.motion.sample_finish(board.motion.duration)
 		board.result_elapsed = 1.0
-		board.result_idle = 0.0
 		board._refresh()
 		board._sync_process()
 		await _settle_frames()

@@ -82,6 +82,8 @@ func _open_level(boot: Control, station: StringName, id: int, cycle: int) -> boo
 	if board == null or not board.visible:
 		_check(false, "Board did not open: %s %d" % [station, id])
 		return false
+	_check(not boot._station_route._berth_motion.is_playing() and not boot._station_route._focus_motion.is_playing(),
+		"Hidden route releases its lighting tracks: " + station)
 	var row := await _sample("cycle%d:%s:%d" % [cycle, station, id])
 	if station == &"chart":
 		if chart_previous_texture_bytes > 0:
@@ -165,9 +167,12 @@ func _run() -> void:
 			boot._open_station(station)
 			if not await _until(func(): return _route_ready(boot), "Route open timed out: " + station):
 				break
-			_check(not boot._station_route._berth_motion.is_playing() and not boot._station_route._focus_motion.is_playing(),
-				"WeChat station route stopped permanent ambient/focus animations: " + station)
+			_check(boot._station_route._berth_motion.is_playing() and boot._station_route._focus_motion.is_playing(),
+				"Visible WeChat station route plays ambient and focus animations: " + station)
+			var phase: float = boot._station_route._bank_phase
 			await _sample("cycle%d:%s:route" % [cycle, station])
+			_check(boot._station_route._bank_phase != phase and not boot._station_route.wechat_has_motion(),
+				"Station ambient animation advances without requesting interaction pacing: " + station)
 			if not await _open_level(boot, station, 1, cycle):
 				break
 			if not await _return_route(boot, station):

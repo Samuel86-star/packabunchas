@@ -30,7 +30,8 @@ try {
   assert.equal(runtime, readFileSync(path.join(root, 'scenes/packing/packing_board_art.gd'), 'utf8'),
     'atlas baking must preserve runtime hint contours and gesture geometry helpers');
   const atlasBranch = runtime.slice(runtime.indexOf('if not _fabrics.is_empty():'), runtime.indexOf('\tload_wechat_textures()', runtime.indexOf('static func draw_partner')));
-  assert.equal((atlasBranch.match(/canvas.draw_texture_rect\(/g) || []).length, 2, 'one fabric + one face draw');
+  assert.equal((atlasBranch.match(/canvas.draw_texture_rect\(/g) || []).length, 1, 'one fabric draw');
+  assert.equal((atlasBranch.match(/canvas.draw_texture_rect_region\(/g) || []).length, 1, 'one face region draw');
   assert(!/draw_multiline|draw_colored_polygon|_dashes|_shape_geometry/.test(atlasBranch), 'no procedural partner drawing on atlas fast-path');
   writeFileSync(path.join(project, 'project.godot'), '[application]\nconfig/name="Packing atlas test"\n');
   copyFileSync(new URL('./packing-partner-test.gd', import.meta.url), path.join(project, 'test.gd'));

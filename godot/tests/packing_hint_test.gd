@@ -23,9 +23,9 @@ func _run() -> void:
 	if args.size() == 3 and args[0] == "--cold":
 		var expected := int(args[2])
 		var cold := Attempt.new(args[1], 1)
-		check(cold.history.size() == 1 and not cold.is_full(), "Cold process restores a genuinely unfinished board")
+		check(cold.history.is_empty() and cold.placed_count() == 0, "Cold process discards unfinished moves")
 		check(cold.assistance == expected, "Cold process retains confirmed assistance")
-		for step in Support.cases()[0].witness.slice(1):
+		for step in Support.cases()[0].witness:
 			check(Support.apply(cold, step), "Cold recovery finishes puzzle")
 		check(cold.persisted_clear and Attempt.new(args[1], 1).first_clear_assistance == expected, "Cold first clear persists confirmed attribution")
 		_finish()
@@ -82,7 +82,7 @@ func _help_records() -> void:
 	var token := state.attempt_id
 	check(state.record_hint(3) and state.assistance == Attempt.HELP_ASSISTED and state.save_ok, "Visible explicit action persists assistance")
 	var restored := Attempt.new(fixture, 1)
-	check(restored.attempt_id == token and restored.assistance == Attempt.HELP_ASSISTED and restored.hint_seen == 3, "Revealed answer survives cold recovery")
+	check(restored.attempt_id != token and restored.assistance == Attempt.HELP_ASSISTED and restored.hint_seen == 3, "Revealed answer survives cold recovery")
 	for step in Support.cases()[0].witness:
 		check(Support.apply(state, step), "Assisted witness completes")
 	check(Attempt.new(fixture, 1).first_clear_assistance == Attempt.HELP_ASSISTED, "First clear stores actual assistance")
@@ -137,9 +137,10 @@ func _help_records() -> void:
 	# Normal interrupted play, refused answer, and confirmed retry each cross a process boundary.
 	for scenario in ["no_hint", "refused", "retry"]:
 		state = Attempt.new(fixture, 1)
-		check(Support.apply(state, Support.cases()[0].witness[0]), "Save an unfinished witness prefix")
+		check(Support.apply(state, Support.cases()[0].witness[0]), "Play an unfinished witness prefix")
 		var expected := Attempt.HELP_INDEPENDENT
 		if scenario != "no_hint":
+			check(state.record_hint(1), "Persist only a light hint")
 			check(DirAccess.make_dir_absolute(fixture + ".tmp") == OK, "Block an existing attempt's writes")
 			check(state.record_hint(1) and state.record_hint(2), "Light hints remain available during refusal")
 			var durable_bytes := FileAccess.get_file_as_bytes(fixture)
@@ -167,11 +168,13 @@ func _help_records() -> void:
 	check(state.record_hint(3) and state.save_ok, "First-write refusal can retry successfully")
 	var old_assisted := Attempt.new(fixture, 1)
 	state.restart()
+	check(state.record_hint(1), "Supersede the old ledger")
 	check(not old_assisted.record_hint(3) and old_assisted.assistance == Attempt.HELP_ASSISTED and old_assisted.ever_assisted,
 		"Rejected repeat reveal retains assistance already confirmed for the old attempt")
 	var stale := Attempt.new(fixture, 1)
 	var prior_help := [stale.assistance, stale.hint_seen, stale.ever_assisted]
 	state.restart()
+	check(state.record_hint(2), "Advance the current ledger")
 	var before := FileAccess.get_file_as_bytes(fixture)
 	check(not stale.record_hint(3), "Stale instance cannot reveal an unattributed action")
 	check(not stale.save_ok and FileAccess.get_file_as_bytes(fixture) == before, "Delayed hint cannot overwrite a newer attempt")

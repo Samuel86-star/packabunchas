@@ -53,12 +53,14 @@ func _run() -> void:
 			view.add_child(board)
 			board.set_sound_enabled(false)
 			board._touch_paging = true
+			await _p07_blocked_rotation(view, board)
 			await _p07_recovery(view, board)
 			if p07_only:
 				view.queue_free()
 				await process_frame
 				continue
 			_coalesced_drag(view, board)
+			await _heavy_rule(view, board)
 			await _all_prefixes(view, board)
 			await _cross_page_interruptions(view, board)
 			await _lock_semantics(view, board)
@@ -77,7 +79,7 @@ func _run() -> void:
 		DirAccess.remove_absolute(fixture_root.path_join(name))
 	DirAccess.remove_absolute(fixture_root)
 	if failures.is_empty() and p07_only:
-		print("PASS: P07 three early turns, truncated history and replay at 320/390 × 0/34")
+		print("PASS: P07 blocked rotation, three early turns, truncated history and replay at 320/390 × 0/34")
 	elif failures.is_empty():
 		print("PASS: gesture P01–P30 authorized prefixes and real actions, cross-page interruptions, read-only replay, native free-only ladder, pocket boundaries and 320/390 × 0/34 layout")
 	quit(0 if failures.is_empty() else 1)
@@ -160,8 +162,15 @@ func _layout(board: Control, expected: String) -> void:
 	check(hint.size.x >= 44 and hint.size.y >= 44, "Hint keeps a 44px minimum touch surface")
 	check(hint.position.y >= board._edit_tools.position.y and hint.get_rect().end.y <= board._edit_tools.end.y, "Bubble extends horizontally without raising the Hint touch surface into the pocket")
 	check(not hint.get_rect().intersects(undo.get_rect()), "Hint and Undo do not overlap")
+	var unit: float = board._unit
+	var lamp: Vector2 = hint.visual_bounds.get_center() - Vector2(0, 9) * unit
+	if expected == "free":
+		var badge: Vector2 = board.GesturePaint.toolbar_badge_center(lamp, unit)
+		check(badge.is_equal_approx(lamp + Vector2(13, -7) * unit), "Stacked Hint keeps the badge on the lantern")
 	var bubble: Rect2 = board._gesture_bubble_rect()
 	if bubble.has_area():
+		var tip: Vector2 = board.GesturePaint.bubble_tip(lamp, bubble, unit)
+		check(tip.is_equal_approx(lamp + Vector2(6, 9) * unit), "Stacked Hint keeps its original lantern pointer")
 		check(board._safe.encloses(bubble), "Lantern bubble remains inside the safe screen")
 		check(not bubble.intersects(board._pocket), "Lantern bubble clears the pocket")
 		var rotate := board.get_node("Rotate") as Button
@@ -264,7 +273,9 @@ func _p02(view: SubViewport, board: Control) -> void:
 	await _shot(view, "p02-local-empty")
 	var saved := _bytes(state)
 	_button(view, board, "Hint")
-	check(board._hint_message().contains("额度用完") and saved == _bytes(state), "Native P02 has only its free hint")
+	check(board._hint_message() == "本局提示已用完" and saved == _bytes(state), "Native P02 has only its free hint")
+	check(board.GesturePaint.bubble_text(board._gesture_lamp, board.EXHAUSTED_COPY) == board._hint_message(),
+		"The exhausted lantern and the header use the same copy")
 
 
 func _p08(view: SubViewport, board: Control) -> void:
@@ -293,7 +304,7 @@ func _p08(view: SubViewport, board: Control) -> void:
 	await _shot(view, "p08-empty")
 	var saved := _bytes(state)
 	_button(view, board, "Hint")
-	check(board._hint_message().contains("额度用完") and _bytes(state) == saved, "Native P08 cannot gain a second hint")
+	check(board._hint_message() == "本局提示已用完" and _bytes(state) == saved, "Native P08 cannot gain a second hint")
 	var cold := CountAttempt.new(state._path, 8)
 	board.begin(cold)
 	_layout(board, "empty")
@@ -339,6 +350,130 @@ func _off_route(view: SubViewport, board: Control) -> void:
 	check(board._hint_step.is_empty(), "Native exhausted hint still gives a free way back off-route")
 	check(_bytes(state) == saved and _geometry(state) == geometry, "Off-prefix request neither charges nor edits the puzzle")
 	_layout(board, "empty")
+
+
+func _heavy_rule(view: SubViewport, board: Control) -> void:
+	for id in [5, 6]:
+		var state := _begin(view, board, id)
+		var label := "p%02d" % id
+		var opening: String = board._pocket_instruction()
+		check(opening == "- 拖伙伴登船 -",
+			label + " keeps the unified default pocket footer")
+		check(board._slot_area.grow(-6).encloses(board._pocket_footer()), label + " opening fits the pocket")
+		await _shot(view, label + "-heavy-opening")
+		var before := _geometry(state)
+		_tap(view, _grab(board, 0))
+		check(board.selected < 0 and board._rule_tip_piece == 0 and board._rule_tip_copy == board.RAIL_TIP_COPY
+			and board._rule_tip_bubble_rect().has_area(),
+			label + " fixed partner remains unselectable and shows the causal rail bubble")
+		_tap(view, _grab(board, 1))
+		var rule: String = board._pocket_instruction()
+		check(board.selected == 1 and not board.get_node("Rotate").visible and rule == "- 拖伙伴登船 -"
+			and board._rule_tip_piece == 1 and board._rule_tip_copy == board.HEAVY_TIP_COPY
+			and board._rule_tip_bubble_rect().has_area(),
+			label + " heavy selection keeps the clean footer and shows the near-partner causal bubble")
+		var rotate := {"type": "rotate", "id": state.level.pieces[1].id}
+		check(board._constraint_piece == 1 and board.get_node("Rotate").disabled and board._rotate_layout(1).is_empty()
+			and not board._gesture_spec(rotate).has("control_rect") and not board._gesture_can_present(rotate),
+			label + " tapping a waiting heavy piece produces ink only, never a knob or gesture target")
+		check(board._slot_area.grow(-6).encloses(board._pocket_footer()), label + " selection fits the pocket")
+		check(_geometry(state) == before and state.write_attempts == 0 and state.gesture.total_used == 0
+			and state.assistance == Attempt.HELP_INDEPENDENT, label + " reading the rule costs no move, save or assistance")
+		await _shot(view, label + "-heavy-selected")
+		_button(view, board, "Hint")
+		await process_frame
+		RenderingServer.force_draw(false)
+		var placement: Dictionary = Support.cases()[id - 1].witness[0]
+		_place(view, board, 1, Vector2i(placement.x, placement.y))
+		_button(view, board, "Hint")
+		_layout(board, "empty")
+		var saved := _bytes(state)
+		var writes: int = state.write_attempts
+		_tap(view, _grab(board, 2))
+		check(board.get_node("Rotate").visible and board._pocket_instruction() == "- 拖伙伴登船 -", label + " ordinary selection restores the knob and standard text")
+		_tap(view, _grab(board, 1))
+		check(board._constraint_piece == 1 and not board._gesture_spec(rotate).has("control_rect")
+			and not board.get_node("Rotate").visible, label + " tapping a boarded heavy piece does not expose the former knob")
+		check(board._rule_tip_piece == 1 and board._rule_tip_copy == board.HEAVY_IN_BAY_TIP_COPY
+			and board._hint_message() == "本局提示已用完" and board._hint_note_visible(),
+			label + " board reselection explains the in-bay rule via bubble alongside exhausted credit")
+		check(state.gesture.total_used == 1 and state.write_attempts == writes and _bytes(state) == saved,
+			label + " reselecting a heavy partner preserves the spent grant")
+		await _shot(view, label + "-heavy-empty")
+		var turn: int = state.poses[1].z
+		_button(view, board, "TurnLeft")
+		_finish_feedback(board)
+		check(state.poses[1].z == (turn + 1) % 4, label + " the real cabin button still turns a fully enclosed heavy partner")
+		var control := board.get_node("TurnLeft") as Button
+		var initial := control.get_rect()
+		_tap(view, _grab(board, 1))
+		var disk: Rect2 = board._refusal_disk(board.piece_bounds(1))
+		check(board._constraint_piece == 1 and not disk.grow(2.0).intersects(initial)
+			and initial == control.get_rect() and not board._gesture_spec(rotate).has("control_rect"),
+			label + " top-row refusal clears the cabin key without moving it or adding a gesture target")
+	var paired := _begin(view, board, 26)
+	_button(view, board, "LockRight")
+	_finish_feedback(board)
+	_place(view, board, 4, Vector2i(1, 0))
+	var snapshot := _geometry(paired)
+	check(paired.held_cabin == 1 and paired.poses[4].x == 1, "P26 left heavy beside the right cabin lock")
+	for edge in [0.0, 1.0]:
+		_tap(view, _grab(board, 4))
+		var bubble: Rect2 = board._refusal_disk(board.piece_bounds(4))
+		check(board._constraint_piece == 4 and not bubble.intersects(board.get_node("LockLeft").get_rect()),
+			"P26 top-row feedback stays clear of the lock hit area")
+		_tap(view, bubble.get_center() + Vector2.UP * (bubble.size.y * 0.5 - 0.5) * edge)
+		check(_geometry(paired) == snapshot and not board.get_node("Rotate").visible,
+			"Touching the bubble center or rim never turns, changes a lock or records a move")
+	_begin(view, board, 29)
+	_tap(view, _grab(board, 3))
+	var paged: String = board._pocket_instruction()
+	check(paged == "- 拖伙伴登船，横滑翻页 -" and board._rule_tip_piece == 3 and board._rule_tip_copy == board.HEAVY_TIP_COPY
+		and board._slot_area.grow(-6).encloses(board._pocket_footer()),
+		"P29 second heavy partner J keeps the swipe footer and shows the causal heavy bubble")
+	await _shot(view, "p29-heavy-paged")
+
+
+func _p07_blocked_rotation(view: SubViewport, board: Control) -> void:
+	var state := _begin(view, board, 7)
+	var turn := board.get_node("TurnLeft") as Button
+	var rotate := board.get_node("Rotate") as Button
+	for i in 3:
+		_button(view, board, "TurnLeft")
+		_finish_feedback(board)
+	for piece in [1, 2]:
+		_tap(view, _grab(board, piece))
+		for i in (3 if piece == 1 else 1):
+			_button(view, board, "Rotate")
+			_finish_feedback(board)
+	_place(view, board, 2, Vector2i.ZERO)
+	check(state.poses == [Vector3i(1, 1, 2), Vector3i(-1, -1, 2), Vector3i(0, 0, 1), Vector3i(-1, -1, 0)]
+		and state.blocked_cells(2, Vector3i(0, 0, 2)) == [Vector2i(2, 1)], "P07 purple C would overlap fixed green A")
+	var before := _geometry(state)
+	_tap(view, Vector2(4, board._safe.end.y - 6))
+	_tap(view, _grab(board, 2))
+	check(board.selected == 2 and rotate.visible and not rotate.disabled and not board._rotate_layout(2).enabled,
+		"Blocked C keeps a tappable gray knob")
+	check(board._rule_tip_piece < 0 and board._constraint_piece < 0, "A blocked ordinary partner is not marked heavy")
+	check(not board._gesture_can_present({"type": "rotate", "id": "C"}), "No gesture can point at the gray knob")
+	await _shot(view, "p07-blocked-rotation")
+	var reserved := turn.get_rect()
+	check(not reserved.intersects(rotate.get_rect()), "The cabin and gray knob have distinct targets")
+	_touch(view, reserved.get_center(), true)
+	check(board._turn_press == 0 and turn.get_rect() == reserved, "The cabin receives the touch without jumping")
+	_touch(view, Vector2.ZERO, false)
+	check(_geometry(state) == before and board._blocked_after_release.is_empty(), "Cancelled preview does not attempt a blocked rotation")
+	_drag(view, _grab(board, 2), board._slot_area.get_center(), board)
+	_finish_feedback(board)
+	check(state.poses[2] == Vector3i(-1, -1, 1) and rotate.visible and not rotate.disabled, "Returning C restores its pocket knob")
+	_button(view, board, "Rotate")
+	_finish_feedback(board)
+	check(state.poses[2] == Vector3i(-1, -1, 2), "The restored knob rotates C once")
+	for i in 2:
+		_button(view, board, "Undo")
+		_finish_feedback(board)
+	check(state.poses == before[0] and board.selected == 2 and rotate.visible and not rotate.disabled
+		and not board._rotate_layout(2).enabled, "Undoing the return restores the tappable gray knob")
 
 
 func _p07_recovery(view: SubViewport, board: Control) -> void:
@@ -409,7 +544,7 @@ func _refused_save(view: SubViewport, board: Control) -> void:
 	check(board._gesture_paint.visible, "A new explicit request retries after storage recovers")
 	await process_frame
 	var replacement := Attempt.new(state._path, 2)
-	replacement.restart()
+	check(replacement.record_hint(3), "Newer hint takes ownership")
 	var saved := _bytes(state)
 	_button(view, board, "Hint")
 	check(not board._gesture_paint.visible and _bytes(state) == saved, "Stale board cannot replay over a newer attempt or overwrite its bytes")
@@ -426,7 +561,8 @@ func _before_first_frame(view: SubViewport, board: Control) -> void:
 	check(state.gesture_status().request_id == order and state.gesture_status().total_used == 1, "A step completed before its first visible frame preserves the original counted request")
 	var writes: int = state.write_attempts
 	_button(view, board, "Hint")
-	check(not board._gesture_paint.visible and state.write_attempts == writes, "Protected ending keeps the interrupted entitlement without another channel or charge")
+	check(board._gesture_paint.visible and state.write_attempts == writes + 1 and state.gesture.total_used == 1
+		and state.gesture.authorization.id == order, "Two steps remaining can reuse the interrupted entitlement without another charge")
 
 
 func _foreground(view: SubViewport, board: Control) -> void:
@@ -464,8 +600,7 @@ func _all_prefixes(view: SubViewport, board: Control) -> void:
 	var unlocks := 0
 	var prefixes := 0
 	for record: Dictionary in Support.cases():
-		var ending := 1 if record.witness.size() == 2 else 2
-		for prefix in record.witness.size() - ending:
+		for prefix in record.witness.size() - 1:
 			var label := "P%02d prefix %d at %d safe%d" % [int(record.id), prefix, view.size.x, safe_bottom]
 			var state := _begin(view, board, int(record.id))
 			for prior: Dictionary in record.witness.slice(0, prefix):
@@ -608,7 +743,7 @@ func _cross_page_interruptions(view: SubViewport, board: Control) -> void:
 				"touch": _tap(view, Vector2(4, board._safe.end.y - 6))
 				"restart":
 					var newer := Attempt.new(state._path, id)
-					newer.restart()
+					check(newer.record_hint(3), "Newer hint takes ownership during page motion")
 			await create_timer(0.5).timeout
 			check(not board._gesture_paint.visible and _geometry(state) == before and not state.gesture.authorization.presented, "Cross-page " + interruption + " invalidates the pending gesture without moving or consuming presentation")
 			if interruption == "restart":
@@ -625,6 +760,12 @@ func _cross_page_interruptions(view: SubViewport, board: Control) -> void:
 
 
 func _p03_finish(view: SubViewport, board: Control) -> void:
+	var opening := _begin(view, board, 1)
+	_place(view, board, 0, Vector2i.ZERO)
+	_button(view, board, "Hint")
+	check(board._gesture_paint.visible and opening.placed_count() == 1 and opening.gesture.total_used == 1,
+		"P01 shows the penultimate placement without moving it")
+	await _shot(view, "p01-two-steps")
 	var state := _begin(view, board, 3)
 	_button(view, board, "TurnLeft")
 	_finish_feedback(board)
@@ -632,7 +773,7 @@ func _p03_finish(view: SubViewport, board: Control) -> void:
 	var saved := _bytes(state)
 	_button(view, board, "Hint")
 	check(not board._gesture_paint.visible and board._hint_step.is_empty(), "P03 protects its one remaining placement")
-	check(board._hint_message().contains("最后一步") and not board._hint_message().contains("最后几步"), "P03 ending uses exact singular copy")
+	check(board._hint_message() == "还差最后一步", "P03 ending uses exact singular copy")
 	check(_bytes(state) == saved, "P03 protected ending does not charge or write")
 	await _shot(view, "p03-last-step")
 	state = _begin(view, board, 3)
@@ -644,7 +785,7 @@ func _p03_finish(view: SubViewport, board: Control) -> void:
 	_layout(board, "empty")
 	saved = _bytes(state)
 	_button(view, board, "Hint")
-	check(board._hint_message().contains("额度用完") and _bytes(state) == saved, "P03 already-consumed opening keeps its exhausted entitlement truthful")
+	check(board._hint_message() == "本局提示已用完" and _bytes(state) == saved, "P03 already-consumed opening keeps its exhausted entitlement truthful")
 	await _shot(view, "p03-used-last-step")
 
 

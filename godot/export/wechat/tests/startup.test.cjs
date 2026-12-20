@@ -11,12 +11,12 @@ function deferred() {
   return { promise, resolve, reject };
 }
 
-function entry({ canvasError, manifest: overrides = {}, timeout = setTimeout } = {}) {
+function entry({ canvasError, manifest: overrides = {}, timeout = setTimeout, saveError = null } = {}) {
   const calls = [];
-  const observed = {};
+  const observed = { reports: [] };
   const core = deferred(), runtime = deferred(), entropy = deferred();
   const noop = () => {};
-  const bridge = { report: noop, getWindowInfoJson: () => '{}' };
+  const bridge = { report: (event, value) => observed.reports.push([event, value]), getWindowInfoJson: () => '{}' };
   const splash = { stage: noop, update: row => calls.push(['progress', row.progress]), finish: () => calls.push('finish') };
   const perf = { attach: noop, interaction: noop, resetWindow: () => calls.push('perf-reset'), setMemory: noop, startProbe: noop, endProbe: noop };
   const gate = { request: noop, touch: noop, setActivity: noop, setHidden: noop, wake: () => calls.push('wake') };
@@ -43,14 +43,19 @@ function entry({ canvasError, manifest: overrides = {}, timeout = setTimeout } =
       const pack = await options.pack;
       if (pack.error) { calls.push(['failed-pack', pack.error.message]); return; }
       assert.equal(pack.path, 'core/game.zip');
+      config.configureEngine({});
       calls.push('mounted');
     } },
-    './saves': { saveMirror: () => ({ commit: noop, flush: noop, restore: noop }) },
+    './saves': { saveMirror: () => ({ commit: noop, flush: noop, restore() {
+      calls.push('restore');
+      if (saveError) throw saveError;
+    } }) },
     './audio': { hostAudio: () => ({ unlock: noop }) },
     './station-packs': { stationPackLoader: () => ({}) },
     './frame-gate': { createFrameGate: () => gate },
     './performance': { createPerformance(now, report, enabled) { observed.performanceEnabled = enabled; return perf; } },
-    './hint-channels': { createHintChannels: () => ({}) },
+    './hint-channels': require('../host/hint-channels'),
+    './chart-images': require('../host/chart-images'),
     './production-manifest': { buildId: 'fixture', audio: {}, stations: {}, qa: false, quietPreview: false, ...overrides },
   };
   vm.runInNewContext(readFileSync(require.resolve('../host/game.js'), 'utf8'), {
@@ -161,6 +166,44 @@ test('early canvas failure does not leave an unhandled runtime rejection', async
 });
 
 
+test('preview startup reports Git source metadata without changing the build ID field', () => {
+  const source = { commit: 'abc123def456', dirty: true };
+  const f = entry({ manifest: { source } });
+  assert.equal(f.observed.reports[0][0], 'preview_build');
+  assert.equal(f.observed.reports[0][1].id, 'fixture');
+  assert.equal(f.observed.reports[0][1].source, source);
+});
+
+test('save restore failure aborts startup before Godot main and reaches boot failure UI', async () => {
+  const saveError = Object.assign(new Error('Save restore failed during access'), { code: 'SAVE_RESTORE_FAILED' });
+  const f = entry({ saveError });
+  f.runtime.resolve();
+  f.entropy.resolve('secure-reserve');
+  f.core.resolve();
+  await flush();
+  assert(f.calls.includes('restore'));
+  assert(!f.calls.includes('mounted'));
+  assert.deepEqual(f.calls.slice(-2), [['failed', saveError.message], 'finish']);
+});
+
+test('save retries wake a static production page once per host deadline', () => {
+  const timers = [];
+  const f = entry({ manifest: { qa: false }, timeout: (callback, delay) => timers.push({ callback, delay }) });
+  let ready = 0;
+  f.bridge.scheduleSaveRetry(250, status => {
+    assert.equal(status, 'ready');
+    ready++;
+  });
+  assert.equal(ready, 0);
+  assert.equal(f.calls.filter(call => call === 'wake').length, 0);
+  assert.equal(timers.length, 1);
+  assert.equal(timers[0].delay, 250);
+  timers.shift().callback();
+  assert.equal(ready, 1);
+  assert.equal(f.calls.filter(call => call === 'wake').length, 1);
+  assert.equal(timers.length, 0, 'one save retry must not become a repeating frame pump');
+  assert.equal(f.bridge.waitQA, undefined);
+});
 test('QA waits keep static pages asleep until the host deadline and wake exactly once', () => {
   const timers = [];
   const f = entry({ manifest: { qa: true }, timeout: (callback, delay) => timers.push({ callback, delay }) });

@@ -89,7 +89,7 @@
           1
         ]
       ],
-      "initialRotation": 0,
+      "initialRotation": 3,
       "color": [
         "#f4dfb5",
         "#9b6b43"
@@ -117,7 +117,7 @@
           2
         ]
       ],
-      "initialRotation": 3,
+      "initialRotation": 2,
       "color": [
         "#f4dfb5",
         "#9b6b43"
@@ -179,19 +179,19 @@
   ],
   "solution": {
     "A": {
-      "x": 2,
-      "y": 0,
-      "r": 1
-    },
-    "H": {
-      "x": 1,
+      "x": 0,
       "y": 0,
       "r": 0
     },
-    "C": {
+    "H": {
       "x": 0,
+      "y": 1,
+      "r": 3
+    },
+    "C": {
+      "x": 1,
       "y": 0,
-      "r": 1
+      "r": 0
     },
     "D": {
       "x": 3,
@@ -204,7 +204,7 @@
       "type": "place",
       "id": "H",
       "x": 1,
-      "y": 1
+      "y": 0
     },
     {
       "type": "turnCabin",
@@ -212,13 +212,9 @@
       "accepted": true
     },
     {
-      "type": "rotate",
-      "id": "C"
-    },
-    {
       "type": "place",
       "id": "C",
-      "x": 0,
+      "x": 1,
       "y": 0
     },
     {
@@ -271,7 +267,7 @@
           "type": "place",
           "id": "H",
           "x": 1,
-          "y": 1
+          "y": 0
         },
         {
           "type": "turnCabin",
@@ -279,13 +275,9 @@
           "accepted": true
         },
         {
-          "type": "rotate",
-          "id": "C"
-        },
-        {
           "type": "place",
           "id": "C",
-          "x": 0,
+          "x": 1,
           "y": 0
         },
         {
@@ -336,7 +328,7 @@
           "type": "place",
           "id": "H",
           "x": 1,
-          "y": 1
+          "y": 0
         },
         {
           "type": "turnCabin",
@@ -344,13 +336,9 @@
           "accepted": true
         },
         {
-          "type": "rotate",
-          "id": "C"
-        },
-        {
           "type": "place",
           "id": "C",
-          "x": 0,
+          "x": 1,
           "y": 0
         },
         {
@@ -372,7 +360,7 @@
   ],
   "hints": {
     "L1": "先别填重型将要使用的三格以上装载口。",
-    "L2": "先将 H 以 r3 放到 (1,1)，再执行 turnCabin(0)。"
+    "L2": "先将 H 以 r2 放到 (1,0)，再执行 turnCabin(0)。"
   },
   "evidence": {
     "status": "candidate",
@@ -383,15 +371,60 @@
   },
   "evidenceBoundary": "见证由真实动作回放；接受全部合法满载。未证明最少动作。具体必要性仅覆盖 verification-report 中列出的关闭机制对照。",
   "cabin": {
-    "x": 1,
+    "x": 0,
     "y": 0,
     "size": 3
   },
   "initialPlacements": {
     "A": {
-      "x": 1,
-      "y": 0,
-      "r": 0
+      "x": 0,
+      "y": 1,
+      "r": 3
     }
-  }
+  },
+  "alternateWitnesses": [
+    [
+      {
+        "type": "turnCabin",
+        "index": 0,
+        "accepted": true
+      },
+      {
+        "type": "place",
+        "id": "H",
+        "x": 1,
+        "y": 0
+      },
+      {
+        "type": "turnCabin",
+        "index": 0,
+        "accepted": true
+      },
+      {
+        "type": "turnCabin",
+        "index": 0,
+        "accepted": true
+      },
+      {
+        "type": "place",
+        "id": "C",
+        "x": 1,
+        "y": 0
+      },
+      {
+        "type": "rotate",
+        "id": "D"
+      },
+      {
+        "type": "rotate",
+        "id": "D"
+      },
+      {
+        "type": "place",
+        "id": "D",
+        "x": 3,
+        "y": 0
+      }
+    ]
+  ]
 }

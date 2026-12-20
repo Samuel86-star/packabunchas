@@ -116,7 +116,8 @@ func _capture_size(experience_only: bool) -> void:
 		board.motion.sample_finish(1.27)
 		await _shot("j%02d-celebration" % number)
 		board.motion.sample_finish(board.motion.duration)
-		check(board.target("Return").visible and board.motion.can_return(),"J%02d completion exit" % number)
+		check(board.target("Back").visible and board.target("Return").visible == (number < 30)
+				and board.motion.can_return(),"J%02d completion exit" % number)
 		await _shot("j%02d-complete" % number)
 		board.set_reduced_motion(true)
 		check(board.motion.settled and not board.motion.playing,"J%02d reduced motion settles" % number)
@@ -228,11 +229,13 @@ func _entry_frames() -> void:
 	board.begin(Attempt.new(path, catalog.puzzles.J07, "jigsaw:07"), catalog.finishMarks)
 	board.fit(_safe())
 	board.set_active(true)
-	board.set_process(false)
+	# _shot refreshes the board and may turn processing back on. Only the
+	# manual samples below should advance entry while waiting for the GPU.
+	var previous_mode: int = board.process_mode
+	board.process_mode = Node.PROCESS_MODE_DISABLED
 	var previous := 0.0
 	for moment in [0.0, 0.25, 0.75, 0.81, 0.87, 0.96, 1.05]:
 		board._advance_entry(moment - previous)
-		board.set_process(false)
 		previous = moment
 		check(is_equal_approx(board.entry_time, moment), "Natural entry samples the actual presentation clock")
 		if moment == 0.81:
@@ -243,7 +246,7 @@ func _entry_frames() -> void:
 		await _shot("j07-entry-%04d" % roundi(moment * 1000))
 	check(board.entry_time >= 1.05 and board.entry_picture_alpha == 0,
 		"Natural entry ends with unobscured puzzle geometry at 1.05 seconds")
-	board.set_process(true)
+	board.process_mode = previous_mode
 
 
 func _drop(id: String, cell: Vector2i) -> void:

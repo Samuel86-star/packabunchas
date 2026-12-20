@@ -42,8 +42,16 @@ func open_boot(folder: String, host: Viewport = null) -> Control:
 	boot.convoy_save_path = folder.path_join("starport-convoy")
 	boot.reduced_motion = true
 	(host if host != null else view).add_child(boot)
-	var ready := await until(func(): return boot.phase_name() == "home" and boot._journey_summaries.size() == 5)
-	check(ready, "Cold Boot reaches real Home with save summaries")
+	var started := Time.get_ticks_msec()
+	var ready := await until(func():
+		# Like chart_board_test, keep simulated time from outrunning threaded
+		# loading under --fixed-fps. Preserve the real deadline and readiness check.
+		if not boot._in_flight.is_empty():
+			var ahead := roundi(boot._elapsed * 1000.0) - (Time.get_ticks_msec() - started)
+			if ahead > 0:
+				OS.delay_msec(ahead)
+		return boot.phase_name() == "home" and boot._journey_summaries.size() == 5)
+	check(ready, "Cold Boot reaches real Home with save summaries (phase=%s, pending=%s)" % [boot.phase_name(), boot._in_flight.keys()])
 	boot.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
 	return boot if ready else null
 

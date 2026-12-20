@@ -2,6 +2,20 @@ extends RefCounted
 class_name WechatPlatform
 
 static var _in_flight_pack_callbacks: Array = []
+static var _image_callback: JavaScriptObject
+# Only failed rollbacks in this MEMFS session. Never infer ownership from a filename.
+static var _pending_rollbacks: Dictionary[String, Dictionary] = {}
+
+
+class PendingImage:
+	signal finished
+	var status := ""
+
+	func receive(args: Array) -> void:
+		if not status.is_empty():
+			return
+		status = str(args[0]) if not args.is_empty() and args[0] else "failed"
+		finished.emit()
 
 class PendingPack:
 	signal finished
@@ -139,27 +153,76 @@ static func _rename(source: String, destination: String, checkpoint: bool, encod
 		return DirAccess.rename_absolute(source, destination)
 	if not FileAccess.file_exists(source):
 		return ERR_FILE_NOT_FOUND
-	var had_previous := FileAccess.file_exists(destination)
-	var previous := FileAccess.get_file_as_bytes(destination) if had_previous else PackedByteArray()
+	var payload: String
+	if encoded is String:
+		payload = encoded
+	else:
+		var staged := FileAccess.get_file_as_bytes(source)
+		if FileAccess.get_open_error() != OK:
+			return ERR_FILE_CANT_READ
+		payload = Marshalls.raw_to_base64(staged)
+	if _pending_rollbacks.has(destination):
+		var pending := _pending_rollbacks[destination]
+		if FileAccess.file_exists(destination):
+			var current := FileAccess.get_file_as_bytes(destination)
+			if FileAccess.get_open_error() != OK or Marshalls.raw_to_base64(current) != pending.payload:
+				return ERR_FILE_CANT_WRITE
+		var recovered := _restore_local(destination, pending.backup)
+		if recovered != OK:
+			return recovered
+		_pending_rollbacks.erase(destination)
+	var backup := ""
+	if FileAccess.file_exists(destination):
+		backup = _backup_path(destination)
+		var backup_err := DirAccess.rename_absolute(destination, backup)
+		if backup_err != OK:
+			return backup_err
 	var succeeded := DirAccess.rename_absolute(source, destination)
 	if succeeded != OK:
+		if not backup.is_empty() and _restore_local(destination, backup) != OK:
+			_pending_rollbacks[destination] = {"backup": backup, "payload": null}
 		return succeeded
-	var payload: String = encoded if encoded is String else Marshalls.raw_to_base64(FileAccess.get_file_as_bytes(destination))
 	if api.commitSave(destination.trim_prefix("user://"), payload, checkpoint):
+		if not backup.is_empty():
+			DirAccess.remove_absolute(backup)
 		return OK
-	if not had_previous:
-		DirAccess.remove_absolute(destination)
-	else:
-		var restored := FileAccess.open(destination, FileAccess.WRITE)
-		if restored != null:
-			restored.store_buffer(previous)
-			restored.close()
-	return ERR_CANT_CREATE
+	var rollback := _restore_local(destination, backup)
+	if rollback == OK:
+		return ERR_CANT_CREATE
+	_pending_rollbacks[destination] = {"backup": backup, "payload": payload}
+	return rollback if rollback != ERR_CANT_CREATE else ERR_FILE_CANT_WRITE
+
+
+static func _backup_path(destination: String) -> String:
+	var stamp := Time.get_ticks_usec()
+	for attempt in 64:
+		var candidate := "%s.rollback.%d.%d.tmp" % [destination, stamp, attempt]
+		if not FileAccess.file_exists(candidate) and not DirAccess.dir_exists_absolute(candidate):
+			return candidate
+	return "%s.rollback.%d.%d.tmp" % [destination, stamp, randi()]
+
+
+static func _restore_local(destination: String, backup: String) -> Error:
+	if backup.is_empty():
+		return DirAccess.remove_absolute(destination) if FileAccess.file_exists(destination) else OK
+	# Metadata-only rename restores the original inode without writing bytes or truncating destination.
+	return DirAccess.rename_absolute(backup, destination)
 
 
 static func flush_saves() -> bool:
 	var api := host()
 	return api == null or bool(api.flushSaves())
+
+
+static func wait_for_onboarding_retry(tree: SceneTree, seconds: float) -> void:
+	var api := host()
+	if api == null:
+		await tree.create_timer(seconds).timeout
+		return
+	var pending := PendingImage.new()
+	var callback := JavaScriptBridge.create_callback(pending.receive)
+	api.scheduleSaveRetry(maxi(0, int(seconds * 1000.0)), callback)
+	await pending.finished
 
 
 static func scene_memory(stage: String) -> void:
@@ -217,13 +280,29 @@ static func can_save_wallpaper() -> bool:
 	return false
 
 
-static func save_wallpaper_jpg(_jpg_bytes: PackedByteArray, _filename: String) -> Dictionary:
-	# Slice 2 intentionally does not pretend a virtual-filesystem write is Photos access.
-	# Replace with wx.saveImageToPhotosAlbum and verified permission/cancel callbacks.
-	# Low-end iOS peak memory and background/resume handling still need device testing.
-	return {"ok": false, "status": "failed", "retryable": false, "path": "", "error": "微信相册保存尚未接入，请返回预览。"}
+static func save_wallpaper_jpg(_jpg: PackedByteArray, _filename: String) -> Dictionary:
+	# The native gallery shares this interface. WeChat has no wallpaper writer.
+	return {"ok": false, "status": "unavailable", "retryable": false}
 
 
-static func share_postcard(_payload: Dictionary) -> Dictionary:
-	# A future wx.shareAppMessage bridge must not claim recipient delivery.
-	return {"ok": false, "status": "unavailable", "path": "", "error": "微信明信片分享尚未接入。"}
+static func share_postcard(compose_jpg: Callable) -> Dictionary:
+	var api := host()
+	if api == null or _image_callback != null or not api.chartImageAvailable():
+		return {"ok": false, "status": "unavailable", "error": "当前无法打开图片分享，请稍后再试。"}
+	var jpg: PackedByteArray = compose_jpg.call()
+	if jpg.is_empty():
+		return {"ok": false, "status": "failed", "error": "明信片合成失败，请重试。"}
+	var pending := PendingImage.new()
+	# Keep the JS bridge reference alive until the host's single terminal callback.
+	# A synchronous failure can arrive before requestChartImage returns.
+	_image_callback = JavaScriptBridge.create_callback(pending.receive)
+	api.requestChartImage(Marshalls.raw_to_base64(jpg), _image_callback)
+	jpg = PackedByteArray()
+	if pending.status.is_empty():
+		await pending.finished
+	_image_callback = null
+	var status := pending.status
+	if status == "opened":
+		return {"ok": true, "status": status, "message": "已打开微信图片分享。"}
+	var message := "这幅画还在，可随时再分享。" if status == "cancelled" else "未能确认分享结果，请稍后再试。"
+	return {"ok": false, "status": status, "error": message}

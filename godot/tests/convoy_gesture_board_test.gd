@@ -82,12 +82,6 @@ func _all_sizes() -> void:
 			safe = Rect2(0, 0, pixels.x, pixels.y - bottom)
 			await process_frame
 			_begin(5, "six-%d-%d" % [pixels.x, bottom])
-			_lamp_layout("free2")
-			await _shot("free2-%d-safe%d" % [pixels.x, bottom])
-			board._open_hint()
-			board.attempt.gesture_mark_presented(board.attempt.gesture.authorization.get("id", ""))
-			board.attempt.apply_stroke(board._hint_step.cells, board._hint_step.erase)
-			board._on_edit()
 			_lamp_layout("free1")
 			await _shot("free1-%d-safe%d" % [pixels.x, bottom])
 			board._open_hint()
@@ -126,20 +120,32 @@ func _lamp_layout(expected: String) -> void:
 	RenderingServer.force_draw(false)
 	RenderingServer.force_sync()
 	var actual := str(board._gesture_lamp)
-	var aliases := {"free2": "free", "free1": "free"}
+	var aliases := {"free1": "free"}
 	check(actual == aliases.get(expected, expected), "Lantern state %s: actual=%s status=%s" % [expected, actual, board.attempt.gesture_status()])
 	check(board.hint_label() == "提示", "Hint keeps one persistent label")
 	var core: Rect2 = board.target("Hint")._core
 	check(core.is_equal_approx(board.layout.actions[1]), "Hint core remains the original toolbar rectangle")
-	if expected in ["free2", "free1", "video", "claim"]:
-		var badge := Rect2(board._gesture_mark_anchor() - Vector2.ONE * 9.5, Vector2.ONE * 19)
+	var lamp: Rect2 = board._hint_lamp_rect()
+	var ink: Rect2 = board.art.hint_label_rect(board)
+	if expected in ["free1", "video", "claim"]:
+		var at: Vector2 = board.GestureMark.toolbar_badge_center(lamp.get_center(), 1.0, ink)
+		var badge := Rect2(at - Vector2.ONE * 10, Vector2.ONE * 20)
 		check(not badge.intersects(board.layout.guide) and not badge.intersects(board.layout.actions[2]), expected + " badge clears paper and Trial")
-		check(not badge.intersects(board._hint_lamp_rect()), expected + " badge clears the only lamp")
+		check(core.encloses(badge) and not badge.intersects(lamp) and not badge.intersects(ink)
+			and badge.position.x >= ink.end.x and at.y < ink.position.y,
+			expected + " badge sits just above and to the right of the final Hint glyph")
 	if expected in ["replay", "share", "empty"]:
 		var bubble: Rect2 = board._gesture_bubble_rect()
 		check(bubble.has_area() and not bubble.intersects(board.layout.guide) and not bubble.intersects(board.layout.actions[2]), expected + " bubble clears paper and Trial")
 		check(not bubble.intersects(board._hint_lamp_rect()), expected + " bubble clears lamp")
-		var ink: Rect2 = board.art.hint_label_rect(board)
+		var tip: Vector2 = board.GestureMark.bubble_tip(lamp.get_center(), bubble, 1.0, ink)
+		check(tip.x > ink.end.x and tip.distance_to(Vector2(ink.end.x, ink.position.y)) <= 4
+			and tip.y > bubble.end.y and core.has_point(tip), expected + " paper points to the last Hint glyph")
+		var hint: Button = board.target("Hint")
+		check(hint._paper == bubble and hint._has_point(bubble.position + Vector2(4, 1) - hint.position),
+			expected + " paper edge belongs to Hint")
+		check(board.target("Hint").get_rect().encloses(bubble) and not bubble.intersects(board.layout.actions[0]),
+			expected + " only Hint owns the paper")
 		check(not bubble.intersects(ink), expected + " bubble clears current Hint glyphs")
 
 

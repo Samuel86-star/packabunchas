@@ -2,6 +2,7 @@ extends Control
 
 signal phase_changed(next: String)
 signal resource_requested(key: String)
+signal onboarding_fact_recorded(fact: StringName, saved: bool)
 signal chart_returned(receipt: Dictionary)
 signal bridge_returned(receipt: Dictionary)
 signal convoy_returned(receipt: Dictionary)
@@ -12,6 +13,7 @@ const NavKeys := preload("res://shared/route_nav_keys.gd")
 const Preferences := preload("res://shared/preferences.gd")
 const RouteTransition := preload("res://app/route_transition.gd")
 const HomeJourney := preload("res://app/home_journey.gd")
+const OnboardingState := preload("res://app/onboarding_state.gd")
 const PACKING_ROUTE := "res://scenes/packing/packing_route.tscn"
 const STATION_ROUTE := "res://scenes/route/station_route.tscn"
 const STATION_GUIDE := "res://scenes/guides/station_guide.tscn"
@@ -111,6 +113,29 @@ var signal_save_path := "user://signal-weaving"
 var bridge_save_path := "user://bridge-workshop"
 var convoy_save_path := "user://starport-convoy"
 var chart_save_dir := "user://star-chart-puzzle"
+# Custom save fixtures must explicitly opt into first-visit inspection. Blank
+# roots preserve the established returning-player fixtures and never read user://.
+var onboarding_history_root := ""
+var onboarding_save_path := "user://onboarding.cfg"
+var _onboarding: OnboardingState
+var _entry_direct := false
+var _startup_blocked := false
+var _startup_block_error := ""
+var _packing_direct := false
+var _direct_dock_cue_shown := false
+var _direct_preparing := false
+var _direct_loading := false
+var _direct_failure := false
+var _direct_playable := false
+var _direct_marking := false
+var _direct_request_id := 0
+var _direct_guide_request_id := 0
+var _direct_elapsed := 0.0
+var _home_selection := &""
+var _autonomous_marking := false
+var _autonomous_request_id := 0
+var _onboarding_retrying := false
+var _onboarding_retry_left := 3
 var _native_capsule := Rect2()
 var meteor_seed := 0
 var resource_paths: Dictionary[String, String] = {
@@ -173,9 +198,30 @@ var _music_fade: Tween
 var _current_music: AudioStreamPlayer
 var _on_packing := false
 var _quit_from_home := true
+var _go_back_claimed := false
 var _wechat_plate: Control
+var _surround: Texture2D
+var _fold_prompt: Control
+var _fold_font: Font
+var _folded := false
+var _active_touches: Dictionary[int, bool] = {}
+var _synthesizing_touch_cancel := false
 var _wechat_transition: Control
 var _wechat_motion_loading := false
+var _motion_generation := 0
+var _travel_generation := 0
+var _direct_travel := -1
+var _manual_packing_return := false
+var _return_active := false
+var _return_locked := false
+var _return_time := 0.0
+var return_progress := 0.0:
+	set(value):
+		return_progress = value
+		if _return_active:
+			_sample_first_return(value * 0.46)
+
+@onready var _first_return: AnimationPlayer = $FirstReturn
 var _journey_busy_frame := -1
 var _station_sample: Node
 var _wechat_packing_textures: Dictionary[String, Texture2D] = {}
@@ -191,53 +237,147 @@ var _wechat_packing_textures: Dictionary[String, Texture2D] = {}
 
 
 func _ready() -> void:
+	_quit_from_home = get_tree().quit_on_go_back
+	_go_back_claimed = false
 	_forced_reduction = reduced_motion or "--reduce-motion" in OS.get_cmdline_user_args()
 	_preferences = Preferences.new(preferences_path)
 	_apply_preferences()
+	_configure_onboarding()
 	(_voyage.stream as AudioStreamMP3).loop = true
 	(_orbit.stream as AudioStreamMP3).loop = true
 	resized.connect(_place_stage)
 	if WechatPlatform.is_wechat():
 		_wechat_plate = load("res://wechat/boot_plate.gd").new()
 		add_child(_wechat_plate)
+		_surround = _wechat_plate.plate_texture()
 		WechatPlatform.prepare_boot(self)
+	else:
+		_surround = _loading.get_node("Overlay/Surround").texture
 	_place_stage()
 	_loading.retry_requested.connect(retry)
-	_loading.arrival_finished.connect(_show_home)
+	_loading.home_requested.connect(_on_loading_home_requested)
+	_loading.arrival_finished.connect(_arrival_finished)
+	_first_return.animation_finished.connect(_finish_first_return)
 	# Allow the title and frame to draw before processing resource results.
 	set_process(false)
 	_start.call_deferred()
 
 
+func _default_save_suite() -> bool:
+	return preferences_path == "user://preferences.cfg" and journey_save_path == "user://home-journey.cfg" \
+		and packing_save_path == "user://packing-v2.cfg" and signal_save_path == "user://signal-weaving" \
+		and bridge_save_path == "user://bridge-workshop" and convoy_save_path == "user://starport-convoy" \
+		and chart_save_dir == "user://star-chart-puzzle"
+
+
+func _configure_onboarding() -> void:
+	_entry_direct = false
+	_startup_blocked = false
+	_startup_block_error = ""
+	if onboarding_history_root.is_empty() and _default_save_suite():
+		onboarding_history_root = "user://"
+	if onboarding_history_root.is_empty():
+		_onboarding = OnboardingState.new("")
+		return
+	if onboarding_save_path == "user://onboarding.cfg" and onboarding_history_root != "user://":
+		onboarding_save_path = onboarding_history_root.path_join("onboarding.cfg")
+	_onboarding = OnboardingState.new(onboarding_save_path)
+	var inspection := OnboardingState.inspect_root(onboarding_history_root)
+	_entry_direct = inspection.decision == "direct"
+	_startup_blocked = inspection.decision == "blocked"
+	_startup_block_error = inspection.error
+
+
 func _place_stage() -> void:
+	if size.x <= 0 or size.y <= 0:
+		return
 	var safe := PortraitLayout.safe_area(size)
+	var fold_changed := _update_fold_prompt()
 	var fit := PortraitLayout.fit(size, safe)
-	_stage.scale = fit.get_scale()
-	_stage.position = fit.origin
+	_apply_home_camera(fit)
+	queue_redraw()
 	if is_instance_valid(_wechat_plate):
 		_wechat_plate.fit_to_boot(self, Rect2(fit.origin + _backdrop.position * _stage.scale, _backdrop.size * _stage.scale))
 	if is_instance_valid(_home):
 		_place_home_menu(safe)
 	if is_instance_valid(_settings):
 		_place_settings(safe)
-	if is_instance_valid(_packing_route):
-		_place_packing(safe)
-	if is_instance_valid(_station_route):
-		_place_station(safe)
-	if is_instance_valid(_signal_board):
-		_signal_board.fit(safe)
-	if is_instance_valid(_chart_album) and _chart_album.visible:
-		_chart_album.fit(safe)
-	if is_instance_valid(_chart_board):
-		_chart_board.fit(safe)
-	if is_instance_valid(_bridge_board):
-		_bridge_board.fit(safe)
-	if is_instance_valid(_convoy_board):
-		_convoy_board.fit(safe)
-	if is_instance_valid(_station_guide) and _station_guide.visible:
-		_fit_station_guide(safe)
-	if _wechat_is_travelling():
-		_wechat_transition._fit()
+	if not _folded:
+		if is_instance_valid(_packing_route) or is_instance_valid(_packing_board):
+			_place_packing(safe)
+		if is_instance_valid(_station_route):
+			_place_station(safe)
+		if is_instance_valid(_signal_board):
+			_signal_board.fit(safe)
+		if is_instance_valid(_chart_album) and _chart_album.visible:
+			_chart_album.fit(safe)
+		if is_instance_valid(_chart_board):
+			_chart_board.fit(safe)
+		if is_instance_valid(_bridge_board):
+			_bridge_board.fit(safe)
+		if is_instance_valid(_convoy_board):
+			_convoy_board.fit(safe)
+		if is_instance_valid(_station_guide) and _station_guide.visible:
+			_fit_station_guide(safe)
+		if _wechat_is_travelling():
+			_wechat_transition._fit()
+	if fold_changed and is_node_ready():
+		if _folded:
+			_cancel_active_touches()
+		if is_instance_valid(_loading):
+			_loading.set_input_suspended(_folded or _paused or not _focused)
+		if is_instance_valid(_settings):
+			_settings.set_suspended(_folded or _paused or not _focused)
+		_sync_home_activity()
+		if not _folded:
+			_maybe_mark_direct_visible()
+
+
+func _draw() -> void:
+	PortraitLayout.draw_sides(self, Rect2(_stage.position, _stage.size * _stage.scale), _surround)
+
+
+func _update_fold_prompt() -> bool:
+	var small := PortraitLayout.needs_unfold(size / WechatPlatform.logical_scale(size))
+	if small:
+		if _fold_prompt == null:
+			_fold_prompt = Control.new()
+			# Keep the exported font atlas alive after the draw callback returns.
+			_fold_font = preload("res://assets/star-journal.ttf")
+			_fold_prompt.name = "FoldPrompt"
+			$RouteTransition.add_child(_fold_prompt)
+			_fold_prompt.draw.connect(_draw_fold_prompt)
+		_fold_prompt.size = size
+		_fold_prompt.queue_redraw()
+	if small == _folded:
+		return false
+	_folded = small
+	_fold_prompt.visible = small
+	_sync_media_pause()
+	WechatPlatform.report("fold_prompt", {"visible": small})
+	return true
+
+
+func _draw_fold_prompt() -> void:
+	var safe := PortraitLayout.safe_area(size)
+	var center := safe.get_center()
+	var unit := minf(safe.size.x / 327.0, safe.size.y / 235.0)
+	var ink := Color("#ffe4b2")
+	var brass := Color("#c89e61")
+	var canvas := _fold_prompt
+	canvas.draw_rect(Rect2(Vector2.ZERO, size), Color("#133536"))
+	if _surround != null:
+		canvas.draw_texture_rect_region(_surround, Rect2(Vector2.ZERO, size),
+			Rect2(Vector2(0, 0.55) * _surround.get_size(), Vector2(0.18, 0.235) * _surround.get_size()))
+	var hinge := center - Vector2(0, 42) * unit
+	for direction in [-1, 1]:
+		var edge := Vector2(32 * direction, -8) * unit
+		var half := Vector2(0, 22) * unit
+		canvas.draw_polyline(PackedVector2Array([hinge - half, hinge - half + edge,
+			hinge + half + edge, hinge + half, hinge - half]), brass, 2.0 * unit, true)
+	var text := preload("res://shared/canvas_text.gd")
+	text.draw(canvas, _fold_font, "请展开手机", center + Vector2(0, 14) * unit, 25 * unit, ink)
+	text.draw(canvas, _fold_font, "在内屏继续游戏", center + Vector2(0, 52) * unit, 16 * unit, ink)
 
 
 func phase_name() -> String:
@@ -245,14 +385,22 @@ func phase_name() -> String:
 
 
 func retry() -> void:
-	if _phase != Phase.FAILED or _paused or not _focused:
+	if _phase != Phase.FAILED or _paused or not _focused or _folded:
 		return
 	_play_home_click()
-	if is_instance_valid(_wechat_plate):
-		_wechat_plate.show()
+	if _startup_blocked:
+		_configure_onboarding()
+		if _startup_blocked:
+			_hide_wechat_plate()
+			_loading.show_failure()
+			return
+	_backdrop.show()
+	_lobby_grade.show()
+	_reveal_wechat_plate()
 	_set_phase(Phase.RETRYING)
 	_loading.begin_retry(reduced_motion)
 	_request_missing()
+	set_process(true)
 
 
 func _start() -> void:
@@ -264,6 +412,10 @@ func _start() -> void:
 	# here instead of adding a second 0.70-second progress-bar dwell.
 	_loading.begin_wait(reduced_motion, WechatPlatform.is_wechat())
 	_loading.suspend(_paused or not _focused)
+	_loading.set_input_suspended(_folded or _paused or not _focused)
+	if _startup_blocked:
+		_fail()
+		return
 	_request_missing()
 	set_process(true)
 
@@ -294,6 +446,13 @@ func _request_missing() -> void:
 
 
 func _process(delta: float) -> void:
+	if _direct_loading:
+		if _paused or not _focused:
+			return
+		_direct_elapsed += delta
+		if _direct_elapsed >= TIMEOUT:
+			_fail_direct(_direct_request_id)
+		return
 	if _paused or not _focused or _phase >= Phase.ARRIVING:
 		return
 	var failed := false
@@ -338,13 +497,74 @@ func _process(delta: float) -> void:
 
 
 func _fail() -> void:
-	if is_instance_valid(_wechat_plate):
-		_wechat_plate.hide()
+	_hide_wechat_plate()
+	_backdrop.show()
+	_lobby_grade.show()
 	_loading.show_failure()
 	_set_phase(Phase.FAILED)
+	_sync_go_back_policy()
+
+
+func _reveal_wechat_plate() -> void:
+	if not is_instance_valid(_wechat_plate):
+		return
+	if _wechat_plate.has_method("reveal"):
+		_wechat_plate.reveal()
+	else:
+		_wechat_plate.modulate.a = 1.0
+		_wechat_plate.show()
+
+
+func _hide_wechat_plate() -> void:
+	if not is_instance_valid(_wechat_plate):
+		return
+	if _wechat_plate.has_method("dismiss"):
+		_wechat_plate.dismiss()
+	else:
+		_wechat_plate.hide()
+
+
+func _release_wechat_plate() -> void:
+	if not is_instance_valid(_wechat_plate):
+		return
+	_hide_wechat_plate()
+	if _wechat_plate.get_parent() != null:
+		_wechat_plate.get_parent().remove_child(_wechat_plate)
+	_wechat_plate.queue_free()
+	_wechat_plate = null
+
+
+func _wechat_plate_occluding() -> bool:
+	if not is_instance_valid(_wechat_plate):
+		return false
+	if _wechat_plate.has_method("is_occluding"):
+		return _wechat_plate.is_occluding()
+	return _wechat_plate.visible and _wechat_plate.modulate.a > 0.01
+
+
+func _direct_board_unoccluded() -> bool:
+	return not is_instance_valid(_loading) and not _wechat_plate_occluding() and not _stage.visible
 
 
 func _arrive() -> void:
+	if _entry_direct:
+		_arrive_direct()
+		return
+	_prepare_home()
+	_prepare_settings()
+	set_process(false)
+	if reduced_motion:
+		_show_home()
+	else:
+		_set_phase(Phase.ARRIVING)
+		_loading.finish_arrival()
+		if is_instance_valid(_wechat_plate):
+			_wechat_plate.fade()
+
+
+func _prepare_home() -> void:
+	if is_instance_valid(_home):
+		return
 	var scene := _resources["home"] as PackedScene
 	_home = scene.instantiate()
 	_home.hide()
@@ -356,23 +576,177 @@ func _arrive() -> void:
 	_home.station_requested.connect(func(route: StringName):
 		if route not in _home.HIDDEN_ROUTES:
 			_open_station(route))
+	var safe := PortraitLayout.safe_area(size)
+	_place_home_menu(safe)
+
+
+func _prepare_settings() -> void:
+	if is_instance_valid(_settings):
+		return
 	var settings_scene := _resources["settings"] as PackedScene
 	_settings = settings_scene.instantiate()
 	add_child(_settings)
 	_settings.dismiss_requested.connect(_dismiss_panel)
 	_settings.preference_requested.connect(_toggle_preference)
 	_settings.menu_action_requested.connect(_game_menu_action)
-	var safe := PortraitLayout.safe_area(size)
-	_place_home_menu(safe)
-	_place_settings(safe)
+	_place_settings(PortraitLayout.safe_area(size))
+
+
+func _arrive_direct() -> void:
+	_direct_request_id += 1
+	var request := _direct_request_id
+	_direct_preparing = true
+	_direct_loading = true
+	_direct_failure = false
+	_direct_playable = false
+	_direct_elapsed = 0.0
+	_packing_direct = true
+	_on_packing = true
+	_sync_go_back_policy()
+	_prepare_settings()
+	var mounted := true
+	if WechatPlatform.is_wechat():
+		mounted = await WechatPlatform.mount(&"packing-board", _loading)
+	if request != _direct_request_id or not is_inside_tree():
+		return
+	if mounted:
+		await _show_packing_board(1, false)
+	if request != _direct_request_id or not is_inside_tree():
+		return
+	if not mounted or not _board_visible(_packing_board) or _packing_attempt == null or int(_packing_attempt.level.id) != 1:
+		_fail_direct(request)
+		return
+	_direct_loading = false
 	set_process(false)
-	if reduced_motion:
-		_show_home()
+	if reduced_motion or _folded:
+		_finish_direct_arrival(request)
 	else:
+		# Reveal the prepared P01 directly beneath the dissolving bulkhead without flashing the dock.
+		_backdrop.hide()
+		_lobby_grade.hide()
 		_set_phase(Phase.ARRIVING)
-		_loading.finish_arrival()
+		_packing_board.begin_first_arrival()
+		_loading.direct_arrival_finished.connect(_finish_direct_arrival.bind(request), CONNECT_ONE_SHOT)
+		_loading.finish_arrival(true, null if WechatPlatform.is_wechat() else _backdrop)
 		if is_instance_valid(_wechat_plate):
-			_wechat_plate.fade()
+			_wechat_plate.fade(true)
+		_sync_home_activity()
+
+
+func _arrival_finished() -> void:
+	if _phase == Phase.ARRIVING and not _packing_direct and not _direct_preparing:
+		_show_home()
+
+
+func _release_loading() -> void:
+	if not is_instance_valid(_loading):
+		return
+	if _loading.get_parent() != null:
+		_loading.get_parent().remove_child(_loading)
+	_loading.queue_free()
+	_loading = null
+
+
+func _finish_direct_arrival(request: int) -> void:
+	if request != _direct_request_id or not _direct_preparing or not _packing_direct or not _board_visible(_packing_board):
+		return
+	_direct_loading = false
+	_direct_preparing = false
+	_direct_failure = false
+	_release_loading()
+	_release_wechat_plate()
+	_stage.hide()
+	_set_phase(Phase.HOME)
+	_sync_go_back_policy()
+	_sync_home_activity()
+	_sync_music()
+	if WechatPlatform.is_wechat():
+		WechatPlatform.ready()
+		_sample_wechat_station.call_deferred(_packing_board, "packing")
+	_maybe_mark_direct_visible()
+
+
+func _maybe_mark_direct_visible() -> void:
+	if _packing_direct and not _folded and _focused and not _paused and not _modal_open \
+			and not _direct_preparing and not _direct_playable and _phase == Phase.HOME \
+			and _board_visible(_packing_board) and _packing_board._active and _direct_board_unoccluded():
+		_mark_direct_when_visible(_direct_request_id)
+
+
+func _mark_direct_when_visible(request: int) -> void:
+	if _direct_marking or not _packing_direct or _onboarding == null or _direct_playable:
+		return
+	_direct_marking = true
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+	else:
+		await get_tree().process_frame
+	if request == _direct_request_id and _packing_direct and not _direct_preparing and not _direct_playable \
+			and _phase == Phase.HOME and _board_visible(_packing_board) and _packing_board._active \
+			and _direct_board_unoccluded() and not _folded and _focused and not _paused \
+			and not _modal_open and not _wechat_is_travelling():
+		if not _onboarding.direct_p01_shown:
+			var saved := _onboarding.mark_direct_shown()
+			onboarding_fact_recorded.emit(&"direct_p01_shown", saved)
+			WechatPlatform.report("onboarding_p01_playable", {"saved": saved})
+			if saved:
+				_onboarding_retry_left = 3
+			else:
+				_queue_onboarding_retry()
+		_direct_playable = true
+	_direct_marking = false
+
+
+func _fail_direct(request: int) -> void:
+	if request != _direct_request_id:
+		return
+	_direct_request_id += 1
+	_direct_loading = false
+	_direct_preparing = false
+	_direct_failure = true
+	_direct_playable = false
+	_on_packing = false
+	_hide_wechat_plate()
+	if is_instance_valid(_loading):
+		_loading.cancel()
+	if is_instance_valid(_packing_board):
+		_packing_board.cancel_first_arrival()
+		_packing_board.cancel_takeoff()
+		_packing_board.set_active(false)
+		_packing_board.hide()
+	_backdrop.show()
+	_lobby_grade.show()
+	_stage.show()
+	if is_instance_valid(_loading):
+		_loading.show_first_level_failure()
+	_set_phase(Phase.FAILED)
+	_sync_go_back_policy()
+	_sync_home_activity()
+
+
+func _on_loading_home_requested() -> void:
+	if _phase != Phase.FAILED or _paused or not _focused or _folded:
+		return
+	_play_home_click()
+	_return_direct_failure_home()
+
+
+func _return_direct_failure_home() -> void:
+	if not _direct_preparing and not _direct_failure:
+		return
+	_direct_request_id += 1
+	if is_instance_valid(_loading):
+		_loading.cancel()
+	if is_instance_valid(_packing_board):
+		_packing_board.cancel_first_arrival()
+		_packing_board.set_active(false)
+		_packing_board.hide()
+	_entry_direct = false
+	_direct_failure = false
+	_direct_preparing = false
+	_direct_loading = false
+	_on_packing = false
+	_show_home()
 
 
 func _home_motion_path() -> String:
@@ -394,7 +768,7 @@ func _place_home_menu(safe: Rect2) -> void:
 		_home.place_menu((center - _stage.position) / _stage.scale,
 			NavKeys.VISUAL_SIZE * local_unit, NavKeys.HIT_SIZE * local_unit, _native_capsule)
 		return
-	_home.place_menu((Vector2(maxf(_stage.position.x, safe.position.x) + NavKeys.FIRST_CENTER_X * menu_unit,
+	_home.place_menu((Vector2(maxf(PortraitLayout.fit(size, safe).origin.x, safe.position.x) + NavKeys.FIRST_CENTER_X * menu_unit,
 		safe.position.y + 30.0 * menu_unit) - _stage.position) / _stage.scale,
 		NavKeys.VISUAL_SIZE * local_unit, NavKeys.HIT_SIZE * local_unit, _native_capsule)
 
@@ -441,12 +815,16 @@ func _open_settings() -> void:
 
 
 func _open_station(route: StringName) -> void:
-	if _phase != Phase.HOME or _route_transition != null or _modal_open or _paused or not _focused or _on_packing or _station_route != null or _wechat_is_travelling():
+	if _return_locked or _folded or _phase != Phase.HOME or _route_transition != null or _modal_open or _paused or not _focused or _on_packing or _station_route != null or _wechat_is_travelling():
 		return
+	_finish_first_return()
 	_convoy_release_token += 1
 	_convoy_release_pending = false
+	_home_selection = route
+	_autonomous_request_id += 1
 	_play_home_click()
-	_quit_from_home = get_tree().quit_on_go_back
+	if not _go_back_claimed:
+		_quit_from_home = get_tree().quit_on_go_back
 	if WechatPlatform.is_wechat():
 		_wechat_open_station(route)
 		return
@@ -511,7 +889,7 @@ func _change_route(change: Callable, after := Callable(), prepare := Callable())
 	# Claim input before a synchronous reduced-motion cut can emit another request.
 	var transition := RouteTransition.new()
 	_route_transition = transition
-	get_tree().quit_on_go_back = false
+	_sync_go_back_policy()
 	_sync_home_activity()
 	await transition.run(_shade, reduced_motion, change, prepare)
 	if _route_transition != transition or not is_inside_tree() or is_queued_for_deletion():
@@ -523,10 +901,28 @@ func _change_route(change: Callable, after := Callable(), prepare := Callable())
 		after.call()
 
 
+func _boot_claims_go_back() -> bool:
+	return _direct_preparing or _direct_failure or _on_packing or _station_route != null \
+		or _modal_open or _return_locked or _route_transition != null or _wechat_is_travelling()
+
+
+func _sync_go_back_policy() -> void:
+	if not is_inside_tree():
+		return
+	if _boot_claims_go_back():
+		if not _go_back_claimed:
+			_quit_from_home = get_tree().quit_on_go_back
+			_go_back_claimed = true
+		get_tree().quit_on_go_back = false
+	elif _go_back_claimed:
+		_go_back_claimed = false
+		get_tree().quit_on_go_back = _quit_from_home
+
+
 func _restore_route_input() -> void:
 	if not is_inside_tree() or is_queued_for_deletion() or _route_transition != null or _wechat_is_travelling() or _modal_open:
 		return
-	get_tree().quit_on_go_back = _quit_from_home if not _on_packing and _station_route == null else false
+	_sync_go_back_policy()
 	_sync_home_activity()
 
 
@@ -548,8 +944,8 @@ func _open_station_route(key: StringName, progress_prepared := false) -> bool:
 		_sync_chart_route()
 		_station_route.album_requested.connect(_open_chart_album)
 		_station_route.set_album_capsule(_native_capsule)
-		# A still WeChat map sleeps at 0 Hz. Deferred work would run on the
-		# next touch, including a drag or a request to leave the station.
+		# Keep album preparation off the WeChat route. Reduced motion can
+		# defer this work to the next touch, including a drag or Back.
 		if not WechatPlatform.is_wechat():
 			_prewarm_chart_album.call_deferred()
 	elif key == &"bridge":
@@ -590,6 +986,8 @@ func _leave_station_route() -> void:
 
 
 func _close_station_route() -> void:
+	_autonomous_request_id += 1
+	_home_selection = &""
 	var closed := _station_route
 	if is_instance_valid(_chart_album):
 		_chart_album.queue_free()
@@ -717,14 +1115,11 @@ func _sync_convoy_route(revalidate := false) -> void:
 	if _station_route == null or _station_route.station_key != &"convoy":
 		return
 	var cleared := PackedInt32Array()
-	var resume_id := 0
 	for id in range(1, _station_route.level_count() + 1):
 		var record := _convoy_route_record(id, revalidate)
 		if record.cleared:
 			cleared.append(id)
-		elif record.started and resume_id == 0:
-			resume_id = id
-	_station_route.set_progress(cleared, resume_id)
+	_station_route.set_progress(cleared, 0)
 
 
 func _wechat_open_convoy_attempts() -> bool:
@@ -814,7 +1209,7 @@ func _open_convoy_board(id: int) -> bool:
 		_convoy_board.menu_requested.connect(_open_station_menu)
 		_convoy_board.progress_changed.connect(_sync_convoy_route)
 	if attempt.completed and attempt.receipt_consumed:
-		attempt.restart()
+		attempt.begin_replay()
 	_station_route.hide()
 	_convoy_board._capsule = _native_capsule
 	_convoy_board._safe = PortraitLayout.safe_area(size)
@@ -835,6 +1230,7 @@ func _return_to_convoy_route(receipt: Dictionary, advance := false) -> void:
 	if receipt.is_empty():
 		if advance or not attempt.can_restart():
 			return
+		attempt.discard_session()
 	else:
 		if attempt.receipt_consumed or receipt != attempt.completion_receipt():
 			return
@@ -1018,7 +1414,6 @@ func _sync_chart_route() -> void:
 		return
 	var available := PackedInt32Array()
 	var cleared := PackedInt32Array()
-	var resume_id := 0
 	var ids := _chart_attempts.keys()
 	ids.sort()
 	for id: int in ids:
@@ -1026,9 +1421,7 @@ func _sync_chart_route() -> void:
 		available.append(id)
 		if attempt.persisted_clear:
 			cleared.append(id)
-		elif attempt.started and resume_id == 0:
-			resume_id = id
-	_station_route.set_chart_progress(available, cleared, resume_id, _chart_album_cover_id)
+	_station_route.set_chart_progress(available, cleared, 0, _chart_album_cover_id)
 
 
 func _prepare_chart_album() -> void:
@@ -1202,7 +1595,7 @@ func _open_chart_board(id: int) -> bool:
 	if _chart_attempt.completed and _chart_attempt.receipt_consumed:
 		_chart_attempt.obscured = false
 		_chart_attempt.drag_active = false
-		_chart_attempt.restart()
+		_chart_attempt.begin_replay()
 	if is_instance_valid(_chart_album):
 		_chart_album.hide()
 	_station_route.hide()
@@ -1228,6 +1621,7 @@ func _return_to_chart_route(receipt: Dictionary, advance := false) -> void:
 	if receipt.is_empty():
 		if advance or not _chart_attempt.can_restart():
 			return
+		_chart_attempt.discard_session()
 	else:
 		if _chart_attempt.receipt_consumed or receipt != _chart_attempt.completion_receipt():
 			return
@@ -1293,7 +1687,6 @@ func _sync_signal_route(scan_files := true) -> void:
 	if _station_route == null or _station_route.station_key != &"signal":
 		return
 	var cleared := PackedInt32Array()
-	var resume_id := 0
 	for id in range(1, _station_route.level_count() + 1):
 		if scan_files:
 			_scan_signal_attempt(id)
@@ -1302,9 +1695,7 @@ func _sync_signal_route(scan_files := true) -> void:
 		var complete: bool = attempt.persisted_clear if attempt != null else known.get("cleared", false)
 		if complete:
 			cleared.append(id)
-		elif resume_id == 0 and (attempt.started if attempt != null else known.get("started", false)):
-			resume_id = id
-	_station_route.set_progress(cleared, resume_id)
+	_station_route.set_progress(cleared, 0)
 
 
 func _wechat_open_signal_attempts() -> bool:
@@ -1367,6 +1758,7 @@ func _return_to_signal_route(receipt: Dictionary, advance := false) -> void:
 	if receipt.is_empty():
 		if advance or attempt.letter_pending or (attempt.cleared and not attempt.receipt_consumed):
 			return
+		attempt.discard_session()
 	else:
 		if receipt != attempt.return_receipt():
 			return
@@ -1408,6 +1800,8 @@ func _show_signal_route_after_result(receipt: Dictionary) -> void:
 
 
 func _open_packing() -> bool:
+	_packing_direct = false
+	_entry_direct = false
 	if _packing_route == null:
 		var scene := load(PACKING_ROUTE) as PackedScene
 		if scene == null:
@@ -1674,7 +2068,8 @@ func _wechat_enter_station_route(route: StringName) -> bool:
 
 func _place_packing(safe: Rect2) -> void:
 	var unit := _route_unit(safe)
-	_packing_route.fit(safe, unit)
+	if is_instance_valid(_packing_route):
+		_packing_route.fit(safe, unit)
 	if is_instance_valid(_packing_board):
 		_packing_board.fit(safe, unit)
 
@@ -1691,6 +2086,8 @@ func _leave_packing() -> void:
 
 
 func _close_packing() -> void:
+	_autonomous_request_id += 1
+	_home_selection = &""
 	_refresh_journey_station(&"packing")
 	_on_packing = false
 	_packing_auto_advanced = false
@@ -1705,6 +2102,7 @@ func _close_packing() -> void:
 func _show_packing_level(id: int) -> void:
 	if _route_transition != null or _modal_open or _wechat_is_travelling():
 		return
+	_packing_direct = false
 	if WechatPlatform.is_wechat():
 		_wechat_show_packing_level(id)
 		return
@@ -1742,15 +2140,18 @@ func _wechat_show_packing_level(id: int) -> void:
 
 
 func _wechat_packing_route_active(route_id: int, continuing := false) -> bool:
+	if _packing_direct:
+		return _on_packing and route_id == _direct_request_id and not is_queued_for_deletion()
 	return _on_packing and is_instance_valid(_packing_route) and _packing_route.get_instance_id() == route_id \
 		and (_packing_route.is_visible_in_tree() or (continuing and _board_visible(_packing_board))) \
 		and not _packing_route.is_queued_for_deletion()
 
 
 func _show_packing_board(id: int, replay: bool, continuing := false) -> void:
-	var route_id := _packing_route.get_instance_id()
-	var fresh_view := _packing_board == null
-	if fresh_view:
+	if not _on_packing or (not _packing_direct and not is_instance_valid(_packing_route)):
+		return
+	var route_id := _direct_request_id if _packing_direct else _packing_route.get_instance_id()
+	if _packing_board == null:
 		if WechatPlatform.is_wechat():
 			if not await _wechat_prepare_packing_board(route_id):
 				return
@@ -1798,82 +2199,90 @@ func _show_packing_board(id: int, replay: bool, continuing := false) -> void:
 			_packing_board = board
 		else:
 			var scene := load(PACKING_BOARD) as PackedScene
+			if scene == null:
+				return
 			_packing_board = scene.instantiate() as Control
 			add_child(_packing_board)
-		move_child(_packing_board, _settings.get_index())
+		if _packing_direct:
+			# The startup layer must cover the prepared board until input handoff.
+			move_child(_packing_board, _stage.get_index())
+		else:
+			move_child(_packing_board, _settings.get_index())
 		_packing_board.set_sound_enabled(_preferences.enabled(&"sound"))
 		_packing_board.set_reduced_motion(reduced_motion)
 		_packing_board.ui_click_requested.connect(_play_home_click)
 		_packing_board.menu_requested.connect(_open_packing_menu)
+		_packing_board.manual_return_requested.connect(func(): _manual_packing_return = _packing_direct)
+		_packing_board.dock_cue_shown.connect(func(): _direct_dock_cue_shown = true)
 		_packing_board.back_requested.connect(_return_to_packing_route)
 		_packing_board.continue_requested.connect(_continue_packing_level)
 		_packing_board.progress_changed.connect(_update_packing_progress)
 		_packing_board.set_native_capsule(_native_capsule)
 	var attempt_started := Time.get_ticks_usec()
 	var next_attempt := _packing_attempt
-	var begin_board := next_attempt == null or int(next_attempt.level.id) != id
-	if begin_board:
+	if next_attempt == null or int(next_attempt.level.id) != id:
 		next_attempt = PackingAttempt.new(packing_save_path, id, null,
 			_packing_attempt if continuing and WechatPlatform.is_wechat() else null)
 		next_attempt.verified_play_saved.connect(_record_home_play.bind(&"packing", id))
-	if replay:
-		if next_attempt.is_full():
-			next_attempt.restart()
-			begin_board = true
-	if begin_board or fresh_view:
-		if WechatPlatform.is_wechat():
-			var warm_started := Time.get_ticks_usec()
-			var atlas_hits: int = _packing_board.wechat_begin_fabric(next_attempt, continuing)
-			var pending: int = _packing_board.wechat_pending_fabric()
-			var queued := Time.get_ticks_usec()
-			var longest := 0
-			var yields := 0
-			# Never stack an expensive save validation and the first decode.
-			# An already warm board can still commit without an extra frame.
-			var split_start := pending > 0 and queued - attempt_started >= PACKING_LOAD_SLICE_USEC
-			if split_start:
-				if not await _next_load_slice() or not _wechat_packing_route_active(route_id, continuing):
-					return
-				yields += 1
-			var slice_start := Time.get_ticks_usec()
-			var longest_slice := 0
-			var ready := pending == 0
-			while not ready:
-				var step_at := Time.get_ticks_usec()
-				ready = _packing_board.wechat_step_fabric()
-				longest = maxi(longest, Time.get_ticks_usec() - step_at)
-				var slice_us := Time.get_ticks_usec() - slice_start
-				longest_slice = maxi(longest_slice, slice_us)
-				if ready or slice_us < PACKING_LOAD_SLICE_USEC:
-					continue
-				yields += 1
-				if not await _next_load_slice() \
-						or not _wechat_packing_route_active(route_id, continuing):
-					return
-				slice_start = Time.get_ticks_usec()
-			WechatPlatform.report("packing_orientation_warm", {"durationMs": (Time.get_ticks_usec() - warm_started) / 1000.0,
-				"attemptMs": (warm_started - attempt_started) / 1000.0, "queueMs": (queued - warm_started) / 1000.0,
-				"pendingAtlases": pending, "splitStart": split_start, "maxStepMs": longest / 1000.0,
-				"maxSliceMs": longest_slice / 1000.0, "reusedAtlases": atlas_hits, "yieldedFrames": yields})
-			if not await _wait_until_ready() or not _wechat_packing_route_active(route_id, continuing):
+	if WechatPlatform.is_wechat():
+		var warm_started := Time.get_ticks_usec()
+		var atlas_hits: int = _packing_board.wechat_begin_fabric(next_attempt, continuing)
+		var pending: int = _packing_board.wechat_pending_fabric()
+		var queued := Time.get_ticks_usec()
+		var longest := 0
+		var yields := 0
+		# Never stack an expensive save validation and the first decode.
+		# An already warm board can still commit without an extra frame.
+		var split_start := pending > 0 and queued - attempt_started >= PACKING_LOAD_SLICE_USEC
+		if split_start:
+			if not await _next_load_slice() or not _wechat_packing_route_active(route_id, continuing):
 				return
-		_packing_attempt = next_attempt
-		_packing_board.begin(_packing_attempt)
-		if WechatPlatform.is_wechat() and continuing:
-			# The old reduced-motion frame may still draw its partners while warming.
-			# Prune those atlases only after the board switches, without yielding.
-			var carried: int = _packing_board.wechat_commit_fabric()
-			if carried > 0:
-				WechatPlatform.report("packing_atlas_carried", {"level": id, "textureBytes": carried})
-		_place_packing(PortraitLayout.safe_area(size))
+			yields += 1
+		var slice_start := Time.get_ticks_usec()
+		var longest_slice := 0
+		var ready := pending == 0
+		while not ready:
+			var step_at := Time.get_ticks_usec()
+			ready = _packing_board.wechat_step_fabric()
+			longest = maxi(longest, Time.get_ticks_usec() - step_at)
+			var slice_us := Time.get_ticks_usec() - slice_start
+			longest_slice = maxi(longest_slice, slice_us)
+			if ready or slice_us < PACKING_LOAD_SLICE_USEC:
+				continue
+			yields += 1
+			if not await _next_load_slice() \
+					or not _wechat_packing_route_active(route_id, continuing):
+				return
+			slice_start = Time.get_ticks_usec()
+		WechatPlatform.report("packing_orientation_warm", {"durationMs": (Time.get_ticks_usec() - warm_started) / 1000.0,
+			"attemptMs": (warm_started - attempt_started) / 1000.0, "queueMs": (queued - warm_started) / 1000.0,
+			"pendingAtlases": pending, "splitStart": split_start, "maxStepMs": longest / 1000.0,
+			"maxSliceMs": longest_slice / 1000.0, "reusedAtlases": atlas_hits, "yieldedFrames": yields})
+		if not await _wait_until_ready() or not _wechat_packing_route_active(route_id, continuing):
+			return
+	# Capture the source receipt before beginning the destination resets it.
+	var from_first_p03 := _packing_direct and continuing and id == 4 and _packing_attempt != null \
+			and int(_packing_attempt.level.id) == 3 and _packing_return == PackingReturn.FIRST_CLEAR
+	_packing_attempt = next_attempt
+	_packing_board.begin(_packing_attempt)
+	_packing_board.set_direct_dock(_packing_direct, from_first_p03, _direct_dock_cue_shown)
+	if WechatPlatform.is_wechat() and continuing:
+		# The old reduced-motion frame may still draw its partners while warming.
+		# Prune those atlases only after the board switches, without yielding.
+		var carried: int = _packing_board.wechat_commit_fabric()
+		if carried > 0:
+			WechatPlatform.report("packing_atlas_carried", {"level": id, "textureBytes": carried})
+	_place_packing(PortraitLayout.safe_area(size))
 	if replay:
 		_packing_board.show_replay_notice()
 	_packing_return = PackingReturn.NONE
 	_packing_auto_advanced = continuing
-	_packing_route.hide()
+	if is_instance_valid(_packing_route):
+		_packing_route.hide()
+	_on_packing = true
 	_packing_board.show()
 	_sync_home_activity()
-	if WechatPlatform.is_wechat():
+	if WechatPlatform.is_wechat() and not _direct_preparing:
 		_sample_wechat_station.call_deferred(_packing_board, "packing")
 
 
@@ -1901,7 +2310,7 @@ func _continue_packing_level() -> void:
 
 func _wechat_continue_packing_level(id: int) -> void:
 	var source := _packing_attempt
-	var route_id := _packing_route.get_instance_id()
+	var route_id := _direct_request_id if _packing_direct else _packing_route.get_instance_id()
 	var started := Time.get_ticks_usec()
 	# This station and board are already mounted. Keep the departed/faded frame
 	# visible while warming new partner poses; never insert a travel/loading page.
@@ -1931,7 +2340,12 @@ func _wechat_continue_packing_level(id: int) -> void:
 
 
 func _return_to_packing_route() -> void:
+	var manual := _manual_packing_return
+	_manual_packing_return = false
 	if _packing_continuing:
+		return
+	if _packing_direct:
+		_return_direct_home(manual)
 		return
 	if WechatPlatform.is_wechat():
 		await _wechat_return_to_packing_route()
@@ -1944,12 +2358,153 @@ func _return_to_packing_route() -> void:
 	_packing_auto_advanced = false
 	_packing_board.hide()
 	_packing_board.cancel_takeoff()
+	_packing_attempt.discard_session()
 	_packing_route.show()
 	_sync_home_activity()
 	if completed != PackingReturn.NONE:
 		_packing_route.celebrate_return(int(_packing_attempt.level.id), completed == PackingReturn.FIRST_CLEAR)
 	elif auto_advanced:
 		_packing_route.focus_current()
+
+
+func _return_direct_home(manual := false) -> void:
+	if not _board_visible(_packing_board) or _route_transition != null or _modal_open or _wechat_is_travelling() or _return_locked:
+		return
+	_packing_board.cancel_first_arrival()
+	if WechatPlatform.is_wechat():
+		_wechat_return_direct_home(manual)
+	elif manual and not reduced_motion:
+		_return_locked = true
+		_sync_home_activity()
+		_close_direct_home()
+		_begin_first_return(false)
+	else:
+		_change_route(_close_direct_home)
+
+
+func _retire_direct_board() -> void:
+	if is_instance_valid(_packing_board):
+		_packing_board.hide()
+		_packing_board.cancel_takeoff()
+	if _packing_attempt != null:
+		_packing_attempt.discard_session()
+
+
+func _close_direct_home() -> void:
+	# Native keeps the actual, inactive source under Stage until fully covered.
+	if not _return_locked:
+		_retire_direct_board()
+	_packing_continuing = false
+	_packing_auto_advanced = false
+	_on_packing = false
+	if WechatPlatform.is_wechat() and is_instance_valid(_packing_board):
+		_packing_board.queue_free()
+		_packing_board = null
+	_show_home()
+
+
+func _begin_first_return(covered: bool) -> void:
+	_return_active = true
+	_return_locked = true
+	_first_return.play(&"first_return")
+	_first_return.seek(0.08 if covered else 0.0, true)
+	_sync_home_activity()
+
+
+func _apply_home_camera(fit: Transform2D) -> void:
+	var zoom := 1.0
+	if _return_active:
+		zoom += 0.08 * (1.0 - smoothstep(0.08, 0.32, _return_time))
+	_stage.scale = fit.get_scale() * zoom
+	_stage.position = fit.origin - _stage.size * Vector2(0.35, 0.71) * fit.get_scale() * (zoom - 1.0)
+
+
+func _sample_first_return(t: float) -> void:
+	_return_time = t
+	if _return_locked:
+		var safe := PortraitLayout.safe_area(size)
+		_apply_home_camera(PortraitLayout.fit(size, safe))
+		_place_home_menu(safe)
+		if _wechat_is_travelling():
+			_wechat_transition.reveal_home(smoothstep(0.08, 0.30, t))
+		elif _board_visible(_packing_board):
+			# Water and window shaders replace opaque pixels, ignoring parent alpha.
+			# Blend the dock first, then start the live layers over a solid base.
+			_home.motion.visible = t >= 0.26
+			_stage.modulate = Color(1.0, 0.92, 0.82, 0.0).lerp(Color.WHITE, smoothstep(0.06, 0.26, t))
+			if t >= 0.26:
+				_retire_direct_board()
+	var packing := 0.94 * smoothstep(0.24, 0.32, t) + 0.06 * smoothstep(0.32, 0.38, t)
+	var others := 0.80 * smoothstep(0.26, 0.32, t) + 0.20 * smoothstep(0.32, 0.46, t)
+	_home.set_return_reveal(packing, others)
+	if _return_locked and t >= 0.32:
+		_return_locked = false
+		_restore_route_input()
+
+
+func _finish_first_return(_animation := &"") -> void:
+	if not _return_active:
+		return
+	_first_return.stop(true)
+	_sample_first_return(0.46)
+	_return_active = false
+
+
+func _wechat_return_direct_home(manual := false) -> void:
+	var travel := _travel_generation + 1
+	_direct_travel = travel
+	if not await _wechat_begin_travel("正在返回 · 大厅", false) or not _owns_direct_travel(travel):
+		return
+	_wechat_transition.mark_target_loading()
+	WechatPlatform.flush_saves()
+	if not await _next_frame() or not _owns_direct_travel(travel):
+		return
+	_close_direct_home()
+	var request := _direct_request_id
+	for frame in 2:
+		if not await _next_frame() or not _owns_direct_travel(travel):
+			return
+	if not manual:
+		await _load_wechat_motion(false, true)
+		if _owns_direct_travel(travel):
+			await _wechat_finish_travel("return:home")
+		return
+	# A loader may yield or return early when another load owns the slot.
+	# Bound the foreground wait independently of the loader's coroutine.
+	_load_wechat_motion(false, true)
+	var elapsed := 0.0
+	while _return_target_valid(request, travel):
+		if not _paused and _focused and not _folded:
+			if not _wechat_motion_loading and is_instance_valid(_home.motion):
+				break
+			elapsed += get_process_delta_time()
+			if elapsed >= TIMEOUT:
+				_invalidate_motion_load()
+				WechatPlatform.report("home_motion_timeout")
+				break
+		if not await _next_frame():
+			return
+	if not _return_target_valid(request, travel) or not await _wechat_next_paint() or not _return_target_valid(request, travel):
+		if _owns_direct_travel(travel):
+			_invalidate_motion_load()
+			_wechat_transition.reveal_home(1.0)
+			_restore_route_input()
+		return
+	WechatPlatform.report("travel_target_painted", {"destination": "return:home", "covered": _wechat_transition.visible})
+	if not _wechat_motion_loading and is_instance_valid(_home.motion) and not reduced_motion:
+		_begin_first_return(true)
+	else:
+		_wechat_transition.reveal_home(1.0)
+		_restore_route_input()
+
+
+func _owns_direct_travel(travel: int) -> bool:
+	return travel == _travel_generation and _wechat_is_travelling()
+
+
+func _return_target_valid(request: int, travel: int) -> bool:
+	return _owns_direct_travel(travel) and request == _direct_request_id and _stage.visible \
+		and is_instance_valid(_home) and _home.visible and not _on_packing and _station_route == null
 
 
 func _wechat_return_to_packing_route() -> void:
@@ -1969,6 +2524,7 @@ func _wechat_return_to_packing_route() -> void:
 	_packing_board.hide()
 	_packing_board.cancel_takeoff()
 	var parked_atlas_bytes: int = _packing_board.wechat_park_fabric()
+	_packing_attempt.discard_session()
 	_packing_board.queue_free()
 	_packing_board = null
 	if not await _next_frame():
@@ -1997,9 +2553,8 @@ func _update_packing_progress() -> void:
 				_packing_return = PackingReturn.FIRST_CLEAR if first_clear else PackingReturn.REPLAY
 			if _packing_resume_id == id:
 				_packing_resume_id = 0
-		elif _packing_attempt.started:
-			_packing_resume_id = id
-	_packing_route.set_progress(_packing_cleared, _packing_resume_id)
+	if is_instance_valid(_packing_route):
+		_packing_route.set_progress(_packing_cleared, _packing_resume_id)
 
 
 func _open_packing_menu() -> void:
@@ -2009,7 +2564,7 @@ func _open_packing_menu() -> void:
 
 
 func _show_packing_menu() -> void:
-	if _packing_route.visible:
+	if is_instance_valid(_packing_route) and _packing_route.visible:
 		_settings.open_route(_preference_values(), _forced_reduction)
 	else:
 		_settings.open_board(_preference_values(), _forced_reduction)
@@ -2055,9 +2610,27 @@ func _fit_station_guide(safe: Rect2) -> void:
 	_station_guide.fit(safe, _route_unit(safe), _settings.return_game_width(), bridge_in_play or _convoy_is_open())
 
 
-func _game_menu_action(action: StringName) -> void:
-	if not _modal_open or _paused or not _focused or not _settings.action_available(action):
+func _open_direct_packing_guide() -> void:
+	_direct_guide_request_id += 1
+	var request := _direct_guide_request_id
+	var attempt := _packing_attempt
+	var mounted := await WechatPlatform.mount(&"packing")
+	if request != _direct_guide_request_id or attempt != _packing_attempt or not _modal_open \
+			or not _board_visible(_packing_board) or not is_inside_tree():
 		return
+	if mounted:
+		_show_station_guide(&"packing")
+	else:
+		_settings.open_notice("玩法说明", "说明暂未载入")
+		_place_settings(PortraitLayout.safe_area(size))
+	_play_home_click()
+
+
+func _game_menu_action(action: StringName) -> void:
+	if not _modal_open or _paused or not _focused or _folded or not _settings.action_available(action):
+		return
+	if action != &"rules":
+		_direct_guide_request_id += 1
 	match action:
 		&"resume":
 			_close_panel()
@@ -2065,6 +2638,9 @@ func _game_menu_action(action: StringName) -> void:
 			if _on_packing and _board_visible(_packing_board) and int(_packing_attempt.level.id) == 1:
 				_packing_board.show_rules()
 				_close_panel()
+			elif _packing_direct and WechatPlatform.is_wechat():
+				await _open_direct_packing_guide()
+				return
 			else:
 				_show_station_guide(&"packing" if _on_packing else _station_route.station_key)
 		&"restart":
@@ -2107,12 +2683,48 @@ func _back_from_packing() -> void:
 		_leave_active_route()
 
 
-func _input(_event: InputEvent) -> void:
-	if _route_transition != null:
+func _input(event: InputEvent) -> void:
+	if _synthesizing_touch_cancel:
+		return
+	if _folded or _paused or not _focused or _return_locked or _route_transition != null:
 		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			_active_touches[event.index] = true
+		else:
+			_active_touches.erase(event.index)
+
+
+func _cancel_active_touches() -> void:
+	if not is_node_ready() or _active_touches.is_empty():
+		_active_touches.clear()
+		return
+	var viewport := get_viewport()
+	if viewport == null:
+		_active_touches.clear()
+		return
+	var indices := _active_touches.keys()
+	_active_touches.clear()
+	_synthesizing_touch_cancel = true
+	for index: int in indices:
+		# Release BaseButton touch_index and Viewport touch_focus so a later finger works on its first tap.
+		var cancel := InputEventScreenTouch.new()
+		cancel.index = index
+		cancel.pressed = false
+		cancel.canceled = true
+		cancel.position = Vector2(-10000.0, -10000.0)
+		viewport.push_input(cancel, true)
+	_synthesizing_touch_cancel = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _folded or _paused or not _focused:
+		return
+	if (_direct_preparing or _direct_failure) and event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_return_direct_failure_home()
+		return
 	if (_on_packing or _station_route != null) and not _modal_open and event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_back_from_route()
@@ -2136,48 +2748,70 @@ func _back_from_route() -> void:
 
 
 func _begin_modal() -> bool:
-	if _phase != Phase.HOME or _route_transition != null or _modal_open or _packing_continuing or _paused or not _focused:
+	if _return_locked or _folded or _phase != Phase.HOME or _route_transition != null or _modal_open or _packing_continuing or _paused or not _focused:
 		return false
-	_quit_on_back = get_tree().quit_on_go_back
-	get_tree().quit_on_go_back = false
+	_finish_first_return()
 	_modal_open = true
+	_sync_go_back_policy()
 	_sync_home_activity()
 	return true
 
 
 func _dismiss_panel() -> void:
-	if _modal_open and not _paused and _focused:
+	if _modal_open and not _paused and _focused and not _folded:
 		_play_home_click()
 		_close_panel()
 
 
 func _close_panel() -> void:
+	_direct_guide_request_id += 1
 	_settings.hide()
 	if is_instance_valid(_station_guide) and _station_guide.visible:
 		_station_guide.close()
 	_modal_open = false
-	get_tree().quit_on_go_back = _quit_on_back
+	_sync_go_back_policy()
 	_sync_home_activity()
 
 
+func _restore_after_return() -> void:
+	if not is_inside_tree() or is_queued_for_deletion():
+		return
+	if _board_visible(_packing_board):
+		_retire_direct_board()
+	if is_instance_valid(_home.motion):
+		_home.motion.show()
+	_home.set_return_reveal()
+	_place_stage()
+	_restore_route_input()
+
+
 func _exit_tree() -> void:
+	if _owns_direct_travel(_direct_travel):
+		_travel_generation += 1
+		_invalidate_motion_load()
+		if not _return_active:
+			tree_entered.connect(_restore_route_input, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+	if _return_active:
+		# Descendants are already detached. Defer viewport-dependent layout.
+		_first_return.stop(true)
+		_return_active = false
+		_return_locked = false
+		_stage.modulate = Color.WHITE
+		tree_entered.connect(_restore_after_return, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
 	if _wechat_is_travelling():
 		_wechat_transition.hide()
 		_wechat_transition.transitioning = false
-		get_tree().quit_on_go_back = _quit_from_home
 	elif _route_transition != null:
 		var retired := _route_transition
 		_route_transition = null
 		retired.cancel()
 		_shade.hide()
 		_shade.color.a = 0.0
-		get_tree().quit_on_go_back = _quit_from_home
 		# A detached Boot may be attached again without another _ready().
 		tree_entered.connect(_restore_route_input, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
-	elif _on_packing or _station_route != null:
+	if _go_back_claimed:
+		_go_back_claimed = false
 		get_tree().quit_on_go_back = _quit_from_home
-	elif _modal_open:
-		get_tree().quit_on_go_back = _quit_on_back
 
 
 func _apply_preferences() -> void:
@@ -2232,6 +2866,8 @@ func _preference_values() -> Array[bool]:
 
 
 func _toggle_preference(key: StringName) -> void:
+	if _paused or not _focused or _folded:
+		return
 	if key == &"reduced_motion" and _forced_reduction:
 		return
 	var saved := _preferences.toggle(key)
@@ -2244,11 +2880,28 @@ func _toggle_preference(key: StringName) -> void:
 
 
 func _sync_home_activity() -> void:
-	var suspended := _paused or not _focused or _modal_open or _packing_continuing or _route_transition != null or _wechat_is_travelling()
+	var lifecycle_suspended := _folded or _paused or not _focused
+	if _return_active:
+		_first_return.speed_scale = 0.0 if lifecycle_suspended else 1.0
+	if is_instance_valid(_packing_board):
+		_packing_board.suspend_first_arrival(lifecycle_suspended or _modal_open)
+	if _direct_preparing and _phase == Phase.ARRIVING:
+		if is_instance_valid(_loading):
+			_loading.suspend(lifecycle_suspended)
+		if is_instance_valid(_wechat_plate):
+			_wechat_plate.suspend(lifecycle_suspended)
+	if lifecycle_suspended or _return_locked or _route_transition != null:
+		_cancel_active_touches()
+	if is_instance_valid(_settings):
+		_settings.set_suspended(lifecycle_suspended)
+	if is_instance_valid(_loading):
+		_loading.set_input_suspended(lifecycle_suspended)
+	var suspended := lifecycle_suspended or _return_locked or _modal_open or _packing_continuing or _direct_preparing or _route_transition != null or _wechat_is_travelling()
 	var on_route := _on_packing or _station_route != null
-	_home.set_interaction(not suspended and not on_route)
-	if is_instance_valid(_home.motion):
-		_home.motion.suspend(suspended or on_route)
+	if is_instance_valid(_home):
+		_home.set_interaction(not suspended and not on_route)
+		if is_instance_valid(_home.motion):
+			_home.motion.suspend(suspended or on_route)
 	if is_instance_valid(_packing_route):
 		_packing_route.set_active(_on_packing and _packing_route.visible and not suspended)
 	if is_instance_valid(_station_route):
@@ -2266,6 +2919,81 @@ func _sync_home_activity() -> void:
 	if is_instance_valid(_packing_board):
 		_packing_board.set_active(_on_packing and _packing_board.visible and not suspended)
 	_sync_music()
+	_mark_autonomous_if_ready(suspended)
+	if not suspended:
+		_maybe_mark_direct_visible()
+
+
+func _mark_autonomous_if_ready(suspended: bool) -> void:
+	if _autonomous_marking or _home_selection == &"" or _onboarding == null or onboarding_history_root.is_empty() \
+			or onboarding_save_path.is_empty() or _phase != Phase.HOME or suspended:
+		return
+	var station := _autonomous_station()
+	if station != _home_selection:
+		return
+	_autonomous_marking = true
+	var request := _autonomous_request_id
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+	else:
+		await get_tree().process_frame
+	var suspended_now := _folded or _paused or not _focused or _modal_open or _packing_continuing or _direct_preparing \
+		or _route_transition != null or _wechat_is_travelling()
+	if request == _autonomous_request_id and _home_selection == station and _autonomous_station() == station \
+			and _phase == Phase.HOME and not suspended_now:
+		_home_selection = &""
+		var saved := _onboarding.mark_station_entered()
+		onboarding_fact_recorded.emit(&"station_entered", saved)
+		WechatPlatform.report("onboarding_station_playable", {"station": str(station), "saved": saved})
+		if saved:
+			_onboarding_retry_left = 3
+		else:
+			_queue_onboarding_retry()
+	_autonomous_marking = false
+
+
+func _autonomous_station() -> StringName:
+	if _on_packing and _board_visible(_packing_board) and _packing_board._active \
+			and (not is_instance_valid(_packing_route) or not _packing_route.visible):
+		return &"packing"
+	if not is_instance_valid(_station_route) or _station_route.visible:
+		return &""
+	match _station_route.station_key:
+		&"signal":
+			if _board_visible(_signal_board) and _signal_board._active:
+				return &"signal"
+		&"chart":
+			if _board_visible(_chart_board) and _chart_board._active and not _board_visible(_chart_album):
+				return &"chart"
+		&"bridge":
+			if _board_visible(_bridge_board) and _bridge_board._active:
+				return &"bridge"
+		&"convoy":
+			if _board_visible(_convoy_board) and _convoy_board._active:
+				return &"convoy"
+	return &""
+
+
+func _onboarding_needs_retry() -> bool:
+	return _onboarding != null and ((_onboarding.direct_p01_shown and not _onboarding.persisted_direct_p01_shown) \
+		or (_onboarding.station_entered and not _onboarding.persisted_station_entered))
+
+
+func _queue_onboarding_retry() -> void:
+	if _onboarding_retrying or _onboarding_retry_left <= 0 or not _onboarding_needs_retry():
+		return
+	_onboarding_retrying = true
+	while _onboarding_retry_left > 0 and _onboarding_needs_retry():
+		_onboarding_retry_left -= 1
+		await WechatPlatform.wait_for_onboarding_retry(get_tree(), 0.25)
+		while is_inside_tree() and (_paused or not _focused):
+			await get_tree().process_frame
+		if not is_inside_tree() or not _onboarding_needs_retry():
+			break
+		if _onboarding.retry_write():
+			_onboarding_retry_left = 3
+			break
+	_onboarding_retrying = false
 
 
 func _sync_music() -> void:
@@ -2317,7 +3045,7 @@ func _play_home_click(cue := preload("res://assets/chart-play/chart_select.wav")
 
 
 func _sync_media_pause() -> void:
-	var suspended := _paused or not _focused
+	var suspended := _folded or _paused or not _focused
 	_voyage.stream_paused = suspended
 	_orbit.stream_paused = suspended
 	if suspended:
@@ -2332,6 +3060,8 @@ func _sync_media_pause() -> void:
 
 
 func _record_home_play(station: StringName, level: int) -> void:
+	if _journey == null and not journey_save_path.is_empty():
+		_journey = HomeJourney.new(journey_save_path)
 	if _journey == null:
 		return
 	# A suspended scan must never publish an older view after this save.
@@ -2366,6 +3096,9 @@ func _home_attempt(station: StringName, level: int) -> RefCounted:
 func _scan_home_journey() -> void:
 	var wait_frame := true
 	for station: StringName in HomeJourney.STATIONS:
+		# A deferred first scan can run between detach and reattachment.
+		if not is_inside_tree():
+			await tree_entered
 		if wait_frame:
 			await get_tree().process_frame
 		while is_inside_tree() and (_paused or not _focused or _modal_open or _on_packing or _station_route != null or _route_transition != null or _wechat_is_travelling()):
@@ -2381,6 +3114,11 @@ func _scan_home_journey() -> void:
 		wait_frame = not WechatPlatform.is_wechat() or frame == Engine.get_process_frames()
 
 
+func _publish_home_journey() -> void:
+	var resolved := _journey.resolve(_journey_summaries)
+	_home.set_journey(resolved.stations, resolved.recommended, resolved.unplayed)
+
+
 func _refresh_journey_station(station: StringName) -> void:
 	if _journey == null:
 		return
@@ -2392,8 +3130,7 @@ func _refresh_journey_station(station: StringName) -> void:
 			var summary := _journey.apply_attempt(station, pending.level, pending.attempt)
 			if not summary.is_empty():
 				_journey_summaries[station] = summary
-				var resolved := _journey.resolve(_journey_summaries)
-				_home.set_journey(resolved.stations, resolved.recommended)
+				_publish_home_journey()
 			else:
 				_journey_dirty[station] = true
 		if not _journey_dirty.has(station):
@@ -2406,6 +3143,10 @@ func _scan_journey_station(station: StringName) -> void:
 		return
 	var token := int(_journey_scan_tokens.get(station, 0)) + 1
 	_journey_scan_tokens[station] = token
+	# A different station can publish while this refresh is suspended.
+	if _journey_summaries.has(station):
+		_journey_summaries[station].scanning = true
+		_publish_home_journey()
 	var paths := {
 		&"packing": packing_save_path, &"signal": signal_save_path, &"chart": chart_save_dir,
 		&"bridge": bridge_save_path, &"convoy": convoy_save_path,
@@ -2420,8 +3161,7 @@ func _scan_journey_station(station: StringName) -> void:
 	_journey_pending.erase(station)
 	_journey_dirty.erase(station)
 	_journey_summaries[station] = summary
-	var journey := _journey.resolve(_journey_summaries)
-	_home.set_journey(journey.stations, journey.recommended)
+	_publish_home_journey()
 	if WechatPlatform.is_wechat():
 		var now := Time.get_ticks_usec()
 		var last := now - int(slice.start)
@@ -2460,23 +3200,44 @@ func _journey_scan_checkpoint(station: StringName, token: int, slice: Dictionary
 
 
 func _show_home() -> void:
-	_stage.remove_child(_loading)
-	_loading.queue_free()
-	_loading = null
-	if not journey_save_path.is_empty():
+	_autonomous_request_id += 1
+	_direct_guide_request_id += 1
+	var prime_packing := _packing_direct or _direct_preparing or _direct_failure
+	_direct_request_id += 1
+	_entry_direct = false
+	_direct_preparing = false
+	_direct_loading = false
+	_direct_failure = false
+	_direct_playable = false
+	_on_packing = false
+	_release_loading()
+	_prepare_home()
+	_prepare_settings()
+	if _journey == null and not journey_save_path.is_empty():
 		_journey = HomeJourney.new(journey_save_path)
-		_home.set_journey({}, false)
+	if _journey != null:
+		if prime_packing and not _journey_summaries.has(&"packing"):
+			_journey_summaries[&"packing"] = _journey.scan_current(&"packing", packing_save_path)
+		if prime_packing:
+			_publish_home_journey()
+		else:
+			_home.set_journey({}, false)
 		_scan_home_journey.call_deferred()
+	_backdrop.show()
+	_lobby_grade.show()
+	_stage.show()
 	_home.show()
-	_sync_home_activity()
+	_packing_direct = false
+	_home_selection = &""
 	if WechatPlatform.is_wechat():
-		if is_instance_valid(_wechat_plate):
-			_wechat_plate.queue_free()
-			_wechat_plate = null
-		_load_wechat_motion.call_deferred()
+		_release_wechat_plate()
+		if not _wechat_is_travelling():
+			_load_wechat_motion.call_deferred()
 	else:
 		_home.motion.start()
 	_set_phase(Phase.HOME)
+	_sync_go_back_policy()
+	_sync_home_activity()
 	_sync_music()
 
 
@@ -2488,6 +3249,11 @@ func _set_phase(next: Phase) -> void:
 func _notification(what: int) -> void:
 	match what:
 		NOTIFICATION_WM_GO_BACK_REQUEST:
+			if _return_locked or _folded or _paused or not _focused:
+				return
+			if _direct_preparing or _direct_failure:
+				_return_direct_failure_home()
+				return
 			if _wechat_is_travelling() and not _modal_open:
 				_wechat_transition.request_cancel()
 				return
@@ -2512,11 +3278,20 @@ func _notification(what: int) -> void:
 		_:
 			return
 	if is_node_ready():
+		if _paused or not _focused:
+			_cancel_active_touches()
 		_sync_media_pause()
 	if is_instance_valid(_loading):
 		_loading.suspend(_paused or not _focused)
-	if is_instance_valid(_home):
-		_sync_home_activity()
+		_loading.set_input_suspended(_folded or _paused or not _focused)
+	if is_instance_valid(_settings):
+		_settings.set_suspended(_folded or _paused or not _focused)
+	if is_instance_valid(_wechat_plate) and _wechat_plate.has_method("suspend"):
+		_wechat_plate.suspend(_paused or not _focused)
+	_sync_home_activity()
+	if _focused and not _paused and _onboarding_needs_retry():
+		_queue_onboarding_retry()
+	_maybe_mark_direct_visible()
 
 
 func _wechat_is_travelling() -> bool:
@@ -2556,8 +3331,11 @@ func _wechat_begin_travel(copy: String, cancellable := true) -> bool:
 		_wechat_transition.settings_requested.connect(_open_settings)
 		_wechat_transition.cancel_accepted.connect(_play_home_click)
 		_wechat_transition.set_native_capsule(_native_capsule)
+	if _owns_direct_travel(_direct_travel):
+		_invalidate_motion_load()
+	_travel_generation += 1
 	_wechat_transition.begin(copy, reduced_motion, cancellable)
-	get_tree().quit_on_go_back = false
+	_sync_go_back_policy()
 	_sync_home_activity()
 	if not await _wechat_next_paint():
 		return false
@@ -2623,21 +3401,32 @@ func _can_load_home_motion(allow_during_travel: bool) -> bool:
 	return await _wait_until_ready() and (allow_during_travel or not _wechat_is_travelling()) and not _on_packing and _station_route == null
 
 
+func _invalidate_motion_load() -> void:
+	_motion_generation += 1
+	_wechat_motion_loading = false
+
+
+func _release_motion_load(generation: int) -> void:
+	if generation == _motion_generation:
+		_wechat_motion_loading = false
+
+
 func _load_wechat_motion(initial := true, allow_during_travel := false) -> void:
 	if not is_inside_tree() or is_queued_for_deletion() or _wechat_motion_loading or is_instance_valid(_home.motion):
 		return
 	_wechat_motion_loading = true
+	var generation := _motion_generation
 	if initial:
 		if DisplayServer.get_name() != "headless":
 			_home.queue_redraw()
 			await RenderingServer.frame_post_draw
 		if not is_inside_tree() or is_queued_for_deletion():
-			_wechat_motion_loading = false
+			_release_motion_load(generation)
 			return
 		WechatPlatform.report("loading_to_home")
 		WechatPlatform.ready()
 	if not await _next_frame():
-		_wechat_motion_loading = false
+		_release_motion_load(generation)
 		return
 	var load_started := Time.get_ticks_usec()
 	var paths: Array[String] = []
@@ -2655,11 +3444,13 @@ func _load_wechat_motion(initial := true, allow_during_travel := false) -> void:
 		while _journey_busy_frame == Engine.get_process_frames():
 			scan_frames += 1
 			if not await _next_frame():
-				_wechat_motion_loading = false
+				_release_motion_load(generation)
 				return
 			batch_started = Time.get_ticks_usec()
 		if not await _can_load_home_motion(allow_during_travel):
-			_wechat_motion_loading = false
+			_release_motion_load(generation)
+			return
+		if generation != _motion_generation:
 			return
 		var started := Time.get_ticks_usec()
 		retained.append(load(path))
@@ -2673,12 +3464,12 @@ func _load_wechat_motion(initial := true, allow_during_travel := false) -> void:
 		if batch_size == 2 or retained.size() == paths.size() or Time.get_ticks_usec() - batch_started >= PACKING_LOAD_SLICE_USEC:
 			batches += 1
 			if not await _next_frame():
-				_wechat_motion_loading = false
+				_release_motion_load(generation)
 				return
 			batch_size = 0
 			batch_started = Time.get_ticks_usec()
 	if not await _can_load_home_motion(allow_during_travel):
-		_wechat_motion_loading = false
+		_release_motion_load(generation)
 		return
 	var last := Time.get_ticks_usec()
 	var scene := load(motion_path) as PackedScene
@@ -2686,11 +3477,11 @@ func _load_wechat_motion(initial := true, allow_during_travel := false) -> void:
 	read_us += scene_us
 	# Recheck navigation after yielding. A cancelled load must not publish a scene.
 	if scene_us >= PACKING_LOAD_SLICE_USEC and not await _next_frame():
-		_wechat_motion_loading = false
+		_release_motion_load(generation)
 		return
 	var can_attach := await _can_load_home_motion(allow_during_travel)
-	_wechat_motion_loading = false
-	if not can_attach:
+	_release_motion_load(generation)
+	if generation != _motion_generation or not can_attach or scene == null:
 		return
 	var attach_started := Time.get_ticks_usec()
 	_home.motion_scene = scene

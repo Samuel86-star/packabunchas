@@ -30,3 +30,8 @@ project.private.config.json
 
 # Generated single-thread Web export.
 /godot/export/web/generated/
+
+# Local agent worktrees and root-level WeChat DevTools configs.
+/.claude/worktrees/
+/godot/export/wechat/project.config.json
+/godot/export/wechat-smoke/project.config.json

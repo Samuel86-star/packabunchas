@@ -242,15 +242,15 @@ func _capture_round_one() -> void:
 		if station == &"packing" and not await _shot_transition(shade, "packing-to-home-mid"):
 			return
 		await LobbyTest.wait_for_route(_boot)
-		if not stage.visible or home.station_tag_text(station) != "续玩第 1 关":
-			_capture_error("Home did not show verified continuation for " + String(station))
+		if not stage.visible or not home.station_tag_text(station).is_empty():
+			_capture_error("Home fabricated continuation for an ordinary edit in " + String(station))
 			return
 		home.motion.suspend(true)
 		# Use the original F0 environment for the same-size tag comparison.
 		home.motion.seek(0.0)
-		await _shot("home-resume-" + String(station))
+		await _shot("home-after-edit-" + String(station))
 	print("ROUND 1 CAPTURE ", _expected, ": ", _arrival_frames, " arrival frames, ", _lamp_samples,
-		" bit-identical 9x9 bridge-light samples, four visible saved Home continuations, both route fades")
+		" bit-identical 9x9 bridge-light samples, four unfinished boards without false progress, both route fades")
 	_boot.queue_free()
 	await process_frame
 	quit(0)

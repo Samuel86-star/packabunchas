@@ -254,6 +254,7 @@ func ceremony_nav(canvas: CanvasItem) -> void:
 
 func navigation_cache(canvas: CanvasItem) -> void:
 	if _screen.attempt != null and not _screen.layout.is_empty():
+		canvas.draw_set_transform(-_screen._cache_rects.nav.position)
 		_navigation(canvas)
 
 
@@ -323,7 +324,7 @@ func _goal(canvas: CanvasItem, entry_cue := true) -> void:
 	var count_w := (46.0 if l.compact else 56.0) if teaching else (56.0 if l.compact else 68.0)
 	var count_x := box.end.x - count_w - 7
 	if teaching:
-		count_x = l.teach_skip.position.x-count_w-5
+		count_x = l.teach_hide.position.x - count_w - 5
 	elif restore:
 		count_x = l.replay_restore.position.x
 	canvas.draw_line(Vector2(count_x-2,box.position.y+8),Vector2(count_x-2,box.end.y-8),Color("#c3a77d"),0.6,true)
@@ -338,8 +339,7 @@ func _goal(canvas: CanvasItem, entry_cue := true) -> void:
 			{"copy": "拖一片进图框", "size": body_size, "color": Art.MUTED},
 			{"copy": feedback_copy() if not _screen.note.is_empty() else "放错回原位", "size": body_size, "color": Art.MUTED},
 		], 2.0, true)
-		_paper_button(canvas,l.teach_skip,"跳过","SkipTeaching")
-		_paper_button(canvas,l.teach_hide,"收起","HideNote")
+		_paper_button(canvas, l.teach_hide, _screen.target("SkipTeaching").accessibility_name, "SkipTeaching")
 	else:
 		var title := level_title(attempt.puzzle)
 		var subtitle := "已拼合 %d/%d" % [attempt.placed.size(), attempt.puzzle.pieces.size()] if restore else "拼合星图"
@@ -364,7 +364,7 @@ func _goal_progress(canvas: CanvasItem) -> void:
 	var count_w := (46.0 if l.compact else 56.0) if teaching else (56.0 if l.compact else 68.0)
 	var count_x := box.end.x - count_w - 7
 	if teaching:
-		count_x = l.teach_skip.position.x - count_w - 5
+		count_x = l.teach_hide.position.x - count_w - 5
 	var count_box := Rect2(count_x, box.position.y, count_w, box.size.y)
 	_a.ink_stack(canvas, count_box, [
 		{"copy": "已拼合", "size": 9 if l.compact else 10, "color": Art.MUTED, "count": true},
@@ -1043,7 +1043,7 @@ func _result(canvas: CanvasItem) -> void:
 		copy = "保存未成功，请再点按钮重试"
 	_a.ink(canvas,copy,Rect2(card.position+Vector2(42,50),Vector2(card.size.x-84,22)),12 if l.compact else 14,
 		Color(Art.MUTED,alpha))
-	var button_alpha: float = motion.return_alpha()
+	var button_alpha: float = motion.return_alpha() if _screen.has_result_primary() else 0.0
 	var pressed: bool = _screen.target("Return").is_pressed()
 	var box: Rect2 = l["return"]
 	var seal_size := 48.0 if l.compact else 58.0
@@ -1078,11 +1078,14 @@ func _settled_result(canvas: CanvasItem) -> void:
 	_a.plate(canvas, "observatory_wax_seal", Rect2(card.end.x - seal_size - 7 * k, card.get_center().y - seal_size * .5, seal_size, seal_size))
 	var ready: bool = _screen.result_export_ready()
 	var tag_alpha: float = _screen.result_reveal() * (1.0 if ready else .55)
-	for spec in [["wallpaper", "保存壁纸", "frame", "Wallpaper"], ["postcard", "分享", "post", "Postcard"]]:
+	var wallpaper_label: String = _screen.target("Wallpaper").accessibility_name
+	for spec in [["wallpaper", wallpaper_label, "frame", "Wallpaper"], ["postcard", "分享", "post", "Postcard"]]:
 		var face: Rect2 = l[spec[0]]
 		face.position.y += _screen.result_offset()
 		Mount.paper_tag(canvas, _a, face, spec[1], spec[2], _result_depth(spec[3]), false, false,
 			(12 if compact else 14) * k, tag_alpha, _screen._reduced)
+	if not _screen.has_result_primary():
+		return
 	var box: Rect2 = l.next
 	box.position.y += _screen.result_offset(true)
 	var alpha: float = _screen.result_reveal(true)
@@ -1090,7 +1093,7 @@ func _settled_result(canvas: CanvasItem) -> void:
 	Mount.leather_button(canvas, _a, box, depth, alpha, _screen._reduced)
 	box.position.y += 0.0 if _screen._reduced else 1.7 * depth
 	var next: Dictionary = _screen.next_picture()
-	if next.is_empty() or not _screen._continue_result:
+	if next.is_empty():
 		_a.ink(canvas, _screen.return_label(), box, (16 if compact else 20) * k, Color("#ffead0", alpha), false, true)
 	else:
 		var side := (31.0 if compact else 41.0) * k
@@ -1102,20 +1105,9 @@ func _settled_result(canvas: CanvasItem) -> void:
 			(16 if compact else 20) * k, Color("#ffead0", alpha), false, true)
 		_a.ink(canvas, "下一幅 · " + str(next.title), Rect2(text_center - room * .5, box.position.y + box.size.y * .74 - 8 * k, room, 16 * k),
 			(10.5 if compact else 13) * k, Color("#edd1a7", alpha))
-		var arrow := Vector2(box.end.x - (17 if compact else 20) * k + _screen.result_arrow_offset(), box.get_center().y)
+		var arrow := Vector2(box.end.x - (17 if compact else 20) * k, box.get_center().y)
 		canvas.draw_polyline(PackedVector2Array([arrow + Vector2(-2.4, -4) * k, arrow + Vector2(1.5, 0) * k,
 			arrow + Vector2(-2.4, 4) * k]), Color("#d5ae73", alpha), 1.55 * k, true)
-	var sheen: float = _screen.result_sheen()
-	if sheen > 0.0 and sheen < 1.0:
-		var clip := box.grow(-7 * k)
-		var sweep := Rect2(lerpf(clip.position.x - 51 * k, clip.end.x, smoothstep(0.0, 1.0, sheen)), clip.position.y, 51 * k, clip.size.y)
-		var visible := sweep.intersection(clip)
-		if visible.has_area():
-			var texture := _a.texture("chart_sheen_sweep")
-			var source := Rect2((visible.position - sweep.position) / sweep.size * texture.get_size(), visible.size / sweep.size * texture.get_size())
-			canvas.draw_texture_rect_region(texture, visible, source, Color(1, 1, 1, smoothstep(0.0, .2, sheen) * (1.0 - smoothstep(.65, 1.0, sheen)) * .11))
-	if _screen.target("RouteReturn").visible:
-		Mount.exit_button(canvas, _a, l.exit, _screen.exit_label(), _result_depth("RouteReturn"), 1.0, _screen._reduced)
 
 
 func _result_depth(key: String) -> float:

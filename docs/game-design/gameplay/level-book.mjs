@@ -242,7 +242,7 @@ function start() {
     $('identity').textContent = [c.key, '原题 ' + c.source, c.saveId && 'saveId ' + c.saveId,
       c.revision && '题面版本 ' + c.revision].filter(Boolean).join('　·　');
     $('source').textContent = 'Godot 4.7.2　/　' + c.asset + '.tres　/　SHA-256 ' + c.fingerprint.slice(0,12);
-    $('count').textContent = c.budget ? c.steps + ' 个' + c.unit + ' · 上限 ' + c.budget.limit + ' 次' : '本地免费';
+    $('count').textContent = c.budget ? c.steps + ' 个' + c.unit : '本地免费';
     $('solution').open = false;
     for (const [id,values] of [['layout',c.layout],['steps',c.solution]]) {
       $(id).replaceChildren();

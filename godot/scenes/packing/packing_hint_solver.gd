@@ -47,14 +47,12 @@ func solve(preferred: Dictionary = {}, search_usec := SEARCH_USEC, repair_usec :
 	# Build and verify the author witness once. Exact matching uses actual IDs,
 	# orientations, and phases, independently of search-state symmetry.
 	_author_anchors()
-	if not _anchors.is_empty():
-		var prefix := int(_prefixes.get(_key(_start, false), -1))
-		if prefix >= 0:
-			var suffix := _authored.slice(prefix)
-			var ending := 1 if _authored.size() == 2 else 2
-			if preferred.is_empty() or suffix[0] == preferred or suffix.size() <= ending:
-				return _result(suffix, 0)
-			_alternate = suffix
+	var suffix: Array = _prefixes.get(_key(_start, false), [])
+	if not suffix.is_empty():
+		var ending := 1 if _authored.size() == 2 else 2
+		if preferred.is_empty() or suffix[0] == preferred or suffix.size() <= ending:
+			return _result(suffix, 0)
+		_alternate = suffix
 	if _missing(_start) == 0:
 		return _result([], -1)
 
@@ -110,17 +108,32 @@ func _over_budget() -> bool:
 
 
 func _author_anchors() -> void:
-	for action: Dictionary in _authored:
-		_anchors.append(_probe._gesture_geometry())
-		if not _probe._apply_hint_action(action):
-			_anchors.clear()
-			return
-	if not _probe.is_full():
-		_anchors.clear()
+	_anchors = _register_witness(_authored)
+	if _anchors.is_empty():
 		return
-	_anchors.append(_probe._gesture_geometry())
-	for i in _authored.size():
-		_prefixes[_key(_anchors[i], false)] = i
+	# Alternate routes supply exact suffixes only. Quotas, primary destinations
+	# and phase repair continue to use the original witness.
+	for path: Array in _probe.level.get("hintAlternatives", []):
+		_probe._gesture_set_geometry(_anchors[0])
+		_register_witness(path)
+
+
+func _register_witness(path: Array) -> Array[Dictionary]:
+	var states: Array[Dictionary] = []
+	for action: Dictionary in path:
+		states.append(_probe._gesture_geometry())
+		if _probe.is_full() or not _probe._apply_hint_action(action):
+			return []
+	if not _probe.is_full():
+		return []
+	states.append(_probe._gesture_geometry())
+	# Publish only after the entire path validates. Prefer the primary route
+	# on shared states, and the last occurrence within a single path.
+	for i in range(path.size() - 1, -1, -1):
+		var key := _key(states[i], false)
+		if not _prefixes.has(key):
+			_prefixes[key] = path.slice(i)
+	return states
 
 
 func _verify(path: Array) -> bool:
@@ -296,9 +309,9 @@ func _search(state: Dictionary, depth: int, shallow := false, trail: Array = [])
 		_seen[other] = depth
 	_nodes += 1
 	if not shallow and not trail.is_empty():
-		var prefix: int = _prefixes.get(_key(state, false), -1)
-		if prefix >= 0 and _authored.size() - prefix <= depth:
-			var path := trail + _authored.slice(prefix)
+		var suffix: Array = _prefixes.get(_key(state, false), [])
+		if not suffix.is_empty() and suffix.size() <= depth:
+			var path := trail + suffix
 			if _verify(path):
 				if _preferred.is_empty() or use_preferred:
 					return path

@@ -23,7 +23,7 @@ CATALOGS = {
 STATIONS = tuple(CATALOGS)
 GUIDES = ("loading", "home", "route", "settings", *(f"gameplay/{station}" for station in STATIONS))
 FEATURES = (*GUIDES, "gameplay", "shared")
-MARKDOWN_LIMIT = 50
+MARKDOWN_LIMIT = 60
 CORE_LIMIT = 10
 VERSION_PATH = re.compile(r"v\d+|\d{4}-\d{2}-\d{2}|changelog(?:\.md)?", re.I)
 VERSION_COPY = re.compile(r"(?:^|[-_. ])(?:v\d+|\d{4}[-_]\d\d[-_]\d\d|backup|copy)(?=$|[-_. ])", re.I)

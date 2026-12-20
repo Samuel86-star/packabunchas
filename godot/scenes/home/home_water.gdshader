@@ -22,9 +22,6 @@ void vertex() {
 }
 
 const vec2 STAGE = vec2(942.0, 1670.0);
-const vec2 REFLECTION_CENTERS[6] = {vec2(327, 936), vec2(586, 944), vec2(430, 1487), vec2(566, 1519), vec2(686, 1565), vec2(908, 1620)};
-const vec4 LAMPS[5] = {vec4(325, 812, 38, 35), vec4(589, 812, 38, 35), vec4(270, 414, 28, 28), vec4(691, 498, 20, 20), vec4(314, 1251, 26, 26)};
-const vec3 LAMP_COLORS[5] = {vec3(255, 167, 57), vec3(255, 167, 57), vec3(255, 188, 85), vec3(255, 166, 67), vec3(255, 161, 56)};
 
 float lens(vec2 point, vec4 ellipse) {
 	vec2 distance_from_center = abs((point - ellipse.xy) / ellipse.zw);
@@ -40,6 +37,11 @@ vec2 dock_uv(vec2 stage_uv) {
 }
 
 void fragment() {
+	// Godot 4.7.2 retains names of global constant arrays after shader release.
+	const vec2 REFLECTION_CENTERS[6] = {vec2(327, 936), vec2(586, 944), vec2(430, 1487), vec2(566, 1519), vec2(686, 1565), vec2(908, 1620)};
+	const vec4 LAMPS[5] = {vec4(325, 812, 38, 35), vec4(589, 812, 38, 35), vec4(270, 414, 28, 28), vec4(691, 498, 20, 20), vec4(314, 1251, 26, 26)};
+	const vec3 LAMP_COLORS[5] = {vec3(255, 167, 57), vec3(255, 167, 57), vec3(255, 188, 85), vec3(255, 166, 67), vec3(255, 161, 56)};
+
 	vec2 stage_uv = stage_position / STAGE;
 	vec2 point = stage_position;
 	vec3 result = texture(dock, dock_uv(stage_uv)).rgb;

@@ -79,6 +79,7 @@ func _run() -> void:
 		quit(1)
 		return
 	await _check_loading_presentation()
+	_check_tablet_framing()
 	await _check_retry_press()
 	if not failures.is_empty():
 		for failure in failures:
@@ -411,7 +412,7 @@ func _check_wechat_signal_preparation(scene: PackedScene) -> void:
 	var synchronous := _signal_attempt_snapshot(boot)
 	_check(boot._signal_attempts.size() == 2 and boot._station_route.level_state(1) == &"complete"
 		and boot._station_route.level_state(2) == &"current" and boot._signal_attempts[1].letter_pending,
-		"Only the pending letter and resumed board are opened for this map")
+		"Only the pending letter and assisted level are opened for this map")
 	boot._signal_attempts.clear()
 	_check(boot.has_method("_wechat_open_signal_attempts"), "WeChat signal preparation exposes a sliced attempt loader")
 	if boot.has_method("_wechat_open_signal_attempts"):
@@ -431,7 +432,8 @@ func _check_wechat_signal_preparation(scene: PackedScene) -> void:
 		"Reject invalid ids before opening")
 	var late = SignalAttempt.open(base, 4)
 	late.set_tutorial_step(1)
-	_check(boot._open_signal_board(4) and boot._signal_board.attempt.tutorial_step == 1
+	_check(late.mark_assisted(), "Create S04 help evidence after scanning")
+	_check(boot._open_signal_board(4) and boot._signal_board.attempt.tutorial_step == 1 and boot._signal_board.attempt.assisted
 		and boot._signal_attempts.size() == 4, "Selection validates a save created after the last scan")
 	var selected = boot._signal_board.attempt
 	boot._sync_signal_route()
@@ -554,6 +556,7 @@ func _create_signal_attempt_fixture() -> String:
 	var started = SignalAttempt.open(base, 2)
 	var first: Dictionary = started.level.hintActions[0]
 	started.act(started._native_action(first))
+	_check(started.mark_assisted(), "S02 only saves its assistance")
 	_check(completed.persisted_clear and started.started, "Isolated Signal fixture contains one clear and one started level")
 	return base
 
@@ -603,6 +606,29 @@ func _requests_finished(boot: Control) -> bool:
 		if ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			return false
 	return true
+
+
+func _check_tablet_framing() -> void:
+	var layout := preload("res://shared/portrait_layout.gd")
+	_check(layout.needs_unfold(Vector2(327, 327)), "Small square cover gets the unfold prompt")
+	for screen in [Vector2(320, 568), Vector2(390, 844), Vector2(744, 1133), Vector2(768, 1024)]:
+		_check(not layout.needs_unfold(screen) and not layout.needs_column(screen,
+			Rect2(0, 98, screen.x, screen.y - 122), Vector2.ONE), "Phone and tablet preserve layout")
+	for screen in [Vector2(460, 672), Vector2(717, 781), Vector2(940, 665)]:
+		var safe := Rect2(0, 64, screen.x, screen.y - 80)
+		var fit := layout.fit(screen, safe)
+		_check(not layout.needs_unfold(screen) and layout.needs_column(screen, safe, Vector2.ONE),
+			"Playable foldable uses height-limited editors")
+		_check(safe.encloses(fit * Rect2(130, 298, 562, 811)), "All plaques and percentage fit the foldable")
+		_check(is_equal_approx((fit * Vector2(360, 0)).x, screen.x * 0.5), "Center the lobby on the foldable")
+	for screen in [Vector2(744, 1133), Vector2(768, 1024)]:
+		var safe := Rect2(0, 98, screen.x, screen.y - 122)
+		var fit := layout.fit(screen, safe)
+		var art := fit * Rect2(0, -176, 720, 1656)
+		_check(art.grow(0.01).encloses(Rect2(Vector2.ZERO, screen)), "Tablet home and window fill both edges")
+		_check(fit.get_scale().is_equal_approx(Vector2.ONE * screen.x / 720.0), "Tablet artwork stays proportional")
+		_check(safe.encloses(fit * Rect2(130, 298, 562, 701)), "Four plaques and progress tags stay inside safe area")
+		_check(safe.encloses(fit * Rect2(143, 996, 434, 113)), "Retry, progress and percentage stay visible")
 
 
 func _check_retry_press() -> void:

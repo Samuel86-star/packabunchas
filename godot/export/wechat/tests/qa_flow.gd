@@ -65,7 +65,7 @@ func _run() -> void:
 		for pair in [[&"packing", boot.packing_save_path], [&"signal", boot.signal_save_path], [&"chart", boot.chart_save_dir], [&"bridge", boot.bridge_save_path], [&"convoy", boot.convoy_save_path]]:
 			if not _check(HomeJourney.scan_station(pair[0], pair[1]).cleared_count == 1, "cold restart lost " + str(pair[0])):
 				return
-		if not _check(summaries.packing.active == 2, "P02 rotation history did not resume"):
+		if not _check(summaries.packing.active == 0 and summaries.packing.next == 2 and summaries.packing.saved == 0, "P01 must stay cleared without saving P02 rotations"):
 			return
 		WechatPlatform.report("qa_restored", summaries)
 		# Re-open an acknowledged painting through the real route after a cold launch.
@@ -76,31 +76,38 @@ func _run() -> void:
 		while boot._wechat_is_travelling():
 			await _next_frame()
 		var gallery = boot._chart_album
-		if not _check(is_instance_valid(gallery) and gallery.visible, "J01 album did not open"):
+		if not _check(is_instance_valid(gallery) and gallery.visible and gallery.target("AlbumReturn") == null
+				and gallery.target("Back").is_visible_in_tree(), "J01 album must open with one return"):
 			return
 		# Leaving before draw must not attribute the next preview to this visit.
 		gallery._open_card(1, true)
-		gallery.request_back()
+		gallery.target("Back").pressed.emit()
 		gallery._open_card(1, true)
 		await _next_frame()
 		await _next_frame()
 		if not _check(gallery._selected_picture != null and gallery._selected_picture.resource_path.ends_with("/chart-play/j01.png")
 				and gallery._textures.is_empty(), "J01 did not switch from thumbnails to the original"):
 			return
-		gallery.request_back()
-		gallery.request_back()
+		if WechatPlatform.host().qaImages == true and not await _exercise_chart_images(gallery):
+			return
+		gallery.target("Back").pressed.emit()
+		if not _check(gallery.page == &"album" and not gallery._keys_art.visible, "Back did not restore the album"):
+			return
+		gallery.target("Back").pressed.emit()
+		if not _check(boot._station_route.visible and not gallery.visible, "Back did not restore the route"):
+			return
 		boot._show_station_level(1)
 		while boot._wechat_is_travelling():
 			await _next_frame()
 		var replay = boot._chart_board.attempt
 		if not _check(replay.receipt_consumed and not replay.completed and replay.persisted_clear, "J01 did not reopen for replay"):
 			return
-		WechatPlatform.report("qa_chart_replay_start")
+		WechatPlatform.report("qa_chart_replay_start", {"revision": replay._revision})
 		if not _check(replay.select(replay.page_pieces()[0]) and replay.rotate() and replay.save_ok, "Replay edit failed"):
 			return
-		if not _check(WechatPlatform.flush_saves(), "Pending replay edit failed to flush"):
+		if not _check(WechatPlatform.flush_saves(), "Flush after memory-only replay failed"):
 			return
-		WechatPlatform.report("qa_chart_replay_saved", {"revision": replay._revision})
+		WechatPlatform.report("qa_chart_replay_checked", {"revision": replay._revision})
 		return
 	await _snapshot("home-actors")
 	boot._open_settings()
@@ -123,10 +130,20 @@ func _run() -> void:
 		var route: Control = boot._packing_route if station == &"packing" else boot._station_route
 		if not _nav_axis(route._back, route._menu, str(station) + "-route"):
 			return
-		if station == &"packing":
-			await _snapshot("packing-route")
-		elif station == &"bridge":
+		if station == &"bridge":
 			await _snapshot("bridge-route-glyphs")
+		else:
+			# A QA timer can wake a sleeping page once. Require sustained motion
+			# after the initial interaction tail without requesting more frames.
+			await _snapshot(str(station) + "-route")
+			var start := Engine.get_process_frames()
+			var phase: float = route._bank_phase
+			await _wait(0.85)
+			if not _check(Engine.get_process_frames() - start > 2 and route._bank_phase != phase
+					and route._focus_motion.is_playing() and not route.wechat_has_motion(),
+					"Idle route stopped or kept interaction pacing: " + station):
+				return
+			await _snapshot(str(station) + "-route-idle")
 		boot._open_packing_menu() if station == &"packing" else boot._open_station_menu()
 		boot._show_station_guide(station)
 		if not _check(is_instance_valid(boot._station_guide) and boot._station_guide.visible, "guide failed: " + station):
@@ -167,6 +184,8 @@ func _run() -> void:
 		if station != &"chart" and not await _late_board(station, board):
 			return
 		if station == &"signal" and not await _exercise_signal_hints(board):
+			return
+		if station == &"signal" and WechatPlatform.host().qaShareHints == true and not await _exercise_share_hint(board):
 			return
 		if station == &"signal" and not await _exercise_signal_tray(board):
 			return
@@ -267,6 +286,91 @@ func _begin_sample(station: StringName, board: Control, attempt: RefCounted) -> 
 func _snapshot(name: String) -> void:
 	WechatPlatform.report("qa_snapshot", {"name": name})
 	await _wait(0.35)
+
+
+func _exercise_chart_images(gallery: Control) -> bool:
+	if not _check(not WechatPlatform.can_save_wallpaper() and gallery.target("SaveWallpaper") == null
+			and gallery.target("RetrySave") == null, "WeChat must not expose wallpaper writes"):
+		return false
+	await gallery.save_wallpaper()
+	if not _check(gallery._modal == &"" and gallery.last_save_result.is_empty() and not gallery._saving,
+			"Unsupported save must not open a receipt"):
+		return false
+	var share: Button = gallery.target("SharePostcard")
+	if not _touch_bounds(gallery, "chart-preview", ["Back", "ToggleClock", "ToggleCaption", "SharePostcard"]):
+		return false
+	if not _check(share.is_visible_in_tree() and not share.disabled and share.size.y >= 44
+			and share.accessibility_name == "分享明信片"
+			and is_equal_approx(share.get_rect().get_center().x, gallery._view.x * 0.5)
+			and gallery.target("PreviewReturn") == null and gallery.target("Back").is_visible_in_tree()
+			and not share.get_rect().intersects(gallery.target("ToggleClock").get_rect())
+			and not share.get_rect().intersects(gallery.target("ToggleCaption").get_rect()),
+			"Preview needs one Back and a centered postcard action clear of both tags"):
+		return false
+	await _snapshot("chart-share-only")
+	share.pressed.emit()
+	if not _check(gallery._modal == &"postcard" and gallery.target("ConfirmShare").accessibility_name == "分享明信片",
+			"The share button must open the postcard dialog before sending any image"):
+		return false
+	var close: Button = gallery.target("CancelShare")
+	var box: Rect2 = close.get_rect()
+	var sheet: Rect2 = gallery._sheet
+	if not _touch_bounds(gallery, "chart-postcard", ["CancelShare", "ConfirmShare"]):
+		return false
+	if not _check(sheet.encloses(box) and box.end.y <= sheet.position.y + gallery._postcard_header
+			and box.end.x >= sheet.end.x - 5, "Close must sit in the upper right of the postcard header"):
+		return false
+	close.pressed.emit()
+	if not _check(gallery._modal == &"" and gallery.page == &"preview" and not gallery._sharing,
+			"Closing the postcard must restore the preview without sharing"):
+		return false
+	share.pressed.emit()
+	await _snapshot("chart-share-preview")
+	gallery.target("ConfirmShare").pressed.emit()
+	gallery.fit(gallery._safe)
+	if not _check(gallery.target("ConfirmShare").disabled, "Resize re-enabled a pending share"):
+		return false
+	gallery._share()
+	var deadline := Time.get_ticks_msec() + 5000
+	while gallery._modal == &"postcard" and Time.get_ticks_msec() < deadline:
+		await _next_frame()
+	if not _check(gallery._modal == &"receipt" and not gallery._save_confirmed and gallery._receipt_title == "明信片已备好",
+			"Postcard must acknowledge opening without a save stamp"):
+		return false
+	gallery.request_back()
+	return true
+
+
+func _exercise_share_hint(board: Control) -> bool:
+	var original = board.attempt
+	var sample = original.get_script().open(boot.signal_save_path, 2)
+	board.begin(sample)
+	await _next_frame()
+	board._request_gesture_hint()
+	# Moving before the actual first draw would bank the interrupted free hint.
+	await _snapshot("signal-share-free")
+	if not _check(sample.gesture.total_used == 1 and sample.gesture.authorization.get("presented", false)
+			and sample._apply_gesture_action(board._hint_step), "S02 free hint was not presented"):
+		return false
+	board._update_after_move(str(board._hint_step.get("id", "")))
+	board._refresh()
+	if not _check(board._gesture_state() == "share", "S02 expected share, got " + board._gesture_state()):
+		return false
+	board._request_gesture_hint()
+	if not _check(sample.gesture.pending.get("phase") == "waiting", "Share did not persist a request"):
+		return false
+	await _wait(0.45)
+	if not _check(sample.gesture.pending.get("phase") == "earned" and sample.gesture.total_used == 1,
+			"Return did not bank exactly one credit"):
+		return false
+	await _snapshot("signal-share-claim")
+	board._request_gesture_hint()
+	if not _check(sample.gesture.pending.is_empty() and sample.gesture.share_used == 1 and sample.gesture.total_used == 2,
+			"Second tap did not redeem the original share credit"):
+		return false
+	WechatPlatform.report("qa_share_claimed")
+	board.begin(original)
+	return true
 
 
 func _exercise_signal_hints(board: Control) -> bool:
@@ -461,7 +565,9 @@ func _solve(station: StringName) -> bool:
 				if a.history.size() == 1:
 					boot._packing_board.selected = i
 					boot._packing_board._update_tools()
-					if not _touch_bounds(boot._packing_board, "packing-selected", ["Undo", "Rotate", "Hint"]):
+					if not _check(not boot._packing_board._targets.Rotate.visible, "P01 must hide rotation until P02"):
+						return false
+					if not _touch_bounds(boot._packing_board, "packing-selected", ["Undo", "Hint"]):
 						return false
 			if not a.is_full() or not a.cleared:
 				return false
@@ -510,6 +616,8 @@ func _solve(station: StringName) -> bool:
 			return a.cleared and a.receipt_consumed and a.save_ok
 		&"chart":
 			var board: Control = boot._chart_board
+			if not _check(board.target("Wallpaper").accessibility_name == "预览壁纸", "Chart result must offer a preview"):
+				return false
 			var a = board.attempt
 			var origin: Vector2 = board.slot_point(a.page_pieces()[0])
 			board._pointer_down(origin, 0)
@@ -518,6 +626,36 @@ func _solve(station: StringName) -> bool:
 			await _next_frame()
 			board._cancel_gesture()
 			await _next_frame()
+			# Re-grab, switch, then place. Keep real saves and the final refusal below.
+			var ids: Array = a.page_pieces()
+			var before: Array = a.placed.duplicate()
+			for id: String in [ids[0], ids[1]]:
+				await _next_frame()
+				origin = board.slot_point(id)
+				board._pointer_down(origin, 0)
+				board._pointer_move(origin - Vector2(0, 18))
+				await _next_frame()
+				board._pointer_move(origin - Vector2(0, 24))
+				await _next_frame()
+				board._pointer_up(origin, 0)
+				await _wait(0.35)
+				if not _check(a.selected == id and a.placed == before, "outside drop changed the chart"):
+					return false
+			var chosen: String = ids[1]
+			while a.turns[chosen] != 0:
+				a.rotate()
+			await _next_frame()
+			origin = board.slot_point(chosen)
+			var drop: Vector2 = board.cell_center(board.piece_cell(chosen)) + Vector2(0, board.drag_lift())
+			board._pointer_down(origin, 0)
+			board._pointer_move(origin - Vector2(0, 18))
+			await _next_frame()
+			board._pointer_move(drop)
+			await _next_frame()
+			board._pointer_up(drop, 0)
+			await _wait(0.35)
+			if not _check(chosen in a.placed and a.save_ok, "chart placement lost after re-grab"):
+				return false
 			while not a.candidates().is_empty():
 				a.change_page(1)
 				var id: String = a.page_pieces()[0]
@@ -647,6 +785,14 @@ func _exercise_receipt_retry(station: StringName, board: Control, button: Button
 	var revision: int = a._revision
 	if not _check(not a.restart() and a.completion_id == identity and FileAccess.get_file_as_bytes(a._path) == stored, str(station) + " unsigned result can be replaced"):
 		return false
+	if station == &"chart":
+		await _wait(0.65)
+		if not _check(board.result_reveal(true) == 1.0 and board.return_glint_active()
+				and board.target("Back").visible and not board._targets.has("RouteReturn")
+				and not button.get_rect().intersects(board.target("Postcard").get_rect())
+				and not button.get_rect().intersects(board.target("Wallpaper").get_rect()),
+				"Chart result needs one clear Continue action and top-left Back"):
+			return false
 	await _snapshot(str(station) + "-receipt-refused")
 	if not _check(button.is_visible_in_tree() and not button.disabled, str(station) + " has no enabled signature retry"):
 		return false

@@ -1,6 +1,6 @@
 extends RefCounted
-## Per-station evidence preserves continuation after Undo restores the initial
-## board. Scans are read-only; the Home caller can yield between records.
+## Four open stations continue at the first uncleared level. Only the archived
+## bridge station still resumes a saved board. Scans are read-only.
 const STATIONS := [&"packing", &"chart", &"bridge", &"convoy", &"signal"]
 const ATTEMPT_PATHS := {
 	&"packing": "res://scenes/packing/packing_attempt.gd",
@@ -87,14 +87,21 @@ func record_play(station: StringName, level: int) -> bool:
 
 func resolve(summaries: Dictionary) -> Dictionary:
 	var stations := {}
+	var unplayed: Array[StringName] = []
 	for station: StringName in STATIONS:
-		var choice := _candidate(station, summaries.get(station, {}))
+		var summary: Dictionary = summaries.get(station, {})
+		var choice := _candidate(station, summary)
 		if not choice.is_empty():
 			stations[station] = choice
+		# A missing badge alone says nothing about an unfinished or damaged scan.
+		elif not damaged and station != &"bridge" and not summary.get("scanning", false) and not summary.get("damaged", true) \
+				and summary.get("available_count", 0) > 0 and summary.get("next", 0) == 1 \
+				and summary.get("cleared_count", -1) == 0 and summary.get("pending", 0) == 0:
+			unplayed.append(station)
 	var packing: Dictionary = summaries.get(&"packing", {})
 	var known_packing: bool = int(packing.get("available_count", 0)) > 0 and not packing.get("damaged", false)
 	var recommended: bool = known_packing and stations.get(&"packing", {}).get("kind", "") != "complete"
-	return {"stations": stations, "recommended": recommended}
+	return {"stations": stations, "recommended": recommended, "unplayed": unplayed}
 
 func _candidate(station: StringName, summary: Dictionary) -> Dictionary:
 	# The route marks its first uncleared authored level as current.
@@ -105,11 +112,9 @@ func _candidate(station: StringName, summary: Dictionary) -> Dictionary:
 		if available > 0 and cleared == available and not summary.get("damaged", false):
 			return {"station": station, "level": 0, "kind": "complete", "label": "已通关"}
 		return {}
-	var resumed := int(summary.get("active", 0)) == level
-	if not resumed and int(summary.get("saved", 0)) == level:
-		# A verified edit can be undone back to the initial board.
-		var identity: int = load(ATTEMPT_PATHS[station]).save_id(level) if station == &"packing" else level
-		resumed = entries.get(station, {}).get("level", 0) == identity
+	var resumed := station == &"bridge" and int(summary.get("active", 0)) == level
+	if station == &"bridge" and not resumed and int(summary.get("saved", 0)) == level:
+		resumed = entries.get(station, {}).get("level", 0) == level
 	if not resumed and cleared == 0:
 		return {}
 	return {"station": station, "level": level, "kind": "resume" if resumed else "next", "label": "续玩第 %d 关" % level}
@@ -182,7 +187,7 @@ func apply_attempt(station: StringName, level: int, attempt: RefCounted) -> Dict
 	# Merge only the exact state confirmed by the current save. A later failed
 	# write or external byte change falls back to the existing read-only scan.
 	var path: String = attempt._path
-	if path.is_empty() or FileAccess.get_file_as_bytes(path) != attempt._disk_bytes:
+	if path.is_empty() or not FileAccess.file_exists(path) or FileAccess.get_file_as_bytes(path) != attempt._disk_bytes:
 		return {}
 	if not _scan_details.has(station):
 		return {}
@@ -217,18 +222,9 @@ static func _summarize(ids: Array, records: Dictionary, base_damaged: bool, dama
 static func _attempt_record(station: StringName, a: RefCounted) -> Dictionary:
 	match station:
 		&"packing":
-			var script = load(ATTEMPT_PATHS[station])
-			var initial = script.new("", int(a.level.id))
-			return {"cleared": a.persisted_clear,
-				"active": a.poses != initial.poses or a._cabin_turns != initial._cabin_turns or a.held_cabin != initial.held_cabin or not a.history.is_empty(),
-				"pending": false}
+			return {"cleared": a.persisted_clear, "active": false, "pending": false}
 		&"chart":
-			var script = load(ATTEMPT_PATHS[station])
-			var initial = script.new("", a.puzzle, "jigsaw:%02d" % int(str(a.puzzle.id).trim_prefix("J").to_int()))
-			var played: bool = a.placed != initial.placed or a.turns != initial.turns
-			for entry: Dictionary in a.history:
-				played = played or entry.board.placed != initial.placed or entry.board.turns != initial.turns
-			return {"cleared": a.persisted_clear, "active": played, "pending": a.completed and a.persisted_clear and not a.receipt_consumed}
+			return {"cleared": a.persisted_clear, "active": false, "pending": a.completed and a.persisted_clear and not a.receipt_consumed}
 		&"bridge":
 			var initial: Dictionary = a._initial()
 			var played: bool = a.poses != initial.poses or a.turns != initial.turns
@@ -236,13 +232,9 @@ static func _attempt_record(station: StringName, a: RefCounted) -> Dictionary:
 				played = played or entry.board.poses != initial.poses or entry.board.turns != initial.turns
 			return {"cleared": a.persisted_clear, "active": played, "pending": a.completed and a.first_clear and not a.receipt_consumed}
 		&"convoy":
-			var played: bool = a.tracks != a.level.initial
-			for entry: Dictionary in a.history:
-				played = played or entry.tracks != a.level.initial
-			return {"cleared": a.route_cleared, "active": played, "pending": a.completed and a.first_clear and not a.receipt_consumed}
+			return {"cleared": a.route_cleared, "active": false, "pending": a.completed and a.first_clear and not a.receipt_consumed}
 		&"signal":
-			return {"cleared": a.persisted_clear, "active": not a._same_board(a.state, a._initial()) or not a.history.is_empty(),
-				"pending": a.persisted_clear and not a.receipt_consumed}
+			return {"cleared": a.persisted_clear, "active": false, "pending": a.persisted_clear and not a.receipt_consumed}
 	return {}
 
 
@@ -264,7 +256,6 @@ static func _begin_scan(station: StringName, path: String) -> Dictionary:
 		return scan
 	if station == &"packing":
 		scan.rules = load("res://assets/packing-route/catalog.tres")
-		result.available_count = scan.rules.data.boards.size()
 	elif station == &"chart":
 		scan.rules = load("res://assets/chart-play/catalog.tres")
 	else:
@@ -272,7 +263,8 @@ static func _begin_scan(station: StringName, path: String) -> Dictionary:
 		scan.rules = load("res://assets/%s-play/levels.tres" % station)
 	scan.ids = _station_ids(station, scan.rules)
 	if not _has_save(station, path):
-		result.next = 1
+		result.available_count = scan.ids.size()
+		result.next = scan.ids.front() if not scan.ids.is_empty() else 0
 		scan.result = result
 	return scan
 
@@ -318,7 +310,7 @@ static func _scan_record(scan: Dictionary) -> void:
 			a = script.new(save_path, scan.puzzles[id], "jigsaw:%02d" % id)
 			if a.recovered:
 				scan.damaged_ids[id] = true
-			if not a.started:
+			if not a.started and not a.persisted_clear:
 				return
 		&"bridge", &"convoy":
 			if path.is_empty() or not FileAccess.file_exists(path + (".b%02d.cfg" if station == &"bridge" else ".c%02d.cfg") % id):
@@ -336,7 +328,7 @@ static func _scan_record(scan: Dictionary) -> void:
 			a = script.open(path, id)
 			if a._read_only:
 				scan.damaged_ids[id] = true
-			if not a.started:
+			if not a.started and not a.persisted_clear:
 				return
 	scan.records[id] = _attempt_record(station, a)
 	if scan.has("map_records") and station in [&"signal", &"convoy"] and a.save_ok and not scan.records[id].pending:

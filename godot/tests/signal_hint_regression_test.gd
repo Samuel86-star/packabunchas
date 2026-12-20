@@ -61,8 +61,7 @@ func _prefixes() -> void:
 			var ready: Dictionary = moved.gesture_preflight()
 			var opening: bool = moved.state.poses.is_empty() and index == 0
 			var expected_remaining := suffix.size() - (3 if level.localId == "S23" and opening else (1 if opening else 0))
-			var gate := 1 if moved.merged_actions(level.hintActions).size() == 2 else 2
-			if expected_remaining <= gate:
+			if expected_remaining <= 1:
 				check(ready.get("reason") == "finish" and ready.get("remaining") == expected_remaining, "%s prefix %d protects merged ending" % [level.localId, index])
 			else:
 				check(ready.get("ok", false) and ready.remaining == expected_remaining, "%s prefix %d reports merged R" % [level.localId, index])
@@ -110,7 +109,7 @@ func _persistence() -> void:
 	check(replay.request_gesture().get("state") == "authorized" and replay.assistance == "assisted", "Replay records its own assisted attempt")
 	check(Attempt.new(replay._path, replay.level).first_clear_assistance == "independent", "Replay assistance cannot rewrite first clear")
 	var stale = Attempt.new(replay._path, replay.level)
-	check(replay.act({"type": "pan", "dx": 1, "dy": 0}), "Advance replay instance")
+	check(replay.gesture_mark_presented(replay.gesture.authorization.id), "Presenting the replay hint advances the durable record")
 	var bytes := FileAccess.get_file_as_bytes(replay._path)
 	check(stale.request_gesture().get("reason") == "ownership", "Stale instance cannot reveal")
 	check(FileAccess.get_file_as_bytes(replay._path) == bytes, "Stale instance preserves newer bytes")
@@ -135,15 +134,16 @@ func _persistence() -> void:
 func _cold_worker(mode: String, path: String) -> void:
 	var a = Attempt.new(path, Attempt.levels()[2])
 	if mode in ["refuse", "independent"]:
-		check(a.act({"type": "pan", "dx": 1, "dy": 0}), "Create independent durable baseline")
+		check(a.act({"type": "pan", "dx": 1, "dy": 0}) and not FileAccess.file_exists(path),
+			"Independent camera movement does not create a save")
 		if mode == "refuse":
-			var bytes := FileAccess.get_file_as_bytes(path)
 			DirAccess.make_dir_absolute(path + ".tmp")
 			check(a.request_gesture().get("reason") == "save_failed" and not a.assisted and a.assistance == "independent", "Refused write cannot reveal or mark assistance")
-			check(FileAccess.get_file_as_bytes(path) == bytes, "Refused request preserves bytes")
+			check(not FileAccess.file_exists(path), "Refused request leaves no save")
 	else:
 		DirAccess.remove_absolute(path + ".tmp")
-		check(a.assistance == "independent" and not a.assisted and not a.cleared, "Cold process preserves known unfinished independence")
+		check(a.assistance == "independent" and not a.assisted and not a.cleared and a.state == a._initial(),
+			"Cold process starts independent from the authored camera")
 		if mode == "retry":
 			check(a.request_gesture().get("state") == "authorized" and a.save_ok, "Explicit retry reveals after durable authorization")
 			check(Attempt.new(path, a.level).assistance == "assisted", "Independent reader sees assisted before animation")
@@ -169,28 +169,26 @@ func _touch(dimensions: Vector2i, inset: int) -> void:
 	board.begin(Attempt.new(teaching_path, Attempt.levels()[0]))
 	board.fit(Rect2(0, 0, dimensions.x, dimensions.y - inset))
 	board.set_active(true)
-	check(board._tutorial_target() and not board.attempt.assisted and board.attempt.gesture.total_used == 0, "S01 automatic teaching is free")
-	check(not FileAccess.file_exists(teaching_path), "Automatic teaching performs no durable write")
-	board._dismiss_hint()
+	check(board._onboarding.eligible and not board.attempt.assisted and board.attempt.gesture.total_used == 0, "S01 proactive coaching is free")
+	check(not FileAccess.file_exists(teaching_path), "Proactive coaching performs no durable write")
 	var before: Dictionary = board.attempt.state.duplicate(true)
 	_tap(view, board._layer.get_global_transform() * board.paper_rect("H").intersection(board._paper_window.get_rect()).get_center())
 	var label := "%d/%d H" % [dimensions.x, inset]
 	check(board.selected == "H", label + " selected through real viewport")
-	check(board.turn_hit.size == Vector2(44, 44) and board._paper_window.get_rect().encloses(board.turn_hit), label + " 44px handle inside paper window")
+	check(board.turn_hit == Rect2() and board.turn_tab == Rect2(), label + " has no knob or hit target")
 	check(board.attempt.state == before, label + " selection never mutates geometry")
-	_tap(view, board._layer.get_global_transform() * board.turn_tab.get_center())
-	check(board.attempt.state.turns.H == 1, label + " real knob rotates exactly once")
+	board._rotate()
+	check(board.attempt.state.turns.H == 1, label + " underlying rotation remains legal")
 	var path := base.path_join("ui-retry-%d-%d.cfg" % [dimensions.x, inset])
 	var a = Attempt.new(path, Attempt.levels()[2])
 	a.act({"type": "pan", "dx": 1, "dy": 0})
 	board.begin(a)
 	board.fit(Rect2(0, 0, dimensions.x, dimensions.y - inset))
 	board.set_active(true)
-	var bytes := FileAccess.get_file_as_bytes(path)
 	DirAccess.make_dir_absolute(path + ".tmp")
 	_tap(view, board._targets.Hint.get_global_rect().get_center())
 	check(board._gesture_copy == Attempt.HINT_SAVE_RETRY and board._hint_step.is_empty() and not a.assisted, label + " refusal shows retry note without answer")
-	check(FileAccess.get_file_as_bytes(path) == bytes, label + " refusal preserves bytes")
+	check(not FileAccess.file_exists(path), label + " refusal leaves no save")
 	await _capture(view, "refused-%d-%d" % [dimensions.x, inset])
 	DirAccess.remove_absolute(path + ".tmp")
 	_tap(view, board._targets.Hint.get_global_rect().get_center())
@@ -201,7 +199,7 @@ func _touch(dimensions: Vector2i, inset: int) -> void:
 	RenderingServer.force_sync()
 	check(board._gesture_paint.visible and a.assisted and Attempt.new(path, a.level).assistance == "assisted", label + " explicit retry is durable before display")
 	await _capture(view, "retried-%d-%d" % [dimensions.x, inset])
-	bytes = FileAccess.get_file_as_bytes(path)
+	var bytes := FileAccess.get_file_as_bytes(path)
 	var writes: int = a.gesture_write_count
 	DirAccess.make_dir_absolute(path + ".tmp")
 	_tap(view, board._targets.Hint.get_global_rect().get_center())

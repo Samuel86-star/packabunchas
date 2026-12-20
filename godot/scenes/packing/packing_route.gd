@@ -140,7 +140,7 @@ func set_progress(cleared: PackedInt32Array, resume_id: int) -> void:
 	for id in cleared:
 		if id <= _levels.size():
 			_highest_clear = maxi(id, _highest_clear)
-	super(cleared, resume_id)
+	super(cleared, 0)
 	if _pitch > 0.0:
 		_refresh_dock_progress()
 
@@ -181,17 +181,13 @@ func set_active(active: bool) -> void:
 	if not active:
 		_stop_celebration()
 		_cancel_entry()
-		_detail_time = 0.0
 	super(active)
-	set_process(active and not _reduced and not WechatPlatform.is_wechat())
 
 
 func set_reduced_motion(reduced: bool) -> void:
 	if reduced:
 		_stop_celebration()
-		_detail_time = 0.0
 	super(reduced)
-	set_process(_active and not reduced and not WechatPlatform.is_wechat())
 	if reduced and _entry_level > 0:
 		_finish_entry()
 
@@ -212,22 +208,15 @@ func _stop_celebration() -> void:
 
 
 func _rearm_focus() -> void:
-	if WechatPlatform.is_wechat():
-		_stop_focus()
-		return
 	if _celebrated_level == 0 and _entry_level == 0:
 		super()
 
 
 func _sync_motion() -> void:
-	if WechatPlatform.is_wechat():
-		_stop_focus()
-		_berth_motion.stop()
-		_berth_gain = 0.0
-		_window_gain = 0.0
-		_bank_phase = 0.0
-		return
 	super()
+	set_process(ambient_motion_active())
+	if not is_processing():
+		_detail_time = 0.0
 
 
 func _process(delta: float) -> void:
@@ -628,14 +617,12 @@ func _rail_spine(a: Vector2, b: Vector2) -> PackedVector2Array:
 
 
 func _draw_rail(a: Vector2, b: Vector2, reached: bool, powered: bool, guide: bool) -> void:
-	var spine := _rail_spine(a, b)
 	var angle := -atan(1.5 * (b.x - a.x) / (0.765 * (b.y - a.y)))
 	if _rail_sprites != null:
 		_wechat_append_rail_sprite(a, b, reached)
 		_wechat_rail_trims.append([(a + b) / 2.0, angle, (2 if powered else 1) if reached else 0])
-		if guide:
-			_draw_path_hint(spine)
 		return
+	var spine := _rail_spine(a, b)
 	var shadow := Transform2D(0, Vector2(0, _unit)) * spine
 	_draw_rail_pass(shadow, Color("#44302585"), 17.1)
 	_draw_rail_pass(spine, Color("#af825a" if reached else "#746e66"), 15.2)
@@ -683,6 +670,9 @@ func _draw_paths() -> void:
 			draw_set_transform(item[0], item[1], Vector2.ONE * _unit)
 			_draw_trim(Vector2.ZERO, item[2], 1, Color(1, 1, 1, _navigation_fade(item[0].y)))
 		draw_set_transform(Vector2.ZERO)
+		# The light travels over the batched rails and their brass fittings.
+		if _focus_gain > 0.0 and _current > 0 and _current < _levels.size():
+			_draw_path_hint(_rail_spine(level_center(_current + 1), level_center(_current)))
 	else:
 		super()
 	if _arrival_level == 0 or _rail_phase <= 0.0 or _rail_phase >= 0.98:
@@ -773,10 +763,7 @@ func _draw_badge(id: int, center: Vector2) -> void:
 		_return_halo(center, 47.0, glow * 0.70)
 	if _levels[id - 1].checkpoint:
 		_draw_milestone(id, center)
-	var saved_resume := _resume
-	_resume = id == _resume_level
 	super(id, center)
-	_resume = saved_resume
 	if glow > 0.0:
 		draw_arc(center, 29.8 * _unit, 0, TAU, 48, Color("#f7b966", glow * 0.82), 2.4 * _unit, true)
 	if id == _celebrated_level and _first_return and _return_time < 0.32:
@@ -920,6 +907,10 @@ func _wechat_draw_badges(ids: Vector2i) -> void:
 		var tint := Color(Color(0.90, 0.90, 0.90) if id == _pressed_id else Color.WHITE, visibility)
 		draw_texture_rect_region(trim, Rect2(center - Vector2(48, 43) * _unit, Vector2(96, 96) * _unit),
 			Rect2(STATES.find(state) * 192, 0, 192, 192), tint)
+		if state == &"current" and _focus_gain > 0.0:
+			draw_set_transform(center, 0.0, Vector2.ONE * _unit)
+			_draw_current_sweep()
+			draw_set_transform(Vector2.ZERO)
 	draw_set_transform(Vector2.ZERO)
 	for id in range(ids.x, ids.y + 1):
 		var center := level_center(id)
@@ -930,7 +921,7 @@ func _wechat_draw_badges(ids: Vector2i) -> void:
 		_wechat_text(title_font, str(id), center, Vector2.ZERO, 26 if state == &"current" else 24,
 			Color(Color("#392819") if state == &"complete" else Color("#ffefc8"), visibility))
 		if state == &"current":
-			_wechat_text(body_font, "继续" if id == _resume_level else "出发", center, Vector2(0, 40.4), 12, Color(Color("#4d3526"), visibility))
+			_wechat_text(body_font, "出发", center, Vector2(0, 40.4), 12, Color(Color("#4d3526"), visibility))
 	draw_set_transform(Vector2.ZERO)
 	var rings := RailBatch.new()
 	for id in [_celebrated_level, _arrival_level]:

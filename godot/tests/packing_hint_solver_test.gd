@@ -25,6 +25,7 @@ func _run() -> void:
 	if "--benchmark" in OS.get_cmdline_user_args():
 		_benchmark()
 	else:
+		_borrow_after_early_turn()
 		_short_endings()
 		_replay_recovery()
 		_paid_recovery()
@@ -55,6 +56,43 @@ func _prepare(state: Attempt, actions: Array) -> void:
 		check(state._apply_hint_action(action), "P%02d fixture applies %s" % [state.level.id, action])
 
 
+func _borrow_after_early_turn() -> void:
+	var state := _fresh(5, "early-turn") as BudgetAttempt
+	state.force_timeout = true
+	var opening: Dictionary = state._gesture_solver().solve()
+	check(opening.stage == 0 and opening.path == state.level.hintActions and opening.path.size() == 6,
+		"P05 shared opening retains its primary route")
+	check(state.gesture.steps == 6 and state.gesture.limit == 3, "The alternative does not increase quota")
+	_prepare(state, [_turn()])
+	var route := [_place("H", 1, 0), _turn(), _turn(), _place("C", 1, 0),
+		{"type": "rotate", "id": "D"}, {"type": "rotate", "id": "D"}, _place("D", 3, 0)]
+	var grant := state.request_gesture()
+	check(grant.get("action") == route[0] and state.gesture_mark_presented(grant.get("request_id", "")),
+		"P05 a real first request after one empty turn puts H aboard")
+	check(state.request_gesture().get("state") == "replay" and state.gesture.total_used == 1,
+		"Replaying an alternate hint is free")
+	for i in route.size():
+		var result: Dictionary = state._gesture_solver().solve()
+		check(result.stage == 0 and result.nodes == 0 and result.path == route.slice(i),
+			"P05 exact alternate suffix %d works with zero search and repair budgets" % i)
+		if route.size() - i == 1:
+			check(state.gesture_preflight().get("reason") == "finish", "Alternate path keeps the protected ending")
+		_prepare(state, [route[i]])
+	check(state.is_full(), "Early turn route reaches a real full cabin")
+	# Both other terminal phases are legal too. No action-history gate may
+	# require the player to copy one of the two hint routes.
+	var fill_right := [{"type": "rotate", "id": "C"}, _place("C", 4, 0),
+		{"type": "rotate", "id": "D"}, {"type": "rotate", "id": "D"}, _place("D", 2, 0)]
+	var fresh := Attempt.new("", 5)
+	_check_path(fresh, [_place("H", 1, 0), _turn(), _turn()] + fill_right, "P05 second phase")
+	_check_path(fresh, [_turn(), _place("H", 1, 0), _turn(), _turn(), _turn()] + fill_right, "P05 zero phase")
+	var invalid := Attempt.new("", 5)
+	invalid.level.hintAlternatives = [[_turn(), route[0]], [_turn(), _place("H", 0, 1)]]
+	_prepare(invalid, [_turn()])
+	check(invalid._gesture_solver().solve({}, 0, 0, 0).path.is_empty(),
+		"Neither incomplete nor rejected alternate routes register a partial prefix")
+
+
 func _short_endings() -> void:
 	# The first square in both layouts has a different ID from the witness.
 	for remaining in [1, 2]:
@@ -63,9 +101,13 @@ func _short_endings() -> void:
 		check(state.verified_hint().is_empty(), "The short finish fixture is off the author route")
 		var bytes := FileAccess.get_file_as_bytes(state._path)
 		var answer := state.request_gesture()
-		check(answer.get("reason") == "finish" and answer.get("remaining") == remaining, "Hide the %d-step non-author finish" % remaining)
-		check(state.gesture_write_count == 0 and state.gesture.total_used == 0 and FileAccess.get_file_as_bytes(state._path) == bytes,
-			"Short finish leaves bytes, entitlement and assistance untouched")
+		if remaining == 1:
+			check(answer.get("reason") == "finish" and answer.get("remaining") == 1, "Hide the last non-author step")
+			check(state.gesture_write_count == 0 and state.gesture.total_used == 0 and FileAccess.get_file_as_bytes(state._path) == bytes,
+				"Short finish leaves bytes, entitlement and assistance untouched")
+		else:
+			check(answer.state == "authorized" and state.gesture.total_used == 1 and state.placed_count() == 1,
+				"A two-step non-author finish still allows a hint without moving a piece")
 		var timed: Dictionary = state._gesture_solver().solve({}, 0)
 		check(timed.path.is_empty() and timed.budget_hit, "An unfinished shallow scan may not enter repair")
 	var rotate := Attempt.new("", 1)
@@ -84,7 +126,7 @@ func _short_endings() -> void:
 	for i in 2:
 		_prepare(alternate, [{"type": "rotate", "id": "C"}])
 	var finish := alternate.gesture_preflight()
-	check(alternate.verified_hint().is_empty() and finish.get("reason") == "finish" and finish.get("remaining") == 2,
+	check(alternate.verified_hint().is_empty() and finish.ok and finish.get("remaining") == 2,
 		"The reversible P06 deviation is a non-author two-step finish")
 
 
@@ -98,11 +140,14 @@ func _replay_recovery() -> void:
 	check(original.get("state") == "authorized" and original.get("action") == _turn(), "P07 three early turns authorize the turn control")
 	check(state.history == history and state._gesture_geometry() == geometry and not state.undo_reaches_opening(), "Search never changes the input or undo history")
 	check(state.gesture_mark_presented(original.get("request_id", "")), "Mark the actual first frame")
-	state = Attempt.new(state._path, 7)
+	# The solver can replay within this session. Cold launch starts from scratch.
+	var cold := Attempt.new(state._path, 7)
+	check(cold._gesture_geometry() == Attempt.new("", 7)._gesture_geometry() and cold.gesture.total_used == 1 and cold.gesture.authorization.is_empty(), "A shown step spends quota without saving the layout")
+	var initial_writes := state.gesture_write_count
 	var bytes := FileAccess.get_file_as_bytes(state._path)
 	var round_trip := state.request_gesture()
-	check(round_trip.get("state") == "replay" and round_trip.get("request_id") == original.get("request_id"), "Cold replay preserves original order")
-	check(state.gesture_write_count == 0 and state.gesture.total_used == 1 and FileAccess.get_file_as_bytes(state._path) == bytes, "Cold replay is read-only")
+	check(round_trip.get("state") == "replay" and round_trip.get("request_id") == original.get("request_id"), "Live replay preserves original order")
+	check(state.gesture_write_count == initial_writes and state.gesture.total_used == 1 and FileAccess.get_file_as_bytes(state._path) == bytes, "Live replay is read-only")
 	# The square can be rotated in the pocket without taking the authorized
 	# cabin turn. The exact author prefix remains unavailable.
 	_prepare(state, [{"type": "rotate", "id": "D"}])
@@ -110,7 +155,7 @@ func _replay_recovery() -> void:
 	var edited := state.request_gesture()
 	check(edited.get("state") == "replay" and edited.get("action") == _turn() and edited.get("request_id") == original.get("request_id"),
 		"Revalidate the original solver action after an unrelated edit")
-	check(state.gesture_write_count == 0 and state.gesture.total_used == 1 and FileAccess.get_file_as_bytes(state._path) == bytes, "Changed-state replay neither saves nor charges")
+	check(state.gesture_write_count == initial_writes and state.gesture.total_used == 1 and FileAccess.get_file_as_bytes(state._path) == bytes, "Changed-state replay neither saves nor charges")
 	var interrupted := _fresh(7, "interrupted")
 	_prepare(interrupted, [_turn(), _turn(), _turn()])
 	var unshown := interrupted.request_gesture()
@@ -143,9 +188,11 @@ func _paid_recovery() -> void:
 	check(state.resolve_gesture_request(receipt_id, "share_return").get("phase") == "earned", "Earn one share entitlement")
 	_prepare(state, [{"type": "rotate", "id": "D"}])
 	state = Attempt.new(state._path, 8)
+	check(state.request_gesture().state == "replay" and state.gesture.pending.id == receipt_id, "The known opening cannot use the paid order")
+	_prepare(state, [first.action])
 	var grant := state.claim_gesture()
 	check(grant.get("state") == "authorized" and grant.get("request_id") == receipt_id and state.gesture.total_used == 2,
-		"Cold claim on edited geometry keeps the same earned ID")
+		"Cold claim on the fresh opening keeps the same earned ID")
 	check(state.gesture_mark_presented(receipt_id), "Record first rendered frame")
 	bytes = FileAccess.get_file_as_bytes(state._path)
 	var writes := state.gesture_write_count
@@ -228,7 +275,7 @@ func _short_distance(state: Attempt, limit: int) -> int:
 	return -1
 
 
-func _scramble(id: int, seed_value: int) -> Attempt:
+func _scramble(id: int, seed_value: int, formal_ui := false) -> Attempt:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 125_603 + 10_009 * id + seed_value
 	var state := Attempt.new("", id)
@@ -241,6 +288,10 @@ func _scramble(id: int, seed_value: int) -> Attempt:
 	for _i in 1 + seed_value % 15:
 		var geometry := state._gesture_geometry()
 		var actions := _candidate_actions(state)
+		if formal_ui and id == 1:
+			# Signed P01 hides only the UI control. Keep the model-level rotation
+			# oracle above, but scramble this render audit through real drag paths.
+			actions = actions.filter(func(action): return action.get("type") != "rotate")
 		while not actions.is_empty():
 			var action: Dictionary = actions.pop_at(rng.randi_range(0, actions.size() - 1))
 			probe._gesture_set_geometry(geometry)
@@ -262,7 +313,7 @@ func _visible_paths() -> void:
 		for id in FOCUS_LEVELS:
 			var solutions := 0
 			for seed_value in [2, 5, 8, 11, 14, 17]:
-				var state := _scramble(id, seed_value)
+				var state := _scramble(id, seed_value, true)
 				if not state.verified_hint().is_empty():
 					continue
 				var result: Dictionary = state._gesture_solver().solve()

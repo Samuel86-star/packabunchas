@@ -128,7 +128,8 @@ func _check_station(view: SubViewport, boot: Control, spec: Array) -> void:
 	_expect(route.level_count() == spec[3] and route.level_key(1) == spec[2] + ":01"
 		and route.level_state(1) == &"current" and route.level_state(2) == &"locked"
 		and route.level_state(spec[3]) == &"locked_checkpoint", "%s must read its actual catalog and checkpoint" % key)
-	_expect(ambient.is_playing(), "%s visible route must animate" % key)
+	_expect(ambient.is_playing() and route._focus_motion.is_playing() and not route.wechat_has_motion(),
+		"%s visible route plays both tracks at idle pacing" % key)
 	if key == &"bridge":
 		var first: Vector2 = route.level_center(1)
 		var second: Vector2 = route.level_center(2)
@@ -193,6 +194,7 @@ func _check_station(view: SubViewport, boot: Control, spec: Array) -> void:
 	var old_offset: float = route._offset
 	var expected_offset := clampf(old_offset - 66.0, route._min_offset, route._max_offset)
 	HomeTest.mouse(view, start, true)
+	_expect(route.wechat_has_motion(), "%s reduced motion still supports responsive scrolling" % key)
 	var motion := InputEventMouseMotion.new()
 	motion.position = start + Vector2(0, 66)
 	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
@@ -472,6 +474,8 @@ func _check_canceled_press(view: Viewport, route: Control, requested: Array[int]
 		route.focus_current()
 		var start: Vector2 = route.level_center(1)
 		HomeTest.mouse(view, start, true)
+		_expect(route.wechat_has_motion() and not route._focus_motion.is_playing(),
+			"Pressing a badge switches to interaction pacing and pauses its sweep")
 		var end := start
 		if moved:
 			end += Vector2(0, 30)
@@ -487,6 +491,9 @@ func _check_canceled_press(view: Viewport, route: Control, requested: Array[int]
 		view.push_input(canceled, true)
 		_expect(requested.is_empty() and not route._tracking and not route._dragging and route._coast == null
 			and route._pressed_id == 0, "Canceled route press/drag must neither enter nor coast")
+		# Moving the first badge down 30 px clips its action tag at the bottom.
+		_expect(route._focus_motion.is_playing() == (not moved) and route._berth_motion.is_playing()
+			and not route.wechat_has_motion(), "Cancel restores idle lighting and only sweeps a fully visible badge")
 	route.focus_current()
 
 

@@ -71,6 +71,13 @@ func _run() -> void:
 				"The settled title clears the full picture")
 			if dimensions.x == 320 and inset == 0:
 				check(result.picture == Rect2(59.5, 93, 201, 268) and result.next == Rect2(31, 468, 258, 44), "Compact result matches the signed painting and primary geometry")
+				board.fit(Rect2(0, 64, 320, 504))
+				var primary: Rect2 = board.target("Return").get_global_rect()
+				for tag in ["Postcard", "Wallpaper"]:
+					var hit: Rect2 = board.target(tag).get_global_rect()
+					check(hit.size.y >= 43.99 and primary.size.y >= 43.99 and hit.end.y < primary.position.y,
+						"Compact safe area separates Continue and " + tag)
+				board.fit(safe)
 			if dimensions.x == 390:
 				check(result.picture == Rect2(39, 137, 312, 416) and result.title == Rect2(58.5, 78, 273, 32), "Standard result matches the signed painting and title geometry")
 			check(board._picture.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS, "Settled full painting uses existing mipmaps for clean downsampling")
@@ -85,12 +92,24 @@ func _run() -> void:
 			check(preview != null and preview.resource_path.ends_with("j08.png"), "Preview uses J08's shipped painting")
 			if dimensions.x == 320 and inset == 0:
 				await create_timer(.4).timeout
-				var settled: float = board.result_idle
-				check(board.result_reveal(true) == 1 and not board.is_processing(),
-					"Natural result playback settles without a manually advanced clock")
-				await create_timer(4.5).timeout
-				check(board.result_idle == settled and board.result_arrow_offset() == 0 and board.result_sheen() == 0,
-					"The settled result stays still past both decorative animation thresholds")
+				check(board.result_reveal(true) == 1 and board.return_glint_active()
+						and board._return_glint.visible and not board.wechat_has_motion(),
+					"Continue uses the quiet rim after the natural reveal")
+				var settled: float = board.result_elapsed
+				var rim: float = board._glint_elapsed
+				await create_timer(board.EdgeGlint.PERIOD + .1).timeout
+				check(board.result_elapsed == settled and board._glint_elapsed >= rim + board.EdgeGlint.PERIOD,
+					"Only the rim advances after a full loop")
+				board.hide()
+				check(not board.return_glint_active() and not board.is_processing(), "Hidden result sleeps")
+				board.show()
+				check(board.return_glint_active() and board.is_processing(), "Visible result resumes its rim")
+				var center: Vector2 = board.target("Return").get_global_rect().get_center()
+				InputFixture.mouse(view, center, true)
+				check(not board.return_glint_active() and not board._return_glint.visible, "Holding Continue suspends its rim")
+				InputFixture.mouse(view, Vector2.ZERO, false)
+				check(board.return_glint_active() and board.is_processing() and events.is_empty(),
+					"Releasing outside resumes the sweep without continuing")
 			# Sample the curves independently of natural playback.
 			board.result_elapsed = .08
 			check(board.result_reveal() == 0, "Paper tags begin after 80 ms")
@@ -99,27 +118,24 @@ func _run() -> void:
 			board.result_elapsed = .28
 			check(board.result_reveal(true) == 1 and board.result_offset(true) == 0, "All actions settle by 280 ms")
 			board._process(0.0)
-			check(not board.is_processing(), "Settled result stops its process after the short reveal")
-			board.result_idle = 1.5
-			check(board.result_arrow_offset() == 0, "Arrow rests for 1.5 seconds")
-			board.result_idle = 2.9
-			check(is_equal_approx(board.result_arrow_offset(), 2.0), "Cubic arrow reaches 2 pixels to the right at the half-cycle")
-			for sample in 29:
-				board.result_idle = 1.5 + sample * .1
-				check(board.result_arrow_offset() >= 0 and board.result_arrow_offset() <= 2.0, "Cubic arrow never travels left of rest")
-			board.result_idle = 4.5 + .259
-			check(board.result_sheen() > 0 and board.result_sheen() < 1, "Subtle sweep remains active just before 260 ms")
-			board.result_idle = 4.5 + .261
-			check(board.result_sheen() < 0, "Sweep finishes within 280 ms")
+			check(board.return_glint_active() and board._return_glint.visible, "Settled continue shows a rim")
 			board.set_reduced_motion(true)
 			board.result_elapsed = .08
-			check(board.result_reveal() == 1 and board.result_offset() == 0 and board.result_arrow_offset() == 0 and board.result_sheen() == 0, "Reduced motion is an 80 ms static reveal without travel or sheen")
+			board._process(0.0)
+			check(board.result_reveal() == 1 and board.result_offset() == 0 and not board._return_glint.visible
+					and not board.is_processing(), "Reduced motion settles without sweep or travel")
 			board.set_reduced_motion(false)
 			check(not board.target("Reference").visible and not board.target("ToolReference").visible,
 				"Settled results do not retain edit-only reference affordances")
 			check(result.wallpaper.size.x < result.next.size.x * .5 and result.postcard.size.x < result.next.size.x * .5,
 				"Export actions remain secondary to the single continue action")
-			var keys := ["Wallpaper", "Postcard", "Return", "RouteReturn"]
+			check(not board._targets.has("RouteReturn") and not result.has("exit"),
+				"The duplicate footer leaves no hit target or layout slot")
+			var back_hit: Rect2 = view.get_stretch_transform() * board.target("Back").get_global_rect()
+			check(board.target("Back").visible and back_hit.size.x >= 43.9999 and back_hit.size.y >= 43.9999
+					and not back_hit.intersects(view.get_stretch_transform() * board.target("Settings").get_global_rect()),
+				"Shared Back keeps its physical 44px minimum clear of Settings")
+			var keys := ["Wallpaper", "Postcard", "Return"]
 			for i in keys.size():
 				var target: Button = board.target(keys[i])
 				check(target.visible and target.size.y >= 43.9999, "Result target remains visible and at least 44 pixels: %s size=%s visible=%s screen=%s inset=%s" % [keys[i],target.size,target.visible,dimensions,inset])
@@ -147,9 +163,9 @@ func _run() -> void:
 				await _shot(view, "j07-result-%d" % dimensions.x)
 			board.set_album_origin(true)
 			check(board.exit_label() == "返回画册" and board.target("Back").accessibility_name == "返回画册",
-				"Album context updates both exit affordances")
-			_click(view, board.target("RouteReturn"))
-			check(events.back() == "back", "Independent footer emits the real back signal")
+				"Album context names the top-left destination")
+			_click(view, board.target("Back"))
+			check(events.back() == "back", "Top-left Back emits the real back signal")
 			board.request_postcard()
 			check(events.back() == "back", "Exited result cannot export")
 		var j12 := Attempt.new(fixture.path_join("j12-%d.cfg" % dimensions.x), Catalog.data.puzzles.J12, "12")
@@ -179,8 +195,11 @@ func _run() -> void:
 		check(not retry_attempt.save_ok and retry_attempt.completion_receipt().is_empty() and events.is_empty(),
 			"A real atomic-write failure never opens either export route")
 		check(not "已入画册" in board.result_subtitle(), "Write failure never claims a saved album entry")
-		board._return_complete()
-		check(not board._returned and board.return_label() == "继续第8关", "Failed footer save leaves the original continue action available")
+		_click(view, board.target("Back"))
+		check(not board._returned and board.return_label() == "继续第8关", "Failed Back save leaves the original continue action available")
+		await create_timer(.2).timeout
+		check(board.target("Back").visible and board._nav_view.visible and not board._ceremony_nav.visible,
+			"Failed Back save restores visible navigation after the press animation")
 		await _shot(view, "save-failed-result-%d" % dimensions.x)
 		DirAccess.remove_absolute(retry_path + ".tmp")
 		check(retry_attempt.save(), "Repairing the temporary-path fault can durably save the same result")
@@ -192,10 +211,17 @@ func _run() -> void:
 		board.begin(final_attempt)
 		board.fit(Rect2(0, 0, dimensions.x, dimensions.y - 34))
 		board.set_active(true)
+		events.clear()
+		check(board.target("Back").visible and board.target("Back").accessibility_name == "返回航线"
+				and not board.target("Return").visible, "Route-origin J30 has just the top-left Back")
+		_click(view, board.target("Return"))
+		board.target("Return").pressed.emit()
+		check(events.is_empty() and not board._returned, "J30 ignores stale input at the removed exit")
 		board.set_album_origin(true)
 		check(board.next_level() == 0 and board.next_picture().is_empty() and board.next_picture_texture() == null,
 			"J30 does not load an invented next painting")
-		check(board.return_label() == "返回航线" and board.target("RouteReturn").accessibility_name == "返回画册",
+		check(board.target("Return").visible and board.return_label() == "返回航线"
+				and board.target("Back").accessibility_name == "返回画册" and not board.return_glint_active(),
 			"J30 keeps the route ending and a separate album-origin exit")
 		await _shot(view, "j30-result-%d" % dimensions.x)
 		events.clear()
@@ -224,11 +250,11 @@ func _shot(view: SubViewport, label: String) -> void:
 		return
 	for child in view.get_children():
 		if child.has_method("result_layout"):
-			child.result_elapsed = 1.0
-			child.result_idle = 0.0
-			child._redraw()
-	await process_frame
-	await process_frame
+			var deadline := Time.get_ticks_msec() + 3000
+			while child.result_reveal(true) < 1.0 and Time.get_ticks_msec() < deadline:
+				await process_frame
+			check(child.result_reveal(true) == 1 and child.target("Back").visible, "Ready for result capture " + label)
+	await RenderingServer.frame_post_draw
 	RenderingServer.force_draw(false)
 	RenderingServer.force_sync()
 	check(view.get_texture().get_image().save_png(output.path_join(label + ".png")) == OK, "Capture " + label)

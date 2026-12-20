@@ -49,7 +49,8 @@ func _run() -> void:
 				var primary: Button = board._targets.Collect if station == "signal" else board.target("Return")
 				var expected := "返回航线" if number == last else "继续第%d关" % (number+1)
 				check(board.return_label() == expected and primary.accessibility_name == expected,tag+" visible/accessibility label")
-				check(primary.visible and not primary.disabled,tag+" primary is enabled")
+				var single_exit: bool = station == "chart" and number == last
+				check(primary.visible == (not single_exit) and not primary.disabled,tag+" primary only for a distinct action")
 				var back: Button = board._back if station == "signal" else board.target("Back")
 				check(back.visible and not back.disabled,tag+" explicit route exit remains accessible")
 				if not capture.is_empty():
@@ -65,14 +66,16 @@ func _run() -> void:
 					RenderingServer.force_sync()
 					check(view.get_texture().get_image().save_png(capture.path_join(tag+".png")) == OK,tag+" screenshot")
 				var before := continued.size()
-				_tap(view,primary)
-				check(continued.size() == before+1 and returned.is_empty(),tag+" actual primary emits continue only")
-				primary.pressed.emit()
-				check(continued.size() == before+1,tag+" duplicate submission blocked")
-				board.receipt_save_failed()
-				_tap(view,primary)
-				check(continued.size() == before+2 and returned.is_empty(),tag+" rejected continue retries same intent")
-				board.receipt_save_failed()
+				if not single_exit:
+					_tap(view,primary)
+					check(continued.size() == before+1 and returned.is_empty(),tag+" actual primary emits continue only")
+					primary.pressed.emit()
+					check(continued.size() == before+1,tag+" duplicate submission blocked")
+					board.receipt_save_failed()
+					_tap(view,primary)
+					check(continued.size() == before+2 and returned.is_empty(),tag+" rejected continue retries same intent")
+					board.receipt_save_failed()
+				var before_back := continued.size()
 				var painting: Texture2D = board.art.picture if station == "chart" else null
 				_tap(view,back)
 				check(returned.size() == 1,tag+" explicit back emits route return")
@@ -80,9 +83,10 @@ func _run() -> void:
 				check(board.return_label() == "返回航线",tag+" failed explicit return keeps return label")
 				if station == "chart":
 					check(painting != null and board.art.picture == painting,tag+" failed return keeps the painting for retry")
+					check(not primary.visible and back.visible,tag+" rejected Back cannot create a second identical exit")
 					RenderingServer.force_draw(false)
-				_tap(view,primary)
-				check(returned.size() == 2 and continued.size() == before+2,tag+" primary retry preserves return intent")
+				_tap(view,back if station == "chart" else primary)
+				check(returned.size() == 2 and continued.size() == before_back,tag+" retry preserves return intent")
 				returned.clear()
 			view.queue_free()
 			await process_frame

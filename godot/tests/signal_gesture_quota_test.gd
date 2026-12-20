@@ -35,7 +35,15 @@ func _run() -> void:
 		_finish()
 		return
 	_ladders()
+	_entry_shares()
+	_legacy_short_ending()
 	_replay_is_read_only()
+	_session_credits()
+	_known_without_order()
+	_legacy_known_steps()
+	_preview_rebind()
+	_unconfirmed_credit()
+	_legacy_authorization()
 	_partial_rotation_replay()
 	_opening_pairs()
 	_refusal_retry_and_ownership()
@@ -83,7 +91,7 @@ func _ladders() -> void:
 			check(a.gesture.total_used == index + 1 and a.assistance == "assisted", "S%02d counts one assisted grant" % id)
 			check(a.gesture_status().state == "replay", "S%02d replay takes priority" % id)
 			check(a._apply_gesture_action(grant.get("action", {})), "S%02d player executes granted merged action" % id)
-		check(a.gesture_status().state == "exhausted", "S%02d reaches its cap" % id)
+		check(a.gesture_status().state == ("share" if cap == 1 else "exhausted"), "S%02d share ignores the old cap" % id)
 		var remaining_steps := 0
 		while not a.inspect().ok and remaining_steps < 20:
 			var continuation: Dictionary = a._gesture_solver().solve()
@@ -131,6 +139,218 @@ func _partial_rotation_replay() -> void:
 		check(a.gesture_write_count == writes and FileAccess.get_file_as_bytes(a._path) == bytes, "Partial replay is zero-write")
 	check(a.act({"type": "rotate", "id": "G"}), "Player reaches target orientation")
 	check(a.gesture_status().state == "share", "Target orientation completes the authorized step")
+
+
+func _session_credits() -> void:
+	var a = fresh(2, "session-credit")
+	var first := _authorize(a, "free")
+	check(a._apply_gesture_action(first.action) and a.act({"type": "pan", "dx": 4, "dy": -3}),
+		"Claim fixture has a real play position and non-default camera")
+	var order: Dictionary = a.confirm_gesture("share")
+	var id: String = order.request_id
+	var stored: Dictionary = a._disk_file.get_value(Attempt.SECTION, "attempt")
+	var ledger: Dictionary = a._disk_file.get_value(Attempt.SECTION, "gesture")
+	check(stored.state == a._initial() and stored.history.is_empty() and ledger.authorization.is_empty()
+		and not ledger.pending.has("before") and ledger.pending.id == id,
+		"Waiting requests preserve the order without a board or authorization geometry")
+	var waiting = Attempt.new(a._path, a.level)
+	check(waiting.save_ok and waiting.gesture_status().phase == "waiting" and waiting.state == waiting._initial()
+		and waiting.history.is_empty(), "A pending share survives cold entry without the old play position")
+	check(waiting.resolve_gesture_request(id, "share_return", true).phase == "earned",
+		"The original receipt can still be earned")
+	_revisit_first(waiting, first, id, 1)
+	var claim: Dictionary = waiting.claim_gesture()
+	check(claim.get("request_id") == id and waiting.gesture.total_used == 2 and claim.get("action", {}).get("type") == "place"
+		and claim.action.id == "F" and waiting.gesture.pending.is_empty(), "Claim original share once for placing F")
+	var bytes := FileAccess.get_file_as_bytes(a._path)
+	var cold = Attempt.new(a._path, a.level)
+	check(cold.gesture_status().phase == "earned" and cold.gesture_status().request_id == id
+		and cold.gesture.pending.counted and cold.assisted, "Interrupted first frame restores a paid credit, not a replay")
+	check(cold.claim_gesture(false).get("reason") == "layout" and FileAccess.get_file_as_bytes(a._path) == bytes,
+		"An unavailable layout cannot retire the credit")
+	_revisit_first(cold, first, id, 2)
+	var retry: Dictionary = cold.claim_gesture()
+	check(retry.get("request_id") == id and retry.get("action") == claim.get("action") and cold.gesture.total_used == 2
+		and cold.gesture_mark_presented(id), "Rechecking a paid credit never charges twice")
+	var shown = Attempt.new(a._path, a.level)
+	check(shown.gesture.total_used == 2 and shown.gesture.share_used == 1 and shown.gesture.pending.is_empty()
+		and shown.gesture.authorization.is_empty(), "No live authorization survives a session")
+	shown.video_hints_enabled = true
+	var free: Dictionary = shown.request_gesture()
+	check(free.get("request_id") == first.request_id and shown._apply_gesture_action(free.get("action", {})), "Revisit first step")
+	var prior_share: Dictionary = shown.confirm_gesture("video")
+	check(prior_share.get("request_id") == id and prior_share.get("action") == claim.get("action")
+		and shown.gesture.total_used == 2 and shown.gesture.pending.is_empty(), "Previously presented share avoids launching video")
+
+
+func _revisit_first(a, first: Dictionary, id: String, used: int) -> void:
+	var bytes := FileAccess.get_file_as_bytes(a._path)
+	var step: Dictionary = a.request_gesture()
+	check(step.get("request_id") == first.request_id and step.get("action") == first.action
+		and first.action.type == "rotate" and first.action.id == "F" and a.gesture_status().total_used == used
+		and a.gesture.pending.get("id") == id and a.gesture.pending.get("phase") == "earned"
+		and a.gesture.authorization.get("presented") == true and FileAccess.get_file_as_bytes(a._path) == bytes,
+		"Revisiting rotation F never spends or retires a different order")
+	check(a._apply_gesture_action(step.get("action", {})), "The player performs the already known rotation")
+
+
+func _known_without_order() -> void:
+	var a = fresh(2, "known-no-order")
+	var first := _authorize(a, "free")
+	var bytes := FileAccess.get_file_as_bytes(a._path)
+	for direct in [false, true]:
+		var cold = Attempt.new(a._path, a.level)
+		cold.share_hints_enabled = true
+		var revisit: Dictionary = cold.confirm_gesture("share") if direct else cold.request_gesture()
+		check(revisit.get("action") == first.action and revisit.get("request_id") == first.request_id
+			and cold.gesture.pending.is_empty() and cold.gesture.total_used == 1 and cold.gesture.authorization.get("presented") == true
+			and FileAccess.get_file_as_bytes(a._path) == bytes, "Reopen known rotation without a second share or new order")
+	var ledger: Dictionary = a._disk_file.get_value(Attempt.SECTION, "gesture")
+	ledger.grants[ledger.grants.keys()[0]].channel = "video"
+	a._disk_file.set_value(Attempt.SECTION, "gesture", ledger)
+	a._disk_file.save(a._path)
+	bytes = FileAccess.get_file_as_bytes(a._path)
+	var invalid = Attempt.new(a._path, a.level)
+	check(not invalid.save_ok and not invalid.mark_assisted() and FileAccess.get_file_as_bytes(a._path) == bytes,
+		"An uncharged video cannot be forged into an already presented grant")
+
+
+func _legacy_known_steps() -> void:
+	for version in [1, 2]:
+		var a = fresh(2, "legacy-known-%d" % version)
+		var first := _authorize(a, "free")
+		check(a._apply_gesture_action(first.action), "Legacy S02 rotates F")
+		var id: String = a.confirm_gesture("share").request_id
+		check(a.resolve_gesture_request(id, "share_return", true).phase == "earned", "Legacy share is earned")
+		var ledger: Dictionary = a._disk_file.get_value(Attempt.SECTION, "gesture")
+		ledger.version = version
+		if version == 1:
+			ledger = a.gesture.duplicate(true)
+			ledger.version = 1
+			ledger.pending.before = a.state
+			var record: Dictionary = a._disk_file.get_value(Attempt.SECTION, "attempt")
+			record.state = a.state
+			record.history = a.history
+			a._disk_file.set_value(Attempt.SECTION, "attempt", record)
+		ledger.erase("grants")
+		a._disk_file.set_value(Attempt.SECTION, "gesture", ledger)
+		a._disk_file.save(a._path)
+		var bytes := FileAccess.get_file_as_bytes(a._path)
+		var cold = Attempt.new(a._path, a.level)
+		var known: Dictionary = cold.request_gesture()
+		check(cold.save_ok and cold.gesture.total_used == 1 and known.get("action") == first.action
+			and (version == 2 or known.get("request_id") == first.request_id) and cold.gesture.pending.get("id") == id
+			and FileAccess.get_file_as_bytes(a._path) == bytes, "v%d evidence protects the separate share credit" % version)
+		check(cold._apply_gesture_action(first.action), "Player repeats the old free step")
+		var claim: Dictionary = cold.request_gesture()
+		check(claim.get("request_id") == id and claim.get("action", {}).get("type") == "place"
+			and claim.action.id == "F" and cold.gesture.total_used == 2, "v%d spends the original credit on placing F" % version)
+
+
+func _preview_rebind() -> void:
+	var prior = ProjectSettings.get_setting("playtest/three_free_hints", false)
+	ProjectSettings.set_setting("playtest/three_free_hints", true)
+	for mode in ["cold", "live", "old"]:
+		var a = fresh(2, "preview-rebind-" + mode)
+		var turn: Dictionary = a.gesture_preflight().action
+		check(turn.type == "rotate" and turn.id == "F" and a._apply_gesture_action(turn), mode + " manually rotates F")
+		var grant: Dictionary = a.request_gesture()
+		check(grant.action.type == "place" and grant.action.id == "F" and not a.gesture.authorization.presented,
+			mode + " interrupts the placement before the first frame")
+		if mode == "live":
+			check(a.undo(), "Undo the manual turn while the grant is still live")
+		else:
+			if mode == "old":
+				var ledger: Dictionary = a._disk_file.get_value(Attempt.SECTION, "gesture")
+				ledger.pending.erase("preview_key")
+				a._disk_file.set_value(Attempt.SECTION, "gesture", ledger)
+				a._disk_file.save(a._path)
+			a = Attempt.new(a._path, a.level)
+		var bytes := FileAccess.get_file_as_bytes(a._path)
+		var before: Dictionary = a.gesture.duplicate(true)
+		DirAccess.make_dir_absolute(a._path + ".tmp")
+		check(a.request_gesture().get("reason") == "save_failed" and a.gesture == before
+			and FileAccess.get_file_as_bytes(a._path) == bytes, mode + " failed rebind restores the original charge")
+		DirAccess.remove_absolute(a._path + ".tmp")
+		var rotated: Dictionary = a.request_gesture()
+		check(rotated.get("request_id") == grant.request_id and rotated.get("action") == turn
+			and a.gesture_status().total_used == 1 and a.gesture_mark_presented(grant.request_id)
+			and a._apply_gesture_action(turn), mode + " reuses the charged order for the opening rotation")
+		var place: Dictionary = a.request_gesture()
+		check(place.get("action") == grant.action and not str(place.get("request_id", "")).is_empty()
+			and place.request_id != grant.request_id and a.gesture_status().total_used == 2,
+			mode + " the unseen placement is a new second gesture")
+		check(a.gesture_mark_presented(place.request_id) and a._apply_gesture_action(place.action), mode + " execute F placement")
+		var third: Dictionary = a.request_gesture()
+		check(third.action.type == "place" and third.action.id == "G" and a.gesture_mark_presented(third.request_id)
+			and a._apply_gesture_action(third.action) and a.gesture_status().total_used == 3
+			and a.request_gesture().get("reason") == "exhausted", mode + " permits placing G but blocks a fourth reveal")
+		var cold = Attempt.new(a._path, a.level)
+		check(cold.save_ok and cold.gesture_status().total_used == 3, mode + " the three-step cap survives another cold opening")
+	var extra = fresh(2, "preview-extra")
+	var first := _authorize(extra, "free")
+	check(extra._apply_gesture_action(first.action) and extra._apply_gesture_action(extra.gesture_preflight().action),
+		"Player handles F placement independently before requesting G")
+	var second: Dictionary = extra.request_gesture()
+	var resumed = Attempt.new(extra._path, extra.level)
+	_revisit_first(resumed, first, second.request_id, 2)
+	var replacement: Dictionary = resumed.request_gesture()
+	check(second.action.id == "G" and replacement.action.id == "F" and replacement.request_id == second.request_id
+		and resumed.gesture_status().total_used == 2 and resumed.gesture_mark_presented(second.request_id)
+		and resumed._apply_gesture_action(replacement.action), "An extra slot stays charged when rebound past the known opening")
+	var last: Dictionary = resumed.request_gesture()
+	check(last.action == second.action and last.request_id != second.request_id and resumed.gesture_status().total_used == 3,
+		"The never-shown G placement now costs the third slot")
+	ProjectSettings.set_setting("playtest/three_free_hints", prior)
+
+
+func _unconfirmed_credit() -> void:
+	var a = fresh(2, "unconfirmed-credit")
+	var first := _authorize(a, "free")
+	check(a._apply_gesture_action(first.action), "Advance to sharing before a failed receipt write")
+	var id: String = a.confirm_gesture("share").request_id
+	var bytes := FileAccess.get_file_as_bytes(a._path)
+	DirAccess.make_dir_absolute(a._path + ".tmp")
+	var failed: Dictionary = a.resolve_gesture_request(id, "share_return")
+	check(failed.get("reason") == "save_failed" and a.discard_session() and a.state == a._initial()
+		and a.gesture_status().phase == "earned" and a.gesture_status().request_id == id
+		and FileAccess.get_file_as_bytes(a._path) == bytes, "Leaving keeps an in-memory earned order when no host receipt is available")
+	DirAccess.remove_absolute(a._path + ".tmp")
+	_revisit_first(a, first, id, 1)
+	check(a.claim_gesture().get("request_id") == id and a.gesture.total_used == 2,
+		"Retry claims the unconfirmed order once on the fresh opening")
+
+
+func _legacy_authorization() -> void:
+	var a = fresh(2, "legacy-auth")
+	check(a.act(a._native_action(a.level.hintActions[0])), "Advance before the legacy hint")
+	var grant: Dictionary = a.request_gesture()
+	var file := ConfigFile.new()
+	file.load(a._path)
+	var saved: Dictionary = file.get_value(Attempt.SECTION, "attempt")
+	saved.state = a.state
+	saved.history = a.history
+	file.set_value(Attempt.SECTION, "attempt", saved)
+	var ledger: Dictionary = a.gesture.duplicate(true)
+	ledger.version = 1
+	file.set_value(Attempt.SECTION, "gesture", ledger)
+	file.save(a._path)
+	var bytes := FileAccess.get_file_as_bytes(a._path)
+	var restored = Attempt.new(a._path, a.level)
+	check(restored.save_ok and restored.state == restored._initial() and restored.history.is_empty()
+		and restored.gesture_status().request_id == grant.request_id and restored.gesture_status().phase == "earned"
+		and restored.gesture.pending.counted and FileAccess.get_file_as_bytes(a._path) == bytes,
+		"Validate an unshown v1 authorization and keep its paid order without resuming or rewriting")
+	var claim: Dictionary = restored.claim_gesture()
+	check(claim.get("request_id") == grant.request_id and claim.get("action") == restored.gesture_preflight().action
+		and restored.gesture.total_used == 1, "A legacy grant gets the new opening step on its original charge")
+	ledger.authorization.after.camera.x = "broken"
+	file.set_value(Attempt.SECTION, "gesture", ledger)
+	file.save(a._path)
+	bytes = FileAccess.get_file_as_bytes(a._path)
+	var damaged = Attempt.new(a._path, a.level)
+	check(not damaged.save_ok and not damaged.mark_assisted() and FileAccess.get_file_as_bytes(a._path) == bytes,
+		"Invalid v1 authorization evidence remains protected even though its geometry would be discarded")
 
 
 func _opening_pairs() -> void:
@@ -181,7 +401,7 @@ func _refusal_retry_and_ownership() -> void:
 	DirAccess.remove_absolute(a._path + ".tmp")
 	check(_authorize(a, "free").get("state") == "authorized", "Explicit retry succeeds")
 	var stale = Attempt.new(a._path, a.level)
-	check(a.act({"type": "pan", "dx": 1, "dy": 0}), "Advance current instance")
+	check(a.act({"type": "pan", "dx": 1, "dy": 0}) and a.mark_assisted(), "Advance current instance with a confirmed write")
 	var bytes := FileAccess.get_file_as_bytes(a._path)
 	check(stale.request_gesture().get("reason") == "ownership", "Stale instance cannot reveal or launch")
 	check(FileAccess.get_file_as_bytes(a._path) == bytes, "Stale instance preserves newer bytes")
@@ -190,6 +410,7 @@ func _refusal_retry_and_ownership() -> void:
 func _legacy_and_corruption() -> void:
 	var a = fresh(3, "legacy")
 	a.act({"type": "pan", "dx": 1, "dy": 0})
+	check(a.mark_assisted(), "Seed the legacy assistance envelope")
 	var file := ConfigFile.new()
 	file.load(a._path)
 	var record: Dictionary = file.get_value(Attempt.SECTION, "attempt")
@@ -209,7 +430,7 @@ func _legacy_and_corruption() -> void:
 	check(migrated.gesture_status().free_remaining == 0, "Legacy preview reveals migrate into the three-free allowance")
 	ProjectSettings.set_setting("playtest/three_free_hints", prior)
 	var corrupt = fresh(2, "corrupt")
-	corrupt.act({"type": "pan", "dx": 1, "dy": 0})
+	check(corrupt.mark_assisted(), "Seed the quota envelope before corrupting it")
 	file.load(corrupt._path)
 	var ledger: Dictionary = file.get_value(Attempt.SECTION, "gesture")
 	ledger.total_used = -1
@@ -218,3 +439,95 @@ func _legacy_and_corruption() -> void:
 	bytes = FileAccess.get_file_as_bytes(corrupt._path)
 	check(Attempt.new(corrupt._path, corrupt.level).request_gesture().get("reason") == "ownership", "Corrupt quota blocks reveal")
 	check(FileAccess.get_file_as_bytes(corrupt._path) == bytes, "Corrupt quota preserves original bytes")
+
+
+func _entry_shares() -> void:
+	var a = fresh(2, "entry")
+	a.video_hints_enabled = false
+	var grants := [_authorize(a, "free")]
+	var ids := {}
+	for visit in 4:
+		for known in grants:
+			var prior: int = a.gesture.total_used
+			var replay: Dictionary = a.request_gesture()
+			check(replay.get("request_id") == known.request_id and a.gesture.total_used == prior,
+				"Revisit existing grants without spending the current entry's share")
+			check(a._apply_gesture_action(known.action), "Play the known step manually")
+		var order: Dictionary = a.confirm_gesture("share")
+		if order.get("state") != "waiting":
+			check(false, "Visit %d may share once despite historical charges: %s" % [visit, order])
+			return
+		var id: String = order.request_id
+		check(not ids.has(id) and a.confirm_gesture("share").request_id == id, "One unique request per visit even on repeated taps")
+		ids[id] = true
+		var waiting = Attempt.new(a._path, a.level)
+		check(waiting.save_ok and waiting.gesture.pending.get("id") == id, "An uncharged order survives above the old cap")
+		check(a.resolve_gesture_request(id, "share_return").phase == "earned", "One receipt banks an order")
+		if visit == 1:
+			a.restart()
+			for known in grants:
+				check(a._apply_gesture_action(known.action), "Reach the prior claim position after restart")
+		var grant: Dictionary = a.claim_gesture()
+		check(grant.get("state") == "authorized" and grant.get("request_id") == id, "Spend exactly the banked order")
+		if not grant.has("action"):
+			return
+		check(a.gesture_mark_presented(id) and a._apply_gesture_action(grant.action), "Present before the player takes the next action")
+		grants.append(grant)
+		check(a.gesture_status().state == "exhausted" and a.gesture.share_used == visit + 1 and a.gesture.free_used == 1,
+			"One share only during this entry and one free hint for the entire level")
+		a.restart()
+		check(a.gesture_status().state == "exhausted" and a.confirm_gesture("share").get("reason") == "channel",
+			"Restart and replay cannot reopen a share")
+		if visit == 0:
+			a.discard_session()
+		else:
+			a = Attempt.new(a._path, a.level)
+			a.share_hints_enabled = true
+			a.video_hints_enabled = false
+		check(a.save_ok and a.gesture_status().state == "share" and a.gesture_status().free_remaining == 0,
+			"Leaving and returning unlocks one new share with no free refill")
+	var file := ConfigFile.new()
+	file.load(a._path)
+	var ledger: Dictionary = file.get_value(Attempt.SECTION, "gesture")
+	check(ledger.version == 3 and ledger.total_used == 5 and ledger.grants.size() == 5, "All five receipts survive the old three-step cap")
+	for damage in ["legacy", "serial", "channel", "duplicate"]:
+		var bad := ledger.duplicate(true)
+		match damage:
+			"legacy": bad.version = 2
+			"serial": bad.serial -= 1
+			"channel":
+				for grant in bad.grants.values():
+					grant.channel = "free"
+			"duplicate": bad.pending = {"id": grants.back().request_id, "phase": "earned", "channel": "share", "counted": true}
+		file.set_value(Attempt.SECTION, "gesture", bad)
+		file.save(a._path)
+		var bytes := FileAccess.get_file_as_bytes(a._path)
+		var broken = Attempt.new(a._path, a.level)
+		check(not broken.save_ok and broken.request_gesture().get("reason") == "ownership"
+			and FileAccess.get_file_as_bytes(a._path) == bytes, "Preserve invalid ledger bytes: " + damage)
+
+
+func _legacy_short_ending() -> void:
+	var a = fresh(1, "legacy-ending")
+	var first := _authorize(a, "free")
+	var file := ConfigFile.new()
+	file.load(a._path)
+	var ledger: Dictionary = file.get_value(Attempt.SECTION, "gesture")
+	ledger.version = 2
+	check(ledger.total_used == ledger.limit and file.save(a._path) == OK, "Seed a valid exhausted v2 ledger")
+	var bytes := FileAccess.get_file_as_bytes(a._path)
+	a = Attempt.new(a._path, a.level)
+	a.share_hints_enabled = true
+	check(a.save_ok and a.gesture_status().free_remaining == 0 and a._apply_gesture_action(first.action)
+		and FileAccess.get_file_as_bytes(a._path) == bytes, "Read v2 without rewriting or refilling the free hint")
+	var ready: Dictionary = a.gesture_preflight()
+	check(ready.ok and ready.remaining == 2, "Penultimate step is eligible even on a short route")
+	var share := _authorize(a, "share")
+	check(share.get("action") == ready.action and a.gesture.share_used == 1 and a.gesture.total_used == 2,
+		"Share authorizes the penultimate step beyond the v2 cap")
+	a = Attempt.new(a._path, a.level)
+	a.share_hints_enabled = true
+	check(a.save_ok and a._apply_gesture_action(first.action) and a._apply_gesture_action(ready.action), "Reopen the new ledger and play to the last step")
+	bytes = FileAccess.get_file_as_bytes(a._path)
+	check(a.confirm_gesture("share").get("reason") == "finish" and a.gesture.pending.is_empty()
+		and FileAccess.get_file_as_bytes(a._path) == bytes, "Last step never launches a new share or writes an order")

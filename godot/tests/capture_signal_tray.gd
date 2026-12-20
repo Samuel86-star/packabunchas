@@ -29,12 +29,10 @@ func _run() -> void:
 		board.fit(safe)
 		board.set_active(true)
 		board.set_reduced_motion(true)
-		var step: Dictionary = board._tutorial_action()
-		var target := Rect2(board._origin() + board._pose_point(step) * board._cell(), Vector2(2, 3) * board._cell())
-		if not board._tutorial_target() or not board._paper_window.get_rect().grow(-5).encloses(target) or not board.attempt.history.is_empty():
-			failures.append("First teaching remains active with full E destination and no synthetic move")
+		if not board._onboarding.eligible or not board._paper_window.get_rect().encloses(board.paper_rect("C")) or not board.attempt.history.is_empty():
+			failures.append("S01 observation remains active with C visible and no synthetic move")
 		await _shot(view, board, size.x, "s01-first-teaching")
-		board._dismiss_hint()
+		board._onboarding.retire(board)
 		board._camera = Vector2.ZERO
 		board._persist_camera()
 		board._refresh()
@@ -62,7 +60,7 @@ func _run() -> void:
 		multi.state.poses.clear()
 		board.begin(multi)
 		board.fit(safe)
-		board._dismiss_hint()
+		board._onboarding.retire(board)
 		for stop in board.page_count:
 			board.page = stop
 			board._refresh()

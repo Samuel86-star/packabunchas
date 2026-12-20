@@ -35,7 +35,8 @@ func _run() -> void:
 	check(_nav.has_method(&"visual_rect"), "Shared navigation exposes the actual painted visual rectangle")
 	for with_capsule in [false, true]:
 		capsule_enabled = with_capsule
-		for viewport_size: Vector2i in SIZES:
+		var screens := SIZES + [Vector2i(744, 1133), Vector2i(460, 672), Vector2i(717, 781), Vector2i(940, 665)] if with_capsule else SIZES
+		for viewport_size: Vector2i in screens:
 			dimensions = viewport_size
 			condition = "%s-%dx%d" % ["capsule" if capsule_enabled else "native", dimensions.x, dimensions.y]
 			await _verify_condition()
@@ -54,7 +55,7 @@ func _run() -> void:
 	for failure in failures:
 		printerr("FAIL: ", failure)
 	if failures.is_empty():
-		print("PASS: Home, five routes, five editors, chart result, Signal letter, album and preview match Packing route at 320/390 with and without capsule")
+		print("PASS: Home, five routes and editors, chart result, Signal letter, album and preview navigation on phones, tablet and foldables")
 	quit(int(not failures.is_empty()))
 
 
@@ -72,17 +73,21 @@ func _verify_condition() -> void:
 	await process_frame
 	await process_frame
 	for station: StringName in STATIONS:
+		_focus_synthetic_input()
 		var route := await enter_station(current_boot, str(station))
 		if route == null or not route.visible:
 			check(false, str(station) + " route opens")
 			break
 		var route_targets: Array = [route._back, route._menu]
 		route.fit(_host_safe(), current_boot._route_unit(_host_safe()))
+		check(route.level_center(1).y + 50 * route._unit <= _host_safe().end.y,
+			condition + " " + str(station) + " departure tag stays on screen after the safe inset changes")
 		_measure(str(station) + "-route", route_targets, Rect2(), route, station == &"packing")
 		if station == &"packing":
 			_fit_home()
 			_measure("home", [current_boot._home._settings_hit], Rect2(), current_boot._home)
 		await _capture(str(station) + "-route")
+		_focus_synthetic_input()
 		route.level_requested.emit(1)
 		await process_frame
 		var board := current_boot.get_node_or_null(BOARD_NODES[station]) as Control
@@ -97,7 +102,16 @@ func _verify_condition() -> void:
 		var goal := _board_goal(board, false)
 		_measure(str(station) + "-edit", targets, goal, board)
 		_check_cache(board, station, false, targets)
+		if dimensions not in SIZES and station in [&"bridge", &"convoy"]:
+			var background: Transform2D = board._background.get_global_transform()
+			var painted := background * Rect2(Vector2.ZERO, board.layout.view)
+			check(painted.grow(0.01).encloses(Rect2(Vector2.ZERO, dimensions)),
+				str(station) + " workshop fills the tablet behind the centered board")
+			check(is_equal_approx(background.get_scale().x, background.get_scale().y), "Workshop keeps its aspect ratio")
+			if station == &"convoy":
+				check(board._effects.get_global_transform().is_equal_approx(background), "Water and lamps stay registered")
 		await _capture(str(station) + "-edit")
+		_focus_synthetic_input()
 		if station == &"signal":
 			complete(board, "signal", 1, false)
 			check(board._reading == &"letter", "Signal reduced-motion completion reaches the real letter state")
@@ -112,9 +126,10 @@ func _verify_condition() -> void:
 			_check_cache(board, station, true, targets)
 			await _capture("chart-result")
 		if board.visible:
+			_focus_synthetic_input()
 			_back_to_route(board, station)
 		await until(func(): return is_instance_valid(route) and route.visible)
-		check(route.visible, str(station) + " returns to its route")
+		check(route.visible, condition + " " + str(station) + " returns to its route")
 		if station == &"chart" and route.visible:
 			route.get_node("ChartAlbumEntry").pressed.emit()
 			await process_frame
@@ -125,6 +140,7 @@ func _verify_condition() -> void:
 				var album_targets: Array = [album.target("Back"), album.target("Settings")]
 				_measure("chart-album", album_targets, album._title_box, album)
 				_check_cache(album, station, false, album_targets)
+				check(await until(func(): return album._texture_queue.is_empty()), "Visible album pictures finish loading")
 				await _capture("chart-album")
 				album.show_preview(1)
 				album.fit(_host_safe())
@@ -132,9 +148,13 @@ func _verify_condition() -> void:
 				_measure("chart-wallpaper", album_targets, album._title_box, album)
 				_check_cache(album, station, true, album_targets)
 				await _capture("chart-wallpaper")
-				album.target("PreviewReturn").pressed.emit()
-				album.target("AlbumReturn").pressed.emit()
+				_focus_synthetic_input()
+				album.target("Back").pressed.emit()
+				check(album.visible and album.page == &"album", "Preview Back restores the album")
+				album.target("Back").pressed.emit()
+				check(route.visible and not album.visible, "Album Back restores the route")
 				await process_frame
+		_focus_synthetic_input()
 		current_boot._leave_active_route()
 		await until(func(): return current_boot._route_transition == null and current_boot.phase_name() == "home")
 		check(current_boot.phase_name() == "home", str(station) + " route returns Home")
@@ -145,6 +165,14 @@ func _verify_condition() -> void:
 	current_boot = null
 	await process_frame
 	await process_frame
+
+
+func _focus_synthetic_input() -> void:
+	# The desktop may lose focus between captures. Model a foreground tap,
+	# as in signal_board_test, without changing the game's pause behavior.
+	if not current_boot._focused:
+		print("Restoring focus before simulated input: ", condition)
+		current_boot.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
 
 
 func _host_safe() -> Rect2:
@@ -188,11 +216,17 @@ func _complete_chart(board: Control) -> void:
 	var attempt = board.attempt
 	while not attempt.completed:
 		var id: String = attempt.page_pieces()[0]
-		check(attempt.select(id), "Chart selects a real unsolved piece")
+		# A lost window focus suspends the board. Do not spin on an unchanged page.
+		if not attempt.select(id):
+			check(false, "Chart cannot select %s (obscured=%s)" % [id, attempt.obscured])
+			return
 		for turn in posmod(-int(attempt.turns[id]), 4):
 			check(attempt.rotate(), "Chart rotates toward the authored placement")
 		var piece: Dictionary = attempt.piece(id)
-		check(attempt.release_piece(id, piece.row, piece.col).ok, "Chart accepts the authored solution")
+		var result: Dictionary = attempt.release_piece(id, piece.row, piece.col)
+		if not result.ok:
+			check(false, "Chart rejects %s at its authored position: %s" % [id, result.reason])
+			return
 	board.progress_changed.emit()
 	board.motion.begin("A")
 	board.motion.settle()
@@ -287,12 +321,23 @@ func _check_cache(page: Control, station: StringName, result: bool, targets: Arr
 
 
 func _capture(label: String) -> void:
-	if capture_dir.is_empty() or DisplayServer.get_name() == "headless":
+	var verify_icons := label in ["chart-edit", "chart-result", "convoy-edit"]
+	if (capture_dir.is_empty() and not verify_icons) or DisplayServer.get_name() == "headless":
 		return
 	await process_frame
 	await process_frame
 	RenderingServer.force_draw(false)
 	RenderingServer.force_sync()
+	if verify_icons:
+		var board: Control = current_boot._convoy_board if label == "convoy-edit" else current_boot._chart_board
+		var cache: Rect2 = board._nav_bake_rect if label == "convoy-edit" else board._cache_rects.nav
+		var icons: Image = board._nav_vp.get_texture().get_image()
+		for key in ["Back", "Settings"]:
+			var center := _visual_rect(board.target(key)).get_center()
+			var pixel := Vector2i((center - cache.position) / cache.size * Vector2(icons.get_size()))
+			check(icons.get_pixelv(pixel).a > 0.5, "%s %s paints %s inside its navigation texture" % [condition, label, key])
+	if capture_dir.is_empty():
+		return
 	var image := view.get_texture().get_image()
 	check(image != null and image.get_size() == dimensions, label + " captures at the real viewport size")
 	if image == null:

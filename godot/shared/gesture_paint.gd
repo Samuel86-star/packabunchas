@@ -7,6 +7,11 @@ signal finished
 
 const CanvasText := preload("res://shared/canvas_text.gd")
 const FONT := preload("res://assets/star-journal.ttf")
+## Reserve space after the label on horizontal keys. Packing stacks its lamp
+## above the words and keeps the original lamp-mounted marks.
+const DEFAULT_EMPTY_TEXT := "本局提示已用完"
+const INLINE_OFFSET := Vector2(-8, 5)
+const INLINE_GAP := 5.0
 
 var elapsed := 0.0
 var reduced := false
@@ -53,6 +58,10 @@ func _process(delta: float) -> void:
 
 
 func _draw_hand(tip: Vector2, unit: float, alpha: float, press: float) -> void:
+	draw_hand(self, tip, unit, alpha, press)
+
+
+static func draw_hand(canvas: CanvasItem, tip: Vector2, unit: float, alpha: float, press: float) -> void:
 	var local := PackedVector2Array([
 		Vector2(0, 0), Vector2(2, -1.2), Vector2(4, 0), Vector2(9, 12),
 		Vector2(10, 9.5), Vector2(12, 9), Vector2(15, 13), Vector2(16, 11),
@@ -65,13 +74,13 @@ func _draw_hand(tip: Vector2, unit: float, alpha: float, press: float) -> void:
 	for point in local:
 		points.append(tip + point * unit * (1.0 - 0.055 * press))
 		shadow.append(tip + (point + Vector2(0.6, 1.5)) * unit)
-	draw_colored_polygon(shadow, Color("#4e3524", 0.15 * alpha))
-	draw_colored_polygon(points, Color("#edc79b", alpha))
+	canvas.draw_colored_polygon(shadow, Color("#4e3524", 0.15 * alpha))
+	canvas.draw_colored_polygon(points, Color("#edc79b", alpha))
 	points.append(points[0])
-	draw_polyline(points, Color("#886344", alpha), 1.2 * unit, true)
-	draw_line(tip + Vector2(20.5, 33) * unit, tip + Vector2(25, 28.5) * unit,
+	canvas.draw_polyline(points, Color("#886344", alpha), 1.2 * unit, true)
+	canvas.draw_line(tip + Vector2(20.5, 33) * unit, tip + Vector2(25, 28.5) * unit,
 		Color("#486b5c", alpha), 3.5 * unit, true)
-	draw_line(tip + Vector2(2, 2) * unit, tip + Vector2(3, 5) * unit,
+	canvas.draw_line(tip + Vector2(2, 2) * unit, tip + Vector2(3, 5) * unit,
 		Color("#fff0d2", 0.7 * alpha), 1.1 * unit, true)
 
 
@@ -99,39 +108,62 @@ static func draw_dashes(canvas: CanvasItem, points: PackedVector2Array, color: C
 		canvas.draw_multiline(segments, color, width, true)
 
 
-static func bubble_text(state: String) -> String:
-	return {"replay": "再看一遍", "share": "分享可看", "empty": "本关额度用完"}.get(state, "")
+static func bubble_text(state: String, empty_text := DEFAULT_EMPTY_TEXT) -> String:
+	return {"replay": "再看一遍", "share": "自愿分享", "empty": empty_text}.get(state, "")
 
 
-## Bubble sits inside the existing toolbar's vertical span; only the right
-## edge may overhang its leather. The returned rectangle is the exact paper
-## body, suitable for extending the existing Hint target without a new focus.
-static func bubble_rect(state: String, lamp_center: Vector2, unit: float, right_edge: float) -> Rect2:
-	var copy := bubble_text(state)
+static func bubble_rect(state: String, lamp: Vector2, unit: float, right_edge: float,
+		empty_text := DEFAULT_EMPTY_TEXT) -> Rect2:
+	var copy := bubble_text(state, empty_text)
 	if copy.is_empty():
 		return Rect2()
 	var width := CanvasText.width(FONT, copy, 12 * unit, 2.0) + 12 * unit
-	return Rect2(minf(lamp_center.x + 8 * unit, right_edge - width), lamp_center.y - 16 * unit, width, 20 * unit)
+	return Rect2(minf(lamp.x + 8 * unit, right_edge - width), lamp.y - 16 * unit, width, 20 * unit)
+
+
+## Keep the paper's hit area still while its pointer follows the pressed label.
+static func inline_bubble_rect(state: String, core: Rect2, empty_text := DEFAULT_EMPTY_TEXT) -> Rect2:
+	var copy := bubble_text(state, empty_text)
+	if copy.is_empty():
+		return Rect2()
+	var width := minf(CanvasText.width(FONT, copy, 12, 2.0) + 12, core.size.x)
+	var center := core.get_center() + INLINE_OFFSET
+	return Rect2(minf(center.x + 17, core.end.x - width), center.y - 30, width, 19)
+
+
+static func toolbar_badge_center(lamp: Vector2, unit: float, label := Rect2()) -> Vector2:
+	if label.has_area():
+		return Vector2(label.end.x + 11, label.position.y - 3)
+	return lamp + Vector2(13, -7) * unit
+
+
+static func bubble_tip(lamp: Vector2, box: Rect2, unit: float, label := Rect2()) -> Vector2:
+	if label.has_area():
+		return Vector2(label.end.x + 2, label.position.y + 1)
+	return Vector2(lamp.x + 6 * unit, box.end.y + 5 * unit)
 
 
 static func draw_toolbar_mark(canvas: CanvasItem, state: String, lamp_center: Vector2,
-		bubble: Rect2, unit: float, free_count := 1) -> void:
-	if not bubble_text(state).is_empty() and bubble.has_area():
-		_draw_bubble(canvas, state, lamp_center, bubble, unit)
+		bubble: Rect2, unit: float, free_count := 1, label := Rect2(),
+		empty_text := DEFAULT_EMPTY_TEXT) -> void:
+	var copy := bubble_text(state, empty_text)
+	if not copy.is_empty() and bubble.has_area():
+		_draw_bubble(canvas, copy, state == "empty", bubble_tip(lamp_center, bubble, unit, label), bubble, unit)
 		return
 	if state not in ["free", "video", "claim"]:
 		return
-	var at := lamp_center + Vector2(13, -7) * unit
-	canvas.draw_line(lamp_center + Vector2(3, -8) * unit, at, Color("#b68a4f"), unit, true)
+	var at := toolbar_badge_center(lamp_center, unit, label)
+	if not label.has_area():
+		canvas.draw_line(lamp_center + Vector2(3, -8) * unit, at, Color("#b68a4f"), unit, true)
 	canvas.draw_circle(at + Vector2(0, 1) * unit, 9.5 * unit, Color("#533a2680"), true, -1, true)
 	canvas.draw_circle(at, 9.5 * unit, Color("#e5c17d"), true, -1, true)
 	canvas.draw_arc(at, 9.5 * unit, 0, TAU, 40, Color("#815a30"), unit, true)
 	canvas.draw_arc(at, 7.6 * unit, 0, TAU, 40, Color("#fff0c9"), 0.7 * unit, true)
-	if state == "free":
+	if state == "claim":
+		canvas.draw_circle(at, 7.1 * unit, Color("#234645"), true, -1, true)
+		_draw_centered_copy(canvas, "1", at, 13 * unit, Color("#fff0c9"))
+	elif state == "free":
 		_draw_centered_copy(canvas, str(free_count), at, 13 * unit, Color("#503923"))
-	elif state == "claim":
-		canvas.draw_circle(at, 3.1 * unit, Color("#fff1bb"), true, -1, true)
-		canvas.draw_arc(at, 3.4 * unit, 0, TAU, 24, Color("#ab7e3c"), 0.8 * unit, true)
 	else:
 		canvas.draw_circle(at, 6.7 * unit, Color("#5b472c"), true, -1, true)
 		canvas.draw_colored_polygon(PackedVector2Array([at + Vector2(-1.8, -3.4) * unit,
@@ -140,14 +172,12 @@ static func draw_toolbar_mark(canvas: CanvasItem, state: String, lamp_center: Ve
 			canvas.draw_rect(Rect2(at + Vector2(-4.9, y - 0.6) * unit, Vector2(1.1, 1.2) * unit), Color("#edce91"))
 
 
-static func _draw_bubble(canvas: CanvasItem, state: String, lamp_center: Vector2, box: Rect2, unit: float) -> void:
-	var empty := state == "empty"
+static func _draw_bubble(canvas: CanvasItem, copy: String, empty: bool, tip: Vector2, box: Rect2, unit: float) -> void:
 	# Empty really loses paper/edge contrast, while its words keep a dark ink.
 	var fill := Color("#cbbd9d") if empty else Color("#f1dfb9")
 	var edge := Color("#948467") if empty else Color("#a47b48")
 	var ink := Color("#564b3c") if empty else Color("#503a26")
-	var tail_x := clampf(lamp_center.x + 9 * unit, box.position.x + 4 * unit, box.end.x - 12 * unit)
-	var tip := Vector2(lamp_center.x + 6 * unit, box.end.y + 5 * unit)
+	var tail_x := clampf(tip.x + 3 * unit, box.position.x + 4 * unit, box.end.x - 12 * unit)
 	var tail := PackedVector2Array([Vector2(tail_x, box.end.y - 3 * unit), tip,
 		Vector2(tail_x + 9 * unit, box.end.y - 3 * unit)])
 	canvas.draw_colored_polygon(tail, fill)
@@ -161,7 +191,8 @@ static func _draw_bubble(canvas: CanvasItem, state: String, lamp_center: Vector2
 	# Two short edge fibres provide paper character without a noisy overlay.
 	canvas.draw_line(box.position + Vector2(8, 2.2) * unit,
 		box.position + Vector2(24, 2.2) * unit, Color("#fff5d5", 0.24 if empty else 0.50), 0.6 * unit, true)
-	_draw_centered_copy(canvas, bubble_text(state), box.get_center(), 12 * unit, ink)
+	var size := minf(12 * unit, (box.size.x - 10 * unit) / copy.length())
+	_draw_centered_copy(canvas, copy, box.get_center(), size, ink)
 
 
 static func _draw_centered_copy(canvas: CanvasItem, copy: String, at: Vector2, font_size: float, ink: Color) -> void:

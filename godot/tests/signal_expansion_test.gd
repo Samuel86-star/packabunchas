@@ -60,7 +60,8 @@ func _verify(dimensions: Vector2i) -> void:
 			check(target.size.x >= 44 and target.size.y >= 44, prefix + " target size " + key)
 		check(board.footer.end.y * board._unit <= dimensions.y - (34 if dimensions.x == 320 else 0), prefix + " safe footer")
 		if number in [6, 18, 23]:
-			check(a.state.poses.is_empty() and not board._tutorial_target() and not a.assisted, prefix + " empty opening")
+			check(a.state.poses.is_empty() and board._onboarding.eligible == (number == 6) and not a.assisted,
+				prefix + " empty opening uses only its signed coaching")
 			for id in a.level.opening.anchorIds:
 				check(board.tray_slots.has(id), prefix + " opening anchor visible " + str(id))
 		if number == 20:

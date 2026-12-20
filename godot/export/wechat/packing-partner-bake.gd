@@ -34,6 +34,9 @@ class RasterCanvas extends RefCounted:
 	func draw_colored_polygon(points: PackedVector2Array, color: Color) -> void:
 		commands.append('<polygon points="%s" fill="#%s" fill-opacity="%f"/>' % [points_text(points), color.to_html(false), color.a])
 
+	func draw_circle(at: Vector2, radius: float, color: Color, _filled: bool, _width: float, _aa: bool) -> void:
+		commands.append('<circle cx="%f" cy="%f" r="%f" fill="#%s" fill-opacity="%f"/>' % [at.x, at.y, radius, color.to_html(false), color.a])
+
 	func draw_multiline(points: PackedVector2Array, color: Color, width: float, _aa := false) -> void:
 		var lines := PackedStringArray()
 		for i in range(0, points.size(), 2):
@@ -42,11 +45,10 @@ class RasterCanvas extends RefCounted:
 
 	func draw_arc(center: Vector2, radius: float, from: float, to: float, count: int, color: Color, width: float, _aa := false) -> void:
 		var points := PackedVector2Array()
-		for i in count - 1:
-			for j in [i, i + 1]:
-				var angle := lerpf(from, to, float(j) / (count - 1))
-				points.append(center + Vector2(cos(angle), sin(angle)) * radius)
-		draw_multiline(points, color, width)
+		for i in count:
+			var angle := lerpf(from, to, float(i) / (count - 1))
+			points.append(center + Vector2(cos(angle), sin(angle)) * radius)
+		commands.append('<polyline points="%s" fill="none" stroke="#%s" stroke-opacity="%f" stroke-width="%f"/>' % [points_text(points), color.to_html(false), color.a, width])
 
 	func draw_texture_rect(texture: Texture2D, rect: Rect2, _tile: bool, _color: Color) -> void:
 		flush()
@@ -95,9 +97,14 @@ func _initialize() -> void:
 				manifest[name] = {"tile": [pixels.x, pixels.y], "face": [geometry.face.x, geometry.face.y],
 					"face_width": geometry.face_width, "levels": [level.id]}
 	for happy in 2:
-		var face := RasterCanvas.new(Vector2i(128, 128), 128.0 / CELL)
+		var face := RasterCanvas.new(Vector2i(FACE_LARGE, FACE_LARGE), float(FACE_LARGE) / CELL)
 		_draw_face(face, Vector2.ONE * CELL * 0.5, CELL, 1.0, happy == 1)
 		face.flush()
+		var small := RasterCanvas.new(Vector2i(FACE_SMALL, FACE_SMALL), 1.0)
+		_draw_face(small, Vector2.ONE * FACE_SMALL * 0.5, FACE_SMALL, 1.0, happy == 1)
+		small.flush()
+		face.image.crop(FACE_LARGE + FACE_SMALL, FACE_LARGE)
+		face.image.blit_rect(small.image, Rect2i(0, 0, FACE_SMALL, FACE_SMALL), Vector2i(FACE_LARGE, 0))
 		assert(face.image.save_png(args[2].path_join("face-%d.png" % happy)) == OK)
 	var output := FileAccess.open(args[2].path_join("manifest.tres"), FileAccess.WRITE)
 	output.store_string('[gd_resource type="JSON" format=3]\n\n[resource]\ndata = ' + JSON.stringify(manifest) + '\n')

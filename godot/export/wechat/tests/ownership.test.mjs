@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { owner, stations, stationPacks } from '../ownership.mjs';
@@ -84,4 +84,56 @@ test('exported map opens its route and guide without board assets; board payload
   }
   for (const name of map.keys()) assert(!board.has(name), 'Duplicate entry ' + name);
   assert.equal(manifest.audio['res://assets/packing-play/cloth.mp3'].split('/')[0], 'pack-packing-board');
+});
+
+test('hidden station keeps its owner even when release does not ship the pack', () => {
+  for (const name of ['scenes/bridge-workshop/bridge_board.gdc', 'assets/bridge-play/bridge_layer.mp3',
+    'assets/stations/bridge.tres.remap', 'assets/guides/bridge-1.png.import']) assert.equal(owner(name), 'bridge', name);
+  for (const name of ['scenes/bridge-workshop/bridge_attempt.gd.uid', 'assets/bridge-play/levels.tres.remap',
+    'scenes/star-chart-puzzle/chart_art.gdc',
+    'assets/bridge-play/bridge_steam_puff.png.import', 'assets/bridge-play/trial_triangle.png.import',
+    'scenes/home/baked/bridge.png.import', 'scenes/home/baked/bridge-face.png.import']) assert.equal(owner(name), 'core', name);
+});
+
+if (process.env.TEST_PACKAGE) test('delivered files, station registry, import targets and diagnostic API match build mode', () => {
+  const root = path.resolve(process.env.TEST_PACKAGE);
+  const require = createRequire(import.meta.url);
+  const manifest = require(path.join(root, 'production-manifest.js'));
+  const { qa } = manifest;
+  const ids = ['packing', 'packing-board', 'convoy', 'chart', 'signal', ...(qa ? ['bridge'] : [])];
+  assert.deepEqual(Object.keys(manifest.stations).sort(), ids.sort());
+  const folders = ['core', 'runtime', ...ids.map(id => 'pack-' + id)].sort();
+  const game = JSON.parse(readFileSync(path.join(root, 'game.json')));
+  assert.deepEqual(game.subpackages.map(entry => entry.name).sort(), folders);
+  for (const entry of game.subpackages) assert.equal(entry.root, entry.name + '/');
+  for (const name of ['pack-bridge', 'rewarded-ad-mock.js', 'bridge-core.js']) {
+    assert.equal(existsSync(path.join(root, name)), qa, name);
+  }
+  const bridge = require(path.join(root, 'bridge.js')).createBridge(null, { log() {} });
+  assert.equal(typeof bridge.requestReward, qa ? 'function' : 'undefined');
+  bridge.dispose();
+  if (!qa) {
+    assert(!existsSync(path.resolve(root, '../pack-bridge.pck')));
+    assert.doesNotMatch(readFileSync(path.join(root, 'bridge.js'), 'utf8'), /requestReward|rewarded-ad-mock|reward_mock/);
+  }
+  const core = readPack(readFileSync(path.join(root, 'core/game.zip'))).entries;
+  for (const name of ['scenes/bridge-workshop/bridge_attempt.gd.remap', 'assets/bridge-play/levels.tres.remap',
+    'scenes/star-chart-puzzle/chart_art.gd.remap',
+    'assets/bridge-play/bridge_steam_puff.png.import', 'assets/bridge-play/trial_triangle.png.import',
+    'scenes/home/baked/bridge.png.import', 'scenes/home/baked/bridge-face.png.import']) {
+    const target = core.get(name)?.data.toString().match(/path="res:\/\/([^"]+)"/)?.[1];
+    assert(target && core.has(target), name);
+  }
+  for (const name of ['wechat/ad_bridge.gd.remap', 'wechat/ad_bridge.gdc', 'wechat/qa_flow.gdc']) {
+    assert.equal(core.has(name), qa, name);
+  }
+  for (const [id, entry] of Object.entries({ core: { path: 'core/game.zip' }, ...manifest.stations })) {
+    const file = entry.url ? path.resolve(root, '..', entry.subpackage + '.pck') : path.join(root, entry.path);
+    const entries = id === 'core' ? core : readPack(readFileSync(file)).entries;
+    for (const name of entries.keys()) {
+      if (owner(name) === 'bridge') assert.equal(id, 'bridge', name);
+      if (!qa) assert.doesNotMatch(name, /ad_bridge|bridge_canyon_workshop|bridge-tile|bridge_board/);
+    }
+    if (id === 'bridge') assert(entries.has('scenes/bridge-workshop/bridge_board.tscn.remap'));
+  }
 });

@@ -11,6 +11,7 @@ const CompletionAction := preload("res://shared/completion_action.gd")
 const ROUTE_CATALOG := preload("res://assets/stations/bridge.tres")
 const Attempt := preload("res://scenes/bridge-workshop/bridge_attempt.gd")
 const Layout := preload("res://scenes/bridge-workshop/bridge_layout.gd")
+const Backdrop := preload("res://shared/workshop_backdrop.gd")
 const BridgeProjection := preload("res://scenes/bridge-workshop/bridge_projection.gd")
 const Paint := preload("res://scenes/bridge-workshop/bridge_paint.gd")
 const Target := preload("res://shared/touch_target.gd")
@@ -233,6 +234,7 @@ func fit(safe: Rect2) -> void:
 	_canvas.position = safe.position + Vector2((safe.size.x - profile.x * factor) * 0.5, 0)
 	_canvas.scale = Vector2.ONE * factor
 	_canvas.size = profile
+	Backdrop.fit_layer(_background, size, _canvas)
 	_css_pixel = WechatPlatform.logical_scale(size) / _canvas.scale
 	# Raster supersampling must not shrink the two navigation keys in logical space.
 	# Nav.place handles the capsule axis when present.

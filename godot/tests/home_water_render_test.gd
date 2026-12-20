@@ -2,6 +2,7 @@ extends SceneTree
 ## Compare the real Home with its original full-screen, all-glow compositor.
 ## No golden image updates: both branches render the same live state and assets.
 const BOOT = preload("res://app/boot.tscn")
+const AudioTest = preload("res://tests/audio_test_support.gd")
 const Water = preload("res://scenes/home/home_water.gd")
 const SIZES := [Vector2i(320, 568), Vector2i(390, 844)]
 const PHASES := [0.0, 0.36, 1.08, 2.74, 4.0, 5.5, 11.45, 13.705, 15.99, 27.45, 48.0]
@@ -55,11 +56,15 @@ func _run() -> void:
 		while boot.phase_name() != "home":
 			if Time.get_ticks_msec() > deadline:
 				_check(false, "Real Home did not load")
+				_check(await AudioTest.free_and_wait(view), "Mixer releases Home audio after load timeout")
 				quit(1)
 				return
 			await process_frame
 		var motion: Node2D = boot._home.motion
 		motion.suspend(true)
+		# A window focus notification can resume the lobby clock between draws.
+		# Only seek() should advance the two samples being compared.
+		motion.process_mode = Node.PROCESS_MODE_DISABLED
 		var water: Node2D = motion.get_node("Water")
 		var actual: CanvasItem = water.get_node("WaterAndBridgeLamps")
 		var reference := Node2D.new()
@@ -98,6 +103,7 @@ func _run() -> void:
 				await process_frame
 				await RenderingServer.frame_post_draw
 				var expected := view.get_texture().get_image()
+				_check(is_equal_approx(motion.elapsed, seconds), "Both renders must stay at the requested phase")
 				var actual_bytes := rendered.get_data()
 				var expected_bytes := expected.get_data()
 				if actual_bytes != expected_bytes:
@@ -114,8 +120,7 @@ func _run() -> void:
 				if not output.is_empty():
 					rendered.save_png(output.path_join("home-%d-%s-%s.png" % [dimensions.x, seconds, reduced]))
 					expected.save_png(output.path_join("expected-%d-%s-%s.png" % [dimensions.x, seconds, reduced]))
-		view.queue_free()
-		await process_frame
+		_check(await AudioTest.free_and_wait(view), "Mixer releases Home music at " + str(dimensions))
 	if failures == 0:
 		print("PASS HOME water GPU: 44 whole-page comparisons, two sizes, 11 phases, normal/reduced, exact original pixels")
 	quit(1 if failures else 0)

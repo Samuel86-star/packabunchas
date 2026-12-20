@@ -18,7 +18,7 @@ const EXIT_AT := 1.85
 
 var light: Texture2D
 var _unit := 1.0
-var _time := 0.0
+var _door_pose := Vector3.ZERO
 var _enamel := GradientTexture2D.new()
 @onready var _leaves: Node2D = $Leaves
 
@@ -33,17 +33,16 @@ func _ready() -> void:
 	_enamel.fill_to = Vector2(0.8, 1.0)
 
 
-func show_sliding_doors(aperture: Rect2, elapsed: float, unit: float) -> void:
+func show_sliding_doors(aperture: Rect2, pose: Vector3, unit: float) -> void:
 	position = aperture.position
 	size = aperture.size
-	_time = elapsed
+	_door_pose = pose
 	_unit = unit
 	_leaves.queue_redraw()
 
 
 func _draw_sliding_doors() -> void:
-	if _time > 0.0:
-		paint_doors(_leaves, Rect2(Vector2.ZERO, size), _time, _unit)
+	paint_doors(_leaves, Rect2(Vector2.ZERO, size), _door_pose, _unit)
 
 
 static func engine_power(elapsed: float) -> float:
@@ -230,15 +229,20 @@ func _plume(canvas: CanvasItem, mouth: Vector2, half_width: float, length: float
 	canvas.draw_polygon(points, colors)
 
 
-func paint_doors(canvas: CanvasItem, aperture: Rect2, elapsed: float, unit: float) -> void:
+# Shared pose channels: closure, lamp brightness and latch extension.
+static func takeoff_doors(elapsed: float) -> Vector3:
 	var closed := ease(clampf(inverse_lerp(CLOSE_AT, SEAL_AT, elapsed), 0.0, 1.0), -3.0)
+	return Vector3(closed, smoothstep(0.64, 0.78, elapsed), smoothstep(0.64, SEAL_AT, elapsed))
+
+
+func paint_doors(canvas: CanvasItem, aperture: Rect2, pose: Vector3, unit: float) -> void:
 	var half_width := aperture.size.x * 0.5
-	var offset := (1.0 - closed) * half_width
+	var offset := (1.0 - pose.x) * half_width
 	var leaf_size := Vector2(half_width, aperture.size.y)
-	var lamp := smoothstep(0.64, 0.78, elapsed)
+	var lamp := pose.y
 	_paint_leaf(canvas, Rect2(aperture.position - Vector2(offset, 0), leaf_size), true, lamp, unit)
 	_paint_leaf(canvas, Rect2(aperture.position + Vector2(half_width + offset, 0), leaf_size), false, lamp, unit)
-	var latch := smoothstep(0.64, SEAL_AT, elapsed)
+	var latch := pose.z
 	if latch > 0.0:
 		var joint := aperture.position + Vector2(half_width, aperture.size.y * 0.64)
 		var bar := Rect2(joint - Vector2(12.5 * latch, 3.5) * unit, Vector2(25.0 * latch, 7) * unit)

@@ -71,7 +71,11 @@ func _run() -> void:
 	for step in 100:
 		check(long_attempt.apply_stroke(cells).changed and long_attempt.restart(), "Create valid capped history")
 	var long_file := ConfigFile.new()
-	long_file.set_value(Convoy.SECTION, "attempt", long_attempt._record())
+	var legacy: Dictionary = long_attempt._record()
+	legacy.version = 1
+	legacy.history = long_attempt.history.duplicate(true)
+	legacy.erase("gesture")
+	long_file.set_value(Convoy.SECTION, "attempt", legacy)
 	check(long_file.save(long_path + ".c01.cfg") == OK, "Store isolated capped history")
 	var broken_path := long_path + ".c02.cfg"
 	var broken := FileAccess.open(broken_path, FileAccess.WRITE)
@@ -82,7 +86,7 @@ func _run() -> void:
 	cancel_after = 0
 	slice_started = Time.get_ticks_usec()
 	var long_result := await journey.scan_current_sliced(&"convoy", long_path, _checkpoint)
-	check(long_result == Journey.scan_station(&"convoy", long_path) and long_result.active == 1 and long_result.damaged,
+	check(long_result == Journey.scan_station(&"convoy", long_path) and long_result.active == 0 and long_result.saved == 1 and long_result.damaged,
 		"Long history and damaged neighbours retain the synchronous continuation semantics")
 	check(FileAccess.get_file_as_bytes(long_path + ".c01.cfg") == long_bytes
 		and FileAccess.get_file_as_bytes(broken_path) == bad_bytes,
@@ -98,14 +102,20 @@ func _run() -> void:
 	check(await _until(func(): return boot.phase_name() == "home"), "Isolated real Boot reaches Home")
 	boot._journey = Journey.new(folder.path_join("journey.cfg"))
 	boot._scan_journey_station(&"convoy")
-	check(not boot._journey_summaries.has(&"convoy"), "Cold scan suspends before publishing")
+	check(not boot._journey_summaries.has(&"convoy") and boot._home.station_subtitle_text(&"convoy").is_empty(),
+		"Cold scan suspends before publishing any subtitle")
 	boot.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
 	for frame in 3:
 		await process_frame
 	check(not boot._journey_summaries.has(&"convoy"), "Backgrounding keeps the suspended scan unpublished")
 	boot.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
 	check(await _until(func(): return boot._journey_summaries.has(&"convoy")), "Foreground resumes the same scan")
-	check(boot._journey_summaries.convoy == expected, "Resumed scan preserves the full summary")
+	check(boot._journey_summaries.convoy == expected and boot._home.station_subtitle_text(&"convoy") == "画轨发车",
+		"Resumed scan publishes the subtitle only after validating the full summary")
+	boot._scan_journey_station(&"convoy")
+	check(boot._home.station_subtitle_text(&"convoy").is_empty(), "A fresh scan withdraws the previous subtitle immediately")
+	check(await _until(func(): return boot._home.station_subtitle_text(&"convoy") == "画轨发车"),
+		"A completed rescan restores the verified subtitle")
 	check(await boot._wechat_open_convoy_attempts() and boot._convoy_attempts.is_empty()
 		and boot._convoy_released_progress.size() == 60, "A verified map needs no second set of sixty histories")
 	var selected := boot._open_convoy_attempt(1) as RefCounted
@@ -122,27 +132,32 @@ func _run() -> void:
 	check(not boot._journey_summaries.has(&"convoy"), "Station entry pauses the in-flight Home scan")
 	var attempt: RefCounted = boot._convoy_attempts[1]
 	var stroke: Array = preload("res://tests/ch1_fixtures.gd").audit("convoy", 1).routes[0].cells
-	check(attempt.apply_stroke(stroke).ok, "Persist a real edit while Home is covered")
+	check(attempt.apply_stroke(stroke).ok and boot._journey_scan_tokens.convoy == old_token, "An ordinary stroke leaves the scan untouched")
+	check(attempt.trial().status == "success" and attempt.finish_trial() and attempt.consume_receipt(attempt.completion_id), "Confirm the clear while Home is covered")
 	check(boot._journey_scan_tokens.convoy > old_token, "Verified play invalidates the old scan")
 	boot._close_station_route()
-	check(await _until(func(): return boot._journey_summaries.has(&"convoy") and boot._journey_summaries.convoy.active == 1), "Returning publishes the newly saved continuation")
+	check(await _until(func(): return boot._journey_summaries.has(&"convoy") and boot._journey_summaries.convoy.next == 2 and boot._journey_summaries.convoy.cleared_count == 1), "Returning publishes the newly saved continuation")
 	check(boot._journey_summaries.convoy == Journey.scan_station(&"convoy", path),
 		"A superseded scan cannot overwrite the return summary")
 	for frame in 3:
 		await process_frame
-	check(boot._home.station_tag_text(&"convoy") == "续玩第 1 关", "The saved continuation remains visible after older work resumes")
+	check(boot._home.station_tag_text(&"convoy") == "续玩第 2 关" and boot._home.station_subtitle_text(&"convoy").is_empty(),
+		"The saved continuation remains visible without a stale subtitle after older work resumes")
 	# If another return interrupts a multi-level rescan, the latest single save
 	# alone cannot account for the change to the first level.
 	check(boot._enter_station(&"convoy"), "Reopen the station to edit two levels")
-	attempt = boot._open_convoy_attempt(1)
-	var second: RefCounted = boot._open_convoy_attempt(2)
-	var next_stroke: Array = preload("res://tests/ch1_fixtures.gd").audit("convoy", 2).routes[0].cells
-	check(attempt.undo() and second.apply_stroke(next_stroke).changed, "Change two independent saves")
+	for id in [2, 3]:
+		attempt = boot._open_convoy_attempt(id)
+		for action in preload("res://tests/ch1_fixtures.gd").audit("convoy", id).routes:
+			check(attempt.apply_stroke(action.cells, action.get("erase", false)).ok, "Set up the next confirmed trial")
+		check(attempt.trial().status == "success" and attempt.finish_trial(), "Complete two independent levels")
 	boot._close_station_route()
-	check(boot._enter_station(&"convoy") and boot._open_convoy_attempt(2).undo(), "Cancel the pending rescan with a save on the same second level")
+	check(boot._enter_station(&"convoy"), "Reopen before the pending rescan")
+	var last = boot._open_convoy_attempt(3)
+	check(last.consume_receipt(last.completion_id), "Sign the latest receipt while the previous scan is suspended")
 	boot._close_station_route()
 	var after_edits := Journey.scan_station(&"convoy", path)
-	check(await _until(func(): return boot._journey_summaries.convoy == after_edits),
+	check(after_edits.cleared_count == 3 and await _until(func(): return boot._journey_summaries.convoy == after_edits),
 		"A cancelled multi-level refresh still picks up the first level on the next return")
 	boot.queue_free()
 	await process_frame

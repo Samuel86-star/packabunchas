@@ -24,7 +24,7 @@ var progress_events: Array = []
 var clicks: Array = []
 var played: Array = []
 var output := ""
-var fixture := "/tmp/convoy-board-%d" % OS.get_process_id()
+var fixture := OS.get_temp_dir().path_join("convoy-board-%d" % OS.get_process_id())
 var safe := Rect2()
 
 
@@ -126,6 +126,9 @@ func _run() -> void:
 	await _check_prewarm_retry()
 	_check_level_intro()
 	_check_wechat_touch_ids()
+	_check_straight_strokes()
+	_check_junction_ports()
+	_check_c11_exit()
 	_check_gestures()
 	_check_budget_feedback()
 	_check_click_feedback()
@@ -239,6 +242,7 @@ func _check_prewarm_retry() -> void:
 
 func _check_level_intro() -> void:
 	var cue: String = board.LEVEL_START_CUE
+	var prior_events := progress_events.size()
 	board.set_sound_enabled(true)
 	board.begin(Attempt.open("",1))
 	board.fit(safe)
@@ -284,6 +288,7 @@ func _check_level_intro() -> void:
 	check(board.attempt.tracks == board.attempt.level.initial and not board.intro_active and played.count(cue) == 2, "Restart clears a real layout without a second opening")
 	board._undo()
 	check(board.attempt.tracks != board.attempt.level.initial and not board.intro_active and played.count(cue) == 2, "Undo restores the previous layout without ringing")
+	check(progress_events.size() == prior_events, "Strokes, failed trials, restarts and undo do not refresh map progress")
 
 	board.set_reduced_motion(true)
 	board.begin(Attempt.open("",7))
@@ -321,24 +326,29 @@ func _touch_tap_cell_id(cell: Vector2i, id: int) -> void:
 
 
 func _touch_stroke_id(cells: Array, id: int) -> void:
-	var first: Vector2 = board.canvas_point(board.cell_center(board.cell_of(cells[0])))
-	var touch := InputEventScreenTouch.new()
-	touch.index = id
-	touch.position = first
-	touch.pressed = true
-	view.push_input(touch, true)
-	var previous := first
-	for value in cells.slice(1):
-		var point: Vector2 = board.canvas_point(board.cell_center(board.cell_of(value)))
-		var drag := InputEventScreenDrag.new()
-		drag.index = id
-		drag.position = point
-		drag.relative = point - previous
-		view.push_input(drag, true)
-		previous = point
-	touch.position = previous
+	var touch := _begin_touch_stroke(cells, id)
 	touch.pressed = false
 	view.push_input(touch, true)
+
+
+func _begin_touch_stroke(cells: Array, id: int) -> InputEventScreenTouch:
+	var touch := InputEventScreenTouch.new()
+	touch.index = id
+	touch.position = board.canvas_point(board.cell_center(board.cell_of(cells[0])))
+	touch.pressed = true
+	view.push_input(touch, true)
+	for value in cells.slice(1):
+		_drag_touch_to(touch, board.cell_center(board.cell_of(value)))
+	return touch
+
+
+func _drag_touch_to(touch: InputEventScreenTouch, point: Vector2) -> void:
+	var drag := InputEventScreenDrag.new()
+	drag.index = touch.index
+	drag.position = board.canvas_point(point)
+	drag.relative = drag.position - touch.position
+	view.push_input(drag, true)
+	touch.position = drag.position
 
 
 func _touch_trial_id(id: int) -> void:
@@ -508,7 +518,8 @@ func _check_save_gate(number: int) -> void:
 	board.begin(a)
 	check(board.phase == "pending_save" and cues.is_empty(), "Reopening and lifecycle changes cannot turn a refused save into a ceremony")
 	var cold := Attempt.open(base, number) as Attempt
-	check(not cold.completed and not cold.persisted_clear and cold.tracks == a.tracks, "Cold disk retains last confirmed edit after refused completion")
+	check(not cold.completed and not cold.persisted_clear and cold.tracks == cold.level.initial
+		and cold.history.is_empty() and not FileAccess.file_exists(a._path), "Refused completion leaves no partial board on disk")
 	DirAccess.remove_absolute(a._path + ".tmp")
 	if number == 5:
 		board.set_reduced_motion(true)
@@ -583,6 +594,8 @@ func _check_targets(pixels: Vector2i) -> void:
 	await process_frame
 	var top := 64.0 if pixels.x == 320 else 100.0
 	safe = Rect2(0, top, pixels.x, pixels.y - top - 34)
+	_check_c02_junction()
+	_check_c11_exit()
 	_check_gestures()
 	board.set_active(true)
 	board.set_reduced_motion(true)
@@ -868,6 +881,221 @@ func _check_budget_feedback() -> void:
 	check(board.attempt.tracks.size() == 4 and board.budget_shortfall() == 0, "Undo refunds the real track count")
 
 
+func _check_straight_strokes() -> void:
+	board.set_active(true)
+	board.begin(Attempt.open("", 1))
+	board.fit(safe)
+	var start: Vector2 = board.cell_center(Vector2i(4, 1))
+	var mid: Vector2 = board.cell_center(Vector2i(3, 1))
+	var turn: Vector2 = board.cell_center(Vector2i(2, 1))
+	var junction: Vector2 = board.cell_center(Vector2i(2, 2))
+	var edge := float(board.layout.cell) * 0.5 - 2.0
+	var initial: Dictionary = board.attempt.tracks.duplicate()
+	var two: Dictionary = board.attempt.preview_stroke([[4,1],[3,1],[2,1]]).tracks
+	var one: Dictionary = board.attempt.preview_stroke([[4,1],[3,1]]).tracks
+	var up: Dictionary = board.attempt.preview_stroke([[2,2],[2,1]]).tracks
+	for path in [
+		[start + Vector2.UP * edge, turn + Vector2.UP * edge, 60, two],
+		[turn + Vector2.DOWN * edge, start + Vector2.DOWN * edge, 1, two],
+		[junction + Vector2.RIGHT * edge, turn + Vector2.RIGHT * edge, 60, up],
+		[start, turn + Vector2.LEFT * edge, 1, two],
+		[start, turn + Vector2.RIGHT * edge, 1, one],
+	]:
+		var a: Vector2 = path[0]
+		var z: Vector2 = path[1]
+		board._start_stroke(-1, a)
+		for i in range(1, path[2] + 1):
+			board._trace_to(a.lerp(z, float(i) / path[2]))
+		check(board.preview == path[3] and board.attempt.tracks == initial, "C01 straight preview includes only crossed cells from %s to %s" % [a, z])
+		board._release_stroke(z)
+		check(board.attempt.tracks == path[3] and board.attempt.history.size() == 1, "C01 commits that preview as one stroke")
+		board._undo()
+		check(board.attempt.tracks == initial and board.attempt.history.is_empty(), "C01 undo restores prelaid rail")
+
+	board._start_stroke(-1, board.cell_center(Vector2i(4, 0)))
+	board._trace_to(start - Vector2(0, board.layout.cell - 10))
+	check(not board.note_lines()[0].contains("退回"), "Starting a drag does not announce a rewind")
+	board._trace_to(start)
+	check(not board.note_lines()[0].contains("拆") and board.selection_seams().is_empty(), "Extending C01 prelaid rail shows neither cut marks nor removal copy")
+	board._trace_to(mid)
+	board._trace_to(junction)
+	check(board.preview.is_empty() and board.attempt.tracks == initial, "A corner crossing never guesses a turn")
+	board._trace_to(mid + Vector2.DOWN * edge)
+	check(board.preview.is_empty() and board.note_lines()[1].contains("上一格中间"), "A corner brush keeps the instruction to return inside the last confirmed cell")
+	board._trace_to(mid)
+	check(board.preview == one, "Returning to the last confirmed cell restores the preview")
+	board._trace_to(turn)
+	board._release_stroke(junction)
+	var full: Dictionary = Attempt.open("", 1).preview_stroke([[4,1],[3,1],[2,1],[2,2]]).tracks
+	check(board.attempt.tracks == full and board.attempt.history.size() == 1, "Correcting the corner in the same drag commits one complete C01 route")
+
+
+func _check_junction_ports() -> void:
+	for scenario in [[7, [3,3], [3,2]], [12, [1,1], [2,1]], [18, [3,2], [2,2]]]:
+		var a := Attempt.open("", scenario[0]) as Attempt
+		board.begin(a, false)
+		board.fit(safe)
+		var path: Array = scenario.slice(1)
+		var expected := a.preview_stroke(path)
+		var start: Vector2 = board.cell_center(board.cell_of(path[0]))
+		var end: Vector2 = board.cell_center(board.cell_of(path[1]))
+		var touch := _begin_touch_stroke(path, 45)
+		_drag_touch_to(touch, end + (end - start) * 0.7)
+		check(expected.ok and board.preview == expected.tracks and board.note_lines()[0].contains("接上汇口")
+			and board.note_lines()[1].contains("还剩%d条" % [a.level.budget - expected.projected]),
+			"C%02d rotated junction keeps the legal connection and budget" % scenario[0])
+		touch.pressed = false
+		view.push_input(touch, true)
+		check(a.tracks == expected.tracks and a.history.size() == 1, "Rotated junction commits once")
+	# The opposite port is open on this approach. Even a short extension must count.
+	board.begin(Attempt.open("", 5), false)
+	var through := _begin_touch_stroke([[2,2],[3,2]], 46)
+	_drag_touch_to(through, board.cell_center(Vector2i(3,2)) + Vector2.RIGHT * board.layout.cell * 0.7)
+	check(board._stroke.back() == Vector2i(4,2) and board.preview.has("4,2"), "C05 open exit still takes a short extension")
+	through.pressed = false
+	view.push_input(through, true)
+
+
+func _check_c02_junction() -> void:
+	# The recorded C02 board already has the lower car's long return track.
+	var a := Attempt.open("", 2) as Attempt
+	board.begin(a, false)
+	board.fit(safe)
+	_touch_stroke_id([[3,4],[2,4],[1,4],[0,4],[0,3],[1,3],[2,3],[3,3]], 40)
+	var original := a.tracks.duplicate()
+	var upper := [[0,2],[1,2],[2,2],[2,3]]
+	var expected: Dictionary = a.preview_stroke(upper).tracks
+	var straight: Dictionary = a.preview_stroke(upper.slice(0, 3)).tracks
+	var center: Vector2 = board.cell_center(Vector2i(2,3))
+	var cell: float = board.layout.cell
+	var edge := center + Vector2.DOWN * cell * 0.5
+	var near := edge + Vector2.DOWN * 5.0
+	var far := edge + Vector2.DOWN * (cell * 0.25 + 1.0)
+	var connected := "接上汇口了，松手铺好。"
+	check(original.size() == 9 and a.history.size() == 1, "C02 lower track ready")
+	for mode in ["drag", "release", "fast", "turn", "recover", "too far", "cancel", "second touch", "backtrack"]:
+		var touch := _begin_touch_stroke(upper.slice(0, 3), 41)
+		check(board.preview == straight and board.note_lines()[0] != connected, "C02 straight rail has not turned yet")
+		if mode != "fast":
+			_drag_touch_to(touch, center)
+			check(board.preview == expected and board.note_lines()[0] == connected and board.diagnosis_marks().is_empty(),
+				"C02 entering the north port confirms the junction without a stale error")
+		if mode in ["fast", "release"]:
+			touch.position = board.canvas_point(near)
+		else:
+			for position in [near, edge + Vector2.DOWN * cell * 0.25]:
+				_drag_touch_to(touch, position)
+				check(board.preview == expected and board.note_lines()[0] == connected and board._stroke.size() == 4,
+					"C02 drift up to a quarter cell keeps the exact turn and endpoint")
+		match mode:
+			"turn":
+				_drag_touch_to(touch, board.cell_center(Vector2i(3,3)))
+				check(board._stroke.back() == Vector2i(3,3), "C02 can turn right after junction drift")
+			"recover", "too far":
+				_drag_touch_to(touch, far)
+				check(board.preview.is_empty() and board.note_lines()[0].contains("退回金色圆心"),
+					"C02 deep overshoot explains how to recover before lifting")
+				if mode == "recover":
+					_drag_touch_to(touch, center)
+					check(board.preview == expected and board.note_lines()[0] == connected, "C02 return restores the junction")
+			"backtrack":
+				_drag_touch_to(touch, board.cell_center(Vector2i(2,2)))
+				check(board.preview == straight and board.note_lines()[0] != connected, "C02 backtracking removes the turn")
+			"cancel": touch.canceled = true
+			"second touch": _touch_tap_cell_id(Vector2i(0,1), 42)
+		check(a.tracks == original and a.history.size() == 1, "C02 drag never edits the real board")
+		touch.pressed = false
+		view.push_input(touch, true)
+		if mode in ["too far", "cancel", "second touch"]:
+			if mode == "too far":
+				check(board.note_lines()[0].contains("划过头") and not board.note_lines()[0].contains("退回"),
+					"C02 after release explains what to do on the next attempt")
+		else:
+			var rewind: bool = mode == "backtrack"
+			check(a.tracks == (straight if rewind else expected) and a.history.size() == 2,
+				"C02 commits only the intended stroke on " + mode)
+			check(a.trial().status == ("failure" if rewind else "success"), "C02 route outcome on " + mode)
+			if a.history.size() == 2:
+				board._undo()
+		check(a.tracks == original and a.history.size() == 1 and board.preview.is_empty()
+			and board._touches.is_empty() and not board._touch_blocked, "C02 keeps the first track after undo or rejection on " + mode)
+
+	# Starting from the closed side or turning into it is not a straight overrun.
+	board.begin(Attempt.open("", 2), false)
+	_touch_stroke_id([[2,4],[2,3]], 43)
+	check(board.attempt.history.is_empty() and board.note_lines()[0] == "从另一边接过来试试。", "C02 cannot enter from the south")
+	var side := _begin_touch_stroke([[1,3],[2,3]], 44)
+	side.position = board.canvas_point(near)
+	side.pressed = false
+	view.push_input(side, true)
+	check(board.attempt.history.is_empty() and board.note_lines()[0] == "从另一边接过来试试。", "C02 cannot turn into the closed port")
+
+
+func _check_c11_exit() -> void:
+	var a := Attempt.open(fixture.path_join("exit-%d" % view.size.x), 11) as Attempt
+	board.begin(a, false)
+	board.fit(safe)
+	var route := [[0,2],[1,2],[2,2],[2,3],[2,4],[2,5]]
+	var expected: Dictionary = a.preview_stroke(route).tracks
+	var ledger := a.gesture.duplicate(true)
+	var progress := progress_events.size()
+	var below_exit := Vector2(board.cell_center(Vector2i(2, 5)).x, board.layout.grid.end.y + 8.0)
+	var touch := _begin_touch_stroke(route, 30)
+	for point in [below_exit, below_exit + Vector2(board.layout.cell, 6.0)]:
+		_drag_touch_to(touch, point)
+		check(board.preview == expected and a.tracks.is_empty() and a.history.is_empty(),
+			"Overshooting past bottom exit keeps full preview without leaking into neighbour cell")
+	touch.pressed = false
+	view.push_input(touch, true)
+	check(a.tracks == expected and a.history.size() == 1, "Releasing after exit border overshoot commits full C11 route")
+	_tap_target("Undo")
+	check(a.tracks.is_empty() and a.history.is_empty(), "One undo removes the entire C11 stroke")
+
+	# A release can be the only sample after the turn. No intermediate drag
+	# events are required, including when resuming a partially laid route.
+	touch = _begin_touch_stroke(route.slice(0, 3), 31)
+	touch.position = board.canvas_point(below_exit)
+	touch.pressed = false
+	view.push_input(touch, true)
+	check(a.tracks == expected and a.history.size() == 1, "C11 fast release crosses the full straight tail")
+	_tap_target("Undo")
+	var partial: Dictionary = a.preview_stroke(route.slice(0, 4)).tracks
+	_touch_stroke_id(route.slice(0, 4), 32)
+	check(a.tracks == partial and a.history.size() == 1, "C11 partial rail stops above exit")
+	touch = _begin_touch_stroke([[2,3]], 33)
+	touch.position = board.canvas_point(below_exit)
+	touch.pressed = false
+	view.push_input(touch, true)
+	check(a.tracks == expected and a.history.size() == 2, "C11 extends an existing rail to the exit in one touch")
+	_tap_target("Undo")
+	check(a.tracks == partial and a.history.size() == 1, "Undo of extension preserves the original rail")
+	_tap_target("Undo")
+
+	_touch_stroke_id([[2,6],[2,5],[2,4]], 34)
+	check(a.tracks.is_empty() and a.history.is_empty(), "C11 cannot start laying rail from outside the grid")
+	for stop in ["cancel", "second finger", "closed port", "corner"]:
+		touch = _begin_touch_stroke(route.slice(0, 5), 34)
+		if stop in ["cancel", "second finger"]:
+			_drag_touch_to(touch, below_exit)
+			check(board.preview == expected, "C11 has a valid preview before " + stop)
+		match stop:
+			"cancel": touch.canceled = true
+			"second finger": _touch_tap_cell_id(Vector2i(4, 2), 35)
+			"corner":
+				# Exit diagonally through the corner between (2,4) and (3,5).
+				var from: Vector2 = board.cell_center(Vector2i(2, 4))
+				touch.position = board.canvas_point(from + Vector2.ONE * (below_exit.y - from.y))
+			"closed port":
+				# Rewind to the junction, then continue through its closed north side.
+				touch.position = board.canvas_point(Vector2(below_exit.x, board.layout.grid.position.y - 8.0))
+		touch.pressed = false
+		view.push_input(touch, true)
+		check(a.tracks.is_empty() and a.history.is_empty() and board.preview.is_empty()
+			and board._touches.is_empty() and not board._touch_blocked, "C11 rejects the entire stroke on " + stop)
+	check(a.gesture == ledger and not a.assisted and not FileAccess.file_exists(a._path)
+		and progress_events.size() == progress, "C11 editing never consumes hints, saves progress or changes the route")
+
+
 func _check_gestures() -> void:
 	board.set_active(true)
 	board.set_reduced_motion(true)
@@ -917,11 +1145,27 @@ func _check_gestures() -> void:
 	check(board.attempt.tracks == original and board.attempt.history.size() == 1, "Erasing back to start cancels the stroke")
 	_stroke_cells([[2,1],[3,1],[3,2]])
 	check(board.attempt.tracks == original and board.attempt.history.size() == 1, "Leaving connected silver rail rejects whole erase")
-	board._start_stroke(-1,board.cell_center(Vector2i(2,1)))
-	board._trace_to(board.cell_center(Vector2i(3,1)))
-	board._trace_to(board.layout.grid.position - Vector2.ONE)
-	board._release_stroke(board.cell_center(Vector2i(3,1)))
-	check(board.attempt.tracks == original and board.preview.is_empty(), "Leaving the board cancels permanently even if release returns inside")
+	var edge_expected: Dictionary = board.attempt.preview_stroke([[5,6],[6,6]]).tracks
+	board._start_stroke(-1, board.cell_center(Vector2i(5,6)))
+	board._trace_to(board.cell_center(Vector2i(6,6)))
+	var past_right := Vector2(board.layout.grid.end.x + 18.0, board.cell_center(Vector2i(6,6)).y)
+	board._trace_to(past_right)
+	board._trace_to(past_right + Vector2(6.0, -board.layout.cell))
+	board._release_stroke(past_right + Vector2(6.0, -board.layout.cell))
+	check(board.attempt.tracks == edge_expected and board.attempt.history.size() == 2, "Overshooting past 7x7 exit clamps cleanly and commits without neighbour drift")
+	board._undo()
+	var fast_expected: Dictionary = board.attempt.preview_stroke([[6,5],[6,6]]).tracks
+	board._start_stroke(-1, board.cell_center(Vector2i(6,5)))
+	var past_bottom := Vector2(board.cell_center(Vector2i(6,6)).x, board.layout.grid.end.y + 24.0)
+	board._trace_to(past_bottom)
+	board._release_stroke(past_bottom)
+	check(board.attempt.tracks == fast_expected and board.attempt.history.size() == 2, "Single-frame fast swipe past outer exit still enters exit cell and commits")
+	board._undo()
+	board._start_stroke(-1, board.cell_center(Vector2i(0,0)))
+	board._trace_to(board.layout.grid.position - Vector2(20.0, 20.0))
+	board._release_stroke(board.layout.grid.position - Vector2(20.0, 20.0))
+	check(board.attempt.tracks == original and board.attempt.history.size() == 1 and board.selected_cell == Vector2i(-1,-1), "Dragging out from a single edge cell commits nothing")
+	_tap_cell(Vector2i(2,1))
 	board._start_stroke(-1,board.cell_center(Vector2i(2,1)))
 	board._trace_to(board.cell_center(Vector2i(3,1)))
 	board.set_active(false)
@@ -1342,7 +1586,7 @@ func _check_hint_save_gate() -> void:
 			DirAccess.make_dir_absolute(a._path + ".tmp")
 			facts = a._record()
 			_tap_target("Hint")
-			check(board._hint_step.is_empty() and board.note_lines()[0] == "暂时无法保存，请重试" and a._record() == facts and a.assisted, "A new step still requires a fresh durable write")
+			check(board._hint_step.is_empty() and board.note_lines()[0] == "本局提示已用完" and a._record() == facts and a.assisted and a.save_ok, "An exhausted offline entry attempts no second write")
 			_tap_target("HintClose")
 			DirAccess.remove_absolute(a._path + ".tmp")
 			_tap_target("Trial")
@@ -1363,7 +1607,7 @@ func _check_hint_save_gate() -> void:
 		DirAccess.remove_absolute(failed._path + ".tmp")
 		_tap_target("Hint")
 		check(not board._hint_step.is_empty() and board.replay_data == replay, "Recovered storage reveals over the same failure")
-	# An exit after a refused reveal persists only the unchanged, independent facts.
+	# An exit after a refused reveal must not retry an unconfirmed hint.
 	var base := fixture.path_join("hint-exit")
 	var a := Attempt.open(base, 3) as Attempt
 	board.begin(a, false)
@@ -1377,7 +1621,8 @@ func _check_hint_save_gate() -> void:
 		board.back_requested.disconnect(connection.callable)
 	_tap_target("Back")
 	var cold := Attempt.open(base, 3) as Attempt
-	check(not cold.assisted and cold.gesture.total_used == 0 and a.save_ok, "Exit retry never fabricates an unrevealed assisted result")
+	check(not cold.assisted and cold.gesture.total_used == 0 and not a.save_ok
+		and not FileAccess.file_exists(a._path), "Exit neither retries a refused save nor fabricates an assisted result")
 	for connection in listeners:
 		board.back_requested.connect(connection.callable)
 

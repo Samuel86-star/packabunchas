@@ -61,6 +61,9 @@ func shot(label: String) -> void:
 	var folder := capture_dir.path_join(str(dimensions.x))
 	DirAccess.make_dir_recursive_absolute(folder)
 	await create_timer(.31).timeout
+	var album: Control = _capture_boot._chart_album
+	if is_instance_valid(album) and album.is_visible_in_tree() and album.page == &"album":
+		check(await until(func(): return album._texture_queue.is_empty()), "Visible paintings loaded for " + label)
 	await process_frame
 	_focus_capture()
 	RenderingServer.force_draw(false)
@@ -71,6 +74,22 @@ func shot(label: String) -> void:
 
 func card(album: Control, id: int) -> Button:
 	return album.get_node("AlbumPage/AlbumScroll/ArtworkGrid/ArtworkJ%02d" % id)
+
+
+func check_successor(album: Control, id: int) -> void:
+	check(album.target("AlbumReturn") == null and not album._keys_art.visible
+			and album.target("Back").accessibility_name == "返回航线",
+		"Only the top-left Back exits the album, with no cached footer")
+	var rect := card(album, id).get_rect()
+	var headings: Array = album._sections
+	check(headings.size() == 2 and headings[0].title == "下一幅主线" and headings[1].title == "已点亮"
+			and headings[0].y < rect.position.y and rect.end.y < headings[1].y
+			and headings[1].count == "%d 幅" % (id - 1),
+		"The playable postcard precedes the confirmed collection and its count")
+	check(album._scroll.get_global_rect().encloses(card(album, id).get_global_rect()),
+		"The whole next-level target is visible without scrolling to the end")
+	if id > 1:
+		check(headings[1].y < card(album, 1).get_rect().position.y, "Collected photos start below their own heading")
 
 
 func check_map_cover(route: Control, work: int, beside: int) -> void:
@@ -138,6 +157,7 @@ func exercise() -> void:
 	if album == null:
 		return
 	check(album.collection_sections().completed.is_empty() and album.collection_sections().next == 1, "Empty album only offers J01")
+	check_successor(album, 1)
 	if dimensions.x == 320:
 		# Even the first free postcard animates only on first opening.
 		check(album._gallery_intro_ids.has(1), "First opening selects only visible cards for their arrival")
@@ -150,7 +170,7 @@ func exercise() -> void:
 		check(is_zero_approx(album._gallery_press_mix), "Released photograph settles in 90 ms")
 		album.set_reduced_motion(true)
 	await shot("album-empty")
-	click(album.target("AlbumReturn"))
+	click(album.target("Back"))
 	check(route.visible and is_equal_approx(previous_offset, route._offset), "Closing album preserves exact route scroll")
 	route.level_requested.emit(1)
 	var board: Control = boot._chart_board
@@ -163,8 +183,24 @@ func exercise() -> void:
 	click(board.target("Postcard"))
 	check(album.page == &"result_share" and album.visible and not board._active and not board.visible,
 		"Postcard covers and hides the original result")
+	check(album._desk.is_visible_in_tree() and album._desk.texture != null and not album._lamp_player.is_playing(),
+		"Direct sharing keeps a quiet desk behind the modal while the result is released")
+	var close: Rect2 = album.target("CancelShare").get_rect()
+	var sheet: Rect2 = album._sheet
+	var close_screen: Rect2 = host.get_stretch_transform() * album.target("CancelShare").get_global_rect()
+	check(sheet.encloses(close) and close_screen.size.x >= 43.99 and close_screen.size.y >= 43.99
+			and close.end.x >= sheet.end.x - 5 and close.end.y <= sheet.position.y + album._postcard_header,
+		"Postcard close occupies the upper right header without overlapping the picture")
+	check(album.target("CancelShare").accessibility_name == "取消分享"
+			and album.target("ConfirmShare").accessibility_name == "分享明信片"
+			and album.target("ConfirmShare").get_rect().position.y > close.end.y,
+		"The header cross has a spoken label and leaves a single share action below")
+	check(album._selected_picture.resource_path.ends_with("/chart-play/j07.png"),
+		"The result postcard uses the full square J07 painting")
 	await shot("postcard-result")
-	click(album.target("CancelShare"))
+	var edge: Vector2 = album.target("CancelShare").get_global_rect().position + Vector2.ONE * 2
+	InputFixture.mouse(host, edge, true)
+	InputFixture.mouse(host, edge, false)
 	check(board.visible and board._active and not album.visible, "Cancel sharing returns to the same result")
 	click(board.target("Postcard"))
 	click(album.target("ConfirmShare"))
@@ -196,41 +232,46 @@ func exercise() -> void:
 			check(await until(func(): return not album._saving and album.last_save_result.get("status") == "saved"), "Failure receipt offers working retry")
 		boot._back_from_route()
 		check(album.visible and album._modal == &"" and not album.clock_visible, "Recover preview after " + status)
-	click(album.target("PreviewReturn"))
+	check(album.target("Back").accessibility_name == "返回成果", "Result preview names its actual origin")
+	click(album.target("Back"))
 	check(board._active and board.attempt.persisted_clear and not board.attempt.receipt_consumed, "Viewing wallpaper leaves the original durable receipt unconsumed")
-	click(board.target("RouteReturn"))
+	click(board.target("Back"))
 	await shot("route")
 	click(entry)
 	check(album.collection_sections().completed.size() == 7 and album.collection_sections().next == 8, "Seven real completions plus one free successor")
 	check(not album._content.has_node("ArtworkJ09") and album.collection_sections().extras.is_empty(), "Future paintings and unshipped extras stay hidden")
 	await process_frame
 	await shot("album-top")
+	check_successor(album, 8)
 	check(album._gallery_intro_ids.is_empty(), "Returning and scrolling do not replay the initial card cascade")
 	measure_gallery(album)
 	click(card(album, 1))
 	check(album.page == &"preview" and album.selected_id == 1, "Collected J01 opens the signed clock preview")
 	measure_preview(album)
-	if dimensions.x == 320:
+	if dimensions.x in [320, 390]:
 		var full: Rect2 = album._safe
-		album.fit(full.grow_individual(0, -20, 0, -14))
+		var pixels: float = dimensions.y / album.size.y
+		album.fit(full.grow_individual(0, -20 / pixels, 0, -14 / pixels))
 		var previous := Rect2()
-		for key in ["ToggleClock", "SaveWallpaper", "PreviewReturn"]:
+		for key in ["ToggleClock", "SaveWallpaper"]:
 			var hit := album.target(key).get_global_rect() as Rect2
-			check(hit.size.y >= 44 and album._safe.encloses(hit) and not hit.intersects(previous),
+			check(hit.size.y * pixels >= 43.999 and album._safe.encloses(hit)
+					and (hit.position.y - previous.end.y) * pixels >= 7.999,
 				"System insets preserve full touch height and separate rows: " + key)
 			previous = hit
 		check(album._wall.end.y < album.target("ToggleClock").position.y, "Inset screen still clears the print")
 		album.fit(full)
 	await shot("wallpaper-j01")
-	click(album.target("PreviewReturn"))
+	click(album.target("Back"))
 	await process_frame
+	check(album.page == &"album" and not album._keys_art.visible, "Preview actions disappear when returning to the album")
 	var first := card(album, 1).get_rect()
 	var second := card(album, 2).get_rect()
 	check(is_equal_approx(first.position.y, second.position.y) and second.position.x >= first.end.x,
 		"Completed works occupy two separate columns")
 	var scroller: ScrollContainer = album._scroll
 	# Drag starting on a painting must scroll, without opening it on release.
-	var from: Vector2 = card(album, 3).get_global_rect().get_center()
+	var from: Vector2 = card(album, 1).get_global_rect().get_center()
 	var to := from - Vector2(0, scroller.get_global_rect().size.y * 0.25)
 	# Touchscreen hosts send emulated left-button events to native GUI controls.
 	# A SubViewport fed via push_input bypasses the OS input emulation stage.
@@ -268,15 +309,20 @@ func exercise() -> void:
 	check(album.page == &"preview" and album.selected_id == 7, "Collected card reopens its wallpaper")
 	boot._back_from_route()
 	check(album.page == &"album" and scroller.scroll_vertical == gallery_offset, "Preview returns to gallery position")
+	# A slightly scrolled postcard must restore that exact offset on return.
+	scroller.scroll_vertical = 10
+	await process_frame
+	gallery_offset = scroller.scroll_vertical
+	check(gallery_offset == 10, "The next-level card is still usable after a short scroll")
 	click(card(album, 8))
 	check(not album.visible and board._active and board.attempt.puzzle.id == "J08", "Current gallery card starts the correct free puzzle")
 	click(board.target("Back"))
 	check(album.visible and album.page == &"album" and scroller.scroll_vertical == gallery_offset, "Backing out of editing restores gallery context")
 	click(card(album, 8))
 	finish(board, "chart", 8)
-	click(board.target("RouteReturn"))
+	click(board.target("Back"))
 	check(album.visible and album.collection_sections().next == 9 and 8 in album.collection_sections().completed, "Finishing from album updates collection before returning")
-	click(album.target("AlbumReturn"))
+	click(album.target("Back"))
 	boot.queue_free()
 	await process_frame
 	boot = await open_boot(folder, host)
@@ -286,8 +332,7 @@ func exercise() -> void:
 	album = boot._chart_album
 	check(album.collection_sections().completed.size() == 8 and album.collection_sections().next == 9, "Cold start reads original attempt files")
 	await process_frame
-	album._scroll.scroll_vertical = int(album._scroll.get_v_scroll_bar().max_value)
-	await process_frame
+	check_successor(album, 9)
 	click(card(album, 9))
 	board = boot._chart_board
 	for number in range(9, 31):
@@ -308,6 +353,8 @@ func exercise() -> void:
 					check(DirAccess.copy_absolute(album.last_save_result.path, file) == OK, "Copied J12 actual native export")
 				click(album.target("DismissReceipt"))
 			click(album.target("SharePostcard"))
+			check(album._selected_picture.resource_path.ends_with("/chart-play/j12.png"),
+				"The wallpaper postcard uses the full portrait J12 painting")
 			await shot("j12-postcard")
 			click(album.target("CancelShare"))
 			check(album._clock_time == Time.get_time_string_from_system().left(5),
@@ -323,32 +370,40 @@ func exercise() -> void:
 			await shot("j12-no-clock")
 			click(album.target("ToggleCaption"))
 			await shot("j12-clean")
-			click(album.target("PreviewReturn"))
+			click(album.target("Back"))
 			check(board.visible and board.attempt.puzzle.id == "J12" and album._clock_timer.is_stopped(),
 				"Return restores the completed painting and releases the clock")
-			click(board.target("RouteReturn"))
+			click(board.target("Back"))
 			check(album.visible and album.collection_sections().completed.size() == 12 and album.collection_sections().next == 13,
 				"J12 album lists twelve real clears and its free successor")
-			click(album.target("AlbumReturn"))
+			click(album.target("Back"))
 			route = boot._station_route
 			await check_map_cover(route, 12, 11)
 			click(route.get_node("ChartAlbumEntry"))
 			await process_frame
 			await process_frame
 			album._scroll.scroll_vertical = 0
+			await process_frame
+			check_successor(album, 13)
 			await shot("j12-album-top")
 			album._scroll.scroll_vertical = int(album._scroll.get_v_scroll_bar().max_value)
 			await process_frame
 			await shot("j12-album-end")
+			album._scroll.scroll_vertical = 0
+			await process_frame
 			click(card(album, 13))
 			continue
 		click(board.target("Return"))
 	check(boot._station_route.visible and not album.visible and not board.visible, "J30 primary returns to the route after an album-origin run")
 	click(boot._station_route.get_node("ChartAlbumEntry"))
 	check(album.collection_sections().completed.size() == 30 and album.collection_sections().next == 0, "Full collection has no invented successor")
+	check(album._sections[0].title == "已点亮" and album._sections[1].title == "航线已全部点亮"
+			and album._cards.size() == 30 and album._cards.all(func(item): return item.completed),
+		"All thirty clears leave only the collected photos and the finish marker")
+	await shot("album-full")
 	check(album._textures.size() < 15, "Thirty cleared paintings are never all decoded into the gallery cache")
-	# Replay J12 from the route as well. The result footer returns to the actual source.
-	click(album.target("AlbumReturn"))
+	# Replay J12 from the route as well. The top-left button returns to the actual source.
+	click(album.target("Back"))
 	if dimensions.x == 320:
 		# FileAccess exposes whole seconds when restoring legacy completion files.
 		await create_timer(1.05).timeout
@@ -356,7 +411,7 @@ func exercise() -> void:
 	finish(board, "chart", 12)
 	check(board.exit_label() == "返回航线", "J12 route replay names the route exit")
 	await shot("j12-result")
-	click(board.target("RouteReturn"))
+	click(board.target("Back"))
 	check(boot._station_route.album_entry_label() == "画册 30/30"
 		and boot._station_route._album_picture.resource_path == "res://assets/chart-play/j12.png",
 		"Replaying J12 replaces the cover without adding a thirty-first painting")
@@ -395,11 +450,14 @@ func measure_gallery(album: Control) -> void:
 			full += 1
 		elif visible_height > 0.01:
 			partial += visible_height / rect.size.y
-	check(full in [2, 3] and full + partial < 3.6, "Four to six full cards in the initial viewport")
+	check(full == 2 and full + partial < 2.6,
+		"The reclaimed footer fits two full rows below the main postcard at both sizes")
 	print("GALLERY ", dimensions, " paper_pct=%.2f full_rows=%d partial_row=%.3f" % [100 * fraction, full, partial])
 
 
 func measure_preview(album: Control) -> void:
+	check(album.target("PreviewReturn") == null and album.target("Back").accessibility_name == "返回画册",
+		"The preview has one return to the album")
 	check(album._preview == album._selected_picture, "Preview draws the original texture without a full-size CPU composition")
 	var wall: Rect2 = album._wall
 	var bay: Rect2 = album._preview_bay
@@ -408,11 +466,13 @@ func measure_preview(album: Control) -> void:
 	var bottom := bay.end.y - wall.end.y
 	check(is_equal_approx(wall.size.x / wall.size.y, 1080.0 / 2340.0), "Preview keeps exact JPG aspect")
 	check(is_equal_approx(bay.end.y, album.target("ToggleClock").position.y), "Bay ends at first action row")
-	var signed := Vector2(156,338) if album._compact else Vector2(240,520)
-	check(wall.size.distance_to(signed) < 2 and top == 0 and bottom > 0, "Loose print matches signed size and clears first paper tag")
+	var height := 371.0 if album._compact else 576.0
+	check(absf(wall.size.y - height) < 2 and top == 0 and bottom > 0, "Loose print uses the freed height and clears first paper tag")
 	check(album._title_box.end.y < wall.position.y, "The title and print have independent space")
 	check(is_equal_approx(wall.get_center().x, album._view.x * .5), "Loose print is centered on the desk")
-	var targets := ["ToggleClock", "ToggleCaption", "SaveWallpaper", "SharePostcard", "PreviewReturn"]
+	var targets := ["ToggleClock", "ToggleCaption", "SaveWallpaper", "SharePostcard", "Back"]
+	var gap: float = album.target("SaveWallpaper").position.y - album.target("ToggleClock").get_rect().end.y
+	check(gap * factor >= 7.999, "The two preview action rows keep an eight-pixel gap")
 	for i in targets.size():
 		var button := album.target(targets[i]) as Button
 		var rect := button.get_global_rect()

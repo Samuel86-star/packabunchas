@@ -3,6 +3,7 @@ extends RefCounted
 const NinePatch := preload("res://shared/nine_patch.gd")
 const Dialog := preload("res://shared/paper_dialog.gd")
 const CanvasText := preload("res://shared/canvas_text.gd")
+const GesturePaint := preload("res://shared/gesture_paint.gd")
 const FONT := preload("res://assets/star-journal.ttf")
 const TITLE := preload("res://assets/storybook-display.ttf")
 const INK := Color("#462d20")
@@ -208,22 +209,36 @@ func tray(canvas: CanvasItem, box: Rect2) -> void:
 	_rivets(canvas, box, 9)
 
 
-func tray_label(canvas: CanvasItem, label: String, box: Rect2, compact: bool) -> void:
+func tray_label(canvas: CanvasItem, label: String, box: Rect2, compact: bool, tint: Color = INK) -> void:
 	paper(canvas, box)
 	for x in [box.position.x + 8, box.end.x - 8]:
 		_stud(canvas, Vector2(x, box.get_center().y), 1.4)
-	ink(canvas, label, box.get_center(), 10 if compact else 14, INK, true, true)
+	var raster := text_raster(canvas)
+	var font_size := 10 if compact else 14
+	while font_size > 8 and ink_width(label, font_size, raster, true) > box.size.x - 24.0:
+		font_size -= 1
+	ink(canvas, label, box.get_center(), font_size, tint, true, true, raster)
 
 
-func caption(canvas: CanvasItem, copy: String, center: Vector2, font_size: int) -> void:
+func caption(canvas: CanvasItem, copy: String, center: Vector2, font_size: int, opacity := 1.0) -> void:
 	var raster := CanvasText.raster(canvas)
 	var text_width := ink_width(copy, font_size, raster)
 	var offset := text_width * 0.5 + 8.0
 	for sign_value in [-1.0, 1.0]:
 		var side := Vector2.RIGHT * float(sign_value)
 		canvas.draw_line(center + side * offset, center + side * (offset + 11.0),
-			Color("#98754a8e"), 0.65, true)
-	ink(canvas, copy, center, font_size, HEADER_DETAIL, true, false, raster)
+			Color("#98754a8e") * Color(1, 1, 1, opacity), 0.65, true)
+	ink(canvas, copy, center, font_size, Color(HEADER_DETAIL, opacity), true, false, raster)
+
+
+func hint_label_rect(canvas: CanvasItem, box: Rect2, lamp: Vector2) -> Rect2:
+	var font_size := 13 if box.size.y < 50 else 15
+	var density := CanvasText.raster(canvas)
+	var pixels := roundi(font_size * density)
+	var bounds := CanvasText.ink_bounds(TITLE, "提示", pixels)
+	var origin := lamp + Vector2((6.75 if font_size == 13 else 8.5) + GesturePaint.INLINE_GAP, 0)
+	origin.y += (TITLE.get_ascent(pixels) - TITLE.get_descent(pixels)) * 0.5 / density
+	return Rect2(origin + bounds.position / density, bounds.size / density)
 
 
 func tool(canvas: CanvasItem, label: String, index: int, box: Rect2,
@@ -245,15 +260,18 @@ func tool(canvas: CanvasItem, label: String, index: int, box: Rect2,
 		Dialog.rounded(canvas, actual.grow(-2), Color.TRANSPARENT, Color(0.93, 0.72, 0.38, ready), 8)
 	var icon := image(TOOL_FILES[index])
 	var middle := actual.get_center()
+	if index == 1:
+		middle += GesturePaint.INLINE_OFFSET
 	var font_size := 13 if box.size.y < 50 else 15
 	var extent := Vector2(13.5, 16.5) if font_size == 13 else Vector2(17, 20)
 	var raster := CanvasText.raster(canvas)
 	var label_width := ink_width(label, font_size, raster, true)
-	var left := middle.x - (extent.x + 5 + label_width) * 0.5
+	var gap := GesturePaint.INLINE_GAP if index == 1 else 5.0
+	var left := middle.x - (extent.x + gap + label_width) * 0.5
 	if icon != null and show_icon:
 		canvas.draw_texture_rect(icon, Rect2(Vector2(left, middle.y - extent.y * 0.5), extent),
 			false, Color(1 + 0.18 * ready, 1 + 0.08 * ready, 1, 0.58 if disabled else 0.92))
-	ink(canvas, label, Vector2(left + extent.x + 5, middle.y), font_size,
+	ink(canvas, label, Vector2(left + extent.x + gap, middle.y), font_size,
 		Color("#d0b091") if disabled else CREAM, false, true, raster)
 
 

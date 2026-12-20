@@ -1493,20 +1493,20 @@ func _verify_static_caches() -> void:
 	for region in ["chrome", "tray_static", "header", "footer"]:
 		check(pan_after[region] == pan_before[region], "A committed pan leaves camera-independent " + region + " unchanged")
 
-	# With teaching active, that same first action must still invalidate its header.
+	# Proactive coaching is dynamic overlay state. A camera pan rebakes paper only.
 	var teaching_state = Attempt.open("", 1)
 	board.begin(teaching_state)
 	board.fit(Rect2(Vector2.ZERO, Vector2(view.size)))
 	board.set_reduced_motion(true)
 	await _settle()
-	check(board._tutorial_target(), "The first-action fixture starts with real teaching content")
+	check(board._onboarding.eligible, "The first-action fixture starts with proactive coaching")
 	var teaching_before := _serial(board, "header")
 	check(teaching_state.act({"type": "pan", "dx": 1, "dy": 0}), "The first-action pan commits to the attempt")
 	board._camera = Vector2(float(teaching_state.state.camera.x), float(teaching_state.state.camera.y))
 	board._sync_static_caches()
 	await _settle()
-	check(teaching_state.started and not board._tutorial_target(), "The first action ends the teaching target")
-	check(_serial(board, "header") > teaching_before, "The first-action teaching change invalidates the header cache")
+	check(teaching_state.started and board._onboarding.eligible, "Pan preserves the unfinished session")
+	check(_serial(board, "header") == teaching_before, "Proactive coaching does not invalidate the static header cache")
 
 	# A real horizontal page gesture and its tween use the dynamic strip. No static
 	# serial may advance until the destination page has completely settled.
@@ -1559,7 +1559,7 @@ func _verify_static_caches() -> void:
 		check(not board.is_processing() and not board.wechat_has_motion(),
 			"The settled S08 tray releases the WeChat active-frame request")
 		for key in ["background", "front", "paper_paint"]:
-			check(draws[key] == drag_draws[key], "Following and snapping the S08 tray leaves " + key + " untouched")
+			check(draws[key] == drag_draws[key], "Following and snapping the S08 tray leaves " + key + " untouched (before=%d, after=%d)" % [drag_draws[key], draws[key]])
 
 	# Tray rotation likewise uses one dynamic strip, then one settled bake with no
 	# duplicate dynamic card left behind. Paper rotation excludes only its moving card.
@@ -1768,17 +1768,17 @@ func _verify_static_caches() -> void:
 	board.set_process(false)
 	await _settle()
 	var reduced_footer := _serial(board, "footer")
-	for elapsed in [0.10, 0.20, 0.19]:
+	for elapsed in [0.10, 0.12, 0.12]:
 		board._process(elapsed)
 		board.set_process(false)
 		await _settle()
 		check(_serial(board, "footer") == reduced_footer,
 			"Reduced auto-read wait leaves the non-glowing footer cache unchanged")
-	board._process(0.10)
+	board._process(0.05)
 	board.set_process(false)
 	await _settle()
 	check(reduced_state.letter_pending and board.get("_reading") == &"letter",
-		"The reduced 0.5 second auto-read still completes and opens the letter")
+		"The reduced auto-read wait still completes and opens the letter")
 	check(not (caches.paper_static.view as Control).visible and not (caches.footer.view as Control).visible,
 		"The reduced letter keeps the blank paper-static and footer views hidden")
 	check(_serial(board, "footer") == reduced_footer, "Reduced letter never rebakes the hidden footer")
@@ -1828,6 +1828,9 @@ func _verify_static_caches() -> void:
 			"Tray-only flight end does not rebake static paper")
 
 		tray_flight_from = (board.tray_slots[tray_flight_id] as Rect2).get_center()
+		# The signed coach no longer auto-frames E. Reveal the target through the view camera first.
+		board._camera = Vector2(0, 2)
+		board._refresh()
 		var placed_target: Vector2 = board._origin() + (Vector2(tray_flight_action.x, tray_flight_action.y)
 			+ board._shape_dimensions(int(tray_flight_state.state.turns[tray_flight_id])) * 0.5) * board._cell()
 		board._press_pointer(tray_flight_from, 0)
@@ -1839,7 +1842,7 @@ func _verify_static_caches() -> void:
 		await _settle()
 		check(tray_flight_state.state.poses.has(tray_flight_id)
 			and str((board.get("_return_flight") as Dictionary).get("id", "")) == tray_flight_id,
-			"A valid tray-to-paper drop starts its real settling flight")
+			"A valid tray-to-paper drop starts its real settling flight (poses=%s, flight=%s, gesture=%s, valid=%s)" % [tray_flight_state.state.poses, board.get("_return_flight"), board.get("_gesture"), board.get("_drop_valid")])
 		check((board._paper_dynamic_exclusion_ids() as Array).has("flight:" + tray_flight_id)
 			and board._paper_card_dynamic(tray_flight_id),
 			"A placed card retains its paper-flight exclusion after entering poses")

@@ -1,11 +1,13 @@
 extends RefCounted
 
 const Text := preload("res://shared/canvas_text.gd")
+const GestureMark := preload("res://shared/gesture_paint.gd")
 const Nav := preload("res://shared/route_nav_keys.gd")
 const Backdrop := preload("res://shared/workshop_backdrop.gd")
 const NinePatch := preload("res://shared/nine_patch.gd")
 const INK := Color("#422819")
 const CREAM := Color("#f5e0b7")
+const PORT_RADIUS := 1.35
 const SIGN_WHITE := Color("#f3edda")
 const SIGN_TEAL := Color("#294b45")
 const PAPER_EDGE := Color("#a98b5c")
@@ -52,6 +54,7 @@ var _ghost_batch_active := false
 var _ghost_batch_alpha := 0.0
 var _ghost_batch_segments := PackedVector2Array()
 var _ghost_batch_ports := PackedVector2Array()
+var _disc_geometry: Dictionary = {}
 var _solid_batch_active := false
 var _solid_batch_alpha := 0.0
 var _solid_batch_power := 0.0
@@ -365,14 +368,14 @@ func hint_lamp_center(b: Control) -> Vector2:
 	var core: Rect2 = b.target("Hint")._core
 	var size := 15.0 if b.layout.compact else 16.0
 	var width := _text_width(b._footer_layer, "提示", size)
-	return core.get_center() - Vector2((width + 4.0) * 0.5, 0)
+	return core.get_center() - Vector2((width + GestureMark.INLINE_GAP) * 0.5, 0) + GestureMark.INLINE_OFFSET
 
 
 func hint_label_rect(b: Control) -> Rect2:
 	var core: Rect2 = b.target("Hint")._core
 	var size := 15.0 if b.layout.compact else 16.0
 	var symbol := 15.0 if b.layout.compact else 17.0
-	var center := core.get_center() + Vector2((symbol + 4.0) * 0.5, 0)
+	var center := core.get_center() + Vector2((symbol + GestureMark.INLINE_GAP) * 0.5, 0) + GestureMark.INLINE_OFFSET
 	var run := measure(b._footer_layer, "提示", size, center)
 	var logical: Vector2 = run.ink.size / run.physical.get_scale().abs()
 	return Rect2(center + run.delta - logical * 0.5, logical)
@@ -388,7 +391,8 @@ func lantern(c: CanvasItem, at: Vector2, tint: Color, compact: bool) -> void:
 func background(c: CanvasItem, b: Control) -> void:
 	var rect := Rect2(Vector2.ZERO, b.layout.view)
 	var tex := texture("convoy_yard_workshop")
-	c.draw_rect(rect, Color("#3b383a"))
+	if tex == null or tex.has_alpha():
+		c.draw_rect(rect, Color("#3b383a"))
 	if tex == null:
 		return
 	var source := Rect2(0, 278, 1440, 2560) if b.layout.compact else Rect2(0, 0, 1440, 3116)
@@ -413,9 +417,9 @@ func background_effects(c: CanvasItem, b: Control) -> void:
 
 
 func _rivets(c: CanvasItem, at: Vector2, radius: float, alpha := 1.0) -> void:
-	c.draw_circle(at + Vector2(0, 0.6), radius + 0.55, _tone(Color("#634321"), alpha), true, -1, true)
-	c.draw_circle(at, radius, _tone(Color("#b48144"), alpha), true, -1, true)
-	c.draw_circle(at - Vector2(0.6,0.6), radius * 0.51, _tone(Color("#e5bf79"), alpha), true, -1, true)
+	_draw_discs(c, PackedVector2Array([at + Vector2(0, .6)]), radius + .55, _tone(Color("#634321"), alpha))
+	_draw_discs(c, PackedVector2Array([at]), radius, _tone(Color("#b48144"), alpha))
+	_draw_discs(c, PackedVector2Array([at - Vector2(.6, .6)]), radius * .51, _tone(Color("#e5bf79"), alpha))
 
 
 func _well(c: CanvasItem, b: Control) -> void:
@@ -536,7 +540,7 @@ func _rail_geometry(cell: float, mask: int) -> Dictionary:
 	var ports := PackedVector2Array()
 	for dir in dirs:
 		ports.append(dir * (half - 1.0))
-	var result := {"center": center, "rails": rails, "wood_edge": wood_edge,
+	var result := {"center": center, "rails": rails, "arcs": {}, "wood_edge": wood_edge,
 		"wood": wood, "highlight": highlight, "dots": dots, "dashes": dashes, "ports": ports}
 	by_mask[mask] = result
 	return result
@@ -551,10 +555,47 @@ func _begin_ghost_batch(alpha: float) -> void:
 
 func _flush_ghost_batch(c: CanvasItem) -> void:
 	_ghost_batch_active = false
-	if not _ghost_batch_segments.is_empty():
-		c.draw_multiline(_ghost_batch_segments, _tone(Color("#c8edf1"), _ghost_batch_alpha * 0.88), 1.5, true)
-	for port: Vector2 in _ghost_batch_ports:
-		c.draw_circle(port, 1.35, _tone(CREAM, _ghost_batch_alpha), true, -1, true)
+	if _ghost_batch_segments.is_empty():
+		return
+	c.draw_multiline(_ghost_batch_segments, _tone(Color("#c8edf1"), _ghost_batch_alpha * 0.88), 1.5, true)
+	_draw_discs(c, _ghost_batch_ports, PORT_RADIUS, _tone(CREAM, _ghost_batch_alpha))
+
+
+# Share the line batch while preserving the native 64-sided AA profile.
+# The two rim sizes and the preview port use a fixed set of radii.
+func _draw_discs(c: CanvasItem, centers: PackedVector2Array, radius: float, ink: Color) -> void:
+	# The compact highlight has zero coverage after the native AA inset.
+	if radius <= .3125:
+		return
+	if not _disc_geometry.has(radius):
+		var inner := radius - .3125
+		var outer := inner + 1.25 * (inner if radius < 1.0 else 1.0)
+		var core: Array[PackedVector2Array] = []
+		var fringe: Array[PackedVector2Array] = []
+		for i in 64:
+			var a := Vector2.from_angle(i * TAU / 64)
+			var b := Vector2.from_angle((i + 1) * TAU / 64)
+			# Keep the existing port diagonal, and the native circle diagonal for rivets.
+			if radius == PORT_RADIUS:
+				fringe.append(PackedVector2Array([a * inner, b * inner, b * outer, a * outer]))
+			else:
+				fringe.append(PackedVector2Array([b * inner, a * inner, a * outer, b * outer]))
+			if i % 2 == 0:
+				var d := Vector2.from_angle((i + 2) * TAU / 64)
+				core.append(PackedVector2Array([Vector2.ZERO, a * inner, b * inner, d * inner]))
+		_disc_geometry[radius] = [core, fringe]
+	var quads: Array = _disc_geometry[radius]
+	var clear := Color(ink, 0)
+	var fill := PackedColorArray([ink])
+	var edge := PackedColorArray([ink, ink, clear, clear])
+	var uv := PackedVector2Array()
+	for center in centers:
+		c.draw_set_transform_matrix(_placement * Transform2D(0.0, center))
+		for quad: PackedVector2Array in quads[0]:
+			c.draw_primitive(quad, fill, uv)
+		for quad: PackedVector2Array in quads[1]:
+			c.draw_primitive(quad, edge, uv)
+	c.draw_set_transform_matrix(_placement)
 
 
 func _append_translated(target: PackedVector2Array, source: PackedVector2Array, at: Vector2) -> void:
@@ -599,6 +640,55 @@ func _flush_solid_batch(c: CanvasItem) -> void:
 		c.draw_multiline(_solid_metal, _tone(Color("#deebe7").lerp(Color("#f2c578"), _solid_batch_power), alpha), 1.25, true)
 
 
+# Preserve the connected 17-point quarter circle. Each cross-section shares
+# both its solid and feather vertices with the next, with caps only at the ends.
+func _arc_quads(rail: PackedVector2Array, width: float) -> Array:
+	# AA core and 1.25 px feather as in packing_route_batch.stroke.
+	var core := width * 0.5
+	if width > 2.5:
+		core = lerpf(core, width - 0.625, (width - 2.5) / 2.5)
+	var feather := 1.25 * minf(1.0, core)
+	var fill: Array[PackedVector2Array] = []
+	var edges: Array[PackedVector2Array] = []
+	var caps: Array[PackedVector2Array] = []
+	var last := PackedVector2Array()
+	for i in rail.size():
+		var p := rail[i]
+		var a := (p - rail[i - 1]).normalized() if i > 0 else (rail[1] - p).normalized()
+		var b := (rail[i + 1] - p).normalized() if i + 1 < rail.size() else a
+		var normal := (a + b).orthogonal() / (1.0 + a.dot(b))
+		var side := normal * (0.5 * core)
+		var outer := side + normal * feather
+		var row := PackedVector2Array([p + side, p - side, p + outer, p - outer])
+		if i > 0:
+			fill.append(PackedVector2Array([last[0], last[1], row[1], row[0]]))
+			for k in 2:
+				edges.append(PackedVector2Array([last[k], row[k], row[k + 2], last[k + 2]]))
+		if i == 0 or i == rail.size() - 1:
+			var end := a * (-feather if i == 0 else feather)
+			edges.append(PackedVector2Array([row[0], row[1], row[1] + end, row[0] + end]))
+			for k in 2:
+				caps.append(PackedVector2Array([row[k], row[k + 2], row[k + 2] + end, row[k] + end]))
+		last = row
+	return [fill, edges, caps]
+
+
+func _silver_line(c: CanvasItem, rail: PackedVector2Array, ink: Color, width: float, cache: Dictionary, index: int) -> void:
+	if rail.size() == 2:
+		c.draw_line(rail[0], rail[1], ink, width, true)
+		return
+	var key := Vector2(width, index)
+	if not cache.has(key):
+		cache[key] = _arc_quads(rail, width)
+	var clear := Color(ink, 0)
+	var colors := [PackedColorArray([ink]), PackedColorArray([ink, ink, clear, clear]),
+		PackedColorArray([ink, clear, clear, clear])]
+	var uv := PackedVector2Array()
+	for group in 3:
+		for quad: PackedVector2Array in cache[key][group]:
+			c.draw_primitive(quad, colors[group], uv)
+
+
 func _rails_mask(c: CanvasItem, at: Vector2, mask: int, cell: float, fixed: bool,
 		ghost: bool, power: float, alpha := 1.0) -> void:
 	if mask == 0 or alpha <= 0.0:
@@ -633,18 +723,23 @@ func _rails_mask(c: CanvasItem, at: Vector2, mask: int, cell: float, fixed: bool
 		c.draw_multiline(geometry.wood, _tone(wood, alpha), 2.6, true)
 		c.draw_multiline(geometry.highlight, _tone(wood.lightened(0.22), alpha), 0.58, true)
 		if fixed:
-			for dot: Vector2 in geometry.dots:
-				c.draw_circle(dot, 0.55, _tone(metal, alpha), true, -1, true)
+			_draw_discs(c, geometry.dots, 0.55, _tone(metal, alpha))
 	if ghost:
 		c.draw_multiline(geometry.dashes, _tone(Color("#c8edf1"), alpha * 0.88), 1.5, true)
 	else:
-		for rail: PackedVector2Array in geometry.rails:
-			c.draw_polyline(rail, _tone(flank.darkened(0.3), alpha), 3.8, true)
-			c.draw_polyline(rail, _tone(flank, alpha), 2.65, true)
-			c.draw_polyline(rail, _tone(metal.lerp(Color("#f2c578"), power), alpha), 1.25, true)
+		for index in geometry.rails.size():
+			var rail: PackedVector2Array = geometry.rails[index]
+			if not fixed and alpha == 1.0:
+				_silver_line(c, rail, flank.darkened(0.3), 3.8, geometry.arcs, index)
+				_silver_line(c, rail, flank, 2.65, geometry.arcs, index)
+				_silver_line(c, rail, metal.lerp(Color("#f2c578"), power), 1.25, geometry.arcs, index)
+			else:
+				c.draw_polyline(rail, _tone(flank.darkened(0.3), alpha), 3.8, true)
+				c.draw_polyline(rail, _tone(flank, alpha), 2.65, true)
+				c.draw_polyline(rail, _tone(metal.lerp(Color("#f2c578"), power), alpha), 1.25, true)
 	if ghost:
 		for port: Vector2 in geometry.ports:
-			c.draw_circle(port, 1.35, _tone(CREAM, alpha), true, -1, true)
+			c.draw_circle(port, PORT_RADIUS, _tone(CREAM, alpha), true, -1, true)
 	_placement = parent_placement
 	c.draw_set_transform_matrix(_placement)
 
@@ -847,6 +942,15 @@ func board(c: CanvasItem, b: Control) -> void:
 	board_dynamic(c, b)
 
 
+func paint_added_tracks(c: CanvasItem, b: Control, added: Dictionary, stable: Dictionary) -> void:
+	_begin_board_paint(c, b)
+	var cell: float = b.layout.cell
+	for key: String in added:
+		_rails_mask(c, _screen_point(b, key), int(added[key]), cell, false, false, 0.0)
+	_join_rail_ends(c, b, stable, cell, added)
+	_end_board_paint(c)
+
+
 func board_static(c: CanvasItem, b: Control) -> void:
 	_begin_board_paint(c, b)
 	_well(c, b)
@@ -929,6 +1033,9 @@ func board_dynamic(c: CanvasItem, b: Control) -> void:
 			1.0 - smoothstep(0.0, 0.12, transition), false, true)
 	if b.motion.playing:
 		_route_light(c, b, cell)
+	# A press is visible before the first boundary crossing, even on large cells.
+	if b._stroke.size() == 1 and not b._ambiguous and b._stroke[0] != b.selected_cell:
+		_pill(c, _box(b.cell_center(b._stroke[0]), cell - 4, cell - 4), Color("#f0c77e28"), Color("#f0c77eb0"), 4, 1)
 	_begin_ghost_batch(0.86)
 	for k in b.preview_tracks():
 		if not tracks.has(k) or int(tracks[k]) != int(b.preview[k]):
@@ -955,10 +1062,16 @@ func board_dynamic(c: CanvasItem, b: Control) -> void:
 	for position in b.hint_cells:
 		_pill(c, _box(b.cell_center(b.cell_of(position)), cell - 4, cell - 4), Color("#e6b25a28"), Color("#f0c77e"), 4, 1)
 	if b.phase != "result" or b.motion.playing:
+		var joined: String = b.preview_junction()
 		for k in b.attempt.level.junctions:
 			var at := _screen_point(b,k)
 			_marks["intro-fixtures"].junctions[k] = at
+			if k == joined:
+				_pill(c, _box(at, cell - 4, cell - 4), Color("#f0c77e28"), ORDER_GOLD, 4, 2)
 			_junction(c, at, b.attempt.level.junctions[k], cell, 0.0, fixture_scale)
+			if k == joined:
+				c.draw_circle(at, cell * .11, Color("#ffda78"), true, -1, true)
+				c.draw_circle(at, cell * .06, Color("#fff9df"), true, -1, true)
 	if b.selected_cell != Vector2i(-1,-1):
 		_pill(c,_box(b.cell_center(b.selected_cell),cell-4,cell-4),Color("#dcc29719"),Color("#e2c184"),4,2)
 	var seams: Dictionary = b.erase_ports()
@@ -1504,13 +1617,15 @@ func _key(c: CanvasItem,b: Control,id: String,box: Rect2,copy: String,icon: Stri
 	var symbol := (15.0 if b.layout.compact else 17.0) if not icon.is_empty() else 0.0
 	if icon == "return_track":
 		symbol = 11.5
-	var spacing := 4.0 if symbol else 0.0
+	var spacing := GestureMark.INLINE_GAP if icon == "hint_lamp" else (4.0 if symbol else 0.0)
 	# Four Chinese glyphs plus the turn icon fit both unchanged action targets.
 	if icon == "return_track" or (id in ["Hint", "HintClose"] and b.hint_can_deepen()):
 		size = _fit_size(size, 10.0, box.size.x-16.0,
 			func(candidate): return _text_width(c,copy,candidate)+symbol+spacing)
 		w = _text_width(c,copy,size)
 	var center := box.get_center()
+	if icon == "hint_lamp":
+		center += GestureMark.INLINE_OFFSET
 	var glyph := center-Vector2((w+spacing)*.5,0)
 	var ink := Color("#beb6a7") if muted else SIGN_WHITE
 	match icon:

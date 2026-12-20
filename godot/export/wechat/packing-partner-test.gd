@@ -32,6 +32,13 @@ func _initialize() -> void:
 			if done:
 				break
 		assert(Art.step_wechat_fabric_warm(1), "Completed warm must be stable")
+		if id == 1:
+			for texture in Art._partner_faces:
+				var faces := texture.get_image()
+				assert(faces.get_size() == Vector2i(Art.FACE_LARGE + Art.FACE_SMALL, Art.FACE_LARGE))
+				for region in [Rect2i(0, 0, Art.FACE_LARGE, Art.FACE_LARGE), Rect2i(Art.FACE_LARGE, 0, Art.FACE_SMALL, Art.FACE_SMALL)]:
+					var ink := faces.get_region(region).get_used_rect()
+					assert(ink.has_area() and region.size.x > ink.size.x and region.size.y > ink.size.y, "Both face scales have ink and clearance")
 		assert(Art._fabrics.size() + Art._partner_faces.size() == previous)
 		var live := {}
 		for index in attempt.level.pieces.size():
@@ -77,7 +84,7 @@ func _initialize() -> void:
 	assert(Art._partner_faces.is_empty() and Art._partner_queue.is_empty())
 	assert(Art._partner_cursor == 0)
 	# Every tile has a transparent margin. It must retain the original expanded
-	# three-layer shadows without clipping into a neighbouring atlas region.
+	# contact shadows without clipping into a neighbouring atlas region.
 	var manifest := (load("res://assets/packing-play/partners/manifest.tres") as JSON).data as Dictionary
 	assert(manifest.size() == all_poses.size() and manifest.has_all(all_poses.keys()), "Only atlas poses used by the full catalog may ship")
 	for name: String in manifest:

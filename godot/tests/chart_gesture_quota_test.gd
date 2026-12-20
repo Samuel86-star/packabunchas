@@ -31,6 +31,8 @@ func _run() -> void:
 		_finish()
 		return
 	_quotas()
+	_entry_shares()
+	_legacy_two_free()
 	_preflight_is_read_only()
 	_legacy_migration()
 	_legacy_alias_dedup()
@@ -40,6 +42,7 @@ func _run() -> void:
 		_finish()
 		return
 	_authorization_and_partial_replay()
+	_prior_gesture_sessions()
 	_unpresented_completion_banks_credit()
 	_authorized_final_piece_replay()
 	_new_final_piece_guard_and_playtest()
@@ -57,26 +60,106 @@ func _finish() -> void:
 func _quotas() -> void:
 	var totals: Array[int] = []
 	var distribution := [0, 0, 0, 0, 0, 0]
-	var share_reachable := 0
-	var video_reachable := 0
 	for id in catalog:
 		var a = make(id)
 		var total: int = a.candidates().size()
 		var expected := mini(5, floori(total * 0.4))
 		totals.append(total)
 		distribution[expected] += 1
-		share_reachable += int(expected >= 3)
-		video_reachable += int(expected >= 4)
-		check(a.gesture.get("steps") == total and a.gesture.get("limit") == expected, id + " persisted N formula")
-		check(a.gesture_status().get("free_remaining") == mini(2, expected), id + " free allowance")
+		check(a.gesture.get("steps") == total and a.gesture.get("limit") == expected, id + " legacy ledger identity")
+		check(a.gesture_status().get("free_remaining") == 1, id + " free allowance")
 	totals.sort()
 	var sum := 0
 	for total in totals:
 		sum += total
 	check(sum == 328, "All thirty levels contain 328 non-preset pieces")
 	check(totals[0] == 3 and totals[-1] == 20 and totals[15] == 11, "T range is 3–20 with median 11")
-	check(distribution.slice(1) == [2, 3, 7, 9, 9], "N=1..5 distribution is 2/3/7/9/9")
-	check(share_reachable == 25 and video_reachable == 18, "Share reaches 25 levels and IAA reaches 18")
+	check(distribution.slice(1) == [2, 3, 7, 9, 9], "Legacy limit distribution is 2/3/7/9/9")
+
+
+func _entry_shares() -> void:
+	var a = fresh("J21", "entries")
+	a.video_hints_enabled = false
+	place(a, authorize_free(a).action.id)
+	for index in 6:
+		check(a.gesture_status().state == "share" and a.gesture_status().free_remaining == 0, "Each entry can share after the lifetime free step")
+		var order: Dictionary = a.confirm_gesture("share")
+		check(order.state == "waiting" and a.confirm_gesture("share").state == "pending", "One order owns the entry")
+		a.resolve_gesture_request(order.request_id, "share_return")
+		if index == 1:
+			var invalid: Dictionary = a.gesture.duplicate(true)
+			check(a._valid_gesture(invalid), "Original pending order is well formed")
+			for grant in invalid.grants.values():
+				invalid.pending.id = grant.id
+				check(not a._valid_gesture(invalid), "An uncharged order cannot reuse any grant ID")
+			invalid = a.gesture.duplicate(true)
+			invalid.share_used -= 1
+			invalid.total_used -= 1
+			check(not a._valid_gesture(invalid), "Share grants cannot exceed debits")
+			invalid = a.gesture.duplicate(true)
+			invalid.pending.counted = true
+			check(not a._valid_gesture(invalid), "A counted order needs the matching action and grant")
+		if index == 0:
+			DirAccess.make_dir_absolute(a._path + ".tmp")
+			check(a.claim_gesture().get("reason") == "save_failed" and a.gesture.pending.id == order.request_id
+				and a.gesture.share_used == 0, "Refused share claim retains the earned order")
+			DirAccess.remove_absolute(a._path + ".tmp")
+		var claim: Dictionary = a.request_gesture()
+		check(claim.request_id == order.request_id and a.gesture_mark_presented(claim.request_id), "Claim the same order once")
+		place(a, claim.action.id)
+		check(a.gesture_status().state == "exhausted" and a.confirm_gesture("share").state == "blocked", "No second share on this visit")
+		check(a.restart() and a.gesture_status().state == "exhausted" and a.undo() and a.gesture_status().state == "exhausted",
+			"Restart and undo keep the visit spent")
+		a.discard_session()
+		if index % 2 == 1:
+			a = make("J21", a._path)
+			a.share_hints_enabled = true
+		check(not a.recovered and a.gesture.free_used == 1 and a.gesture.share_used == index + 1
+			and a.hint_reveal_count == index + 2 and a.assisted, "Warm and cold entries preserve distinct assisted reveals beyond the old limit")
+	var short = fresh("J01", "two-left")
+	place(short, authorize_free(short).action.id)
+	place(short, short.candidates()[0])
+	check(short.gesture_preflight().remaining == 2 and short.request_gesture().get("channel") == "share", "J01 permits share with two pieces left")
+	place(short, short.candidates()[0])
+	check(short.confirm_gesture("share").get("reason") == "finish" and short.gesture.pending.is_empty(), "Final-piece guard precedes share")
+
+
+func _legacy_two_free() -> void:
+	var a = fresh("J21", "two-free")
+	place(a, authorize_free(a).action.id)
+	var order: Dictionary = a.confirm_gesture("share")
+	a.resolve_gesture_request(order.request_id, "share_return")
+	var second: Dictionary = a.claim_gesture()
+	var file := ConfigFile.new()
+	file.load(a._path)
+	var ledger: Dictionary = file.get_value(Attempt.SECTION, "gesture")
+	# Recreate a released v2 checkpoint before the second free first frame.
+	ledger.version = 2
+	ledger.free_used = 2
+	ledger.share_used = 0
+	ledger.authorization.channel = "free"
+	ledger.grants[a._gesture_key_for(second.action.id)].channel = "free"
+	file.set_value(Attempt.SECTION, "gesture", ledger)
+	check(file.save(a._path) == OK, "Write isolated old two-free checkpoint")
+	var bytes := FileAccess.get_file_as_bytes(a._path)
+	var cold = make("J21", a._path)
+	cold.share_hints_enabled = true
+	check(not cold.recovered and cold.gesture.free_used == 2 and cold.gesture_status().free_remaining == 0
+		and cold.gesture.pending.counted and FileAccess.get_file_as_bytes(a._path) == bytes, "Migration never refunds or rewrites old free debits")
+	var step: Dictionary = cold.request_gesture()
+	check(step.request_id == second.request_id and cold.gesture_mark_presented(step.request_id), "The unseen second free step keeps its identity")
+	place(cold, step.action.id)
+	check(cold.gesture_status().state == "share" and cold.hint_reveal_count == 2 and cold.gesture.total_used == 2,
+		"An old paid claim neither consumes this entry's share nor charges twice")
+	ledger.share_used = 2
+	ledger.total_used = 4
+	ledger.serial = 4
+	file.set_value(Attempt.SECTION, "gesture", ledger)
+	file.save(a._path)
+	bytes = FileAccess.get_file_as_bytes(a._path)
+	var broken = make("J21", a._path)
+	check(broken.recovered and broken.gesture_status().state == "exhausted" and broken.save()
+		and FileAccess.get_file_as_bytes(a._path) == bytes, "Impossible v2 share count fails closed and leaves original bytes untouched")
 
 
 func _preflight_is_read_only() -> void:
@@ -244,6 +327,73 @@ func _authorization_and_partial_replay() -> void:
 		"Only actual correct placement completes the authorized piece")
 
 
+func _prior_gesture_sessions() -> void:
+	for presented in [true, false]:
+		var a = fresh("J07", "prior-%s" % presented)
+		var opening: Dictionary = a._board()
+		place(a, "J07-r0c1")
+		var target := "J07-r1c2"
+		choose(a, target)
+		check(a.rotate(), "Old session performs half the required rotation")
+		var step: Dictionary = a.request_gesture()
+		check(step.state == "authorized" and step.action.turns == 1, "Grant uses the live partial rotation")
+		if presented:
+			check(a.gesture_mark_presented(step.request_id), "The old hand reached its first frame")
+		var file := ConfigFile.new()
+		check(file.load(a._path) == OK, "Read the real hint checkpoint")
+		var record: Dictionary = file.get_value(Attempt.SECTION, "attempt")
+		var ledger: Dictionary = file.get_value(Attempt.SECTION, "gesture")
+		check(record.board == opening and record.history.is_empty() and ledger.version == Attempt.GESTURE_VERSION
+			and not ledger.authorization.has("before") and not ledger.authorization.has("after"),
+			"Neither the attempt nor its authorization serializes a live board or undo history")
+		var missing_grant := ledger.duplicate(true)
+		missing_grant.grants.clear()
+		check(not make("J07")._restore(record, missing_grant, a.attempt_id),
+			"An authorization in the compact format must match a recorded grant")
+		# Build the released gesture-v1 envelope, including its two full snapshots.
+		record.board = a._board()
+		record.history = a.history.duplicate(true)
+		ledger.version = 1
+		ledger.authorization.before = a._board()
+		var after: Dictionary = a._board()
+		after.placed.append(target)
+		after.turns[target] = 0
+		after.selected = ""
+		after.page = 1
+		ledger.authorization.after = after
+		for key in ["before", "after"]:
+			var bad := ledger.duplicate(true)
+			bad.authorization[key].page = 0
+			check(not make("J07")._restore(record, bad, a.attempt_id), "Legacy validation rejects malformed " + key)
+		file.set_value(Attempt.SECTION, "attempt", record)
+		file.set_value(Attempt.SECTION, "gesture", ledger)
+		check(file.save(a._path) == OK, "Seed isolated legacy gesture record")
+		var bytes := FileAccess.get_file_as_bytes(a._path)
+		var cold = make("J07", a._path)
+		check(not cold.recovered and cold._board() == opening and cold.history.is_empty() and cold.attempt_id != a.attempt_id
+			and cold.assisted and cold.gesture.total_used == 1 and FileAccess.get_file_as_bytes(a._path) == bytes,
+			"Cold entry validates old snapshots, keeps assistance and discards old moves without an eager write")
+		if presented:
+			check(cold.gesture.pending.is_empty(), "An already presented hint never becomes a new credit")
+			choose(cold, target)
+		else:
+			check(cold.gesture.pending.get("phase") == "earned" and cold.gesture.pending.get("counted") == true,
+				"Interrupted authorization becomes one already-paid claim")
+		var again: Dictionary = cold.request_gesture()
+		check(again.state == ("replay" if presented else "authorized") and again.get("request_id") == step.request_id
+			and again.get("action", {}).get("turns") == 2 and cold.gesture.total_used == 1,
+			"Original entitlement recomputes both turns against the fresh board")
+		if presented:
+			cold.discard_session()
+			check(cold.gesture.pending.is_empty() and FileAccess.get_file_as_bytes(a._path) == bytes,
+				"An interrupted replay cannot generate a second credit or write")
+		else:
+			check(cold.gesture_mark_presented(step.request_id) and file.load(a._path) == OK, "Reclaimed first frame commits")
+			ledger = file.get_value(Attempt.SECTION, "gesture")
+			check(ledger.version == Attempt.GESTURE_VERSION and not ledger.authorization.has("before") and not ledger.authorization.has("after")
+				and file.get_value(Attempt.SECTION, "attempt").history.is_empty(), "Next checkpoint drops legacy move evidence")
+
+
 func _unpresented_completion_banks_credit() -> void:
 	var a = fresh("J07", "unpresented-complete")
 	choose(a, "J07-r1c2")
@@ -255,6 +405,9 @@ func _unpresented_completion_banks_credit() -> void:
 	var next: Dictionary = a.request_gesture()
 	check(next.get("state") == "authorized" and a.gesture.total_used == 1 and a.hint_reveal_count == 1,
 		"Credit pays for the next action instead of charging a second reveal")
+	check(a.gesture.grants.size() == 1 and a.gesture.grants.values()[0].piece == next.action.id
+		and a._gesture_known("J07-r1c2").is_empty() and a._playtest_spent() == 1,
+		"The unseen target cannot be replayed as a second free grant after a transfer")
 
 
 func _authorized_final_piece_replay() -> void:
@@ -279,12 +432,12 @@ func _new_final_piece_guard_and_playtest() -> void:
 	var a = fresh("J04", "new-final")
 	while a.candidates().size() > 1:
 		place(a, a.candidates()[0])
-	var bytes := FileAccess.get_file_as_bytes(a._path)
+	check(not FileAccess.file_exists(a._path), "All non-final placements stay in memory")
 	var blocked: Dictionary = a.request_gesture()
 	check(blocked.get("state") == "blocked" and blocked.get("reason") == "finish" and blocked.get("remaining") == 1,
 		"A new formal reveal stops at the final piece")
 	check(a.gesture.total_used == 0 and not a.assisted and a.hint_reveal_count == 0
-		and FileAccess.get_file_as_bytes(a._path) == bytes, "Finish guard has zero accounting and zero writes")
+		and not FileAccess.file_exists(a._path), "Finish guard has zero accounting and zero writes")
 	var previous = ProjectSettings.get_setting(SETTING, false)
 	ProjectSettings.set_setting(SETTING, true)
 	var allowed: Dictionary = a.request_gesture()
@@ -303,8 +456,7 @@ func _damaged_recovery() -> void:
 		if mode == "replay":
 			request = authorize_free(a).request_id
 		elif mode == "earned":
-			for index in 2:
-				place(a, authorize_free(a).action.id)
+			place(a, authorize_free(a).action.id)
 			request = a.confirm_gesture("share").request_id
 			a.resolve_gesture_request(request, "share_return", true)
 		else:
@@ -326,6 +478,8 @@ func _damaged_recovery() -> void:
 		check(restored.gesture.commercial_paused and restored.gesture_status().free_remaining == 0,
 			"Unknown remaining balance cannot grant new hints: " + mode)
 		if not request.is_empty():
+			if mode == "replay":
+				choose(restored, a.gesture.authorization.action.id)
 			var step: Dictionary = restored.request_gesture()
 			check(step.get("request_id") == request and step.get("state") == ("replay" if mode == "replay" else "authorized"),
 				"Recovery preserves original " + mode)
@@ -343,7 +497,7 @@ func _damaged_recovery() -> void:
 			check(cold.request_gesture().get("state") == "blocked", "Playtest refuses new credit")
 		place(cold, cold.candidates()[0])
 		check(cold.save_ok and FileAccess.get_file_as_string(path) == "preserve original " + mode,
-			"Real placements use the recovery branch and preserve the original")
+			"Real placements leave the damaged original untouched")
 	ProjectSettings.set_setting(SETTING, previous)
 
 
@@ -360,10 +514,12 @@ func _refusal_retry_and_persistence() -> void:
 	check(granted.get("state") == "authorized", "Explicit retry authorizes after storage recovers")
 	var cold = make("J07", a._path)
 	check(cold.gesture.total_used == 1 and cold.hint_reveal_count == 1 and cold.assisted
-		and cold.attempt_id == a.attempt_id, "Cold restore retains quota, assistance and attempt identity")
-	check(cold.restart() and cold.gesture.total_used == 1 and cold.attempt_id != a.attempt_id,
+		and cold.attempt_id != a.attempt_id and cold.gesture.authorization.is_empty(),
+		"Cold entry retains quota and assistance, but creates a new attempt")
+	var fresh_id: String = cold.attempt_id
+	check(cold.restart() and cold.gesture.total_used == 1 and cold.attempt_id != fresh_id,
 		"Restart retains quota but starts a new replay attempt")
 	choose(cold, "J07-r1c2")
 	var again: Dictionary = cold.request_gesture()
-	check(again.get("state") == "authorized" and cold.gesture.total_used == 1 and cold.hint_reveal_count == 1,
+	check(again.get("state") == "replay" and cold.gesture.total_used == 1 and cold.hint_reveal_count == 1,
 		"Stable piece identity prevents a restart from selling the same piece twice")

@@ -50,7 +50,7 @@ func _run() -> void:
 	for failure in failures:
 		print("FAIL: ", failure)
 	if failures.is_empty():
-		print("PASS: chart authored rules, invalid drops, full undo/restart, 328 bounded hint regions, adjacent cross-page recommendations, durable explicit reveals, completion receipts, resume, failed/stale/corrupt save isolation")
+		print("PASS: chart authored rules, session undo/restart, 328 hint regions, durable reveals and results, old-board reset, failed/stale/corrupt save isolation")
 	quit(0 if failures.is_empty() else 1)
 
 
@@ -304,8 +304,10 @@ func _hints() -> void:
 	check(resumed.assisted and resumed.hint_reveal_count == 1 and resumed.hint.is_empty(), "Resume retains assistance but clears hint session")
 	DirAccess.make_dir_absolute(path + ".tmp")
 	failing.rotate()
-	check(not failing.save_ok and not failing.hint_visible() and failing.hint_answer().is_empty()
-		and failing.selected.is_empty(), "Later write failure still withdraws a previously revealed answer and selection")
+	check(failing.save_ok and failing.hint_visible() and failing.selected == before_selection,
+		"Rotation does not write or withdraw a verified hint")
+	check(not failing.save() and not failing.hint_visible() and failing.hint_answer().is_empty()
+		and failing.selected.is_empty(), "An actual checkpoint refusal withdraws a previously revealed answer and selection")
 	DirAccess.remove_absolute(path + ".tmp")
 	check(failing.save() and failing.hint_answer().is_empty(), "Storage recovery never automatically restores withdrawn answer marks")
 
@@ -458,14 +460,13 @@ func _hint_recommendations() -> void:
 	var next_piece: Dictionary = empty.piece(chosen)
 	check(absi(int(next_piece.row) - 2) + absi(int(next_piece.col) - 2) == 1,
 		"Recommendation also prefers neighbors of player placements")
-	# Saving page changes keeps the v1 record shape and does not persist a transient hint session.
 	var path := fixture + "/hint-recommend.cfg"
 	var durable = Attempt.new(path, puzzle, puzzle.key)
 	durable.change_page(durable.page_count())
 	durable.advance_hint()
 	var cold = Attempt.new(path, puzzle, puzzle.key)
-	check(cold.page == durable.page and cold.selected.is_empty() and cold.hint.is_empty()
-		and cold._record().version == 1 and not cold.assisted, "Cross-page hint preserves v1 durable page state without persisting transient guidance or assistance")
+	check(not FileAccess.file_exists(path) and cold.page == 1 and cold.selected.is_empty() and cold.hint.is_empty()
+		and not cold.assisted, "Automatic paging and a free recommendation stay in this session")
 
 
 func _first_visit() -> void:
@@ -475,46 +476,76 @@ func _first_visit() -> void:
 	var events: Array[bool] = []
 	a.verified_play_saved.connect(func(): events.append(true))
 	check(a.enter_for_first_time() and events.is_empty() and a._board() == initial and not a.cleared
-		and not a.assisted and a.history.is_empty(), "First visit records only the untouched board")
-	check(not FileAccess.file_exists(path + ".confirmed"), "Non-checkpoint chart entry skips the redundant confirmed write")
+		and not a.assisted and a.history.is_empty(), "First visit marks the current session only")
+	check(not FileAccess.file_exists(path) and not FileAccess.file_exists(path + ".confirmed"), "First entry creates no save")
 	var revision: int = a._revision
 	check(not a.enter_for_first_time() and a._revision == revision, "Repeated entry makes no extra save")
 	var cold = make("J07", path)
-	check(not cold.enter_for_first_time() and cold._revision == revision and cold._board() == initial,
-		"Cold revisit before a move skips entry without rewriting the save")
+	check(cold.enter_for_first_time() and cold._revision == 0 and cold._board() == initial,
+		"A new process with no checkpoint starts a fresh visit")
 	var blocked_path := fixture.path_join("blocked-entry.cfg")
 	DirAccess.make_dir_absolute(blocked_path + ".tmp")
 	var blocked = make("J07", blocked_path)
-	check(not blocked.enter_for_first_time() and not blocked.save_ok and blocked._board() == initial,
-		"A failed first-visit write opens the playable board without a repeatable intro")
+	check(blocked.enter_for_first_time() and blocked.save_ok and blocked._board() == initial,
+		"Unavailable storage has no effect on entry")
+	check(blocked.select(blocked.page_pieces()[0]) and blocked.save_ok and not FileAccess.file_exists(blocked_path),
+		"Selection does not attempt to save")
 	DirAccess.remove_absolute(blocked_path + ".tmp")
-	check(blocked.select(blocked.page_pieces()[0]) and blocked.save_ok, "The first real action can retry the visit save")
+
+
+func _write_old_attempt(a) -> void:
+	# Reproduce the pre-migration v1 save with real moves and undo entries.
+	var record: Dictionary = a._record()
+	record.board = a._board()
+	record.history = a.history.duplicate(true)
+	var file := ConfigFile.new()
+	file.set_value(Attempt.SECTION, "attempt", record)
+	check(file.save(a._path) == OK, "Write isolated prior-version chart")
 
 
 func _progress() -> void:
 	var path := fixture + "/progress.cfg"
 	var a = make("J07", path)
+	var opening: Dictionary = a._board()
 	a.select(a.page_pieces()[0])
 	a.rotate()
 	var id: String = a.selected
 	var target: Dictionary = a.piece(id)
-	a.release_piece(id, int(target.row), int(target.col))
+	check(a.release_piece(id, int(target.row), int(target.col)).ok, "J07 active fixture has a real snap")
 	a.change_page(3)
 	a.select(a.page_pieces()[0])
 	a.rotate()
-	var resumed = make("J07", path)
-	check(resumed.started and resumed._board() == a._board() and resumed.history == a.history, "Resume exact board, page, selection, turns and snapshots")
-	resumed.restart()
+	var snapshot: Dictionary = a._board()
+	check(a.restart() and a.undo() and a._board() == snapshot and not a.history.is_empty(),
+		"Within a session restart undo restores page, selection, turns and placements")
+	check(not FileAccess.file_exists(path) and a._revision == 0 and a.confirmed.is_empty(),
+		"Selection, rotation, placement, paging, restart and undo never write")
+	_write_old_attempt(a)
+	var legacy := FileAccess.get_file_as_bytes(path)
 	var restarted = make("J07", path)
-	check(restarted.undo() and restarted._board() == a._board(), "Restart undo survives cold resume")
+	check(restarted.started and not restarted.recovered and restarted._board() == opening and not restarted.undo()
+		and restarted.confirmed.board == opening and restarted.confirmed.history.is_empty()
+		and FileAccess.get_file_as_bytes(path) == legacy, "Valid legacy progress is read without restoring it or rewriting the save")
 	solve(restarted)
 	check(restarted.completed and restarted.cleared and restarted.first_clear and not restarted.undo(), "Final placement completes immediately and locks undo")
 	var receipt: Dictionary = restarted.completion_receipt()
 	check(receipt.firstClear and receipt.station == "chart" and receipt.levelId == "chart:J07", "Route receipt identity")
 	var loaded = make("J07", path)
+	check(loaded.history.is_empty() and loaded.confirmed.history.is_empty() and loaded.completed,
+		"A completed checkpoint includes the final board without undo snapshots")
+	loaded.discard_session()
+	check(not loaded.begin_replay() and loaded.completion_receipt() == receipt, "Session reset cannot discard an unsigned result")
 	check(loaded.completion_receipt() == receipt and loaded.consume_receipt(receipt.completionId), "Interrupted completion receipt resumes")
 	check(not loaded.consume_receipt(receipt.completionId) and not make("J07", path).consume_receipt(receipt.completionId), "Receipt consumption survives cold start exactly once")
-	loaded.restart()
+	var signed := FileAccess.get_file_as_bytes(path)
+	check(loaded.begin_replay() and not loaded.undo() and loaded._board() == opening and loaded.persisted_clear,
+		"Automatic replay cannot undo back into a signed result")
+	loaded.select(loaded.page_pieces()[0])
+	loaded.rotate()
+	loaded.discard_session()
+	check(loaded._board() == opening and loaded.history.is_empty() and loaded.receipt_consumed
+		and loaded.completion_id == receipt.completionId and FileAccess.get_file_as_bytes(path) == signed,
+		"Leaving unfinished replay keeps the signed result and discards rotations")
 	solve(loaded)
 	check(not loaded.first_clear and not loaded.completion_receipt().firstClear and loaded.completion_id != receipt.completionId, "Replay has independent completion identity without second first clear")
 	var replay_receipt: Dictionary = loaded.completion_receipt()
@@ -529,25 +560,45 @@ func _progress() -> void:
 		and pending.completion_id == pending_first and pending.completion_receipt().firstClear,
 		"Unconsumed first receipt blocks domain restart without losing first clear")
 	var stale = make("J07", path)
-	loaded.restart()
+	check(loaded.begin_replay(), "Begin another signed replay")
+	loaded.advance_hint()
+	check(loaded.reveal_hint(), "A durable new hint changes this owner's revision")
 	var saved := FileAccess.get_file_as_bytes(path)
-	stale.restart()
-	check(not stale.save_ok and saved == FileAccess.get_file_as_bytes(path), "Stale scene cannot overwrite later progress")
+	check(stale.begin_replay() and stale.save_ok and not stale.save() and saved == FileAccess.get_file_as_bytes(path),
+		"Only a checkpoint probes ownership and a stale scene cannot overwrite a newer hint")
 	var confirmed: Dictionary = loaded.confirmed.duplicate(true)
 	DirAccess.make_dir_absolute(path + ".tmp")
 	loaded.select(loaded.page_pieces()[0])
 	loaded.rotate()
-	check(not loaded.save_ok and loaded.confirmed == confirmed and saved == FileAccess.get_file_as_bytes(path), "Write failure preserves confirmed recovery and allows memory play")
+	check(loaded.save_ok and not loaded.save() and loaded.confirmed == confirmed and saved == FileAccess.get_file_as_bytes(path),
+		"Write failure preserves confirmed recovery and allows memory play")
 	DirAccess.remove_absolute(path + ".tmp")
-	check(loaded.save() and loaded.save_ok, "Retry persists latest memory state")
+	check(loaded.save() and loaded.save_ok and loaded.confirmed.board == opening and loaded.confirmed.history.is_empty(),
+		"Retry persists entitlement without the live board")
+	# A signed painting could have an old unfinished replay on top of the receipt.
+	loaded.change_page(1)
+	check(loaded.select("J07-r0c1"), "The replay target is available")
+	for turn in posmod(-int(loaded.turns["J07-r0c1"]), 4):
+		check(loaded.rotate(), "The replay target can be rotated")
+	check(loaded.release_piece("J07-r0c1", 0, 1).ok, "The old replay places a real piece")
+	_write_old_attempt(loaded)
+	var old_replay = make("J07", path)
+	check(not old_replay.recovered and old_replay._board() == opening and old_replay.history.is_empty()
+		and old_replay.persisted_clear and old_replay.receipt_consumed and old_replay.assisted
+		and old_replay.completion_id == replay_receipt.completionId and old_replay.completion_receipt().is_empty(),
+		"An old unfinished replay keeps the signed painting and assistance without issuing another receipt")
+	solve(old_replay)
+	check(not old_replay.completion_receipt().firstClear, "Completing that replay cannot grant a second first clear")
 
 
 func _corruption() -> void:
 	var path := fixture + "/corrupt.cfg"
 	var a = make("J01", path)
 	solve(a)
+	var legacy_history: Array = a.history.duplicate(true)
 	var receipt: Dictionary = a.completion_receipt()
 	a.consume_receipt(receipt.completionId)
+	check(a.history.is_empty(), "A signed painting no longer retains undo snapshots")
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string("unreadable original bytes")
 	file.close()
@@ -555,7 +606,10 @@ func _corruption() -> void:
 	var recovered = make("J01", path)
 	check(recovered.recovered and recovered.completed and recovered.receipt_consumed and recovered.completion_id == receipt.completionId, "Corrupt main resumes independently confirmed completion without downgrade")
 	recovered.restart()
-	check(recovered.save_ok and FileAccess.get_file_as_bytes(path) == raw and FileAccess.file_exists(path + ".recovery"), "Independent recovery writes preserve damaged original bytes")
+	check(recovered.save_ok and not FileAccess.file_exists(path + ".recovery"), "Restart never writes even during recovery")
+	recovered.advance_hint()
+	check(recovered.reveal_hint() and FileAccess.get_file_as_bytes(path) == raw and FileAccess.file_exists(path + ".recovery"),
+		"Independent recovery writes preserve damaged original bytes")
 	var cold = make("J01", path)
 	check(cold.recovered and not cold.completed and cold.cleared and cold.receipt_consumed, "Cold restart selects valid independent recovery branch")
 	for kind in ["turn", "duplicate", "selection", "history", "receipt"]:
@@ -564,7 +618,9 @@ func _corruption() -> void:
 			"turn": bad.board.turns[bad.board.placed[0]] = 1
 			"duplicate": bad.board.placed.append(bad.board.placed[0])
 			"selection": bad.board.selected = "missing-piece"
-			"history": bad.history[0].board.page = 99
+			"history":
+				bad.history = legacy_history
+				bad.history[0].board.page = 99
 			"receipt": bad.completion_id = "other-level:broken"
 		check(not make("J01")._restore(bad), "Reject invalid saved " + kind)
 
@@ -575,7 +631,11 @@ func _corruption() -> void:
 	var original := FileAccess.get_file_as_bytes(fresh_path)
 	var fresh = make("J01", fresh_path)
 	fresh.select(fresh.page_pieces()[0])
-	check(fresh.recovered and fresh.save_ok and fresh.placed == catalog.J01.preset and FileAccess.get_file_as_bytes(fresh_path) == original and FileAccess.file_exists(fresh_path + ".recovery"), "No-backup corruption recovers as independent new attempt")
+	check(fresh.recovered and fresh.save_ok and fresh.placed == catalog.J01.preset and not FileAccess.file_exists(fresh_path + ".recovery"),
+		"No-backup recovery waits for a real checkpoint")
+	solve(fresh)
+	check(fresh.persisted_clear and FileAccess.get_file_as_bytes(fresh_path) == original and FileAccess.file_exists(fresh_path + ".recovery"),
+		"No-backup completion writes only to the independent branch")
 
 
 func _receipt_write_failure() -> void:
@@ -615,8 +675,9 @@ func _signatures() -> void:
 			check(file.load(path) == OK, id + " released ConfigFile")
 			var record: Dictionary = file.get_value("chart", "attempt")
 			var old = Attempt.new(path, old_rules[id], key)
-			check(not old.recovered and old.started and old._signature == record.signature
-				and old._board() == record.board and FileAccess.get_file_as_bytes(path) == bytes,
+			check(not old.recovered and old.started and old._signature == record.signature and old.history.is_empty()
+				and old._board() == (record.board if phase == "completed" else old._initial_board())
+				and FileAccess.get_file_as_bytes(path) == bytes,
 				id + " frozen rules validate actual legacy " + phase + " bytes")
 			var editorial: Dictionary = old_rules[id].duplicate(true)
 			editorial.pieces[0].clues = ["更新观察文案", "更新关系文案", "更新第三层文案"]
@@ -635,12 +696,14 @@ func _signatures() -> void:
 			while opened.turns[target.id] != 0:
 				opened.rotate()
 			check(opened.release_piece(target.id, target.row, target.col).ok and opened.save_ok
-				and FileAccess.file_exists(path + ".recovery") and FileAccess.get_file_as_bytes(path) == bytes,
-				id + " new play writes only recovery; legacy original remains byte exact")
+				and not FileAccess.file_exists(path + ".recovery") and FileAccess.get_file_as_bytes(path) == bytes,
+				id + " new play does not write the original or the recovery file")
+			check(opened.request_gesture().state == "authorized" and FileAccess.file_exists(path + ".recovery"),
+				id + " an authorized hint writes only the recovery branch")
 			var cold = Attempt.new(path, puzzle, key)
-			check(cold.recovered and cold._path == path + ".recovery" and cold._board() == opened._board()
-				and cold.history == opened.history and FileAccess.get_file_as_bytes(path) == bytes,
-				id + " cold launch resumes the new recovery and preserves legacy bytes")
+			check(cold.recovered and cold._path == path + ".recovery" and cold._board() == opened._initial_board()
+				and cold.history.is_empty() and cold.assisted and cold.gesture_status().phase == "earned"
+				and FileAccess.get_file_as_bytes(path) == bytes, id + " cold recovery keeps entitlements and original bytes")
 
 	# A released signature from another level cannot reset a damaged ledger.
 	var mixed_path := fixture.path_join("mixed-legacy.cfg")
@@ -673,6 +736,7 @@ func _signatures() -> void:
 		while original.turns[target.id] != 0:
 			original.rotate()
 		check(original.release_piece(target.id, target.row, target.col).ok, key + " old rule record contains a real placement")
+		_write_old_attempt(original)
 		var bytes := FileAccess.get_file_as_bytes(path)
 		var changed = Attempt.new(path, copy, puzzle.key)
 		check(changed.recovered and changed.placed == copy.preset and changed.history.is_empty()
@@ -707,13 +771,14 @@ func _previous_production_rules() -> void:
 		while old.turns[target.id] != 0:
 			old.rotate()
 		check(old.release_piece(target.id, target.row, target.col).ok and old.save_ok,
-			id + " pre-recut record contains durable player progress")
+			id + " pre-recut fixture contains a real placement")
+		_write_old_attempt(old)
 		var bytes := FileAccess.get_file_as_bytes(path)
 		var opened = Attempt.new(path, new_rules, new_rules.key)
 		if old._signature == opened._signature:
-			check(not opened.recovered and opened._board() == old._board()
-				and opened.history == old.history and FileAccess.get_file_as_bytes(path) == bytes,
-				id + " unchanged rules resume the original progress byte exactly")
+			check(not opened.recovered and opened._board() == old._initial_board()
+				and opened.history.is_empty() and FileAccess.get_file_as_bytes(path) == bytes,
+				id + " unchanged rules preserve the old bytes and start at the opening")
 			continue
 		changed_count += 1
 		check(opened.recovered and opened._path == path + ".recovery"
@@ -740,7 +805,7 @@ func _first_clear_write_failure() -> void:
 		var piece: Dictionary = a.piece(a.page_pieces()[0])
 		a.release_piece(piece.id, piece.row, piece.col)
 	var target: Dictionary = a.piece(a.page_pieces()[0])
-	var bytes := FileAccess.get_file_as_bytes(path)
+	check(not FileAccess.file_exists(path), "No ordinary placement has been written")
 	var revision: int = a._revision
 	var events := [0]
 	a.verified_play_saved.connect(func(): events[0] += 1)
@@ -753,7 +818,7 @@ func _first_clear_write_failure() -> void:
 	check(not a.consume_receipt(completion) and not a.can_restart() and not a.restart()
 		and a._board() == solved and a.completion_id == completion and a._revision == revision,
 		"Unwritten completion blocks consume and domain restart without losing result")
-	check(FileAccess.get_file_as_bytes(path) == bytes and not make("J01", path).persisted_clear,
+	check(not FileAccess.file_exists(path) and not make("J01", path).persisted_clear,
 		"Failed first clear leaves disk and cold progress unchanged")
 	DirAccess.remove_absolute(path + ".tmp")
 	check(a.save() and a.persisted_clear and a._revision == revision + 1 and events[0] == 1

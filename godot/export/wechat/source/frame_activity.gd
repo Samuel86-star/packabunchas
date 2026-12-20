@@ -29,13 +29,15 @@ func _evaluate() -> Array:
 		skiff = is_instance_valid(motion) and motion.skiff_in_motion()
 	var busy := transitioning
 	busy = busy or _boot._wechat_motion_loading
+	if _boot._folded and not busy:
+		return ["still", false, false]
 	# The previous board is still on screen while the next board's textures
 	# are being prepared. Its static picture must not throttle this work to idle sleep.
 	busy = busy or (_boot._packing_continuing and not _boot._paused and _boot._focused and not _boot._modal_open)
 	# Only an active Home may keep the gate awake for its read-only journey scan.
 	var home_scanning: bool = _boot._journey != null and _boot._journey_summaries.size() < _boot.HomeJourney.STATIONS.size() \
 		and not _boot._on_packing and _boot._station_route == null and not _boot._paused and _boot._focused
-	busy = busy or home_scanning
+	busy = busy or home_scanning or (_boot._return_active and _boot._focused and not _boot._paused)
 	if not busy:
 		var album: Control = _boot._chart_album
 		if is_instance_valid(album) and album.is_visible_in_tree():
@@ -54,17 +56,15 @@ func _evaluate() -> Array:
 							page = "breathing"
 						elif board.return_glint_active():
 							page = "ambient"
-					elif board == _boot._signal_board and board.return_glint_active():
+					elif (board == _boot._signal_board or board == _boot._chart_board) and board.return_glint_active():
 						page = "ambient"
 					busy = board.wechat_has_motion()
 					break
 			if page == "ambient" and not board_visible:
-				if _boot._on_packing and is_instance_valid(_boot._packing_route):
-					page = "still"
-					busy = _boot._packing_route.wechat_has_motion()
-				elif is_instance_valid(_boot._station_route) and _boot._station_route.is_visible_in_tree():
-					page = "still"
-					busy = _boot._station_route.wechat_has_motion()
+				var route: Control = _boot._packing_route if _boot._on_packing else _boot._station_route
+				if is_instance_valid(route):
+					page = "breathing" if route.ambient_motion_active() else "still"
+					busy = route.is_visible_in_tree() and route.wechat_has_motion()
 				elif _boot.reduced_motion:
 					page = "still"
 				else:

@@ -22,7 +22,7 @@ const PAGES := {
 		["连通后译读", "七张连成一组，再点译读星讯"]],
 	&"chart": [["查看原图", "点缩略图对照原画，再点棋盘回到拼图。"], ["选片与翻页", "点选拼片，横滑找片，朝向会保留。"],
 		["选中后旋转", "选中待拼片，再点「旋转」。"], ["拖放与撤销", "拖到图框对应位置，放错会回原位。"],
-		["按需使用提示", "提示帮你比较眼前的拼片，需要时点「显示一步」。"]],
+		["点「提示」看手势，自己拼", "新提示扣一次，记为辅助。\n点「再看一遍」不扣次数。"]],
 	&"convoy": [["铺路和改路", "点轨道，再点拆一格，沿路划着拆。"], ["同步出发", "暂停后，点「下一拍」看小车走一格。"],
 		["按序归队", "照着上面的顺序进站，伙伴就到齐啦。"]],
 }
@@ -197,7 +197,11 @@ func _paint_card() -> void:
 		_bridge_key(Vector2(x - 60, caption_y), "上层连通", Color("#446745"), false)
 		_bridge_key(Vector2(x + 60, caption_y), "下层留空", Color("#476875"), true)
 	else:
-		_text(content[1], Vector2(x, caption_y), 14 if _compact else 17, PaperDialog.INK, _body_font)
+		var lines := String(content[1]).split("\n")
+		var spacing := 20 if _compact else 24
+		for i in lines.size():
+			var y := caption_y + (i - (lines.size() - 1) * 0.5) * spacing
+			_text(lines[i], Vector2(x, y), 14 if _compact else 17, PaperDialog.INK, _body_font)
 	var footer_size := 11 if _compact else 13
 	_text("左右滑动", Vector2(19, _page_y), footer_size, MUTED, _body_font, HORIZONTAL_ALIGNMENT_LEFT)
 	_text("%d / %d" % [current_page + 1, page_count()], Vector2(box.end.x - 19, _page_y),
@@ -208,12 +212,18 @@ func _paint_card() -> void:
 			3.5 if active else 2.8, TEAL if active else Color("#ad8964"), true, -1, true)
 	var button := _return_game.get_rect()
 	PaperDialog.leather_button(_card, button, _return_game.is_pressed())
+	_paint_return_label(button)
+
+
+func _paint_return_label(button: Rect2) -> void:
 	var density := CanvasText.raster(_card)
 	var pixels := roundi((16 if _compact else 18) * density)
 	var ink := CanvasText.ink_bounds(_title_font, PaperDialog.RETURN_LABEL, pixels)
-	CanvasText.draw_pixel_aligned(_card, _title_font, PaperDialog.RETURN_LABEL,
-		button.get_center() - ink.get_center() / density, pixels, PaperDialog.CREAM,
-		CanvasText.physical_transform(_card))
+	# The ink is measured at the oversampled font size. Scale the whole run back to card units.
+	_card.draw_set_transform(button.get_center(), 0.0, Vector2.ONE / density)
+	_card.draw_string(_title_font, -ink.get_center(), PaperDialog.RETURN_LABEL,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, PaperDialog.CREAM)
+	_card.draw_set_transform(Vector2.ZERO)
 
 
 func _paint_picture() -> void:

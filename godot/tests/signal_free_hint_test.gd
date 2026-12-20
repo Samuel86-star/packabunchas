@@ -23,6 +23,10 @@ func _run() -> void:
 		check(cold.hints_remaining() == 0 and cold.gesture_status().state == "exhausted", "Cold process retains exhausted preview quota")
 		check(cold.restart() and cold.hints_remaining() == 0, "Cold restart retains preview quota")
 		check(cold.request_gesture().get("state") == "authorized" and cold.gesture_status().total_used == 3, "Known opening is free after restart")
+		var interrupted = Attempt.new(args[1], cold.level)
+		check(cold.gesture.authorization.get("presented") == true and interrupted.gesture.pending.is_empty()
+			and interrupted.gesture_status().total_used == 3 and interrupted.gesture_status().state == "exhausted",
+			"Interrupting a known preview before its new frame creates no transferable credit")
 		_finish()
 		return
 	DirAccess.make_dir_recursive_absolute(fixture_dir)
@@ -67,9 +71,9 @@ func _final_step_and_refusal() -> void:
 	check(final.request_gesture().get("state") == "authorized", "Preview may demonstrate the final step without auto-playing it")
 	var refused = Attempt.new(fixture_dir.path_join("refused.cfg"), Attempt.levels()[2])
 	refused.act({"type": "pan", "dx": 1, "dy": 0})
-	var bytes := FileAccess.get_file_as_bytes(refused._path)
+	check(not FileAccess.file_exists(refused._path), "Camera movement creates no save")
 	DirAccess.make_dir_absolute(refused._path + ".tmp")
 	check(refused.request_gesture().get("reason") == "save_failed" and refused.hints_remaining() == 3 and not refused.assisted, "Refused preview neither reveals nor charges")
-	check(FileAccess.get_file_as_bytes(refused._path) == bytes, "Refused preview preserves bytes")
+	check(not FileAccess.file_exists(refused._path), "Refused preview leaves no save")
 	DirAccess.remove_absolute(refused._path + ".tmp")
 	check(refused.request_gesture().get("state") == "authorized" and refused.hints_remaining() == 2, "Preview retry commits once")

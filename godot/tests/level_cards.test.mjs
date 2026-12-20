@@ -40,17 +40,15 @@ test('船舱按展示序取盘，按原题身份取设计和存档', () => {
 });
 
 test('提示依各站计数，立交保留本地诊断，星讯合并连续转向', () => {
-  for (const [tag,total] of Object.entries({P:156,S:182,J:328,C:930})) {
+  for (const [tag,total] of Object.entries({P:155,S:182,J:328,C:930})) {
     const station = cards.filter(c => c.code[0] === tag);
     assert.equal(station.reduce((sum,c) => sum+c.steps,0),total);
-    for (const {steps,budget} of station) {
-      const {limit,free,share,video} = budget;
-      assert.equal(free+share+video,limit);
-      assert.ok(limit < steps);
+    for (const {hint,budget} of station) {
+      assert.deepEqual(budget, {free:1,sharePerEntry:1,video:0});
+      assert.match(hint, /终身免费 1 次.*每次进关可自愿分享 1 次.*局内重开或切后台不刷新/);
     }
   }
-  assert.deepEqual([2,3,4,5].map(t => quota('P',t).limit),[1,1,2,3]);
-  assert.deepEqual(quota('C',20),{limit:5,free:2,share:1,video:2});
+  assert.equal(quota('B'), null);
   assert.ok(lookup.get('S30').steps < lookup.get('S30').solution.length - 1);
   assert.equal(lookup.get('B22').budget,null);
   assert.equal(lookup.get('J21').steps,18);

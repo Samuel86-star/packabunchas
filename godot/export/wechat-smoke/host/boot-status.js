@@ -20,6 +20,29 @@ function createBootStatus(wx, { elapsedMs, log, setTimeout: schedule = setTimeou
     try { return fn(); } catch (error) { log({ event: 'boot_ui_error', payload: { message: String(error) } }); }
   }
 
+  function manualRestart() {
+    safe(() => wx.showModal?.({
+      title: '请手动重新启动',
+      content: '无法自动重新启动。请点击右上角「···」，选择「重新进入小游戏」。',
+      showCancel: false,
+      confirmText: '知道了',
+      fail(error) { log({ event: 'boot_ui_error', payload: { message: String(error) } }); },
+    }));
+  }
+
+  function restart() {
+    if (typeof wx.restartMiniProgram !== 'function') {
+      manualRestart();
+      return;
+    }
+    const failed = error => {
+      log({ event: 'boot_restart_failed', payload: { message: String(error?.errMsg || error?.message || error) } });
+      manualRestart();
+    };
+    try { wx.restartMiniProgram({ fail: failed }); }
+    catch (error) { failed(error); }
+  }
+
   function advance(next) {
     if (settled || !LABELS[next]) return;
     stage = next;
@@ -41,6 +64,17 @@ function createBootStatus(wx, { elapsedMs, log, setTimeout: schedule = setTimeou
     const context = [device, gl, lastHostError,
       previous && LABELS[previous.stage] ? `上次停在 ${LABELS[previous.stage]}` : ''].filter(Boolean);
     log({ event: 'boot_failed', payload: { stage, message, elapsedMs: elapsedMs(), context } });
+    if (error?.code === 'SAVE_RESTORE_FAILED' || /^(?:Error:\s*)?Save restore failed\b/.test(message)) {
+      safe(() => wx.showModal?.({
+        title: '存档读取异常',
+        content: '读取本地存档异常，为保护已有进度已暂停进入。请重新启动重试。',
+        showCancel: false,
+        confirmText: '重新启动',
+        success(result) { if (result?.confirm) restart(); else manualRestart(); },
+        fail(error) { log({ event: 'boot_ui_error', payload: { message: String(error) } }); },
+      }));
+      return;
+    }
     const detail = [`${LABELS[stage]} · ${(elapsedMs() / 1000).toFixed(1)}s`, message, ...context].join('\n');
     safe(() => wx.showModal?.({ title: '冒烟启动失败', content: detail, showCancel: false, confirmText: '知道了', fail() {} }));
   }
@@ -59,6 +93,7 @@ function createBootStatus(wx, { elapsedMs, log, setTimeout: schedule = setTimeou
     if (event === 'host_error' || event === 'host_rejection') lastHostError = String(payload.message).slice(0, 120);
     if (event === 'engine_alert' && /not to support WebGL 2|Unable to initialize WebGL 2/i.test(payload.message)) fail(payload.message);
     if (event === 'godot_scene_ready') ready(true);
+    if (event === 'save_restore_failed') fail({ code: 'SAVE_RESTORE_FAILED', message: payload.message });
     if (event === 'runtime_start_failed' || event === 'wx_wasm_probe_failed') fail(payload.message);
     if (event === 'load_failed') fail(`资源读取失败 · ${payload.resource}`);
     if (event === 'godot_scene_timeout') fail('Godot 场景就绪超时');

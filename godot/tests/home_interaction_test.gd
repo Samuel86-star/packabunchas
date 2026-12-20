@@ -4,6 +4,7 @@ const BOOT := preload("res://app/boot.tscn")
 const SIZES := [Vector2i(320, 568), Vector2i(390, 844), Vector2i(660, 1428)]
 const ROUTES := [&"signal", &"chart", &"bridge", &"packing", &"convoy"]
 const OPEN_SLOTS := [0, 1, 3, 4]
+const SUBTITLES := {&"signal": "连卡读信", &"chart": "轻松拼画", &"packing": "巧思登船", &"convoy": "画轨发车"}
 const BUILDINGS := [Vector2(115, 410), Vector2(584, 410), Vector2(320, 634), Vector2(147, 1003), Vector2(589, 1098)]
 const PLAQUES := [Vector2(201, 348), Vector2(556, 345), Vector2(351, 570), Vector2(245, 850), Vector2(606, 952)]
 var failures: Array[String] = []
@@ -128,19 +129,28 @@ func _run() -> void:
 		for index in OPEN_SLOTS:
 			expected.append_array([ROUTES[index], ROUTES[index]])
 		_expect(routes == expected, "%s each building and plaque must request its own route" % dimensions)
+		await _check_subtitles(view, boot, home, routes)
 		home.set_journey({}, true)
-		var tag_center: Vector2 = home.RECOMMEND_BOUNDS.get_center()
-		mouse(view, canvas * tag_center, true)
-		mouse(view, canvas * tag_center, false)
-		_expect(routes.size() == expected.size() + 1 and routes.back() == &"packing", "Recommendation must use the packing entrance")
-		back(view)
+		var start: Rect2 = home.recommendation_bounds()
+		var ink: Rect2 = home.CanvasText.ink_bounds(home.badge_lettering, "推荐", int(home.TAG_FONT_SIZE * 2))
+		_expect(home.recommendation_text() == "推荐" and home._reduced_feedback
+			and home.PLOT_BOUNDS[home.PACKING].encloses(start) and ink.size.x * 0.5 + 14 <= start.size.x,
+			"The short recommendation fits the pointed tip and margins even without motion")
+		for at in [start.get_center(), Vector2(start.end.x - 3, start.get_center().y)]:
+			var previous_count := routes.size()
+			mouse(view, canvas * at, true)
+			mouse(view, canvas * at, false)
+			_expect(routes.size() == previous_count + 1 and routes.back() == &"packing"
+				and boot.get_node("PackingRoute").is_visible_in_tree(), "The whole starting cue opens only the packing map")
+			back(view)
+		var before_cancel := routes.size()
 		mouse(view, canvas * PLAQUES[3], true)
 		var drag := InputEventMouseMotion.new()
 		drag.position = canvas * Vector2(370, 110)
 		drag.button_mask = MOUSE_BUTTON_MASK_LEFT
 		view.push_input(drag, true)
 		mouse(view, canvas * Vector2(370, 110), false)
-		_expect(routes.size() == expected.size() + 1, "Releasing outside must cancel the station press")
+		_expect(routes.size() == before_cancel, "Releasing outside must cancel the station press")
 		var progress := {}
 		for index in ROUTES.size():
 			progress[ROUTES[index]] = {"label": "续玩第 %d 关" % (24 + index)}
@@ -148,7 +158,9 @@ func _run() -> void:
 			home.set_journey(progress, true)
 			var tag: Rect2 = home.station_tag_bounds(ROUTES[index])
 			if ROUTES[index] == &"packing":
-				_expect(home.PLOT_BOUNDS[index].encloses(home.RECOMMEND_BOUNDS) and not tag.intersects(home.RECOMMEND_BOUNDS),
+				var recommendation: Rect2 = home.recommendation_bounds()
+				_expect(home.recommendation_text() == "推荐" and home.PLOT_BOUNDS[index].encloses(recommendation)
+					and not tag.intersects(recommendation),
 					"The recommendation and packing progress fit beside their shared entrance")
 			_expect(is_equal_approx(tag.size.y, 32.0) and absf(tag.get_center().x - home.PLAQUES[index][2].x) < 0.25,
 				"%s tag must be 32 logical pixels high and centered on its plaque" % ROUTES[index])
@@ -168,7 +180,7 @@ func _run() -> void:
 			home.set_journey({ROUTES[index]: {"label": "已通关"}}, false)
 			var tag: Rect2 = home.station_tag_bounds(ROUTES[index])
 			_expect(home.station_tag_text(ROUTES[index]) == "已通关" and home.PLOT_BOUNDS[index].encloses(tag), "Completed badge remains on the existing plaque and hit area")
-			for character in "已通关推荐":
+			for character in "已通关推荐从这开始":
 				_expect(home.badge_lettering.has_char(character.unicode_at(0)), "Badge font contains " + character)
 			var previous_count := routes.size()
 			mouse(view, canvas * tag.get_center(), true)
@@ -176,8 +188,12 @@ func _run() -> void:
 			_expect(routes.size() == previous_count + 1 and routes.back() == ROUTES[index], "Completed badge opens its own station for replay")
 			back(view)
 		home.set_journey({}, false)
+		_expect(home.recommendation_text().is_empty() and not home.recommendation_bounds().has_area(),
+			"Unverified progress suppresses the starting cue")
 		for station in ROUTES:
 			_expect(not home.station_tag_bounds(station).has_area() and home.station_tag_text(station).is_empty(), "Unverified station has no progress tag")
+			_expect(home.station_subtitle_text(station).is_empty() and not home.station_subtitle_bounds(station).has_area(),
+				"Unverified station has no subtitle")
 		var hit := home.get_node("SettingsHit") as Control
 		var rect := hit.get_global_rect()
 		_expect(rect.size.x >= 43.99 and rect.size.y >= 43.99, "%s settings touch area must be at least 44 × 44" % dimensions)
@@ -202,6 +218,56 @@ func _run() -> void:
 		print("PASS: three sizes, completion badges, centered tags, 21px upper plaques, fixed-hit press/rebound, reduced feedback and settings")
 	quit(0 if failures.is_empty() else 1)
 
+
+
+func _check_subtitles(view: Viewport, boot: Control, home: Control, routes: Array[StringName]) -> void:
+	var journey := preload("res://app/home_journey.gd").new("")
+	var summaries := {}
+	for station in ROUTES:
+		summaries[station] = journey.scan_station(station, "")
+	var canvas := home.get_global_transform()
+	for count in [0, 1, 2, 4]:
+		for index in count:
+			var key: StringName = [&"packing", &"convoy", &"signal", &"chart"][index]
+			summaries[key].cleared_count = 3 if index == 0 else summaries[key].available_count
+			summaries[key].next = 4 if index == 0 else 0
+		var state := journey.resolve(summaries)
+		home.set_journey(state.stations, state.recommended, state.unplayed)
+		var visible := 0
+		for index in ROUTES.size():
+			var station: StringName = ROUTES[index]
+			var bounds: Rect2 = home.station_subtitle_bounds(station)
+			var surface: TextureRect = home._plaque_surfaces[index]
+			var original: Rect2 = home.PLAQUES[index][1]
+			if not bounds.has_area():
+				_expect(surface.position == original.position and home.station_subtitle_text(station).is_empty(),
+					"Progress and scenery retain the original plaque position")
+				if station != &"bridge":
+					_expect(home.station_tag_text(station) == ("续玩第 4 关" if station == &"packing" else "已通关"),
+						"Progress replaces the subtitle in the same update")
+				continue
+			visible += 1
+			_expect(SUBTITLES.get(station, "") == home.station_subtitle_text(station) and not home.station_tag_bounds(station).has_area(),
+				"Only the four exact subtitles may appear, never together with a progress tag")
+			_expect(surface.position == original.position + Vector2.UP * 32 and home.PLOT_BOUNDS[index].encloses(bounds)
+				and absf(bounds.get_center().x - PLAQUES[index].x) < 1.0 and bounds.position.y > home._plaque_center(index).y,
+				"Subtitle is centered under its lifted plaque within the original station target")
+			var scale_x: float = home.CanvasText.physical_transform(home).get_scale().x
+			var ink: Rect2 = home.CanvasText.ink_bounds(home.badge_lettering, SUBTITLES[station], roundi(home.SUBTITLE_FONT_SIZE * scale_x))
+			_expect(ink.size.x / scale_x + 12 <= bounds.size.x and ink.size.y / scale_x + 4 <= bounds.size.y,
+				"Real subtitle glyphs fit within the bronze edge")
+			for character in SUBTITLES[station]:
+				_expect(home.badge_lettering.has_char(character.unicode_at(0)), "Subtitle font contains " + character)
+			if count == 0:
+				for point in [bounds.get_center(), Vector2(bounds.end.x - 4, bounds.get_center().y)]:
+					var previous_count := routes.size()
+					mouse(view, canvas * point, true)
+					await _open_from_home(view, boot, canvas * point, station)
+					_expect(routes.size() == previous_count + 1 and routes.back() == station, "Subtitle opens its existing station")
+					back(view)
+		_expect(visible == 4 - count, "C10 subtitle count follows independently confirmed station progress")
+		_expect(home.recommendation_text() == "推荐" and home.recommendation_bounds().position.y == (800 if count == 0 else 832),
+			"Recommendation stays beside the packing plaque with and without its subtitle")
 
 
 func _check_press(view: Viewport, home: Control) -> void:

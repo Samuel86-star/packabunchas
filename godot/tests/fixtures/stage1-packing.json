@@ -513,22 +513,22 @@
     },
     {
       "id": 5,
-      "sourceSha256": "ed2826609926a719ad4005d3f550535b7912191610bddc065822cf94da262e8b",
+      "sourceSha256": "b60dc337c6fdced02274cdb701301535df20e7557e9f2953a7c6e599e55df19b",
       "solution": {
         "A": {
-          "x": 2,
-          "y": 0,
-          "r": 1
-        },
-        "H": {
-          "x": 1,
+          "x": 0,
           "y": 0,
           "r": 0
         },
-        "C": {
+        "H": {
           "x": 0,
+          "y": 1,
+          "r": 3
+        },
+        "C": {
+          "x": 1,
           "y": 0,
-          "r": 1
+          "r": 0
         },
         "D": {
           "x": 3,
@@ -541,7 +541,7 @@
           "type": "place",
           "id": "H",
           "x": 1,
-          "y": 1
+          "y": 0
         },
         {
           "type": "turnCabin",
@@ -549,13 +549,9 @@
           "accepted": true
         },
         {
-          "type": "rotate",
-          "id": "C"
-        },
-        {
           "type": "place",
           "id": "C",
-          "x": 0,
+          "x": 1,
           "y": 0
         },
         {
@@ -608,7 +604,7 @@
               "type": "place",
               "id": "H",
               "x": 1,
-              "y": 1
+              "y": 0
             },
             {
               "type": "turnCabin",
@@ -616,13 +612,9 @@
               "accepted": true
             },
             {
-              "type": "rotate",
-              "id": "C"
-            },
-            {
               "type": "place",
               "id": "C",
-              "x": 0,
+              "x": 1,
               "y": 0
             },
             {
@@ -673,7 +665,7 @@
               "type": "place",
               "id": "H",
               "x": 1,
-              "y": 1
+              "y": 0
             },
             {
               "type": "turnCabin",
@@ -681,13 +673,9 @@
               "accepted": true
             },
             {
-              "type": "rotate",
-              "id": "C"
-            },
-            {
               "type": "place",
               "id": "C",
-              "x": 0,
+              "x": 1,
               "y": 0
             },
             {

@@ -94,9 +94,9 @@ func _packing_scan_matrix() -> void:
 		check(make_packing_save(path, 6, true, broken) == OK, "Create capped long-history fixture")
 		var bytes := FileAccess.get_file_as_bytes(path)
 		var scan := Journey.scan_station(&"packing", path)
-		check(scan == {"active": 1, "pending": 0, "next": 1, "saved": 1,
+		check(scan == {"active": 0, "pending": 0, "next": 1, "saved": 1,
 			"available_count": 30, "cleared_count": 4 if broken else 5, "damaged": broken},
-			"Long history remains resumable beside an independently rejected neighbour")
+			"Long history is ignored beside an independently rejected neighbour")
 		check(FileAccess.get_file_as_bytes(path) == bytes and not FileAccess.file_exists(path + ".tmp"),
 			"Long-history and adjacent damaged records remain byte-identical")
 
@@ -175,19 +175,30 @@ func _persistence() -> void:
 
 func _selection() -> void:
 	var j := Journey.new("")
-	check(j.resolve({}) == {"stations": {}, "recommended": false}, "Unscanned progress never flashes a recommendation")
+	check(j.resolve({}) == {"stations": {}, "recommended": false, "unplayed": []},
+		"Unscanned progress never flashes a recommendation or introductory subtitle")
 	var summaries := {}
 	for station in Journey.STATIONS:
 		summaries[station] = _summary()
 	var state := j.resolve(summaries)
 	check(state.recommended and state.stations.is_empty(), "Clean saves recommend packing without inventing progress")
+	check(state.unplayed == [&"packing", &"chart", &"convoy", &"signal"], "Only the four open stations receive subtitles")
+	var entered := _summary(1)
+	entered.saved = 1
+	check(j.resolve({&"signal": entered}).unplayed == [&"signal"],
+		"Having entered the first board is not a clear or a continuation")
+	for invalid in [{}, {"damaged": true}, {"scanning": true}, {"available_count": 0}, {"next": 2}, {"pending": 1}]:
+		var evidence := _summary() if not invalid.is_empty() else {}
+		evidence.merge(invalid, true)
+		state = j.resolve({&"signal": evidence, &"chart": _summary()})
+		check(state.unplayed == [&"chart"], "Only the independently verified first board gets a subtitle: " + str(invalid))
 	summaries.signal = _summary(7, 0, 7, 6)
 	summaries.chart = _summary(0, 7, 8, 7)
 	summaries.packing = _summary(0, 0, 12, 11)
 	state = j.resolve(summaries)
 	check(state.stations.size() == 3 and state.stations.signal.level == 7 and state.stations.chart.level == 8 and state.stations.packing.level == 12,
 		"Each station retains its independent continuation")
-	check(state.recommended, "Legacy progress preserves recommendation")
+	check(state.recommended and state.unplayed == [&"convoy"], "Legacy progress preserves recommendation and only one subtitle")
 	var ordered := Journey.new(fixture.path_join("ordered.cfg"))
 	check(ordered.record_play(&"signal", 7) and ordered.record_play(&"chart", 7), "Persist independent station evidence")
 	state = ordered.resolve(summaries)
@@ -196,7 +207,9 @@ func _selection() -> void:
 	check(not ordered.resolve(summaries).stations.has(&"chart"), "Unscanned station cannot fabricate a continuation")
 	summaries.chart = _summary(0, 7, 8, 7)
 	ordered.damaged = true
-	check(ordered.resolve(summaries).recommended, "Damaged metadata retains verified station progress")
+	state = ordered.resolve(summaries)
+	check(state.recommended and state.stations.size() == 3 and state.unplayed.is_empty(),
+		"Damaged metadata retains verified progress and recommendation without claiming new stations")
 	summaries.packing.damaged = true
 	state = ordered.resolve(summaries)
 	check(not state.recommended and state.stations.packing.level == 12 and state.stations.chart.level == 8, "Uncertain packing completion hides recommendation while verified candidates survive")
@@ -208,7 +221,8 @@ func _selection() -> void:
 	for station in Journey.STATIONS:
 		fresh[station] = Journey.scan_station(station, fixture.path_join("new-empty"))
 	state = retired.resolve(fresh)
-	check(state.recommended and state.stations.is_empty(), "Retired P60 evidence cannot fabricate progress in the new catalog")
+	check(state.recommended and state.stations.is_empty() and state.unplayed.size() == 4,
+		"All four real empty scans verify their catalog independently of retired P60 evidence")
 
 func _attempts() -> void:
 	var packing_path := fixture.path_join("packing.cfg")
@@ -216,10 +230,11 @@ func _attempts() -> void:
 	p.verified_play_saved.connect(_notice)
 	p.restart()
 	check(notices == 0, "Restarting untouched packing does not count")
-	check(p.move(0, Vector3i.ZERO) and notices == 1, "Packing valid edit is confirmed")
-	check(Journey.scan_station(&"packing", packing_path).active == 1, "Packing scan restores active board")
+	check(p.move(0, Vector3i.ZERO) and notices == 0 and not FileAccess.file_exists(packing_path), "Packing edit stays in memory")
+	check(Journey.scan_station(&"packing", packing_path).active == 0, "Packing scan cannot resume an unsaved board")
 	p.move(1, Vector3i(2, 0, 0))
 	p.move(2, Vector3i(0, 2, 0))
+	check(notices == 1, "Only the durable first clear notifies Home")
 	var at_clear := notices
 	p.restart()
 	p.move(0, Vector3i.ZERO)
@@ -236,7 +251,7 @@ func _attempts() -> void:
 	check(notices == before, "Chart selection is not a meaningful board save")
 	check(Journey.scan_station(&"chart", chart_dir).active == 0, "Selection-only chart save is not active progress")
 	c.rotate()
-	check(notices == before + 1 and Journey.scan_station(&"chart", chart_dir).active == 1, "Chart rotation persists real board progress")
+	check(notices == before and not FileAccess.file_exists(c._path) and Journey.scan_station(&"chart", chart_dir).active == 0, "chart edits stay in memory")
 	while not c.candidates().is_empty():
 		c.change_page(1)
 		var id: String = c.page_pieces()[0]
@@ -261,7 +276,7 @@ func _attempts() -> void:
 	s.act({"type": "pan", "dx": 1, "dy": 0})
 	check(notices == before and Journey.scan_station(&"signal", signal_path).active == 0, "Camera-only signal save is not active progress")
 	s.act({"type": "place", "id": "E", "x": 20, "y": 20})
-	check(notices == before + 1 and Journey.scan_station(&"signal", signal_path).active == 1, "Signal valid edit confirmed")
+	check(notices == before and not FileAccess.file_exists(s._path) and Journey.scan_station(&"signal", signal_path).active == 0, "signal edits stay in memory")
 
 	var bridge_path := fixture.path_join("bridge")
 	var b = Bridge.open(bridge_path, 1)
@@ -277,7 +292,7 @@ func _attempts() -> void:
 	v.verified_play_saved.connect(_notice)
 	before = notices
 	v.apply_stroke(preload("res://tests/ch1_fixtures.gd").audit("convoy", 1).routes[0].cells)
-	check(notices == before + 1 and Journey.scan_station(&"convoy", convoy_path).active == 1, "Convoy accepted track confirmed")
+	check(notices == before and not FileAccess.file_exists(v._path) and Journey.scan_station(&"convoy", convoy_path).active == 0, "convoy edits stay in memory")
 	var broken := FileAccess.open(convoy_path + ".c01.cfg", FileAccess.WRITE)
 	broken.store_string("damaged")
 	broken.close()
@@ -294,11 +309,11 @@ func _scan_edges() -> void:
 	undo_attempt.move(0, Vector3i.ZERO)
 	undo_attempt.undo()
 	var undo_scan := Journey.scan_station(&"packing", undo_path)
-	check(undo_scan.active == 0 and undo_journey.resolve({&"packing": undo_scan}).stations.packing.kind == "resume", "Confirmed play remains resumable after Undo reaches the initial board")
+	check(undo_scan.active == 0 and not undo_journey.resolve({&"packing": undo_scan}).stations.has(&"packing"), "Edit then Undo leaves no continuation")
 	# A later valid save is still locked behind the route's first uncleared node.
 	var locked_path := fixture.path_join("locked-packing.cfg")
 	var locked := Packing.new(locked_path, 4)
-	check(locked.turn_cabin(0), "Locked P04 fixture contains a real edit")
+	check(locked.turn_cabin(0) and locked.record_hint(1), "Locked P04 fixture contains valid hint data")
 	var scan := Journey.scan_station(&"packing", locked_path)
 	check(scan.active == 0 and scan.next == 1, "Locked P04 cannot become a false accessible resume")
 	var before := FileAccess.get_file_as_bytes(locked_path)
@@ -361,6 +376,7 @@ func _scan_edges() -> void:
 	before = FileAccess.get_file_as_bytes(bad_path)
 	scan = Journey.scan_station(&"packing", bad_path)
 	check(scan.damaged and scan.active == 0 and FileAccess.get_file_as_bytes(bad_path) == before, "Corrupt packing attempt is preserved and not resumable")
+	check(undo_journey.resolve({&"packing": scan}).unplayed.is_empty(), "A damaged first board has no subtitle")
 
 	for station in [&"packing", &"signal"]:
 		var empty_cfg := fixture.path_join("invalid-%s.cfg" % station)
@@ -474,8 +490,8 @@ func _incremental_guards() -> void:
 	var external := Packing.new(external_path)
 	var journey := Journey.new("")
 	journey.scan_current(&"packing", external_path)
-	check(external.move(0, Vector3i.ZERO), "Seed a verified incremental record")
-	check(journey.apply_attempt(&"packing", 1, external).get("active", 0) == 1,
+	check(external.move(0, Vector3i.ZERO) and external.record_hint(1), "Seed a verified incremental record")
+	check(journey.apply_attempt(&"packing", 1, external).get("saved", 0) == 1,
 		"Exact saved bytes allow a one-record merge")
 	var file := FileAccess.open(external_path, FileAccess.READ_WRITE)
 	file.seek_end()
@@ -487,9 +503,9 @@ func _incremental_guards() -> void:
 	var failed_path := fixture.path_join("incremental-failed.cfg")
 	var failed := Packing.new(failed_path)
 	journey.scan_current(&"packing", failed_path)
-	check(failed.move(0, Vector3i.ZERO), "Seed another verified incremental record")
+	check(failed.move(0, Vector3i.ZERO) and failed.record_hint(1), "Seed another verified incremental record")
 	check(DirAccess.make_dir_absolute(failed_path + ".tmp") == OK, "Block the next isolated packing write")
-	check(failed.move(1, Vector3i(2, 0, 0)) and not failed.save_ok, "Live board contains an unsaved later edit")
+	check(failed.move(1, Vector3i(2, 0, 0)) and not failed.record_hint(3) and not failed.save_ok, "Live board contains an unsaved later edit")
 	check(journey.apply_attempt(&"packing", 1, failed).is_empty(),
 		"A failed latest save cannot merge unsaved live state")
 	DirAccess.remove_absolute(failed_path + ".tmp")
@@ -555,7 +571,7 @@ func _replay_notifications() -> void:
 		# A reset that fails to save, then retries, is still only entering replay.
 		check(DirAccess.make_dir_absolute(attempt._path + ".tmp") == OK, "Block isolated replay reset write")
 		attempt.restart()
-		check(not attempt.save_ok and notices == before, "Failed replay reset is not play: " + str(station))
+		check(attempt.save_ok == (station != &"bridge") and notices == before, "Only legacy bridge tries to save a replay reset: " + str(station))
 		DirAccess.remove_absolute(attempt._path + ".tmp")
 		test[4].call()
 		check(attempt.save_ok and notices == before, "Replay reset retry is not play: " + str(station))
@@ -571,7 +587,7 @@ func _replay_notifications() -> void:
 		check(notices == before, "Replay browsing and previews are not play: " + str(station))
 		check(DirAccess.make_dir_absolute(attempt._path + ".tmp") == OK, "Block isolated replay edit write")
 		test[3].call()
-		check(not attempt.save_ok and notices == before, "Unsaved replay edit does not notify Home: " + str(station))
+		check(attempt.save_ok == (station != &"bridge") and notices == before, "Ordinary replay edits do not require writable storage: " + str(station))
 		DirAccess.remove_absolute(attempt._path + ".tmp")
 		test[4].call()
 		check(attempt.save_ok and notices == before, "Confirmed replay edit leaves mainline evidence unchanged: " + str(station))
@@ -612,12 +628,12 @@ func _undone_continuations() -> void:
 		test[3].call()
 		check(attempt.save_ok and attempt.undo(), "Real edit and Undo succeed: " + str(station))
 		summaries[station] = Journey.scan_station(station, test[2])
-		check(summaries[station].active == 0 and summaries[station].saved == 1, "Undo restores initial board without losing saved identity: " + str(station))
+		check(summaries[station].active == 0 and summaries[station].saved == int(station == &"bridge"), "Only the hidden bridge keeps the undone board: " + str(station))
 	var bytes := FileAccess.get_file_as_bytes(path)
 	var restored := Journey.new(path)
 	var state := restored.resolve(summaries)
 	for station: StringName in Journey.STATIONS:
-		check(state.stations.get(station, {}).get("kind") == "resume" and state.stations[station].level == 1, "Cold resume keeps undone progress independently: " + str(station))
+		check(state.stations.has(station) == (station == &"bridge"), "Only bridge retains an active session after cold launch: " + str(station))
 	check(FileAccess.get_file_as_bytes(path) == bytes, "Cold resume of five undone boards leaves metadata untouched")
 	var legacy := ConfigFile.new()
 	var old_entries := {}
@@ -626,4 +642,4 @@ func _undone_continuations() -> void:
 	legacy.set_value("journey", "record", {"version": 1, "sequence": 5, "entries": old_entries})
 	check(legacy.save(path) == OK, "Seed valid v1 evidence for all undone boards")
 	bytes = FileAccess.get_file_as_bytes(path)
-	check(Journey.new(path).resolve(summaries) == state and FileAccess.get_file_as_bytes(path) == bytes, "Old order metadata restores all five undone boards without migration writes")
+	check(Journey.new(path).resolve(summaries) == state and FileAccess.get_file_as_bytes(path) == bytes, "Old order metadata cannot resurrect old boards without migration writes")

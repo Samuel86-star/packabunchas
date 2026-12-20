@@ -12,10 +12,11 @@ function fixture(t) {
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const project = path.join(root, 'source/godot');
   const build = path.join(project, 'export/web/build.mjs');
-  for (const directory of ['app', 'assets', 'scenes', 'shared', 'export/web']) {
+  for (const directory of ['app', 'assets', 'scenes', 'shared', 'export/web', 'export/wechat']) {
     mkdirSync(path.join(project, directory), { recursive: true });
   }
   copyFileSync(path.join(import.meta.dirname, 'build.mjs'), build);
+  copyFileSync(path.join(import.meta.dirname, '../wechat/build-support.mjs'), path.join(project, 'export/wechat/build-support.mjs'));
   for (const name of ['project.godot', 'default_bus_layout.tres', 'export/web/shell.html']) {
     writeFileSync(path.join(project, name), '');
   }
@@ -25,13 +26,16 @@ function fixture(t) {
   mkdirSync(temp);
   const engine = path.join(root, 'godot-double.mjs');
   writeFileSync(engine, `#!${process.execPath}
+import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 const args = process.argv.slice(2);
 if (args.includes('--version')) console.log('4.7.2.stable.fixture');
+const project = args[args.indexOf('--path') + 1];
+if (args.includes('--import')) process.stdout.write(readFileSync(path.join(project, 'project.godot')));
 if (args.includes('--export-release')) {
   const out = path.dirname(args.at(-1));
-  const project = args[args.indexOf('--path') + 1];
+  assert.equal(readFileSync(path.join(project, 'project.godot'), 'utf8'), '', 'Import settings must be restored before export');
   const preset = readFileSync(path.join(project, 'export_presets.cfg'));
   for (const name of ['index.html', 'index.js', 'index.wasm', 'index.pck']) {
     writeFileSync(path.join(out, name), name === 'index.pck' ? preset : 'fixture');
@@ -61,6 +65,7 @@ test('Web uses the standard single-thread template and default output without ov
   assert.equal(result.error, undefined);
   assert.equal(result.status, 0, result.stderr);
   assert.equal(JSON.parse(result.stdout).out, f.defaultOut);
+  assert.match(readFileSync(path.join(f.defaultOut, 'import.log'), 'utf8'), /^\[editor\]\r?\nimport\/use_multiple_threads=false$/m);
   assert(readFileSync(path.join(f.defaultOut, 'index.pck'), 'utf8')
     .includes(`custom_template/release=${JSON.stringify(f.standard)}`));
 });

@@ -27,9 +27,11 @@ enum Mode { BROWSE, NOTICE, ROUTE, RESTART, BOARD }
 @export var thumb: Texture2D
 
 @onready var _card: Control = $Card
+var _backdrop: Button
 var _rows: Array[Button] = []
 var _close: Button
 var _actions: Dictionary[StringName, Button] = {}
+var _suspended := false
 var _mode := Mode.BROWSE
 var _boarding := ""
 var _restart_detail := "本局摆放和撤销将清空"
@@ -41,17 +43,26 @@ var _unsaved := false
 
 
 func _ready() -> void:
-	var backdrop := TouchTarget.new("关闭弹层")
-	backdrop.focus_mode = Control.FOCUS_NONE
-	add_child(backdrop)
-	move_child(backdrop, _card.get_index())
-	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_backdrop = TouchTarget.new("关闭弹层")
+	_backdrop.focus_mode = Control.FOCUS_NONE
+	add_child(_backdrop)
+	move_child(_backdrop, _card.get_index())
+	_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	# The backdrop spans the whole viewport, even when a captured press ends on paper.
-	backdrop.gui_input.connect(func(event: InputEvent):
+	_backdrop.gui_input.connect(func(event: InputEvent):
+		if _suspended:
+			if event is InputEventScreenTouch and not event.pressed and event.is_canceled():
+				return
+			if (event is InputEventScreenTouch or event is InputEventMouseButton) and event.pressed:
+				_backdrop.accept_event()
+			TouchTarget.cancel_press(_backdrop)
+			return
 		if event is InputEventMouseButton or event is InputEventScreenTouch:
-			if not event.pressed and _card.get_global_rect().has_point(backdrop.get_global_transform() * event.position):
+			if not event.pressed and _card.get_global_rect().has_point(_backdrop.get_global_transform() * event.position):
 				event.canceled = true)
-	backdrop.pressed.connect(request_back)
+	_backdrop.pressed.connect(func():
+		if not _suspended:
+			request_back())
 	_card.draw.connect(_paint_card)
 	for index in KEYS.size():
 		var row := _add_target(KEYS[index], LABELS[index], Rect2(15, 63 + 52 * index, 230, 44))
@@ -82,8 +93,32 @@ func _add_target(id: StringName, label: String, bounds: Rect2) -> Button:
 	button.name = id
 	_card.add_child(button)
 	button.place(bounds)
+	button.gui_input.connect(func(event: InputEvent):
+		if _suspended:
+			if event is InputEventScreenTouch and not event.pressed and event.is_canceled():
+				return
+			if (event is InputEventScreenTouch or event is InputEventMouseButton) and event.pressed:
+				button.accept_event()
+			TouchTarget.cancel_press(button))
 	button.draw.connect(_card.queue_redraw)
 	return button
+
+
+func set_suspended(paused: bool) -> void:
+	_suspended = paused
+	if paused:
+		cancel_presses()
+
+
+func cancel_presses() -> void:
+	TouchTarget.cancel_press(_backdrop)
+	TouchTarget.cancel_press(_close)
+	for row in _rows:
+		TouchTarget.cancel_press(row)
+	for button: Button in _actions.values():
+		TouchTarget.cancel_press(button)
+	if is_instance_valid(_card):
+		_card.queue_redraw()
 
 
 func fit(safe: Rect2, unit: float) -> void:
@@ -186,7 +221,7 @@ func update_values(values: Array[bool], unsaved: bool = false) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed(&"ui_cancel"):
+	if visible and not _suspended and event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		request_back()
 

@@ -8,7 +8,10 @@ signal read_audio_cue(cue: StringName)
 signal ui_click_requested
 
 const Target := preload("res://shared/touch_target.gd")
+const PortraitLayout := preload("res://shared/portrait_layout.gd")
 const HintTarget := preload("res://scenes/packing/packing_hint_target.gd")
+const PENDING_UNAVAILABLE_COPY := "上次指引暂时无法领取"
+const EXHAUSTED_COPY := Attempt.HINTS_EXHAUSTED
 const HintChannel := preload("res://scenes/packing/packing_hint_channel.gd")
 const SignalGesturePaint := preload("res://scenes/star-letter-weaving/signal_gesture_paint.gd")
 const READ_CUES := {
@@ -23,15 +26,7 @@ const READ_PREWARM_KEYS := ["read_glow", "read_star_compass", "read_star_ring", 
 const LEATHER_LANTERN := Rect2(224, 240, 64, 91)
 var LEATHER := load("res://assets/packing-play/leather.png") as Texture2D
 const PITCH := 8.0
-const READ_REMINDER_WAIT := 2.75
 
-
-class SignalHintTarget extends HintTarget:
-	func set_paper(box: Rect2) -> void:
-		_paper = box
-		var bounds := _core.merge(_paper) if _paper.has_area() else _core
-		position = bounds.position
-		size = bounds.size
 
 var _handoff_tag_key: Array = []
 var _handoff_chrome_key: Array = []
@@ -62,22 +57,16 @@ var _anchor_pointer := Vector2.ZERO
 var _anchor_cell := Vector2i.ZERO
 var _pan_from := Vector2.ZERO
 var _locate_tween: Tween
-@onready var _status_timer := Timer.new()
 @onready var _gesture_paint := SignalGesturePaint.new()
-var _gesture_mark_at := Vector2.ZERO
 var _gesture_free := 0
 var _gesture_first_frame := ""
 @onready var _gesture_page_pause := Timer.new()
 var _gesture_play_page := -1
 var _gesture_focused := true
 var _gesture_paused := false
-var _gesture_tutorial := false
-var _tutorial_suspended := false
 var _replay_breath_started := -1
 var _hint_channel = HintChannel.new()
 @onready var _channel_poll := HintChannel.ReceiptPoll.new()
-var _read_reminder_elapsed := -1.0
-var _reminded_poses: Dictionary = {}
 
 @onready var _ambient: AnimationPlayer = $AmbientMotion
 @onready var _fx: AnimationPlayer = $FeedbackMotion
@@ -128,11 +117,6 @@ func _ready() -> void:
 	_gesture_page_pause.wait_time = 0.35
 	add_child(_gesture_page_pause)
 	_gesture_page_pause.timeout.connect(_start_gesture_paint)
-	_status_timer.one_shot = true
-	add_child(_status_timer)
-	_status_timer.timeout.connect(func():
-		_status_copy = ""
-		_front.queue_redraw())
 	_layer.add_child(_gesture_paint)
 	_gesture_paint.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_gesture_paint.draw.connect(_gesture_drawing)
@@ -179,7 +163,7 @@ func _ready() -> void:
 	_letter.button_up.connect(_sync_return_glint)
 	_target("SkipRead", "跳过演出", _skip_read)
 	_target("CloseHint", "收起提示", _dismiss_hint)
-	_locate = _target("Locate", "定位问题", locate_problem)
+	_locate = _target("Locate", "", locate_problem)
 	_fx.animation_finished.connect(_read_finished)
 	# The button receives inherited visibility after its ancestors.
 	_letter.visibility_changed.connect(_sync_return_glint)
@@ -188,7 +172,7 @@ func _ready() -> void:
 
 
 func _target(key: String, label: String, activate: Callable) -> Button:
-	var button := SignalHintTarget.new(label) if key == "Hint" else Target.new(label)
+	var button := HintTarget.new(label) if key == "Hint" else Target.new(label)
 	_layer.add_child(button)
 	button.name = key
 	button.pressed.connect(func():
@@ -344,14 +328,13 @@ func begin(session: Attempt) -> void:
 	_chrome_cache_key.clear()
 	_handoff_tray_pending = false
 	attempt = session
+	attempt.begin_hint_entry()
+	_onboarding.begin(attempt, self)
 	attempt.share_hints_enabled = _hint_channel.configured("share")
 	attempt.video_hints_enabled = _hint_channel.configured("video")
 	_continue_result = true
 	_result_submitted = false
 	_auto_read_elapsed = -1.0
-	_read_reminder_elapsed = -1.0
-	_read_reminder_flash = 0.0
-	_reminded_poses.clear()
 	_last_placed = ""
 	_fit_key = []
 	_board_generation += 1
@@ -362,9 +345,6 @@ func begin(session: Attempt) -> void:
 	_page_shift = 0
 	page = 0
 	selected = ""
-	_side_id = ""
-	_status_timer.stop()
-	_status_copy = ""
 	_diagnostic = {}
 	_hint_step.clear()
 	_gesture_copy = ""
@@ -374,37 +354,41 @@ func begin(session: Attempt) -> void:
 	_return_flight.clear()
 	_camera = Vector2(float(attempt.state.camera.x), float(attempt.state.camera.y))
 	_edge_pan_active = false
-	_tutorial_ready = true
-	_tutorial_suspended = false
 	_sync_edges()
 	show()
 	_update_ambient()
 	_refresh()
-	_focus_tutorial_target()
 	_schedule_read_prewarm()
 
 
 func fit(safe: Rect2) -> void:
-	_safe = safe
+	if not safe.has_area():
+		return
+	var css_scale := WechatPlatform.logical_scale(get_viewport_rect().size)
 	# The stage re-broadcasts an unchanged safe area on focus and settings passes.
 	# A fully identical layout input must not redraw the board again.
-	var key: Array = [safe, size, attempt, str(attempt.level.id) if attempt != null else "", _native_capsule,
-		_tutorial_target(), _gesture_copy]
+	var key: Array = [safe, size, css_scale, attempt, str(attempt.level.id) if attempt != null else "", _native_capsule,
+		_gesture_copy]
 	if key == _fit_key:
 		if _handoff_tray_pending and not is_level_handoff_active():
 			_update_actions()
 			_sync_static_caches()
 		return
-	_compact = size.y / maxf(1.0, safe.size.x) < 2.0
+	# A release in a different coordinate space must not place a card.
+	if _pointer != -2 and (safe != _safe or not size.is_equal_approx(_board_bounds.size * _unit)):
+		_cancel_gesture()
+	_safe = safe
+	var column := PortraitLayout.needs_column(size, safe, css_scale)
+	_compact = column or size.y / maxf(1.0, safe.size.x) < 2.0
 	var reference_width := 320.0 if _compact else 390.0
 	_unit = safe.size.x / reference_width
-	if _unit <= 0.0:
-		return
+	if column:
+		# Keep all four starter cards visible at the unchanged grid scale.
+		_unit = minf(_unit, safe.size.y / 568.0)
 	_fit_key = key
 	_layer.position = safe.position
 	_layer.scale = Vector2.ONE * _unit
 	_layer.size = safe.size / _unit
-	var css_scale := WechatPlatform.logical_scale(get_viewport_rect().size)
 	var layer_scale := _layer.get_global_transform_with_canvas().get_scale().abs()
 	if not WechatPlatform.is_wechat():
 		layer_scale *= get_viewport().get_stretch_transform().get_scale().abs()
@@ -412,42 +396,59 @@ func fit(safe: Rect2) -> void:
 	_board_bounds = Rect2(-safe.position / _unit, size / _unit)
 	var x := 20.0 if _compact else 12.0
 	var w := reference_width - x * 2
+	if column:
+		x = (_layer.size.x - w) * 0.5
+	var nav_unit := Nav.local_unit(_back, safe)
+	if column:
+		nav_unit = minf(nav_unit, 1.0)
+	var nav_y := maxf(22.0 if _compact else 28.0, Nav.HIT_SIZE * nav_unit * 0.5)
+	Nav.place(_back, _menu, 0.0, nav_y, nav_unit, _native_capsule)
+	# On wide tablets WeChat already puts navigation above the play area.
+	# Keep Locate in that row and give the spare height to the paper.
+	_raised_title = not column and PortraitLayout.is_wide_portrait(size) and _menu.position.y < 0.0
+	var title_y := 47.0 if _compact else 64.0
+	var locate := Rect2(x + 105, 3, 98, 44)
+	if _raised_title:
+		locate.position.y = _menu.position.y
+		locate.size.y = maxf(26.0, _paper_minimum_hit.y)
+		title_y = maxf(2.0, locate.end.y + 0.5)
+	_locate.place(locate)
+	_lights.position = Vector2(-8, -9) if _raised_title else Vector2.ZERO
 	var device_inset := maxf(0.0, (size.y - safe.end.y) / _unit)
 	var below := maxf(7.0, (36.0 if _compact else 41.0) - device_inset)
+	if column:
+		below = 12.0
 	var bottom := safe.size.y / _unit - below
 	var top_footer := bottom - (54.0 if _compact else 64.0)
 	footer = Rect2(x, top_footer, w, bottom - top_footer)
-	tray = Rect2(x, top_footer - (121.0 if _compact else 151.0), w, 115.0 if _compact else 143.0)
-	_title = Rect2(x, 47.0 if _compact else 64.0, w, 45.0 if _compact else 70.0)
+	var tray_height := 106.0 if _compact else 138.0
+	tray = Rect2(x, top_footer - tray_height - (6.0 if _compact else 8.0), w, tray_height)
+	_title = Rect2(x, title_y, w, 45.0 if _compact else 70.0)
 	paper = Rect2(x, _title.end.y + 7, w, maxf(44.0, tray.position.y - _title.end.y - 13))
-	var chip := Vector2(116, 16) if _compact else Vector2(132, 21)
-	_tray_label = Rect2(Vector2(reference_width * 0.5 - chip.x * 0.5, tray.position.y - 7), chip)
 	_page_dots = Rect2()
 	_tray_content = Rect2(tray.position + Vector2(9, 24 if _compact else 26),
 		Vector2(tray.size.x - 18, 59 if _compact else 87))
 	_help = _title.grow(-1)
 	if _compact:
-		_help = Rect2(x, 44, w, 54)
+		_help = Rect2(x, _title.position.y - 3, w, 54)
 	_place_window(_paper_window, Rect2(paper.position + Vector2(3, 3), paper.size - Vector2(6, 19)))
 	_place_window(_story_window, paper.grow(-3))
 	_place_window(_ink_window, _imprint_frame(_letter_rect()))
 	_place_window(_tray_window, _tray_content)
-	var nav_unit := Nav.local_unit(_back, safe)
-	var nav_y := maxf(22.0 if _compact else 28.0, Nav.HIT_SIZE * nav_unit * 0.5)
-	Nav.place(_back, _menu, 0.0, nav_y, nav_unit, _native_capsule)
 	var gap := 8.0
 	var button_width := (footer.size.x - 24.0 - gap * 2) / 3.0
 	var tool_height := maxf(44, footer.size.y - 10)
 	for i in 3:
 		_targets[["Undo", "Hint", "Read"][i]].place(Rect2(footer.position.x + 12 + i * (button_width + gap),
-			footer.get_center().y - tool_height * 0.5, button_width, tool_height))
+			footer.get_center().y - tool_height * 0.5, button_width, tool_height),
+			_paper_minimum_hit if column else Vector2.ZERO)
 	_letter.place(_letter_action_rect())
 	var skip_y := minf(footer.end.y + 8.0, _layer.size.y - 25.0)
 	_targets.SkipRead.place(Rect2(footer.get_center().x - 51, skip_y - 22, 102, 44))
 	_targets.CloseHint.place(Rect2(_help.end.x - 54, _help.get_center().y - 26, 52, 52))
-	_locate.place(Rect2(x + 105, 3, 98, 44))
 	_refresh()
-	_focus_tutorial_target()
+	if _gesture_paint.visible:
+		_gesture_paint.queue_redraw()
 	_apply_level_handoff()
 
 
@@ -457,27 +458,6 @@ func set_native_capsule(bounds: Rect2) -> void:
 	_native_capsule = bounds
 	if attempt != null and _safe.has_area():
 		fit(_safe)
-
-
-func _focus_tutorial_target() -> void:
-	# First teaching must reveal its whole destination at the unchanged grid scale.
-	# Use the view camera only: automatic framing must not mark the attempt started,
-	# write a save, dismiss teaching, or add an undo entry.
-	if not _tutorial_target() or not paper.has_area():
-		return
-	var step := _tutorial_action()
-	var target := Rect2(_origin() + _pose_point(step) * _cell(),
-		_shape_dimensions(int(attempt.state.turns[step.id])) * _cell())
-	var pane := _paper_window.get_rect().grow(-5)
-	var shift := Vector2.ZERO
-	if target.end.y > pane.end.y:
-		shift.y = ceilf((target.end.y - pane.end.y) / _cell())
-	elif target.position.y < pane.position.y:
-		shift.y = floorf((target.position.y - pane.position.y) / _cell())
-	if shift != Vector2.ZERO:
-		_camera += shift
-		_refresh()
-	_start_tutorial_paint()
 
 
 func set_active(enabled: bool) -> void:
@@ -492,6 +472,7 @@ func set_active(enabled: bool) -> void:
 		_read_prewarm_generation += 1
 		_read_prewarm_running = false
 		_interrupt_read_wait()
+		_extra_touches.clear()
 		_cancel_gesture()
 		_settle_motion()
 	else:
@@ -559,6 +540,7 @@ func _process(delta: float) -> void:
 		return
 	if not _active or attempt == null:
 		return
+	_onboarding.sync(self, delta)
 	var card_changed := _advance_card_motion(delta)
 	var camera_changed := _advance_edge_pan(delta)
 	_advance_read_wait(delta)
@@ -591,9 +573,6 @@ func _process(delta: float) -> void:
 func _interrupt_read_wait(cancel_auto := true) -> void:
 	if _auto_read_elapsed >= 0.0:
 		_auto_read_elapsed = -1.0 if cancel_auto else 0.0
-	_read_reminder_flash = 0.0
-	if _read_reminder_elapsed >= 0.0:
-		_read_reminder_elapsed = 0.0
 	_front.queue_redraw()
 	_paper_paint.queue_redraw()
 	_sync_static_caches()
@@ -602,7 +581,8 @@ func _interrupt_read_wait(cancel_auto := true) -> void:
 func _advance_read_wait(delta: float) -> void:
 	if is_level_handoff_active():
 		return
-	if _reading != &"" or _pointer != -2 or not _extra_touches.is_empty() or not _sweep.is_empty() or not _return_flight.is_empty():
+	if (_reading != &"" or _pointer != -2 or not _extra_touches.is_empty() or not _sweep.is_empty()
+			or not _return_flight.is_empty() or (_page_tween != null and _page_tween.is_running())):
 		return
 	if _auto_read_elapsed >= 0.0:
 		_auto_read_elapsed += delta
@@ -613,16 +593,6 @@ func _advance_read_wait(delta: float) -> void:
 				return # _read refreshes the final state once.
 		_front.queue_redraw()
 		_paper_paint.queue_redraw()
-		_sync_static_caches()
-	if _read_reminder_elapsed >= 0.0:
-		_read_reminder_elapsed += delta
-		if _read_reminder_elapsed >= READ_REMINDER_WAIT:
-			_read_reminder_elapsed = -1.0
-			_reminded_poses = attempt.state.poses.duplicate(true)
-			_read_reminder_flash = 0.46 if not _reduced else 0.0
-	if _read_reminder_flash > 0.0:
-		_read_reminder_flash = maxf(0.0, _read_reminder_flash - delta)
-		_front.queue_redraw()
 		_sync_static_caches()
 
 
@@ -662,7 +632,8 @@ func _flush_refresh(generation := -1) -> void:
 
 
 func _sync_process() -> void:
-	set_process(_active and is_visible_in_tree() and (is_level_handoff_active() or _has_board_motion()))
+	set_process(_active and is_visible_in_tree() and _gesture_focused and not _gesture_paused
+		and (is_level_handoff_active() or _has_board_motion()))
 
 
 func _refresh() -> void:
@@ -672,6 +643,13 @@ func _refresh() -> void:
 	if _drop_update_pending:
 		_update_drop(_pending_drop_point)
 	_turn_view_offset = 0.0
+	# At seven cards only two candidates remain. Use the extra space for
+	# the diagnosis instead of shrinking the longer text between the studs.
+	var chip := Vector2(116, 16) if _compact else Vector2(132, 21)
+	if attempt.state.poses.size() == 7 and not _report.get("ok", false):
+		var width := _art.ink_width(_tray_label_text(), 10 if _compact else 14, _art.text_raster(_base), true)
+		chip.x = maxf(chip.x, ceilf(width) + 28)
+	_tray_label = Rect2(Vector2(tray.get_center().x - chip.x * 0.5, tray.position.y - 7), chip)
 	_place_tray()
 	_place_turn()
 	_update_actions()
@@ -680,6 +658,7 @@ func _refresh() -> void:
 		_seam_lights, _release_lights, _story_result, _burst_lights, _ink_light]:
 		canvas.queue_redraw()
 	_apply_level_handoff()
+	_onboarding.sync(self, 0.0)
 	_sync_process()
 
 
@@ -693,6 +672,7 @@ func _refresh_interaction() -> void:
 	_paper_paint.queue_redraw()
 	_tray_paint.queue_redraw()
 	_front.queue_redraw()
+	_onboarding.sync(self, 0.0)
 	_sync_process()
 
 
@@ -710,6 +690,8 @@ func _update_actions() -> void:
 	_targets.Read.disabled = not _active or _reading == &"failure"
 	_targets.CloseHint.visible = _active and not reading_letter and _hint_note_visible()
 	_locate.visible = _active and not reading_letter and not _diagnostic_target().is_empty()
+	if _locate.visible:
+		_locate.accessibility_name = "看分组" if _diagnostic.kind == "groups" else "看接缝"
 	_letter.visible = _active and _reading == &"letter"
 	_letter.accessibility_name = return_label()
 	_update_skip_target()
@@ -731,21 +713,21 @@ func _gesture_state() -> String:
 
 func _hint_lamp_center() -> Vector2:
 	var box: Rect2 = _targets.Hint._core
-	var actual := box.grow(-2)
-	if _targets.Hint.is_pressed():
-		actual.position.y += 1
 	var font_size := 13 if box.size.y < 50 else 15
-	var extent := Vector2(13.5, 16.5) if font_size == 13 else Vector2(17, 20)
 	var label_width := _art.ink_width("提示", font_size, _art.text_raster(_footer_layer), true)
-	var left := actual.get_center().x - (extent.x + 5 + label_width) * 0.5
-	return Vector2(left + extent.x * 0.5, actual.get_center().y)
+	return box.get_center() - Vector2((label_width + GesturePaint.INLINE_GAP) * 0.5, 0) + GesturePaint.INLINE_OFFSET
+
+
+func _hint_label_rect() -> Rect2:
+	var box: Rect2 = _targets.Hint._core
+	var lamp := _hint_lamp_center()
+	if _targets.Hint.is_pressed():
+		lamp.y += 1
+	return _art.hint_label_rect(_footer_layer, box, lamp)
 
 
 func _gesture_bubble_rect() -> Rect2:
-	var box := GesturePaint.bubble_rect(_gesture_lamp, _hint_lamp_center(), 1.0, _layer.size.x - 5)
-	if box.has_area():
-		box.position.y = tray.end.y - 22
-	return box
+	return GesturePaint.inline_bubble_rect(_gesture_lamp, _targets.Hint._core, EXHAUSTED_COPY)
 
 
 func _update_lamp() -> void:
@@ -763,7 +745,7 @@ func _update_lamp() -> void:
 			elif _hint_channel.enabled():
 				_gesture_lamp = "waiting"
 			else:
-				_gesture_lamp = "empty"
+				_gesture_lamp = "unavailable"
 		"exhausted": _gesture_lamp = "empty"
 		"share", "video":
 			if not _hint_channel.available(_gesture_lamp):
@@ -771,9 +753,14 @@ func _update_lamp() -> void:
 	if _gesture_lamp == "replay" and (previous != "replay" or _replay_breath_started < 0):
 		_replay_breath_started = Time.get_ticks_msec()
 	_channel_poll.sync(str(state.get("request_id", "")), _gesture_lamp == "waiting" and _active and _gesture_focused and not _gesture_paused)
-	var names := {"free": "还可免费查看一步", "replay": "免费再看一遍当前动作", "share": "可自愿分享解锁一步",
-		"video": "看完一段短片可得一次指引", "empty": "本关新指引已用完", "claim": "上次指引待领取",
-		"waiting": "正在等待返回", "unavailable": "暂时无法查看新指引"}
+	# A pending receipt still polls, but a solved board offers no new gesture.
+	if _report.ok:
+		_gesture_lamp = "ready"
+	var names := {"free": "还可免费查看一步", "replay": "免费再看一遍当前动作", "share": "自愿分享，返回后可查看一步",
+		"video": "看完一段短片可得一次指引", "empty": EXHAUSTED_COPY, "claim": "已有一次指引，点提示查看",
+		"waiting": "正在等待返回", "unavailable": "暂时无法查看新指引", "ready": READ_READY_COPY}
+	if state.state == "pending":
+		names.unavailable = PENDING_UNAVAILABLE_COPY
 	hint.accessibility_name = "提示，" + str(names[_gesture_lamp]) if names.has(_gesture_lamp) else "提示"
 	hint.accessibility_description = _gesture_copy if _hint_note_visible() else ""
 	hint.set_paper(_gesture_bubble_rect())
@@ -793,22 +780,16 @@ func _lamp_tint() -> Color:
 	return Color.WHITE
 
 
-func _gesture_mark_anchor() -> Vector2:
-	var core: Rect2 = _targets.Hint._core
-	return core.position + Vector2(core.size.x - 2, -6)
-
-
 func _draw_gesture_lamp() -> void:
 	if attempt == null or _gesture_lamp.is_empty():
 		return
 	var lamp := _hint_lamp_center()
+	if _targets.Hint.is_pressed():
+		lamp.y += 1
 	_gesture_lamp_canvas.draw_texture_rect_region(LEATHER, Rect2(lamp - Vector2(6.75, 8.25), Vector2(13.5, 16.5)),
 		LEATHER_LANTERN, _lamp_tint())
-	var anchor := lamp
-	if _gesture_lamp in ["free", "video", "claim"]:
-		_gesture_mark_at = _gesture_mark_anchor()
-		anchor = _gesture_mark_at - Vector2(13, -7)
-	GesturePaint.draw_toolbar_mark(_gesture_lamp_canvas, _gesture_lamp, anchor, _gesture_bubble_rect(), 1.0, _gesture_free)
+	GesturePaint.draw_toolbar_mark(_gesture_lamp_canvas, _gesture_lamp, lamp, _gesture_bubble_rect(), 1.0,
+		_gesture_free, _hint_label_rect(), EXHAUSTED_COPY)
 
 
 func _replay_breathing() -> bool:
@@ -817,11 +798,8 @@ func _replay_breathing() -> bool:
 
 
 func _stop_gesture() -> void:
-	if _gesture_tutorial:
-		_tutorial_suspended = true
 	_gesture_first_frame = ""
 	_gesture_play_page = -1
-	_gesture_tutorial = false
 	if is_instance_valid(_gesture_page_pause):
 		_gesture_page_pause.stop()
 	if is_instance_valid(_gesture_paint):
@@ -847,6 +825,9 @@ func _notification(what: int) -> void:
 		if is_instance_valid(_channel_poll):
 			_channel_poll.stop()
 		_stop_gesture()
+		_cancel_gesture()
+		_onboarding.sync(self, 0.0)
+		_sync_process()
 	if what in [NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN]:
 		_sync_hint_channel()
 		_refresh()
@@ -856,7 +837,8 @@ func _request_gesture_hint() -> void:
 	var pending: Dictionary = attempt.gesture.pending
 	if not pending.is_empty() and pending.phase != "earned":
 		if not _hint_channel.enabled():
-			_gesture_feedback("本关额度用完")
+			_gesture_feedback(PENDING_UNAVAILABLE_COPY)
+			_refresh()
 			return
 		_sync_hint_channel()
 		if attempt.gesture.pending.get("phase") != "earned":
@@ -888,9 +870,17 @@ func _apply_hint_receipt(channel: String, id: String, outcome: String) -> void:
 	if receipt.is_empty():
 		return
 	if receipt.get("state") == "blocked" or receipt.has("reason"):
+		if receipt.get("reason") == "save_failed":
+			_gesture_feedback("暂未保存，稍后再点「提示」查看。")
+			_refresh()
+		else:
+			_handle_gesture(receipt)
 		return
 	if receipt.get("state") == "pending" and receipt.get("phase") == "earned":
-		_gesture_feedback("上次指引待领取")
+		if not _report.ok:
+			_gesture_feedback("已得一次指引，点「提示」查看。")
+		elif _hint_note_visible():
+			_gesture_feedback(_header_subtitle())
 	else:
 		_gesture_feedback("这次指引暂时无法领取")
 	_refresh()
@@ -904,10 +894,6 @@ func _handle_gesture(result: Dictionary) -> void:
 			_gesture_copy = ""
 			_gesture_conflicts.clear()
 			_gesture_suspects.clear()
-			_status_copy = ""
-			_side_id = ""
-			_side_copy = ""
-			_side_conflict = false
 			_diagnostic = {}
 			_gesture_first_frame = str(result.get("request_id", "")) if result.get("state") == "authorized" or result.get("awaiting_first_frame", false) else ""
 			_prepare_gesture()
@@ -917,8 +903,9 @@ func _handle_gesture(result: Dictionary) -> void:
 		_:
 			match str(result.get("reason", "")):
 				"off_route": _gesture_feedback("先撤销或取回外侧卡", result.get("conflicts", []), result.get("suspects", []))
-				"finish": _gesture_feedback("只剩最后一步，自己试试" if result.get("remaining", 0) == 1 else "只剩最后几步，自己试试", result.get("conflicts", []), result.get("suspects", []))
-				"exhausted": _gesture_feedback("本关额度用完")
+				"budget": _gesture_feedback("稍后再点提示看这步")
+				"finish": _gesture_feedback("只剩最后一步，自己试试", result.get("conflicts", []), result.get("suspects", []))
+				"exhausted": _gesture_feedback(EXHAUSTED_COPY)
 				"save_failed": _gesture_feedback("暂时记不住这一步，稍后再试")
 				"ownership": _gesture_feedback("暂时无法保存指引")
 				"layout": _gesture_feedback("稍后再点提示看这步")
@@ -930,10 +917,6 @@ func _handle_gesture(result: Dictionary) -> void:
 func _gesture_feedback(message: String, conflicts: Array = [], suspects: Array = []) -> void:
 	_stop_gesture()
 	_hint_step.clear()
-	_status_copy = ""
-	_side_id = ""
-	_side_copy = ""
-	_side_conflict = false
 	_diagnostic = {}
 	_gesture_copy = message
 	_gesture_conflicts = conflicts.duplicate(true)
@@ -1002,14 +985,6 @@ func _frame_gesture_target() -> void:
 		_refresh()
 
 
-func _start_tutorial_paint() -> void:
-	if not _tutorial_target() or _tutorial_suspended or _gesture_tutorial or _gesture_paint.visible or not _gesture_page_pause.is_stopped():
-		return
-	_gesture_tutorial = true
-	_hint_step = _tutorial_action()
-	_prepare_gesture()
-
-
 func return_glint_active() -> bool:
 	return (is_inside_tree() and is_visible_in_tree() and can_process() and _active and not _reduced
 		and not is_level_handoff_active() and _reading == &"letter" and not _result_submitted and is_instance_valid(_letter)
@@ -1026,6 +1001,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if _active and ((event is InputEventScreenTouch) or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT)) and event.pressed:
+		_onboarding.note_input(self)
 		_stop_gesture()
 	if not _active or not event is InputEventScreenTouch:
 		return
@@ -1077,6 +1053,7 @@ func _press_pointer(point: Vector2, touch: int) -> void:
 		return
 	if _pointer != -2 or _reading in [&"success", &"letter"] or (_hint_note_visible() and _help.has_point(point)):
 		return
+	_onboarding.note_input(self)
 	# A press can still be a tap to deselect. Wait for a real edit gesture
 	# before disarming the automatic read of an already connected board.
 	_interrupt_read_wait(false)
@@ -1128,12 +1105,12 @@ func _move_pointer(point: Vector2) -> void:
 				WechatPlatform.report("signal_interaction", {"phase": "start", "name": "drag", "level": attempt.level.localId})
 			_pickup_elapsed = 0.0
 			selected = _grab_id
-			_side_id = ""
 			_pulse_elapsed = 1.0
 		else:
 			_gesture = &"idle_pending"
 		if _gesture in [&"drag", &"pan", &"page"]:
-			_interrupt_read_wait()
+			# Pause the read countdown during view/tray motion; committed edits clear it.
+			_interrupt_read_wait(false)
 	match _gesture:
 		&"pan": _camera = _pan_from - shift / _cell()
 		&"page":
@@ -1248,7 +1225,7 @@ func _advance_edge_pan(delta: float) -> bool:
 
 
 func _release_pointer(point: Vector2) -> void:
-	# Input can arrive before process_frame. Let the drop and its save paint
+	# Input can arrive before process_frame. Let the drop paint
 	# before starting another synchronous texture decode.
 	if _read_prewarm_running:
 		_read_prewarm_after = Engine.get_process_frames() + 1
@@ -1293,9 +1270,10 @@ func _release_pointer(point: Vector2) -> void:
 	_grab_id = ""
 	_anchored_drop = false
 	if motion == &"page":
-		# Re-show the placement guide that was hidden while the pointer was down.
-		if _tutorial_target():
-			_paper_paint.queue_redraw()
+		_onboarding.sync(self, 0.0)
+		if _onboarding.eligible or not _onboarding.cause.is_empty() or not _onboarding.pending.is_empty():
+			_front.queue_redraw()
+		_sync_process()
 	else:
 		_refresh()
 
@@ -1323,7 +1301,6 @@ func _cancel_gesture() -> void:
 	_anchored_drop = false
 	if attempt != null:
 		_camera = Vector2(float(attempt.state.camera.x), float(attempt.state.camera.y))
-		_focus_tutorial_target()
 		if was_paging and _active:
 			_refresh()
 
@@ -1381,21 +1358,17 @@ func _select(id: String) -> void:
 
 func _finish_drop(id: String, point: Vector2, from: Vector2, legal: bool) -> void:
 	var source := paper_rect(id) if attempt.state.poses.has(id) else Rect2(tray_slots.get(id, Rect2()))
+	var was_on_paper: bool = attempt.state.poses.has(id)
 	var answer := false
-	var returning: bool = attempt.state.poses.has(id) and tray.has_point(point)
+	var returning: bool = was_on_paper and tray.has_point(point)
 	if returning:
 		answer = attempt.act({"type": "return", "id": id})
 	elif legal:
-		var tutorial := _tutorial_action()
-		var demonstrated: bool = _tutorial_target() and id == tutorial.get("id") and _drop_cell == Vector2i(int(tutorial.get("x", 0)), int(tutorial.get("y", 0)))
 		answer = attempt.act({"type": "place", "id": id, "x": _drop_cell.x, "y": _drop_cell.y})
-		if answer and demonstrated:
-			attempt.set_tutorial_step(1)
 	if answer:
 		_update_after_move(id)
 		if returning:
 			selected = ""
-			_show_status("%s 已收回" % id)
 			_place_tray()
 			if not _reduced and tray_slots.has(id):
 				_return_flight = {"id": id, "from": from, "to": tray_slots[id].get_center(), "time": 0.0}
@@ -1406,18 +1379,22 @@ func _finish_drop(id: String, point: Vector2, from: Vector2, legal: bool) -> voi
 		return
 	elif not _reduced:
 		_return_flight = {"id": id, "from": from, "to": source.get_center(), "time": 0.0}
-	if not answer and not (legal and source == _drop_rect):
-		_show_status(("这里会重叠" if legal or _paper_window.get_rect().encloses(_drop_rect) else "纸边放不下，靠边停一下") if paper.has_point(point) else "拖回纸面再放")
+	if not answer and not (legal and source == _drop_rect) and paper.has_point(point):
+		var pose := {"x": _drop_cell.x, "y": _drop_cell.y, "r": int(attempt.state.turns[id])}
+		var overlaps := _overlap_cells(id, pose)
+		if not overlaps.is_empty():
+			_onboarding.show_overlap(self, overlaps)
+		elif not _paper_window.get_rect().encloses(_drop_rect):
+			_onboarding.show_edge_clip(self, _drop_rect)
 
 
 func _update_after_move(id: String, paper_changed := true) -> void:
 	_board_generation += 1
+	_onboarding.clear_causal(self)
 	var previous := _edges.duplicate(true)
 	_report = attempt.inspect()
 	_edges = _report.edges
 	_diagnostic = {}
-	_side_id = ""
-	_status_copy = ""
 	_gesture_copy = ""
 	_gesture_conflicts.clear()
 	_gesture_suspects.clear()
@@ -1427,10 +1404,11 @@ func _update_after_move(id: String, paper_changed := true) -> void:
 	if not id.is_empty() and attempt.state.poses.has(id):
 		_last_placed = id
 		_inspect_landing(id, previous)
+	_onboarding.sync_after_move(self)
+	if paper_changed and _onboarding.cause.is_empty():
+		_onboarding.note_seventh(self, false)
 	if paper_changed:
 		_auto_read_elapsed = 0.0 if _report.ok else -1.0
-		_read_reminder_elapsed = 0.0 if _report.count == 7 and not _report.ok and attempt.state.poses != _reminded_poses else -1.0
-	progress_changed.emit()
 
 
 func _sync_edges() -> void:
@@ -1439,25 +1417,45 @@ func _sync_edges() -> void:
 
 func _inspect_landing(id: String, previous: Array) -> void:
 	var touching := false
-	var has_fault := false
+	var own_good: Array = []
+	var own_bad: Array = []
 	for edge in _edges:
 		if id not in [edge.a, edge.b]:
 			continue
 		touching = true
-		has_fault = has_fault or not edge.ok
-		if edge.ok and not previous.any(func(other: Dictionary): return _edge_key(other) == _edge_key(edge)):
-			_last_new_edges.append(edge)
-	if not touching or has_fault:
-		_side_id = id
-		_side_conflict = has_fault
-		_side_copy = "还没接上呢，靠近纸边试试"
-		if has_fault:
-			for edge in _edges:
-				if id in [edge.a, edge.b] and not edge.ok:
-					_side_copy = attempt.seam_message(edge)
-					break
-	if not _last_new_edges.is_empty() and not _reduced:
-		_pulse_elapsed = 0.0
+		if edge.ok:
+			own_good.append(edge)
+			if not previous.any(func(other: Dictionary): return _edge_key(other) == _edge_key(edge)):
+				_last_new_edges.append(edge)
+		else:
+			own_bad.append(edge)
+	if not touching:
+		if attempt.state.poses.size() >= 2:
+			_onboarding.show_isolated(self, id)
+	elif not own_bad.is_empty():
+		var edge: Dictionary = own_bad[0]
+		var side: bool = not own_good.is_empty() and edge.contacts.size() == 2 \
+			and edge.contacts.any(func(contact: Dictionary): return not contact.match)
+		_onboarding.show_landing(self, id, edge, side)
+	if not _last_new_edges.is_empty():
+		_onboarding.note_seam(self)
+		if not _reduced:
+			_pulse_elapsed = 0.0
+
+
+func _overlap_cells(id: String, pose: Dictionary) -> Array:
+	var occupied := {}
+	for other in attempt.state.poses:
+		if other == id:
+			continue
+		for cell in attempt.cells(other):
+			occupied[Vector2i(cell.x, cell.y)] = true
+	var result: Array = []
+	for cell in attempt.shape(id, int(pose.r)):
+		var point := Vector2i(int(cell.x) + int(pose.x), int(cell.y) + int(pose.y))
+		if occupied.has(point):
+			result.append(point)
+	return result
 
 
 func _rotate() -> void:
@@ -1465,21 +1463,22 @@ func _rotate() -> void:
 		return
 	if selected.is_empty():
 		return
-	_interrupt_read_wait()
 	var id := selected
 	var in_tray: bool = not attempt.state.poses.has(id)
+	_interrupt_read_wait(not in_tray)
 	var old_turn := int(attempt.state.turns[id])
 	var initial := paper_rect(id) if not in_tray else Rect2(tray_slots.get(id, Rect2()))
 	var face := initial.size - Vector2(0, 11 if _compact else 13) if in_tray else initial.size
 	if not attempt.act({"type": "rotate", "id": id}):
-		_show_status("先移开再转向")
-		_side_id = id
-		_side_conflict = true
-		_side_copy = "先移开再转向"
+		if not in_tray:
+			var target_pose: Dictionary = attempt.state.poses[id].duplicate()
+			target_pose.r = posmod(old_turn + 1, 4)
+			_onboarding.show_blocked_rotation(self, id, target_pose, _overlap_cells(id, target_pose))
 		if not _reduced and not in_tray:
 			_sweep = {"id": id, "tray": false, "blocked": true, "turn": old_turn, "face": face,
 				"start": initial, "time": 0.0, "duration": 0.14}
 		return
+	_onboarding.note_rotation(self, id)
 	if not _reduced:
 		_sweep = {"id": id, "tray": in_tray, "blocked": false, "turn": old_turn, "face": face,
 			"start": initial, "time": 0.0, "duration": 0.17}
@@ -1504,16 +1503,18 @@ func _undo() -> void:
 		_refresh()
 
 
-func _show_status(copy: String) -> void:
-	_status_copy = copy
-	_front.queue_redraw()
-	_status_timer.start(0.8)
-
-
 func _show_hint() -> void:
 	if is_level_handoff_active():
 		return
 	_click()
+	if _report.ok:
+		_gesture_feedback(_header_subtitle())
+		# A refused checkpoint stops polling. Retry only the existing order,
+		# without claiming the reward or starting another request.
+		if attempt.gesture.pending.get("phase") == "waiting":
+			_sync_hint_channel()
+		_refresh()
+		return
 	_request_gesture_hint()
 
 
@@ -1526,11 +1527,9 @@ func _recheck_hint() -> void:
 func _dismiss_hint() -> void:
 	if is_level_handoff_active():
 		return
-	if not _hint_note_visible() and not _gesture_paint.visible and _gesture_page_pause.is_stopped() and not _tutorial_target():
+	if not _hint_note_visible() and not _gesture_paint.visible and _gesture_page_pause.is_stopped():
 		return
 	_click()
-	if _tutorial_target():
-		attempt.set_tutorial_step(1)
 	_stop_gesture()
 	_hint_step.clear()
 	_gesture_copy = ""
@@ -1549,8 +1548,6 @@ func _read(user_initiated := false) -> void:
 	_stop_gesture()
 	# Clear the countdown without painting the pre-read tools a final time.
 	_auto_read_elapsed = -1.0
-	_read_reminder_flash = 0.0
-	_read_reminder_elapsed = -1.0
 	var timings := {"action": "signal_read", "level": attempt.level.localId}
 	var started := Time.get_ticks_usec()
 	_result = attempt.read(timings)
@@ -1560,7 +1557,6 @@ func _read(user_initiated := false) -> void:
 		_click()
 	_diagnostic = {} if _result.kind == &"success" else _result
 	selected = ""
-	_side_id = ""
 	if _result.kind == &"success":
 		_sweep.clear()
 		_return_flight.clear()
@@ -1642,7 +1638,7 @@ func locate_problem() -> void:
 		return
 	_click()
 	var desired := _pose_point(target) + Vector2(1, 1)
-	desired.y -= (paper.size.y * 0.5 - 12) / _cell()
+	desired.y -= (paper.size.y * 0.5 - _paper_top_inset) / _cell()
 	desired = desired.round()
 	if _reduced:
 		_camera = desired
@@ -1683,8 +1679,6 @@ func _finish_result() -> void:
 	var pending := attempt.letter_pending or _reading == &"letter"
 	var receipt := attempt.close_letter() if pending else {}
 	if pending and receipt.is_empty():
-		_status_timer.stop()
-		_status_copy = "成果未保存，请重试"
 		_refresh()
 		return
 	_result_submitted = true
@@ -1711,15 +1705,18 @@ func request_back() -> void:
 
 
 func _has_board_motion() -> bool:
-	return (_auto_read_elapsed >= 0.0 or _read_reminder_elapsed >= 0.0 or _read_reminder_flash > 0.0
+	return (_auto_read_elapsed >= 0.0
 		or _pointer != -2 or _fx.is_playing() or _tab_fx.is_playing()
 		or _pulse_elapsed <= 0.46
 		or not _sweep.is_empty() or not _return_flight.is_empty()
 		or (_page_tween != null and _page_tween.is_running()) or (_locate_tween != null and _locate_tween.is_running())
-		or _gesture_paint.is_processing() or not _gesture_page_pause.is_stopped() or not _channel_poll.is_stopped() or _replay_breathing())
+		or _gesture_paint.is_processing() or not _gesture_page_pause.is_stopped() or not _channel_poll.is_stopped() or _replay_breathing()
+		or _onboarding.clock_running(self))
 
 
 func wechat_has_motion() -> bool:
+	if not _gesture_focused or _gesture_paused:
+		return false
 	return is_level_handoff_active() or _read_prewarm_running or _has_board_motion()
 
 
@@ -1737,8 +1734,6 @@ func start_level_handoff(next_attempt: Attempt, open_next: Callable) -> bool:
 	_stop_gesture()
 	_extra_touches.clear()
 	_auto_read_elapsed = -1.0
-	_read_reminder_elapsed = -1.0
-	_read_reminder_flash = 0.0
 	_fx.stop()
 	_tab_fx.stop()
 	_pulse_elapsed = 1.0
@@ -1800,6 +1795,8 @@ func _cancel_level_handoff() -> void:
 	if not is_level_handoff_active():
 		return
 	_handoff = null
+	_gesture_lamp_canvas.modulate = Color.WHITE
+	_gesture_lamp_canvas.position = Vector2.ZERO
 	for canvas: Control in [_story_result, _front, _chrome_view, _header_view,
 			_paper_static_view, _paper_paint, _tray_static_view, _tray_paint, _footer_view]:
 		if is_instance_valid(canvas):
@@ -1853,7 +1850,7 @@ func _apply_level_handoff() -> void:
 			var amount := surface if view == _paper_static_view else (heading if view == _header_view else candidates)
 			view.modulate = Color(amount, amount, amount, amount)
 			view.position.y = 0.0 if _handoff.short or view == _header_view else 8.0 * (1.0 - amount)
-		for view: Control in [_paper_paint, _tray_paint]:
+		for view: CanvasItem in [_paper_paint, _tray_paint, _gesture_lamp_canvas]:
 			var amount := surface if view == _paper_paint else candidates
 			view.modulate.a = amount
 			view.position.y = 0.0 if _handoff.short else 8.0 * (1.0 - amount)

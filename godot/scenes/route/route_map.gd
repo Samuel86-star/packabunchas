@@ -122,7 +122,9 @@ func _ready() -> void:
 	add_child(_menu)
 	_menu.pressed.connect(func(): menu_requested.emit())
 	_menu.draw.connect(queue_redraw)
-	visibility_changed.connect(_cancel_gesture)
+	visibility_changed.connect(func():
+		_cancel_gesture()
+		_sync_motion())
 
 
 
@@ -143,6 +145,7 @@ func set_progress(cleared: PackedInt32Array, resume_id: int) -> void:
 
 
 func fit(safe: Rect2, unit: float) -> void:
+	var at_bottom := _pitch > 0.0 and is_equal_approx(_offset, _max_offset)
 	var focus := _offset + _focus_y() if _pitch > 0.0 else 0.0
 	var old_pitch := _pitch
 	var old_top := _world_y(_levels.size()) if not _levels.is_empty() else 0.0
@@ -161,7 +164,8 @@ func fit(safe: Rect2, unit: float) -> void:
 	var anchor := _world_y(_levels.size())
 	if old_pitch > 0.0:
 		anchor += (focus - old_top) * _pitch / old_pitch
-	_scroll_to(anchor - _focus_y())
+	# Keep the first departure tag visible when the host updates its insets.
+	_scroll_to(_max_offset if at_bottom else anchor - _focus_y())
 	_rearm_focus()
 
 
@@ -215,8 +219,12 @@ func set_reduced_motion(reduced: bool) -> void:
 	_sync_motion()
 
 
+func ambient_motion_active() -> bool:
+	return _active and not _reduced and is_visible_in_tree()
+
+
 func _sync_motion() -> void:
-	if _active and not _reduced:
+	if ambient_motion_active():
 		if not _berth_motion.is_playing():
 			_berth_motion.play(&"ambient_idle")
 		_rearm_focus()
@@ -235,7 +243,7 @@ func _stop_focus() -> void:
 
 
 func _rearm_focus() -> void:
-	if not _active or _reduced or _tracking or _coast != null or _current == 0:
+	if not ambient_motion_active() or _tracking or _coast != null or _current == 0:
 		return
 	if not _badge_fits(level_center(_current), true):
 		_stop_focus()

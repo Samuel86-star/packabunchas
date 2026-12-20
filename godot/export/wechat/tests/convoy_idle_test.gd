@@ -5,6 +5,8 @@ const Fixtures := preload("res://tests/ch1_fixtures.gd")
 
 class ProbeBoard extends "res://scenes/starport-convoy/convoy_board.gd":
 	var redraws := 0
+	var guide_draws := Vector2i.ZERO
+	var workshop_draws := Vector3i.ZERO
 	var path_queries := 0
 	var glint_now := 100000
 	var completion_bakes := 0
@@ -68,7 +70,7 @@ func _run() -> void:
 	root.add_child(board)
 	board.set_sound_enabled(false)
 	board.size = Vector2(390, 844)
-	board.begin(Attempt.open("", 1), false)
+	board.begin(Attempt.open("", 2), false)
 	board.fit(Rect2(0, 0, 390, 810))
 	board.set_process(false)
 	board.redraws = 0
@@ -83,6 +85,7 @@ func _run() -> void:
 	board.fit(Rect2(0, 0, 390, 810))
 	board.set_native_capsule(board._capsule)
 	check(board.redraws == 0, "Identical fit and native capsule inputs skip all redraws")
+	await _check_c01_idle(board)
 	_check_source_optimizations(board)
 	await _check_entry_cache_budget(board)
 	await _check_trial_layers(board)
@@ -148,14 +151,27 @@ func _run() -> void:
 	await _check_settled_backdrop(board)
 	await _check_return_glint(board)
 	var cache_refs := {}
-	for key in ["_board_static_vp", "_nav_vp", "_goal_vp", "_footer_vp", "_settled_backdrop_vp", "_dynamic_atlas_vp"]:
+	for key in ["_guide_vp", "_board_static_vp", "_nav_vp", "_goal_vp", "_footer_vp", "_settled_backdrop_vp", "_dynamic_atlas_vp"]:
 		var viewport := board.get(key) as SubViewport
 		cache_refs[key] = weakref(viewport) if viewport != null else null
 	board.hide()
+	check(board._local_cache_pending.is_empty(), "Hide clears pending cache bakes")
+	board.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	board.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	board.set_active(false)
+	board.fit(Rect2(0, 0, 320, 568))
+	board.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	board.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	check(board._local_cache_pending.is_empty(), "Hidden board never schedules another cache bake")
 	for key in cache_refs:
 		var viewport := board.get(key) as SubViewport
 		check(viewport != null and viewport.size.x <= 2 and viewport.size.y <= 2 and viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED,
 			"Hide releases %s to Godot's 2x2 minimum: %s mode=%d" % [key, viewport.size if viewport != null else Vector2i.ZERO, viewport.render_target_update_mode if viewport != null else -1])
+	board.show()
+	board.set_active(true)
+	check(board._board_static_vp.size.x > 2 and board._footer_vp.size.x > 2 and not board.motion._suspended
+		and board._fit_key[0] == Rect2(0, 0, 320, 568), "Showing rebuilds the caches with the latest safe area")
+	board.hide()
 	if board.has_method("release_cache_viewports"):
 		board.release_cache_viewports(true)
 		check(board.art._textures.is_empty(), "True station teardown releases board texture references")
@@ -168,6 +184,280 @@ func _run() -> void:
 	if failures.is_empty():
 		print("PASS convoy idle: thinking, touch, pause/resume, collision feedback and ceremony completion")
 	quit(0 if failures.is_empty() else 1)
+
+
+func _check_c01_rest(board: ProbeBoard, label: String) -> void:
+	check(not board.wechat_has_motion() and not board.is_processing(), label + " reaches 0 Hz")
+	await process_frame
+	await process_frame
+	var painted := board.guide_draws
+	board.redraws = 0
+	for i in 40:
+		board._process(.125)
+	await process_frame
+	await process_frame
+	check(board.guide_draws == painted, label + " does not repaint either guide layer")
+	check(not board.wechat_has_motion() and not board.is_processing(), label + " stays at 0 Hz")
+	if WechatPlatform.is_wechat():
+		check(board.redraws == 0, label + " has no WeChat redraws")
+
+
+func _check_c01_idle(board: ProbeBoard) -> void:
+	var sandbox := DirAccess.create_temp("convoy-idle-c01")
+	if not sandbox:
+		check(false, "Isolated C01 hint path is available")
+		return
+	board._board_dynamic.draw.connect(func(): board.workshop_draws.x += 1)
+	board._board_static.draw.connect(func(): board.workshop_draws.y += 1)
+	board._footer_layer.draw.connect(func(): board.workshop_draws.z += 1)
+	board._guide_board.draw.connect(func(): board.guide_draws.x += 1)
+	board._guide_hud.draw.connect(func(): board.guide_draws.y += 1)
+	await _check_feedback_suspend(board)
+	board.begin(Attempt.open(sandbox.get_current_dir().path_join("convoy"), 1), false)
+	var layout := board.layout
+	var guide := board._onboarding
+	check(layout.canvas.encloses(guide.track_box) and guide.track_box.end.y <= layout.grid.position.y,
+		"C01 teaching paper stays in the headroom above both faces")
+	check(not guide.launch_box.intersects(layout.well) and guide.launch_box.end.y <= layout.tray.position.y
+		and guide.dims_note == layout.compact, "Launch note only borrows the compact guide area")
+	for overlay in [board._guide_board, board._guide_hud]:
+		check(overlay.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Tutorial never takes the first touch")
+	var serial := board._board_static_bake_serial
+	var hud := board._local_cache_serials.duplicate()
+	board.redraws = 0
+	for i in 24:
+		board._process(.125)
+	check(board._guide_board.visible and board._guide_hud.visible and board.wechat_has_motion(),
+		"C01 drawing coach wakes only the ignored-input overlays")
+	check(board._board_static_bake_serial == serial and board._local_cache_serials == hud,
+		"C01 looping hand leaves board and HUD caches untouched")
+	if WechatPlatform.is_wechat():
+		check(board.redraws == 0, "The WeChat coach never redraws the workshop")
+	board._start_stroke(0, board.cell_center(Vector2i(4, 1)))
+	board._release_stroke(board.cell_center(Vector2i(3, 1)))
+	board._process(.25)
+	check(not board._guide_board.visible and not board._guide_hud.visible, "One real edge retires both layers")
+	await _check_c01_rest(board, "Retired C01")
+	board._undo()
+	board.set_reduced_motion(true)
+	await _check_c01_rest(board, "Reduced during the undo animation")
+	board.set_reduced_motion(false)
+	board._start_stroke(0, board.cell_center(Vector2i(4, 1)))
+	board._release_stroke(board.cell_center(Vector2i(3, 1)))
+	board.restart()
+	board.set_reduced_motion(true)
+	board._process(.6)
+	check(board._guide_board.visible and board._guide_hud.visible, "Reduced C01 retains static drawing marks")
+	await _check_c01_rest(board, "Reduced C01")
+	check(board.guide_draws.x > 0 and board.guide_draws.y > 0, "Both draw probes observed the visible track coach")
+	await _blocked_rest(board, false)
+	await _check_rejection_redraw(board, false)
+	board._start_stroke(0, board.cell_center(Vector2i(4, 1)))
+	board._trace_to(board.cell_center(Vector2i(2, 1)))
+	board._release_stroke(board.cell_center(Vector2i(2, 2)))
+	board._process(.6)
+	check(board.wechat_has_motion() and board._guide_hud.visible, "Reduced launch still owes its delayed hand")
+	check(board._footer_fx.self_modulate.a == (0.0 if layout.compact else 1.0), "Only compact guide text fades")
+	# Flush the fading car before expiring it. Coalescing both into one draw
+	# would mask a missing invalidation when the HUD stays visible.
+	board._start_stroke(0, board.cell_center(Vector2i(4, 0)))
+	board._release_stroke(board.cell_center(Vector2i(4, 0)))
+	board._process(1.78)
+	await _force_board_draw(board)
+	check(board._onboarding.car_left > 0 and board._footer_fx.self_modulate.a == 1, "Fading car releases the footer")
+	var fading := board.guide_draws
+	board._process(.04)
+	await _force_board_draw(board)
+	check(board._onboarding.car_left == 0 and board._onboarding.launch_alpha == 1 and not board._onboarding.launch_hand
+		and board.guide_draws == fading + Vector2i(0, 1), "Car expiry repaints the launch paper immediately, once")
+	check(board._footer_fx.self_modulate.a == (0.0 if layout.compact else 1.0), "Restored paper owns compact footer again")
+	board._process(4.0)
+	check(board._onboarding.launch_hand and not board._guide_board.visible, "Only the static launch cue remains")
+	await _check_c01_rest(board, "Reduced C01 launch")
+	await _blocked_rest(board, true)
+	await _check_rejection_redraw(board, true)
+	board._open_hint()
+	check(board._hint_note_visible() and board._gesture_copy == "路线已排好，点试运行试试"
+		and not board._guide_hud.visible and board._footer_fx.self_modulate.a == 1, "Real hint replaces the static launch HUD")
+	await process_frame
+	await process_frame
+	var before_close := board.guide_draws
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.position = board.canvas_point(Vector2(200, 120))
+		event.pressed = pressed
+		board._input(event)
+	check(not board._hint_note_visible() and not board.target("HintClose").visible and board._guide_hud.visible
+		and board._onboarding.launch_hand and board._footer_fx.self_modulate.a == (0.0 if layout.compact else 1.0),
+		"Dismissing the hint restores the static hand and footer immediately")
+	await process_frame
+	check(board.guide_draws == before_close + Vector2i(0, 1), "Blank dismissal paints launch HUD exactly once")
+	await _check_c01_rest(board, "Reduced C01 after hint dismissal")
+	board.set_reduced_motion(false)
+	serial = board._board_static_bake_serial
+	hud = board._local_cache_serials.duplicate()
+	for i in 24:
+		board._process(.125)
+	check(board._board_static_bake_serial == serial and board._local_cache_serials == hud,
+		"Launch breathing and tapping do not invalidate board or HUD caches")
+	await _check_cleared_replay(board, sandbox.get_current_dir().path_join("replay"))
+	print("C01 idle: retired, reduced track, launch and cleared replay, WeChat=", WechatPlatform.is_wechat(),
+		", failures=", failures.size())
+
+
+func _blocked_rest(board: ProbeBoard, launch: bool) -> void:
+	var grid := InputEventScreenTouch.new()
+	grid.position = board.canvas_point(board.cell_center(Vector2i(0, 3)))
+	grid.pressed = true
+	var tool := InputEventScreenTouch.new()
+	tool.index = 1
+	tool.position = board.target("Trial").get_global_rect().get_center()
+	tool.pressed = true
+	board._input(grid)
+	board._input(tool)
+	grid.pressed = false
+	board._input(grid)
+	await process_frame
+	await process_frame
+	check(board._touch_blocked and not board._guide_board.visible and not board._guide_hud.visible
+		and not board.is_processing() and not board.wechat_has_motion(), "Static guides stay asleep until the last lift")
+	var before := board.guide_draws
+	tool.pressed = false
+	board._input(tool)
+	check(board._guide_hud.visible and board._guide_board.visible == (not launch)
+		and not board.is_processing(), "Final lift restores the right static layers immediately")
+	await process_frame
+	check(board.guide_draws == before + Vector2i(0 if launch else 1, 1), "Final lift repaints visible guide layers once")
+	var settled := board.workshop_draws
+	check(settled.x > 0 and settled.y > 0 and settled.z > 0, "Draw counters observed all three workshop layers")
+	var guides := board.guide_draws
+	for frame in 40:
+		await process_frame
+	check(board.workshop_draws == settled and guides == board.guide_draws and not board.is_processing()
+		and not board.wechat_has_motion(), "Final lift leaves rails, footer and guide layers still for 40 frames")
+	print("C01 final lift launch=", launch, " settled=", settled, guides, " after 40 frames=", board.workshop_draws, board.guide_draws)
+
+
+func _check_feedback_suspend(board: ProbeBoard) -> void:
+	var draws := [0, 0, 0]
+	var dynamic := func(): draws[0] += 1
+	var rails := func(): draws[1] += 1
+	var footer := func(): draws[2] += 1
+	board._board_dynamic.draw.connect(dynamic)
+	board._board_static.draw.connect(rails)
+	board._footer_layer.draw.connect(footer)
+	for reject in [true, false]:
+		board.begin(Attempt.open("", 1), false)
+		board._process(1.1)
+		var start := board.cell_center(Vector2i(4, 1))
+		board._start_stroke(0, start)
+		board._release_stroke(board.cell_center(Vector2i(4, 2) if reject else Vector2i(3, 1)))
+		board._process(.08)
+		board._start_stroke(0, start)
+		var timers := [board._feedback_time, board.reject_flash, board.track_feedback]
+		check(timers[0] > 1 and timers[1] > 0 if reject else timers[2] > 0, "Interrupt live rail feedback")
+		var lost := Node.NOTIFICATION_APPLICATION_FOCUS_OUT
+		var paused := Node.NOTIFICATION_APPLICATION_PAUSED
+		var found := Node.NOTIFICATION_APPLICATION_FOCUS_IN
+		var resumed := Node.NOTIFICATION_APPLICATION_RESUMED
+		board.notification(lost if reject else paused)
+		check(not board.is_processing() and not board.wechat_has_motion() and board._pointer == board.NO_POINTER,
+			"Feedback rests on the first interruption")
+		board.notification(paused if reject else lost)
+		board.notification(found if reject else resumed)
+		check(not board.is_processing() and not board.wechat_has_motion(), "Partial resume stays suspended")
+		await process_frame
+		await process_frame
+		var settled := draws.duplicate()
+		var guides := board.guide_draws
+		check(settled[0] > 0 and settled[1] > 0 and settled[2] > 0, "All three draw probes observed the board")
+		for frame in 40:
+			await process_frame
+		board._process(.5)
+		check(timers == [board._feedback_time, board.reject_flash, board.track_feedback]
+			and settled == draws and guides == board.guide_draws and not board.wechat_has_motion()
+			and not board.is_processing(), "Suspended feedback consumes no time and repaints no layer")
+		print("C01 suspended reject=", reject, " settled=", settled, " after 40 frames=", draws)
+		board.notification(resumed if reject else found)
+		check(board.is_processing() and board.wechat_has_motion(), "Final resume wakes unfinished feedback")
+		board._process(.05)
+		check(is_equal_approx(board._feedback_time, timers[0] - .05) if reject else
+			is_equal_approx(board.track_feedback, timers[2] - .05 / .18), "Continue the remaining feedback")
+		board._process(2.1)
+		check(board._feedback.is_empty() and board.track_feedback == 0 and board.attempt.history.size() == int(not reject)
+			and board._guide_board.visible == reject, "Resume preserves the edit and the correct teaching step")
+	board._board_dynamic.draw.disconnect(dynamic)
+	board._board_static.draw.disconnect(rails)
+	board._footer_layer.draw.disconnect(footer)
+
+
+func _check_cleared_replay(board: ProbeBoard, path: String) -> void:
+	var saved: Attempt = Attempt.open(path, 1)
+	for operation in Fixtures.audit("convoy", 1).routes:
+		saved.apply_stroke(operation.cells, operation.get("erase", false))
+	saved.trial()
+	check(saved.finish_trial() and saved.consume_receipt(saved.completion_id), "Sign off a real C01 clear")
+	var replay: Attempt = Attempt.open(path, 1)
+	replay.begin_replay()
+	board.begin(replay, false)
+	check(replay.route_cleared and not replay.completed and board._onboarding == null,
+		"Map replay skips the coach")
+	var draws := [0, 0]
+	var count_static := func(): draws[0] += 1
+	var count_dynamic := func(): draws[1] += 1
+	board._board_static.draw.connect(count_static)
+	board._board_dynamic.draw.connect(count_dynamic)
+	for undo in [false, true]:
+		board.set_reduced_motion(false)
+		if undo:
+			board._undo()
+		else:
+			board._start_stroke(0, board.cell_center(Vector2i(4, 1)))
+			board._release_stroke(board.cell_center(Vector2i(3, 1)))
+		board._process(.08)
+		check(replay.tracks.has("3,1") != undo and board.track_feedback > 0 and board.track_feedback < 1,
+			"Open settings during a real rail transition, undo=%s" % undo)
+		board.set_active(false)
+		await process_frame
+		await process_frame
+		var before := draws.duplicate()
+		board.set_reduced_motion(true)
+		board.set_active(true)
+		check(board.track_feedback == 0 and board._changed_track_keys.is_empty() and board.arrive_glow == 0
+			and not board.is_processing() and not board.wechat_has_motion(), "Replay settles on return from settings")
+		await process_frame
+		await process_frame
+		check(draws[0] > before[0] and draws[1] > before[1], "Repaint settled rails and clear the transition layer")
+		var settled := draws.duplicate()
+		var guides := board.guide_draws
+		for frame in 40:
+			await process_frame
+		check(draws == settled and board.guide_draws == guides and not board.is_processing()
+			and not board.wechat_has_motion(), "No rail or guide draws for 40 frames after replay settles")
+		print("C01 replay undo=", undo, " settled draws=", settled, " after 40 frames=", draws)
+	board._board_static.draw.disconnect(count_static)
+	board._board_dynamic.draw.disconnect(count_dynamic)
+	board.set_reduced_motion(false)
+
+
+func _check_rejection_redraw(board: ProbeBoard, route_ready: bool) -> void:
+	board._start_stroke(0, board.cell_center(Vector2i(4, 1)))
+	board._release_stroke(board.cell_center(Vector2i(4, 2)))
+	board._process(1.79)
+	check(board.is_processing() and board.wechat_has_motion() and not board._feedback.is_empty()
+		and not board._guide_hud.visible and board._footer_fx.self_modulate.a == 1,
+		"Rejected stroke owns the footer until expiry")
+	await _force_board_draw(board)
+	var before := board.guide_draws
+	board._process(0.02)
+	check(board._feedback.is_empty() and board._guide_hud.visible and board._guide_board.visible != route_ready
+		and board._footer_fx.self_modulate.a == (0.0 if route_ready and board.layout.compact else 1.0),
+		"Expiry restores the right guide and compact text on the first frame")
+	await process_frame
+	var expected := Vector2i(0, 1) if route_ready else Vector2i(1, 1)
+	check(board.guide_draws == before + expected, "Expiry actually paints the restored layers exactly once")
+	await _check_c01_rest(board, "Reduced C01 after rejection")
 
 
 func _check_source_optimizations(board: ProbeBoard) -> void:

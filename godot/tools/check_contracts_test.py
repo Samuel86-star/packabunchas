@@ -73,13 +73,13 @@ class DocumentationTest(unittest.TestCase):
         self.assertEqual(list(documentation_errors(self.root, names[:2], names[2:])), [])
 
     def test_budget_counts_existing_files_including_untracked_outside_docs_once(self):
-        pages = [self.write(f"art/guide-{i}.md") for i in range(50)]
+        pages = [self.write(f"art/guide-{i}.md") for i in range(60)]
         self.assertEqual(list(documentation_errors(
             self.root, pages + ["deleted.md"], [pages[0], self.write("art/preview.png")])), [])
         extra = self.write("demo/extra.MD")
         errors = list(documentation_errors(self.root, pages, [extra]))
         self.assertEqual(len(errors), 1)
-        self.assertIn("51/50", errors[0])
+        self.assertIn("61/60", errors[0])
         self.assertIn(extra, errors[0])
 
     def test_missing_shared_reference_is_reported_at_the_single_hub(self):

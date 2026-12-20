@@ -12,6 +12,9 @@ function createPerformance(now, report, enabled) {
   let totals = reset();
   let probe = null;
   let interaction = null;
+  const endedInFrame = [];
+  let chartDragId = 0;
+  let afterRelease = null;
   let skiff = null;
   let inFrame = false;
   function reset() {
@@ -71,9 +74,13 @@ function createPerformance(now, report, enabled) {
     }
   }
 
+  function measuresDraws() {
+    return supports?.drawElements && supports?.drawArrays;
+  }
+
   function summarize(target, span) {
     const seconds = Math.max(1, span) / 1000;
-    const measured = supports && supports.drawElements && supports.drawArrays;
+    const measured = measuresDraws();
     return {
       seconds, engineFps: target.frames / seconds, avgRenderFps: measured ? target.renders / seconds : null,
       maxFrameMs: target.max, avgFrameCpuMs: target.cpu / Math.max(1, target.frames),
@@ -102,6 +109,23 @@ function createPerformance(now, report, enabled) {
     if (interval !== null && interval > sample.totals.maxActiveInterval) {
       sample.peakIntervalCpuMs = sample.previousCpu;
       sample.peakIntervalWaitMs = Math.max(0, interval - sample.previousCpu);
+      if (sample.chart) sample.chart.peakIntervalPhase = sample.previousPhase;
+    }
+    if (sample.chart) {
+      const chart = sample.chart;
+      const lift = sample.totals.frames === 0;
+      const release = sample.ended && sample.reason === 'ended';
+      // In a single-callback grab/drop the two frame costs overlap.
+      if (lift) {
+        chart.liftFrameMs = duration;
+        chart.liftDrawCalls = measuresDraws() ? drawCalls : null;
+      }
+      if (release) {
+        chart.releaseFrameMs = duration;
+        chart.releaseDrawCalls = measuresDraws() ? drawCalls : null;
+      }
+      if (!lift && !sample.ended) chart.moveMaxFrameMs = Math.max(chart.moveMaxFrameMs ?? 0, duration);
+      sample.previousPhase = lift ? 'lift' : 'move';
     }
     record(sample.totals, duration, idle, active, interval);
     sample.lastFrame = at;
@@ -127,10 +151,26 @@ function createPerformance(now, report, enabled) {
       record(probe.totals, duration, idle, active, probeInterval);
     }
     if (skiff) sampleFrame(skiff, at, duration, idle, active);
-    if (interaction) {
-      sampleFrame(interaction, at, duration, idle, active);
-      if (interaction.ended) finishInteraction();
+    // Observe one naturally scheduled callback, never wake the game for a probe.
+    // A new drag, background transition or idle wait invalidates the pairing.
+    if (afterRelease) {
+      const previous = afterRelease;
+      afterRelease = null;
+      report('chart_after_release', { dragId: previous.dragId, level: previous.level,
+        waitMs: Math.max(0, at - previous.endedAt), frameMs: duration,
+        drawCalls: measuresDraws() ? drawCalls : null, vertices: measuresDraws() ? vertices : null });
     }
+    // A release and the next lift may share a Godot callback. Account for
+    // both, but do not label the second drag as the first drag's follow-up.
+    if (endedInFrame.length) {
+      for (let i = 0; i < endedInFrame.length; i++) {
+        const completed = endedInFrame[i];
+        sampleFrame(completed, at, duration, idle, active);
+        finishInteraction(completed, at + duration, i === endedInFrame.length - 1 && !interaction);
+      }
+      endedInFrame.length = 0;
+    }
+    if (interaction) sampleFrame(interaction, at, duration, idle, active);
     if (at - started < 5000) return;
     // Offset from report time works across both the performance and wall clocks.
     report('perf_window', { ...summarize(totals, at - started),
@@ -139,17 +179,18 @@ function createPerformance(now, report, enabled) {
     totals = reset();
   }
 
-  function finishInteraction() {
-    const completed = interaction;
-    interaction = null;
+  function finishInteraction(completed, endedAt, follow) {
+    if (follow && completed.chart && completed.reason === 'ended') {
+      afterRelease = { dragId: completed.chart.dragId, level: completed.level, endedAt };
+    }
     report(completed.source + '_perf', { name: completed.name, level: completed.level,
       peakIntervalCpuMs: completed.peakIntervalCpuMs, peakIntervalWaitMs: completed.peakIntervalWaitMs,
-      reason: completed.reason, ...summarize(completed.totals, now() - completed.started) });
+      reason: completed.reason, ...completed.chart, ...summarize(completed.totals, endedAt - completed.started) });
   }
 
   return {
     attach, frame,
-    markIdle() { activelyRendering = false; },
+    markIdle() { activelyRendering = false; afterRelease = null; },
     skiff(visible, reason = 'hidden') {
       if (!enabled || !!skiff === !!visible) return;
       if (visible) {
@@ -167,17 +208,32 @@ function createPerformance(now, report, enabled) {
         peakIntervalCpuMs: trip.peakIntervalCpuMs, peakIntervalWaitMs: trip.peakIntervalWaitMs,
         maxFrameMs: stats.maxFrameMs, avgFrameCpuMs: stats.avgFrameCpuMs });
     },
-    interaction({ phase, name, level, reason = 'ended' }, source) {
+    interaction({ phase, name, level, reason = 'ended', lift, release }, source) {
       if (!enabled || name !== 'drag') return;
+      if (reason === 'background') afterRelease = null;
       if (phase === 'start') {
+        afterRelease = null;
         if (interaction) return;
         interaction = { name, level, source: source || 'packing_interaction', ...startSample(), ended: false };
+        if (source === 'chart_interaction') {
+          // A touch can arrive between callbacks. The first sampled frame
+          // then paints the lift but does not include its input handler.
+          interaction.chart = { dragId: ++chartDragId, liftInFrame: inFrame, liftFrameMs: null, moveMaxFrameMs: null,
+            releaseFrameMs: null, peakIntervalPhase: null };
+        }
       } else if (phase === 'end' && interaction && (!source || source === interaction.source)) {
+        if (interaction.chart) {
+          interaction.chart.lift = lift;
+          interaction.chart.release = release;
+        }
         interaction.reason = reason;
         interaction.ended = true;
         // Godot may release/cancel while processing this very callback. Include
         // that frame (and its save) before emitting the one bounded summary.
-        if (!inFrame) finishInteraction();
+        const completed = interaction;
+        interaction = null;
+        if (inFrame) endedInFrame.push(completed);
+        else finishInteraction(completed, now(), true);
       }
     },
     startProbe(name) { probe = { name, started: now(), totals: reset() }; },
@@ -189,6 +245,7 @@ function createPerformance(now, report, enabled) {
     },
     setMemory(videoBytes, textureBytes) { memory = { videoBytes, textureBytes }; },
     resetWindow() {
+      afterRelease = null;
       started = now();
       lastFrame = null;
       totals = reset();

@@ -2,13 +2,14 @@ extends "res://tests/signal_gesture_board_test.gd"
 
 class FakeChannel extends RefCounted:
 	var permitted := true
+	var online := true
 	var channels := ["share", "video"]
 	var launches: Array[Dictionary] = []
 	var receipts: Dictionary = {}
 	var acknowledgements: Array[String] = []
 
 	func enabled() -> bool:
-		return true
+		return online
 	func configured(channel: String) -> bool:
 		return channel in channels
 	func available(channel: String) -> bool:
@@ -49,6 +50,8 @@ func _run() -> void:
 		await _configurations(view, board)
 		await _rejections(view, board)
 		await _guards(view, board)
+		for refuse_write in [false, true]:
+			await _solved_with_pending_hint(view, board, refuse_write)
 		await _cold_restore(view, board)
 		view.queue_free()
 		await process_frame
@@ -104,7 +107,7 @@ func _receive(board: Control, a, host: FakeChannel, id: String, outcome: String)
 	host.receipts[id] = outcome
 	board._sync_hint_channel()
 	check(a.gesture_status().phase == "earned" and a.gesture_status().request_id == id, "Eligible receipt banks one original credit")
-	check(a.gesture.total_used == used and not board._gesture_paint.visible, "Receipt does not consume or autoplay")
+	check(a.gesture.total_used == used and not board._gesture_paint.visible and board._gesture_copy == "已得一次指引，点「提示」查看。", "Receipt banks earned-hint copy without autoplay")
 	for repetition in 3:
 		board._sync_hint_channel()
 	check(host.acknowledgements.count(id) == 1 and a.gesture.total_used == used, "Receipt acknowledgement is idempotent")
@@ -123,8 +126,19 @@ func _claim(view: Viewport, board: Control, a, host: FakeChannel) -> void:
 func _ladder(view: SubViewport, board: Control) -> void:
 	var host := FakeChannel.new()
 	var a = await _ready_share(view, board, host)
+	check(board._targets.Hint.accessibility_name == "提示，自愿分享，返回后可查看一步", "Share explains return without requiring a recipient")
 	await _shot(view, "share-tier")
 	var id := _launch(view, board, a, host, "share")
+	var saved := FileAccess.get_file_as_bytes(a._path)
+	host.online = false
+	_button(view, board, "Hint")
+	check(board._gesture_state() == "unavailable" and board._gesture_copy == "上次指引暂时无法领取"
+		and board._targets.Hint.accessibility_name == "提示，上次指引暂时无法领取"
+		and board._targets.Hint.accessibility_description == board._gesture_copy,
+		"Pending receipt with disconnected host remains distinguishable from exhaustion")
+	check(FileAccess.get_file_as_bytes(a._path) == saved and a.gesture.pending.id == id and host.launches.size() == 1,
+		"Offline Hint preserves the original order without spending or relaunching")
+	host.online = true
 	_receive(board, a, host, id, "share_return")
 	_check_badge(board)
 	await _shot(view, "claim-tier")
@@ -138,7 +152,12 @@ func _ladder(view: SubViewport, board: Control) -> void:
 	await _claim(view, board, a, host)
 	check(a.gesture.total_used == 3 and a.gesture.share_used == 1 and a.gesture.video_used == 1, "Ladder charges one of each channel")
 	_apply(board, a)
-	check(board._gesture_state() == "empty", "Completed ladder extinguishes lamp")
+	saved = FileAccess.get_file_as_bytes(a._path)
+	_button(view, board, "Hint")
+	check(board._gesture_state() == "empty" and board._gesture_copy == "本局提示已用完"
+		and board.GesturePaint.bubble_text(board._gesture_state(), board.EXHAUSTED_COPY) == board._gesture_copy
+		and board._targets.Hint.accessibility_name == "提示，本局提示已用完"
+		and FileAccess.get_file_as_bytes(a._path) == saved, "Completed ladder reports exhaustion without charging")
 
 
 func _configurations(view: SubViewport, board: Control) -> void:
@@ -157,6 +176,18 @@ func _configurations(view: SubViewport, board: Control) -> void:
 		await _claim(view, board, a, host)
 		_apply(board, a)
 		check(board._gesture_state() == "empty", "Disabled channel does not transfer its slot")
+		if expected == "share":
+			board.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+			board.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+			board.set_active(false)
+			board.set_active(true)
+			_button(view, board, "Hint")
+			check(host.launches.size() == 1 and board._gesture_copy == "本局提示已用完",
+				"Pause and settings never renew the share-only allowance")
+			await _shot(view, "share-spent")
+			check(a.discard_session(), "Leave an unfinished S02")
+			board.begin(a)
+			check(board._gesture_state() == "share" and a.gesture.free_used == 1, "Map re-entry renews only sharing on a cached Attempt")
 
 
 func _rejections(view: SubViewport, board: Control) -> void:
@@ -190,7 +221,7 @@ func _guards(view: SubViewport, board: Control) -> void:
 			check(a.act({"type": "place", "id": "G", "x": 100, "y": 100}), "Move beyond the verified route")
 			board._refresh()
 		elif guard == "finish":
-			for index in 4:
+			for index in 5:
 				var continuation: Dictionary = a._gesture_solver().solve()
 				check(a._apply_gesture_action(continuation.path[0]), "Advance toward protected ending")
 			board._refresh()
@@ -204,21 +235,81 @@ func _guards(view: SubViewport, board: Control) -> void:
 			DirAccess.remove_absolute(a._path + ".tmp")
 
 
-func _cold_restore(view: SubViewport, board: Control) -> void:
+func _solved_with_pending_hint(view: SubViewport, board: Control, refuse_write: bool) -> void:
 	var host := FakeChannel.new()
 	var a = await _ready_share(view, board, host)
 	var id := _launch(view, board, a, host, "share")
+	for action in a._gesture_solver().solve().path:
+		check(a._apply_gesture_action(action), "Finish S02 while the host is still waiting")
+	board._update_after_move("")
+	board._refresh()
+	check(a.inspect().ok and board._gesture_state() == "ready" and not board._gesture_bubble_rect().has_area(),
+		"On a legal seven-card board the lamp no longer advertises a new action")
+	if refuse_write:
+		_button(view, board, "Hint")
+		check(DirAccess.make_dir_absolute(a._path + ".tmp") == OK, "Block the late receipt checkpoint")
+	host.receipts[id] = "share_return"
+	board._sync_hint_channel()
+	if refuse_write:
+		_button(view, board, "Hint")
+		check(board._gesture_copy == "暂未保存，稍后再点「提示」查看。" and host.receipts.has(id)
+			and host.acknowledgements.is_empty() and a.gesture.pending.get("phase") == "waiting",
+			"On a solved board a refused receipt remains retryable and unacknowledged")
+		check(DirAccess.remove_absolute(a._path + ".tmp") == OK, "Restore receipt storage")
+		_button(view, board, "Hint")
+		check(board._gesture_copy == "七张已连成，点译读开信", "Successful retry restores the read prompt")
+	else:
+		check(not board._hint_note_visible(), "A late reward does not obscure the solved header")
+	check(host.acknowledgements.count(id) == 1 and a.gesture.pending.get("phase") == "earned",
+		"Late reward is banked exactly once, including after a refused save")
+	var bytes := FileAccess.get_file_as_bytes(a._path)
+	_button(view, board, "Hint")
+	check(board._gesture_copy == "七张已连成，点译读开信" and host.launches.size() == 1 and host.acknowledgements.count(id) == 1
+		and a.gesture.pending.get("id") == id and a.gesture.share_used == 0 and FileAccess.get_file_as_bytes(a._path) == bytes,
+		"Solved Hint never consumes a banked credit or launches a channel")
+	_button(view, board, "Undo")
+	check(board._gesture_state() == "claim" and board._gesture_copy.is_empty(),
+		"Undo restores the earned lamp and clears the read reminder")
+
+
+func _revisit_rotation(view: SubViewport, board: Control, a, host: FakeChannel, free_id: String, order_id: String) -> void:
+	var bytes := FileAccess.get_file_as_bytes(a._path)
+	var launches := host.launches.size()
+	_button(view, board, "Hint")
+	await _wait_gesture(board)
+	await _present(view)
+	check(board._gesture_paint.visible and board._hint_step.get("type") == "rotate" and board._hint_step.get("id") == "F"
+		and a.gesture.authorization.get("id") == free_id and a.gesture.authorization.get("presented") == true
+		and a.gesture.total_used == 1 and a.gesture.share_used == 0 and host.launches.size() == launches
+		and a.gesture.pending.get("id", "") == order_id and FileAccess.get_file_as_bytes(a._path) == bytes,
+		"Cold S02 rotation reuses the free grant without launching or consuming a different order")
+	_apply(board, a)
+
+
+func _cold_restore(view: SubViewport, board: Control) -> void:
+	var host := FakeChannel.new()
+	var a = await _ready_share(view, board, host)
+	var restored = Attempt.new(a._path, a.level)
+	board.begin(restored)
+	board.fit(Rect2(Vector2.ZERO, Vector2(view.size) - Vector2(0, safe_bottom)))
+	board.set_active(true)
+	await _revisit_rotation(view, board, restored, host, a.gesture.authorization.id, "")
+	a = restored
+	var id := _launch(view, board, a, host, "share")
 	host.receipts[id] = "share_return"
 	host.channels = []
-	var restored = Attempt.new(a._path, a.level)
+	restored = Attempt.new(a._path, a.level)
 	board.begin(restored)
 	board.fit(Rect2(Vector2.ZERO, Vector2(view.size) - Vector2(0, safe_bottom)))
 	board.set_active(true)
 	board._sync_hint_channel()
 	check(restored.gesture_status().phase == "earned" and restored.gesture_status().request_id == id, "Cold restore reconciles original receipt")
 	check(host.launches.size() == 1 and not board._gesture_paint.visible, "Cold restore neither relaunches nor autoplays")
+	await _revisit_rotation(view, board, restored, host, a.gesture.authorization.id, id)
 	await _claim(view, board, restored, host)
-	check(restored.gesture.total_used == 2 and restored.gesture.share_used == 1, "Cold claim spends original credit once")
+	check(restored.gesture.total_used == 2 and restored.gesture.share_used == 1 and restored.gesture.pending.is_empty()
+		and restored.gesture.authorization.get("id") == id and board._hint_step.get("type") == "place"
+		and board._hint_step.get("id") == "F", "Cold claim spends original credit once on placing F")
 
 	host = FakeChannel.new()
 	a = await _ready_share(view, board, host)
@@ -229,6 +320,7 @@ func _cold_restore(view: SubViewport, board: Control) -> void:
 	host.receipts[id] = "share_return"
 	DirAccess.make_dir_absolute(a._path + ".tmp")
 	board._sync_hint_channel()
+	check(board._gesture_copy == "暂未保存，稍后再点「提示」查看。", "Failed receipt save shows explicit retry copy")
 	var writes: int = a.gesture_write_count
 	board._refresh()
 	await create_timer(0.6).timeout
@@ -241,6 +333,8 @@ func _cold_restore(view: SubViewport, board: Control) -> void:
 	board.begin(restored)
 	board.fit(Rect2(Vector2.ZERO, Vector2(view.size) - Vector2(0, safe_bottom)))
 	board.set_active(true)
+	await _revisit_rotation(view, board, restored, host, a.gesture.authorization.id, id)
+	check(host.receipts.has(id), "Review cannot acknowledge a different earned order")
 	DirAccess.make_dir_absolute(a._path + ".tmp")
 	_button(view, board, "Hint")
 	check(host.receipts.has(id) and restored.gesture_status().phase == "earned", "A failed claim cannot retire the receipt")

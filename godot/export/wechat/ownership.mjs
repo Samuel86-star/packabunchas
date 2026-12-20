@@ -12,6 +12,8 @@ const sharedCelebration = new Set([
 // These are loaded through station painters' dynamic path tables. A station
 // can start with an empty mount table, including before Chart or Signal.
 const sharedStationAssets = new Set([
+  // Bridge also preloads this painter. Keep the same owner even when its board is omitted.
+  'scenes/star-chart-puzzle/chart_art.gd',
   'assets/chart-play/art.tres',
   ...['goal_paper_card', 'tray_box_frame', 'tray_linen_inlay', 'tray_plaque_brass', 'paper_small_button',
     'return_teal_idle', 'return_teal_pressed', 'chart_sheen_sweep'].map(name => `assets/chart-play/${name}.png`),
@@ -20,8 +22,14 @@ const sharedStationAssets = new Set([
   'assets/bridge-play/trial_triangle.png',
 ]);
 
+// Filtering delivery must never change ownership. A hidden board would
+// otherwise fall through to the core pack, including its imported textures.
+export function shippedStationPacks(qa) {
+  return stationPacks.filter(id => qa || id !== 'bridge');
+}
+
 export function owner(pathname) {
-  const name = pathname.replace(/\.remap$/, '').replace(/\.gdc$/, '.gd').replace(/\.import$/, '');
+  const name = pathname.replace(/\.(?:remap|uid)$/, '').replace(/\.gdc$/, '.gd').replace(/\.import$/, '');
   // The home journey restores these rule catalogs before any station mounts.
   if (/(?:\/catalog|\/levels)\.tres$/.test(name)) return 'core';
   if (sharedStationAssets.has(name) || sharedCelebration.has(name.split('/').at(-1))) return 'core';

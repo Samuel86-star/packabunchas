@@ -63,7 +63,7 @@ function packing(l, f) {
     grids: [grid], legend: '字母为已登船伙伴，· 为空格，× 为舱外。' + axis,
     layout: ['伙伴形状按开局朝向列出相对格坐标。' + placement, ...layout],
     steps: l.hintActions.length, unit: '参考动作',
-    gesture: '手型和纸影演示一步，跨页先翻页。两步关留最后一步，其余保留最后两步。',
+    gesture: '手型和纸影演示一步，跨页先翻页。剩两步仍可提示，最后一步自己完成。',
     solution: f.witness.map(action),
   };
 }
@@ -234,13 +234,8 @@ function convoy(l, f) {
   };
 }
 
-export function quota(prefix, steps) {
-  if (prefix === 'B') return null;
-  const short = prefix === 'P' || prefix === 'S';
-  const limit = short ? Math.min(steps < 4 ? 1 : 3, Math.max(0,steps - (steps < 4 ? 1 : 2)))
-                      : Math.min(5, Math.floor(steps * 0.4));
-  const free = Math.min(short ? 1 : 2, limit), share = Number(limit > free);
-  return {limit, free, share, video: limit - free - share};
+export function quota(prefix) {
+  return prefix === 'B' ? null : {free: 1, sharePerEntry: 1, video: 0};
 }
 
 export function validateNotes(notes, ids) {
@@ -286,8 +281,8 @@ export function stationCards(prefix) {
       assert.deepEqual(l[k], expected[k], code + ' ' + k + ' 与正式数据不符，请核对资源同步');
     }
     const body = {P:packing, S:signal, J:chart, C:convoy, B:bridge}[prefix](l, f);
-    const budget = quota(prefix, body.steps);
-    const hint = budget ? `正式上限 ${budget.limit} 次，免费 ${budget.free}、自愿分享 ${budget.share}、激励视频 ${budget.video}。渠道未配置时可能更少。只演不代走。` : '';
+    const budget = quota(prefix);
+    const hint = budget ? `每关终身免费 ${budget.free} 次。用完后微信每次进关可自愿分享 ${budget.sharePerEntry} 次，返回即待领。局内重开或切后台不刷新。只演不代走，复看免扣，最后一步自己完成。` : '';
     const fingerprint = createHash('sha256').update(JSON.stringify(l)).digest('hex');
     return {code, station, hidden, chapter:l.chapterId, title:l.title, key, source:l.localId,
       saveId:l.saveId, revision:l.revision ?? l.levelVersion ?? l.version, asset:path, fingerprint,

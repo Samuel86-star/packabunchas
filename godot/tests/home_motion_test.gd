@@ -32,6 +32,16 @@ func _isolate(boot: Control) -> void:
 	boot.convoy_save_path = ""
 
 
+func _check_motion_art(motion: Node2D) -> void:
+	# Godot 4.7.2 can reinsert a redundant typed Dictionary on scene save.
+	# Parsing that text leaves 38 built-in StringNames at exit. Keep the type on the script.
+	var art: Dictionary = motion.motion_art
+	_check(art.get_typed_key_builtin() == TYPE_STRING and art.get_typed_value_class_name() == &"Texture2D",
+		"Home art must still be a typed texture dictionary at runtime")
+	var source := FileAccess.get_file_as_string(motion.scene_file_path)
+	_check(not source.contains("motion_art = Dictionary["), "Keep motion_art type in home_motion.gd only: " + motion.scene_file_path)
+
+
 func _check_upper_lights(boot: Control, motion: Node2D) -> void:
 	var windows := motion.get_node_or_null("UpperWindows")
 	_check(windows != null, "Both upper stations must expose their local window lights")
@@ -147,6 +157,7 @@ func _run() -> void:
 		quit(1)
 		return
 	var motion = boot.get_node("Stage/HomeMotion")
+	_check_motion_art(motion)
 	_check(boot.get_node_or_null("Stage/SceneCopy") == null and boot.get_node_or_null("Stage/LobbyLighting") == null,
 		"Home must not run a full-viewport SceneCopy and LobbyLighting pass")
 	var grade := boot.get_node_or_null("Stage/LobbyGrade") as TextureRect
@@ -251,6 +262,7 @@ func _run() -> void:
 	root.add_child(reduced)
 	if await _until(func(): return reduced.phase_name() == "home"):
 		var rest = reduced.get_node("Stage/HomeMotion")
+		_check_motion_art(rest)
 		rest.seek(14.0)
 		_check(rest.get_node_or_null("Sky") == null and rest.get_node_or_null("Skiff") == null
 			and rest.get_node_or_null("UpperWindows") == null,

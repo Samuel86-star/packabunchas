@@ -4,6 +4,7 @@ import { gzipSync } from 'node:zlib';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runWithSingleThreadedImport } from '../wechat/build-support.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const repository = path.resolve(root, '../../..');
@@ -136,7 +137,9 @@ try {
     `html/custom_html_shell=${quote(path.join(root, 'shell.html'))}\n` +
     `html/export_icon=false\nprogressive_web_app/enabled=false\n`);
 
-  run(['--headless', '--path', staging, '--log-file', path.join(out, 'import-engine.log'), '--import'], 'import.log');
+  runWithSingleThreadedImport(staging, () => {
+    run(['--headless', '--path', staging, '--log-file', path.join(out, 'import-engine.log'), '--import'], 'import.log');
+  });
   run(['--headless', '--path', staging, '--log-file', path.join(out, 'export-engine.log'),
     '--export-release', 'Web', path.join(out, 'index.html')], 'export.log');
 

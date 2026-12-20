@@ -6,7 +6,7 @@ const { readFileSync, readdirSync } = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
 const { hostAudio } = require('../host/audio');
-const { saveMirror, encodeBase64, decodeBase64 } = require('../host/saves');
+const { saveMirror, encodeBase64, decodeBase64, isNotFoundError } = require('../host/saves');
 const { sha256 } = require('../host/sha256');
 const packageRoot = process.env.TEST_PACKAGE || path.join(__dirname, '../generated/project');
 const { stationPackLoader } = require(path.join(packageRoot, 'station-packs'));
@@ -19,7 +19,11 @@ function fixture() {
   const files = new Map();
   const directories = new Set();
   const accessSync = name => {
-    if (!files.has(name) && !directories.has(name)) throw Error('missing ' + name);
+    if (!files.has(name) && !directories.has(name)) {
+      const error = Error('accessSync:fail no such file or directory ' + name);
+      error.code = 'ENOENT';
+      throw error;
+    }
   };
   const readFileSync = name => {
     accessSync(name);
@@ -37,6 +41,7 @@ function fixture() {
     },
     writeFileSync: (name, bytes) => files.set(name, bytes),
     renameSync(old, name) { files.set(name, readFileSync(old)); files.delete(old); },
+    unlinkSync(name) { files.delete(name); },
   };
   const wx = {
     env: { USER_DATA_PATH: '/wechat' },
@@ -46,6 +51,197 @@ function fixture() {
   return { wx, fs, files };
 }
 const silent = () => {};
+const saveRoot = '/wechat/packabunchas-godot';
+
+function seedOriginalSaves(fs, files) {
+  fs.mkdirSync(saveRoot + '/star-chart-puzzle', true);
+  files.set(saveRoot + '/packing-v2.cfg', Buffer.from('original-cabin'));
+  files.set(saveRoot + '/onboarding.cfg', Buffer.from('original-onboarding'));
+  for (let level = 1; level <= 30; level++) {
+    const id = String(level).padStart(2, '0');
+    files.set(`${saveRoot}/star-chart-puzzle/j${id}.cfg`, Buffer.from(`original-chart-${id}`));
+  }
+  return new Map(files);
+}
+
+function assertOriginalSaves(files, original) {
+  assert.equal(files.size, 32);
+  for (const [name, bytes] of original) assert(files.get(name).equals(bytes), name);
+}
+
+test('only explicit WeChat and Node not-found errors classify as absence', () => {
+  for (const error of [
+    Object.assign(Error('missing'), { errno: 1300002 }),
+    Object.assign(Error('missing'), { code: 'ENOENT' }),
+    { errMsg: 'accessSync:fail no such file or directory' },
+    Error('accessSync:fail ENOENT'),
+  ]) assert.equal(isNotFoundError(error), true);
+  for (const error of [null, {}, Error('missing save'), Error('fail'), Error('permission denied'),
+    Error('system error'), Error('timeout'), { errno: 1300001 },
+    Object.assign(Error('ENOENT text must not override code'), { code: 'EACCES' }),
+    Object.assign(Error('no such file or directory text must not override errno'), { errno: 1300001 })]) {
+    assert.equal(isNotFoundError(error), false);
+  }
+});
+
+test('first install restores zero files for every supported not-found shape, then saves', () => {
+  for (const missing of [
+    Object.assign(Error('accessSync failed'), { code: 'ENOENT' }),
+    Object.assign(Error('accessSync failed'), { errno: 1300002 }),
+    Object.assign(Error(saveRoot), { code: 'ENOENT' }),
+    { errno: 1300002, code: 'ENOENT' },
+    { errMsg: 'accessSync:fail ENOENT', message: 'no such file or directory ' + saveRoot },
+    { errno: 1300002, code: 'ENOENT', errMsg: 'accessSync:fail no such file or directory ' + saveRoot },
+    Error('accessSync:fail ENOENT'),
+    { errMsg: 'accessSync:fail no such file or directory' },
+    { errMsg: 'accessSync:fail no such file or directory ' + saveRoot },
+    Error('no such file or directory wxfile://usr/packabunchas-godot'),
+  ]) {
+    const { wx, fs, files } = fixture();
+    fs.accessSync = name => { throw missing; };
+    const events = [];
+    const mirror = saveMirror(wx, (event, value) => events.push([event, value]));
+    const restored = [];
+    mirror.restore({ copyToFS: (name, bytes) => restored.push([name, bytes]) });
+    assert.deepEqual(restored, []);
+    assert.deepEqual(events.find(([event]) => event === 'save_files_restored'), ['save_files_restored', { count: 0 }]);
+    const bytes = Uint8Array.of(1, 2, 3);
+    assert(mirror.commit('packing-v2.cfg', encodeBase64(bytes)));
+    assert.deepEqual(new Uint8Array(files.get(saveRoot + '/packing-v2.cfg')), bytes);
+    assert.equal(mirror.flush(), true);
+  }
+});
+
+test('a new installation can start and save without recognizing a missing-directory error string', () => {
+  const { wx, fs, files } = fixture();
+  const access = fs.accessSync;
+  fs.accessSync = name => {
+    try { access(name); } catch { throw Error('accessSync:fail (unrecognized missing path)'); }
+  };
+  const events = [];
+  const mirror = saveMirror(wx, (event, payload) => events.push([event, payload]));
+  mirror.restore({ copyToFS: () => assert.fail('no save files on first launch') });
+  assert.deepEqual(events.at(-1), ['save_files_restored', { count: 0 }]);
+  for (const key of ['preferences.cfg', 'star-chart-puzzle/j01.cfg']) {
+    assert.equal(mirror.commit(key, 'AQI='), true, key);
+    assert.deepEqual([...new Uint8Array(files.get(saveRoot + '/' + key))], [1, 2]);
+  }
+  assert.deepEqual(events.filter(([event]) => event === 'save_directory_initialized').map(([, row]) => row.path),
+    ['.']);
+  const copied = [];
+  fs.mkdirSync = () => assert.fail('an existing save must not be initialized again');
+  saveMirror(wx, silent).restore({ copyToFS: name => copied.push(name) });
+  assert.equal(copied.length, 2);
+});
+
+test('first launch requires successful directory creation and verification before writes', () => {
+  for (const stage of ['parent', 'create', 'access', 'list']) {
+    const { wx, fs, files } = fixture();
+    const list = fs.readdirSync;
+    const access = fs.accessSync;
+    fs.accessSync = name => {
+      if (stage === 'access') throw Error('accessSync:fail');
+      try { access(name); } catch { throw Error('accessSync:fail'); }
+    };
+    fs.readdirSync = name => {
+      if ((stage === 'parent' && name === '/wechat') || (stage === 'list' && name === saveRoot)) throw Error('read error');
+      return list(name);
+    };
+    if (stage === 'create') fs.mkdirSync = () => { throw Error('create failed'); };
+    const mirror = saveMirror(wx, silent);
+    assert.throws(() => mirror.restore({ copyToFS: silent }), { code: 'SAVE_RESTORE_FAILED' }, stage);
+    assert.equal(mirror.commit('preferences.cfg', 'AQI='), false);
+    assert.equal(mirror.flush(), false);
+    assert.equal(files.size, 0);
+  }
+});
+
+test('a directory appearing during initialization is scanned, never treated as an empty install', () => {
+  const { wx, fs, files } = fixture();
+  const access = fs.accessSync;
+  const mkdir = fs.mkdirSync;
+  fs.accessSync = name => {
+    try { access(name); } catch { throw Error('accessSync:fail'); }
+  };
+  fs.mkdirSync = (name, recursive) => {
+    assert.equal(name, saveRoot);
+    assert.equal(recursive, false);
+    mkdir(name);
+    files.set(saveRoot + '/preferences.cfg', Uint8Array.of(99));
+  };
+  const copied = [];
+  saveMirror(wx, silent).restore({ copyToFS: (name, data) => copied.push([name, ...data]) });
+  assert.deepEqual(copied, [['/userfs/packabunchas/preferences.cfg', 99]]);
+});
+
+test('first chart write after an empty restore creates both folders without probing missing paths', () => {
+  const { wx, fs, files } = fixture();
+  const mirror = saveMirror(wx, silent);
+  mirror.restore({ copyToFS: silent });
+  fs.accessSync = () => { throw Error('accessSync:fail'); };
+  assert.equal(mirror.commit('star-chart-puzzle/j01.cfg', 'AQI='), true);
+  assert.equal(files.size, 1);
+});
+
+test('a transient listing failure after first mkdir can retry even if the directory now exists', () => {
+  const { wx, fs, files } = fixture();
+  const mirror = saveMirror(wx, silent);
+  mirror.restore({ copyToFS: silent });
+  const mkdir = fs.mkdirSync;
+  const list = fs.readdirSync;
+  fs.mkdirSync = name => {
+    mkdir(name);
+    fs.mkdirSync = () => { throw Error('EEXIST'); };
+  };
+  fs.readdirSync = () => { fs.readdirSync = list; throw Error('timeout'); };
+  assert.equal(mirror.commit('preferences.cfg', 'AQI='), false);
+  assert.equal(files.size, 0);
+  assert.equal(mirror.commit('preferences.cfg', 'AQI='), true);
+});
+
+test('an unscanned chart save appearing at first write survives retries until a fresh restore', () => {
+  const { wx, fs, files } = fixture();
+  fs.mkdirSync(saveRoot);
+  const mirror = saveMirror(wx, silent);
+  mirror.restore({ copyToFS: silent });
+  const key = 'star-chart-puzzle/j01.cfg';
+  const file = saveRoot + '/' + key;
+  fs.mkdirSync(saveRoot + '/star-chart-puzzle');
+  files.set(file, Uint8Array.of(42));
+  for (let i = 0; i < 2; i++) assert.equal(mirror.commit(key, 'AQI='), false);
+  assert.deepEqual([...files.get(file)], [42]);
+  mirror.restore({ copyToFS: (_, data) => assert.deepEqual([...data], [42]) });
+  assert.equal(mirror.commit(key, 'AQI='), true);
+});
+
+test('save writes stay latched until a restore completes', () => {
+  const { wx, files } = fixture();
+  const events = [];
+  const mirror = saveMirror(wx, (event, value) => events.push([event, value]));
+  assert.equal(mirror.flush(), false);
+  assert.deepEqual(events, []);
+  assert.equal(mirror.commit('packing-v2.cfg', encodeBase64(Uint8Array.of(9))), false);
+  assert.equal(mirror.flush(), false);
+  assert.equal(files.size, 0);
+  assert.deepEqual(events, [['save_write_rejected', { operation: 'commit', path: 'packing-v2.cfg' }]]);
+});
+
+test('a failed restore blocks and reports a pending flush until restore succeeds', () => {
+  const { wx, fs, files } = fixture();
+  const original = seedOriginalSaves(fs, files);
+  const events = [];
+  const mirror = saveMirror(wx, (event, value) => events.push([event, value]), { schedule: silent, cancel: silent });
+  mirror.restore({ copyToFS: silent });
+  const bytes = Uint8Array.of(9);
+  assert(mirror.commit('packing-v2.cfg', encodeBase64(bytes), false));
+  assert.throws(() => mirror.restore({ copyToFS() { throw Error('copy failed'); } }), { code: 'SAVE_RESTORE_FAILED' });
+  assert.equal(mirror.flush(), false);
+  assert.deepEqual(events.at(-1), ['save_write_rejected', { operation: 'flush', pending: 1 }]);
+  assertOriginalSaves(files, original);
+  mirror.restore({ copyToFS: silent });
+  assert(mirror.flush());
+  assert.deepEqual(new Uint8Array(files.get(saveRoot + '/packing-v2.cfg')), bytes);
+});
 
 test('SHA-256 matches Node across empty, short and multiblock inputs', () => {
   for (const input of [Buffer.alloc(0), Buffer.from('abc'), Buffer.alloc(56, 7), Buffer.alloc(65539, 52)]) {
@@ -58,7 +254,8 @@ test('save mirror restarts without either WeChat base64 API and restores exact b
   assert.equal(wx.base64ToArrayBuffer, undefined);
   assert.equal(wx.arrayBufferToBase64, undefined);
   const bridge = saveMirror(wx, silent);
-  const paths = ['preferences.cfg', 'packing-v2.cfg', 'home-journey.cfg'];
+  bridge.restore({ copyToFS: silent });
+  const paths = ['preferences.cfg', 'onboarding.cfg', 'packing-v2.cfg', 'home-journey.cfg'];
   for (let level = 1; level <= 30; level++) {
     const id = String(level).padStart(2, '0');
     paths.push('signal-weaving.s' + id + '.cfg');
@@ -78,7 +275,7 @@ test('save mirror restarts without either WeChat base64 API and restores exact b
     paths.push(key);
     expected.set(key, bytes);
   }
-  for (const key of ['signal-weaving.s00.cfg','signal-weaving.s31.cfg','signal-weaving.s1.cfg','packing-v2/p01.cfg','star-chart-puzzle/j00.cfg','star-chart-puzzle/j31.cfg','star-chart-puzzle/j001.cfg']) assert(!bridge.commit(key, base64));
+  for (const key of ['signal-weaving.s00.cfg','signal-weaving.s31.cfg','signal-weaving.s1.cfg','packing-v2/p01.cfg','star-chart-puzzle/j00.cfg','star-chart-puzzle/j31.cfg','star-chart-puzzle/j001.cfg','onboarding.cfg.tmp','onboarding-other.cfg','nested/onboarding.cfg']) assert(!bridge.commit(key, base64));
   assert(!bridge.commit('preferences.cfg', 'bad!'));
   assert(!bridge.commit('../preferences.cfg', base64));
   assert(!bridge.commit('preferences.cfg.tmp', base64));
@@ -88,6 +285,187 @@ test('save mirror restarts without either WeChat base64 API and restores exact b
   saveMirror(wx, silent).restore({ copyToFS: (path, bytes) => restored.set(path, Buffer.from(bytes)) });
   assert.deepEqual([...restored.keys()].sort(), paths.map(path => '/userfs/packabunchas/' + path).sort());
   for (const [name, bytes] of expected) assert.deepEqual(restored.get('/userfs/packabunchas/' + name), bytes);
+});
+
+for (const scenario of ['root-access', 'chart-access', 'readdir', 'readFile']) {
+  test(`${scenario} failure aborts restore and preserves all 32 original saves`, () => {
+    const { wx, fs, files } = fixture();
+    const original = seedOriginalSaves(fs, files);
+    const access = fs.accessSync;
+    const readdir = fs.readdirSync;
+    const readFile = fs.readFileSync;
+    if (scenario === 'root-access' || scenario === 'chart-access') {
+      const blocked = scenario === 'root-access' ? saveRoot : saveRoot + '/star-chart-puzzle';
+      fs.accessSync = name => {
+        if (name === blocked) throw Object.assign(Error('accessSync:fail permission denied'), { errno: 1300001 });
+        return access(name);
+      };
+    } else if (scenario === 'readdir') {
+      fs.readdirSync = name => {
+        if (name === saveRoot) throw Error('readdirSync:fail system error');
+        return readdir(name);
+      };
+    } else {
+      fs.readFileSync = name => {
+        if (name.endsWith('/j17.cfg')) throw Error('readFileSync:fail timeout');
+        return readFile(name);
+      };
+    }
+    const events = [];
+    const copied = [];
+    const mirror = saveMirror(wx, (event, value) => events.push([event, value]));
+    assert.throws(() => mirror.restore({ copyToFS: (name, bytes) => copied.push([name, bytes]) }), error => {
+      assert.equal(error.code, 'SAVE_RESTORE_FAILED');
+      assert.match(error.message, /Save restore failed/);
+      return true;
+    });
+    assert.equal(copied.length, 0);
+    assert.equal(mirror.commit('packing-v2.cfg', Buffer.from('replacement').toString('base64')), false);
+    assert.equal(mirror.flush(), false);
+    assertOriginalSaves(files, original);
+    const diagnostic = events.find(([event]) => event === 'save_restore_failed');
+    assert(diagnostic, scenario + ' reports a restore diagnostic');
+    assert.equal(diagnostic[1].stage, scenario === 'root-access' || scenario === 'chart-access' ? 'access'
+      : scenario === 'readdir' ? 'readdir' : 'readFile');
+    assert(!events.some(([event]) => event === 'save_files_restored'));
+    assert.deepEqual(events.filter(([event]) => event === 'save_write_rejected'),
+      [['save_write_rejected', { operation: 'commit', path: 'packing-v2.cfg' }]]);
+  });
+}
+
+test('ambiguous access failures and conflicting codes preserve all 32 original saves', () => {
+  for (const failure of [
+    Object.assign(Error('accessSync:fail ENOENT'), { code: 'EACCES' }),
+    Object.assign(Error('accessSync:fail no such file or directory'), { errno: 1300001 }),
+    { errno: 1300002, code: 'EACCES' },
+    { errno: 1300001, code: 'ENOENT' },
+    { errno: -2, code: 'ENOENT' },
+    { errMsg: 'accessSync:fail ENOENT', message: 'permission denied, not ENOENT' },
+    { code: 'ENOENT', errMsg: 'accessSync:fail permission denied, not ENOENT' },
+    { errno: 1300002, message: 'accessSync:fail timeout' },
+    { errno: 1300002, code: 'ENOENT', errMsg: 'accessSync:fail ENOENT', message: 'EACCES' },
+    { errMsg: 'accessSync:fail permission denied /wechat/ENOENT/packabunchas-godot' },
+    Error('permission denied, not ENOENT'),
+    Error('accessSync:fail permission denied, not no such file or directory'),
+    Error('accessSync:fail ENOENT or permission denied'),
+  ]) {
+    assert.equal(isNotFoundError(failure), false, String(failure.errMsg || failure.message || JSON.stringify(failure)));
+    const { wx, fs, files } = fixture();
+    const original = seedOriginalSaves(fs, files);
+    const access = fs.accessSync;
+    fs.accessSync = name => {
+      if (name === saveRoot) {
+        fs.accessSync = access; // A transient fault must not allow the next write through.
+        throw failure;
+      }
+      return access(name);
+    };
+    const mirror = saveMirror(wx, silent);
+    assert.throws(() => mirror.restore({ copyToFS: silent }), error => error.code === 'SAVE_RESTORE_FAILED');
+    assert.equal(mirror.commit('packing-v2.cfg', Buffer.from('replacement').toString('base64')), false);
+    assert.equal(mirror.flush(), false);
+    assertOriginalSaves(files, original);
+  }
+});
+
+for (const stage of ['copy', 'readFile']) {
+  test(`external SAVE_RESTORE_FAILED during ${stage} is sanitized and reported once to the protection UI`, () => {
+    const { createBootStatus } = require('../../wechat-smoke/host/boot-status');
+    const { wx, fs, files } = fixture();
+    const original = seedOriginalSaves(fs, files);
+    const key = 'star-chart-puzzle/j17.cfg';
+    const failure = Object.assign(Error(`QA refusal ${saveRoot}/${key} /userfs/packabunchas/${key}`),
+      { code: 'SAVE_RESTORE_FAILED' });
+    const read = fs.readFileSync;
+    if (stage === 'readFile') fs.readFileSync = name => {
+      if (name.endsWith('/' + key)) throw failure;
+      return read(name);
+    };
+    const dialogs = [];
+    wx.showModal = options => dialogs.push(options.title);
+    const boot = createBootStatus(wx, { elapsedMs: () => 0, log: silent, setTimeout: silent, clearTimeout: silent });
+    const events = [];
+    const mirror = saveMirror(wx, (event, payload) => {
+      events.push([event, payload]);
+      boot.observe({ event, payload });
+    });
+    assert.throws(() => mirror.restore({ copyToFS(name) {
+      if (stage === 'copy' && name.endsWith('/' + key)) throw failure;
+    } }), error => {
+      assert.notEqual(error, failure);
+      assert.equal(error.code, 'SAVE_RESTORE_FAILED');
+      assert.doesNotMatch(error.message, /\/userfs\/packabunchas|\/wechat/);
+      return true;
+    });
+    assert.deepEqual(dialogs, ['存档读取异常']);
+    assert.equal(events.length, 1);
+    const [[event, diagnostic]] = events;
+    assert.equal(event, 'save_restore_failed');
+    assert.equal(diagnostic.stage, stage);
+    assert.equal(diagnostic.path, key);
+    assert.match(diagnostic.message, /QA refusal/);
+    assert.doesNotMatch(diagnostic.message, /\/userfs\/packabunchas|\/wechat/);
+    assert.equal(mirror.commit('packing-v2.cfg', encodeBase64(Uint8Array.of(42))), false);
+    assert.equal(mirror.flush(), false);
+    assertOriginalSaves(files, original);
+  });
+}
+
+for (const missing of [
+  Object.assign(Error('accessSync:fail no such file or directory'), { code: 'ENOENT' }),
+  Object.assign(Error('accessSync:fail missing directory'), { errno: 1300002 }),
+]) {
+  test('an enumerated chart directory that access reports missing is contradictory', () => {
+    const { wx, fs, files } = fixture();
+    const original = seedOriginalSaves(fs, files);
+    const access = fs.accessSync;
+    fs.accessSync = name => {
+      if (name === saveRoot + '/star-chart-puzzle') throw missing;
+      return access(name);
+    };
+    const mirror = saveMirror(wx, silent);
+    assert.throws(() => mirror.restore({ copyToFS: silent }), error => error.code === 'SAVE_RESTORE_FAILED');
+    assert.equal(mirror.commit('packing-v2.cfg', Buffer.from('replacement').toString('base64')), false);
+    assert.equal(mirror.flush(), false);
+    assertOriginalSaves(files, original);
+  });
+}
+
+test('copy failures report a sanitized copy stage and keep the write latch closed', () => {
+  const { wx, fs, files } = fixture();
+  const original = seedOriginalSaves(fs, files);
+  const events = [];
+  const mirror = saveMirror(wx, (event, value) => events.push([event, value]));
+  let copies = 0;
+  assert.throws(() => mirror.restore({ copyToFS() {
+    copies++;
+    if (copies === 2) throw Error(`QA copy refusal /userfs/packabunchas ${saveRoot} ${wx.env.USER_DATA_PATH}`);
+  } }), error => error.code === 'SAVE_RESTORE_FAILED');
+  const diagnostic = events.find(([event]) => event === 'save_restore_failed');
+  assert.equal(diagnostic[1].stage, 'copy');
+  assert.match(diagnostic[1].message, /QA copy refusal/);
+  assert.doesNotMatch(diagnostic[1].message, /\/userfs\/packabunchas|\/wechat/);
+  assert(diagnostic[1].message.length <= 160);
+  assert.equal(mirror.commit('packing-v2.cfg', Buffer.from('replacement').toString('base64')), false);
+  assert.equal(mirror.flush(), false);
+  assertOriginalSaves(files, original);
+});
+
+test('parent-directory read errors enter save_sync_failed without replacing old bytes', () => {
+  const { wx, fs, files } = fixture();
+  const original = seedOriginalSaves(fs, files);
+  const events = [];
+  const guarded = saveMirror(wx, (event, value) => events.push([event, value]));
+  guarded.restore({ copyToFS: silent });
+  fs.accessSync = name => {
+    if (name === saveRoot) throw Error(`QA checkpoint refusal ${saveRoot} ${wx.env.USER_DATA_PATH} /userfs/packabunchas`);
+  };
+  assert.equal(guarded.commit('packing-v2.cfg', Buffer.from('replacement').toString('base64')), false);
+  assertOriginalSaves(files, original);
+  assert.equal(events.at(-1)[0], 'save_sync_failed');
+  assert.match(events.at(-1)[1].message, /QA checkpoint refusal/);
+  assert.doesNotMatch(events.at(-1)[1].message, /\/userfs\/packabunchas|\/wechat/);
+  assert(events.at(-1)[1].message.length <= 160);
 });
 
 test('base64 marshals arbitrary binary and all padding lengths', () => {
@@ -247,12 +625,13 @@ test('music gain updates, pause and hiding preserve fades and resume volume', t 
   audio.stop('bgm');
 });
 
-test('all source tracks resolve to host files with no engine audio payload', async () => {
+test('all shipped stations resolve their tracks without engine audio duplication', async () => {
   const { readPack } = await import('../split-pck.mjs');
   const manifest = require(path.join(packageRoot, 'production-manifest'));
   const tracks = Object.entries(manifest.audio);
   const sources = readdirSync(path.join(__dirname, '../../../assets'), { recursive: true })
     .filter(name => /\.(mp3|wav|ogg)$/.test(name))
+    .filter(name => manifest.stations.bridge || !name.startsWith('bridge-play/'))
     .map(name => 'res://assets/' + name.split(path.sep).join('/').replace(/\.(wav|ogg)$/, '.mp3'));
   assert.deepEqual(Object.keys(manifest.audio).sort(), sources.sort());
   assert.equal(new Set(tracks.map(([, local]) => local)).size, sources.length);
@@ -291,6 +670,7 @@ test('move snapshots are merged for 300 ms, and exit/background/checkpoint write
     cancel(id) { timers.delete(id); },
   });
   const name = 'packing-v2.cfg';
+  mirror.restore({ copyToFS: silent });
   const savePath = '/wechat/packabunchas-godot/' + name;
   const encode = n => encodeBase64(Uint8Array.of(n));
   const read = () => new Uint8Array(files.get(savePath))[0];
@@ -328,6 +708,7 @@ test('chart gesture authorization and claim checkpoints bypass the 300 ms merge 
     cancel(id) { timers.delete(id); },
   });
   const key = 'star-chart-puzzle/j07.cfg';
+  mirror.restore({ copyToFS: silent });
   const destination = '/wechat/packabunchas-godot/' + key;
   const payload = encodeBase64(Uint8Array.of(7, 11, 19));
   for (const phase of ['authorize', 'request', 'receipt', 'claim']) {
@@ -348,6 +729,7 @@ test('failed merged saves retry 300/1000/3000 ms then sleep without dropping pen
     cancel(id) { timers.delete(id); },
   });
   const key = 'packing-v2.cfg';
+  mirror.restore({ copyToFS: silent });
   const destination = '/wechat/packabunchas-godot/' + key;
   const rename = fs.renameSync;
   fs.renameSync = () => { throw new Error('disk full'); };
@@ -508,7 +890,8 @@ test('hint callbacks wake a zero Hz retained engine callback before reporting', 
     './station-packs': { stationPackLoader: () => ({}) },
     './frame-gate': { createFrameGate: () => gate },
     './performance': { createPerformance: () => ({}) },
-    './hint-channels': { createHintChannels(wx, config, report) { hintReport = report; return {}; } },
+    './hint-channels': { createHintChannels(wx, config, report) { hintReport = report; return { hintChannelBusy: () => false }; } },
+    './chart-images': require('../host/chart-images'),
     './production-manifest': { hints: {}, audio: {}, stations: {}, quietPreview: true },
   };
   vm.runInNewContext(readFileSync(require.resolve('../host/game.js'), 'utf8'), {
@@ -519,9 +902,12 @@ test('hint callbacks wake a zero Hz retained engine callback before reporting', 
   events.length = 0;
   assert.equal(typeof hintReport, 'function');
   hintReport('hint_channel_result', { status: 'video_complete' });
+  bridge.requestChartImage('', status => events.push(['image', status]));
   assert.deepEqual(events, [
     ['wake'],
     ['report', 'hint_channel_result', { status: 'video_complete' }],
+    ['wake'],
+    ['image', 'unavailable'],
   ]);
 });
 
@@ -751,6 +1137,142 @@ test('chart and signal drag samples stay separate and locate the gap outside the
   assert.equal(logs[1].peakIntervalWaitMs, null);
 });
 
+test('chart drag preserves the lift, move, release and following callback as separate measurements', () => {
+  const logs = [];
+  let now = 0;
+  const perf = require('../host/performance').createPerformance(() => now,
+    (event, row) => logs.push({ event, ...row }), true);
+  const drag = payload => perf.interaction({ name: 'drag', ...payload }, 'chart_interaction');
+  const lift = { selection: 'switch', selectMs: 3, refreshMs: 4 };
+  const release = { result: 'valid', resolveMs: 8, refreshMs: 3 };
+  perf.frame(() => { drag({ phase: 'start', level: 'J12' }); now += 52; }, 0, true);
+  now = 53;
+  perf.frame(() => { now += 9; }, now, true);
+  now = 83;
+  perf.frame(() => { drag({ phase: 'end', lift, release }); now += 19; }, now, true);
+  assert.equal(logs.length, 1);
+  const summary = logs[0];
+  assert.equal(summary.event, 'chart_interaction_perf');
+  assert.equal(summary.liftFrameMs, 52);
+  assert.equal(summary.moveMaxFrameMs, 9);
+  assert.equal(summary.releaseFrameMs, 19);
+  assert.equal(summary.peakIntervalPhase, 'lift');
+  assert.deepEqual(summary.lift, lift);
+  assert.deepEqual(summary.release, release);
+  now = 107;
+  perf.frame(() => { now += 63; }, now, true);
+  perf.frame(() => {}, now, true);
+  assert.equal(logs.length, 2);
+  assert.equal(logs[1].event, 'chart_after_release');
+  assert.equal(logs[1].dragId, summary.dragId);
+  assert.equal(logs[1].frameMs, 63);
+  assert.equal(logs[1].waitMs, 5);
+  assert.equal(summary.maxActiveFrameIntervalMs, 53);
+  assert.equal(summary.peakIntervalWaitMs, 1);
+  assert.equal(summary.maxFrameMs, 52);
+});
+
+test('chart reports unknown drawing work when native GL counters cannot be wrapped', () => {
+  for (const locked of [false, true]) {
+    const logs = [];
+    const perf = require('../host/performance').createPerformance(() => 0, (_, row) => logs.push(row), true);
+    const gl = { drawElements() {}, drawArrays() {} };
+    perf.attach(locked ? Object.freeze(gl) : gl);
+    for (const phase of ['start', 'end', null]) {
+      perf.frame(() => {
+        if (phase) perf.interaction({ name: 'drag', phase, level: 'J12' }, 'chart_interaction');
+        gl.drawElements(0, 12);
+      }, 0, true);
+    }
+    const [summary, next] = logs;
+    for (const count of [summary.avgDrawCalls, summary.liftDrawCalls, summary.releaseDrawCalls, next.drawCalls]) {
+      assert.equal(count, locked ? null : 1);
+    }
+    assert.equal(next.vertices, locked ? null : 12);
+  }
+});
+
+test('a same-callback re-grab keeps both drags and only pairs the final release', () => {
+  let now = 0;
+  const logs = [];
+  const perf = require('../host/performance').createPerformance(() => now,
+    (event, row) => logs.push({ event, ...row }), true);
+  const start = () => perf.interaction({ name: 'drag', phase: 'start', level: 'J12' }, 'chart_interaction');
+  const end = result => perf.interaction({ name: 'drag', phase: 'end', release: { result } }, 'chart_interaction');
+  perf.frame(start, now, true);
+  now = 17;
+  perf.frame(() => { end('outside'); start(); now += 9; }, now, true);
+  now = 34;
+  perf.frame(() => { now += 21; }, now, true);
+  now = 56;
+  perf.frame(() => end('valid'), now, true);
+  now = 73;
+  perf.frame(() => {}, now, true);
+  assert.deepEqual(logs.map(x => [x.event, x.dragId, x.release?.result]), [
+    ['chart_interaction_perf', 1, 'outside'], ['chart_interaction_perf', 2, 'valid'],
+    ['chart_after_release', 2, undefined],
+  ]);
+  assert.equal(logs[0].releaseFrameMs, 9);
+  assert.equal(logs[1].liftFrameMs, 9);
+  assert.equal(logs[1].moveMaxFrameMs, 21);
+});
+
+test('a chart touch between callbacks keeps input work separate from the first paint', () => {
+  const logs = [];
+  let now = 0;
+  const perf = require('../host/performance').createPerformance(() => now,
+    (event, row) => logs.push({ event, ...row }), true);
+  perf.interaction({ name: 'drag', phase: 'start', level: 'J12' }, 'chart_interaction');
+  now = 12;
+  perf.frame(() => { now += 15; }, now, true);
+  now = 45;
+  perf.interaction({ name: 'drag', phase: 'end' }, 'chart_interaction');
+  assert.equal(logs[0].liftInFrame, false);
+  assert.equal(logs[0].liftFrameMs, 15);
+  assert.equal(logs[0].moveMaxFrameMs, null);
+  assert.equal(logs[0].releaseFrameMs, null);
+  assert.equal(logs[0].peakIntervalPhase, null);
+  perf.interaction({ name: 'drag', phase: 'end', reason: 'background' });
+  perf.frame(() => {}, 45, true);
+  assert.equal(logs.length, 1);
+});
+
+test('chart samples isolate cancellation, idle, background and immediate re-grabs', () => {
+  const logs = [];
+  let now = 0;
+  const perf = require('../host/performance').createPerformance(() => now,
+    (event, row) => logs.push({ event, ...row }), true);
+  const begin = () => perf.interaction({ phase: 'start', name: 'drag', level: 'J12' }, 'chart_interaction');
+  const end = reason => perf.interaction({ phase: 'end', name: 'drag', reason }, 'chart_interaction');
+  const tick = fn => {
+    now += 13;
+    perf.frame(() => { fn(); now += 4; }, now, true);
+  };
+  tick(() => { begin(); end('cancelled'); });
+  tick(() => {});
+  assert.equal(logs[0].peakIntervalPhase, null);
+  assert.equal(logs[0].releaseFrameMs, null);
+  tick(begin);
+  tick(() => end('ended'));
+  perf.markIdle();
+  tick(begin);
+  tick(() => end('ended'));
+  perf.resetWindow();
+  tick(begin);
+  tick(() => end('ended'));
+  tick(begin);
+  tick(() => { now += 46; });
+  tick(() => end('cancelled'));
+  assert.equal(logs[4].peakIntervalPhase, 'move');
+  assert.equal(logs[4].moveMaxFrameMs, 50);
+  begin();
+  end('background');
+  tick(() => {});
+  assert.equal(logs.length, 6);
+  assert.equal(new Set(logs.map(row => row.dragId)).size, 6);
+  assert(logs.every(row => row.event === 'chart_interaction_perf'));
+});
+
 test('skiff measures only visible callbacks including paced frames and splits trips on background', () => {
   const { createPerformance } = require('../host/performance');
   let now = 0;
@@ -819,4 +1341,92 @@ test('0 Hz onSleep closes active telemetry intervals without changing frame paci
   f.gate.wake();
   f.tick(13000);
   assert.equal(f.sleeps, 2, 'a later completed sleep emits one new notification');
+});
+
+function measuredGate() {
+  const { createPerformance } = require('../host/performance');
+  let f, result;
+  const perf = createPerformance(() => f?.now ?? 0, (event, row) => {
+    if (event === 'qa_perf_result') result = row;
+  }, true);
+  f = frameGateFixture(() => perf.markIdle(), perf.frame);
+  perf.startProbe('paced-wake');
+  f.summary = () => { perf.endProbe('paced-wake'); return result; };
+  return f;
+}
+
+for (const [page, wakeAt, next] of [['clock', 1257, 1267], ['breathing', 335, 350], ['ambient', 305, 317]]) {
+  test(page + ' waits interrupted by a touch do not count as continuous active rendering', () => {
+    const f = measuredGate();
+    f.gate.setActivity(page, false);
+    f.gate.touch('touch_end', 0);
+    const frame = () => { f.rendered++; f.now += 2; f.gate.request(frame); };
+    f.gate.request(frame);
+    for (let n = 0; n * 1000 / 60 < wakeAt; n++) f.tick(Math.round(n * 1000 / 60));
+    assert.equal(f.rendered, 18, 'the last active frame starts at 283 ms');
+    f.now = wakeAt;
+    f.gate.touch('touch_start', 1);
+    assert.equal(f.timer, null);
+    f.tick(next);
+    f.tick(next + 17);
+    assert.equal(f.rendered, 20);
+    const result = f.summary();
+    assert.equal(result.maxFrameMs, 2);
+    assert.equal(result.activeFrames, 20);
+    assert.equal(result.maxActiveFrameIntervalMs, 17);
+    assert.equal(result.activeIntervalsOver50Ms, 0);
+    assert.equal(result.activeCallbackFps, 18000 / 300);
+  });
+}
+
+test('busy work interrupts a timer armed inside a frame and subsequent active stalls still count', () => {
+  const f = measuredGate();
+  f.gate.request(() => {
+    f.gate.setActivity('clock', false);
+    f.gate.request(f.frame);
+  });
+  f.tick(0);
+  assert(f.timer);
+  f.now = 500;
+  f.gate.setActivity('clock', true);
+  f.tick(517);
+  f.tick(597);
+  const result = f.summary();
+  assert.equal(result.activeFrames, 3);
+  assert.equal(result.maxActiveFrameIntervalMs, 80);
+  assert.equal(result.activeIntervalsOver50Ms, 1);
+});
+
+test('a transient page change without an actual idle wait preserves a real active stall', () => {
+  for (const page of ['clock', 'breathing', 'ambient']) {
+    const f = measuredGate();
+    f.gate.request(() => {
+      f.gate.setActivity(page, false);
+      f.gate.request(f.frame);
+      f.gate.setActivity(page, true);
+      f.now += 72;
+    });
+    f.tick(0);
+    f.tick(80);
+    const result = f.summary();
+    assert.equal(result.maxFrameMs, 72, page);
+    assert.equal(result.maxActiveFrameIntervalMs, 80, page);
+    assert.equal(result.activeIntervalsOver50Ms, 1, page);
+  }
+});
+
+test('a callback outlasting its 15 Hz timer and an early 120 Hz tick do not imply idle time', () => {
+  for (const page of ['breathing', 'ambient']) {
+    const f = measuredGate();
+    f.gate.request(() => {
+      f.gate.setActivity(page, false);
+      f.gate.request(f.frame);
+      if (page === 'breathing') f.now += 72;
+    });
+    f.tick(0);
+    if (page === 'ambient') f.tick(8); // Even 60 Hz would have skipped this tick.
+    f.gate.setActivity(page, true);
+    f.tick(80);
+    assert.equal(f.summary().maxActiveFrameIntervalMs, 80, page);
+  }
 });

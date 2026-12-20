@@ -69,8 +69,9 @@ func _run() -> void:
 	solve(a)
 	check(a.consume_receipt(a.completion_id) and a.restart(), "Completed level can replay after receipt")
 	a = make(path)
+	check(a.begin_replay() and a.history.is_empty(), "Automatic replay starts from an acknowledged result without history")
 	open_hint(a, ids[3])
-	check(not a.reveal_hint() and a.free_hints_remaining() == 0, "Completed replay never refreshes quota")
+	check(a.hint_quota_exhausted() and not a.reveal_hint() and a.free_hints_remaining() == 0, "Completed replay never refreshes quota")
 	check(make("", "J22").free_hints_remaining() == 3, "A separate level has its own quota")
 	_legacy_and_toggle()
 	_failures_and_locks()
@@ -108,14 +109,14 @@ func _failures_and_locks() -> void:
 	var path := fixture.path_join("failed.cfg")
 	var a = make(path)
 	open_hint(a, a.candidates()[0])
-	var bytes := FileAccess.get_file_as_bytes(path)
+	check(not FileAccess.file_exists(path), "An unopened answer leaves storage untouched")
 	for key in ["obscured", "drag_active"]:
 		a.set(key, true)
-		check(not a.reveal_hint() and a.hint_reveal_count == 0 and FileAccess.get_file_as_bytes(path) == bytes, "Locked hint has no side effects: " + key)
+		check(not a.reveal_hint() and a.hint_reveal_count == 0 and not FileAccess.file_exists(path), "Locked hint has no side effects: " + key)
 		a.set(key, false)
 	DirAccess.make_dir_absolute(path + ".tmp")
 	check(not a.reveal_hint() and not a.assisted and a.hint_reveal_count == 0 and a._revealed_keys.is_empty()
-		and a.hint_answer().is_empty() and FileAccess.get_file_as_bytes(path) == bytes, "Failed write rolls back quota and does not disclose")
+		and a.hint_answer().is_empty() and not FileAccess.file_exists(path), "Failed write rolls back quota and does not disclose")
 	DirAccess.remove_absolute(path + ".tmp")
 	check(a.reveal_hint() and a.free_hints_remaining() == 2, "Explicit retry saves once before disclosure")
 
@@ -158,7 +159,7 @@ func _ui() -> void:
 		open_hint(a, ids[3])
 		board._refresh()
 		board._hint()
-		check(board._gesture_copy == "本关额度用完" and board.target("Hint").accessibility_name == "提示，本关新指引已用完",
+		check(board._gesture_copy == "本局提示已用完" and board.target("Hint").accessibility_name == "提示，本局提示已用完",
 			"UI explicitly explains exhausted quota")
 		check(board.target("Hint").visible and not board._targets.has("HintAction"), "Exhausted lantern remains in place")
 		var left: float = board.layout.thumb.end.x + 8

@@ -16,6 +16,7 @@ const [project, template] = process.argv.slice(2);
 if (!path.isAbsolute(project || '') || !path.isAbsolute(template || '') || readdirSync(project).length) {
   throw new Error('Expected an empty absolute staging directory and a Web template path');
 }
+const qa = process.env.WECHAT_QA_FLOW === '1';
 const hullPath = 'assets/packing-play/hangar-hull.png';
 // Long edges leave whole cells at 192, 240 or 256 px in the signed layouts.
 const chartSizeLimits = { '1024x1536': 768, '1200x1200': 768, '1200x1600': 960, '1200x1500': 960 };
@@ -53,7 +54,11 @@ function replace(source, from, to) {
 }
 
 for (const item of ['app', 'assets', 'scenes', 'shared', 'default_bus_layout.tres', 'project.godot']) {
-  cpSync(path.join(godot, item), path.join(project, item), { recursive: true });
+  cpSync(path.join(godot, item), path.join(project, item), {
+    recursive: true,
+    // Exclude before conversion, dependency promotion and Godot's UID scan.
+    filter: source => qa || owner(path.relative(godot, source)) !== 'bridge',
+  });
 }
 rmSync(path.join(project, 'assets/manifest.json'), { force: true });
 
@@ -166,7 +171,7 @@ edit('scenes/star-letter-weaving/signal_board_art.gd', source => replace(source,
 
 edit('project.godot', source => replace(source, 'config/name=',
   'config/use_custom_user_dir=true\nconfig/custom_user_dir_name="packabunchas"\nconfig/name='));
-if (process.env.WECHAT_TEST_THREE_FREE_HINTS === '1') {
+if (qa && process.env.WECHAT_TEST_THREE_FREE_HINTS === '1') {
   edit('project.godot', source => source + '\n[playtest]\n\nthree_free_hints=true\n');
 }
 
@@ -176,13 +181,14 @@ bakePackingFabric(project);
 const adapter = path.join(project, 'wechat');
 mkdirSync(adapter);
 for (const file of files(path.join(root, 'source'))) {
+  if (!qa && file === 'ad_bridge.gd') continue;
   if (file === 'platform.gd') {
     cpSync(path.join(root, 'source', file), path.join(project, 'shared/platform.gd'));
   } else {
     cpSync(path.join(root, 'source', file), path.join(adapter, file));
   }
 }
-if (process.env.WECHAT_QA_FLOW === '1') {
+if (qa) {
   const actions = {};
   for (const station of ['packing', 'signal', 'bridge', 'convoy']) {
     const { levels } = JSON.parse(readFileSync(path.join(godot, 'tests/fixtures/stage1-' + station + '.json')));
@@ -250,6 +256,7 @@ do {
   promoted = false;
   for (const [name, dependencies] of edges) {
     for (const dep of dependencies) {
+      if (!qa && owner(dep) === 'bridge') throw new Error(name + ' requires omitted station asset ' + dep);
       if (providers[dep] && providers[dep] !== 'core' && providers[name] !== providers[dep]) {
         providers[dep] = 'core';
         promoted = true;

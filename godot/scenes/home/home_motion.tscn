@@ -34,7 +34,7 @@ shader_parameter/chart = true
 [node name="HomeMotion" type="Node2D"]
 scale = Vector2(0.76433121, 0.76646707)
 script = ExtResource("Controller")
-motion_art = Dictionary[String, Texture2D]({
+motion_art = {
 "sky-opening": ExtResource("sky-opening"),
 "cloud-opening": ExtResource("cloud-opening"),
 "sky-extension-opening": ExtResource("sky-extension-opening"),
@@ -47,7 +47,7 @@ motion_art = Dictionary[String, Texture2D]({
 "skiff-return-water": ExtResource("skiff-return-water"),
 "cargo-skiff": ExtResource("cargo-skiff"),
 "skiff-empty": ExtResource("skiff-empty")
-})
+}
 
 [node name="Sky" type="Node2D" parent="."]
 script = ExtResource("Sky")

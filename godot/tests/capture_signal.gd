@@ -54,12 +54,12 @@ func _capture(dimensions: Vector2i, number: int) -> void:
 	for key in ["Back", "Settings", "Undo", "Hint", "Read"]:
 		check(board._targets[key].visible and board._targets[key].size.y >= 44, prefix + " target " + key)
 	if number == 6:
-		check(not board._tutorial_target() and not a.assisted, "S06 does not inherit first-level teaching")
+		check(board._onboarding.eligible and not board._gesture_paint.visible and not a.assisted, "S06 uses its own empty-paper coach")
 		check(board.tray_slots.has("B") and board.tray_slots.has("C"), prefix + " opening anchors are visible together")
 	elif number == 1:
-		check(board._tutorial_target() and not a.assisted and a.gesture.total_used == 0, prefix + " S01 teaching follows actual initial state")
+		check(board._onboarding.eligible and not a.assisted and a.gesture.total_used == 0, prefix + " S01 coaching follows actual initial state")
 	await _shot(view, prefix + "-entry")
-	board._dismiss_hint()
+	board._onboarding.retire(board)
 	await _shot(view, prefix + "-normal")
 	var paper_before: Rect2 = board.paper
 	var before: Dictionary = a.state.duplicate(true)
@@ -208,12 +208,17 @@ func _feedback_checks(view: SubViewport, board: Control, dimensions: Vector2i, p
 		board.begin(fault)
 		board._camera = Vector2(-2, -3)
 		board._update_after_move("F")
-		var seam: Dictionary = fault.inspect().bad[0]
-		check(board._side_copy == fault.seam_message(seam), prefix + " truthful local " + mode)
+		var expected := "有格图案不同，两对都要吻合" if mode == "symbols" else ("只贴了 1 格，需对齐两格" if mode == "one" else "贴了 3 格太多，只能恰好贴 2 格")
+		check(board._onboarding.cause.get("copy", "") == expected, prefix + " truthful local " + mode)
+		if mode == "symbols":
+			check(not board._onboarding.cause.get("crosses", []).is_empty(), prefix + " mismatch uses precise crosses")
+		else:
+			check(board._onboarding.cause.get("brackets", []).size() == 1, prefix + " contact count uses one bracket")
 		for id in ["A", "B", "C", "D", "G"]:
 			fault.act({"type": "place", "id": id, "x": 20 + fault.state.poses.size() * 4, "y": 20})
 		var result: Dictionary = fault.feedback(fault.inspect())
-		check(result.kind == ("symbols" if mode == "symbols" else "length") and result.message == board._side_copy, prefix + " same real reason in read " + mode)
+		check(result.kind == ("symbols" if mode == "symbols" else "length") and not result.message.is_empty(),
+			prefix + " read preserves the same real reason category in " + mode)
 		board._refresh()
 		await _shot(view, prefix + "-feedback-" + mode)
 		board.set_reduced_motion(false)

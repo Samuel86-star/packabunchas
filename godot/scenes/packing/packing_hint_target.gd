@@ -13,8 +13,7 @@ func place(bounds: Rect2, minimum_hit_size := Vector2.ZERO) -> void:
 
 
 func set_paper(box: Rect2) -> void:
-	_paper = box.intersection(Rect2(Vector2(box.position.x, visual_bounds.position.y),
-		Vector2(box.size.x, visual_bounds.size.y)))
+	_paper = box
 	var bounds := _core.merge(_paper) if _paper.has_area() else _core
 	position = bounds.position
 	size = bounds.size

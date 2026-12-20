@@ -103,6 +103,9 @@ func _layout(expected: String) -> void:
 	board._refresh()
 	RenderingServer.force_draw(false)
 	RenderingServer.force_sync()
+	if expected in ["share", "empty"]:
+		var copy := "自愿分享，返回后可查看一步" if expected == "share" else "本局提示已用完"
+		check(board.target("Hint").accessibility_name == "提示，" + copy, "Hint describes the current entry")
 	check(board._gesture_lamp == expected, "Expected lamp %s, got %s; status=%s ledger=%s flags=%s/%s" % [expected, board._gesture_lamp, board.attempt.gesture_status(), board.attempt.gesture, board.attempt.share_hints_enabled, board.attempt.video_hints_enabled])
 
 
@@ -116,11 +119,10 @@ func _perform_authorized(a) -> void:
 	board._on_edit()
 
 
-func _free_two(a) -> void:
-	for index in 2:
-		_tap_hint()
-		check(board._gesture_paint.visible and a.gesture.total_used == index + 1, "Real Hint grants free %d" % (index + 1))
-		_perform_authorized(a)
+func _free_one(a) -> void:
+	_tap_hint()
+	check(board._gesture_paint.visible and a.gesture.total_used == 1, "Real Hint grants one free action")
+	_perform_authorized(a)
 
 
 func _launch(channel: String) -> String:
@@ -147,7 +149,7 @@ func _receive(channel: String, id: String, outcome: String) -> void:
 	host.receipts[id] = outcome
 	board._sync_hint_channel()
 	check(board.attempt.gesture_status().phase == "earned" and board.attempt.gesture_status().request_id == id, "Eligible receipt banks original request")
-	check(board.attempt.gesture.total_used == used and not board._gesture_paint.visible, "Receipt neither charges nor autoplays")
+	check(board.attempt.gesture.total_used == used and not board._gesture_paint.visible and board._gesture_copy == "已得一次指引，点「提示」查看。", "Receipt banks earned-hint copy without autoplay")
 	for repetition in 3:
 		board._sync_hint_channel()
 	check(host.acknowledgements.count(id) == 1, "Durable receipt is acknowledged once")
@@ -160,57 +162,83 @@ func _claim(a, expected_used: int) -> void:
 	check((board._hint_channel as FakeChannel).launches.size() == launches, "Claim never relaunches")
 
 
+func _replay_opening(a, id: String) -> void:
+	check(a.tracks == a.level.initial and a.history.is_empty() and not a.undo(),
+		"Cold channel recovery begins on the initial layout")
+	_claim(a, 1)
+	check(a.gesture.pending.get("id") == id and a.gesture.authorization.get("id") != id
+		and a.gesture.share_used == 0, "Replaying a known opening keeps the earned order banked")
+	_perform_authorized(a)
+
+
 func _configurations() -> void:
 	for channels in [[], ["share"], ["video"], ["share", "video"]]:
 		context = "config:" + "-".join(channels)
 		var host := FakeChannel.new()
 		host.channels = channels
 		var a = _begin("config-" + "-".join(channels), host)
-		_free_two(a)
+		_free_one(a)
 		var expected := "empty" if channels.is_empty() else str(channels[0])
 		_layout(expected)
 		if channels.is_empty():
 			_tap_hint()
-			check(host.launches.is_empty() and a.gesture.total_used == 2, "Unconfigured host has no commercial order")
+			check(host.launches.is_empty() and a.gesture.total_used == 1, "Unconfigured host has no commercial order")
 			continue
 		var channel := str(channels[0])
 		var id := _launch(channel)
 		_receive(channel, id, "share_return" if channel == "share" else "video_complete")
 		await _shot("claimable-" + channel)
-		_claim(a, 3)
+		_claim(a, 2)
 		_perform_authorized(a)
 		if channel == "share" and "video" in channels:
 			_layout("video")
 			id = _launch("video")
 			_receive("video", id, "video_complete")
-			_claim(a, 4)
+			_claim(a, 3)
 			_perform_authorized(a)
 		_layout("empty")
-		check(a.gesture.total_used == (4 if channels.size() == 2 else 3), "Disabled channels never transfer quota")
+		check(a.gesture.total_used == (3 if channels.size() == 2 else 2), "Disabled channels never transfer quota")
+		if channel == "share":
+			board.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+			board.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+			board.restart()
+			_layout("empty")
+			a.discard_session()
+			board.begin(a, false)
+			_layout("share")
 
 
 func _cold_restore() -> void:
 	context = "cold-restore"
 	var host := FakeChannel.new()
 	var a = _begin("cold", host)
-	_free_two(a)
+	_free_one(a)
 	var id := _launch("share")
 	host.receipts[id] = "share_return"
+	check(a.confirmed.tracks == a.level.initial and a.confirmed.history.is_empty()
+		and not a.confirmed.gesture.pending.has("action") and not a.confirmed.gesture.pending.has("before"),
+		"A channel request carries its order evidence without the interrupted board")
 	a = _begin("cold", host)
 	board._sync_hint_channel()
 	_layout("claim")
 	check(host.launches.size() == 1 and not board._gesture_paint.visible, "Cold restore reconciles without launch or autoplay")
-	_claim(a, 3)
+	_replay_opening(a, id)
+	_claim(a, 2)
 	check(host.acknowledgements.count(id) == 1, "Restored receipt acknowledged once")
 	board._sync_hint_channel()
-	check(a.gesture.total_used == 3, "Late duplicate cannot grant again")
+	check(a.gesture.total_used == 2, "Late duplicate cannot grant again")
 
 
 func _cold_worker(base: String, id: String) -> void:
 	var a = Attempt.open(base, 5)
 	check(a.gesture.pending.get("id", "") == id and a.gesture.pending.get("phase", "") == "waiting", "Separate process restores the original waiting request")
+	check(a.tracks == a.level.initial and a.history.is_empty() and a.gesture.total_used == 1,
+		"Separate process retains only the paid steps and pending order")
 	check(a.resolve_gesture_request(id, "share_return", true).get("phase") == "earned", "Separate process accepts the keyed host result")
-	check(a.claim_gesture().get("state") == "authorized" and a.gesture.total_used == 3, "Separate process claims exactly once")
+	var action: Dictionary = a.gesture_preflight().action
+	check(a.apply_stroke(action.cells, action.erase).changed, "Player can rebuild the opening before claiming")
+	check(a.claim_gesture().get("request_id") == id and a.gesture.total_used == 2
+		and a.claim_gesture().get("reason") == "not_earned", "Separate process claims exactly once")
 	quit(0 if failures.is_empty() else 1)
 
 
@@ -218,7 +246,7 @@ func _cancellation_and_native_pending() -> void:
 	context = "cancel-and-native"
 	var host := FakeChannel.new()
 	var a = _begin("cold-process", host)
-	_free_two(a)
+	_free_one(a)
 	var id := _launch("share")
 	var output: Array = []
 	var code := OS.execute(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"),
@@ -228,53 +256,56 @@ func _cancellation_and_native_pending() -> void:
 
 	host = FakeChannel.new()
 	a = _begin("cancel", host)
-	_free_two(a)
+	_free_one(a)
 	id = _launch("share")
 	host.receipts[id] = "cancel"
 	board._sync_hint_channel()
-	check(a.gesture.pending.is_empty() and a.gesture.total_used == 2 and not board._gesture_paint.visible, "Share cancellation grants nothing")
+	check(a.gesture.pending.is_empty() and a.gesture.total_used == 1 and not board._gesture_paint.visible, "Share cancellation grants nothing")
 	var count := host.launches.size()
 	_tap_hint()
 	check(host.launches.size() == count + 1 and host.launches.back().id != id, "A later explicit tap creates a fresh request")
 	var retry: String = host.launches.back().id
 	host.receipts[retry] = "share_return"
 	board._sync_hint_channel()
-	_claim(a, 3)
+	_claim(a, 2)
 	_perform_authorized(a)
 	var video := _launch("video")
 	host.receipts[video] = "cancel"
 	board._sync_hint_channel()
-	check(a.gesture.total_used == 3 and a.gesture.pending.is_empty() and not board._gesture_paint.visible, "Video interruption grants nothing and preserves the earned share action")
+	check(a.gesture.total_used == 2 and a.gesture.pending.is_empty() and not board._gesture_paint.visible, "Video interruption grants nothing and preserves the earned share action")
 
 	host = FakeChannel.new()
 	a = _begin("native-pending", host)
-	_free_two(a)
+	_free_one(a)
 	id = _launch("share")
 	board._hint_channel = preload("res://scenes/packing/packing_hint_channel.gd").new()
 	board.begin(Attempt.open(fixture.path_join("native-pending"), 5), false)
 	board.fit(Rect2(0, 0, 320, 534))
-	_layout("empty")
+	_layout("unavailable")
 	_tap_hint()
-	check(board.attempt.gesture.pending.get("id", "") == id and board.attempt.gesture.pending.get("phase", "") == "waiting" and board.attempt.gesture.total_used == 2,
+	check(board._gesture_copy == "上次指引暂时无法领取", "Offline pending credit is not exhausted")
+	check(board.attempt.gesture.pending.get("id", "") == id and board.attempt.gesture.pending.get("phase", "") == "waiting" and board.attempt.gesture.total_used == 1,
 		"Native cold start neither rewards nor discards a waiting host order")
 
 	for outcome in ["missing", "unavailable"]:
 		host = FakeChannel.new()
 		a = _begin("rejected-" + outcome, host)
-		_free_two(a)
+		_free_one(a)
 		id = _launch("share")
 		host.receipts[id] = outcome
 		board._sync_hint_channel()
-		check(a.gesture.pending.is_empty() and a.gesture.total_used == 2 and board._channel_poll.is_stopped(),
+		check(a.gesture.pending.is_empty() and a.gesture.total_used == 1 and board._channel_poll.is_stopped(),
 			"Terminal " + outcome + " clears the order without spending")
 	host = FakeChannel.new()
 	a = _begin("lost-ack", host)
-	_free_two(a)
+	_free_one(a)
 	id = _launch("share")
 	host.receipts[id] = "share_return"
 	a.resolve_gesture_request(id, "share_return", true)
 	a = _begin("lost-ack", host)
-	_claim(a, 3)
+	_replay_opening(a, id)
+	check(host.receipts.has(id) and not host.acknowledgements.has(id), "A known replay cannot acknowledge a different order")
+	_claim(a, 2)
 	check(host.acknowledgements.count(id) == 1 and not host.receipts.has(id), "Cold claim retires only the original receipt")
 
 
@@ -282,11 +313,12 @@ func _refusal_and_guards() -> void:
 	context = "refusal"
 	var host := FakeChannel.new()
 	var a = _begin("refusal", host)
-	_free_two(a)
+	_free_one(a)
 	var id := _launch("share")
 	DirAccess.make_dir_absolute(a._path + ".tmp")
 	host.receipts[id] = "share_return"
 	board._sync_hint_channel()
+	check(board._gesture_copy == "暂未保存，稍后再点「提示」查看。", "Failed receipt save shows explicit retry copy")
 	check(not host.acknowledgements.has(id) and host.receipts.has(id) and a.gesture.pending.get("phase") == "waiting", "Failed receipt write retains host evidence and waiting order")
 	board._refresh()
 	check(board._channel_poll.one_shot and board._channel_poll.wait_time == 0.5 and board._channel_poll.is_stopped(),
@@ -294,17 +326,18 @@ func _refusal_and_guards() -> void:
 	DirAccess.remove_absolute(a._path + ".tmp")
 	board._sync_hint_channel()
 	check(a.gesture.pending.get("phase") == "earned" and host.acknowledgements.count(id) == 1, "Recovered storage accepts original receipt")
-	_claim(a, 3)
+	_claim(a, 2)
 
 	host = FakeChannel.new()
 	a = _begin("lost-owner", host)
-	_free_two(a)
+	_free_one(a)
 	id = _launch("share")
 	host.receipts[id] = "share_return"
 	var external := FileAccess.open(a._path, FileAccess.WRITE)
 	external.store_string("external")
 	external.close()
 	board._sync_hint_channel()
+	check(board._gesture_copy == "存档已变化，请重进本关", "Lost ownership shows explicit reload copy")
 	board._refresh()
 	check(board._channel_poll.is_stopped() and host.acknowledgements.is_empty() and a.gesture.pending.get("id") == id
 		and FileAccess.get_file_as_string(a._path) == "external", "Lost ownership stops polling without ack or overwrite")
@@ -313,7 +346,7 @@ func _refusal_and_guards() -> void:
 		context = "guard:" + guard
 		host = FakeChannel.new()
 		a = _begin("guard-" + guard, host)
-		_free_two(a)
+		_free_one(a)
 		if guard == "unavailable":
 			host.permitted = false
 		elif guard == "save_failed":
@@ -325,6 +358,9 @@ func _refusal_and_guards() -> void:
 				a.apply_stroke(action.cells, action.erase)
 				path = Solver.repair(a.level, a.tracks)
 			board._on_edit()
+			_layout("unavailable")
+			check(board.target("Hint").accessibility_name == "提示，只剩最后一段，自己试试",
+				"Last segment never advertises sharing")
 		var before: Dictionary = a._record()
 		_tap_hint()
 		check(host.launches.is_empty() and a.gesture.pending.is_empty() and a._record() == before, guard + " guard cannot launch or write")
@@ -347,10 +383,10 @@ func _immediate_return() -> void:
 	var host := FakeChannel.new()
 	host.launch_result = "share_return"
 	var a = _begin("immediate", host)
-	_free_two(a)
+	_free_one(a)
 	_tap_hint()
-	check(host.launches.size() == 1 and a.gesture.pending.get("phase") == "earned" and a.gesture.total_used == 2 and not board._gesture_paint.visible, "Synchronous return cannot be claimed by the same tap")
-	_claim(a, 3)
+	check(host.launches.size() == 1 and a.gesture.pending.get("phase") == "earned" and a.gesture.total_used == 1 and not board._gesture_paint.visible, "Synchronous return cannot be claimed by the same tap")
+	_claim(a, 2)
 	await _shot("immediate-claimed")
 
 
@@ -366,12 +402,14 @@ func _capture_review() -> void:
 			var host := FakeChannel.new()
 			var a = _begin("capture-%d-%d" % [pixels.x, bottom], host)
 			board.fit(Rect2(0, 0, pixels.x, pixels.y - bottom))
-			_free_two(a)
+			_free_one(a)
+			_layout("share")
+			await _shot("share-%d-safe%d" % [pixels.x, bottom])
 			var id := _launch("share")
 			_receive("share", id, "share_return")
 			_layout("claim")
 			await _shot("claim-%d-safe%d" % [pixels.x, bottom])
-			_claim(a, 3)
+			_claim(a, 2)
 			await _shot("replay-%d-safe%d" % [pixels.x, bottom])
 			_perform_authorized(a)
 			_layout("video")
@@ -382,6 +420,10 @@ func _shot(label: String) -> void:
 	if capture.is_empty():
 		return
 	await process_frame
+	# The window can lose focus between saving a frame and the following
+	# synthetic tap. This fixture models a returned, foreground host.
+	if not board._gesture_focused:
+		board.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
 	RenderingServer.force_draw(false)
 	RenderingServer.force_sync()
 	var image := view.get_texture().get_image()

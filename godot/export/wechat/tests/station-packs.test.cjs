@@ -187,3 +187,11 @@ test('CDN timeout aborts, ignores late success and permits a clean retry', async
   assert.equal(await retry, '/wechat-packs/packing-board.pck');
   assert.equal(f.copies.length, 1);
 });
+
+test('an omitted station cannot mount, prefetch, or fall back to core', async () => {
+  const f = fixture();
+  assert.equal(await f.loader.prefetch('bridge'), false);
+  assert.equal(await f.loader.request('bridge', f.engine), '');
+  assert.equal(f.loader.isMounted('bridge'), false);
+  for (const calls of [f.downloads, f.packages, f.reads, f.copies]) assert.equal(calls.length, 0);
+});

@@ -134,11 +134,13 @@ function convert(mode, raw, number, localId, chapterId, sourceSha256) {
   const fixture = {id: number, sourceSha256};
   let level;
   if (mode === 'packing') {
+    const hintActions = path => path.map(step => pick(step, 'type id index x y'));
     level = {...meta, id: number, version: raw.version + 1,
       ...pick(raw,'instruction width height board pieces cabin cabins gears clutch initialPlacements'),
       initialHeldCabin: raw.initialHeldCabin ?? null, hints: packingHint(raw, number),
       hintStep: pick(raw.witness[0], 'type id index x y'),
-      hintActions: raw.witness.map(step => pick(step, 'type id index x y'))};
+      hintActions: hintActions(raw.witness)};
+    if (raw.alternateWitnesses) level.hintAlternatives = raw.alternateWitnesses.map(hintActions);
     Object.assign(fixture, pick(raw, 'solution witness counterexamples'));
   } else if (mode === 'convoy') {
     let tracks = initialTracks(raw);

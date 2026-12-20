@@ -4,11 +4,12 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readPack, partition } from './split-pck.mjs';
-import { owner, stationPacks } from './ownership.mjs';
+import { owner, stationPacks, shippedStationPacks } from './ownership.mjs';
 import { validateFontCoverage } from './font-coverage.mjs';
 import { verifyScriptCompilation } from './font-export.mjs';
-import { hintConfig } from './hint-config.mjs';
+import { checkHintSettings, hintConfig } from './hint-config.mjs';
 import { prepareRuntime } from './engine/prepare-runtime.mjs';
+import { readGitSource, runWithSingleThreadedImport, validatePreparedProject } from './build-support.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const smoke = path.join(root, '../wechat-smoke');
@@ -20,10 +21,13 @@ const pinned = '19e4c1471f2b6001699b91194e1f4ed97a01fc1f74908250e9648bbaffcdf0d4
 if (sha256(readFileSync(wechatZip)) !== pinned) throw new Error('Expected pinned compatible r2 ZIP');
 const godot = process.env.GODOT_BIN || 'godot';
 const project = prepared || mkdtempSync('/private/tmp/packabunchas-wechat-build.');
+if (prepared) validatePreparedProject(project);
 const qa = process.env.WECHAT_QA_FLOW === '1';
+const shipped = shippedStationPacks(qa);
 const perfTrace = process.env.WECHAT_PERF_TRACE === '1';
 const baseline = process.env.WECHAT_BENCH_BASELINE === '1';
 const hints = hintConfig(process.env);
+const source = { ...readGitSource(path.resolve(root, '../../..')), preparedExternal: Boolean(prepared) };
 if (baseline && !qa) throw new Error('The baseline is available only for QA profiling');
 if (qa && out === path.join(root, 'generated')) throw new Error('QA must build to a separate WECHAT_BUILD_OUT');
 mkdirSync(out, { recursive: true });
@@ -42,37 +46,56 @@ else console.log('Font cmap coverage', validateFontCoverage(project));
 if (existsSync(path.join(project, 'wechat/qa_flow.gd')) !== qa) {
   throw new Error('Staged QA autoload does not match the requested build mode');
 }
-const threeFreeHints = process.env.WECHAT_TEST_THREE_FREE_HINTS === '1';
-if (/^three_free_hints=true$/m.test(readFileSync(path.join(project, 'project.godot'), 'utf8')) !== threeFreeHints) {
-  throw new Error('Staged hint allowance does not match WECHAT_TEST_THREE_FREE_HINTS');
+const providers = JSON.parse(readFileSync(path.join(project, 'owners.json')));
+if (existsSync(path.join(project, 'wechat/ad_bridge.gd')) !== qa
+    || (!qa && Object.entries(providers).some(([name, group]) => group === 'bridge' || owner(name) === 'bridge'))) {
+  throw new Error('Staged station or mock assets do not match the build mode. Run prepare.mjs again.');
 }
+checkHintSettings(readFileSync(path.join(project, 'project.godot'), 'utf8'), process.env);
 const whole = path.join(out, 'whole.pck');
 // Finish editor imports before rendering/export visits the staged font resources.
 // On a cold project the combined export-and-import can race font notifications.
-run(godot, ['--headless', '--path', project, '--log-file', path.join(out, 'import-engine.log'), '--import'], 'import.log');
+runWithSingleThreadedImport(project, () => {
+  run(godot, ['--headless', '--path', project, '--log-file', path.join(out, 'import-engine.log'), '--import'], 'import.log');
+});
 console.log('Prepared GDScripts', verifyScriptCompilation(project, path.join(out, 'compile.log')));
 run(godot, ['--headless', '--path', project, '--log-file', path.join(out, 'engine.log'), '--export-pack', 'Web', whole], 'export.log');
 
-const providers = JSON.parse(readFileSync(path.join(project, 'owners.json')));
 const route = name => providers[name.replace(/\.remap$/, '').replace(/\.gdc$/, '.gd').replace(/\.import$/, '')] || owner(name);
 const wholePack = readPack(readFileSync(whole));
 for (const name of wholePack.entries.keys()) {
+  if (!qa && (owner(name) === 'bridge' || /^wechat\/ad_bridge\./.test(name))) {
+    throw new Error('Unexpected QA-only entry in production export: ' + name);
+  }
   if (/\.(?:mp3str|sample|oggstr|mp3|wav|ogg)(?:\.import)?$/.test(name)) {
     throw new Error('Engine audio must not duplicate host audio: ' + name);
   }
 }
 const packs = partition(wholePack, route);
-if (!packs.has('packing-board')) throw new Error('Packing board ownership is missing; reprepare the export project');
+if (packs.size !== shipped.length + 1 || !['core', ...shipped].every(id => packs.has(id))) {
+  throw new Error('Station pack set does not match the build mode. Run prepare.mjs again.');
+}
 const gameDirectory = process.env.WECHAT_GAME_DIR || 'project';
 if (!/^[a-z][a-z0-9-]*$/.test(gameDirectory)) throw new Error('Invalid WECHAT_GAME_DIR');
 const hosted = path.join(out, gameDirectory);
 mkdirSync(hosted, { recursive: true });
 for (const group of ['runtime', 'core', ...stationPacks.map(id => 'pack-' + id)]) {
   rmSync(path.join(hosted, group), { recursive: true, force: true });
+}
+for (const group of ['runtime', 'core', ...shipped.map(id => 'pack-' + id)]) {
   mkdirSync(path.join(hosted, group));
   writeFileSync(path.join(hosted, group, 'game.js'), "'use strict';\n");
 }
-for (const file of ['boot-status.js', 'bootstrap.js', 'bridge.js', 'entropy.js', 'rewarded-ad-mock.js', 'runtime-adapter.js', 'startup-screen.js', 'startup.jpg']) {
+const bridgeFiles = qa ? ['bridge.js', 'bridge-core.js', 'rewarded-ad-mock.js'] : ['bridge.js'];
+if (!qa) {
+  // An explicitly reused output may previously have been a QA or CDN build.
+  rmSync(path.join(out, 'pack-bridge.pck'), { force: true });
+  for (const file of ['bridge-core.js', 'rewarded-ad-mock.js']) rmSync(path.join(hosted, file), { force: true });
+}
+for (const file of bridgeFiles) {
+  cpSync(path.join(smoke, 'host', qa ? file : 'bridge-core.js'), path.join(hosted, file));
+}
+for (const file of ['boot-status.js', 'bootstrap.js', 'entropy.js', 'runtime-adapter.js', 'startup-screen.js', 'startup.jpg']) {
   cpSync(path.join(smoke, 'host', file), path.join(hosted, file));
 }
 for (const file of readdirSync(path.join(root, 'host'))) cpSync(path.join(root, 'host', file), path.join(hosted, file));
@@ -127,12 +150,15 @@ Godot.setSmokeNavigator=fallback=>{
 cpSync(path.join(runtime, 'game.js'), path.join(hosted, 'godot-engine.js'));
 
 const cdn = process.env.WECHAT_CDN_MANIFEST ? JSON.parse(readFileSync(process.env.WECHAT_CDN_MANIFEST)) : {};
+if (!qa) delete cdn.bridge;
 const fontLicenses = ['OFL.txt', 'storybook-OFL.txt', 'runtime-symbols-OFL.txt'];
 const audioFiles = Object.keys(providers).filter(name => name.endsWith('.mp3')).sort();
 const buildId = sha256(Buffer.concat([
   ...packs.values(),
+  ...bridgeFiles.map(file => readFileSync(path.join(hosted, file))),
   Buffer.from(sha256(wasm)),
   readFileSync(path.join(hosted, 'runtime-adapter.js')),
+  readFileSync(path.join(hosted, 'boot-status.js')),
   readFileSync(path.join(hosted, 'entropy.js')),
   readFileSync(path.join(hosted, 'godot-engine.js')),
   ...readdirSync(path.join(root, 'host')).sort().flatMap(name => [Buffer.from(name + '\0'), readFileSync(path.join(root, 'host', name))]),
@@ -142,7 +168,7 @@ const buildId = sha256(Buffer.concat([
   ...audioFiles.map(name => Buffer.from(name + '\0' + sha256(readFileSync(path.join(project, name))))),
   ...fontLicenses.map(name => readFileSync(path.join(project, 'assets', name))), Buffer.from(JSON.stringify(cdn)),
 ])).slice(0, 12);
-const manifest = { buildId, qa, perfTrace, stations: {}, audio: {}, baseline,
+const manifest = { buildId, source, qa, perfTrace, stations: {}, audio: {}, baseline,
   hints, quietPreview: (qa || perfTrace) ? process.env.WECHAT_QUIET_PREVIEW === '1' : process.env.WECHAT_QUIET_PREVIEW !== '0' };
 for (const [group, bytes] of packs) {
   const folder = group === 'core' ? group : 'pack-' + group;
@@ -171,13 +197,13 @@ for (const filename of audioFiles) {
 }
 writeFileSync(path.join(hosted, 'production-manifest.js'), 'module.exports = ' + JSON.stringify(manifest) + ';\n');
 const subpackages = [{ name: 'runtime', root: 'runtime/' }, { name: 'core', root: 'core/' },
-  ...stationPacks.map(id => ({ name: 'pack-' + id, root: 'pack-' + id + '/' }))];
+  ...shipped.map(id => ({ name: 'pack-' + id, root: 'pack-' + id + '/' }))];
 writeFileSync(path.join(hosted, 'game.json'), JSON.stringify({ deviceOrientation: 'portrait', subpackages }));
 const configPath = path.join(hosted, 'project.config.json');
 if (!existsSync(configPath)) {
   const config = JSON.parse(readFileSync(path.join(smoke, 'host/project.config.template.json')));
   config.appid = process.env.WECHAT_APPID || 'touristappid';
-  config.description = '星际拼客 Godot 微信小游戏五站验证';
+  config.description = qa ? '星际拼客 Godot 微信小游戏五站验证' : '星际拼客 Godot 微信小游戏';
   config.projectname = 'packabunchas-wechat-production';
   writeFileSync(configPath, JSON.stringify(config, null, 2));
 }
@@ -191,7 +217,7 @@ function size(directory) {
 const packageBytes = Object.fromEntries(subpackages.map(row => [row.root, size(path.join(hosted, row.root))]));
 const totalBytes = size(hosted);
 const mainBytes = totalBytes - Object.values(packageBytes).reduce((a, b) => a + b, 0);
-const result = { buildId, mainBytes, packageBytes, totalBytes, stationPacks: manifest.stations, corePck: packs.get('core').length };
+const result = { buildId, source, mainBytes, packageBytes, totalBytes, stationPacks: manifest.stations, corePck: packs.get('core').length };
 writeFileSync(path.join(out, 'measurements.json'), JSON.stringify(result, null, 2));
 console.log(JSON.stringify(result, null, 2));
 if (mainBytes >= 4_000_000 || totalBytes > 30_000_000) process.exitCode = 2;

@@ -7,9 +7,25 @@ const path=require('node:path');
 const {injectedSaveWarnings}=require('./qa-warnings.cjs');
 const root=process.env.TEST_PACKAGE||path.resolve('godot/export/wechat/generated/project');
 const out=process.env.TEST_EVIDENCE || require('node:fs').mkdtempSync(path.join(require('node:os').tmpdir(), 'wechat-stage1b-web.'));
-const names=['game','production-manifest','bootstrap','bridge','boot-status','runtime-adapter','startup-screen','progress-shader','entropy','rewarded-ad-mock','hint-channels','audio','saves','station-packs','sha256','frame-gate','performance','godot-engine','runtime/godot/game'];
-const modules=Object.fromEntries(names.map(name=>[name,readFileSync(path.join(root,name+'.js'),'utf8')]));
+const names=['game','production-manifest','bootstrap','bridge','boot-status','runtime-adapter','startup-screen','progress-shader','entropy','hint-channels','chart-images','audio','saves','station-packs','sha256','frame-gate','performance','godot-engine','runtime/godot/game'];
 const manifest=require(path.join(root,'production-manifest'));
+if (manifest.qa) names.push('bridge-core','rewarded-ad-mock');
+const modules=Object.fromEntries(names.map(name=>[name,readFileSync(path.join(root,name+'.js'),'utf8')]));
+for(const name of ['game','chart-images']){
+  assert.doesNotMatch(modules[name],/saveImageToPhotosAlbum|scope\.writePhotosAlbum/);
+}
+const foldCheck = process.env.FOLD_CHECK === '1';
+const foldScreens = {
+  327: {width:327, height:327, pixelRatio:3},
+  940: {width:940, height:665, pixelRatio:2.75},
+  460: {width:460, height:672, pixelRatio:2.75},
+  717: {width:717, height:781, pixelRatio:3.125},
+};
+const foldScreen = foldCheck && foldScreens[Number(process.argv[2])];
+if (foldCheck) {
+  assert(foldScreen, 'FOLD_CHECK requires width 327, 940, 460 or 717');
+  assert(!manifest.qa && process.env.QA !== '1', 'Use a production package for FOLD_CHECK');
+}
 const stationEntries=Object.values(manifest.stations);
 const packFiles=['core/game.zip',...stationEntries.filter(entry=>!entry.url).map(entry=>entry.path)];
 const cdnPaths=Object.fromEntries(stationEntries.filter(entry=>entry.url).map(entry=>[entry.url,'/fixture-cdn/'+entry.subpackage+'.pck']));
@@ -32,10 +48,10 @@ r.end(q.url==='/engine.wasm'?wasm:readFileSync(path.join(root,q.url)));
 await new Promise(r=>srv.listen(0,'127.0.0.1',r));
 let browser;const events=[], errors=[], warnings=[];
 const saveWarnings=injectedSaveWarnings(process.env.QA==='1');
-const w=Number(process.argv[2])||430,h=w===320?568:w===390?844:932;
+const w=Number(process.argv[2])||430,h=foldCheck?foldScreen.height:w===320?568:w===390?844:w===744?1133:932;
 try {
 browser=await chromium.launch({executablePath:process.env.CHROMIUM_BIN || undefined,headless:true});
-const page=await browser.newPage({viewport:{width:w,height:h},deviceScaleFactor:3,isMobile:true,hasTouch:true});
+const page=await browser.newPage({viewport:{width:w,height:h},deviceScaleFactor:foldCheck?foldScreen.pixelRatio:w===744?2:3,isMobile:true,hasTouch:true});
 const captures = [], dragTasks = [];
 const long = process.env.LONG === '1';
 const packingPerf = process.env.PACKING_PERF === '1';
@@ -50,7 +66,7 @@ page.on('console',m=>{
   if(msg.startsWith('[wechat-stage1b] ')){
     const row=JSON.parse(msg.slice(17));events.push(row);saveWarnings.observe(row);onEvent(row);
     if(row.event==='qa_snapshot')captures.push(page.screenshot({path:path.join(out,row.payload.name+'-'+w+'.png')}));
-    if(row.event==='travel_cover_painted'&&events.filter(x=>x.event===row.event).length===1)captures.push(page.screenshot({path:path.join(out,'transition-'+w+'.png')}));
+    if(!foldCheck&&row.event==='travel_cover_painted'&&events.filter(x=>x.event===row.event).length===1)captures.push(page.screenshot({path:path.join(out,'transition-'+w+'.png')}));
     if(/scene|station|restore|motion|fail|qa_|travel/.test(row.event))console.log(row.event,row.payload);
   }else if (m.type()==='error'||m.type()==='warning'||/\bERROR:|Shader compilation failed|Godot error|not found|Cannot load/i.test(msg)){
     const injectedSaveWarning = saveWarnings.accept(msg);
@@ -65,7 +81,7 @@ page.on('console',m=>{
 page.on('pageerror',e=>{errors.push(String(e));console.log(e);});
 const launch=async (saved=[])=>{
 await page.goto('http://127.0.0.1:'+srv.address().port);
-await page.evaluate(async({modules,w,h,saved,benchmark,packFiles,subpackageNames,cdnPaths})=>{
+await page.evaluate(async({modules,w,h,foldScreen,saved,benchmark,packFiles,subpackageNames,cdnPaths})=>{
 const packs=['core',...subpackageNames];
 const browserNow=globalThis.performance.now.bind(globalThis.performance);
 const nativeFrame=globalThis.requestAnimationFrame.bind(globalThis);
@@ -80,9 +96,11 @@ globalThis.WechatQAFiles={
   rejectReceipt(name,field){this.rejectNext(name);receiptField=field;},
 };
 const fs={
-accessSync(n){if(!files.has(n)&&!dirs.has(n))throw Error(n);}, mkdirSync(n){dirs.add(n);},
+accessSync(n){if(!files.has(n)&&!dirs.has(n)){const error=Error('accessSync:fail no such file or directory '+n);error.code='ENOENT';error.errno=1300002;throw error;}}, mkdirSync(n){dirs.add(n);},
 readdirSync(n){return [...new Set([...files.keys()].filter(x=>x.startsWith(n+'/')).map(x=>x.slice(n.length+1).split('/')[0]))];},
-readFileSync(n){if(!files.has(n))throw Error(n);return files.get(n);}, writeFileSync(n,v){files.set(n,v);},
+readFileSync(n){if(!files.has(n))throw Error(n);return files.get(n);},
+writeFileSync(n,v,encoding){files.set(n,encoding==='base64'?Uint8Array.from(atob(v),c=>c.charCodeAt(0)).buffer:v);},
+unlinkSync(n){if(!files.delete(n))throw Error('Missing temporary image');},
 renameSync(a,b){
   if(b===rejectedDestination){
     // Signal closes the letter before consuming it. Let the first write reach storage.
@@ -95,13 +113,28 @@ renameSync(a,b){
   files.set(b,fs.readFileSync(a));files.delete(a);
 }
 };
+globalThis.fixtureImages=[];
+async function imageMenu(path,success){
+ const data=fs.readFileSync(path);
+ const bitmap=await createImageBitmap(new Blob([data],{type:'image/jpeg'}));
+ fixtureImages.push({width:bitmap.width,height:bitmap.height,data});
+ bitmap.close();
+ success();
+}
 const wx={
  env:{USER_DATA_PATH:'/wx-files'},
  createImage:()=>new Image(),createCanvas:()=>{if(first){first=false;return screenCanvas;}return document.createElement('canvas');},
- getWindowInfo:()=>({windowWidth:w,windowHeight:h,screenWidth:w,screenHeight:h,pixelRatio:3,safeArea:{left:0,right:w,top:w>320?59:20,bottom:h-(w>320?34:0)}}),
+ getWindowInfo:()=>({windowWidth:w,windowHeight:h,screenWidth:w,screenHeight:h,pixelRatio:w===744?2:3,
+   safeArea:{left:0,right:w,top:w===744?24:w>320?59:20,bottom:h-(w===744?24:w>320?34:0)}}),
  getDeviceInfo:()=>({platform:'ios',system:'iOS fixture'}),getAppBaseInfo:()=>({version:'fixture',SDKVersion:'3.18.1',language:'zh-CN'}),
- getMenuButtonBoundingClientRect:()=>({left:w-93,top:w>320?60:24,right:w-7,bottom:w>320?92:56,width:86,height:32}),
+ getMenuButtonBoundingClientRect:()=>w===744?{left:w-145,top:40,right:w-31,bottom:90,width:114,height:50}
+   :{left:w-93,top:w>320?60:24,right:w-7,bottom:w>320?92:56,width:86,height:32},
  getFileSystemManager:()=>fs,
+ showShareImageMenu:({path,success})=>imageMenu(path,success),
+ shareAppMessage(){
+   setTimeout(()=>fixtureLifecycle('Hide'),10);
+   setTimeout(()=>fixtureLifecycle('Show'),75);
+ },
  downloadFile({url,success,fail}){
    const fixture=cdnPaths[url];
    if(!fixture){queueMicrotask(()=>fail({errMsg:'Unknown fixture CDN URL'}));return;}
@@ -119,6 +152,29 @@ const wx={
 };
 for(const n of ['Show','Hide','TouchStart','TouchMove','TouchEnd','TouchCancel','WindowResize','Error','UnhandledRejection']){
 wx['on'+n]=fn=>{(handlers[n]||=[]).push(fn);};wx['off'+n]=()=>{};
+}
+if (foldScreen) {
+  wx.getDeviceInfo = () => ({platform:'android', system:'Android fixture'});
+  wx.getWindowInfo = () => ({
+    windowWidth:w, windowHeight:h, screenWidth:w, screenHeight:h, pixelRatio:foldScreen.pixelRatio,
+    safeArea:{left:0, right:w, top:20, bottom:h-16},
+  });
+  wx.getMenuButtonBoundingClientRect = () => ({left:w-93, top:24, right:w-7, bottom:56, width:86, height:32});
+  globalThis.fixtureResize = screen => {
+    foldScreen = screen;
+    w = screen.width;
+    h = screen.height;
+    marker.style.left = wx.getMenuButtonBoundingClientRect().left + 'px';
+    for (const fn of handlers.WindowResize) fn({size:{windowWidth:w, windowHeight:h}});
+  };
+  globalThis.fixtureDrop = async (start, end) => {
+    for (const [phase,point] of [['TouchStart',start],['TouchMove',end],['TouchEnd',end]]) {
+      const touch = {identifier:0, clientX:point.x, clientY:point.y};
+      for (const fn of handlers[phase])
+        fn({touches:phase==='TouchEnd'?[]:[touch], changedTouches:[touch], timeStamp:Date.now()});
+      await new Promise(nativeFrame);
+    }
+  };
 }
 const capsule = wx.getMenuButtonBoundingClientRect();
 const marker = document.createElement('div');
@@ -149,32 +205,171 @@ globalThis.dragProbe=(x,y,dx,dy,duration=10600)=>new Promise(resolve=>{
 globalThis.fixtureFiles=files;
 globalThis.fixtureLifecycle=name=>{for(const fn of handlers[name]||[])fn();};
 for(const k of ['crypto','performance','screen'])Object.defineProperty(globalThis,k,{value:undefined,writable:true,configurable:true});
-Object.defineProperty(globalThis,'navigator',{value:{platform:'iPhone'},writable:true,configurable:true});
+Object.defineProperty(globalThis,'navigator',{value:{platform:foldScreen?'Android':'iPhone'},writable:true,configurable:true});
 const wasm={instantiate:(n,i)=>WebAssembly.instantiate(files.get(n.endsWith('probe.wasm')?'runtime/probe.wasm':'engine.wasm'),i)};
 const loaded={};
 function load(n){if(loaded[n])return loaded[n].exports;const m=loaded[n]={exports:{}};new Function('require','module','exports','wx','GameGlobal','WXWebAssembly',modules[n])(q=>load(q.slice(2)),m,m.exports,wx,globalThis,wasm);return m.exports;}
 load('game');
+globalThis.WechatSmoke.qaImages=true;
+globalThis.WechatSmoke.qaShareHints=load('production-manifest').hints.shareEnabled;
 if(benchmark) globalThis.WechatSmoke.qaBench=benchmark;
-},{modules,w,h,saved,packFiles,subpackageNames:stationEntries.map(entry=>entry.subpackage),cdnPaths,benchmark:process.env.BENCH_STATIONS==='1'
+},{modules,w,h,foldScreen,saved,packFiles,subpackageNames:stationEntries.map(entry=>entry.subpackage),cdnPaths,benchmark:process.env.BENCH_STATIONS==='1'
   ? 'signal,chart,bridge,convoy' : process.env.BENCH_STATIONS || '' });
 };
-await launch();
-const wait=async(e,count=1,ms=60000)=>{const end=Date.now()+ms;while(Date.now()<end){if(events.some(e=>e.event.includes('boot_failed')||e.event==='qa_failed'))throw Error('boot failed');if(events.filter(x=>x.event===e).length>=count)return;await new Promise(r=>setTimeout(r,60));}throw Error('missing '+e);};
+// A returning player can have only a hidden-station checkpoint. Its unrecognised
+// record must survive the lobby scan without mounting the hidden board.
+const oldKey='/wx-files/packabunchas-godot/bridge-workshop.b01.cfg';
+const oldBytes=Array.from(Buffer.from('[bridge_voxel_1]\n\nattempt={"unknown": true}\n'));
+await launch(manifest.qa || quiet ? [] : [[oldKey,oldBytes]]);
+const refreshFoldReports = async () => {
+  // Quiet production builds retain the same host reports without logging them.
+  if (foldCheck && manifest.quietPreview)
+    events.splice(0, events.length, ...await page.evaluate(() => WechatSmoke.getReports()));
+};
+const wait=async(e,count=1,ms=60000)=>{
+  const end=Date.now()+ms;
+  while(Date.now()<end){
+    if(foldCheck) await refreshFoldReports();
+    if(events.some(e=>e.event.includes('boot_failed')||e.event==='qa_failed'))throw Error('boot failed');
+    if(events.filter(x=>x.event===e).length>=count)return;
+    await new Promise(r=>setTimeout(r,60));
+  }
+  throw Error('missing '+e+(foldCheck?' #'+count:''));
+};
+if (foldCheck) {
+  const {plateViewport,backingSize} = require(path.join(root,'startup-screen'));
+  const rows = name => events.filter(row => row.event === name);
+  const shot = name => page.screenshot({path:path.join(out,'fold-'+w+'-'+name+'.png'), scale:'css'});
+  const boardSample = async name => page.evaluate(async png => {
+    const bytes = Uint8Array.from(atob(png), c => c.charCodeAt(0));
+    const frame = await createImageBitmap(new Blob([bytes], {type:'image/png'}));
+    const ctx = new OffscreenCanvas(96,96).getContext('2d');
+    ctx.drawImage(frame, 0,0,96,96);
+    frame.close();
+    return Array.from(ctx.getImageData(0,0,96,96).data);
+  }, (await shot(name)).toString('base64'));
+  const checkPrompt = async name => {
+    // A released font atlas leaves solid gold rectangles in the exported game.
+    // Sample both lines, excluding the hinge and the fixture's capsule.
+    const pixels = await boardSample(name);
+    for (const [top,bottom,left,right] of [[56,62,30,66], [68,72,32,64]]) {
+      let ink = 0;
+      for (let y=top; y<bottom; y++) for (let x=left; x<right; x++)
+        ink += pixels[(y*96+x)*4] > 105 ? 1 : 0;
+      const coverage = ink / ((bottom-top)*(right-left));
+      assert(coverage > .025 && coverage < .75, 'Missing or solid prompt text: '+coverage);
+    }
+  };
+  const hasPackingSave = () => page.evaluate(() =>
+    fixtureFiles.has('/wx-files/packabunchas-godot/packing-v2.cfg'));
+  const tapAt = (x,y) => page.evaluate(([x,y]) => tap(x,y), [x,y]);
+  const windowInfo = async screen => {
+    const {info,canvas} = await page.evaluate(() => {
+      const canvas = document.querySelector('canvas');
+      return {info:JSON.parse(WechatSmoke.getWindowInfoJson()), canvas:[canvas.width,canvas.height]};
+    });
+    assert.deepEqual([info.windowWidth,info.windowHeight,info.pixelRatio], [screen.width,screen.height,screen.pixelRatio]);
+    assert.deepEqual([info.adjustedSafeArea.top,info.adjustedSafeArea.bottom], [64,screen.height-16]);
+    assert.deepEqual(canvas, backingSize(info));
+    return info;
+  };
+  const tapPacking = info => {
+    const [left,top,width] = plateViewport(info);
+    return tapAt(left+245*width/720, top+(176+850)*width/720);
+  };
+  const resize = async screen => {
+    const expected = rows('fold_prompt').length + 1;
+    await page.setViewportSize({width:screen.width,height:screen.height});
+    await page.evaluate(screen => fixtureResize(screen), screen);
+    await wait('fold_prompt', expected, 5000);
+    await page.waitForTimeout(500);
+    await refreshFoldReports();
+    const prompt = rows('fold_prompt').at(-1).payload;
+    assert.equal(prompt.visible, screen.width === 327, 'fold prompt after resize to '+screen.width);
+    return windowInfo(screen);
+  };
+
+  await wait('godot_scene_ready',1,30000);
+  await wait('home_motion_attached',1,20000);
+  await page.waitForTimeout(960);
+  await refreshFoldReports();
+  const open = w === 327 ? foldScreens[940] : foldScreen;
+  let info = await windowInfo(foldScreen);
+  if (w === 327) {
+    await checkPrompt('cold-prompt');
+    assert.equal(rows('fold_prompt').at(-1)?.payload.visible, true, '327 cold start must show fold prompt');
+    await tapPacking(info);
+    await page.waitForTimeout(900);
+    await refreshFoldReports();
+    assert.equal(rows('travel_cover_painted').length, 0, 'folded tap started travel');
+    assert.equal(rows('station_pack_mounted').length, 0, 'folded tap mounted a station');
+    info = await resize(open);
+  }
+  assert(!rows('fold_prompt').at(-1)?.payload.visible);
+  await shot('home');
+  await tapPacking(info);
+  await wait('travel_cover_painted',1,5000);
+  await page.waitForTimeout(130);
+  await shot('transition');
+  await wait('travel_target_painted',1,22000);
+  assert.equal(rows('travel_target_painted')[0].payload.destination, 'station:packing');
+  await page.waitForTimeout(630);
+  await shot('route');
+  await tapAt(open.width*.425, info.adjustedSafeArea.bottom-64*open.width/390);
+  await wait('travel_target_painted',2,16000);
+  assert.equal(rows('travel_target_painted')[1].payload.destination, 'level:1');
+  await page.waitForTimeout(1350);
+  const empty = await boardSample('board');
+  // Move the middle square from the pocket to the upper-right of the P01 grid.
+  const safe = info.adjustedSafeArea;
+  const from = {x:open.width/2, y:safe.top+safe.height*.76};
+  const to = {x:open.width/2+safe.height*.085, y:safe.top+safe.height*.36};
+  await page.evaluate(([from,to]) => fixtureDrop(from,to), [from,to]);
+  await page.waitForTimeout(950);
+  const played = await boardSample('placed');
+  assert.equal(await hasPackingSave(),false,'ordinary P01 drop must stay in memory');
+  await resize(foldScreens[327]);
+  await checkPrompt('board-prompt');
+  await resize(open);
+  const restored = await boardSample('restored');
+  assert.equal(await hasPackingSave(),false,'folding must not save a partial board');
+  // Compare with the actual effect of this move, allowing small rendering differences.
+  const distance = sample => played.reduce((sum,value,i) => sum+Math.abs(value-sample[i]),0);
+  const moveDelta = distance(empty), restoreDelta = distance(restored);
+  console.log('P01 fold check', {start:foldScreen, open, moveDelta, restoreDelta});
+  assert(moveDelta>10000 && restoreDelta<moveDelta*.15, 'restored board must still show the P01 move');
+  await refreshFoldReports();
+  assert.equal(rows('godot_scene_ready').length, 1);
+  assert.equal(rows('godot_wasm_instantiate_pass').length, 1);
+  assert.equal(rows('packing_scene_attach').length, 1);
+  assert.deepEqual(rows('station_playable').map(row => row.payload.station), ['packing']);
+  assert.deepEqual(rows('travel_target_painted').map(row => row.payload.destination), ['station:packing','level:1']);
+  assert.deepEqual(events.filter(row => /failed|error|rejection|timeout|engine_entropy_unavailable/.test(row.event)), []);
+  assert.deepEqual(errors, []);
+  return;
+}
 if(quiet){
   await page.waitForFunction(()=>globalThis.WechatSmoke?.isSceneReady());
   assert.equal(await page.evaluate(()=>globalThis.fixtureDebug),false);
+  await page.waitForFunction(()=>WechatSmoke.getReports().some(row=>row.event==='onboarding_p01_playable' && row.payload.saved));
+  assert(await page.evaluate(()=>WechatSmoke.isStationMounted('packing-board')));
+  await launch([[oldKey,oldBytes]]);
+  await page.waitForFunction(()=>globalThis.WechatSmoke?.getReports().some(row=>row.event==='home_motion_attached'));
+  await page.waitForTimeout(960);
   await page.evaluate(([w,h])=>tap(w*.32,h*.625),[w,h]);
   await page.waitForFunction(()=>globalThis.WechatSmoke.isStationMounted('packing'));
   await page.waitForFunction(()=>globalThis.WechatSmoke.getReports().some(row=>row.event==='travel_target_painted'));
   await page.waitForTimeout(550);
   await page.screenshot({path:path.join(out,'quiet-packing-route-'+w+'.png')});
+  assert.deepEqual(await page.evaluate(key=>Array.from(new Uint8Array(fixtureFiles.get(key))),oldKey),oldBytes);
+  assert(!await page.evaluate(()=>WechatSmoke.isStationMounted('bridge')));
   assert(!await page.evaluate(()=>globalThis.WechatSmoke.getReports().some(row=>row.event==='perf_window')));
   assert.equal(events.length,0);
   assert.deepEqual(errors, []);
   return;
 }
 await wait('godot_scene_ready');
-await page.evaluate(()=>tap(210,330));
+await page.evaluate(w=>w===744?tap(372,560):tap(210,330),w);
 await page.screenshot({path:path.join(out,'home-'+w+'.png')});
 await wait('home_motion_attached');
 const motion=events.find(row=>row.event==='home_motion_attached').payload;
@@ -208,6 +403,7 @@ assert(!events.some(row=>row.event==='save_sync_failed'));
 }
 else if(process.env.QA==='1'){
 await wait('qa_complete',1,240000);
+assert.equal(events.filter(row=>row.event==='qa_share_claimed').length,Number(manifest.hints.shareEnabled));
 assert((await Promise.all(dragTasks)).every(error => error === null), "drag driver failed");
 await Promise.all(captures);
 assert.deepEqual(events.filter(row=>row.event==='qa_station_pass').map(row=>row.payload.station),['bridge','convoy','chart','signal','packing']);
@@ -216,6 +412,20 @@ for(const [station,level,reason] of [['chart','J01','cancelled'],['signal','S06'
     row.payload.reason===reason&&row.payload.peakIntervalCpuMs!=null)?.payload;
   assert(drag&&drag.name==='drag'&&drag.peakIntervalCpuMs+drag.peakIntervalWaitMs===drag.maxActiveFrameIntervalMs,
     station+' drag must separate callback time from the remainder of its longest interval');
+}
+const chartDrags=events.filter(row=>row.event==='chart_interaction_perf'&&row.payload.level==='J01')
+  .map(row=>row.payload);
+for(const [selection,result] of [['same','outside'],['switch','outside'],['same','valid']]){
+  const drag=chartDrags.find(row=>row.lift?.selection===selection&&row.release?.result===result);
+  assert(drag?.release.saveOk, 'missing chart drag '+selection+' '+result);
+  for(const cost of [drag.liftFrameMs,drag.moveMaxFrameMs,drag.releaseFrameMs,drag.lift.selectMs,
+    drag.lift.setupMs,drag.lift.refreshMs,drag.lift.trayBakes,drag.release.resolveMs,drag.release.endTrayMs,
+    drag.release.progressMs,drag.release.feedbackMs,drag.release.refreshMs,drag.release.trayBakes]){
+    assert(Number.isFinite(cost)&&cost>=0, 'missing timing or cache counter for '+selection+' '+result);
+  }
+  const next=events.filter(row=>row.event==='chart_after_release'&&row.payload.dragId===drag.dragId);
+  assert.equal(next.length,1,'expected one following frame for '+selection+' '+result);
+  assert(next[0].payload.frameMs>=0&&next[0].payload.waitMs>=0);
 }
 assert(!events.some(row=>row.event==='signal_interaction_perf'&&row.payload.level==='S02'),
   'Paging the tray must not start a card drag sample');
@@ -296,7 +506,17 @@ const saved=await page.evaluate(()=>[...fixtureFiles].filter(([key])=>key.starts
 const beforeRestore=events.filter(row=>row.event==='home_journey_scan').length;
 await launch(saved);
 await wait('qa_restored');
-await wait('qa_chart_replay_saved');
+await wait('qa_chart_replay_checked');
+await Promise.all(captures);
+assert.deepEqual(await page.evaluate(()=>fixtureImages.map(i=>[i.width,i.height])),[[512,768]]);
+const jpg=await page.evaluate(()=>new Promise(resolve=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(reader.result.split(',')[1]);
+  reader.readAsDataURL(new Blob([fixtureImages[0].data]));
+}));
+writeFileSync(path.join(out,'chart-share-'+w+'.jpg'),Buffer.from(jpg,'base64'));
+assert.deepEqual(events.filter(row=>row.event==='chart_image_result').map(e=>[e.payload.action,e.payload.status]),[['share','opened']]);
+assert.equal(events.filter(row=>row.event==='hint_channel_result').length,Number(manifest.hints.shareEnabled));
 const detail=events.filter(row=>row.event==='chart_detail_painted'&&row.payload.level==='J01'&&row.payload.source==='album');
 assert.equal(detail.length,1,'Only the preview still visible after drawing may report');
 assert(typeof detail[0].payload.cached==='boolean'&&
@@ -305,11 +525,12 @@ assert(typeof detail[0].payload.cached==='boolean'&&
 const replayStart=events.findIndex(row=>row.event==='qa_chart_replay_start');
 assert(replayStart>=0);
 assert.equal(events.slice(replayStart).filter(row=>row.event==='save_file_committed' &&
-  row.payload.path==='star-chart-puzzle/j01.cfg').length,0,'ordinary replay edits must use the merge queue');
-const replayFile=await page.evaluate(()=>new TextDecoder().decode(
-  fixtureFiles.get('/wx-files/packabunchas-godot/star-chart-puzzle/j01.cfg')));
-const revision=events.find(row=>row.event==='qa_chart_replay_saved').payload.revision;
-assert(replayFile.includes('"revision": '+revision+','),'flush must persist the latest replay edit');
+  row.payload.path==='star-chart-puzzle/j01.cfg').length,0,'ordinary replay edits must not write');
+assert.equal(events[replayStart].payload.revision,
+  events.find(row=>row.event==='qa_chart_replay_checked').payload.revision);
+const chartKey='/wx-files/packabunchas-godot/star-chart-puzzle/j01.cfg';
+const replayBytes=await page.evaluate(key=>Array.from(new Uint8Array(fixtureFiles.get(key))),chartKey);
+assert.deepEqual(replayBytes, new Map(saved).get(chartKey),'a flush must leave the original painting receipt unchanged');
 const scans=events.filter(row=>row.event==='home_journey_scan').slice(beforeRestore).map(row=>row.payload);
 assert.deepEqual([...new Set(scans.map(scan=>scan.station))].sort(),['bridge','chart','convoy','packing','signal']);
 assert(scans.every(scan=>scan.beginMs>=0 && scan.beginMs<=scan.maxSliceMs &&

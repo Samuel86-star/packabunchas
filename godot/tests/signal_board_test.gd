@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Boot := preload("res://app/boot.tscn")
+const AudioTest := preload("res://tests/audio_test_support.gd")
 const SignalAttempt := preload("res://scenes/star-letter-weaving/signal_attempt.gd")
 const SignalBoard := preload("res://scenes/star-letter-weaving/signal_board.tscn")
 const HomeInput := preload("res://tests/home_interaction_test.gd")
@@ -42,6 +43,8 @@ func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	await _verify_coalesced_drag()
 	await _verify_repeat_layout()
+	await _verify_fold_layout()
+	await _verify_tablet_paper()
 	if "--coalesce-only" in args:
 		for failure in failures:
 			print("FAIL: ", failure)
@@ -143,7 +146,7 @@ func _verify_coalesced_drag() -> void:
 	check(board.tray_slots[id].size.x != initial_width and state.catalog_checks == 0,
 		"A rotating tray card updates its width without revalidating the lamp")
 	board._process(0.2)
-	check(board.turn_hit.has_area() and state.catalog_checks == 1, "Turning restores the hit target and checks the lamp once")
+	check(board.turn_hit == Rect2() and state.catalog_checks == 1, "S01 turning restores no hit target and checks the lamp once")
 	state.level["fixture_only"] = true
 	board._update_lamp()
 	check(board._gesture_state().is_empty(), "A modified fixture with the same level ID never enables the real lamp")
@@ -195,19 +198,130 @@ func _verify_repeat_layout() -> void:
 	board._gesture_feedback("稍后再点提示")
 	board._refresh()
 	check(header_key != board._header_cache_key, "A different short message invalidates the header even with the same controls")
-	board._show_status("请重试")
-	await create_timer(.45).timeout
-	board._show_status("请重试")
-	await create_timer(.45).timeout
-	check(board._status_copy == "请重试", "Repeated status lasts through the first message's old expiry")
-	await create_timer(.45).timeout
-	check(board._status_copy.is_empty(), "Repeated status expires from its own start time")
-	board._show_status("请重试")
+	board._dismiss_hint()
+	board._onboarding.show_isolated(board, "A")
+	board._process(.45)
+	board._onboarding.show_isolated(board, "A")
+	board._process(.45)
+	check(board._onboarding.cause.get("kind", "") == "isolated" and board._onboarding.cause.left > 1.0,
+		"A new causal bubble replaces the old expiry clock")
+	board._process(1.4)
+	check(board._onboarding.cause.is_empty(), "The replacement causal bubble expires from its own start time (cause=%s, hint=%s, processing=%s)" % [board._onboarding.cause, board._hint_note_visible(), board.is_processing()])
+	board._onboarding.show_isolated(board, "A")
 	board.begin(state)
-	check(board._status_copy.is_empty() and board._status_timer.is_stopped(), "Reopening cancels the old status")
-	board._show_status("请重试")
+	check(board._onboarding.cause.is_empty(), "Reopening cancels the old causal bubble")
 	DirAccess.remove_absolute(state._path)
 	DirAccess.remove_absolute(state._path + ".tmp")
+	view.queue_free()
+	await process_frame
+
+
+func _verify_fold_layout() -> void:
+	var view := SubViewport.new()
+	root.add_child(view)
+	var board := SignalBoard.instantiate() as Control
+	view.add_child(board)
+	var state := SignalAttempt.new("", SignalAttempt.levels()[0])
+	board.begin(state)
+	board.set_active(true)
+	board.set_reduced_motion(true)
+	var initial := state.state.duplicate(true)
+	for extent: Vector2i in [Vector2i(460, 672), Vector2i(717, 781), Vector2i(327, 327), Vector2i(940, 665)]:
+		dimensions = extent
+		view.size = extent
+		var safe := Rect2(0, 64, extent.x, extent.y - 80)
+		board.set_native_capsule(Rect2(extent.x - 93, 24, 86, 32))
+		board.fit(safe)
+		check(board._pointer == -2 and not board._drop_update_pending, "A resize cancels an unfinished drag")
+		var layer: Transform2D = board._layer.get_global_transform()
+		var sheet: Rect2 = layer * board.paper
+		check((layer * board._board_bounds).is_equal_approx(Rect2(Vector2.ZERO, extent)),
+			"Desk fills the window behind the centered paper")
+		check(board._title.end.y < board.paper.position.y and board.paper.end.y < board.tray.position.y
+				and board.tray.end.y < board.footer.position.y and safe.encloses(layer * board.footer)
+				and is_equal_approx(sheet.get_center().x, safe.get_center().x) and board._letter_rect().has_area(),
+			"Refitting keeps title, playable paper, tray, letter and footer separated")
+		if extent.x == 327:
+			continue # The host blocks play while folded.
+		check(sheet.size.y >= 180 and board._targets.Read.get_global_rect().size.y >= 44,
+			"Paper remains usable above full-size controls")
+		var slot: Rect2 = board.tray_slots.E
+		check(board._paper_window.get_rect().encloses(board.paper_rect("C")), "S01 observation keeps C visible without answer framing")
+		for id in state.state.poses:
+			check(board._paper_window.get_rect().encloses(board.paper_rect(id)), "Initial card %s is visible at %s" % [id, extent])
+		check(board._logical(layer * slot.get_center()).is_equal_approx(slot.get_center()), "Tray touch follows the column")
+		if extent.x == 460:
+			board._press_pointer(slot.get_center(), 0)
+			board._move_pointer(slot.get_center() - Vector2(0, 15))
+			board.fit(safe)
+			check(board._gesture == &"drag", "An unchanged fit keeps the active drag")
+		if extent.x == 717:
+			board._press_pointer(slot.get_center(), 0)
+			var second := InputEventScreenTouch.new()
+			second.pressed = true
+			second.index = 1
+			board._input(second)
+			check(board._extra_touches.size() == 2, "Both touches blocked until released")
+			board.set_active(false)
+			second.pressed = false
+			board._input(second)
+			board.set_active(true)
+			_touch_event(view, layer * slot.get_center(), true)
+			check(board._pointer == 0, "One finger can grab a card after folding with two fingers down")
+			board._cancel_gesture()
+			_touch_event(view, layer * slot.get_center(), false)
+	check(state.state == initial, "Reflow does not edit cards or persist the teaching camera")
+	view.queue_free()
+	await process_frame
+
+
+func _verify_tablet_paper() -> void:
+	var view := SubViewport.new()
+	root.add_child(view)
+	var board := SignalBoard.instantiate() as Control
+	view.add_child(board)
+	var session: SignalAttempt = SignalAttempt.open("", 2)
+	var initial := session.state.duplicate(true)
+	board.begin(session)
+	board.set_active(true)
+	board.set_reduced_motion(true)
+	for extent: Vector2i in [Vector2i(744, 1133), Vector2i(390, 844), Vector2i(320, 568), Vector2i(744, 1133)]:
+		dimensions = extent
+		view.size = extent
+		var tablet := extent.x == 744
+		var safe := Rect2(0, 100, 744, 1009) if tablet else Rect2(0, 64, extent.x, extent.y - 80)
+		var capsule := Rect2(extent.x - 112, 49 if tablet else 24, 86, 32)
+		board.set_native_capsule(capsule)
+		board.fit(safe)
+		var layer: Transform2D = board._layer.get_global_transform()
+		var pane: Rect2 = board._paper_window.get_rect()
+		for id in ["A", "C", "D"]:
+			check(pane.encloses(board.paper_rect(id)), "S02 opens with the full %s card on paper" % id)
+		check(session.state == initial and board._camera == Vector2.ZERO, "Reflow preserves the saved camera and card state")
+		if not tablet:
+			check(board._title.position.y == (47 if extent.x == 320 else 64), "Phones retain the original title margin")
+			continue
+		_check_tray_caption(board)
+		check((layer * pane).size.y >= 379 and board._cell() == 16.0
+			and board.tray.size == Vector2(280, 106) and board._tray_content.size.y == 59
+			and board.footer.size == Vector2(280, 54)
+			and is_equal_approx(board._board_bounds.end.y - board.footer.end.y, 36.0)
+			and is_equal_approx(board.footer.position.y - board.tray.end.y, 6.0),
+			"Tablet gains playable paper without shrinking the cards or moving the controls")
+		for message in ["还差 4 张", "还有 2 组没接通"]:
+			var notice: Rect2 = board._diagnostic_rect(message)
+			check(pane.encloses(notice) and not board._has_card_at(notice),
+				"S02 feedback uses free space beside the first card: " + message)
+		check(safe.encloses(layer * board._title) and not capsule.intersects(layer * board._title)
+			and board._title.position.y >= board._menu.get_rect().end.y
+			and board._title.position.y >= board._locate.get_rect().end.y
+			and not board._locate.get_rect().intersects(board._menu.get_rect()),
+			"Navigation and the diagnostic action stay above the raised banner")
+		var close: Rect2 = board._targets.CloseHint.get_rect()
+		check(board._help.encloses(close) and board._title.has_point(close.get_center())
+			and close.end.y <= board.paper.position.y, "The help dismissal follows the title and clears the play area")
+		check(board._letter_rect().end.y < board._letter_action_rect().position.y
+			and safe.encloses(layer * board._letter_action_rect()), "The expanded letter keeps Continue in reach")
 	view.queue_free()
 	await process_frame
 
@@ -236,11 +350,24 @@ func _verify() -> void:
 	boot.signal_save_path = save
 	boot.preferences_path = save + ".preferences"
 	view.add_child(boot)
-	var deadline := Time.get_ticks_msec() + 12000
+	var started := Time.get_ticks_msec()
+	var deadline := started + 12000
 	while boot.phase_name() != "home" and Time.get_ticks_msec() < deadline:
+		if boot.phase_name() == "failed" and boot._in_flight.is_empty():
+			break
 		_focus_synthetic_input()
 		await process_frame
-	check(boot.phase_name() == "home", "Cold boot reaches Home")
+		# Match chart_board_test: fixed frames can outrun threaded resource loads.
+		if not boot._in_flight.is_empty():
+			var ahead := roundi(boot._elapsed * 1000.0) - (Time.get_ticks_msec() - started)
+			if ahead > 0:
+				OS.delay_msec(ahead)
+	if boot.phase_name() != "home":
+		check(false, "Cold boot reaches Home (phase=%s, pending=%s)" % [boot.phase_name(), boot._in_flight.keys()])
+		_test_boot = null
+		view.queue_free()
+		await process_frame
+		return
 	boot.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
 	await process_frame
 	var home := boot.get_node("Stage/Home") as Control
@@ -259,6 +386,7 @@ func _verify() -> void:
 	boot.free()
 	await _verify_sound(view)
 	await _verify_s06_auto_read(view)
+	await _verify_s01_auto_read_resilience(view)
 	view.queue_free()
 	await create_timer(0.15).timeout
 	DirAccess.remove_absolute(save)
@@ -282,7 +410,7 @@ func _verify_sound(view: SubViewport) -> void:
 	_button(view, board, "Undo")
 	check(clicks.is_empty(), "Disabled empty undo is silent")
 	board._dismiss_hint()
-	check(clicks.size() == 1, "Tutorial dismiss clicks once")
+	check(clicks.is_empty() and not board._targets.CloseHint.visible, "No legacy tutorial dismissal or close button remains")
 	clicks.clear()
 	var hint: Button = board._targets.Hint
 	HomeInput.mouse(view, hint.get_global_rect().get_center(), true)
@@ -311,21 +439,11 @@ func _verify_sound(view: SubViewport) -> void:
 	_touch(view, card)
 	check(clicks.size() == 1, "Selecting a new paper card clicks; repeating the selection is silent")
 	clicks.clear()
-	var turn_edge := Vector2(board.turn_hit.end.x, board.turn_hit.get_center().y)
-	_touch_event(view, _screen(board, turn_edge - Vector2(1, 0)), true)
-	_touch_event(view, _screen(board, turn_edge + Vector2(1, 0)), false)
-	check(clicks.is_empty() and board.attempt.state.turns.A == 0,
-		"Releasing just outside the turn target neither rotates nor clicks")
-	var turn := _screen(board, board.turn_tab.get_center())
-	_touch_event(view, turn, true)
-	var canceled := InputEventScreenTouch.new()
-	canceled.position = turn
-	canceled.canceled = true
-	view.push_input(canceled, true)
-	check(clicks.is_empty() and board.attempt.state.turns.A == 0, "Canceled turn is silent and does not rotate")
-	_touch(view, turn)
+	check(board.turn_hit == Rect2() and board.turn_tab == Rect2(), "S01 sound probe has no rotation hot zone")
+	board._rotate()
+	board._refresh()
 	_button(view, board, "Undo")
-	check(clicks.size() == 2, "Successful turn and undo each click once")
+	check(clicks.size() == 2, "Successful underlying turn and undo each click once")
 	clicks.clear()
 	_button(view, board, "Read")
 	check(clicks.size() == 1 and cues.is_empty(), "Failed manual reading uses one generic click")
@@ -398,6 +516,18 @@ func _verify_sound(view: SubViewport) -> void:
 	await process_frame
 
 
+func _verify_location(view: SubViewport, board: Control, label: String) -> void:
+	var poses: Dictionary = board.attempt.state.poses.duplicate(true)
+	_button(view, board, "Read")
+	check(board._locate.visible and board._locate.accessibility_name == label, "Diagnosis identifies " + label)
+	var notice: Rect2 = board._diagnostic_rect(board._diagnostic.message)
+	check(board.paper.encloses(notice) and not board._has_card_at(notice), "Diagnosis leaves the cards visible: " + label)
+	var target: Dictionary = poses[board._report.groups.back().front()] if label == "看分组" else board._diagnostic.contacts[0].a
+	_button(view, board, "Locate")
+	var focus: Vector2 = board._origin() + board._pose_point(target) * board._cell()
+	check(board.paper.has_point(focus) and board.attempt.state.poses == poses, "Locate reveals the diagnosed area without moving cards")
+
+
 func _verify_s06_auto_read(view: SubViewport) -> void:
 	var board := SignalBoard.instantiate() as Control
 	view.add_child(board)
@@ -405,6 +535,7 @@ func _verify_s06_auto_read(view: SubViewport) -> void:
 	board.size = view.size
 	var clicks: Array[bool] = []
 	board.ui_click_requested.connect(func(): clicks.append(true))
+	var playing: Array[WeakRef] = []
 	for finish_by_turning in [false, true]:
 		var a = SignalAttempt.open("", 6)
 		var actions: Array = a.level.hintActions
@@ -422,6 +553,8 @@ func _verify_s06_auto_read(view: SubViewport) -> void:
 		await process_frame
 		if finish_by_turning:
 			check(not a.inspect().ok, "Seven with mismatched G cannot read automatically")
+			check(board._tray_label_text() == "7 张已齐 · 看看接缝" and board._tray_caption() == "点译读，看看接缝", "Bad seams call for inspection instead of an eighth card")
+			_verify_location(view, board, "看接缝")
 			_touch(view, _screen(board, board.paper_rect("G").get_center()))
 			_touch(view, _screen(board, board.turn_tab.get_center()))
 		else:
@@ -445,8 +578,122 @@ func _verify_s06_auto_read(view: SubViewport) -> void:
 				await board.get_node("FeedbackMotion").animation_finished
 			check(board._reading == &"letter", "S06 opens the letter without pressing Read or Skip")
 			if not finish_by_turning:
+				# The reduced-motion case stops the first ceremony's players.
+				playing = AudioTest.playbacks(board)
 				await _shot(view, "s06-auto-letter")
+	check(await AudioTest.free_and_wait(board, playing), "Mixer releases the S06 reading cues")
+
+
+func _verify_s01_auto_read_resilience(view: SubViewport) -> void:
+	var board := SignalBoard.instantiate() as Control
+	view.add_child(board)
+	board.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	board.size = view.size
+	board.set_reduced_motion(true)
+	for mode in ["pan", "bounced_eighth"]:
+		var a = SignalAttempt.open("", 1)
+		var actions: Array = a.level.hintActions
+		for step in actions.slice(0, actions.size() - 1):
+			check(a.act(a._native_action(step)), "S01 setup follows authored steps")
+		board.begin(a)
+		board.fit(Rect2(Vector2.ZERO, view.size))
+		board.set_active(true)
+		await process_frame
+		_place(view, board, actions[-1], false)
+		check(a.inspect().ok and not a.letter_pending, "S01 7th card completes the connected chain")
+		await create_timer(0.12).timeout
+		if mode == "pan":
+			var start := _screen(board, board.paper.end - Vector2(18, 36))
+			_gesture(view, start, start - Vector2(0, 48))
+		else:
+			var card_a := _screen(board, board.tray_slots.A.get_center())
+			var occupied := _screen(board, board.paper_rect("C").get_center())
+			_gesture(view, card_a, occupied)
+		check(a.inspect().ok and not a.letter_pending, "S01 %s leaves the 7/7 board valid" % mode)
+		check(float(board.get("_auto_read_elapsed")) >= 0.0,
+			"S01 %s pauses rather than permanently cancelling auto-read" % mode)
+		await _await_letter_commit(board)
+		check(a.letter_pending and a.cleared and board._reading == &"letter",
+			"S01 auto-reads after %s settles" % mode)
+		check(board._header_subtitle() == "七张已连成，译读完成", "An open letter no longer asks to be opened")
+	# Explicit Hint cancellation keeps auto-read off, stays 0 Hz idle, and lights the Read ready rim.
+	var cancelled = SignalAttempt.open("/tmp/signal-ready-%d-%d" % [OS.get_process_id(), view.size.x], 1)
+	for step in cancelled.level.hintActions.slice(0, cancelled.level.hintActions.size() - 1):
+		cancelled.act(cancelled._native_action(step))
+	board.begin(cancelled)
+	board.fit(Rect2(Vector2.ZERO, view.size))
+	board.set_active(true)
+	await process_frame
+	_place(view, board, cancelled.level.hintActions[-1], false)
+	check(cancelled.inspect().ok, "S01 valid 7/7 ready before Hint cancel")
+	check(board._tray_caption() == "剩下两张不用接" and board._header_subtitle() == "七张已连成，正在译读",
+		"The solved tray stops inviting an eighth card immediately")
+	var ledger: Dictionary = cancelled.gesture.duplicate(true)
+	_button(view, board, "Hint")
+	check(board._hint_note_visible() and board._gesture_copy == "七张已连成，点译读开信"
+		and board._targets.Hint.accessibility_description == board._gesture_copy
+		and not board._gesture_paint.visible and board._gesture_suspects.is_empty(),
+		"Hint on a solved board offers opening the letter without suggesting more moves")
+	check(cancelled.gesture == ledger and not cancelled.assisted and cancelled.gesture_preflight_count == 0
+		and not FileAccess.file_exists(cancelled._path), "Solved Hint bypasses authorization and save writes")
+	_button(view, board, "CloseHint")
+	await create_timer(0.55).timeout
+	check(not cancelled.cleared and float(board.get("_auto_read_elapsed")) < 0.0,
+		"Explicit Hint cancellation still prevents auto-read")
+	check(not board.wechat_has_motion(), "Cancelled 7/7 ready rim stays 0 Hz idle")
+	var footer_key: Array = board.get("_footer_cache_key")
+	check(footer_key.size() > 10 and footer_key[10] == true,
+		"Cancelled 7/7 board bakes the steady ready glow on Read")
+	check(board._tray_label_text() == "已接满 7 张" and board._header_subtitle() == "七张已连成，点译读开信"
+		and is_equal_approx(board._tray_card_tint().a, 0.45),
+		"Solved 7/7 board shows clear closure copy and dims spare tray cards")
+	# Disconnected 7/7 warns to inspect seams and softens spare cards; 8/7 warns to return excess.
+	cancelled.act({"type": "place", "id": "A", "x": 5, "y": 1})
+	board._update_after_move("A")
+	check(board._tray_label_text() == "多放 1 张 · 拖回" and board._tray_caption() == "把多放的卡拖回这里"
+		and is_equal_approx(board._tray_card_tint().a, 0.70),
+		"Eight cards on paper prompt returning the excess card")
+	cancelled.undo()
+	cancelled.act({"type": "place", "id": "G", "x": 5, "y": 1})
+	board._update_after_move("G")
+	board._refresh()
+	check(board._tray_label_text() == "7 张已齐 · 还没连成一组" and board._tray_caption() == "把七张连成一组"
+		and is_equal_approx(board._tray_card_tint().a, 0.70),
+		"Disconnected seven cards ask for one group without blaming the seams")
+	var text_width: float = board._art.ink_width(board._tray_label_text(), 10 if board._compact else 14,
+		board._art.text_raster(board._base), true)
+	check(text_width <= board._tray_label.size.x - 24 and board._tray_label.size.x < board.tray.size.x,
+		"Group feedback fits between both studs without reducing the standard type size")
+	_verify_location(view, board, "看分组")
+	_button(view, board, "Undo")
+	_button(view, board, "Hint")
+	_button(view, board, "Read")
+	check(cancelled.cleared and cancelled.letter_pending and cancelled.first_clear_assistance == "independent"
+		and board._header_subtitle() == "七张已连成，译读完成",
+		"Undo restores the solved state and Read opens the letter directly from the free reminder")
+	# S02 invites selection, relays to the real knob and retires on the first rotation.
+	var s02 = SignalAttempt.open("", 2)
+	board.begin(s02)
+	board.fit(Rect2(Vector2.ZERO, view.size))
+	board.set_active(true)
+	board._process(0.62)
+	check(board._onboarding.stage == 1 and board.selected.is_empty() and not board._gesture_paint.visible
+		and not s02.assisted and s02.gesture.total_used == 0,
+		"S02 invites selection without preselecting F or using a lantern ghost")
+	check(board._tray_label_text() == "待选 · 再接 4 张", "S02 tray plaque counts needed cards")
+	_touch(view, _screen(board, board.tray_slots.F.get_center()))
+	check(board._onboarding.copy == "点旋钮顺转 90°，换边比比图案" and board.selected == "F",
+		"S02 coaching relays to the player's actual knob")
+	_touch(view, _screen(board, board.turn_tab.get_center()))
+	check(s02.state.turns.F == 1 and board._onboarding.done and s02.tutorial_step == 0
+		and not board._gesture_paint.visible and not s02.assisted,
+		"S02 first rotation retires proactive coaching without legacy writes or assistance")
+	# Budget timeout feedback stays calm and highlights no cards.
+	board._handle_gesture({"state": "blocked", "reason": "budget"})
+	check(board._gesture_copy == "稍后再点提示看这步" and board._gesture_suspects.is_empty()
+		and board._gesture_conflicts.is_empty(), "Budget timeout never shows false off-route suspects")
 	board.free()
+	await process_frame
 
 
 func _tray_span(board: Control) -> Rect2:
@@ -542,17 +789,18 @@ func _verify_tray_follow(view: SubViewport, board: Control) -> void:
 
 func _check_tray_caption(board: Control) -> void:
 	var caption: String = board._tray_caption()
-	check(caption == ("- 向上拖卡，横滑翻页 -" if board.page_count > 1 else "- 向上拖卡 -"),
-		"Available candidates always retain the exact single/multiple-page caption")
+	var base := "向上拖卡，对齐两格图案" if board.attempt.level.id == "signal:01" else "轻点选卡转向，向上拖卡"
+	check(caption == base + ("，横滑翻页" if board.page_count > 1 else ""),
+		"Before seven cards the caption matches the signed level-specific drag and paging copy")
 	var font: Font = board._art.FONT
-	var pixels := 24
+	var pixels := 18 if board._compact else 22
 	var ink: Rect2 = board._art.CanvasText.ink_bounds(font, caption, pixels)
 	var advance: float = font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x
 	ink.position += Vector2(-advance * 0.5, (font.get_ascent(pixels) - font.get_descent(pixels)) * 0.5)
 	ink = Rect2(ink.position / 2.0, ink.size / 2.0)
-	ink.position += Vector2(board.tray.get_center().x, board.tray.position.y + (96 if board._compact else 126))
+	ink.position += Vector2(board.tray.get_center().x, board.tray.end.y - (12 if board._compact else 14))
 	var content_paper: Rect2 = board.tray.grow(-3.9)
-	check(content_paper.encloses(ink), "Caption ink and both short hyphens remain on the light paper")
+	check(content_paper.encloses(ink.grow_individual(19, 0, 19, 0)), "Caption and both drawn rules fit the light paper")
 	for slot: Rect2 in board.tray_slots.values():
 		check(slot.end.y + 4 <= ink.position.y, "Caption clears the complete card and upright letter")
 	if board.page_count == 1:
@@ -570,10 +818,9 @@ func _check_tray_caption(board: Control) -> void:
 
 
 func _verify_board(view: SubViewport, boot: Control, route: Control, board: Control, save: String) -> void:
-	if board._tutorial_target():
-		var step: Dictionary = board._tutorial_action()
-		var target := Rect2(board._origin() + board._pose_point(step) * board._cell(), Vector2(2, 3) * board._cell())
-		check(board._paper_window.get_rect().grow(-5).encloses(target), "First teaching reveals the complete E destination without shrinking the grid")
+	if board._onboarding.eligible:
+		check(board._paper_window.get_rect().encloses(board.paper_rect("C")) and not board._gesture_paint.visible,
+			"S01 observation keeps C visible and never shows an E paper ghost")
 	await _shot(view, "entry")
 	check(board.tray_slots.keys() == (["A", "D", "E", "F"] if dimensions.x == 320 else ["A", "D", "E", "F", "G"]),
 		"First page shows the authored tray capacity")
@@ -588,17 +835,17 @@ func _verify_board(view: SubViewport, boot: Control, route: Control, board: Cont
 	var title_bounds: Rect2 = board.get("_title")
 	check(letter_bounds.position.y >= title_bounds.end.y + 4,
 		"The entire letter clears the 7/7 task banner")
-	check(dimensions.x == 430 or (board.paper == (Rect2(20, 99, 280, 252) if small else Rect2(12, 141, 366, 441))
-		and board.tray == (Rect2(20, 357, 280, 115) if small else Rect2(12, 588, 366, 143))
+	check(dimensions.x == 430 or (board.paper == (Rect2(20, 99, 280, 261) if small else Rect2(12, 141, 366, 446))
+		and board.tray == (Rect2(20, 366, 280, 106) if small else Rect2(12, 593, 366, 138))
 		and board.footer == (Rect2(20, 478, 280, 54) if small else Rect2(12, 739, 366, 64))),
 		"The approved tray caption has its own paper space without reducing the card or tool sizes")
 	var close_button: Button = board.get("_targets").CloseHint
 	_focus_synthetic_input()
-	check(board._tutorial_target() and not close_button.visible and not board.attempt.assisted,
-		"First-time guidance is visual, uncharged and has no text drawer")
+	check(board._onboarding.eligible and not close_button.visible and not board.attempt.assisted,
+		"First-time coaching is visual, uncharged and has no text drawer")
 	board._dismiss_hint()
-	check(not board._tutorial_target() and not close_button.visible and board.attempt.state.poses.size() == 4,
-		"Dismissing guidance changes only the help state")
+	check(board._onboarding.eligible and not close_button.visible and board.attempt.state.poses.size() == 4
+		and board.attempt.tutorial_step == 0, "No legacy tutorial dismissal mutates the new session")
 	_check_tray_caption(board)
 	await _shot(view, "normal")
 	await _check_ambient(view, board)
@@ -608,15 +855,12 @@ func _verify_board(view: SubViewport, boot: Control, route: Control, board: Cont
 			continue
 		_touch(view, _screen(board, board.tray_slots[id].get_center()))
 		await create_timer(0.15).timeout
-		check(board.selected == id and board.turn_hit.size == Vector2(44, 44)
-			and board.turn_hit.encloses(board.turn_tab)
-			and not board.turn_hit.intersects(board.get("_tray_label"))
-			and (board.page_count == 1 or not board.turn_hit.intersects(board.get("_page_dots"))),
-			"%s turn target stays within its own column and clears the tray header" % id)
+		check(board.selected == id and board.turn_hit == Rect2() and board.turn_tab == Rect2(),
+			"S01 hides %s's tray knob and hit target while retaining selection" % id)
 		_check_tray_caption(board)
 		await _shot(view, "selected-" + id)
-		_touch(view, _screen(board, board.turn_tab.get_center()))
-		check(board.attempt.state.turns[id] == 1, "Touch rotates %s exactly once" % id)
+		board._rotate()
+		check(board.attempt.state.turns[id] == 1, "S01 underlying rotation remains legal for %s" % id)
 		await create_timer(0.2).timeout
 		_button(view, board, "Undo")
 		check(board.attempt.state.turns[id] == 0, "Undo restores orientation")
@@ -631,23 +875,28 @@ func _verify_board(view: SubViewport, boot: Control, route: Control, board: Cont
 	_place(view, board, witness[0], true)
 	check(board.get("_reading") == &"" and board.attempt.state.poses.has("E")
 		and board.attempt.state.turns.E == 0, "High drag supersedes the turn tap and interrupts a flip")
-	check(board.selected == "E" and board.turn_hit.size == Vector2(44, 44)
-		and board.turn_hit.has_point(board.turn_tab.get_center()), "The paper card retains a separate turn target")
+	check(board.selected == "E" and board.turn_hit == Rect2() and board.turn_tab == Rect2(),
+		"S01 paper selection also has no rotation knob or hit target")
 	if not destination.is_empty():
 		await create_timer(0.15).timeout
 		await _shot(view, "paper-selected-E")
+	var live: Dictionary = board.attempt.state.duplicate(true)
 	boot.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
 	check(not (board.get_node("AmbientMotion") as AnimationPlayer).is_playing(), "Pause settles board")
 	_focus_synthetic_input()
 	boot.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
 	check((board.get_node("AmbientMotion") as AnimationPlayer).is_playing(), "Resume rearms ambient lamp")
 	var disk = board.attempt.get_script().new(save, board.attempt.level)
-	check(disk.state.poses == board.attempt.state.poses, "Committed poses survive restart")
+	check(board.attempt.state == live and not board.attempt.history.is_empty(),
+		"Background resume keeps the dropped card and local undo stack")
+	check(not FileAccess.file_exists(save) and disk.state == disk._initial() and disk.history.is_empty(),
+		"Tray gestures, failed reading, dropping and backgrounding leave no disk progress")
 	_place(view, board, witness[1], false)
 	var used_before: int = board.attempt.gesture.total_used
 	_button(view, board, "Hint")
 	check(board.get("_hint_step").is_empty()
 		and not board._gesture_paint.visible and board._gesture_copy == "只剩最后一步，自己试试"
+		and board._gesture_suspects.is_empty() and board._gesture_conflicts.is_empty()
 		and board.attempt.gesture.total_used == used_before and not board._targets.has("NextHint"),
 		"Protected final step shows only a free finish note without legacy text tiers")
 	if not destination.is_empty():
@@ -660,16 +909,15 @@ func _verify_board(view: SubViewport, boot: Control, route: Control, board: Cont
 	_place(view, board, misplaced, false)
 	check(board.attempt.inspect().count == 7 and not board.attempt.inspect().ok, "Seven cards can be disconnected")
 	var reminder_deadline := Time.get_ticks_msec() + 5000
-	while float(board.get("_read_reminder_flash")) <= 0.0 and Time.get_ticks_msec() < reminder_deadline:
+	while board._onboarding.cause.get("kind", "") != "groups" and Time.get_ticks_msec() < reminder_deadline:
 		_focus_synthetic_input()
 		await process_frame
-	var reminder: Variant = board.get("_read_reminder_flash")
 	check(not board.attempt.cleared and board.get("_reading") == &""
-		and reminder is float and reminder > 0, "Disconnected seven only receive one tool rim reminder")
-	await _shot(view, "read-reminder")
-	await create_timer(0.55).timeout
-	check(board.get("_read_reminder_flash") == 0.0 and board.get("_read_reminder_elapsed") < 0.0,
-		"The reminder ends and does not schedule another pulse")
+		and board._onboarding.cause.get("kind", "") == "groups", "Disconnected seven receives one delayed group bubble")
+	await _shot(view, "group-reminder")
+	await create_timer(2.3).timeout
+	check(board._onboarding.cause.is_empty() and not board._has_board_motion(),
+		"The group bubble expires without a legacy reminder clock")
 	_button(view, board, "Undo")
 	var cues: Array[StringName] = []
 	board.read_audio_cue.connect(func(cue: StringName):
@@ -681,9 +929,9 @@ func _verify_board(view: SubViewport, boot: Control, route: Control, board: Cont
 	check(board.attempt.inspect().ok, "Touch placements form a real seven-card solution")
 	if not board.attempt.inspect().ok:
 		return
-	await create_timer(0.25).timeout
+	await create_timer(0.18).timeout
 	await _shot(view, "read-priming")
-	check(not board.attempt.cleared, "The read waits for the last card and a half-second of rest")
+	check(not board.attempt.cleared, "The read waits for the last card and its rest window")
 	_button(view, board, "Hint")
 	await create_timer(0.60).timeout
 	check(not board.attempt.cleared, "Opening a hint cancels auto-read immediately")
@@ -800,7 +1048,7 @@ func _check_high_drag(view: Viewport, board: Control, id: String) -> void:
 	_touch(view, _screen(board, slot.get_center()))
 	var upper: Vector2 = slot.position + Vector2(slot.size.x * 0.5, 9)
 	var start := _screen(board, upper)
-	check(board.turn_hit.has_point(upper), "High drag starts within %s's turn target" % id)
+	check(board.turn_hit == Rect2(), "S01 upper face has no hidden rotation hot zone for %s" % id)
 	var blank: Vector2 = board.paper.position + Vector2(32, 43)
 	_gesture(view, start, _screen(board, blank), true)
 	check(board.attempt.state.poses.has(id) and board.attempt.state.turns[id] == 0,
@@ -818,8 +1066,8 @@ func _check_tray_turns(view: Viewport, board: Control) -> void:
 			check(false, "Multiple horizontal cards keep %s reachable" % id)
 			return
 		_touch(view, _screen(board, board.tray_slots[id].get_center()))
-		_touch(view, _screen(board, board.turn_tab.get_center()))
-		check(board.attempt.state.turns[id] == 1, "Rotation commits before animation")
+		board._rotate()
+		check(board.attempt.state.turns[id] == 1, "S01 rotation commits before animation without a knob")
 		var until := Time.get_ticks_msec() + 220
 		while Time.get_ticks_msec() < until:
 			var previous := -INF

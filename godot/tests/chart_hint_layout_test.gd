@@ -61,9 +61,11 @@ func _measure(level: Dictionary, logical: Vector2i, density: int, inset: int) ->
 	check(board.target("Hint").visible and not board._targets.has("HintAction"), "Hint remains in place without Show Step")
 	check(board._gesture_copy.is_empty() and not board._gesture_paint.visible, "Legacy actions cannot start a gesture or open a note")
 	check(not board.paint.hint_region_box().has_area(), "Legacy 2x2 region never returns")
+	var center: Vector2 = board._hint_lamp_center()
+	var label_box: Rect2 = board._hint_label_rect()
 	for state in ["free", "replay", "share", "video", "claim", "empty"]:
 		board._gesture_lamp = state
-		board._gesture_free = 2
+		board._gesture_free = 1
 		var hint: Button = board.target("Hint")
 		hint.set_paper(board._gesture_bubble_rect())
 		var core: Rect2 = hint._core
@@ -71,17 +73,28 @@ func _measure(level: Dictionary, logical: Vector2i, density: int, inset: int) ->
 		var lamp_size := Vector2(13.5, 16.5) if board.layout.compact else Vector2(17, 20)
 		var lamp := Rect2(board._hint_lamp_center() - lamp_size * 0.5, lamp_size)
 		var label: Rect2 = board._hint_label_rect()
+		check(lamp.get_center().is_equal_approx(center) and label.is_equal_approx(label_box),
+			state + " keeps the lantern and label in place")
 		var reference: Rect2 = board.target("ToolReference").visual_bounds
 		if state in ["free", "video", "claim"]:
-			var at: Vector2 = board._gesture_mark_anchor()
-			var badge := Rect2(at - Vector2.ONE * 9.5, Vector2.ONE * 19)
+			var at: Vector2 = board.GesturePaint.toolbar_badge_center(center, 1.0, label)
+			var badge := Rect2(at - Vector2.ONE * 10, Vector2.ONE * 20)
 			check(core.encloses(badge), state + " badge stays inside the clean core edge")
-			check(not badge.intersects(lamp) and not badge.intersects(label), state + " badge clears lantern and label")
+			check(badge.position.x >= label.end.x and at.y < label.position.y and not badge.intersects(lamp)
+				and not badge.intersects(label), state + " badge hangs off the upper right of the final Hint glyph")
 			check(not badge.intersects(reference) and not badge.intersects(board.layout.tray), state + " badge clears neighbor and tray")
 			check(Rect2(Vector2.ZERO, board.layout.view).encloses(badge), state + " badge clears screen edges")
 		else:
 			var bubble: Rect2 = board._gesture_bubble_rect()
-			check(bubble.has_area() and core.encloses(bubble), state + " bubble stays inside Hint core")
+			board.pressed_depth["Hint"] = 1.0
+			check(board._gesture_bubble_rect() == hint._paper, state + " press depth leaves the paper on its hit target")
+			board.pressed_depth["Hint"] = 0.0
+			check(bubble.has_area() and bubble.position.x >= core.position.x and bubble.end.x <= core.end.x,
+				state + " paper stays within the width of Hint")
+			var tip: Vector2 = board.GesturePaint.bubble_tip(center, bubble, 1.0, label)
+			check(tip.x > label.end.x and tip.distance_to(Vector2(label.end.x, label.position.y)) <= 4
+				and tip.y > bubble.end.y and core.has_point(tip), state + " paper points to the last Hint glyph")
+			check(hint._has_point(bubble.position + Vector2(4, 1) - hint.position), state + " upper paper edge activates Hint")
 			check(not bubble.intersects(lamp) and not bubble.intersects(label), state + " bubble clears lantern and label")
 			check(not bubble.intersects(reference) and not bubble.intersects(board.layout.tray), state + " bubble clears neighbor and tray")
 			check(Rect2(Vector2.ZERO, board.layout.view).encloses(bubble), state + " bubble clears screen edges")
@@ -124,6 +137,6 @@ func _short_note(level: Dictionary) -> void:
 
 
 func _font_coverage() -> void:
-	var copy := "×123再看一遍分享可看本关额度用完只剩最后一片，试试看上次指引待领取暂时无法保存，请重试存档已变化，请重进本关稍后再点提示收起"
+	var copy := "×123再看一遍自愿分享本局提示已用完只剩最后一片，试试看上次指引待领取已得一次指引，点「提示」查看。暂未保存，稍后再点「提示」查看。暂时无法保存，请重试存档已变化，请重进本关稍后再点提示收起"
 	for character in copy:
 		check(FONT.has_char(character.unicode_at(0)), "Missing glyph: " + character)

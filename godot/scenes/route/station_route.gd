@@ -74,15 +74,8 @@ var _return_arrival_glow := 0.0:
 		queue_redraw()
 
 
-func _sync_motion() -> void:
-	if WechatPlatform.is_wechat():
-		_stop_focus()
-		_berth_motion.stop()
-		_berth_gain = 0.0
-		_window_gain = 0.0
-		_bank_phase = 0.0
-		return
-	super()
+func ambient_motion_active() -> bool:
+	return super() and (station_key != &"bridge" or not WechatPlatform.is_wechat())
 
 
 func load_station(key: StringName, catalog: JSON) -> void:

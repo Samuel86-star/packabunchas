@@ -17,9 +17,17 @@ precision highp float;
 in vec2 uv;
 uniform sampler2D plate;
 uniform float progress;
+uniform float margin;
 out vec4 color;
 ${progressShader}
-void main() { color = smoke_progress(plate, uv, progress, true); }`;
+void main() {
+  if (uv.x < margin || uv.x > 1.0 - margin) {
+    float side = min(uv.x, 1.0 - uv.x) / margin * 0.18;
+    color = texture(plate, vec2(uv.x < 0.5 ? side : 1.0 - side, 0.55 + 0.35 * uv.y));
+  } else {
+    color = smoke_progress(plate, vec2((uv.x - margin) / (1.0 - 2.0 * margin), uv.y), progress, true);
+  }
+}`;
 
 function backingSize(info) {
   const ratio = Math.min(1.5, info.pixelRatio);
@@ -28,6 +36,18 @@ function backingSize(info) {
 
 function plateViewport(info) {
   const safe = info.adjustedSafeArea;
+  // Keep the native startup image and all travel covers aligned with PortraitLayout.fit.
+  if (info.windowHeight < 1.30 * info.windowWidth && safe.bottom > safe.top) {
+    const zoom = Math.min(safe.width / 720, (safe.bottom - safe.top) / 963);
+    return [(safe.left + safe.right - 720 * zoom) / 2,
+      (safe.top + safe.bottom - (197 + 1160 + 352) * zoom) / 2, 720 * zoom, 1656 * zoom];
+  }
+  if (info.windowHeight < 1.75 * info.windowWidth) {
+    const zoom = info.windowWidth / 720;
+    const offset = Math.max(safe.top - 286 * zoom,
+      Math.min((info.windowHeight - 1280 * zoom) * 0.43, safe.bottom - 1173 * zoom));
+    return [0, offset - 176 * zoom, info.windowWidth, 1656 * zoom];
+  }
   const stationTop = safe.top + 60 * info.windowWidth / 720;
   const stationBottom = safe.bottom - 8 * info.windowWidth / 720;
   const factor = Math.min(safe.width / 720, info.windowHeight / 1280, (stationBottom - stationTop) / 963);
@@ -81,19 +101,22 @@ function paintStartupScreen(host, canvas, info, report, { preserveDrawingBuffer 
   let program;
   let texture;
   let uniform;
+  let marginUniform;
   let frame;
   let target = 0;
   let displayed = target;
   const [left, top, w, h] = startupPixelRect(info);
+  const extend = info.windowHeight < 1.30 * info.windowWidth && left > 0;
   const requestFrame = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : fn => setTimeout(fn, 16);
   const cancelFrame = typeof cancelAnimationFrame === 'function' ? cancelAnimationFrame : clearTimeout;
 
   function draw() {
     if (!preserveDrawingBuffer) gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.viewport(left, height - top - h, w, h);
+    gl.viewport(extend ? 0 : left, height - top - h, extend ? width : w, h);
     gl.useProgram(program);
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.uniform1f(uniform, displayed);
+    gl.uniform1f(marginUniform, extend ? left / width : 0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.flush();
   }
@@ -151,6 +174,7 @@ function paintStartupScreen(host, canvas, info, report, { preserveDrawingBuffer 
         gl.linkProgram(program);
         if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
         uniform = gl.getUniformLocation(program, 'progress');
+        marginUniform = gl.getUniformLocation(program, 'margin');
         texture = gl.createTexture();
         gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
